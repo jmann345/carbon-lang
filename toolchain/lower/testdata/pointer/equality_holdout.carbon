@@ -63,8 +63,8 @@ fn GenericI32(p: i32*, q: i32*) -> bool { return Same(p, q); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CEqual.6b633cf020343e69:EqWith.476714daeda86b05.Core"(ptr %self, ptr %other) #0 !dbg !12 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_50.2.v = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !19
-// CHECK:STDOUT:   %.loc9_62.2.v = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !20
+// CHECK:STDOUT:   %.loc9_50.2.v = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !19
+// CHECK:STDOUT:   %.loc9_62.2.v = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !20
 // CHECK:STDOUT:   %.loc9_50.3 = load i32, ptr %.loc9_50.2.v, align 4, !dbg !19
 // CHECK:STDOUT:   %.loc9_62.3 = load i32, ptr %.loc9_62.2.v, align 4, !dbg !20
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call = icmp eq i32 %.loc9_50.3, %.loc9_62.3, !dbg !19
@@ -74,8 +74,8 @@ fn GenericI32(p: i32*, q: i32*) -> bool { return Same(p, q); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CNotEqual.6b633cf020343e69:EqWith.476714daeda86b05.Core"(ptr %self, ptr %other) #0 !dbg !23 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_53.2.v = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !30
-// CHECK:STDOUT:   %.loc10_65.2.v = getelementptr inbounds nuw { i32 }, ptr %other, i32 0, i32 0, !dbg !31
+// CHECK:STDOUT:   %.loc10_53.2.v = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !30
+// CHECK:STDOUT:   %.loc10_65.2.v = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !31
 // CHECK:STDOUT:   %.loc10_53.3 = load i32, ptr %.loc10_53.2.v, align 4, !dbg !30
 // CHECK:STDOUT:   %.loc10_65.3 = load i32, ptr %.loc10_65.2.v, align 4, !dbg !31
 // CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call = icmp ne i32 %.loc10_53.3, %.loc10_65.3, !dbg !30

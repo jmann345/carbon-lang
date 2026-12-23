@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: RUN-FAIL a field of a C++ global object is read and written at a wrong address, unless it is the first
 // EXPECT-EXIT: 90
 //
 // Carbon reads the second field of a C++ global object, 20, and writes it. C++

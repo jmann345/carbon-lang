@@ -98,7 +98,7 @@ impl Val as HasGet {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_not_extended.carbon:[[@LINE+8]]:38
 // CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                    ━ ┳
 // CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
@@ -175,7 +175,7 @@ class Val {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_ambiguous.carbon:[[@LINE+8]]:38
 // CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                    ━ ┳
 // CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
@@ -243,7 +243,7 @@ class Val {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_todo_default_fn.carbon:[[@LINE+8]]:38
 // CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                    ━ ┳
 // CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
@@ -270,7 +270,7 @@ class Val {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+8]]:38
 // CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                    ━ ┳
 // CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
@@ -533,7 +533,7 @@ impl Val as HasGet {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_todo_class_scope_alias.carbon:[[@LINE+8]]:36
 // CHECK:STDERR: ->     │ int UseG(Carbon::Val v) { return v.G(); }
-// CHECK:STDERR:        ·                                  ─ ┳
+// CHECK:STDERR:        ·                                  ━ ┳
 // CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'G' in
 // CHECK:STDERR:        ·                                       ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
@@ -590,7 +590,7 @@ class C(N: i32) {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_todo_generic_class.carbon:[[@LINE+8]]:39
 // CHECK:STDERR: ->     │ int UseGet(Carbon::C<3> c) { return c.Get(); }
-// CHECK:STDERR:        ·                                     ─ ┳
+// CHECK:STDERR:        ·                                     ━ ┳
 // CHECK:STDERR:        ·                                       ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                          ┃        'Carbon::Main::C<3>'
 // CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]

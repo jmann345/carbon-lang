@@ -81,10 +81,10 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Wide {
-// CHECK:STDOUT:   %field_decl.loc19: %Wide.elem.98a = field_decl lo, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc19: %Wide.elem.98a = field_decl lo, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc20: %Wide.elem.185 = field_decl both, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc20: %Wide.elem.185 = field_decl both, element1, %i64 [concrete] in {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21: type = custom_layout_type {size=8, align=8, .lo@0: %i32, .both@0: %i64} [concrete = constants.%.277]
@@ -98,13 +98,13 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Odd {
-// CHECK:STDOUT:   %field_decl.loc24: %Odd.elem.5ab = field_decl a, element0, %i8.loc24 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc24: %Odd.elem.5ab = field_decl a, element0, %i8.loc24 [concrete] in {
 // CHECK:STDOUT:     %i8.loc24: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc25: %Odd.elem.293 = field_decl b, element1, %i16 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc25: %Odd.elem.293 = field_decl b, element1, %i16 [concrete] in {
 // CHECK:STDOUT:     %i16: type = type_literal constants.%i16 [concrete = constants.%i16]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc26: %Odd.elem.9b3 = field_decl c, element2, %Array in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc26: %Odd.elem.9b3 = field_decl c, element2, %Array [concrete] in {
 // CHECK:STDOUT:     %i8.loc26: type = type_literal constants.%i8 [concrete = constants.%i8]
 // CHECK:STDOUT:     %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
 // CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i8, constants.%int_3) [concrete = constants.%Array.ba8]
@@ -121,7 +121,7 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @OneByte {
-// CHECK:STDOUT:   %field_decl: %OneByte.elem = field_decl b, element0, %.loc30 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %OneByte.elem = field_decl b, element0, %.loc30 [concrete] in {
 // CHECK:STDOUT:     %.loc30: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc31: type = custom_layout_type {size=1, align=1, .b@0: bool} [concrete = constants.%.b2d]
@@ -134,11 +134,11 @@ union Ptr {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Ptr {
-// CHECK:STDOUT:   %field_decl.loc34: %Ptr.elem.01b = field_decl p, element0, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc34: %Ptr.elem.01b = field_decl p, element0, %ptr [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %ptr: type = ptr_type %i32 [concrete = constants.%ptr.a17]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc35: %Ptr.elem.a91 = field_decl n, element1, %i64 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc35: %Ptr.elem.a91 = field_decl n, element1, %i64 [concrete] in {
 // CHECK:STDOUT:     %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc36: type = custom_layout_type {size=8, align=8, .p@0: %ptr.a17, .n@0: %i64} [concrete = constants.%.3c1]

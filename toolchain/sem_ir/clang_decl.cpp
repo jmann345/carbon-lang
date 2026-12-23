@@ -103,6 +103,13 @@ auto ClangDecl::Print(llvm::raw_ostream& out) const -> void {
   out << "}";
 }
 
+auto ClangDecl::decl() const -> clang::Decl* {
+  if (auto* tag_decl = dyn_cast<clang::TagDecl>(key.decl)) {
+    return tag_decl->getDefinitionOrSelf();
+  }
+  return key.decl;
+}
+
 class ClangDeclStore::KeyContext : public TranslatingKeyContext<KeyContext> {
  public:
   // A lookup key for a clang declaration.

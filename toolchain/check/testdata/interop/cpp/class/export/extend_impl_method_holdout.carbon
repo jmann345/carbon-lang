@@ -26,7 +26,7 @@ class Val {
 inline Cpp '''
 // CHECK:STDERR:        ╭─┤ fail_forward_declared_extend_impl.carbon:[[@LINE+14]]:38
 // CHECK:STDERR: ->     │ int UseGet(Carbon::Val v) { return v.Get(); }
-// CHECK:STDERR:        ·                                    ─ ┳
+// CHECK:STDERR:        ·                                    ━ ┳
 // CHECK:STDERR:        ·                                      ┗━━┫ error: no member named 'Get' in
 // CHECK:STDERR:        ·                                         ┃        'Carbon::Main::Val'
 // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
@@ -127,7 +127,7 @@ inline Cpp '''
 int UseGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDERR:        ╭─┤ fail_assoc_constant.carbon:[[@LINE+7]]:24
 // CHECK:STDERR: ->     │ using U = Carbon::Val::T;
-// CHECK:STDERR:        ·           ────────────╴╻
+// CHECK:STDERR:        ·           ━━━━━━━━━━━━╸╻
 // CHECK:STDERR:        ·                        ┗━━┫ error: no type named 'T' in 'Carbon::Main::Val'
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────

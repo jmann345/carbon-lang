@@ -14,7 +14,7 @@
 // "Catching imports"; fork/eh/plan.md §1.B.1, §4.B): a `noexcept` callee never
 // gets a catching thunk, so `?` diagnoses the usual non-`Try` operand; a break
 // type that rejects `Cpp.Exception` fails the `FromBreak` argument conversion
-// with the catching-import context line; `?` on a binding holding the call's
+// with the catching-import label; `?` on a binding holding the call's
 // value is not the direct-call form (D-EH-4); and a callee returning a class by
 // value — including a constructor, spelled in this tree's static-member form
 // `Cpp.Widget.Widget(1)` — fails the SF-6 scalar payload bound BEFORE the
@@ -36,17 +36,14 @@ int cannot_throw() noexcept;
 ''';
 
 fn F() -> Core.Result(i32, Cpp.Exception) {
-  // CHECK:STDERR:        ╭─┤ fail_noexcept_callee.carbon:[[@LINE+13]]:50
+  // CHECK:STDERR:        ╭─┤ fail_noexcept_callee.carbon:[[@LINE+10]]:50
   // CHECK:STDERR: ->     │   return Core.Result(i32, Cpp.Exception).Success(Cpp.cannot_throw()?);
   // CHECK:STDERR:        ·                                                  ┳━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` does
-  // CHECK:STDERR:        ·                                                  │  ┃        not implement
-  // CHECK:STDERR:        ·                                                  │  ┃        `Core.Try`
-  // CHECK:STDERR:        ·                                                  │  ┃        [QuestionOperandNotTry]
-  // CHECK:STDERR:        ·                                                  ╰────┤ type `i32` does not
-  // CHECK:STDERR:        ·                                                       │ implement interface
-  // CHECK:STDERR:        ·                                                       │ `Core.Try`
-  // CHECK:STDERR:        ·                                                       │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` has
+  // CHECK:STDERR:        ·                                                     ┃        type `i32`, which
+  // CHECK:STDERR:        ·                                                     ┃        does not implement
+  // CHECK:STDERR:        ·                                                     ┃        `Core.Try`
+  // CHECK:STDERR:        ·                                                     ┃        [QuestionOperandNotTry]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Core.Result(i32, Cpp.Exception).Success(Cpp.cannot_throw()?);
@@ -63,23 +60,18 @@ int may_throw_int();
 ''';
 
 fn F() -> Core.Result(i32, i32) {
-  // CHECK:STDERR:        ╭─┤ fail_break_type_mismatch.carbon:[[@LINE+24]]:40
+  // CHECK:STDERR:        ╭─┤ fail_break_type_mismatch.carbon:[[@LINE+19]]:40
   // CHECK:STDERR: ->     │   return Core.Result(i32, i32).Success(Cpp.may_throw_int()?);
   // CHECK:STDERR:        ·                                        ┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                        ┗━━┫ error: operand of `?` is a call to
-  // CHECK:STDERR:        ·                                        │  ┃        potentially-throwing C++
-  // CHECK:STDERR:        ·                                        │  ┃        function `may_throw_int`; a
-  // CHECK:STDERR:        ·                                        │  ┃        thrown exception propagates
-  // CHECK:STDERR:        ·                                        │  ┃        as `Cpp.Exception`
-  // CHECK:STDERR:        ·                                        │  ┃        [QuestionCppCatchingImportNote]
-  // CHECK:STDERR:        ·                                        ╰────┤ cannot implicitly convert
-  // CHECK:STDERR:        ·                                        │    │ expression of type `Cpp.Exception`
-  // CHECK:STDERR:        ·                                        │    │ to `i32`
-  // CHECK:STDERR:        ·                                        │    │ [ConversionFailure]
-  // CHECK:STDERR:        ·                                        ╰──────┤ type `Cpp.Exception` does not
-  // CHECK:STDERR:        ·                                               │ implement interface
-  // CHECK:STDERR:        ·                                               │ `Core.ImplicitAs(i32)`
-  // CHECK:STDERR:        ·                                               │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                        ┗━━┫ error: cannot implicitly convert
+  // CHECK:STDERR:        ·                                        │  ┃        expression of type
+  // CHECK:STDERR:        ·                                        │  ┃        `Cpp.Exception` to `i32`
+  // CHECK:STDERR:        ·                                        │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                                        ╰────┤ in propagation of an exception
+  // CHECK:STDERR:        ·                                             │ thrown by C++ function
+  // CHECK:STDERR:        ·                                             │ `may_throw_int` as `Cpp.Exception`
+  // CHECK:STDERR:        ·                                             │ here
+  // CHECK:STDERR:        ·                                             │ [QuestionCppCatchingImportNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/result.carbon
   // CHECK:STDERR:        │   fn FromBreak(b: E) -> Self { return Result(T, E).Failure(b); }
@@ -102,17 +94,14 @@ int may_throw_int();
 
 fn F() -> Core.Result(i32, Cpp.Exception) {
   let x: i32 = Cpp.may_throw_int();
-  // CHECK:STDERR:        ╭─┤ fail_not_direct.carbon:[[@LINE+13]]:50
+  // CHECK:STDERR:        ╭─┤ fail_not_direct.carbon:[[@LINE+10]]:50
   // CHECK:STDERR: ->     │   return Core.Result(i32, Cpp.Exception).Success(x?);
   // CHECK:STDERR:        ·                                                  ┳━
-  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` does
-  // CHECK:STDERR:        ·                                                  │  ┃        not implement
-  // CHECK:STDERR:        ·                                                  │  ┃        `Core.Try`
-  // CHECK:STDERR:        ·                                                  │  ┃        [QuestionOperandNotTry]
-  // CHECK:STDERR:        ·                                                  ╰────┤ type `i32` does not
-  // CHECK:STDERR:        ·                                                       │ implement interface
-  // CHECK:STDERR:        ·                                                       │ `Core.Try`
-  // CHECK:STDERR:        ·                                                       │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` has
+  // CHECK:STDERR:        ·                                                     ┃        type `i32`, which
+  // CHECK:STDERR:        ·                                                     ┃        does not implement
+  // CHECK:STDERR:        ·                                                     ┃        `Core.Try`
+  // CHECK:STDERR:        ·                                                     ┃        [QuestionOperandNotTry]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Core.Result(i32, Cpp.Exception).Success(x?);
@@ -187,7 +176,7 @@ IntFnPtr get_fn_ptr() noexcept;
 // D-UA-7). The call falls through to the FENCED thunk, and `?` then diagnoses
 // its `i32` operand.
 fn F() -> Core.Result(i32, Cpp.Exception) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_fn_pointer_catching.carbon:[[@LINE+22]]:50
+  // CHECK:STDERR:        ╭─┤ fail_todo_fn_pointer_catching.carbon:[[@LINE+19]]:50
   // CHECK:STDERR: ->     │   return Core.Result(i32, Cpp.Exception).Success(Cpp.get_fn_ptr()()?);
   // CHECK:STDERR:        ·                                                  ━━━━━━━━━┳━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -196,17 +185,14 @@ fn F() -> Core.Result(i32, Cpp.Exception) {
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_fn_pointer_catching.carbon:[[@LINE+13]]:50
+  // CHECK:STDERR:        ╭─┤ fail_todo_fn_pointer_catching.carbon:[[@LINE+10]]:50
   // CHECK:STDERR: ->     │   return Core.Result(i32, Cpp.Exception).Success(Cpp.get_fn_ptr()()?);
   // CHECK:STDERR:        ·                                                  ┳━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` does
-  // CHECK:STDERR:        ·                                                  │  ┃        not implement
-  // CHECK:STDERR:        ·                                                  │  ┃        `Core.Try`
-  // CHECK:STDERR:        ·                                                  │  ┃        [QuestionOperandNotTry]
-  // CHECK:STDERR:        ·                                                  ╰────┤ type `i32` does not
-  // CHECK:STDERR:        ·                                                       │ implement interface
-  // CHECK:STDERR:        ·                                                       │ `Core.Try`
-  // CHECK:STDERR:        ·                                                       │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                                                  ┗━━┫ error: operand of `?` has
+  // CHECK:STDERR:        ·                                                     ┃        type `i32`, which
+  // CHECK:STDERR:        ·                                                     ┃        does not implement
+  // CHECK:STDERR:        ·                                                     ┃        `Core.Try`
+  // CHECK:STDERR:        ·                                                     ┃        [QuestionOperandNotTry]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Core.Result(i32, Cpp.Exception).Success(Cpp.get_fn_ptr()()?);

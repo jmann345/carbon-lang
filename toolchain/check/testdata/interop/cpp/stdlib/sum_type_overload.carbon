@@ -396,29 +396,28 @@ overload fn Pick[T: Core.Copy & Core.Destroy](unused x: T) -> i32 {
 // first member, and the instantiation reports the limit rather than calling
 // the generic member.
 fn Call[template T: type](x: T) -> i32 {
-  return Pick(x);
-}
-
-fn F() -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_template_overload.carbon:[[@LINE+20]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_template_overload.carbon:[[@LINE+19]]:15
   // CHECK:STDERR:        │ overload fn Pick(unused o: Core.CppCompat.StdOptional(i32)) -> i32 {
   // CHECK:STDERR:        ·                         ─────────────────┬────────────────
   // CHECK:STDERR:        ·                                          ╰──┤ initializing function parameter
   // CHECK:STDERR:        ·                                             │ [InCallToFunctionParam]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   return Pick(x);
-  // CHECK:STDERR:        ·               ┬
-  // CHECK:STDERR:        · ╭─────────────╯
-  // CHECK:STDERR:        · │ semantics TODO:
-  // CHECK:STDERR:        · │ `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)`
-  // CHECK:STDERR:        · │ [SemanticsTodo]
+  // CHECK:STDERR: ->     │   return Pick(x);
+  // CHECK:STDERR:        ·               ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `conversion of a C++ `std::optional` or `std::variant` outside a function body (at file scope, or deferred to a template's instantiation)`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Call(Cpp.MakeOptional(7));
-  // CHECK:STDERR:        ·          ┳━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: unable to monomorphize specific
-  // CHECK:STDERR:        ·             ┃        `Call(Cpp.std.__1.optional)`
-  // CHECK:STDERR:        ·             ┃        [ResolvingSpecificHere]
+  // CHECK:STDERR:        │   return Call(Cpp.MakeOptional(7));
+  // CHECK:STDERR:        ·          ──┬─
+  // CHECK:STDERR:        ·            ╰──┤ in monomorphization of `Call(Cpp.std.__1.optional)` here
+  // CHECK:STDERR:        ·               │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  return Pick(x);
+}
+
+fn F() -> i32 {
   return Call(Cpp.MakeOptional(7));
 }

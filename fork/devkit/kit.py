@@ -14,7 +14,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Usage: kit.py [--repo DIR] [--pr N] COMMAND
 #   build                  compile and link; print the path of `carbon`
 #   test [FILE...]         run the golden tests, all or the given ones
-#   update [FILE...]       rewrite the expected output of the golden tests
+#   update [FILE...]       rewrite the expected output of the golden tests, in
+#                          as many passes as it takes to settle
 #   carbon ARG...          run `carbon ARG...`, for example `carbon compile`
 #   conformance [ARG...]   run fork/conformance/runner.py with that `carbon`
 #                          (the gate adds --extra-compile-arg=--verify-llvm-ir)
@@ -30,6 +31,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 import argparse
 import concurrent.futures
 import fcntl
+import functools
 import hashlib
 import json
 import os
@@ -51,6 +53,7 @@ TEST_LIST = f"{BIN}/toolchain/testing/file_test_autogen_manifest.cpp"
 # Holds a list of the prelude's files, from which `carbon` builds its runtimes.
 RUNTIMES = f"{BIN}/toolchain/base/runtimes_build_info.h"
 ENV = {"PATH": "/bin:/usr/bin", "PWD": "/proc/self/cwd", "LANG": "C.UTF-8"}
+UPDATE_PASSES = 4
 
 
 def fetch(repo: Path, pull: int | None) -> Path:
@@ -104,10 +107,11 @@ def fetch(repo: Path, pull: int | None) -> Path:
 class Workspace:
     """A checkout laid over a kit, with what was built from both."""
 
-    def __init__(self, repo: Path, kit: Path) -> None:
+    def __init__(self, repo: Path, kit: Path, lock: int | None = None) -> None:
         name = hashlib.sha1(f"{repo} {kit.name}".encode()).hexdigest()[:12]
         self.repo = repo
         self.kit = kit
+        self.lock = lock
         self.root = CACHE / "work" / name
         self.graph = json.loads((kit / "graph.json").read_text("utf-8"))
         self.state = self.root / "built.json"
@@ -130,8 +134,8 @@ class Workspace:
             (self.exec / INSTALL).rename(home)
             (self.exec / INSTALL).symlink_to(home)
             steps = [s for s in self.graph["steps"] if s["source"]]
-            built = {s["out"]: s["signature"] for s in steps}
-            self.state.write_text(json.dumps(built), "utf-8")
+            self.built = {s["out"]: s["signature"] for s in steps}
+            self.save()
         self.built = json.loads(self.state.read_text("utf-8"))
         self.lay_out()
         old, new = self.graph["inputs"], build_inputs(repo)
@@ -230,12 +234,13 @@ class Workspace:
         new = [
             f
             for f in sorted(set(listed) - set(self.graph["sources"]))
-            if f.startswith(("toolchain/", "common/"))
+            if f.startswith(("toolchain/", "common/", "testing/"))
             and "/testdata/" not in f
             and not re.search(r"_(test|fuzzer|benchmark)\.cpp$", f)
             and (self.exec / f).exists()
         ]
-        added = []
+        # By output, the objects of the files in the same directory.
+        added: dict[str, set[str]] = {}
         for file in new:
             near = [
                 s
@@ -256,14 +261,16 @@ class Workspace:
             ]
             out = f"{stem}.pic.o"
             steps[out] = {"out": out, "source": file, "args": args}
-            added.append(out)
+            added[out] = {s["out"] for s in near}
         for step in steps.values():
             if not step["source"]:
-                args = [a for a in step["args"] if a not in gone]
-                step["args"] = [*args, *added]
-                step["objects"] = [
-                    o for o in [*step["objects"], *added] if o not in gone
-                ]
+                # `carbon` cannot link what is in `testing/`: a new file goes
+                # where its directory already is.
+                old = set(step["objects"])
+                here = [o for o, near in added.items() if near & old]
+                for part in ("args", "objects"):
+                    kept = [a for a in step[part] if a not in gone]
+                    step[part] = [*kept, *here]
         return steps
 
     def run(self, step: Step) -> str:
@@ -275,9 +282,31 @@ class Workspace:
         llvm = str(self.kit / "llvm")
         args = [a.replace(self.graph["llvm"], llvm) for a in step["args"]]
         done = subprocess.run(
-            args, cwd=self.exec, env=ENV, capture_output=True, text=True
+            args,
+            cwd=self.exec,
+            env=ENV,
+            capture_output=True,
+            text=True,
+            # A step that outlives this process still writes its output, so the
+            # next build has to wait for it.
+            pass_fds=() if self.lock is None else (self.lock,),
         )
         return "" if done.returncode == 0 else done.stderr or "failed"
+
+    def compile(self, step: Step, signature: str) -> str:
+        """Run a compile step; return what is wrong if it failed."""
+
+        # The compiler reads the files later than the signature did, by the time
+        # that the queue takes. An edit that is undone before the compiler is
+        # done stays unseen.
+        def same() -> bool:
+            return Signatures(self.exec).of(step) == signature
+
+        if same():
+            error = self.run(step)
+            if error or same():
+                return error
+        return f"{step['source']} changed during the build: try again"
 
     def build(self, goal: str) -> None:
         """Bring a binary up to date with the checkout."""
@@ -294,16 +323,25 @@ class Workspace:
             self.built.pop(step["out"], None)
         self.save()
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-            jobs = {pool.submit(self.run, s): s for s in stale}
-            for n, job in enumerate(concurrent.futures.as_completed(jobs), 1):
-                step = jobs[job]
-                print(f"[{n}/{len(stale)}] {step['source']}", file=sys.stderr)
-                if job.result():
-                    failed += 1
-                    print(job.result(), file=sys.stderr)
-                else:
-                    self.built[step["out"]] = wanted[step["out"]]
-                    self.save()
+            jobs = {
+                pool.submit(self.compile, s, wanted[s["out"]]): s for s in stale
+            }
+            done = concurrent.futures.as_completed(jobs)
+            try:
+                for n, job in enumerate(done, 1):
+                    step = jobs[job]
+                    print(
+                        f"[{n}/{len(stale)}] {step['source']}", file=sys.stderr
+                    )
+                    if job.result():
+                        failed += 1
+                        print(job.result(), file=sys.stderr)
+                    else:
+                        self.built[step["out"]] = wanted[step["out"]]
+                        self.save()
+            except BaseException:
+                pool.shutdown(cancel_futures=True)
+                raise
         link = steps[goal]
         parts = [*link["args"], *(wanted[s["out"]] for s in objects)]
         signature = hashlib.sha1("\0".join(parts).encode()).hexdigest()
@@ -348,6 +386,13 @@ class Workspace:
         return [str(self.exec / FILE_TEST), flag, *chosen]
 
 
+def goldens(repo: Path, files: list[str]) -> dict[Path, bytes]:
+    """Return the content of the given golden tests, or of all."""
+    every = repo.glob("toolchain/*/testdata/**/*")
+    found = map(Path, files) if files else every
+    return {f: f.read_bytes() for f in found if f.is_file()}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).parents[2])
@@ -362,7 +407,7 @@ def main() -> int:
     with (CACHE / "lock").open("w") as lock:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
-        workspace = Workspace(repo, fetch(repo, options.pr))
+        workspace = Workspace(repo, fetch(repo, options.pr), lock.fileno())
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)
         if options.command not in ("test", "update"):
@@ -377,12 +422,27 @@ def main() -> int:
         temporary = workspace.root / "tmp"
         temporary.mkdir(exist_ok=True)
         folders = {"RUNFILES_DIR": str(run), "TEST_TMPDIR": str(temporary)}
-        return subprocess.run(
+        run_tests = functools.partial(
+            subprocess.run,
             workspace.test_command(options.args, flags[options.command]),
             cwd=run / "_main",
             env=os.environ | folders,
             stdin=subprocess.DEVNULL,
-        ).returncode
+        )
+        if options.command == "test":
+            return run_tests().returncode
+        # The output holds line numbers of the file that it is written into,
+        # so a pass that adds or removes lines leaves wrong ones behind. The
+        # test binary reports success all the same.
+        for _ in range(UPDATE_PASSES):
+            old = goldens(repo, options.args)
+            code = run_tests().returncode
+            if code or goldens(repo, options.args) == old:
+                return code
+        sys.exit(
+            f"Pass {UPDATE_PASSES} of the update still changed golden files: "
+            "look for output that differs from run to run"
+        )
     command = [carbon, *options.args]
     if options.command == "conformance":
         runner = str(repo / "fork/conformance/runner.py")

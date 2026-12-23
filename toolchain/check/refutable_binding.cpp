@@ -184,13 +184,12 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   // witness), and an already-complete concrete type is a no-op, keeping the
   // pre-existing scrutinee shapes on byte-identical paths.
   if (!RequireCompleteType(
-          context, scrutinee_type_id, SemIR::LocId(node_id),
-          [&](auto& builder) {
-            CARBON_DIAGNOSTIC_CONTEXT(
-                IncompleteTypeInMatchScrutinee,
-                "matching on value of incomplete type {0}", TypeOfInstId);
-            builder.Attach(scrutinee_id, IncompleteTypeInMatchScrutinee,
-                           scrutinee_id);
+          context, scrutinee_type_id, SemIR::LocId(node_id), [&] {
+            CARBON_DIAGNOSTIC(IncompleteTypeInMatchScrutinee, Error,
+                              "matching on value of incomplete type {0}",
+                              TypeOfInstId);
+            return context.emitter().Build(
+                scrutinee_id, IncompleteTypeInMatchScrutinee, scrutinee_id);
           })) {
     // The incomplete-type error was diagnosed above; abort checking the
     // form, the same way the scrutinee-shape TODO below does.

@@ -53,13 +53,11 @@ impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 }
 
 fn Operand(x: i32) -> MyResult(i32, i32) {
-  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   x?;
-  // CHECK:STDERR:        ·   ━┳
-  // CHECK:STDERR:        ·    ┗━━┫ error: operand of `?` does not implement `Core.Try`
-  // CHECK:STDERR:        ·    │  ┃        [QuestionOperandNotTry]
-  // CHECK:STDERR:        ·    ╰────┤ type `i32` does not implement interface `Core.Try`
-  // CHECK:STDERR:        ·         │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·   ┳━
+  // CHECK:STDERR:        ·   ┗━━┫ error: operand of `?` has type `i32`, which does not implement `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionOperandNotTry]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x?;
@@ -72,13 +70,12 @@ fn Operand(x: i32) -> MyResult(i32, i32) {
 // positions are captured regions and take the region-policy rejection
 // instead (fail_pattern_positions.carbon).
 fn TypePosition() -> MyResult(i32, i32) {
-  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_operand_not_try.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   i32?;
-  // CHECK:STDERR:        ·   ━━┳━
-  // CHECK:STDERR:        ·     ┗━━┫ error: operand of `?` does not implement `Core.Try`
-  // CHECK:STDERR:        ·     │  ┃        [QuestionOperandNotTry]
-  // CHECK:STDERR:        ·     ╰────┤ type `type` does not implement interface `Core.Try`
-  // CHECK:STDERR:        ·          │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·   ┳━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: operand of `?` has type `type`, which does not implement
+  // CHECK:STDERR:        ·      ┃        `Core.Try`
+  // CHECK:STDERR:        ·      ┃        [QuestionOperandNotTry]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   i32?;
@@ -256,7 +253,7 @@ fn Inner(n: i32) -> MyResult(i32, ErrA) {
 }
 
 fn Outer(n: i32) -> MyResult(i32, ErrC) {
-  // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+15]]:16
+  // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+12]]:16
   // CHECK:STDERR:        │   fn FromBreak(e: E) -> Self { return MyResult(T, E).Failure(e); }
   // CHECK:STDERR:        ·                ──┬─
   // CHECK:STDERR:        ·                  ╰──┤ initializing function parameter [InCallToFunctionParam]
@@ -264,11 +261,8 @@ fn Outer(n: i32) -> MyResult(i32, ErrC) {
   // CHECK:STDERR: ->     │   var v: i32 = Inner(n)?;
   // CHECK:STDERR:        ·                ┳━━━━━━━━
   // CHECK:STDERR:        ·                ┗━━┫ error: cannot implicitly convert expression of type `ErrA`
-  // CHECK:STDERR:        ·                │  ┃        to `ErrC`
-  // CHECK:STDERR:        ·                │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                ╰────┤ type `ErrA` does not implement interface
-  // CHECK:STDERR:        ·                     │ `Core.ImplicitAs(ErrC)`
-  // CHECK:STDERR:        ·                     │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                   ┃        to `ErrC`
+  // CHECK:STDERR:        ·                   ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var v: i32 = Inner(n)?;

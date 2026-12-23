@@ -42,7 +42,7 @@ struct Wrap {
   // CHECK:STDERR:        ╷ ╭── included from: fail_non_inline_static_member_template.carbon [InCppInclude]
   // CHECK:STDERR:        ├─┤ ./non_inline_static.h:[[@LINE+15]]:33
   // CHECK:STDERR: ->     │   template<typename T> static T var = {};
-  // CHECK:STDERR:        ·                                 ┳     ──
+  // CHECK:STDERR:        ·                                 ┳     ━━
   // CHECK:STDERR:        ·                                 ┗━━┫ error: non-const static data member must be
   // CHECK:STDERR:        ·                                    ┃        initialized out of line
   // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]

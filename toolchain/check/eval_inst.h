@@ -105,7 +105,6 @@ constexpr auto ConstantKindHasEvalConstantInst(SemIR::InstConstantKind kind)
   switch (kind) {
     case SemIR::InstConstantKind::Never:
     case SemIR::InstConstantKind::InstAction:
-    case SemIR::InstConstantKind::MultiInstAction:
     case SemIR::InstConstantKind::WheneverPossible:
     case SemIR::InstConstantKind::Always:
     case SemIR::InstConstantKind::AlwaysUnique:
@@ -137,7 +136,8 @@ struct FunctionTypeForEvalConstantInstImpl<InstT, true, false> {
 template <typename InstT>
 struct FunctionTypeForEvalConstantInstImpl<InstT, true, true> {
   // Can be evaluated, evaluation needs InstId.
-  using Type = auto(Context& context, SemIR::InstId inst_id, InstT inst)
+  using Type = auto(Context& context, SemIR::ImportIRId import_ir_id,
+                    SemIR::InstId source_inst_id, InstT inst)
       -> ConstantEvalResult;
 };
 template <typename InstT>

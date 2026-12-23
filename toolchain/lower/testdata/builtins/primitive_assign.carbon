@@ -50,32 +50,32 @@ fn TestAssignPointer(ref a: i32*, b: i32*) { AssignPointer(ref a, b); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!35}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!36}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !34 = !DIFile(filename: "primitive_assign.carbon", directory: "")
-// CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !36 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !37 = !{null, !36, !36}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !35 = !DIFile(filename: "primitive_assign.carbon", directory: "")
+// CHECK:STDOUT: !36 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !35, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !37 = !{null, !6, !6}
 // CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
 // CHECK:STDOUT: !39 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !40 = !{null, !39, !39}
 // CHECK:STDOUT: !41 = !DISubroutineType(types: !40)
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "TestAssignInt", linkageName: "_CTestAssignInt.Main", scope: null, file: !34, line: 17, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !52)
-// CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !36)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 2, scope: !42, type: !36)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "TestAssignInt", linkageName: "_CTestAssignInt.Main", scope: null, file: !35, line: 17, type: !38, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !52)
+// CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !6)
+// CHECK:STDOUT: !44 = !DILocalVariable(arg: 2, scope: !42, type: !6)
 // CHECK:STDOUT: !50 = !DILocation(line: 17, column: 40, scope: !42)
 // CHECK:STDOUT: !51 = !DILocation(line: 17, column: 1, scope: !42)
 // CHECK:STDOUT: !52 = !{!43, !44}
-// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "TestAssignBool", linkageName: "_CTestAssignBool.Main", scope: null, file: !34, line: 20, type: !41, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !63)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "TestAssignBool", linkageName: "_CTestAssignBool.Main", scope: null, file: !35, line: 20, type: !41, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !63)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !39)
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 2, scope: !53, type: !39)
 // CHECK:STDOUT: !61 = !DILocation(line: 20, column: 43, scope: !53)
 // CHECK:STDOUT: !62 = !DILocation(line: 20, column: 1, scope: !53)
 // CHECK:STDOUT: !63 = !{!54, !55}
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "TestAssignPointer", linkageName: "_CTestAssignPointer.Main", scope: null, file: !34, line: 23, type: !41, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !74)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "TestAssignPointer", linkageName: "_CTestAssignPointer.Main", scope: null, file: !35, line: 23, type: !41, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !74)
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !39)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 2, scope: !64, type: !39)
 // CHECK:STDOUT: !72 = !DILocation(line: 23, column: 46, scope: !64)

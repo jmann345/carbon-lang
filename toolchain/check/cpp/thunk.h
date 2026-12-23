@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_THUNK_H_
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclarationName.h"
 #include "clang/AST/TypeBase.h"
 #include "toolchain/check/context.h"
@@ -163,6 +164,11 @@ struct CppCalleeFunctionInfo {
   bool has_simple_return_type;
 };
 
+// Whether a C++ type has the same ABI when passed by value in Carbon.
+// Only pointers and 32- or 64-bit builtin integers are considered.
+auto IsSimpleCppValueAbiType(clang::ASTContext& ast_context,
+                             clang::QualType type) -> bool;
+
 // Returns whether, with C++ exceptions enabled, a callee of function type
 // `function_type` is potentially throwing, so that its calls must cross the
 // language boundary through a fenced thunk
@@ -183,7 +189,8 @@ auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
 // Returns whether the given C++ imported function requires a C++ thunk to be
 // used to call it. A C++ thunk is required for functions whose ABI uses any
 // type except void, pointer and reference types, and signed 32-bit and 64-bit
-// integers.
+// integers, and for the functions of namespace `std` that Clang expands in
+// place, such as `std::move`.
 auto IsCppThunkRequired(Context& context,
                         const CppCalleeFunctionInfo& callee_info) -> bool;
 

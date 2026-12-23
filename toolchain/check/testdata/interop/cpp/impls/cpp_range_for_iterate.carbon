@@ -315,7 +315,7 @@ import Core library "cpp_range_for_iterate";
 import Cpp inline '''c++
 template <typename T>
 struct B {
-  // CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+21]]:17
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+25]]:17
   // CHECK:STDERR:        │ struct B {
   // CHECK:STDERR:        ·        ┬
   // CHECK:STDERR:        ·        ╰──┤ in instantiation of template class 'B<int>' requested here
@@ -327,6 +327,10 @@ struct B {
   // CHECK:STDERR:        ·                 │  ┃        'sizeof(int) == 0': B cannot be instantiated
   // CHECK:STDERR:        ·                 │  ┃        [CppInteropParseError]
   // CHECK:STDERR:        ·                 ╰────┤ expression evaluates to '4 == 0' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   Core.AssertIsNotRange(Cpp.BInt);
+  // CHECK:STDERR:        ·   ───────────────┬───────────────
+  // CHECK:STDERR:        ·                  ╰──┤ in completion of type `Cpp.B` here [InTypeCompletion]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
   // CHECK:STDERR:        │ fn AssertIsNotRange(unused generic S: IsRange where .Result = false) {}
@@ -356,7 +360,7 @@ import Core library "cpp_range_for_iterate";
 import Cpp inline '''c++
 template <typename T>
 class BadRange {
-  // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+21]]:17
+  // CHECK:STDERR:        ╭─┤ fail_instantiation_error_with_members.carbon:[[@LINE+26]]:17
   // CHECK:STDERR:        │ class BadRange {
   // CHECK:STDERR:        ·       ┬
   // CHECK:STDERR:        ·       ╰──┤ in instantiation of template class 'BadRange<int>' requested here
@@ -368,6 +372,11 @@ class BadRange {
   // CHECK:STDERR:        ·                 │  ┃        'sizeof(int) == 0': BadRange cannot be instantiated
   // CHECK:STDERR:        ·                 │  ┃        [CppInteropParseError]
   // CHECK:STDERR:        ·                 ╰────┤ expression evaluates to '4 == 0' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   Core.AssertIsNotRange(Cpp.BadRangeInt);
+  // CHECK:STDERR:        ·   ───────────────────┬──────────────────
+  // CHECK:STDERR:        ·                      ╰──┤ in completion of type `Cpp.BadRange` here
+  // CHECK:STDERR:        ·                         │ [InTypeCompletion]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ cpp_range_for_iterate.carbon
   // CHECK:STDERR:        │ fn AssertIsNotRange(unused generic S: IsRange where .Result = false) {}

@@ -1,0 +1,106 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/tuple/from_global_elements.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/tuple/from_global_elements.carbon
+
+var pair: (i32, i32);
+
+fn TakeTuple(t: (i32, i32));
+fn TakeStruct(s: {.a: i32, .b: (i32, i32)});
+
+// The elements of the literals are references that are constants, but the values
+// there are read when the function runs.
+fn Run() {
+  TakeTuple((pair.1, pair.0));
+  TakeStruct({.a = pair.0, .b = (pair.1, 1)});
+}
+
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'from_global_elements.carbon'
+// CHECK:STDOUT: source_filename = "from_global_elements.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @_Cpair.Main = global { i32, i32 } zeroinitializer
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CTakeTuple.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CTakeStruct.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @main() #0 !dbg !28 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %tuple.loc21 = alloca { i32, i32 }, align 4, !dbg !31
+// CHECK:STDOUT:   %tuple.loc22 = alloca { i32, i32 }, align 4, !dbg !35
+// CHECK:STDOUT:   %struct = alloca { i32, ptr }, align 8, !dbg !36
+// CHECK:STDOUT:   %.loc21_18 = load i32, ptr getelementptr inbounds nuw (i8, ptr @_Cpair.Main, i64 4), align 4, !dbg !29
+// CHECK:STDOUT:   %.loc21_26 = load i32, ptr @_Cpair.Main, align 4, !dbg !30
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc21), !dbg !31
+// CHECK:STDOUT:   %tuple.loc211 = getelementptr inbounds nuw i8, ptr %tuple.loc21, i64 0, !dbg !31
+// CHECK:STDOUT:   store i32 %.loc21_18, ptr %tuple.loc211, align 4, !dbg !31
+// CHECK:STDOUT:   %tuple.loc212 = getelementptr inbounds nuw i8, ptr %tuple.loc21, i64 4, !dbg !31
+// CHECK:STDOUT:   store i32 %.loc21_26, ptr %tuple.loc212, align 4, !dbg !31
+// CHECK:STDOUT:   call void @_CTakeTuple.Main(ptr %tuple.loc21), !dbg !32
+// CHECK:STDOUT:   %.loc22_24 = load i32, ptr @_Cpair.Main, align 4, !dbg !33
+// CHECK:STDOUT:   %.loc22_38 = load i32, ptr getelementptr inbounds nuw (i8, ptr @_Cpair.Main, i64 4), align 4, !dbg !34
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc22), !dbg !35
+// CHECK:STDOUT:   %tuple.loc223 = getelementptr inbounds nuw i8, ptr %tuple.loc22, i64 0, !dbg !35
+// CHECK:STDOUT:   store i32 %.loc22_38, ptr %tuple.loc223, align 4, !dbg !35
+// CHECK:STDOUT:   %tuple.loc224 = getelementptr inbounds nuw i8, ptr %tuple.loc22, i64 4, !dbg !35
+// CHECK:STDOUT:   store i32 1, ptr %tuple.loc224, align 4, !dbg !35
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct), !dbg !36
+// CHECK:STDOUT:   %struct5 = getelementptr inbounds nuw i8, ptr %struct, i64 0, !dbg !36
+// CHECK:STDOUT:   store i32 %.loc22_24, ptr %struct5, align 4, !dbg !36
+// CHECK:STDOUT:   %struct6 = getelementptr inbounds nuw i8, ptr %struct, i64 8, !dbg !36
+// CHECK:STDOUT:   store ptr %tuple.loc22, ptr %struct6, align 8, !dbg !36
+// CHECK:STDOUT:   call void @_CTakeStruct.Main(ptr %struct), !dbg !37
+// CHECK:STDOUT:   ret i32 0, !dbg !38
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !41 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !43
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!21}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !20 = !DIFile(filename: "from_global_elements.carbon", directory: "")
+// CHECK:STDOUT: !21 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !20, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !26 = !{!22}
+// CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
+// CHECK:STDOUT: !28 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !20, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !29 = !DILocation(line: 21, column: 14, scope: !28)
+// CHECK:STDOUT: !30 = !DILocation(line: 21, column: 22, scope: !28)
+// CHECK:STDOUT: !31 = !DILocation(line: 21, column: 13, scope: !28)
+// CHECK:STDOUT: !32 = !DILocation(line: 21, column: 3, scope: !28)
+// CHECK:STDOUT: !33 = !DILocation(line: 22, column: 20, scope: !28)
+// CHECK:STDOUT: !34 = !DILocation(line: 22, column: 34, scope: !28)
+// CHECK:STDOUT: !35 = !DILocation(line: 22, column: 33, scope: !28)
+// CHECK:STDOUT: !36 = !DILocation(line: 22, column: 14, scope: !28)
+// CHECK:STDOUT: !37 = !DILocation(line: 22, column: 3, scope: !28)
+// CHECK:STDOUT: !38 = !DILocation(line: 20, column: 1, scope: !28)
+// CHECK:STDOUT: !39 = !{null}
+// CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
+// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !20, type: !40, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !43 = !DILocation(line: 0, scope: !41)
+// CHECK:STDOUT:

@@ -176,9 +176,9 @@ fn Test(ref a: Cpp.ns.MemberOnly, ref b: Cpp.ns.MemberOnly) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -201,9 +201,9 @@ fn Test(ref a: Cpp.ns.NoSwap, ref b: Cpp.ns.NoSwap) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -226,9 +226,9 @@ fn Test(ref a: Cpp.ns.Ambiguous, ref b: Cpp.ns.Ambiguous) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -256,9 +256,9 @@ fn Test(ref a: Cpp.del.Deleted, ref b: Cpp.del.Deleted) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -283,9 +283,9 @@ fn Test(a: Cpp.ns.Incomplete*, b: Cpp.ns.Incomplete*) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref *a, ref *b);
@@ -311,9 +311,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic.carbon
   // CHECK:STDERR:        │ fn SwapAny[T: Core.Swap](ref a: T, ref b: T) {
-  // CHECK:STDERR:        · ───────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   SwapAny(ref a, ref b);
@@ -327,10 +327,10 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.084: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.57f: %Swap.WithSelf.Op.type.084 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.import_ref.66a [concrete]
+// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type.40fede.1: type = fn_type @swap.1 [concrete]
 // CHECK:STDOUT:   %swap.462d58.1: %swap.type.40fede.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type.7bf792.1: type = fn_type @swap__carbon_thunk.1 [concrete]
@@ -338,9 +338,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %Op.type.ca6261.1: type = fn_type @Op.1 [concrete]
 // CHECK:STDOUT:   %Op.743f40.1: %Op.type.ca6261.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.a77876.1: <witness> = custom_witness (%Op.743f40.1), @Swap [concrete]
-// CHECK:STDOUT:   %Swap.facet.872: %Swap.type = facet_value %Adl, (%custom_witness.a77876.1) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.88b: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.872) [concrete]
-// CHECK:STDOUT:   %.5bd: type = fn_type_with_self_type %Swap.WithSelf.Op.type.88b, %Swap.facet.872 [concrete]
+// CHECK:STDOUT:   %Swap.facet.d80: %Swap.type = facet_value %Adl, (%custom_witness.a77876.1) [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.045: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.d80) [concrete]
+// CHECK:STDOUT:   %.5d1: type = fn_type_with_self_type %Swap.WithSelf.Op.type.045, %Swap.facet.d80 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -353,8 +353,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.8f5: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.import_ref.66a: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.084) = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.57f)]
+// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
 // CHECK:STDOUT:   %swap.decl.11f6cd.1: %swap.type.40fede.1 = fn_decl @swap.1 [concrete = constants.%swap.462d58.1] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -373,9 +373,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %a.ref: ref %Adl = name_ref a, %a
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.8f5 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.5bd = impl_witness_access constants.%custom_witness.a77876.1, element0 [concrete = constants.%Op.743f40.1]
+// CHECK:STDOUT:   %impl.elem0: %.5d1 = impl_witness_access constants.%custom_witness.a77876.1, element0 [concrete = constants.%Op.743f40.1]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %b.ref: ref %Adl = name_ref b, %b
 // CHECK:STDOUT:   %.loc9: %Adl = ref_tag %b.ref
@@ -392,10 +392,10 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.084: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.57f: %Swap.WithSelf.Op.type.084 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.import_ref.66a [concrete]
+// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
 // CHECK:STDOUT:   %swap: %swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type: type = fn_type @swap__carbon_thunk [concrete]
@@ -403,9 +403,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %Op.type: type = fn_type @Op [concrete]
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.a77: <witness> = custom_witness (%Op), @Swap [concrete]
-// CHECK:STDOUT:   %Swap.facet.f0f: %Swap.type = facet_value %Both.d8e, (%custom_witness.a77) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.899: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.f0f) [concrete]
-// CHECK:STDOUT:   %.86a: type = fn_type_with_self_type %Swap.WithSelf.Op.type.899, %Swap.facet.f0f [concrete]
+// CHECK:STDOUT:   %Swap.facet.5b2: %Swap.type = facet_value %Both.d8e, (%custom_witness.a77) [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.377: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.5b2) [concrete]
+// CHECK:STDOUT:   %.321: type = fn_type_with_self_type %Swap.WithSelf.Op.type.377, %Swap.facet.5b2 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -415,8 +415,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.8f5: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.import_ref.66a: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.084) = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.57f)]
+// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -434,9 +434,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %a.ref: ref %Both.d8e = name_ref a, %a
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc10_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.8f5 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc10_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.86a = impl_witness_access constants.%custom_witness.a77, element0 [concrete = constants.%Op]
+// CHECK:STDOUT:   %impl.elem0: %.321 = impl_witness_access constants.%custom_witness.a77, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %b.ref: ref %Both.d8e = name_ref b, %b
 // CHECK:STDOUT:   %.loc10: %Both.d8e = ref_tag %b.ref
@@ -458,8 +458,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %Op.type.ca6261.1: type = fn_type @Op.1 [concrete]
 // CHECK:STDOUT:   %Op.743f40.1: %Op.type.ca6261.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.a77876.1: <witness> = custom_witness (%Op.743f40.1), @Swap [concrete]
-// CHECK:STDOUT:   %Swap.facet.872: %Swap.type = facet_value %Adl, (%custom_witness.a77876.1) [concrete]
-// CHECK:STDOUT:   %SwapAny.specific_fn.fd9: <specific function> = specific_function %SwapAny, @SwapAny(%Swap.facet.872) [concrete]
+// CHECK:STDOUT:   %Swap.facet.d80: %Swap.type = facet_value %Adl, (%custom_witness.a77876.1) [concrete]
+// CHECK:STDOUT:   %SwapAny.specific_fn.775: <specific function> = specific_function %SwapAny, @SwapAny(%Swap.facet.d80) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -474,15 +474,15 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %b.ref: ref %Adl = name_ref b, %b
 // CHECK:STDOUT:   %.loc10_18: %Adl = ref_tag %b.ref
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Swap.facet.loc10_23.1: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %.loc10_23.1: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.1 [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %Swap.facet.loc10_23.2: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %.loc10_23.2: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.2 [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %Swap.facet.loc10_23.3: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %.loc10_23.3: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.3 [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %Swap.facet.loc10_23.4: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %.loc10_23.4: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.4 [concrete = constants.%Swap.facet.872]
-// CHECK:STDOUT:   %SwapAny.specific_fn.loc10: <specific function> = specific_function %SwapAny.ref.loc10, @SwapAny(constants.%Swap.facet.872) [concrete = constants.%SwapAny.specific_fn.fd9]
+// CHECK:STDOUT:   %Swap.facet.loc10_23.1: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %.loc10_23.1: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.1 [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %Swap.facet.loc10_23.2: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %.loc10_23.2: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.2 [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %Swap.facet.loc10_23.3: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %.loc10_23.3: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.3 [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %Swap.facet.loc10_23.4: %Swap.type = facet_value constants.%Adl, (constants.%custom_witness.a77876.1) [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %.loc10_23.4: %Swap.type = converted constants.%Adl, %Swap.facet.loc10_23.4 [concrete = constants.%Swap.facet.d80]
+// CHECK:STDOUT:   %SwapAny.specific_fn.loc10: <specific function> = specific_function %SwapAny.ref.loc10, @SwapAny(constants.%Swap.facet.d80) [concrete = constants.%SwapAny.specific_fn.775]
 // CHECK:STDOUT:   %SwapAny.call.loc10: init %empty_tuple.type = call %SwapAny.specific_fn.loc10(%a.ref, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

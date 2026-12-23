@@ -16,51 +16,8 @@ namespace Carbon::Check {
 
 // Description of the target of a conversion.
 struct ConversionTarget {
-  enum Kind : int8_t {
-    // Perform no conversion. The source expression must already have type
-    // `type_id`.
-    NoOp,
-    // Convert to a value of type `type_id`.
-    Value,
-    // Convert to either a value or a reference of type `type_id`.
-    ValueOrRef,
-    // Convert to a durable reference of type `type_id`.
-    DurableRef,
-    // Convert to a reference, suitable for binding to a reference parameter.
-    // This allows both durable and ephemeral references. The restriction that
-    // only a `ref self` parameter can bind to an ephemeral reference is
-    // enforced separately when handling `ref` tags on call arguments.
-    RefParam,
-    // Equivalent to RefParam, except that the source expression is not required
-    // to be marked with a `ref` tag, such as an argument to a `ref self`
-    // parameter or an operator operand.
-    UnmarkedRefParam,
-    // Convert to a reference of type `type_id`, for use as the argument to a
-    // C++ thunk.
-    CppThunkRef,
-    // Convert for an explicit `as` cast. This allows any expression category
-    // as the result, and uses the `As` interface instead of the `ImplicitAs`
-    // interface.
-    ExplicitAs,
-    // Convert for an explicit `unsafe as` cast. This allows any expression
-    // category as the result, and uses the `UnsafeAs` interface instead of the
-    // `As` or `ImplicitAs` interface.
-    ExplicitUnsafeAs,
-    // The result of the conversion is discarded. It can't be an initializing
-    // expression, but can be anything else.
-    Discarded,
-    // Convert to an initializing expression that uses `type_id`'s initializing
-    // representation. The resulting expression will usually be a
-    // repr-initializing expression, but may be an in-place initializing
-    // expression if the source expression was. If `storage_id` is present, it
-    // is used as the storage argument for the converted expression, and it must
-    // be present if the initializing representation might be in-place.
-    Initializing,
-    // Convert to an in-place initializing expression whose storage is
-    // designated by `storage_id` (which must not be `None`).
-    InPlaceInitializing,
-    Last = InPlaceInitializing
-  };
+  using Kind = SemIR::ConversionTargetKind;
+
   // The kind of the target for this conversion.
   Kind kind;
   // The target type for the conversion.
@@ -74,23 +31,26 @@ struct ConversionTarget {
   // depends on. This block will be spliced or merged before any reference to
   // `storage_id`, and may be discarded if `storage_id` is not accessed.
   PendingBlock* storage_access_block = nullptr;
-  // For an initializer during template instantiation, the replacements for
-  // already-spliced storage arguments are written here, for use in the action
-  // result.
-  llvm::MutableArrayRef<SemIR::InstId> template_storage_args = {};
   // Whether failure of conversion is an error and is diagnosed to the user.
   // When looking for a possible conversion but with graceful fallback,
   // `diagnose` should be false. If `diagnose` is false, an `ErrorInst` may be
   // returned, but it must be discarded.
   bool diagnose = true;
+  // Whether this is an argument of a call to a function imported from C++.
+  bool is_cpp_argument = false;
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {
-    return kind == Initializing || kind == InPlaceInitializing;
+    return kind == Kind::Initializing || kind == Kind::InPlaceInitializing;
+  }
+  // Is a reference being bound to the object that this expression refers to?
+  auto is_ref_binding() const -> bool {
+    return kind == Kind::DurableRef || kind == Kind::RefParam ||
+           kind == Kind::UnmarkedRefParam;
   }
   // Is this some kind of explicit `as` conversion?
   auto is_explicit_as() const -> bool {
-    return kind == ExplicitAs || kind == ExplicitUnsafeAs;
+    return kind == Kind::ExplicitAs || kind == Kind::ExplicitUnsafeAs;
   }
 };
 
@@ -283,96 +243,11 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
                        SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId;
 
-// The storage protocol of an action that initializes from an initializer in a
-// template and is performed in each specific, as `InitializeAction` and
-// `AssignAction` are. Each storage argument of the initializer is an
-// instruction of the template's body, which every specific shares, so the
-// action has one result for each of them, and the template's storage argument
-// is replaced by a splice of that result.
-
-// Returns the type of such an action: a tuple of `InstType`s, one for the
-// action's own result and one for each storage argument of `init_id`.
-auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
-                               SemIR::InstId init_id) -> SemIR::TypeId;
-
-// Replaces each storage argument of `init_id` with a splice of the matching
-// result of `action_id`, in `target.storage_access_block`, and returns the
-// action's own result, element 0.
-auto SpliceTemplateStorageArgs(Context& context, SemIR::LocId loc_id,
-                               const ConversionTarget& target,
-                               SemIR::InstId init_id, SemIR::InstId action_id)
-    -> SemIR::InstId;
-
-// In a specific, converts `expr_id` to the initializer `target`, whose
-// `template_storage_args` receives the storage of each spliced storage
-// argument that the conversion fills. As `Convert` does, it first diagnoses
-// an `expr_id` that names or holds a structural requirement and converts an
-// error in its place.
-auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
-                                   SemIR::InstId expr_id,
-                                   ConversionTarget target) -> SemIR::InstId;
-
-// In a specific, puts a temporary in each result for a storage argument of
-// `template_init_id` that is still empty. `result_ids[0]` is the action's own
-// result. `result_ids` has at most one element for each storage argument plus
-// one; a storage argument beyond its end is skipped.
-auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
-                             SemIR::LocId loc_id,
-                             const ConversionTarget& target,
-                             SemIR::InstId template_init_id,
-                             llvm::MutableArrayRef<SemIR::InstId> result_ids)
+// Replaces each temporary that is the storage argument of the initializer that
+// `init_id` is, or of one that it holds as a tuple or struct literal, with a
+// splice of a `TemporaryStorageAction`.
+auto SpliceTemporaryStorageArgs(Context& context, SemIR::InstId init_id)
     -> void;
-
-// While an action that initializes from a template initializer builds a call in
-// a specific, gives the storage of a `var` parameter to the action's results
-// when the parameter's argument has a spliced storage argument of the action's
-// initializer, so that the argument is initialized in the parameter as in
-// concrete code. The result receives the parameter's `VarStorage`, or the
-// element of it that the storage argument initializes. An operand that depends
-// on the template is already its value in the specific, so its storage
-// arguments are instructions of the specific, which a conversion overwrites in
-// place, and the scope does not hold them. A call's argument is converted with
-// a target of its own, so the results reach that conversion only through this
-// scope, which the action owns for the duration of its conversion and which
-// `GetActionStorageArgs` consults.
-//
-// A delayed action that is performed meanwhile, by `PerformDelayedAction`,
-// holds an empty scope, so it never sees the outer action's results. An action
-// that is performed immediately while a call is built still sees them, but
-// its initializers are not instructions of the outer action's template, so
-// none of its storage arguments matches one of them.
-class ActionStorageScope {
- public:
-  // Makes no scope active until destroyed.
-  explicit ActionStorageScope(Context& context);
-  // Makes the spliced storage arguments of `template_init_id`, an initializer
-  // in a template, active with the results that receive their storage.
-  ActionStorageScope(Context& context, SemIR::InstId template_init_id,
-                     llvm::MutableArrayRef<SemIR::InstId> result_ids);
-  ActionStorageScope(const ActionStorageScope&) = delete;
-  auto operator=(const ActionStorageScope&) -> ActionStorageScope& = delete;
-  ~ActionStorageScope();
-
-  auto storage_arg_ids() const -> llvm::ArrayRef<SemIR::InstId> {
-    return storage_arg_ids_;
-  }
-  auto result_ids() const -> llvm::MutableArrayRef<SemIR::InstId> {
-    return result_ids_;
-  }
-
- private:
-  Context* context_;
-  ActionStorageScope* previous_;
-  llvm::SmallVector<SemIR::InstId> storage_arg_ids_;
-  llvm::MutableArrayRef<SemIR::InstId> result_ids_;
-};
-
-// Returns the active scope's results if a storage argument of `init_id`, or of
-// an element of a tuple or struct literal that it is, is one of the scope's
-// storage arguments. Otherwise, including when no scope is active, returns an
-// empty array.
-auto GetActionStorageArgs(Context& context, SemIR::InstId init_id)
-    -> llvm::MutableArrayRef<SemIR::InstId>;
 
 }  // namespace Carbon::Check
 

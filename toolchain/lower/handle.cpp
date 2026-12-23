@@ -131,6 +131,14 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     auto target_type = context.GetTypeIdOfInst(inst_id);
     auto source_repr = context.GetValueRepr(source_type).repr;
     auto target_repr = context.GetValueRepr(target_type).repr;
+    if (source_repr.kind == SemIR::ValueRepr::Unknown &&
+        source_type.file->types().Is<SemIR::PointerType>(source_type.type_id)) {
+      // A generic does not require the type of an address, such as `const T*`
+      // for `&self`, to be complete in each specific, so its representation can
+      // be unknown here. It is a copy for every pointer type.
+      source_repr = {.kind = SemIR::ValueRepr::Copy,
+                     .type_id = source_type.type_id};
+    }
     if (source_repr.kind == SemIR::ValueRepr::Pointer &&
         target_repr.kind == SemIR::ValueRepr::Copy) {
       CheckCopyValueIsObject(context, target_type, target_repr);

@@ -5,9 +5,11 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_INST_KIND_H_
 #define CARBON_TOOLCHAIN_SEM_IR_INST_KIND_H_
 
+#include <array>
 #include <concepts>
 #include <cstdint>
 #include <optional>
+#include <variant>
 
 #include "common/enum_base.h"
 #include "toolchain/parse/node_ids.h"
@@ -184,17 +186,12 @@ enum class InstConstantKind : int8_t {
   // operands, but never a concrete constant inst.
   TemplateOnly,
   // This instruction is a metaprogramming or template instantiation action that
-  // generates and returns a tuple containing one or more instruction values.
-  // Like `SymbolicOnly`, it may be a symbolic constant inst depending on its
-  // operands, but never a concrete constant inst. The instruction may or may
-  // not have a concrete constant value that is a tuple of generated
-  // instructions. Constant evaluation support for types with this constant kind
-  // is provided automatically, by calling `PerformDelayedAction`.
-  MultiInstAction,
-  // This instruction is a metaprogramming or template instantiation action that
-  // generates and returns an instruction value. Like `MultiInstAction`, but
-  // optimized for the common case where the result is only a single
-  // instruction, in order to avoid creating an unnecessary 1-tuple.
+  // generates and returns an instruction value. Like `SymbolicOnly`, it may be
+  // a symbolic constant inst depending on its operands, but never a concrete
+  // constant inst. The instruction may or may not have a concrete constant
+  // value that is the generated instruction. Constant evaluation support for
+  // types with this constant kind is provided automatically, by calling
+  // `PerformDelayedAction`.
   InstAction,
   // This instruction's operands determine whether it has a constant value,
   // whether it is a constant inst, and/or whether it results in a compile-time
@@ -285,6 +282,7 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
             : InstConstantNeedsInstIdKind::No;
     bool action_needs_specific_id = false;
     TerminatorKind terminator_kind = TerminatorKind::NotTerminator;
+    bool implied_period_self = false;
     bool is_lowered = true;
     bool deduce_through = false;
     bool has_cleanup = false;
@@ -335,8 +333,7 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
 
   // Returns whether this instruction kind is an action instruction.
   auto is_action() const -> bool {
-    return constant_kind() == InstConstantKind::InstAction ||
-           constant_kind() == InstConstantKind::MultiInstAction;
+    return constant_kind() == InstConstantKind::InstAction;
   }
 
   // Returns whether we need an `InstId` referring to the instruction to
@@ -368,6 +365,12 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
   // terminator instruction.
   auto terminator_kind() const -> TerminatorKind {
     return definition_info(*this).terminator_kind;
+  }
+
+  // Returns whether the inst has an implied dependence on `.Self`, even when
+  // its operands are concrete.
+  auto implied_period_self() const -> bool {
+    return definition_info(*this).implied_period_self;
   }
 
   // Returns true if `Instruction(A)` == `Instruction(B)` allows deduction to
@@ -457,8 +460,7 @@ class InstKind::Definition : public InstKind {
 
   // Returns whether this instruction kind is an action instruction.
   constexpr auto is_action() const -> bool {
-    return constant_kind() == InstConstantKind::InstAction ||
-           constant_kind() == InstConstantKind::MultiInstAction;
+    return constant_kind() == InstConstantKind::InstAction;
   }
 
   // Returns whether constant evaluation of this instruction needs an InstId.
@@ -475,6 +477,12 @@ class InstKind::Definition : public InstKind {
   // InstKind::terminator_kind().
   constexpr auto terminator_kind() const -> TerminatorKind {
     return info_.terminator_kind;
+  }
+
+  // Returns whether the inst has an implied dependence on `.Self`, even when
+  // its operands are concrete.
+  constexpr auto implied_period_self() const -> bool {
+    return info_.implied_period_self;
   }
 
   // Returns true if the instruction is lowered.

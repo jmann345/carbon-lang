@@ -44,8 +44,8 @@ union U {
 fn F(u: U) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_non_friend.carbon:[[@LINE+11]]:10
   // CHECK:STDERR:        │   private var word: i32;
-  // CHECK:STDERR:        ·               ────┬────
-  // CHECK:STDERR:        ·                   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·               ──┬─
+  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return u.word;
   // CHECK:STDERR:        ·          ━━━┳━━
@@ -54,6 +54,43 @@ fn F(u: U) -> i32 {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return u.word;
+}
+
+// --- init_private_field_in_union.carbon
+library "[[@TEST_NAME]]";
+
+union U {
+  private var word: i32;
+  var other: i32;
+
+  fn Make() -> U { return {.word = 1}; }
+}
+
+fn F() {
+  var unused u: U = {.other = 1};
+}
+
+// --- fail_init_private_field.carbon
+library "[[@TEST_NAME]]";
+
+union U {
+  private var word: i32;
+  var other: i32;
+}
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_init_private_field.carbon:[[@LINE+11]]:21
+  // CHECK:STDERR:        │   private var word: i32;
+  // CHECK:STDERR:        ·               ──┬─
+  // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   var unused u: U = {.word = 1};
+  // CHECK:STDERR:        ·                     ━┳━━━━━━━━━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot access private member `word` of type `U`
+  // CHECK:STDERR:        ·                         ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var unused u: U = {.word = 1};
 }
 
 // --- fail_friend_var.carbon

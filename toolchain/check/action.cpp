@@ -110,7 +110,8 @@ template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
            SameAsOneOf<IdT, SemIR::IdAndKind::NoneType, SemIR::AbsoluteInstId,
                        SemIR::BoolValue, SemIR::CallParamIndex,
-                       SemIR::ClangDeclId, SemIR::ElementIndex, SemIR::NameId>
+                       SemIR::ClangDeclId, SemIR::ConversionTargetKind,
+                       SemIR::ElementIndex, SemIR::NameId>
 static auto OperandDependenceInSpecific(const SemIR::File& /*sem_ir*/,
                                         SemIR::SpecificId /*specific_id*/,
                                         IdT /*id*/)
@@ -289,6 +290,10 @@ static auto RefineTypedOperand(Context& context, SemIR::LocId /*loc_id*/,
   if (!inst_id.has_value()) {
     return SemIR::InstId::None;
   }
+
+  // An initializer in the template's body is shared by every specific, so give
+  // each specific storage of its own for it.
+  SpliceTemporaryStorageArgs(context, inst_id);
 
   // TODO: Can we delete this check?
   if (context.insts().Is<SemIR::SpliceInst>(inst_id)) {

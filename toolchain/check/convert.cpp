@@ -29,6 +29,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pending_block.h"
@@ -57,38 +58,33 @@
 
 namespace Carbon::Check {
 
-namespace {
-// Information about the kind of instruction referred to by a storage argument.
-struct StorageArgKind {
-  enum Kind { Temporary, Splice, Other };
-
-  // The kind of storage argument.
-  Kind kind;
-  // For a spliced argument in a template, the splice index. Otherwise 0.
-  int index = 0;
-};
-}  // namespace
-
-// Returns information about the kind of instruction referred to by a storage
-// argument.
-static auto GetStorageArgKind(const SemIR::File& sem_ir,
-                              SemIR::InstId storage_arg_id) -> StorageArgKind {
-  if (sem_ir.insts().Is<SemIR::TemporaryStorage>(storage_arg_id)) {
-    return {.kind = StorageArgKind::Temporary};
+// Returns the instruction that a storage argument refers to, looking through
+// the blocks that compute it. While an action is performed in a specific, also
+// looks through a splice in the template's body, which has a value there.
+static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
+    -> SemIR::InstId {
+  const auto& sem_ir = context.sem_ir();
+  while (true) {
+    auto inst = sem_ir.insts().Get(storage_arg_id);
+    if (auto splice_block = inst.TryAs<SemIR::SpliceBlock>()) {
+      storage_arg_id = splice_block->result_id;
+      continue;
+    }
+    auto splice_inst = inst.TryAs<SemIR::SpliceInst>();
+    if (!splice_inst) {
+      return storage_arg_id;
+    }
+    auto specific = context.delayed_action_specific();
+    auto [const_ir, const_id] = SemIR::GetConstantValueInSpecific(
+        sem_ir, specific.specific_id, sem_ir, splice_inst->inst_id,
+        specific.pack_index);
+    CARBON_CHECK(const_ir == &sem_ir, "Storage in another file");
+    if (!const_id.is_concrete() || const_id == SemIR::ErrorInst::ConstantId) {
+      return storage_arg_id;
+    }
+    storage_arg_id =
+        sem_ir.constant_values().GetInstAs<SemIR::InstValue>(const_id).inst_id;
   }
-
-  auto storage_id = storage_arg_id;
-  if (auto splice_block =
-          sem_ir.insts().TryGetAs<SemIR::SpliceBlock>(storage_id)) {
-    storage_id = splice_block->result_id;
-  }
-  if (auto splice_inst =
-          sem_ir.insts().TryGetAs<SemIR::SpliceInst>(storage_id)) {
-    auto tuple_access =
-        sem_ir.insts().GetAs<SemIR::TupleAccess>(splice_inst->inst_id);
-    return {.kind = StorageArgKind::Splice, .index = tuple_access.index.index};
-  }
-  return {.kind = StorageArgKind::Other};
 }
 
 // Updates the storage argument of an initializer to refer to the storage of the
@@ -99,14 +95,11 @@ static auto GetStorageArgKind(const SemIR::File& sem_ir,
 // - If `target.storage_id` is None or the initializing expression `init_id`
 //   doesn't have a storage argument, has no effect.
 // - If `init_id`'s storage argument refers to a temporary, overwrites it with
-//   the inst at `target.storage_id`.
-// - If `init_id`'s storage argument refers to a splice, then we are performing
-//   instantiation of an initialization action; the storage for that slice is
-//   tracked in the `template_storage_args` on the `ConversionTarget` instead of
-//   modifying the template's IR.
+//   the inst at `target.storage_id`. In an action, that temporary is the
+//   specific's own, not an instruction of the template's body.
 // - Otherwise, `init_id`'s storage argument is assumed to have already been set
 //   to the correct storage when the instruction was created.
-static auto OverwriteTemporaryStorageArg(SemIR::File& sem_ir,
+static auto OverwriteTemporaryStorageArg(Context& context,
                                          SemIR::InstId init_id,
                                          const ConversionTarget& target)
     -> SemIR::InstId {
@@ -114,51 +107,54 @@ static auto OverwriteTemporaryStorageArg(SemIR::File& sem_ir,
   if (!target.storage_id.has_value()) {
     return SemIR::InstId::None;
   }
-  auto storage_arg_id = FindStorageArgForInitializer(sem_ir, init_id);
+  auto storage_arg_id = FindStorageArgForInitializer(context.sem_ir(), init_id);
   if (!storage_arg_id.has_value() || storage_arg_id == target.storage_id) {
     // This instruction does not refer to a nested storage argument, or already
     // refers to the correct storage.
     return target.storage_id;
   }
 
-  switch (auto kind = GetStorageArgKind(sem_ir, storage_arg_id); kind.kind) {
-    case StorageArgKind::Temporary: {
-      // Replace the temporary in the storage argument with a reference to our
-      // target.
-      return target.storage_access_block->MergeReplacing(storage_arg_id,
-                                                         target.storage_id);
-    }
-
-    case StorageArgKind::Splice: {
-      // If the existing storage refers to an instruction splice, provide the
-      // new storage to template instantiation.
-      CARBON_CHECK(kind.index <
-                   static_cast<int>(target.template_storage_args.size()));
-      auto new_storage_id =
-          target.storage_access_block->MergeInNoBlock(target.storage_id);
-      target.template_storage_args[kind.index] = new_storage_id;
-      return new_storage_id;
-    }
-
-    case StorageArgKind::Other: {
-      // Something else is already in the storage argument: leave it alone.
-      // TODO: Should this happen?
-      // TODO: Should we return the InstId we found in the storage argument
-      // instead of the target's storage?
-      return target.storage_id;
-    }
+  storage_arg_id = ResolveStorageArg(context, storage_arg_id);
+  if (context.insts().Is<SemIR::TemporaryStorage>(storage_arg_id) &&
+      storage_arg_id != target.storage_id) {
+    // Replace the temporary in the storage argument with a reference to our
+    // target.
+    return target.storage_access_block->MergeReplacing(storage_arg_id,
+                                                       target.storage_id);
   }
+
+  // Something else is already in the storage argument: leave it alone.
+  // TODO: Should this happen?
+  // TODO: Should we return the InstId we found in the storage argument
+  // instead of the target's storage?
+  return target.storage_id;
 }
 
 // Walks an expression that might be an initializing expression or might have a
 // compound form that contains initializing expressions, and visits each storage
-// argument found therein.
+// argument found therein that is a temporary or a splice, in the order of
+// evaluation. In a template, an expression that is known only in each specific
+// can be an initializing expression there, so its splice is visited too.
 static auto VisitAllTemporaryStorageArgs(
     Context& context, SemIR::InstId outer_init_id,
     llvm::function_ref<auto(SemIR::InstId)->void> visit) -> void {
-  llvm::SmallVector<SemIR::InstId> worklist = {outer_init_id};
+  const auto& sem_ir = context.sem_ir();
+  // In an action, the elements of a literal in the template's body are
+  // interpreted in the specific.
+  auto specific_id = context.delayed_action_specific().specific_id;
+  // The expressions to walk, and the splices to visit after the expressions
+  // that follow them in the list.
+  struct WorkItem {
+    SemIR::InstId inst_id;
+    bool is_splice = false;
+  };
+  llvm::SmallVector<WorkItem> worklist = {{.inst_id = outer_init_id}};
   while (!worklist.empty()) {
-    auto init_id = worklist.pop_back_val();
+    auto [init_id, is_splice] = worklist.pop_back_val();
+    if (is_splice) {
+      visit(init_id);
+      continue;
+    }
 
     // For a tuple or struct literal, visit its elements. In a specific, an
     // action refers to a literal of the template's body through a
@@ -172,26 +168,104 @@ static auto VisitAllTemporaryStorageArgs(
             context.insts().TryGetAsIfValid<SemIR::AnyCompoundLiteral>(
                 literal_id)) {
       // Reverse the elements so we pop them in order.
-      llvm::append_range(worklist, llvm::reverse(context.inst_blocks().Get(
-                                       compound_lit_inst->elements_id)));
+      for (auto element_id : llvm::reverse(
+               context.inst_blocks().Get(compound_lit_inst->elements_id))) {
+        worklist.push_back({.inst_id = element_id});
+      }
+      continue;
+    }
+
+    auto category =
+        SemIR::GetExprCategory(sem_ir, init_id, &sem_ir, specific_id);
+    if (category == SemIR::ExprCategory::Dependent &&
+        !specific_id.has_value()) {
+      auto splice_id = ResolveStorageArg(context, init_id);
+      if (auto splice =
+              context.insts().TryGetAs<SemIR::SpliceInst>(splice_id)) {
+        worklist.push_back({.inst_id = splice_id, .is_splice = true});
+        // The result of a conversion can be the source, which is evaluated
+        // before the splice.
+        if (auto conversion = context.insts().TryGetAs<SemIR::ConvertAction>(
+                splice->inst_id)) {
+          worklist.push_back({.inst_id = conversion->inst_id});
+        }
+      }
       continue;
     }
 
     // If it's not an initializing expression, it doesn't have a storage
     // argument.
-    auto category = SemIR::GetExprCategory(context.sem_ir(), init_id);
     if (!SemIR::IsInitializerCategory(category)) {
       continue;
     }
 
     // For anything else, check for a storage argument, skipping storage that
     // has already been populated.
-    auto storage_arg_id =
-        FindStorageArgForInitializer(context.sem_ir(), init_id);
+    auto [storage_ir, storage_arg_id] =
+        SemIR::FindStorageArgForInitializerInSpecific(sem_ir, init_id, sem_ir,
+                                                      specific_id);
     if (storage_arg_id.has_value()) {
-      visit(storage_arg_id);
+      CARBON_CHECK(storage_ir == &sem_ir, "Storage in another file");
+      storage_arg_id = ResolveStorageArg(context, storage_arg_id);
+      if (context.insts().IsOneOf<SemIR::TemporaryStorage, SemIR::SpliceInst>(
+              storage_arg_id)) {
+        visit(storage_arg_id);
+      }
     }
   }
+}
+
+auto SpliceTemporaryStorageArgs(Context& context, SemIR::InstId init_id)
+    -> void {
+  VisitAllTemporaryStorageArgs(
+      context, init_id, [&](SemIR::InstId storage_arg_id) {
+        auto storage =
+            context.insts().TryGetAs<SemIR::TemporaryStorage>(storage_arg_id);
+        if (!storage) {
+          return;
+        }
+        auto action_id = AddDependentActionInst<SemIR::TemporaryStorageAction>(
+            context, context.insts().GetCanonicalLocId(storage_arg_id),
+            {.type_id = SemIR::InstType::TypeId,
+             .storage_type_inst_id =
+                 context.types().GetTypeInstId(storage->type_id)});
+        ReplaceInstBeforeConstantUse(
+            context, storage_arg_id,
+            SemIR::SpliceInst{.type_id = storage->type_id,
+                              .inst_id = action_id});
+      });
+}
+
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::TemporaryStorageAction action) -> SemIR::InstId {
+  return AddInst<SemIR::TemporaryStorage>(
+      context, loc_id,
+      {.type_id = context.types().GetTypeIdForTypeInstId(
+           action.storage_type_inst_id)});
+}
+
+// Places the pending instructions in `block`, which compute the storage that
+// `init_id` is about to initialize, in front of the first storage argument of
+// `init_id` in the order of evaluation. Initializers are evaluated before they
+// are converted, and the elements of a literal are converted in the order of
+// the destination's fields, so the instructions would otherwise be added too
+// late for some of them. If there is no storage argument, they stay pending.
+static auto PlacePendingStorage(Context& context, SemIR::InstId init_id,
+                                PendingBlock* block) -> void {
+  if (!block || block->insts().empty()) {
+    return;
+  }
+  VisitAllTemporaryStorageArgs(
+      context, init_id, [&](SemIR::InstId storage_arg_id) {
+        if (!block->insts().empty()) {
+          auto copy = context.insts().GetWithLocId(storage_arg_id);
+          // `storage_arg_id` takes the location of its copy.
+          copy.loc_id = context.insts().GetCanonicalLocId(storage_arg_id);
+          auto copy_id = AddInstInNoBlock(context, copy);
+          block->AddInstId(copy_id);
+          block->MergeReplacing(storage_arg_id, copy_id);
+        }
+      });
 }
 
 // Materializes and returns a temporary initialized from the initializer
@@ -214,7 +288,8 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
   }
 
   CARBON_CHECK(
-      GetStorageArgKind(sem_ir, storage_id).kind != StorageArgKind::Other,
+      (sem_ir.insts().IsOneOf<SemIR::TemporaryStorage, SemIR::SpliceInst>(
+          ResolveStorageArg(context, storage_id))),
       "Storage arg for initializer does not contain a temporary; "
       "initialized multiple times? Have {0}",
       sem_ir.insts().Get(storage_id));
@@ -303,13 +378,13 @@ static auto GetAggregateElementConversionTargetKind(SemIR::File& sem_ir,
     CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Dependent,
                  "Aggregate should not have dependent init kind");
     if (init_repr.kind == SemIR::InitRepr::InPlace) {
-      return ConversionTarget::InPlaceInitializing;
+      return ConversionTarget::Kind::InPlaceInitializing;
     }
-    return ConversionTarget::Initializing;
+    return ConversionTarget::Kind::Initializing;
   }
 
   // Otherwise, we want a value representation for each element.
-  return ConversionTarget::Value;
+  return ConversionTarget::Kind::Value;
 }
 
 namespace {
@@ -345,6 +420,7 @@ static auto GetAggregateLiteralElements(Context& context,
   auto specific_id = SemIR::SpecificId::None;
   if (auto specific_inst = value.TryAs<SemIR::SpecificInst>()) {
     specific_id = specific_inst->specific_id;
+    LoadImportRef(context, specific_inst->inst_id);
     value = context.insts().Get(specific_inst->inst_id);
   }
 
@@ -374,7 +450,6 @@ static auto ConvertAggregateElement(
     SemIR::TypeInstId src_elem_type_inst, const LiteralElements& src_literal,
     ConversionTarget::Kind kind, SemIR::InstId target_id,
     SemIR::TypeInstId target_elem_type_inst, PendingBlock* target_block,
-    llvm::MutableArrayRef<SemIR::InstId> template_storage_args,
     size_t src_field_index, size_t target_field_index, bool diagnose)
     -> SemIR::InstId {
   auto src_elem_type =
@@ -416,7 +491,6 @@ static auto ConvertAggregateElement(
   target.storage_id = MakeElementAccessInst<TargetAccessInstT>(
       context, loc_id, target_id, target_elem_type, *target_block,
       target_field_index);
-  target.template_storage_args = template_storage_args;
   return Convert(context, loc_id, src_elem_id, target);
 }
 
@@ -697,6 +771,9 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
     return_slot_arg_id = target_block->AddInst<SemIR::TemporaryStorage>(
         value_loc_id, {.type_id = target.type_id});
   }
+  if (literal.has_value()) {
+    PlacePendingStorage(context, value_id, target_block);
+  }
 
   // Initialize each element of the array from the corresponding element of the
   // tuple.
@@ -711,9 +788,9 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
     auto init_id =
         ConvertAggregateElement<SemIR::TupleAccess, SemIR::ArrayIndex>(
             context, value_loc_id, value_id, src_type_inst_id, literal,
-            ConversionTarget::InPlaceInitializing, return_slot_arg_id,
-            array_type.element_type_inst_id, target_block,
-            target.template_storage_args, i, i, target.diagnose);
+            ConversionTarget::Kind::InPlaceInitializing, return_slot_arg_id,
+            array_type.element_type_inst_id, target_block, i, i,
+            target.diagnose);
     if (init_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
@@ -754,7 +831,7 @@ static auto ConvertPackLiteralToPack(Context& context,
     // of its pack of types.
     auto element_type_id = GetPackElementTypeId(context, pack_type, index);
     auto converted_id = Convert(context, SemIR::LocId(element_id), element_id,
-                                {.kind = ConversionTarget::Value,
+                                {.kind = ConversionTarget::Kind::Value,
                                  .type_id = element_type_id,
                                  .diagnose = target.diagnose});
     if (converted_id == SemIR::ErrorInst::InstId) {
@@ -828,7 +905,7 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
                                                  .pack_id = value_id,
                                                  .index_id = index_id});
   auto result_id = Convert(context, value_loc_id, element_id,
-                           {.kind = ConversionTarget::Value,
+                           {.kind = ConversionTarget::Kind::Value,
                             .type_id = target_element_type_id,
                             .diagnose = target.diagnose});
   CARBON_CHECK(context.inst_block_stack().is_current_block_reachable() &&
@@ -929,7 +1006,7 @@ static auto InitializeTupleSegment(Context& context, SemIR::PackType src_pack,
                      .pack_id = target.storage_id,
                      .index_id = index_id});
   auto init_id = Convert(context, value_loc_id, src_elem_id,
-                         {.kind = ConversionTarget::InPlaceInitializing,
+                         {.kind = ConversionTarget::Kind::InPlaceInitializing,
                           .type_id = dest_elem_type_id,
                           .storage_id = dest_elem_id,
                           .storage_access_block = &elem_storage_block,
@@ -1049,6 +1126,10 @@ static auto ConvertTupleToTuple(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
+  if (literal.has_value()) {
+    PlacePendingStorage(context, value_id, target.storage_access_block);
+  }
+
   ConversionTarget::Kind inner_kind =
       GetAggregateElementConversionTargetKind(sem_ir, target);
 
@@ -1070,8 +1151,7 @@ static auto ConvertTupleToTuple(Context& context, SemIR::LocId loc_id,
         ConvertAggregateElement<SemIR::TupleAccess, SemIR::TupleAccess>(
             context, value_loc_id, value_id, src_type_inst_id, literal,
             inner_kind, target.storage_id, dest_type_inst_id,
-            target.storage_access_block, target.template_storage_args, i, i,
-            target.diagnose);
+            target.storage_access_block, i, i, target.diagnose);
     if (init_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
@@ -1327,9 +1407,6 @@ static auto ConvertStructToStructOrClass(
   auto& sem_ir = context.sem_ir();
   auto src_elem_fields = sem_ir.struct_type_fields().Get(src_type.fields_id);
   auto dest_elem_fields = sem_ir.struct_type_fields().Get(dest_type.fields_id);
-  auto dest_vptr_index = GetVptrFieldIndex(dest_elem_fields);
-  auto dest_elem_fields_size =
-      dest_elem_fields.size() - (dest_vptr_index.has_value() ? 1 : 0);
 
   auto value_loc_id = GetInstLocationOrFallback(context, value_id, loc_id);
 
@@ -1379,6 +1456,10 @@ static auto ConvertStructToStructOrClass(
     }
   }
 
+  if (literal.has_value()) {
+    PlacePendingStorage(context, value_id, target.storage_access_block);
+  }
+
   ConversionTarget::Kind inner_kind =
       GetAggregateElementConversionTargetKind(sem_ir, target);
 
@@ -1386,14 +1467,16 @@ static auto ConvertStructToStructOrClass(
   // of the source.
   // TODO: Annotate diagnostics coming from here with the element index.
   auto new_block =
-      (literal.has_value() && !dest_vptr_index.has_value() &&
+      (literal.has_value() &&
+       !GetVptrFieldIndex(dest_elem_fields).has_value() &&
        context.inst_blocks().Get(literal.elems_id).size() ==
-           dest_elem_fields_size)
+           dest_elem_fields.size())
           ? SemIR::CopyOnWriteInstBlock(&sem_ir, literal.elems_id)
           : SemIR::CopyOnWriteInstBlock(
                 &sem_ir, SemIR::CopyOnWriteInstBlock::UninitializedBlock{
                              dest_elem_fields.size()});
-  for (auto [i, dest_field] : llvm::enumerate(dest_elem_fields)) {
+  for (auto [dest_field_index, dest_field] :
+       llvm::enumerate(dest_elem_fields)) {
     if (dest_field.name_id == SemIR::NameId::Vptr) {
       if constexpr (!ToClass) {
         CARBON_FATAL("Only classes should have vptrs.");
@@ -1401,11 +1484,11 @@ static auto ConvertStructToStructOrClass(
       target.storage_access_block->InsertHere();
       auto vptr_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      auto dest_id =
-          AddInst<SemIR::ClassElementAccess>(context, value_loc_id,
-                                             {.type_id = vptr_type_id,
-                                              .base_id = target.storage_id,
-                                              .index = SemIR::ElementIndex(i)});
+      auto dest_id = AddInst<SemIR::ClassElementAccess>(
+          context, value_loc_id,
+          {.type_id = vptr_type_id,
+           .base_id = target.storage_id,
+           .index = SemIR::ElementIndex(dest_field_index)});
       auto vtable_ptr_id = SemIR::InstId::None;
       if (vtable_class_type) {
         vtable_ptr_id =
@@ -1424,7 +1507,7 @@ static auto ConvertStructToStructOrClass(
                                                  {.type_id = vptr_type_id,
                                                   .src_id = vtable_ptr_id,
                                                   .dest_id = dest_id});
-      new_block.Set(i, init_id);
+      new_block.Set(dest_field_index, init_id);
       continue;
     }
 
@@ -1440,23 +1523,23 @@ static auto ConvertStructToStructOrClass(
       target.storage_access_block->InsertHere();
       auto payload_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      auto dest_id =
-          AddInst<SemIR::ClassElementAccess>(context, value_loc_id,
-                                             {.type_id = payload_type_id,
-                                              .base_id = target.storage_id,
-                                              .index = SemIR::ElementIndex(i)});
+      auto dest_id = AddInst<SemIR::ClassElementAccess>(
+          context, value_loc_id,
+          {.type_id = payload_type_id,
+           .base_id = target.storage_id,
+           .index = SemIR::ElementIndex(dest_field_index)});
       auto uninit_id = AddInst<SemIR::UninitializedValue>(
           context, value_loc_id, {.type_id = payload_type_id});
       auto init_id = AddInst<SemIR::InPlaceInit>(context, value_loc_id,
                                                  {.type_id = payload_type_id,
                                                   .src_id = uninit_id,
                                                   .dest_id = dest_id});
-      new_block.Set(i, init_id);
+      new_block.Set(dest_field_index, init_id);
       continue;
     }
 
     // Find the matching source field.
-    auto src_field_index = i;
+    auto src_field_index = dest_field_index;
     bool found = true;
     if (src_type.fields_id != dest_type.fields_id) {
       if (auto lookup = src_field_indexes.Lookup(dest_field.name_id)) {
@@ -1485,16 +1568,11 @@ static auto ConvertStructToStructOrClass(
 
       // TODO: This call recurses back into conversion. Switch to an iterative
       // approach.
-      auto dest_field_index = src_field_index;
-      if (dest_vptr_index.has_value() &&
-          static_cast<int32_t>(src_field_index) >= dest_vptr_index.index) {
-        dest_field_index += 1;
-      }
       init_id = ConvertAggregateElement<SemIR::StructAccess, TargetAccessInstT>(
           context, value_loc_id, value_id, src_field.type_inst_id, literal,
           inner_kind, target.storage_id, dest_field_type_inst_id,
-          target.storage_access_block, target.template_storage_args,
-          src_field_index, dest_field_index, target.diagnose);
+          target.storage_access_block, src_field_index, dest_field_index,
+          target.diagnose);
     } else {
       init_id = get_default(dest_field.name_id);
     }
@@ -1537,7 +1615,7 @@ static auto ConvertStructToStructOrClass(
            .source_id = init_id});
     }
 
-    new_block.Set(i, init_id);
+    new_block.Set(dest_field_index, init_id);
   }
 
   bool is_init = target.is_initializer();
@@ -1608,7 +1686,7 @@ static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
   // If we're trying to create a union value, form temporary storage to hold
   // the initializer.
   if (!target.is_initializer() && !defer_value) {
-    target.kind = ConversionTarget::Initializing;
+    target.kind = ConversionTarget::Kind::Initializing;
     target.storage_access_block = &target_block;
     target.storage_id = target_block.AddInst<SemIR::TemporaryStorage>(
         SemIR::LocId(value_id), {.type_id = target.type_id});
@@ -1668,7 +1746,7 @@ static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
       ConvertAggregateElement<SemIR::StructAccess, SemIR::ClassElementAccess>(
           context, value_loc_id, value_id, src_field.type_inst_id, literal,
           inner_kind, target.storage_id, dest_field.type_inst_id,
-          target.storage_access_block, target.template_storage_args,
+          target.storage_access_block,
           /*src_field_index=*/0, dest_field_index, target.diagnose);
   if (init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
@@ -1746,6 +1824,45 @@ static auto GetFieldInitializerInSpecific(Context& context, SemIR::LocId loc_id,
                                     initializer_id);
 }
 
+// Checks access for the fields of the destination class that the source struct
+// type supplies. Returns false, after diagnosing if the target asks for it, if
+// one of them is not accessible.
+// TODO: The design currently says that all fields of the destination class must
+// be accessible, including defaulted fields omitted from the source struct.
+static auto CheckSuppliedFieldAccess(Context& context,
+                                     SemIR::LocId value_loc_id,
+                                     SemIR::StructType src_type,
+                                     const SemIR::NameScope& dest_class_scope,
+                                     const ConversionTarget& target) -> bool {
+  auto dest_class_const_id = context.types().GetConstantId(
+      context.types().GetUnqualifiedType(target.type_id));
+  AccessInfo access_info = {
+      .constant_id = dest_class_const_id,
+      .highest_allowed_access =
+          GetHighestAllowedAccess(context, dest_class_const_id),
+  };
+  for (auto src_field : context.struct_type_fields().Get(src_type.fields_id)) {
+    auto entry_id = dest_class_scope.Lookup(src_field.name_id);
+    if (!entry_id.has_value()) {
+      continue;
+    }
+    auto result = dest_class_scope.GetEntry(*entry_id).result;
+    if (!result.is_found() ||
+        !IsAccessProhibited(context, access_info, result.access_kind())) {
+      continue;
+    }
+    if (target.diagnose) {
+      auto field_inst_id = result.target_inst_id();
+      LoadImportRef(context, field_inst_id);
+      CheckAccess(context, value_loc_id, SemIR::LocId(field_inst_id),
+                  src_field.name_id, result.access_kind(),
+                  /*is_parent_access=*/false, access_info);
+    }
+    return false;
+  }
+  return true;
+}
+
 // Performs a conversion from a struct to a class type. This function only
 // converts the type, and does not perform a final conversion to the requested
 // expression category.
@@ -1755,7 +1872,7 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId value_id,
                                  ConversionTarget target,
                                  bool is_partial = false) -> SemIR::InstId {
-  CARBON_CHECK(target.kind != ConversionTarget::InPlaceInitializing ||
+  CARBON_CHECK(target.kind != ConversionTarget::Kind::InPlaceInitializing ||
                target.storage_id.has_value());
   auto value_loc_id = GetInstLocationOrFallback(context, value_id, loc_id);
   PendingBlock target_block(&context);
@@ -1784,6 +1901,11 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
           dest_class_info.scope_id.has_value() &&
           context.name_scopes().Get(dest_class_info.scope_id).is_cpp_scope();
       if (!is_cpp_class || IsImportedCppAggregate(context, dest_class_info)) {
+        if (!CheckSuppliedFieldAccess(
+                context, value_loc_id, src_type,
+                context.name_scopes().Get(dest_class_info.scope_id), target)) {
+          return SemIR::ErrorInst::InstId;
+        }
         return ConvertStructToUnion(context, src_type, *custom_layout_type,
                                     value_id, target);
       }
@@ -1793,6 +1915,12 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
   }
   auto dest_struct_type =
       context.types().GetAs<SemIR::StructType>(object_repr_id);
+  const auto& dest_class_scope =
+      context.name_scopes().Get(dest_class_info.scope_id);
+  if (!CheckSuppliedFieldAccess(context, value_loc_id, src_type,
+                                dest_class_scope, target)) {
+    return SemIR::ErrorInst::InstId;
+  }
 
   // An initializer of a class whose fields hold a part that is known only in
   // each specific of the class's generic (`HoldsPerInstantiationPart`) is
@@ -1812,8 +1940,6 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
   // class's concrete specific, whether it is constant or not, because the
   // action keeps a literal as its operand (eval.cpp) and `get_default` gives
   // defaults to a literal.
-  const auto& dest_class_scope =
-      context.name_scopes().Get(dest_class_info.scope_id);
   auto is_defaulted = [&](SemIR::NameId name_id) {
     auto field_decl = TryGetFieldDecl(context, dest_class_scope, name_id);
     return field_decl && context.fields()
@@ -1890,7 +2016,7 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
          defers_with_defaults())) {
       return value_id;
     }
-    target.kind = ConversionTarget::Initializing;
+    target.kind = ConversionTarget::Kind::Initializing;
     target.storage_access_block = &target_block;
     target.storage_id = target_block.AddInst<SemIR::TemporaryStorage>(
         value_loc_id, {.type_id = target.type_id});
@@ -2181,33 +2307,33 @@ static auto ConvertDerivedPointerToBasePointer(
 static auto IsValidExprCategoryForConversionTarget(
     SemIR::ExprCategory category, ConversionTarget::Kind target_kind) -> bool {
   switch (target_kind) {
-    case ConversionTarget::Value:
+    case ConversionTarget::Kind::Value:
       return category == SemIR::ExprCategory::Value;
-    case ConversionTarget::ValueOrRef:
+    case ConversionTarget::Kind::ValueOrRef:
       return category == SemIR::ExprCategory::Value ||
              category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::Discarded:
+    case ConversionTarget::Kind::Discarded:
       return category == SemIR::ExprCategory::Value ||
              category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef ||
              category == SemIR::ExprCategory::ReprInitializing ||
              category == SemIR::ExprCategory::InPlaceInitializing;
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
       return category == SemIR::ExprCategory::DurableRef ||
              category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::DurableRef:
+    case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
       return category == SemIR::ExprCategory::DurableRef;
-    case ConversionTarget::CppThunkRef:
+    case ConversionTarget::Kind::CppThunkRef:
       return category == SemIR::ExprCategory::EphemeralRef;
-    case ConversionTarget::NoOp:
-    case ConversionTarget::ExplicitAs:
-    case ConversionTarget::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::NoOp:
+    case ConversionTarget::Kind::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
       return true;
-    case ConversionTarget::InPlaceInitializing:
+    case ConversionTarget::Kind::InPlaceInitializing:
       return category == SemIR::ExprCategory::InPlaceInitializing;
-    case ConversionTarget::Initializing:
+    case ConversionTarget::Kind::Initializing:
       return category == SemIR::ExprCategory::ReprInitializing;
   }
 }
@@ -2265,7 +2391,7 @@ static auto CanAddQualifiers(SemIR::TypeQualifiers quals,
 static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
                                 SemIR::ExprCategory cat,
                                 ConversionTarget::Kind kind) -> bool {
-  bool allow_unsafe = kind == ConversionTarget::ExplicitUnsafeAs;
+  bool allow_unsafe = kind == ConversionTarget::Kind::ExplicitUnsafeAs;
 
   if (quals.HasAnyOf(SemIR::TypeQualifiers::Const) && !allow_unsafe &&
       SemIR::IsRefCategory(cat) &&
@@ -2308,7 +2434,7 @@ static auto DiagnoseConversionFailureToConstraintValue(
 
   // If the source is a facet with constraints (possibly converted to `type`),
   // then we can include those constraints in the diagnostic.
-  auto const_expr_id = GetCanonicalFacet(context, expr_id);
+  auto const_expr_id = GetCanonicalFacet(context.sem_ir(), expr_id);
   auto const_expr_type_id = context.insts().Get(const_expr_id).type_id();
 
   if (context.types().IsConstrainedFacetType(const_expr_type_id)) {
@@ -2388,13 +2514,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
 
     // Materialization is handled as part of the enclosing conversion.
     if (SemIR::IsInitializerCategory(value_cat) &&
-        target.kind == ConversionTarget::ValueOrRef) {
+        target.kind == ConversionTarget::Kind::ValueOrRef) {
       return value_id;
     }
 
     // Final destination store is handled as part of the enclosing conversion.
     if (value_cat == SemIR::ExprCategory::ReprInitializing &&
-        target.kind == ConversionTarget::InPlaceInitializing) {
+        target.kind == ConversionTarget::Kind::InPlaceInitializing) {
       return value_id;
     }
 
@@ -2434,10 +2560,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // While the types are the same, the conversion can still fail if it
         // performs a copy while converting the value to another category, and
         // the type (or some part of it) is not copyable.
-        Diagnostics::AnnotationScope annotate_diagnostics(
+        Diagnostics::ContextScope diagnostic_context(
             &context.emitter(), [&](auto& builder) {
-              CARBON_DIAGNOSTIC_LABEL(InCopy, Info, "in copy of {0}",
-                                      TypeOfInstId);
+              CARBON_DIAGNOSTIC_LABEL(InCopy, "in copy of {0}", TypeOfInstId);
               builder.Attach(value_id, InCopy, value_id);
             });
 
@@ -2464,6 +2589,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
   // explicitly converts to U if T is compatible with U, and we're allowed to
   // remove / add any qualifiers that differ.
   if (target.type_id != value_type_id) {
+    // Convert a temporary that a reference can bind to as a reference.
+    if (target.kind == ConversionTarget::Kind::UnmarkedRefParam &&
+        SemIR::IsInitializerCategory(
+            SemIR::GetExprCategory(sem_ir, value_id))) {
+      value_id = MaterializeTemporary(context, loc_id, value_id);
+    }
+
     auto [target_foundation_id, target_quals] =
         target.is_explicit_as()
             ? context.types().GetTransitiveUnqualifiedAdaptedType(
@@ -2487,10 +2619,11 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // For a struct or tuple literal, perform a category conversion if
         // necessary.
         if (category == SemIR::ExprCategory::Mixed) {
-          value_id = PerformBuiltinConversion(context, loc_id, value_id,
-                                              {.kind = ConversionTarget::Value,
-                                               .type_id = value_type_id,
-                                               .diagnose = target.diagnose});
+          value_id =
+              PerformBuiltinConversion(context, loc_id, value_id,
+                                       {.kind = ConversionTarget::Kind::Value,
+                                        .type_id = value_type_id,
+                                        .diagnose = target.diagnose});
         }
 
         // `MaybeUnformed(T)` might have a pointer value representation when `T`
@@ -2618,7 +2751,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       for (auto [index, element_id] : llvm::enumerate(elements)) {
         auto converted_id = Convert(
             context, loc_id, element_id,
-            {.kind = ConversionTarget::Value,
+            {.kind = ConversionTarget::Kind::Value,
              .type_id = GetPackElementTypeId(context, *target_pack_type, index),
              .diagnose = target.diagnose});
         if (converted_id == SemIR::ErrorInst::InstId) {
@@ -2706,7 +2839,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       // If the qualifiers are incompatible, we can't perform a conversion,
       // except with `unsafe as`.
       if ((src_quals & ~target_quals) != SemIR::TypeQualifiers::None &&
-          target.kind != ConversionTarget::ExplicitUnsafeAs) {
+          target.kind != ConversionTarget::Kind::ExplicitUnsafeAs) {
         // TODO: Consider producing a custom diagnostic here for a cast that
         // discards constness.
         return value_id;
@@ -2806,7 +2939,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       // would evaluate back to the original SymbolicBinding as its canonical
       // form. We can skip past the whole impl lookup step then and do that
       // here.
-      auto facet_value_inst_id = GetCanonicalFacet(context, type_inst_id);
+      auto facet_value_inst_id =
+          GetCanonicalFacet(context.sem_ir(), type_inst_id);
       if (sem_ir.insts().Get(facet_value_inst_id).type_id() == target.type_id) {
         return facet_value_inst_id;
       }
@@ -2879,14 +3013,14 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
 static auto PerformCopy(Context& context, SemIR::LocId loc_id,
                         SemIR::InstId expr_id, const ConversionTarget& target)
     -> SemIR::InstId {
+  auto expr_loc_id = GetInstLocationOrFallback(context, expr_id, loc_id);
   auto copy_id = BuildUnaryOperator(
-      context, GetInstLocationOrFallback(context, expr_id, loc_id),
-      {.interface_name = CoreIdentifier::Copy}, expr_id, target.diagnose,
-      [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(CopyOfUncopyableType,
-                                  "cannot copy value of type {0}",
-                                  TypeOfInstId);
-        builder.Attach(expr_id, CopyOfUncopyableType, expr_id);
+      context, expr_loc_id, {.interface_name = CoreIdentifier::Copy}, expr_id,
+      target.diagnose, [&] {
+        CARBON_DIAGNOSTIC(CopyOfUncopyableType, Error,
+                          "cannot copy value of type {0}", TypeOfInstId);
+        return context.emitter().Build(expr_loc_id, CopyOfUncopyableType,
+                                       expr_id);
       });
   return copy_id;
 }
@@ -2914,9 +3048,9 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
 static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
     -> CoreIdentifier {
   switch (kind) {
-    case ConversionTarget::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitAs:
       return CoreIdentifier::As;
-    case ConversionTarget::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
       return CoreIdentifier::UnsafeAs;
     default:
       return CoreIdentifier::ImplicitAs;
@@ -2940,32 +3074,33 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
       .interface_args_ref = interface_args,
       .op_name = CoreIdentifier::Convert,
   };
-  expr_id = BuildUnaryOperator(
-      context, loc_id, op, expr_id, target.diagnose, [&](auto& builder) {
+  expr_id =
+      BuildUnaryOperator(context, loc_id, op, expr_id, target.diagnose, [&] {
         int target_kind_for_diag =
-            target.kind == ConversionTarget::ExplicitAs         ? 1
-            : target.kind == ConversionTarget::ExplicitUnsafeAs ? 2
-                                                                : 0;
+            target.kind == ConversionTarget::Kind::ExplicitAs         ? 1
+            : target.kind == ConversionTarget::Kind::ExplicitUnsafeAs ? 2
+                                                                      : 0;
         if (context.types().Is<SemIR::FacetType>(target.type_id)) {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              ConversionFailureNonTypeToFacet,
+          CARBON_DIAGNOSTIC(
+              ConversionFailureNonTypeToFacet, Error,
               "cannot{0:=0: implicitly|:} convert non-type value of type {1} "
               "{2:to|into type implementing} {3}"
               "{0:=1: with `as`|=2: with `unsafe as`|:}",
               Diagnostics::IntAsSelect, TypeOfInstId, Diagnostics::BoolAsSelect,
               SemIR::TypeId);
-          builder.Attach(loc_id, ConversionFailureNonTypeToFacet,
-                         target_kind_for_diag, expr_id,
-                         target.type_id == SemIR::TypeType::TypeId,
-                         target.type_id);
+          return context.emitter().Build(
+              loc_id, ConversionFailureNonTypeToFacet, target_kind_for_diag,
+              expr_id, target.type_id == SemIR::TypeType::TypeId,
+              target.type_id);
         } else {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              ConversionFailure,
+          CARBON_DIAGNOSTIC(
+              ConversionFailure, Error,
               "cannot{0:=0: implicitly|:} convert expression of type "
               "{1} to {2}{0:=1: with `as`|=2: with `unsafe as`|:}",
               Diagnostics::IntAsSelect, TypeOfInstId, SemIR::TypeId);
-          builder.Attach(loc_id, ConversionFailure, target_kind_for_diag,
-                         expr_id, target.type_id);
+          return context.emitter().Build(loc_id, ConversionFailure,
+                                         target_kind_for_diag, expr_id,
+                                         target.type_id);
         }
       });
 
@@ -2980,6 +3115,72 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   }
 
   return expr_id;
+}
+
+// Checks that the reference `target` can bind to `expr_id`, the result of
+// converting `source_id` to its type. The reference binds to the object that
+// `source_id` refers to, or to a base class subobject of it, so a conversion
+// that made a new object is an error. The only other object that it can bind to
+// is the one that a C++ conversion function returns a reference to.
+//
+// Returns the expression to bind to, or an `ErrorInst`.
+static auto CheckRefBindingConversion(Context& context, SemIR::LocId loc_id,
+                                      SemIR::InstId source_id,
+                                      SemIR::InstId expr_id,
+                                      ConversionTarget& target)
+    -> SemIR::InstId {
+  auto source_type_id = context.insts().Get(source_id).type_id();
+  if (!target.is_ref_binding() || source_type_id == target.type_id ||
+      expr_id == SemIR::ErrorInst::InstId) {
+    return expr_id;
+  }
+
+  auto is_ref = [&] {
+    auto category = SemIR::GetExprCategory(context.sem_ir(), expr_id);
+    return SemIR::IsRefCategory(category) ||
+           category == SemIR::ExprCategory::Dependent;
+  };
+  if (is_ref()) {
+    // The object that a C++ conversion function returns a reference to can be
+    // of a class that is derived from the target, or less qualified.
+    if (context.insts().Get(expr_id).type_id() != target.type_id) {
+      expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
+    }
+    if (expr_id == SemIR::ErrorInst::InstId ||
+        (context.insts().Get(expr_id).type_id() == target.type_id &&
+         is_ref())) {
+      return expr_id;
+    }
+  }
+
+  // TODO: Don't allow passing a copy of a pointer variable to a C++ function
+  // that takes a reference to a pointer that can be null: what the function
+  // writes there is lost. The importer can't tell yet whether the declaration
+  // says `int*&`, or whether Clang deduced that for a forwarding reference
+  // `T&&` from this argument, which loses that the pointer is never null.
+  auto pointer_id = is_ref() ? expr_id : source_id;
+  auto target_class =
+      context.types().TryGetAs<SemIR::ClassType>(target.type_id);
+  if (target.is_cpp_argument && target_class &&
+      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *target_class)
+              .kind == SemIR::RecognizedTypeInfo::Optional &&
+      context.types().Is<SemIR::PointerType>(
+          context.insts().Get(pointer_id).type_id()) &&
+      IsValidExprCategoryForConversionTarget(
+          SemIR::GetExprCategory(context.sem_ir(), pointer_id), target.kind)) {
+    target.kind = ConversionTarget::Kind::UnmarkedRefParam;
+    return expr_id;
+  }
+
+  if (target.diagnose) {
+    CARBON_DIAGNOSTIC(ConversionFailureRefBinding, Error,
+                      "cannot bind reference of type {0} to expression of type "
+                      "{1}",
+                      SemIR::TypeId, TypeOfInstId);
+    context.emitter().Emit(loc_id, ConversionFailureRefBinding, target.type_id,
+                           source_id);
+  }
+  return SemIR::ErrorInst::InstId;
 }
 
 // State machine for performing category conversions.
@@ -3064,7 +3265,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       return Done{SemIR::ErrorInst::InstId};
 
     case SemIR::ExprCategory::Dependent:
-      if (target_.kind == ConversionTarget::Value) {
+      if (target_.kind == ConversionTarget::Kind::Value) {
         // The result is known to be a value, so record that in the action:
         // a binding of it, and every use of the binding, then has the value
         // category in the definition, as it does on instantiation.
@@ -3081,7 +3282,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
           context_, loc_id_,
           {.type_id = SemIR::InstType::TypeId,
            .inst_id = expr_id,
-           .conversion_kind = SemIR::ElementIndex(target_.kind)},
+           .conversion_kind = target_.kind},
           context_.types().GetTypeInstId(
               context_.insts().Get(expr_id).type_id()))};
 
@@ -3092,11 +3293,11 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         // at target_.storage_id, if both are present and the storage argument
         // hasn't already been set.
         auto new_storage_id =
-            OverwriteTemporaryStorageArg(sem_ir_, expr_id, target_);
+            OverwriteTemporaryStorageArg(context_, expr_id, target_);
 
         // If in-place initialization was requested, and it hasn't already
         // happened, ensure it happens now.
-        if (target_.kind == ConversionTarget::InPlaceInitializing &&
+        if (target_.kind == ConversionTarget::Kind::InPlaceInitializing &&
             !IsInPlaceInitializing(context_, expr_id, category)) {
           target_.storage_access_block->InsertHere();
           CARBON_CHECK(new_storage_id.has_value());
@@ -3108,7 +3309,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         return Done{expr_id};
       }
 
-      if (target_.kind == ConversionTarget::Discarded) {
+      if (target_.kind == ConversionTarget::Kind::Discarded) {
         DiscardInitializer(context_, loc_id_, expr_id);
         return Done{expr_id};
       } else if (IsValidExprCategoryForConversionTarget(category,
@@ -3126,20 +3327,17 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
       }
 
     case SemIR::ExprCategory::DurableRef:
-      if (target_.kind == ConversionTarget::DurableRef ||
-          target_.kind == ConversionTarget::UnmarkedRefParam ||
-          target_.kind == ConversionTarget::RefParam) {
+      if (target_.is_ref_binding()) {
         return Done{expr_id};
       }
       [[fallthrough]];
 
     case SemIR::ExprCategory::EphemeralRef:
       // If a reference expression is an acceptable result, we're done.
-      if (target_.kind == ConversionTarget::ValueOrRef ||
-          target_.kind == ConversionTarget::Discarded ||
-          target_.kind == ConversionTarget::CppThunkRef ||
-          target_.kind == ConversionTarget::RefParam ||
-          target_.kind == ConversionTarget::UnmarkedRefParam) {
+      if (target_.kind == ConversionTarget::Kind::ValueOrRef ||
+          target_.kind == ConversionTarget::Kind::Discarded ||
+          target_.kind == ConversionTarget::Kind::CppThunkRef ||
+          target_.kind == ConversionTarget::Kind::UnmarkedRefParam) {
         return Done{expr_id};
       }
 
@@ -3152,7 +3350,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
           .category = SemIR::ExprCategory::Value};
 
     case SemIR::ExprCategory::Value:
-      if (target_.kind == ConversionTarget::DurableRef) {
+      if (target_.kind == ConversionTarget::Kind::DurableRef) {
         if (target_.diagnose) {
           CARBON_DIAGNOSTIC(ConversionFailureNonRefToRef, Error,
                             "cannot bind durable reference to non-reference "
@@ -3164,8 +3362,8 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
         return Done{SemIR::ErrorInst::InstId};
       }
 
-      if (target_.kind == ConversionTarget::RefParam ||
-          target_.kind == ConversionTarget::UnmarkedRefParam) {
+      if (target_.kind == ConversionTarget::Kind::RefParam ||
+          target_.kind == ConversionTarget::Kind::UnmarkedRefParam) {
         if (target_.diagnose) {
           CARBON_DIAGNOSTIC(ValueForRefParam, Error,
                             "value expression passed to reference parameter");
@@ -3176,7 +3374,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
 
       // When initializing a C++ thunk parameter, try to pass a value "by
       // reference".
-      if (target_.kind == ConversionTarget::CppThunkRef) {
+      if (target_.kind == ConversionTarget::Kind::CppThunkRef) {
         if (auto result_id = TryMakeValueAsRef(context_, loc_id_, expr_id);
             result_id.has_value()) {
           return Done{result_id};
@@ -3186,7 +3384,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
 
       // When initializing from a value, perform a copy.
       if (target_.is_initializer() ||
-          target_.kind == ConversionTarget::CppThunkRef) {
+          target_.kind == ConversionTarget::Kind::CppThunkRef) {
         auto copy_id = PerformCopy(context_, loc_id_, expr_id, target_);
         if (copy_id == SemIR::ErrorInst::InstId) {
           return Done{SemIR::ErrorInst::InstId};
@@ -3237,8 +3435,10 @@ static auto IsStorageRoot(Context& context, SemIR::InstId inst_id) -> bool {
 // action adds the copies to its own storage access block in each specific. A
 // pending storage root (the `for` cursor's `VarStorage`, a temporary) is not
 // copied: the pending block is inserted here, so that the root precedes the
-// action's splice. Returns `target.storage_id` if nothing is pending.
+// action's splice, or where the initializer `init_id` is evaluated, if that
+// needs the root. Returns `target.storage_id` if nothing is pending.
 static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
+                                    SemIR::InstId init_id,
                                     const ConversionTarget& target)
     -> SemIR::InstId {
   auto pending = target.storage_access_block->insts();
@@ -3272,6 +3472,7 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
   if (llvm::any_of(ordered, [&](SemIR::InstId inst_id) {
         return IsStorageRoot(context, inst_id);
       })) {
+    PlacePendingStorage(context, init_id, target.storage_access_block);
     target.storage_access_block->InsertHere();
   }
   // Copy the non-root instructions, remapping operands that name an earlier
@@ -3311,57 +3512,11 @@ static auto CloneStorageAccessChain(Context& context, SemIR::LocId loc_id,
       SemIR::ConstantDependence::None));
 }
 
-auto GetTemplateInitActionType(Context& context, const ConversionTarget& target,
-                               SemIR::InstId init_id) -> SemIR::TypeId {
-  CARBON_CHECK(target.is_initializer());
-  int32_t num_storage_args = 0;
-  VisitAllTemporaryStorageArgs(
-      context, init_id, [&](SemIR::InstId /*inst_id*/) { ++num_storage_args; });
-  llvm::SmallVector<SemIR::InstId> action_type_elements_id(
-      num_storage_args + 1, SemIR::InstType::TypeInstId);
-  return GetTupleType(context, action_type_elements_id);
-}
-
-auto SpliceTemplateStorageArgs(Context& context, SemIR::LocId loc_id,
-                               const ConversionTarget& target,
-                               SemIR::InstId init_id, SemIR::InstId action_id)
+// In a specific, converts `expr_id` to the initializer `target`.
+static auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
+                                          SemIR::InstId expr_id,
+                                          ConversionTarget target)
     -> SemIR::InstId {
-  // Extract the first result: this is the instruction that performs the
-  // initialization and produces the result.
-  int32_t index = 0;
-  auto result_id = AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
-      context, loc_id,
-      {.type_id = SemIR::InstType::TypeId,
-       .tuple_id = action_id,
-       .index = SemIR::ElementIndex(index++)});
-
-  // Walk the initializer, find all storage arguments, and replace each of
-  // them with a splice.
-  CARBON_CHECK(target.is_initializer());
-  VisitAllTemporaryStorageArgs(
-      context, init_id, [&](SemIR::InstId storage_arg_id) {
-        // Find the storage instructions in the action result.
-        auto storage_inst_id =
-            AddTemplateConstantInstToEvalBlock<SemIR::TupleAccess>(
-                context, loc_id,
-                {.type_id = SemIR::InstType::TypeId,
-                 .tuple_id = action_id,
-                 .index = SemIR::ElementIndex(index++)});
-
-        // Create new storage and replace the current storage argument with
-        // it.
-        auto type_id = context.insts().Get(storage_arg_id).type_id();
-        auto storage_id =
-            target.storage_access_block->AddInst<SemIR::SpliceInst>(
-                loc_id, {.type_id = type_id, .inst_id = storage_inst_id});
-        target.storage_access_block->MergeReplacing(storage_arg_id, storage_id);
-      });
-  return result_id;
-}
-
-auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
-                                   SemIR::InstId expr_id,
-                                   ConversionTarget target) -> SemIR::InstId {
   // As in `Convert`.
   if (!CheckValueIsNotStructuralRequirement(context, loc_id, expr_id,
                                             /*diagnose=*/true)) {
@@ -3370,83 +3525,6 @@ auto PerformTemplateInitialization(Context& context, SemIR::LocId loc_id,
   expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   return PerformCategoryConversion(context, loc_id, expr_id, target);
-}
-
-auto FillTemplateStorageArgs(Context& context, SemIR::SpecificId specific_id,
-                             SemIR::LocId loc_id,
-                             const ConversionTarget& target,
-                             SemIR::InstId template_init_id,
-                             llvm::MutableArrayRef<SemIR::InstId> result_ids)
-    -> void {
-  CARBON_CHECK(target.is_initializer());
-  int next_result_index = 1;
-  VisitAllTemporaryStorageArgs(
-      context, template_init_id, [&](SemIR::InstId storage_arg_id) {
-        // TODO: We shouldn't need to do this. Instead, we should turn off
-        // rewriting of `action.inst_id` and map into the specific ourselves
-        // where needed.
-        if (next_result_index >= static_cast<int>(result_ids.size())) {
-          return;
-        }
-        if (!result_ids[next_result_index].has_value()) {
-          // The storage argument is an instruction of the generic, whose
-          // type can be symbolic there, such as a Carbon generic call's `T`
-          // result stored into a member of `Cpp.Box(T)`; the temporary has
-          // its type in this specific.
-          result_ids[next_result_index] =
-              AddInstInNoBlock<SemIR::TemporaryStorage>(
-                  context,
-                  GetInstLocationOrFallback(context, storage_arg_id, loc_id),
-                  {.type_id = SemIR::GetTypeOfInstInSpecific(
-                       context.sem_ir(), specific_id, storage_arg_id)});
-        }
-        ++next_result_index;
-      });
-  CARBON_CHECK(next_result_index == static_cast<int>(result_ids.size()));
-}
-
-ActionStorageScope::ActionStorageScope(Context& context)
-    : context_(&context), previous_(context.action_storage_scope()) {
-  context.action_storage_scope() = nullptr;
-}
-
-ActionStorageScope::ActionStorageScope(
-    Context& context, SemIR::InstId template_init_id,
-    llvm::MutableArrayRef<SemIR::InstId> result_ids)
-    : context_(&context),
-      previous_(context.action_storage_scope()),
-      result_ids_(result_ids) {
-  VisitAllTemporaryStorageArgs(
-      context, template_init_id, [&](SemIR::InstId storage_arg_id) {
-        // Only a splice is a storage argument of the action's. An operand that
-        // depends on the template is already its value in this specific, such
-        // as the result of a call that another action built, and its storage
-        // arguments are instructions of this specific, which a conversion
-        // overwrites in place.
-        if (GetStorageArgKind(context.sem_ir(), storage_arg_id).kind ==
-            StorageArgKind::Splice) {
-          storage_arg_ids_.push_back(storage_arg_id);
-        }
-      });
-  context.action_storage_scope() = this;
-}
-
-ActionStorageScope::~ActionStorageScope() {
-  context_->action_storage_scope() = previous_;
-}
-
-auto GetActionStorageArgs(Context& context, SemIR::InstId init_id)
-    -> llvm::MutableArrayRef<SemIR::InstId> {
-  const auto* scope = context.action_storage_scope();
-  if (!scope || scope->storage_arg_ids().empty()) {
-    return {};
-  }
-  bool found = false;
-  VisitAllTemporaryStorageArgs(
-      context, init_id, [&](SemIR::InstId storage_arg_id) {
-        found |= llvm::is_contained(scope->storage_arg_ids(), storage_arg_id);
-      });
-  return found ? scope->result_ids() : llvm::MutableArrayRef<SemIR::InstId>();
 }
 
 // If the conversion from `expr_id` to `target` is template-dependent, adds and
@@ -3480,12 +3558,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
 
   auto target_type_inst_id = context.types().GetTypeInstId(target.type_id);
 
-  // If we are initializing and have a storage argument, we need to update any
-  // nested storage arguments within the initializer, but we don't know what to
-  // update them to yet, so create placeholders.
   if (target.storage_id.has_value()) {
-    auto action_type_id = GetTemplateInitActionType(context, target, expr_id);
-
     // The action carries its own copy of the
     // instructions that compute `target.storage_id` from the pending storage
     // access block, so that each specific can place them where the
@@ -3493,15 +3566,16 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
     // initializer, as `MergeReplacing` does for a concrete initialization);
     // the template's own body keeps the originals for its other uses. The
     // copy rides in `storage_access_block_id`, as upstream's moved block does.
-    auto action_storage_id = CloneStorageAccessChain(context, loc_id, target);
+    auto action_storage_id =
+        CloneStorageAccessChain(context, loc_id, expr_id, target);
     auto storage_access_block_id = action_storage_id == target.storage_id
                                        ? SemIR::InstId::None
                                        : action_storage_id;
 
     // Create the initialization action.
-    auto action_id = AddDependentActionInst<SemIR::InitializeAction>(
+    return AddDependentActionSplice<SemIR::InitializeAction>(
         context, loc_id,
-        {.type_id = action_type_id,
+        {.type_id = SemIR::InstType::TypeId,
          .init_id = expr_id,
          .target_id =
              context.bundles().AddCanonical(SemIR::InitializeAction::Target{
@@ -3509,28 +3583,21 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
                  .storage_id = target.storage_id,
                  .storage_access_block_id = storage_access_block_id,
                  .in_place = SemIR::BoolValue::From(
-                     target.kind == ConversionTarget::InPlaceInitializing)})});
-    // The action was refused.
-    if (action_id == SemIR::ErrorInst::InstId) {
-      return action_id;
-    }
-
-    auto result_id =
-        SpliceTemplateStorageArgs(context, loc_id, target, expr_id, action_id);
-    AddActionCleanupIfInFunctionBody(context, action_id, target_type_inst_id);
-    return AddSpliceInst(context, result_id, target_type_inst_id);
+                     target.kind ==
+                     ConversionTarget::Kind::InPlaceInitializing)})},
+        target_type_inst_id);
   }
 
   // We don't use `HandleAction` here because it would call `PerformAction`
   // inline if it's performable, which would lead to infinite recursion.
   switch (target.kind) {
-    case ConversionTarget::NoOp: {
+    case ConversionTarget::Kind::NoOp: {
       CARBON_FATAL("Already handled");
     }
-    case ConversionTarget::CppThunkRef: {
+    case ConversionTarget::Kind::CppThunkRef: {
       CARBON_FATAL("Should never be dependent");
     }
-    case ConversionTarget::Value: {
+    case ConversionTarget::Kind::Value: {
       // Special-cased action for the case where we know the target category.
       return AddDependentActionSplice<SemIR::ConvertToValueAction>(
           context, loc_id,
@@ -3539,14 +3606,14 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
            .target_type_inst_id = target_type_inst_id},
           target_type_inst_id);
     }
-    case ConversionTarget::ValueOrRef:
-    case ConversionTarget::DurableRef:
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
-    case ConversionTarget::ExplicitAs:
-    case ConversionTarget::ExplicitUnsafeAs:
-    case ConversionTarget::Initializing:
-    case ConversionTarget::InPlaceInitializing: {
+    case ConversionTarget::Kind::ValueOrRef:
+    case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
+    case ConversionTarget::Kind::ExplicitAs:
+    case ConversionTarget::Kind::ExplicitUnsafeAs:
+    case ConversionTarget::Kind::Initializing:
+    case ConversionTarget::Kind::InPlaceInitializing: {
       return AddDependentActionSplice<SemIR::ConvertAction>(
           context, loc_id,
           {.type_id = SemIR::InstType::TypeId,
@@ -3554,11 +3621,11 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
            .target_id =
                context.bundles().AddCanonical(SemIR::ConvertAction::Target{
                    .target_type_inst_id = target_type_inst_id,
-                   .conversion_kind = SemIR::ElementIndex(target.kind)})},
+                   .conversion_kind = target.kind})},
           target_type_inst_id);
     }
 
-    case ConversionTarget::Discarded: {
+    case ConversionTarget::Kind::Discarded: {
       // No type conversion is necessary. We may still form an action as part of
       // category conversion.
       break;
@@ -3582,12 +3649,12 @@ static auto CheckConversionIsNotOfStructuralRequirement(
     Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     ConversionTarget::Kind kind, bool diagnose) -> bool {
   switch (kind) {
-    case ConversionTarget::NoOp:
-    case ConversionTarget::ValueOrRef:
-    case ConversionTarget::DurableRef:
-    case ConversionTarget::RefParam:
-    case ConversionTarget::UnmarkedRefParam:
-    case ConversionTarget::Discarded: {
+    case ConversionTarget::Kind::NoOp:
+    case ConversionTarget::Kind::ValueOrRef:
+    case ConversionTarget::Kind::DurableRef:
+    case ConversionTarget::Kind::RefParam:
+    case ConversionTarget::Kind::UnmarkedRefParam:
+    case ConversionTarget::Kind::Discarded: {
       auto object_id = expr_id;
       if (auto ref_tag = context.insts().TryGetAs<SemIR::RefTagExpr>(expr_id)) {
         object_id = ref_tag->expr_id;
@@ -3610,8 +3677,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   const auto& target_bundle = context.bundles().Get(action.target_id);
   // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
-          context, loc_id, action.inst_id,
-          ConversionTarget::Kind(target_bundle.conversion_kind.index),
+          context, loc_id, action.inst_id, target_bundle.conversion_kind,
           /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
@@ -3619,15 +3685,16 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   // aggregate conversions add element storage to. This action carries no
   // storage, so the block holds only what the conversion itself creates.
   PendingBlock target_block(&context);
-  ConversionTarget target = {
-      .kind = ConversionTarget::Kind(target_bundle.conversion_kind.index),
-      .type_id = context.types().GetTypeIdForTypeInstId(
-          target_bundle.target_type_inst_id),
-      .storage_access_block = &target_block};
+  ConversionTarget target = {.kind = target_bundle.conversion_kind,
+                             .type_id = context.types().GetTypeIdForTypeInstId(
+                                 target_bundle.target_type_inst_id),
+                             .storage_access_block = &target_block};
 
   auto expr_id =
       PerformBuiltinConversion(context, loc_id, action.inst_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  expr_id = CheckRefBindingConversion(context, loc_id, action.inst_id, expr_id,
+                                      target);
   expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;
@@ -3637,14 +3704,13 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertToCategoryAction action) -> SemIR::InstId {
   // As in `Convert`.
   if (!CheckConversionIsNotOfStructuralRequirement(
-          context, loc_id, action.inst_id,
-          ConversionTarget::Kind(action.conversion_kind.index),
+          context, loc_id, action.inst_id, action.conversion_kind,
           /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
   PendingBlock target_block(&context);
   ConversionTarget target = {
-      .kind = ConversionTarget::Kind(action.conversion_kind.index),
+      .kind = action.conversion_kind,
       .type_id = context.insts().Get(action.inst_id).type_id(),
       .storage_access_block = &target_block};
 
@@ -3661,7 +3727,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                                             /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
-  ConversionTarget target = {.kind = ConversionTarget::Value,
+  ConversionTarget target = {.kind = ConversionTarget::Kind::Value,
                              .type_id = context.types().GetTypeIdForTypeInstId(
                                  action.target_type_inst_id)};
 
@@ -3673,17 +3739,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 
 auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                    SemIR::LocId loc_id, SemIR::InitializeAction action)
-    -> llvm::SmallVector<SemIR::InstId> {
-  // Build the list of results. We will overwrite the first element (the
-  // resulting initialization expression itself) after we finish conversion, and
-  // will overwrite the other elements (the storage arguments) when we encounter
-  // them during initialization.
-  auto result_tuple_type =
-      context.types().GetAs<SemIR::TupleType>(action.type_id);
-  llvm::SmallVector<SemIR::InstId> result_ids(
-      context.inst_blocks().Get(result_tuple_type.type_elements_id).size(),
-      SemIR::InstId::None);
-
+    -> SemIR::InstId {
   const auto& target_bundle = context.bundles().Get(action.target_id);
   PendingBlock target_block(&context);
   // The storage is either an instruction in the
@@ -3713,27 +3769,17 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
       has_storage
           ? AddSpecificInstToPendingBlock(target_block, storage_id, specific_id)
           : SemIR::InstId::None;
-  ConversionTarget target = {.kind = ConversionTarget::Kind(
-                                 target_bundle.in_place.ToBool() && has_storage
-                                     ? ConversionTarget::InPlaceInitializing
-                                     : ConversionTarget::Initializing),
-                             .type_id = target_type_id,
-                             .storage_id = specific_storage_id,
-                             .storage_access_block = &target_block,
-                             .template_storage_args = result_ids};
+  ConversionTarget target = {
+      .kind = target_bundle.in_place.ToBool() && has_storage
+                  ? ConversionTarget::Kind::InPlaceInitializing
+                  : ConversionTarget::Kind::Initializing,
+      .type_id = target_type_id,
+      .storage_id = specific_storage_id,
+      .storage_access_block = &target_block};
 
-  // Form a specific initializer and initialize from it. As a side effect,
-  // this will update `result_ids` to refer to parts of storage_id.
+  // Form a specific initializer and initialize from it.
   auto expr_id = AddSpecificInst(context, action.init_id, specific_id);
-  {
-    ActionStorageScope storage_scope(context, action.init_id, result_ids);
-    result_ids[0] =
-        PerformTemplateInitialization(context, loc_id, expr_id, target);
-  }
-  FillTemplateStorageArgs(context, specific_id, loc_id, target, action.init_id,
-                          result_ids);
-
-  return result_ids;
+  return PerformTemplateInitialization(context, loc_id, expr_id, target);
 }
 
 // Returns true if converting `expr_id` to `target` requires `target.type_id`
@@ -3821,15 +3867,15 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  if (target.kind == ConversionTarget::NoOp) {
+  if (target.kind == ConversionTarget::Kind::NoOp) {
     CARBON_CHECK(target.type_id == sem_ir.insts().Get(expr_id).type_id());
     return expr_id;
   }
 
   // Handle `ref`-tagged expressions. After this point, `RefParam` and
-  // `UnmarkedRefParam` are equivalent.
+  // `DurableRef` differ only in how a non-reference expression is diagnosed.
   if (starting_category == SemIR::ExprCategory::RefTagged) {
-    if (target.kind != ConversionTarget::RefParam) {
+    if (target.kind != ConversionTarget::Kind::RefParam) {
       if (target.diagnose) {
         CARBON_DIAGNOSTIC(RefTagNoRefParam, Error,
                           "`ref` tag is not an argument to a `ref` parameter");
@@ -3854,7 +3900,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
       expr_id = sem_ir.insts().GetAs<SemIR::RefTagExpr>(expr_id).expr_id;
     }
     starting_category = SemIR::GetExprCategory(sem_ir, expr_id);
-  } else if (target.kind == ConversionTarget::RefParam) {
+  } else if (target.kind == ConversionTarget::Kind::RefParam) {
     if (target.diagnose) {
       CARBON_DIAGNOSTIC(RefParamNoRefTag, Error,
                         "argument to `ref` parameter not marked with `ref`");
@@ -3870,24 +3916,23 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // need the type to be complete.
   if (ConversionNeedsCompleteTarget(context, expr_id, target)) {
     if (target.diagnose) {
-      if (!RequireCompleteType(
-              context, target.type_id, loc_id, [&](auto& builder) {
-                CARBON_CHECK(
-                    !target.is_initializer(),
-                    "Initialization of incomplete types is expected to be "
-                    "caught elsewhere.");
-                CARBON_DIAGNOSTIC_CONTEXT(
-                    IncompleteTypeInValueConversion,
-                    "forming value of incomplete type {0}", SemIR::TypeId);
-                CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInConversion,
-                                          "invalid use of incomplete type {0}",
-                                          SemIR::TypeId);
-                builder.Attach(loc_id,
-                               target.kind == ConversionTarget::Value
-                                   ? IncompleteTypeInValueConversion
-                                   : IncompleteTypeInConversion,
-                               target.type_id);
-              })) {
+      if (!RequireCompleteType(context, target.type_id, loc_id, [&] {
+            CARBON_CHECK(!target.is_initializer(),
+                         "Initialization of incomplete types is expected to be "
+                         "caught elsewhere.");
+            CARBON_DIAGNOSTIC(IncompleteTypeInValueConversion, Error,
+                              "forming value of incomplete type {0}",
+                              SemIR::TypeId);
+            CARBON_DIAGNOSTIC(IncompleteTypeInConversion, Error,
+                              "invalid use of incomplete type {0}",
+                              SemIR::TypeId);
+            return context.emitter().Build(
+                loc_id,
+                target.kind == ConversionTarget::Kind::Value
+                    ? IncompleteTypeInValueConversion
+                    : IncompleteTypeInConversion,
+                target.type_id);
+          })) {
         return SemIR::ErrorInst::InstId;
       }
     } else {
@@ -3900,7 +3945,7 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // Clear storage_id in cases where it's clearly meaningless, to avoid misuse
   // and simplify the resulting SemIR.
   if (!target.is_initializer() ||
-      (target.kind == ConversionTarget::Initializing &&
+      (target.kind == ConversionTarget::Kind::Initializing &&
        SemIR::InitRepr::ForType(context.sem_ir(), target.type_id).kind ==
            SemIR::InitRepr::None)) {
     target.storage_id = SemIR::InstId::None;
@@ -3939,6 +3984,8 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
 
   // If this is not a builtin conversion, try an `ImplicitAs` conversion.
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  expr_id = CheckRefBindingConversion(context, loc_id, original_inner_expr_id,
+                                      expr_id, target);
 
   // Track that we performed a type conversion, if we did so.
   if (original_inner_expr_id != expr_id) {
@@ -3964,7 +4011,7 @@ auto InitializeExisting(Context& context, SemIR::LocId loc_id,
 
   PendingBlock target_block(&context);
   return Convert(context, loc_id, value_id,
-                 {.kind = ConversionTarget::Initializing,
+                 {.kind = ConversionTarget::Kind::Initializing,
                   .type_id = type_id,
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
@@ -3976,13 +4023,14 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(storage_id.has_value());
   auto type_id = context.insts().Get(storage_id).type_id();
   auto result_id = Convert(context, loc_id, value_id,
-                           {.kind = ConversionTarget::Initializing,
+                           {.kind = ConversionTarget::Kind::Initializing,
                             .type_id = type_id,
                             .storage_id = storage_id,
                             .storage_access_block = &storage_access_block});
 
   // Insert the storage block now, in case it wasn't used by the initializer.
   storage_access_block.InsertHere();
+  storage_access_block.AddPendingCleanups();
   if (result_id == SemIR::ErrorInst::InstId) {
     return {.storage_id = SemIR::ErrorInst::InstId,
             .init_id = SemIR::ErrorInst::InstId};
@@ -3993,10 +4041,12 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   // have a storage argument that points to the possibly-rewritten storage
   // instruction, and we can use that. Otherwise, the storage access block will
   // have been inserted above, and we can use `storage_id` unchanged.
-  // `MatchContext::DoVarPreWorkImpl` repeats this for a `var` parameter that
-  // an action gives its storage, so change both together.
   auto storage_arg_id =
       SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
+  if (storage_arg_id.has_value() &&
+      context.insts().Is<SemIR::SpliceInst>(storage_arg_id)) {
+    storage_arg_id = ResolveStorageArg(context, storage_arg_id);
+  }
   return {
       .storage_id = storage_arg_id.has_value() ? storage_arg_id : storage_id,
       .init_id = result_id};
@@ -4005,14 +4055,14 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
 auto ConvertToValueExpr(Context& context, SemIR::InstId expr_id)
     -> SemIR::InstId {
   return Convert(context, SemIR::LocId(expr_id), expr_id,
-                 {.kind = ConversionTarget::Value,
+                 {.kind = ConversionTarget::Kind::Value,
                   .type_id = context.insts().Get(expr_id).type_id()});
 }
 
 auto ConvertToValueOrRefExpr(Context& context, SemIR::InstId expr_id)
     -> SemIR::InstId {
   return Convert(context, SemIR::LocId(expr_id), expr_id,
-                 {.kind = ConversionTarget::ValueOrRef,
+                 {.kind = ConversionTarget::Kind::ValueOrRef,
                   .type_id = context.insts().Get(expr_id).type_id()});
 }
 
@@ -4020,7 +4070,7 @@ auto ConvertToValueOfType(Context& context, SemIR::LocId loc_id,
                           SemIR::InstId expr_id, SemIR::TypeId type_id,
                           bool diagnose) -> SemIR::InstId {
   return Convert(context, loc_id, expr_id,
-                 {.kind = ConversionTarget::Value,
+                 {.kind = ConversionTarget::Kind::Value,
                   .type_id = type_id,
                   .diagnose = diagnose});
 }
@@ -4028,8 +4078,9 @@ auto ConvertToValueOfType(Context& context, SemIR::LocId loc_id,
 auto ConvertToValueOrRefOfType(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId {
-  return Convert(context, loc_id, expr_id,
-                 {.kind = ConversionTarget::ValueOrRef, .type_id = type_id});
+  return Convert(
+      context, loc_id, expr_id,
+      {.kind = ConversionTarget::Kind::ValueOrRef, .type_id = type_id});
 }
 
 // Like ConvertToValueOfType but failure to convert does not result in
@@ -4037,9 +4088,10 @@ auto ConvertToValueOrRefOfType(Context& context, SemIR::LocId loc_id,
 auto TryConvertToValueOfType(Context& context, SemIR::LocId loc_id,
                              SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId {
-  return Convert(
-      context, loc_id, expr_id,
-      {.kind = ConversionTarget::Value, .type_id = type_id, .diagnose = false});
+  return Convert(context, loc_id, expr_id,
+                 {.kind = ConversionTarget::Kind::Value,
+                  .type_id = type_id,
+                  .diagnose = false});
 }
 
 auto ConvertToBoolValue(Context& context, SemIR::LocId loc_id,
@@ -4053,8 +4105,8 @@ auto ConvertForExplicitAs(Context& context, Parse::NodeId as_node,
                           SemIR::InstId value_id, SemIR::TypeId type_id,
                           bool unsafe) -> SemIR::InstId {
   return Convert(context, as_node, value_id,
-                 {.kind = unsafe ? ConversionTarget::ExplicitUnsafeAs
-                                 : ConversionTarget::ExplicitAs,
+                 {.kind = unsafe ? ConversionTarget::Kind::ExplicitUnsafeAs
+                                 : ConversionTarget::Kind::ExplicitAs,
                   .type_id = type_id});
 }
 
@@ -4075,10 +4127,12 @@ auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
       !return_arg_id.has_value() || callee.call_param_ranges.return_size() > 0,
       "Return argument provided for a callee with no return parameter");
 
+  const auto* clang_decl = context.clang_decls().Lookup(callee.first_decl_id());
+  bool is_cpp_callee = clang_decl && clang_decl->is_imported;
   return CallerPatternMatch(context, loc_id, callee_specific_id,
                             callee.self_param_id, callee.param_patterns_id,
                             callee.return_pattern_id, self_id, arg_refs,
-                            return_arg_id, is_desugared);
+                            return_arg_id, is_desugared, is_cpp_callee);
 }
 
 auto TypeExpr::ForUnsugared(Context& context, SemIR::TypeId type_id)
@@ -4177,8 +4231,9 @@ auto DiscardExpr(Context& context, SemIR::InstId expr_id) -> void {
   // If we discard an initializing expression, convert it to a value or
   // reference so that it has something to initialize.
   auto expr = context.insts().Get(expr_id);
-  Convert(context, SemIR::LocId(expr_id), expr_id,
-          {.kind = ConversionTarget::Discarded, .type_id = expr.type_id()});
+  Convert(
+      context, SemIR::LocId(expr_id), expr_id,
+      {.kind = ConversionTarget::Kind::Discarded, .type_id = expr.type_id()});
 
   // TODO: This will eventually need to do some "do not discard" analysis.
 }

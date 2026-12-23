@@ -46,15 +46,19 @@ auto BuildThunkDefinition(Context& context,
 // function. If the callee has a return value, the thunk returns it
 // through an explicit output parameter. If export_as_constructor is true, the
 // output parameter comes before all other parameters (to match the Itanium ABI
-// for constructors), and otherwise it comes after. If `callee_specific_id` is
-// not `None`, the callee is called with that specific.
+// for constructors), and otherwise it comes after. If `scope_specific_id` is
+// not `None`, the callee is a member of that specific of its generic class.
+// Otherwise, if `callee_specific_id` is not `None`, the callee is called with
+// that specific.
 auto BuildThunkDefinitionForExport(
     Context& context, SemIR::FunctionId thunk_function_id,
     SemIR::FunctionId callee_function_id, SemIR::InstId thunk_id,
-    SemIR::InstId callee_id, bool export_as_constructor,
-    SemIR::SpecificId callee_specific_id) -> void;
+    SemIR::InstId callee_id, SemIR::SpecificId scope_specific_id,
+    bool export_as_constructor, SemIR::SpecificId callee_specific_id) -> void;
 
-// Build a function that destroys an object of the given class.
+// Build the Carbon function that the C++ destructor exported for the given
+// class calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
+// destroy the fields or base of the class: the C++ destructor does that.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                        const SemIR::Class& class_info) -> SemIR::FunctionId;
 

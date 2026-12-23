@@ -180,17 +180,6 @@ fn J() {
 // CHECK:STDOUT:   %thread__carbon_thunk.type: type = fn_type @thread__carbon_thunk [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk: %thread__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %.bdc: %.659 = cpp_addr_of_fn %Work, @Work [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %thread.cpp_destructor.type: type = fn_type @thread.cpp_destructor [concrete]
-// CHECK:STDOUT:   %thread.cpp_destructor: %thread.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%thread.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.be0: %SubobjectDestroy.type = facet_value %thread, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.5a7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.be0) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %thread, (%DestroyImpl.impl_witness.5a7, %custom_witness.fe1) [concrete]
 // CHECK:STDOUT:   %invoke.cpp_overload_set.type: type = cpp_overload_set_type @invoke.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %invoke.cpp_overload_set.value: %invoke.cpp_overload_set.type = cpp_overload_set_value @invoke.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %invoke__carbon_thunk.type: type = fn_type @invoke__carbon_thunk [concrete]
@@ -210,8 +199,6 @@ fn J() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %invoke.cpp_overload_set.value: %invoke.cpp_overload_set.type = cpp_overload_set_value @invoke.cpp_overload_set [concrete = constants.%invoke.cpp_overload_set.value]
 // CHECK:STDOUT:   %invoke__carbon_thunk.decl: %invoke__carbon_thunk.type = fn_decl @invoke__carbon_thunk [concrete = constants.%invoke__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -233,12 +220,6 @@ fn J() {
 // CHECK:STDOUT:   %thread__carbon_thunk.call: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc12_21.2, %addr)
 // CHECK:STDOUT:   %.loc12_25.2: init %thread to %.loc12_25.1 = mark_in_place_init %thread__carbon_thunk.call
 // CHECK:STDOUT:   %.loc12_25.3: ref %thread = temporary %.loc12_25.1, %.loc12_25.2
-// CHECK:STDOUT:   %Destroy.facet.loc12_25.1: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc12_25.4: %Destroy.type = converted constants.%thread, %Destroy.facet.loc12_25.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc12_25.2: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc12_25.5: %Destroy.type = converted constants.%thread, %Destroy.facet.loc12_25.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc12_25.3)
 // CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %invoke.ref: %invoke.cpp_overload_set.type = name_ref invoke, imports.%invoke.cpp_overload_set.value [concrete = constants.%invoke.cpp_overload_set.value]
 // CHECK:STDOUT:   %Work.ref.loc16: %Work.type = name_ref Work, file.%Work.decl [concrete = constants.%Work]
@@ -265,17 +246,6 @@ fn J() {
 // CHECK:STDOUT:   %thread__carbon_thunk.type: type = fn_type @thread__carbon_thunk [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk: %thread__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %.bdc: %.659 = cpp_addr_of_fn %Work, @Work [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %thread.cpp_destructor.type: type = fn_type @thread.cpp_destructor [concrete]
-// CHECK:STDOUT:   %thread.cpp_destructor: %thread.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%thread.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.be0: %SubobjectDestroy.type = facet_value %thread, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.5a7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.be0) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %thread, (%DestroyImpl.impl_witness.5a7, %custom_witness.fe1) [concrete]
 // CHECK:STDOUT:   %.c6f: %.659 = cpp_addr_of_fn %Work2, @Work2 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -291,8 +261,6 @@ fn J() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @I() {
@@ -308,12 +276,6 @@ fn J() {
 // CHECK:STDOUT:   %thread__carbon_thunk.call.loc18: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc18_21.2, %addr.loc18)
 // CHECK:STDOUT:   %.loc18_25.2: init %thread to %.loc18_25.1 = mark_in_place_init %thread__carbon_thunk.call.loc18
 // CHECK:STDOUT:   %.loc18_25.3: ref %thread = temporary %.loc18_25.1, %.loc18_25.2
-// CHECK:STDOUT:   %Destroy.facet.loc18_25.1: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc18_25.4: %Destroy.type = converted constants.%thread, %Destroy.facet.loc18_25.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc18_25.2: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc18_25.5: %Destroy.type = converted constants.%thread, %Destroy.facet.loc18_25.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc18: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc18_25.3)
 // CHECK:STDOUT:   %Cpp.ref.loc19: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %thread.ref.loc19_6: type = name_ref thread, imports.%thread.decl [concrete = constants.%thread]
 // CHECK:STDOUT:   %thread.ref.loc19_13: %thread.thread.cpp_overload_set.type = name_ref thread, imports.%thread.thread.cpp_overload_set.value [concrete = constants.%thread.thread.cpp_overload_set.value]
@@ -325,12 +287,6 @@ fn J() {
 // CHECK:STDOUT:   %thread__carbon_thunk.call.loc19: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc19_21.2, %addr.loc19)
 // CHECK:STDOUT:   %.loc19_26.2: init %thread to %.loc19_26.1 = mark_in_place_init %thread__carbon_thunk.call.loc19
 // CHECK:STDOUT:   %.loc19_26.3: ref %thread = temporary %.loc19_26.1, %.loc19_26.2
-// CHECK:STDOUT:   %Destroy.facet.loc19_26.1: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc19_26.4: %Destroy.type = converted constants.%thread, %Destroy.facet.loc19_26.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc19_26.2: %Destroy.type = facet_value constants.%thread, (constants.%DestroyImpl.impl_witness.5a7, constants.%custom_witness.fe1) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc19_26.5: %Destroy.type = converted constants.%thread, %Destroy.facet.loc19_26.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc19: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc19_26.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

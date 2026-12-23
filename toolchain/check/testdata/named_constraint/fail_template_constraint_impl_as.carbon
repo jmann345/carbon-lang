@@ -44,8 +44,8 @@ library "[[@TEST_NAME]]";
 
 // SC-1 GAP, pinned (commit-2 review): an impl whose `as` facet type combines an
 // interface with a template constraint is accepted with NO structural check of
-// the impl's self. `CheckRequireDeclsSatisfied` (impl.cpp) walks the identified
-// facet type's `required_impls()` only, so the structural requirement never
+// the impl's self. `CheckImplRequirementsAtEndOfDefinition` (impl.cpp) walks
+// the facet type's `required_impls()` only, so the structural requirement never
 // reaches `LookupImplWitness`. Not unsound — a later `T: I & HasGet`
 // conversion of `C` runs the check — but undiagnosed here; residue
 // "structural requirements on an impl's `as` facet type"

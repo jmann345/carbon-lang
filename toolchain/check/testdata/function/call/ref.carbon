@@ -127,6 +127,360 @@ class D { extend base: C; }
 fn F(ref c: C);
 fn G(ref d: D) { F(ref d); }
 
+// --- converted_ref_arg_same_object.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+
+base class B {
+  fn Set(ref self);
+  var n: i32;
+}
+class D {
+  extend base: B;
+  impl as I {}
+}
+
+fn ToConst(ref n: const i32);
+fn ToConstD(ref d: const D);
+fn ToBase(ref b: B);
+fn ToConstBase(ref b: const B);
+fn ToClass(ref d: D);
+fn ToFacet(ref d: D as I);
+fn ToGeneric[T: I](ref x: T) { ToGeneric(ref x); }
+fn MakeD() -> D;
+
+fn G(ref d: D, ref facet: D as I, p: D*) {
+  ToConst(ref d.n);
+  ToConstD(ref d);
+  ToBase(ref d);
+  ToBase(ref *p);
+  ToConstBase(ref d);
+  ToClass(ref facet);
+  ToFacet(ref d);
+  ToGeneric(ref d);
+  B.Set(ref d);
+  d.Set();
+  // The object that a method is called on can be a temporary.
+  MakeD().Set();
+}
+
+class E {
+  fn GetConst(ref self: const Self);
+}
+fn MakeE() -> E;
+
+// A temporary that is not of the type of `self` yet gets its storage before it
+// is converted.
+fn ConvertTemporary[template T: type](unused t: T*) {
+  MakeE().(E.GetConst)();
+  MakeE().(T.GetConst)();
+}
+
+// A cast in a template refers to the same object if it does in the specific.
+fn CastInTemplate[template T: type](ref x: T) -> ref B {
+  ToBase(ref (x as D));
+  return x as D;
+}
+
+fn UseTemplates(ref d: D, e: E*) {
+  ConvertTemporary(e);
+  let unused ref b: B = CastInTemplate(ref d);
+}
+
+// --- fail_converted_ref_arg_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class Real {
+  fn Set(ref self);
+  var n: i32;
+}
+class Other {
+  impl as Core.ImplicitAs(Real) {
+    fn Convert(self) -> Real;
+  }
+}
+class Unrelated {}
+fn MakeOther() -> Other;
+
+fn F(ref x: Real);
+fn InTuple((ref x: Real, y: i32));
+class Generic(T: type) {
+  fn F(unused ref x: T) {}
+}
+fn FromGeneric[T: Core.ImplicitAs(Real)](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref x);
+  // CHECK:STDERR:        ·     ━━┳━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot bind reference of type `Real` to expression of type `T`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref x);
+}
+
+fn UserDefined(ref other: Other, ref unrelated: Unrelated) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref other);
+  // CHECK:STDERR:        ·     ┳━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot bind reference of type `Real` to expression of type
+  // CHECK:STDERR:        ·        ┃        `Other`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:19
+  // CHECK:STDERR:        │   fn F(unused ref x: T) {}
+  // CHECK:STDERR:        ·               ────┬───
+  // CHECK:STDERR:        ·                   ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Generic(Real).F(ref other);
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot bind reference of type `Real` to expression
+  // CHECK:STDERR:        ·                      ┃        of type `Other`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Generic(Real).F(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+13]]:12
+  // CHECK:STDERR:        │ fn InTuple((ref x: Real, y: i32));
+  // CHECK:STDERR:        ·            ──────────┬──────────
+  // CHECK:STDERR:        ·                      ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                         │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   InTuple((ref other, 1));
+  // CHECK:STDERR:        ·            ┳━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot bind reference of type `Real` to expression of
+  // CHECK:STDERR:        ·               ┃        type `Other`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  InTuple((ref other, 1));
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   other.(Real.Set)();
+  // CHECK:STDERR:        ·   ┳━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind reference of type `Real` to expression of type `Other`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  other.(Real.Set)();
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   MakeOther().(Real.Set)();
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind reference of type `Real` to expression of type `Other`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  MakeOther().(Real.Set)();
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:12
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Real.Set(ref other);
+  // CHECK:STDERR:        ·            ┳━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot bind reference of type `Real` to expression of
+  // CHECK:STDERR:        ·               ┃        type `Other`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Real.Set(ref other);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref unrelated);
+  // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot implicitly convert expression of type `Unrelated` to
+  // CHECK:STDERR:        ·        ┃        `Real`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref unrelated);
+}
+
+fn Builtin(ref s: {.n: i32}) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │ fn F(ref x: Real);
+  // CHECK:STDERR:        ·      ─────┬─────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref s);
+  // CHECK:STDERR:        ·     ┳━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot bind reference of type `Real` to expression of type
+  // CHECK:STDERR:        ·        ┃        `{.n: i32}`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref s);
+}
+
+fn RemoveConst(ref n: i32);
+base class B {}
+class D { extend base: B; }
+fn PointerToBase(ref p: B*);
+
+fn Qualifiers(ref n: const i32, ref d: D*) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+12]]:15
+  // CHECK:STDERR:        │ fn RemoveConst(ref n: i32);
+  // CHECK:STDERR:        ·                ─────┬────
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   RemoveConst(ref n);
+  // CHECK:STDERR:        ·               ┳━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                  ┃        `const i32` to `i32`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  RemoveConst(ref n);
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_new_object.carbon:[[@LINE+13]]:17
+  // CHECK:STDERR:        │ fn PointerToBase(ref p: B*);
+  // CHECK:STDERR:        ·                  ────┬────
+  // CHECK:STDERR:        ·                      ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                         │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   PointerToBase(ref d);
+  // CHECK:STDERR:        ·                 ┳━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot bind reference of type `B*` to expression of
+  // CHECK:STDERR:        ·                    ┃        type `D*`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  PointerToBase(ref d);
+}
+
+// --- fail_converted_ref_arg_in_template.carbon
+
+library "[[@TEST_NAME]]";
+
+base class B {}
+class D { extend base: B; }
+class Other {
+  impl as Core.ImplicitAs(B) {
+    fn Convert(self) -> B;
+  }
+}
+
+fn F(ref x: B);
+fn Template[template T: type](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_in_template.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ fn F(ref x: B);
+  // CHECK:STDERR:        ·      ────┬───
+  // CHECK:STDERR:        ·          ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref x);
+  // CHECK:STDERR:        ·     ━┳━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot bind reference of type `B` to expression of type `Other`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   Template(ref other);
+  // CHECK:STDERR:        ·   ────┬───
+  // CHECK:STDERR:        ·       ╰──┤ in monomorphization of `Template(Other)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref x);
+}
+class Cast {
+  impl as Core.As(B) {
+    fn Convert(self) -> B;
+  }
+}
+fn CastTemplate[template T: type](ref x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_converted_ref_arg_in_template.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR: ->     │   F(ref (x as B));
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   CastTemplate(ref cast);
+  // CHECK:STDERR:        ·   ──────┬─────
+  // CHECK:STDERR:        ·         ╰──┤ in monomorphization of `CastTemplate(Cast)` here
+  // CHECK:STDERR:        ·            │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref (x as B));
+}
+
+fn G(ref b: B, ref d: D, ref other: Other, ref cast: Cast) {
+  Template(ref b);
+  Template(ref d);
+  Template(ref other);
+  CastTemplate(ref d);
+  CastTemplate(ref cast);
+}
+
+// --- fail_temporary_ref_arg.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  fn Set(ref self);
+  var n: i32;
+}
+
+fn F(ref n: i32);
+fn MakeInt() -> i32;
+fn MakeC() -> C;
+
+fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref n: i32);
+  // CHECK:STDERR:        ·      ─────┬────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref MakeInt());
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref MakeInt());
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ fn F(ref n: i32);
+  // CHECK:STDERR:        ·      ─────┬────
+  // CHECK:STDERR:        ·           ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   F(ref MakeC().n);
+  // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·              ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  F(ref MakeC().n);
+  // CHECK:STDERR:        ╭─┤ fail_temporary_ref_arg.carbon:[[@LINE+11]]:9
+  // CHECK:STDERR:        │   fn Set(ref self);
+  // CHECK:STDERR:        ·          ────┬───
+  // CHECK:STDERR:        ·              ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   C.Set(ref MakeC());
+  // CHECK:STDERR:        ·         ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: value expression passed to reference parameter
+  // CHECK:STDERR:        ·                 ┃        [ValueForRefParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  C.Set(ref MakeC());
+}
+
 // CHECK:STDOUT: --- basics.carbon = $basics
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -141,41 +495,29 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %y.patt: %pattern_type.d94 = ref_binding_pattern y [concrete]
 // CHECK:STDOUT:   %y.var_patt: %pattern_type.d94 = var_pattern %y.patt [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.c2c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.2dc, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_0.753: %i32 = int_value 0 [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.687: type = fn_type @SubobjectDestroy.WithSelf.Op.loc8 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f: %SubobjectDestroy.WithSelf.Op.type.687 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.49a: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.b80) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.077: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.49a) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %i32, (%DestroyImpl.impl_witness.077, %custom_witness.b80) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -196,13 +538,13 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %y.var: ref %i32 = var_storage %y.var_patt
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %impl.elem0: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
+// CHECK:STDOUT:   %impl.elem0: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc8_3.1: <bound method> = bound_method %int_0, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_3.2: <bound method> = bound_method %int_0, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc8_3.2(%int_0) [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %.loc8_3.1: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   assign %y.var, %.loc8_3.1
+// CHECK:STDOUT:   %.loc8: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.753]
+// CHECK:STDOUT:   assign %y.var, %.loc8
 // CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %y: ref %i32 = wrapper_binding y, %y.var
 // CHECK:STDOUT:   name_binding_decl {
@@ -213,16 +555,12 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT:   %y.ref: ref %i32 = name_ref y, %y
 // CHECK:STDOUT:   %.loc10: %i32 = ref_tag %y.ref
 // CHECK:STDOUT:   %F.call: init %empty_tuple.type = call %F.ref(%y.ref)
-// CHECK:STDOUT:   %Destroy.facet.loc8_3.1: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc8_3.2: %Destroy.type = converted constants.%i32, %Destroy.facet.loc8_3.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc8_3.2: %Destroy.type = facet_value constants.%i32, (constants.%DestroyImpl.impl_witness.077, constants.%custom_witness.b80) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc8_3.3: %Destroy.type = converted constants.%i32, %Destroy.facet.loc8_3.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%y.var)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- class.carbon = $class
 // CHECK:STDOUT:
@@ -243,28 +581,15 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT:   %c.var_patt: %pattern_type.98b = var_pattern %c.patt [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.type.5f6: type = fn_type @T.as.DefaultOrUnformed.impl.Op, @T.as.DefaultOrUnformed.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.5c0: %T.as.DefaultOrUnformed.impl.Op.type.5f6 = struct_value () [symbolic]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.30a: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.856, @T.as.DefaultOrUnformed.impl(%C) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %C, (%DefaultOrUnformed.impl_witness.30a) [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc10_3.2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.978: %SubobjectDestroy.type = facet_value %C, (%custom_witness.b80ef6.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.1e5: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.978) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.1e5, %custom_witness.b80ef6.2) [concrete]
+// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.type.763: type = fn_type @T.as.DefaultOrUnformed.impl.Op, @T.as.DefaultOrUnformed.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.ecc: %T.as.DefaultOrUnformed.impl.Op.type.763 = struct_value () [symbolic]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.256: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.94a, @T.as.DefaultOrUnformed.impl(%C) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %C, (%DefaultOrUnformed.impl_witness.256) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.002: @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op.type (%T.as.DefaultOrUnformed.impl.Op.type.5f6) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op (constants.%T.as.DefaultOrUnformed.impl.Op.5c0)]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.856 = impl_witness_table (%Core.import_ref.002), @T.as.DefaultOrUnformed.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.74d: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.dea) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.6e5)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Core.import_ref.74d), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.6b8: @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op.type (%T.as.DefaultOrUnformed.impl.Op.type.763) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op (constants.%T.as.DefaultOrUnformed.impl.Op.ecc)]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.94a = impl_witness_table (%Core.import_ref.6b8), @T.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -294,13 +619,13 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.var: ref %C = var_storage %c.var_patt
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%C, (constants.%DefaultOrUnformed.impl_witness.30a) [concrete = constants.%DefaultOrUnformed.facet]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%C, (constants.%DefaultOrUnformed.impl_witness.256) [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %.loc10_11.1: %DefaultOrUnformed.type = converted constants.%C, %DefaultOrUnformed.facet [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc10_11.1 [concrete = constants.%C]
 // CHECK:STDOUT:   %.loc10_11.2: type = converted %.loc10_11.1, %as_type [concrete = constants.%C]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc10_3.1: ref %C = splice_block %c.var {}
-// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.call: init %C to %.loc10_3.1 = call %T.as.DefaultOrUnformed.impl.Op.specific_fn()
+// CHECK:STDOUT:   %.loc10_3: ref %C = splice_block %c.var {}
+// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.call: init %C to %.loc10_3 = call %T.as.DefaultOrUnformed.impl.Op.specific_fn()
 // CHECK:STDOUT:   assign %c.var, %T.as.DefaultOrUnformed.impl.Op.call
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %c: ref %C = wrapper_binding c, %c.var
@@ -312,12 +637,6 @@ fn G(ref d: D) { F(ref d); }
 // CHECK:STDOUT:   %F.ref: %C.F.type = name_ref F, @C.%C.F.decl [concrete = constants.%C.F]
 // CHECK:STDOUT:   %C.F.bound: <bound method> = bound_method %c.ref, %F.ref
 // CHECK:STDOUT:   %C.F.call: init %empty_tuple.type = call %C.F.bound(%c.ref)
-// CHECK:STDOUT:   %Destroy.facet.loc10_3.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc10_3.2: %Destroy.type = converted constants.%C, %Destroy.facet.loc10_3.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc10_3.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.1e5, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc10_3.3: %Destroy.type = converted constants.%C, %Destroy.facet.loc10_3.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%c.var)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

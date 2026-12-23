@@ -21,7 +21,6 @@
 #include "llvm/IR/Instructions.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
-#include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/diagnostics/renderer.h"
 #include "toolchain/lower/clang_global_decl.h"
@@ -142,8 +141,7 @@ auto FileContext::LowerDefinitions() -> void {
     }
   }
 
-  // Append `__global_init` to `llvm::global_ctors` to initialize global
-  // variables.
+  // Build `__global_init`, which initializes global variables.
   if (auto global_ctor_id = sem_ir().global_ctor_id();
       global_ctor_id.has_value()) {
     // This is basically an inlined and specialized version of
@@ -185,8 +183,7 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    llvm::appendToGlobalCtors(llvm_module(), llvm_function,
-                              /*Priority=*/0);
+    context().SetGlobalInit(llvm_function);
   }
 }
 
@@ -547,8 +544,8 @@ auto FileContext::GetCppThunkLLVMFunction(
           CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
   CARBON_CHECK(llvm_function);
 
-  // The thunk takes all of its parameters by reference, so Clang should lower
-  // them the same way we do. However, some C++ ABIs return `this` from
+  // The thunk takes its parameters by reference or by simple value, so Clang
+  // should lower them the same way we do. Some C++ ABIs return `this` from
   // constructors; `BuildFunctionBody` handles that.
   auto* cpp_type = llvm_function->getFunctionType();
   auto* carbon_type = function_type_info.type;
@@ -724,6 +721,7 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
                std::move(function_type_info.lowered_param_indices),
            .unused_param_indices =
                std::move(function_type_info.unused_param_indices),
+           .sret_type = function_type_info.sret_type,
            .llvm_function = llvm_function,
            .return_kind = function_type_info.return_kind,
            .inexact = function_type_info.inexact,
@@ -787,7 +785,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
         &context().tree_and_subtrees_getters(), &sem_ir());
     auto converted =
         converter.Convert(SemIR::LocId(declaration_function.definition_id),
-                          /*token_only=*/false);
+                          Parse::LocExtent::Subtree);
     output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Lowering function ";
     if (specific_id.has_value()) {
@@ -1196,19 +1194,11 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
     // Find the clang decl corresponding to this vtable and specific. For
     // generic classes this will be a `ClassTemplateSpecializationDecl`,
     // otherwise it will be a regular `CXXRecordDecl`.
-    auto lookup_id = SemIR::InstId::None;
-    if (class_info.generic_id.has_value()) {
-      SemIR::ClassType class_type{SemIR::TypeType::TypeId, vtable.class_id,
-                                  specific_id};
-      auto const_id = sem_ir().constants().Get(class_type);
-      lookup_id = sem_ir().constant_values().GetInstId(const_id);
-    } else {
-      lookup_id = class_info.first_decl_id();
-    }
-    const auto* clang_decl = sem_ir().clang_decls().Lookup(lookup_id);
+    const auto* clang_decl =
+        sem_ir().clang_decls().Lookup(class_info.first_decl_id(), specific_id);
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
-    auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->key.decl);
+    auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->decl());
     // TODO: This code generator can be for the wrong AST if we're not using
     // --share-cpp-ast.
     return context().cpp_code_generator()->GetAddrOfVTable(

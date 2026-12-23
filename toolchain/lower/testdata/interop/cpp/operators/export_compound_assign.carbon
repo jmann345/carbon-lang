@@ -86,7 +86,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Meters.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !18 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !24
+// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !24
 // CHECK:STDOUT:   store i32 %n, ptr %.loc7_49.2.value, align 4, !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
@@ -94,7 +94,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %n) #0 !dbg !27 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_33.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !32
+// CHECK:STDOUT:   %.loc11_33.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !32
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.loc11_33.value, align 4, !dbg !32
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, %n, !dbg !32
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.loc11_33.value, align 4, !dbg !32
@@ -104,7 +104,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %n) #0 !dbg !36 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_33.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !41
+// CHECK:STDOUT:   %.loc15_33.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !41
 // CHECK:STDOUT:   %Int.as.LeftShiftAssignWith.impl.Op.call = load i32, ptr %.loc15_33.value, align 4, !dbg !41
 // CHECK:STDOUT:   %Int.as.LeftShiftAssignWith.impl.Op.call1 = shl i32 %Int.as.LeftShiftAssignWith.impl.Op.call, %n, !dbg !41
 // CHECK:STDOUT:   store i32 %Int.as.LeftShiftAssignWith.impl.Op.call1, ptr %.loc15_33.value, align 4, !dbg !41
@@ -112,26 +112,23 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_29.2 = load i32, ptr %_, align 4, !dbg !48
-// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %.loc7_29.2), !dbg !48
+// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %_), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !50 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !50 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10 = load i32, ptr %_, align 4, !dbg !53
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %.loc10), !dbg !54
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_COp__carbon_thunk.LeftShiftAssignWith.eb905997a8b706fd.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !56 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !56 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14 = load i32, ptr %_, align 4, !dbg !59
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %.loc14), !dbg !60
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -192,16 +189,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %a.addr = alloca i32, align 4
 // CHECK:STDOUT:   %m = alloca %"class.Carbon::Main::Meters", align 4
 // CHECK:STDOUT:   store i32 %a, ptr %a.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %m) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %m)
 // CHECK:STDOUT:   %0 = load i32, ptr %a.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %0)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %m, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %m, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterspLEi(ptr noundef nonnull align 4 dereferenceable(4) %m, i32 noundef 3)
 // CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterslSEi(ptr noundef nonnull align 4 dereferenceable(4) %m, i32 noundef 1)
-// CHECK:STDOUT:   %value = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %m, i32 0, i32 0
+// CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %m, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !tbaa !72
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %m) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %m)
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -232,10 +229,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters", align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   call void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters", ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !70
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -246,7 +244,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !75
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !70
+// CHECK:STDOUT:   call void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -258,7 +257,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !75
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_COp__carbon_thunk.LeftShiftAssignWith.eb905997a8b706fd.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !70
+// CHECK:STDOUT:   call void @"_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -309,21 +309,19 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !41 = !DILocation(line: 15, column: 29, scope: !36)
 // CHECK:STDOUT: !43 = !DILocation(line: 15, column: 3, scope: !36)
 // CHECK:STDOUT: !44 = !{!37, !38}
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "Make__carbon_thunk", linkageName: "_CMake__carbon_thunk.Meters.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "Make", linkageName: "_CMake:cpp_thunk.Meters.Main", scope: null, file: !4, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !6)
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 2, scope: !45, type: !7)
 // CHECK:STDOUT: !48 = !DILocation(line: 7, column: 3, scope: !45)
 // CHECK:STDOUT: !49 = !{!46, !47}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Op__carbon_thunk.AddAssignWith.e531fba5628eaa9d", linkageName: "_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main", scope: null, file: !4, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !55)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !55)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !7)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 2, scope: !50, type: !6)
-// CHECK:STDOUT: !53 = !DILocation(line: 10, column: 1, scope: !50)
 // CHECK:STDOUT: !54 = !DILocation(line: 11, column: 3, scope: !50)
 // CHECK:STDOUT: !55 = !{!51, !52}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op__carbon_thunk.LeftShiftAssignWith.eb905997a8b706fd", linkageName: "_COp__carbon_thunk.LeftShiftAssignWith.eb905997a8b706fd.Meters.Main", scope: null, file: !4, line: 14, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !61)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 14, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !61)
 // CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !7)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 2, scope: !56, type: !6)
-// CHECK:STDOUT: !59 = !DILocation(line: 14, column: 1, scope: !56)
 // CHECK:STDOUT: !60 = !DILocation(line: 15, column: 3, scope: !56)
 // CHECK:STDOUT: !61 = !{!57, !58}
 // CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 27, type: !15, spFlags: DISPFlagDefinition, unit: !5)
@@ -364,7 +362,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Meters.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw { i32 }, ptr %return, i32 0, i32 0, !dbg !90
+// CHECK:STDOUT:   %.loc7_49.2.value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !90
 // CHECK:STDOUT:   store i32 %n, ptr %.loc7_49.2.value, align 4, !dbg !90
 // CHECK:STDOUT:   ret void, !dbg !91
 // CHECK:STDOUT: }
@@ -372,7 +370,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %n) #0 !dbg !93 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_33.value = getelementptr inbounds nuw { i32 }, ptr %self, i32 0, i32 0, !dbg !98
+// CHECK:STDOUT:   %.loc11_33.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !98
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.loc11_33.value, align 4, !dbg !98
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, %n, !dbg !98
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.loc11_33.value, align 4, !dbg !98
@@ -380,10 +378,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !102 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !102 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_29.2 = load i32, ptr %_, align 4, !dbg !105
-// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %.loc7_29.2), !dbg !105
+// CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %_), !dbg !105
 // CHECK:STDOUT:   ret void, !dbg !105
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -393,12 +390,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %d.var = alloca [4 x i8], align 4, !dbg !110
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !110
 // CHECK:STDOUT:   call void @_Z5MakeDi.carbon_thunk._(i32 40, ptr %d.var), !dbg !111
-// CHECK:STDOUT:   call void @_CAccumulate.Main.6c1cef4732a28656(ptr %d.var, i32 2), !dbg !115
-// CHECK:STDOUT:   %.loc26_11.1.base = getelementptr inbounds nuw [4 x i8], ptr %d.var, i32 0, i32 0, !dbg !116
-// CHECK:STDOUT:   %.loc26_11.3.value = getelementptr inbounds nuw { i32 }, ptr %.loc26_11.1.base, i32 0, i32 0, !dbg !116
+// CHECK:STDOUT:   call void @_CAccumulate.Main.b38f338056b9cfd5(ptr %d.var, i32 2), !dbg !115
+// CHECK:STDOUT:   %.loc26_11.1.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !116
+// CHECK:STDOUT:   %.loc26_11.3.value = getelementptr inbounds nuw i8, ptr %.loc26_11.1.base, i64 0, !dbg !116
 // CHECK:STDOUT:   %.loc26_11.4 = load i32, ptr %.loc26_11.3.value, align 4, !dbg !116
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b0bd72ff7739b134(ptr %d.var), !dbg !110
-// CHECK:STDOUT:   ret i32 %.loc26_11.4, !dbg !119
+// CHECK:STDOUT:   ret i32 %.loc26_11.4, !dbg !117
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -409,15 +405,15 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !150
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !150
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !140
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !140
 // CHECK:STDOUT:   %1 = load i32, ptr %v.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %call = invoke i32 @_Z5MakeDi(i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.D, ptr %0, i32 0, i32 0
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %"class.Carbon::Main::Meters.4", ptr %coerce.dive, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %0, i64 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %coerce.dive, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
@@ -452,11 +448,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !120 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10 = load i32, ptr %_, align 4, !dbg !123
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %.loc10), !dbg !124
-// CHECK:STDOUT:   ret void, !dbg !124
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !122
+// CHECK:STDOUT:   ret void, !dbg !122
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -468,7 +463,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !75
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !75, !nonnull !153, !align !154
+// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !75, !nonnull !143, !align !144
 // CHECK:STDOUT:   %2 = load i32, ptr %.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   invoke void @_ZNR6Carbon4Main6MeterspLEi(ptr noundef nonnull align 4 dereferenceable(4) %1, i32 noundef %2)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
@@ -507,26 +502,21 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.9aefbca617af7eb2.Core:Meters.Main"(ptr %self, i32 %other) #3 !dbg !126 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main"(ptr %self, i32 %other) #3 !dbg !124 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.3.base = getelementptr inbounds nuw [4 x i8], ptr %self, i32 0, i32 0, !dbg !130
-// CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterspLEi.carbon_thunk.r_(ptr %.3.base, i32 %other), !dbg !130
-// CHECK:STDOUT:   ret void, !dbg !130
+// CHECK:STDOUT:   %.3.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !128
+// CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterspLEi.carbon_thunk.r_(ptr %.3.base, i32 %other), !dbg !128
+// CHECK:STDOUT:   ret void, !dbg !128
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAccumulate.Main.6c1cef4732a28656(ptr %t, i32 %n) #0 !dbg !132 {
+// CHECK:STDOUT: define linkonce_odr void @_CAccumulate.Main.b38f338056b9cfd5(ptr %t, i32 %n) #0 !dbg !130 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.9aefbca617af7eb2.Core:Meters.Main"(ptr %t, i32 %n), !dbg !137
-// CHECK:STDOUT:   ret void, !dbg !139
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b0bd72ff7739b134(ptr %t) #0 !dbg !142 {
-// CHECK:STDOUT:   ret void, !dbg !147
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main"(ptr %t, i32 %n), !dbg !135
+// CHECK:STDOUT:   ret void, !dbg !137
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
@@ -536,15 +526,15 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %v.addr = alloca i32, align 4
 // CHECK:STDOUT:   %ref.tmp = alloca %"class.Carbon::Main::Meters.4", align 4
 // CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp) #0
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   %0 = load i32, ptr %v.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %0)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters.4", ptr %ref.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %ref.tmp, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %retval, ptr align 4 %ref.tmp, i64 4, i1 false), !tbaa.struct !152
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp) #0
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.D, ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %"class.Carbon::Main::Meters.4", ptr %coerce.dive1, i32 0, i32 0
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %retval, ptr align 4 %ref.tmp, i64 4, i1 false), !tbaa.struct !142
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %coerce.dive1, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
@@ -573,10 +563,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters.4", align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
-// CHECK:STDOUT:   call void @_CMake__carbon_thunk.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::Meters.4", ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !70
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -593,7 +584,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !75
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !70
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !70
+// CHECK:STDOUT:   call void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -656,7 +648,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !98 = !DILocation(line: 11, column: 29, scope: !93)
 // CHECK:STDOUT: !100 = !DILocation(line: 11, column: 3, scope: !93)
 // CHECK:STDOUT: !101 = !{!94, !95}
-// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "Make__carbon_thunk", linkageName: "_CMake__carbon_thunk.Meters.Main", scope: null, file: !82, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !106)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "Make", linkageName: "_CMake:cpp_thunk.Meters.Main", scope: null, file: !82, line: 7, type: !13, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !106)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !6)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 2, scope: !102, type: !7)
 // CHECK:STDOUT: !105 = !DILocation(line: 7, column: 3, scope: !102)
@@ -666,34 +658,26 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !111 = !DILocation(line: 24, column: 18, scope: !107)
 // CHECK:STDOUT: !115 = !DILocation(line: 25, column: 3, scope: !107)
 // CHECK:STDOUT: !116 = !DILocation(line: 26, column: 10, scope: !107)
-// CHECK:STDOUT: !117 = !{null, !7}
-// CHECK:STDOUT: !118 = !DISubroutineType(types: !117)
-// CHECK:STDOUT: !119 = !DILocation(line: 26, column: 3, scope: !107)
-// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "Op__carbon_thunk.AddAssignWith.e531fba5628eaa9d", linkageName: "_COp__carbon_thunk.AddAssignWith.e531fba5628eaa9d.Meters.Main", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !125)
-// CHECK:STDOUT: !121 = !DILocalVariable(arg: 1, scope: !120, type: !7)
-// CHECK:STDOUT: !122 = !DILocalVariable(arg: 2, scope: !120, type: !6)
-// CHECK:STDOUT: !123 = !DILocation(line: 10, column: 1, scope: !120)
-// CHECK:STDOUT: !124 = !DILocation(line: 11, column: 3, scope: !120)
-// CHECK:STDOUT: !125 = !{!121, !122}
-// CHECK:STDOUT: !126 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.9aefbca617af7eb2.Core:Meters.Main", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !131)
-// CHECK:STDOUT: !127 = !DILocalVariable(arg: 1, scope: !126, type: !7)
-// CHECK:STDOUT: !128 = !DILocalVariable(arg: 2, scope: !126, type: !6)
-// CHECK:STDOUT: !130 = !DILocation(line: 10, column: 40, scope: !126)
-// CHECK:STDOUT: !131 = !{!127, !128}
-// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "Accumulate", linkageName: "_CAccumulate.Main.6c1cef4732a28656", scope: null, file: !82, line: 19, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !140)
-// CHECK:STDOUT: !133 = !DILocalVariable(arg: 1, scope: !132, type: !7)
-// CHECK:STDOUT: !134 = !DILocalVariable(arg: 2, scope: !132, type: !6)
-// CHECK:STDOUT: !137 = !DILocation(line: 20, column: 3, scope: !132)
-// CHECK:STDOUT: !139 = !DILocation(line: 19, column: 1, scope: !132)
-// CHECK:STDOUT: !140 = !{!133, !134}
-// CHECK:STDOUT: !141 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !142 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b0bd72ff7739b134", scope: null, file: !141, line: 36, type: !118, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !148)
-// CHECK:STDOUT: !143 = !DILocalVariable(arg: 1, scope: !142, type: !7)
-// CHECK:STDOUT: !147 = !DILocation(line: 36, column: 1, scope: !142)
-// CHECK:STDOUT: !148 = !{!143}
-// CHECK:STDOUT: !149 = !{!"p1 _ZTS1D", !73, i64 0}
-// CHECK:STDOUT: !150 = !{!149, !149, i64 0}
-// CHECK:STDOUT: !152 = !{i64 0, i64 4, !70}
-// CHECK:STDOUT: !153 = !{}
-// CHECK:STDOUT: !154 = !{i64 4}
+// CHECK:STDOUT: !117 = !DILocation(line: 26, column: 3, scope: !107)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !123)
+// CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !7)
+// CHECK:STDOUT: !120 = !DILocalVariable(arg: 2, scope: !118, type: !6)
+// CHECK:STDOUT: !122 = !DILocation(line: 11, column: 3, scope: !118)
+// CHECK:STDOUT: !123 = !{!119, !120}
+// CHECK:STDOUT: !124 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !129)
+// CHECK:STDOUT: !125 = !DILocalVariable(arg: 1, scope: !124, type: !7)
+// CHECK:STDOUT: !126 = !DILocalVariable(arg: 2, scope: !124, type: !6)
+// CHECK:STDOUT: !128 = !DILocation(line: 10, column: 40, scope: !124)
+// CHECK:STDOUT: !129 = !{!125, !126}
+// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "Accumulate", linkageName: "_CAccumulate.Main.b38f338056b9cfd5", scope: null, file: !82, line: 19, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !138)
+// CHECK:STDOUT: !131 = !DILocalVariable(arg: 1, scope: !130, type: !7)
+// CHECK:STDOUT: !132 = !DILocalVariable(arg: 2, scope: !130, type: !6)
+// CHECK:STDOUT: !135 = !DILocation(line: 20, column: 3, scope: !130)
+// CHECK:STDOUT: !137 = !DILocation(line: 19, column: 1, scope: !130)
+// CHECK:STDOUT: !138 = !{!131, !132}
+// CHECK:STDOUT: !139 = !{!"p1 _ZTS1D", !73, i64 0}
+// CHECK:STDOUT: !140 = !{!139, !139, i64 0}
+// CHECK:STDOUT: !142 = !{i64 0, i64 4, !70}
+// CHECK:STDOUT: !143 = !{}
+// CHECK:STDOUT: !144 = !{i64 4}
 // CHECK:STDOUT:

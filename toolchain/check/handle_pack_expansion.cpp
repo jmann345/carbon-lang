@@ -43,7 +43,7 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
   if (!context.pack_expansion_stack().empty()) {
     CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
                       "pack expansion cannot contain another pack expansion");
-    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion, Info,
+    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion,
                             "enclosing pack expansion is here");
     context.emitter()
         .Build(node_id, NestedPackExpansion)
@@ -134,7 +134,7 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
           CARBON_DIAGNOSTIC(MultiplePackExpansionPatterns, Error,
                             "parameter list can contain at most one pack "
                             "expansion pattern");
-          CARBON_DIAGNOSTIC_LABEL(PreviousPackExpansionPattern, Info,
+          CARBON_DIAGNOSTIC_LABEL(PreviousPackExpansionPattern,
                                   "previous pack expansion pattern is here");
           context.emitter()
               .Build(node_id, MultiplePackExpansionPatterns)
@@ -427,11 +427,12 @@ auto HandleParseNode(Context& context, Parse::PackExpansionExprId node_id)
   // Forming a value does not require every type complete (an incomplete facet
   // type, such as a forward-declared interface's, is not diagnosed), so the
   // element type can be incomplete here.
-  if (!RequireCompleteType(context, pack_type_id, node_id, [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInPackExpansion,
-                                  "forming a pack of incomplete type {0}",
-                                  SemIR::TypeId);
-        builder.Attach(node_id, IncompleteTypeInPackExpansion, result_type_id);
+  if (!RequireCompleteType(context, pack_type_id, node_id, [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInPackExpansion, Error,
+                          "forming a pack of incomplete type {0}",
+                          SemIR::TypeId);
+        return context.emitter().Build(node_id, IncompleteTypeInPackExpansion,
+                                       result_type_id);
       })) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;

@@ -277,6 +277,39 @@ impl () as I {
   fn EmptyTupleReturn();
 }
 
+// --- call_with_result_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+class A {}
+class B {
+  impl as Core.ImplicitAs(A) {
+    fn Convert(self) -> A;
+  }
+}
+
+interface I {
+  fn SameResult(b: B) -> A;
+  fn OtherResult(a: A) -> A;
+  fn NoResult(b: B) -> ();
+}
+
+impl () as I {
+  fn SameResult(a: A) -> A;
+  fn OtherResult(a: A) -> B;
+  fn NoResult(a: A);
+}
+
+// A direct call to a thunk is replaced with a call to the function of the impl,
+// unless that has another type than the interface declares.
+fn Call(a: A, b: B) {
+  //@dump-sem-ir-begin
+  ().(I.SameResult)(b);
+  ().(I.OtherResult)(a);
+  ().(I.NoResult)(b);
+  //@dump-sem-ir-end
+}
+
 // --- fail_return_empty_tuple_mismatch.carbon
 
 library "[[@TEST_NAME]]";
@@ -1122,6 +1155,96 @@ impl () as I({}) {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.3(%self.param: ref %struct_type.base.cb7) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.4(%self.param: ref %B) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- call_with_result_conversion.carbon = $call_with_result_conversion
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %A: type = class_type @A [concrete]
+// CHECK:STDOUT:   %B: type = class_type @B [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.79a: type = facet_type <@ImplicitAs, @ImplicitAs(%A)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness: <witness> = impl_witness @B.as.ImplicitAs.impl.%ImplicitAs.impl_witness_table [concrete]
+// CHECK:STDOUT:   %B.as.ImplicitAs.impl.Convert.type: type = fn_type @B.as.ImplicitAs.impl.Convert [concrete]
+// CHECK:STDOUT:   %B.as.ImplicitAs.impl.Convert: %B.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.79a = facet_value %B, (%ImplicitAs.impl_witness) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.9ad: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%A, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
+// CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
+// CHECK:STDOUT:   %assoc0.9a1: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.SameResult.decl [concrete]
+// CHECK:STDOUT:   %assoc1: %I.assoc_type = assoc_entity element1, @I.WithSelf.%I.WithSelf.OtherResult.decl [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %assoc2: %I.assoc_type = assoc_entity element2, @I.WithSelf.%I.WithSelf.NoResult.decl [concrete]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @empty_tuple.type.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.SameResult.type.ad9017.1: type = fn_type @empty_tuple.type.as.I.impl.SameResult.loc18_27.1 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.SameResult.e0e0ce.1: %empty_tuple.type.as.I.impl.SameResult.type.ad9017.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.type.2385df.1: type = fn_type @empty_tuple.type.as.I.impl.NoResult.loc20_20.1 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.142abc.1: %empty_tuple.type.as.I.impl.NoResult.type.2385df.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet: %I.type = facet_value %empty_tuple.type, (%I.impl_witness) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.SameResult.type.bd1: type = fn_type @I.WithSelf.SameResult, @I.WithSelf(%I.facet) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.OtherResult.type.214: type = fn_type @I.WithSelf.OtherResult, @I.WithSelf(%I.facet) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.NoResult.type.400: type = fn_type @I.WithSelf.NoResult, @I.WithSelf(%I.facet) [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.SameResult.type.ad9017.2: type = fn_type @empty_tuple.type.as.I.impl.SameResult.loc18_27.2 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.SameResult.e0e0ce.2: %empty_tuple.type.as.I.impl.SameResult.type.ad9017.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.OtherResult.type.c65f01.2: type = fn_type @empty_tuple.type.as.I.impl.OtherResult.loc19_28.2 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.OtherResult.412db4.2: %empty_tuple.type.as.I.impl.OtherResult.type.c65f01.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.type.2385df.2: type = fn_type @empty_tuple.type.as.I.impl.NoResult.loc20_20.2 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.142abc.2: %empty_tuple.type.as.I.impl.NoResult.type.2385df.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %.af0: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.9ad, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %.6d1: type = fn_type_with_self_type %I.WithSelf.SameResult.type.bd1, %I.facet [concrete]
+// CHECK:STDOUT:   %.bc5: type = fn_type_with_self_type %I.WithSelf.OtherResult.type.214, %I.facet [concrete]
+// CHECK:STDOUT:   %.593: type = fn_type_with_self_type %I.WithSelf.NoResult.type.400, %I.facet [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Call(%a.param: %A, %b.param: %B) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc27_4: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %I.ref.loc27: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
+// CHECK:STDOUT:   %SameResult.ref.loc27_8: %I.assoc_type = name_ref SameResult, @I.WithSelf.%assoc0 [concrete = constants.%assoc0.9a1]
+// CHECK:STDOUT:   %I.facet.loc27: %I.type = facet_value constants.%empty_tuple.type, (constants.%I.impl_witness) [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %.loc27_5: %I.type = converted %.loc27_4, %I.facet.loc27 [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %impl.elem0.loc27_5: %.6d1 = impl_witness_access constants.%I.impl_witness, element0 [concrete = constants.%empty_tuple.type.as.I.impl.SameResult.e0e0ce.2]
+// CHECK:STDOUT:   %b.ref.loc27: %B = name_ref b, %b
+// CHECK:STDOUT:   %.loc27_22.1: ref %A = temporary_storage
+// CHECK:STDOUT:   %SameResult.ref.loc27_22: %empty_tuple.type.as.I.impl.SameResult.type.ad9017.1 = name_ref SameResult, @empty_tuple.type.as.I.impl.%empty_tuple.type.as.I.impl.SameResult.decl.loc18_27.1 [concrete = constants.%empty_tuple.type.as.I.impl.SameResult.e0e0ce.1]
+// CHECK:STDOUT:   %.loc27_22.2: ref %A = temporary_storage
+// CHECK:STDOUT:   %impl.elem0.loc27_21: %.af0 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%B.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %bound_method.loc27: <bound method> = bound_method %b.ref.loc27, %impl.elem0.loc27_21
+// CHECK:STDOUT:   %.loc27_21.1: ref %A = temporary_storage
+// CHECK:STDOUT:   %B.as.ImplicitAs.impl.Convert.call.loc27: init %A to %.loc27_21.1 = call %bound_method.loc27(%b.ref.loc27)
+// CHECK:STDOUT:   %.loc27_21.2: init %A = converted %b.ref.loc27, %B.as.ImplicitAs.impl.Convert.call.loc27
+// CHECK:STDOUT:   %.loc27_21.3: ref %A = temporary %.loc27_21.1, %.loc27_21.2
+// CHECK:STDOUT:   %.loc27_21.4: %A = acquire_value %.loc27_21.3
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.SameResult.call: init %A to %.loc27_22.2 = call %SameResult.ref.loc27_22(%.loc27_21.4)
+// CHECK:STDOUT:   %.loc27_22.3: ref %A = temporary %.loc27_22.2, %empty_tuple.type.as.I.impl.SameResult.call
+// CHECK:STDOUT:   %.loc28_4: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %I.ref.loc28: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
+// CHECK:STDOUT:   %OtherResult.ref: %I.assoc_type = name_ref OtherResult, @I.WithSelf.%assoc1 [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %I.facet.loc28: %I.type = facet_value constants.%empty_tuple.type, (constants.%I.impl_witness) [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %.loc28_5: %I.type = converted %.loc28_4, %I.facet.loc28 [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %impl.elem1: %.bc5 = impl_witness_access constants.%I.impl_witness, element1 [concrete = constants.%empty_tuple.type.as.I.impl.OtherResult.412db4.2]
+// CHECK:STDOUT:   %a.ref: %A = name_ref a, %a
+// CHECK:STDOUT:   %.loc28_23.1: ref %A = temporary_storage
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.OtherResult.call: init %A to %.loc28_23.1 = call %impl.elem1(%a.ref)
+// CHECK:STDOUT:   %.loc28_23.2: ref %A = temporary %.loc28_23.1, %empty_tuple.type.as.I.impl.OtherResult.call
+// CHECK:STDOUT:   %.loc29_4: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %I.ref.loc29: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
+// CHECK:STDOUT:   %NoResult.ref.loc29_8: %I.assoc_type = name_ref NoResult, @I.WithSelf.%assoc2 [concrete = constants.%assoc2]
+// CHECK:STDOUT:   %I.facet.loc29: %I.type = facet_value constants.%empty_tuple.type, (constants.%I.impl_witness) [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %.loc29_5: %I.type = converted %.loc29_4, %I.facet.loc29 [concrete = constants.%I.facet]
+// CHECK:STDOUT:   %impl.elem2: %.593 = impl_witness_access constants.%I.impl_witness, element2 [concrete = constants.%empty_tuple.type.as.I.impl.NoResult.142abc.2]
+// CHECK:STDOUT:   %b.ref.loc29: %B = name_ref b, %b
+// CHECK:STDOUT:   %NoResult.ref.loc29_20: %empty_tuple.type.as.I.impl.NoResult.type.2385df.1 = name_ref NoResult, @empty_tuple.type.as.I.impl.%empty_tuple.type.as.I.impl.NoResult.decl.loc20_20.1 [concrete = constants.%empty_tuple.type.as.I.impl.NoResult.142abc.1]
+// CHECK:STDOUT:   %impl.elem0.loc29: %.af0 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%B.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %bound_method.loc29: <bound method> = bound_method %b.ref.loc29, %impl.elem0.loc29
+// CHECK:STDOUT:   %.loc29_19.1: ref %A = temporary_storage
+// CHECK:STDOUT:   %B.as.ImplicitAs.impl.Convert.call.loc29: init %A to %.loc29_19.1 = call %bound_method.loc29(%b.ref.loc29)
+// CHECK:STDOUT:   %.loc29_19.2: init %A = converted %b.ref.loc29, %B.as.ImplicitAs.impl.Convert.call.loc29
+// CHECK:STDOUT:   %.loc29_19.3: ref %A = temporary %.loc29_19.1, %.loc29_19.2
+// CHECK:STDOUT:   %.loc29_19.4: %A = acquire_value %.loc29_19.3
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.call: init %empty_tuple.type = call %NoResult.ref.loc29_20(%.loc29_19.4)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_function.carbon = $generic_function
 // CHECK:STDOUT:

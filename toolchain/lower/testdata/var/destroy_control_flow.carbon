@@ -175,7 +175,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -185,7 +185,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !68 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !71
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !71
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -265,7 +265,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -275,7 +275,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !103 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !106
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !106
 // CHECK:STDOUT:   ret void, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -349,7 +349,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -359,7 +359,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !130 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !133
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !133
 // CHECK:STDOUT:   ret void, !dbg !135
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -446,7 +446,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -456,7 +456,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !171 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !174
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !174
 // CHECK:STDOUT:   ret void, !dbg !176
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -549,7 +549,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -559,7 +559,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !212 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !215
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !215
 // CHECK:STDOUT:   ret void, !dbg !217
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -507,7 +507,7 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: source_filename = "file_scope_union.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cg.Main = global [4 x i8] zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !145 {

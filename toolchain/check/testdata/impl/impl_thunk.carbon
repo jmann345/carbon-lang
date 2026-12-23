@@ -125,6 +125,38 @@ impl B as X {
   //@dump-sem-ir-end
 }
 
+// --- fail_ref_param_makes_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class A {}
+class B {
+  impl as Core.ImplicitAs(A) {
+    fn Convert(self) -> A;
+  }
+}
+
+interface X {
+  fn F(ref x: B);
+}
+
+impl A as X {
+  // CHECK:STDERR:        ╭─┤ fail_ref_param_makes_new_object.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │   fn F(ref x: B);
+  // CHECK:STDERR:        ·   ───────┬───────
+  // CHECK:STDERR:        ·          ╰──┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·             │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F(ref x: A);
+  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot bind reference of type `A` to expression of type `B`
+  // CHECK:STDERR:        ·          │  ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ·          ╰────┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F(ref x: A);
+}
+
 // --- form_parameter.carbon
 
 interface I {

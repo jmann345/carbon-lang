@@ -44,6 +44,9 @@ namespace {
 struct CallerState {
   // The in-progress contents of the `Call` arguments block.
   llvm::SmallVector<SemIR::InstId> call_args;
+
+  // Whether the callee was imported from C++.
+  bool is_cpp_callee = false;
 };
 
 // Manages the allocation of call parameter indices.
@@ -1317,7 +1320,8 @@ auto MatchContext::DoPreWork(State state, SemIR::AnyParamPattern param_pattern,
                     GetInstLocationOrFallback(context_, scrutinee_id, loc_id_),
                     scrutinee_id,
                     {.kind = ConversionKindFor(param_pattern, entry),
-                     .type_id = expected_type_id}));
+                     .type_id = expected_type_id,
+                     .is_cpp_argument = caller_state->is_cpp_callee}));
       }
       // Do not traverse farther or schedule PostWork, because the caller side
       // of the pattern ends here.
@@ -2762,8 +2766,8 @@ auto CallerPatternMatch(
     SemIR::InstId self_pattern_id, SemIR::InstBlockId param_patterns_id,
     SemIR::InstId return_pattern_id, SemIR::InstId self_arg_id,
     llvm::ArrayRef<SemIR::InstId> arg_refs, SemIR::InstId return_arg_id,
-    bool is_desugared) -> SemIR::InstBlockId {
-  CallerState state;
+    bool is_desugared, bool is_cpp_callee) -> SemIR::InstBlockId {
+  CallerState state = {.is_cpp_callee = is_cpp_callee};
   MatchContext match(context, loc_id, specific_id);
 
   // When we have a separate `self_arg_id`, we concatenate that onto the front

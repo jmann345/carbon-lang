@@ -36,10 +36,17 @@ struct ConversionTarget {
   // `diagnose` should be false. If `diagnose` is false, an `ErrorInst` may be
   // returned, but it must be discarded.
   bool diagnose = true;
+  // Whether this is an argument of a call to a function imported from C++.
+  bool is_cpp_argument = false;
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {
     return kind == Kind::Initializing || kind == Kind::InPlaceInitializing;
+  }
+  // Is a reference being bound to the object that this expression refers to?
+  auto is_ref_binding() const -> bool {
+    return kind == Kind::DurableRef || kind == Kind::RefParam ||
+           kind == Kind::UnmarkedRefParam;
   }
   // Is this some kind of explicit `as` conversion?
   auto is_explicit_as() const -> bool {

@@ -45,7 +45,7 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: @MaybeInt.val.d84.loc20_17.6 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
 // CHECK:STDOUT: @_Cnone.Main = global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
 // CHECK:STDOUT: @_Csome.Main = global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CNone.MaybeInt.Main(ptr sret(<{ <{ i2, [7 x i8] }>, [8 x i8] }>) %return) #0 !dbg !13 {

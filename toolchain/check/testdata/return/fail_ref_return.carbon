@@ -11,12 +11,24 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/return/fail_ref_return.carbon
 
 fn F() -> ref i32 {
-  // CHECK:STDERR:        ╭─┤ fail_ref_return.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_ref_return.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   return 0;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind durable reference to non-reference value of type `i32`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonRefToRef]
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind reference of type `i32` to expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.IntLiteral`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureRefBinding]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return 0;
+}
+
+fn G(ref n: const i32) -> ref i32 {
+  // CHECK:STDERR:        ╭─┤ fail_ref_return.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   return n;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `const i32` to `i32`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return n;
 }

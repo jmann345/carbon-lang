@@ -42,9 +42,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Another rule replaces it for a batch: a branch with a name that starts with
 # `dev/batch-`, which merges several pull requests so that they land with one
 # run. Each had its own review and its own run of this check. The batch has no
-# review, so it must hold nothing else: each merge on the branch has no conflict
-# and gives what git makes of its two sides, and any other commit changes only
-# the `CHECK` lines of golden tests.
+# review, so it must hold nothing else: each of its commits is a merge without a
+# conflict, with the tree that git makes of its two sides.
 #
 # The age cap is checked when the step names the pull request
 # (`GITHUB_REPOSITORY`, `PR_NUMBER`), which is then read with `gh api`: the run
@@ -77,8 +76,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     whether the scoreboard's `generated` time is true;
 #   - whether a branch that is named like an upstream sync is one, which the
 #     review has to catch;
-#   - whether what a batch merges was reviewed: its description lists the
-#     records;
+#   - whether what a batch merges was reviewed: the message names the heads that
+#     it merges, and its description lists their records;
 #   - an edit of this step in the workflow file, which the oracle guard's
 #     trailer and the review have to catch;
 #   - whether a file named `*_test.*` is a test, and generated files that are
@@ -112,9 +111,6 @@ SOURCE_LINE_CAP = 400
 TEST_LINE_CAP = 1200
 SYNC_PREFIX = "dev/upstream-sync-"
 BATCH_PREFIX = "dev/batch-"
-# The lines that `kit.py update` writes into a golden test. Without a `$`: git
-# matches a line with its newline, so an empty match after that is one too.
-GENERATED_LINE = r"^ *// (CHECK|TIP):"
 SCOREBOARD = "fork/conformance/out/scoreboard.json"
 UNCOUNTED_FILES = frozenset({"MODULE.bazel.lock", SCOREBOARD})
 RECORDS = frozenset(
@@ -316,46 +312,37 @@ def size_rule(
 def batch_rule(repo: Path, base: str, head: str) -> tuple[bool, str]:
     """Return `(ok, message)` for a batch of pull requests.
 
-    A merge on the batch branch has no conflict and gives what git makes of its
-    two sides. Any other commit changes only `CHECK` lines.
+    Each commit of the batch branch itself is a merge of one other branch, has
+    no conflict, and has the tree that git makes of its two sides.
     """
     listed = git(repo, ["rev-list", "--first-parent", f"{base}..{head}"])
     if listed.returncode != 0:
         return False, f"BLOCKED (batch): {git_failure(listed)}"
-    merges = 0
+    merged: list[str] = []
     for commit in listed.stdout.split():
-        parents = git(repo, ["rev-parse", f"{commit}^@"]).stdout.split()
-        what = ""
+        found = git(repo, ["rev-parse", f"{commit}^{{tree}}", f"{commit}^@"])
+        tree, *parents = found.stdout.split()
+        what = "is not a merge of one branch"
         if len(parents) == 2:
-            merges += 1
             made = git(repo, ["merge-tree", "--write-tree", *parents])
+            # Exit status 1 says that there is a conflict.
             if made.returncode not in (0, 1):
                 return False, f"BLOCKED (batch): {git_failure(made)}"
-            if made.returncode == 1:
-                what = "solves a conflict"
-            changes = [made.stdout.split("\n", 1)[0]]
-        else:
-            changes = ["-I", GENERATED_LINE, parents[0]]
-        diff = git(
-            repo,
-            ["diff", "--numstat", "--no-renames", "--no-ext-diff"]
-            + ["--no-textconv", *changes, commit],
+            if made.returncode == 0 and made.stdout.split() == [tree]:
+                merged.append(parents[1][:9])
+                continue
+            what = "solves a conflict or makes a change of its own"
+        return (
+            False,
+            f"BLOCKED (batch): commit {commit[:9]} {what}.\n"
+            "What to do next: make the change in one of the pull requests, "
+            "also when it is golden output that differs because of another "
+            "one: merge that branch there and regenerate it. Then make the "
+            f"batch again on a new `{BATCH_PREFIX}<name>` branch from trunk, "
+            "with `git merge --no-ff`. A batch needs no review, so it holds "
+            "nothing but merges.",
         )
-        if diff.returncode != 0:
-            return False, f"BLOCKED (batch): {git_failure(diff)}"
-        if diff.stdout and not what:
-            files = [row.split("\t")[-1] for row in diff.stdout.splitlines()]
-            what = f"makes a change of its own: {', '.join(files)}"
-        if what:
-            return (
-                False,
-                f"BLOCKED (batch): commit {commit[:9]} of this batch {what}\n"
-                "What to do next: do it in the pull request that needs it, or "
-                "in one of its own, and merge that with `git merge --no-ff`. A "
-                "batch needs no review, so it holds only merges without a "
-                "conflict, and `CHECK` lines that change because of them.",
-            )
-    return True, f"batch: OK ({merges} merges, and no change of its own)"
+    return True, f"batch: OK (only merges, of {', '.join(merged)})"
 
 
 def parse_time(text: Any) -> datetime:

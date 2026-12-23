@@ -40,15 +40,17 @@ write yourself.
     needs none, with four exceptions that decide what others get away with: the
     rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skills
     (`upstream_maintainer_review`, `review_testdata_changes`), a design page
-    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`.
+    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
+    batch (step 7) needs none either.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
     allows it, without asking anyone. When several pull requests are ready, land
     them with one run: merge their branches with `git merge --no-ff` into a
     branch `dev/batch-<name>` from `trunk`, run the golden tests and the
     conformance suite on it, and open a pull request that lists the review
     records. It needs no review of its own, because `check_pr_policy.py` refuses
-    a batch that holds more than merges and regenerated `CHECK` lines. Resolve a
-    conflict in one of the pull requests, by the rules below.
+    a batch that holds anything but merges without a conflict. When two of them
+    conflict, or change each other's golden output, merge one into the other,
+    settle it there by the rules below, and make the batch from that.
 
 ## What a review allows
 
@@ -62,11 +64,11 @@ write yourself.
     not merge. Land the prerequisites first, or change the approach.
 -   The latest record counts, and a new one needs a change. A `PASS` still holds
     after its `FIX` findings, after formatting, after a change that needs no
-    review by step 6, and after a merge of `trunk` with the golden output that
-    this merge changed. Everything else gets a review of that change alone, so
-    also golden output that the author regenerated for another reason, an
-    expected result, and a merge with a conflict in code
-    (`git show --remerge-diff`).
+    review by step 6, and after a merge of `trunk` or of another reviewed pull
+    request with the golden output that this merge changed. Everything else gets
+    a review of that change alone, so also golden output that the author
+    regenerated for another reason, an expected result, and a merge with a
+    conflict in code (`git show --remerge-diff`).
 -   Post every record as it came. An agent never writes a `PASS` for its own
     work.
 

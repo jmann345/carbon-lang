@@ -406,18 +406,18 @@ class OneDiffTest(RepoTest):
                 self.assertFalse(ok)
                 self.assertTrue(message.startswith("BLOCKED (size)"), message)
 
-    def batch(self) -> str:
-        """Return the head of a batch of two merges, above the size cap."""
+    def batch(self) -> tuple[str, str, str]:
+        """Return a batch of two merges above the size cap, and their heads."""
         golden = "fn F() {}\n// CHECK:STDOUT: old\n"
         one = self.commit(
             {"src/one.cpp": lines(300), GOLDEN: golden}, parent=self.base
         )
         two = self.commit({"src/two.cpp": lines(300)}, parent=self.base)
-        return self.merge(self.merge(self.base, one), two)
+        return self.merge(self.merge(self.base, one), two), one, two
 
-    def check_batch(self, head: str = "HEAD") -> tuple[bool, str]:
+    def check_batch(self) -> tuple[bool, str]:
         return policy.check(
-            self.repo, self.base, head, facts(branch="dev/batch-1223a")
+            self.repo, self.base, "HEAD", facts(branch="dev/batch-1223a")
         )
 
     def assert_blocked(self, what: str) -> None:
@@ -427,42 +427,43 @@ class OneDiffTest(RepoTest):
         self.assertIn(what, message)
 
     def test_a_batch_has_no_size_cap(self) -> None:
-        golden = "fn F() {}\n" + "  // CHECK:STDOUT: new\n" * 900
-        head = self.commit({GOLDEN: golden}, parent=self.batch())
+        head, one, two = self.batch()
         ok, message = self.check_batch()
         self.assertTrue(ok, message)
-        self.assertTrue(message.startswith("batch: OK (2 merges"), message)
+        self.assertTrue(
+            message.startswith(
+                f"batch: OK (only merges, of {two[:9]}, {one[:9]})"
+            ),
+            message,
+        )
         ok, message = self.check(head)
         self.assertFalse(ok)
         self.assertTrue(message.startswith("BLOCKED (size)"), message)
 
-    def test_a_batch_makes_no_change_of_its_own(self) -> None:
-        batch = self.batch()
+    def test_a_batch_holds_only_merges(self) -> None:
+        batch, one, two = self.batch()
         for path, content in (
-            ("src/one.cpp", lines(301)),
             ("src/one.cpp", lines(299)),
-            ("src/new_test.cpp", "x\n"),
             ("src/blob.bin", b"\0\1"),
-            # The code of a golden test.
-            (GOLDEN, "fn F() { G(); }\n// CHECK:STDOUT: old\n"),
+            (GOLDEN, "fn F() {}\n// CHECK:STDOUT: new\n"),
         ):
             with self.subTest(path=path):
                 self.commit({path: content}, parent=batch)
-                self.assert_blocked(path)
-        # Without a merge, it is a change under the name of a batch.
-        for start in (batch, self.base):
-            with self.subTest(start=start):
-                self.git("checkout", "-q", "--detach", start)
-                self.git("rm", "-q", "src/old.cpp")
-                self.git("commit", "-q", "-m", "delete")
-                self.assert_blocked("src/old.cpp")
+                self.assert_blocked("is not a merge of one branch")
+        # A merge after such a commit does not hide it.
+        self.merge("HEAD", self.commit({"x": "x\n"}, parent=self.base))
+        self.assert_blocked("is not a merge of one branch")
+        # A merge of two branches at once.
+        self.git("checkout", "-q", "--detach", self.base)
+        self.git("merge", "-q", "-s", "ours", "--no-ff", "-m", "m", one, two)
+        self.assert_blocked("is not a merge of one branch")
 
     def test_a_merge_of_a_batch_makes_no_change_of_its_own(self) -> None:
         self.batch()
-        (self.repo / "src/one.cpp").write_text(lines(300, "other"), "utf-8")
+        (self.repo / GOLDEN).write_text("// CHECK:STDOUT: new\n", "utf-8")
         self.git("add", "-A")
         self.git("commit", "-q", "--amend", "-m", "merge, and more")
-        self.assert_blocked("src/one.cpp")
+        self.assert_blocked("makes a change of its own")
 
     def test_a_batch_solves_no_conflict(self) -> None:
         old = "src/old.cpp"
@@ -480,7 +481,6 @@ class OneDiffTest(RepoTest):
                         *("commit-tree", tree, "-m", "merge"),
                         *("-p", first, "-p", second),
                     )
-                    self.git("checkout", "-q", "--detach", first)
                     ok, message = policy.batch_rule(self.repo, first, merged)
                     self.assertFalse(ok)
                     self.assertIn("solves a conflict", message)

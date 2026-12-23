@@ -892,7 +892,8 @@ fn G(generic N: i32) {
 // CHECK:STDOUT:     %.loc7_24.2: type = converted %.loc7_24.1, %as_type.loc7 [symbolic = %struct_type.a.loc7_23.2 (constants.%struct_type.a)]
 // CHECK:STDOUT:     %impl.elem0.loc7_24.1: @F.%.loc7_24.3 (%.a30) = impl_witness_access constants.%DefaultOrUnformed.lookup_impl_witness.c7b, element0 [symbolic = %impl.elem0.loc7_24.2 (constants.%impl.elem0.03b)]
 // CHECK:STDOUT:     %specific_impl_fn.loc7_24.1: <specific function> = specific_impl_function %impl.elem0.loc7_24.1, @DefaultOrUnformed.WithSelf.Op(constants.%DefaultOrUnformed.facet.269) [symbolic = %specific_impl_fn.loc7_24.2 (constants.%specific_impl_fn.282)]
-// CHECK:STDOUT:     %DefaultOrUnformed.WithSelf.Op.call.loc7: init @F.%struct_type.a.loc7_23.2 (%struct_type.a) = call %specific_impl_fn.loc7_24.1()
+// CHECK:STDOUT:     %.loc7_3.1: ref @F.%struct_type.a.loc7_23.2 (%struct_type.a) = splice_block %v.var {}
+// CHECK:STDOUT:     %DefaultOrUnformed.WithSelf.Op.call.loc7: init @F.%struct_type.a.loc7_23.2 (%struct_type.a) to %.loc7_3.1 = call %specific_impl_fn.loc7_24.1()
 // CHECK:STDOUT:     assign %v.var, %DefaultOrUnformed.WithSelf.Op.call.loc7
 // CHECK:STDOUT:     %.loc7_23: type = splice_block %struct_type.a.loc7_23.1 [symbolic = %struct_type.a.loc7_23.2 (constants.%struct_type.a)] {
 // CHECK:STDOUT:       %T.ref.loc7: %Destroy.type = name_ref T, %T.loc4_15.2 [symbolic = %T.loc4_15.1 (constants.%T.d3e)]
@@ -934,9 +935,9 @@ fn G(generic N: i32) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc8: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%w.var)
 // CHECK:STDOUT:     %Destroy.facet.loc7_3.1: %Destroy.type = facet_value constants.%struct_type.a, (constants.%DestroyImpl.lookup_impl_witness.582, constants.%SubobjectDestroy.lookup_impl_witness.6e2) [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
-// CHECK:STDOUT:     %.loc7_3.1: %Destroy.type = converted constants.%struct_type.a, %Destroy.facet.loc7_3.1 [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
+// CHECK:STDOUT:     %.loc7_3.2: %Destroy.type = converted constants.%struct_type.a, %Destroy.facet.loc7_3.1 [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
 // CHECK:STDOUT:     %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%struct_type.a, (constants.%DestroyImpl.lookup_impl_witness.582, constants.%SubobjectDestroy.lookup_impl_witness.6e2) [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
-// CHECK:STDOUT:     %.loc7_3.2: %Destroy.type = converted constants.%struct_type.a, %Destroy.facet.loc7_3.2 [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
+// CHECK:STDOUT:     %.loc7_3.3: %Destroy.type = converted constants.%struct_type.a, %Destroy.facet.loc7_3.2 [symbolic = %Destroy.facet.loc7_3.3 (constants.%Destroy.facet.25f)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc7: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%v.var)
 // CHECK:STDOUT:     %Destroy.facet.loc6_3.1: %Destroy.type = facet_value constants.%tuple.type.4c0, (constants.%DestroyImpl.lookup_impl_witness.166, constants.%SubobjectDestroy.lookup_impl_witness.7e6) [symbolic = %Destroy.facet.loc6_3.3 (constants.%Destroy.facet.c43)]

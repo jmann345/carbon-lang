@@ -664,11 +664,11 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:   %require_complete.loc4_28: <witness> = require_complete_type %tuple.type [symbolic = %require_complete.loc4_28 (constants.%require_complete.125)]
 // CHECK:STDOUT:   %p.patt.loc5_8.2: @Dup.%pattern_type.loc4_36 (%pattern_type.b60) = value_binding_pattern p [symbolic = %p.patt.loc5_8.2 (constants.%p.patt)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.334)]
-// CHECK:STDOUT:   %Copy.facet.loc6_11: %Copy.type = facet_value %tuple.type, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.loc6_11) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.269)]
-// CHECK:STDOUT:   %.loc6_11: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet.loc6_11 [symbolic = %.loc6_11 (constants.%.731)]
-// CHECK:STDOUT:   %impl.elem0.loc6_11.2: @Dup.%.loc6_11 (%.731) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_11.2 (constants.%impl.elem0.636)]
-// CHECK:STDOUT:   %specific_impl_fn.loc6_11.2: <specific function> = specific_impl_function %impl.elem0.loc6_11.2, @Copy.WithSelf.Op(%Copy.facet.loc6_11) [symbolic = %specific_impl_fn.loc6_11.2 (constants.%specific_impl_fn.fa2)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %tuple.type, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.269)]
+// CHECK:STDOUT:   %.loc6: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc6 (constants.%.731)]
+// CHECK:STDOUT:   %impl.elem0.loc6_11.2: @Dup.%.loc6 (%.731) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_11.2 (constants.%impl.elem0.636)]
+// CHECK:STDOUT:   %specific_impl_fn.loc6_11.2: <specific function> = specific_impl_function %impl.elem0.loc6_11.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc6_11.2 (constants.%specific_impl_fn.fa2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @Dup.%T.as_type.loc4_25.1 (%T.as_type.39d)) -> out %return.param: @Dup.%tuple.type (%tuple.type.c96) {
 // CHECK:STDOUT:   !entry:
@@ -695,12 +695,8 @@ fn Generic[... each T: Core.Copy & Core.Destroy & Core.Eq](t: (... each T))
 // CHECK:STDOUT:     %Core.ref.loc6: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Copy.ref.loc6: type = name_ref Copy, imports.%Core.Copy [concrete = constants.%Copy.type]
 // CHECK:STDOUT:     %Op.ref: %Copy.assoc_type = name_ref Op, imports.%Core.import_ref.d40 [concrete = constants.%assoc0.714]
-// CHECK:STDOUT:     %impl.elem0.loc6_11.1: @Dup.%.loc6_11 (%.731) = impl_witness_access constants.%Copy.lookup_impl_witness.334, element0 [symbolic = %impl.elem0.loc6_11.2 (constants.%impl.elem0.636)]
+// CHECK:STDOUT:     %impl.elem0.loc6_11.1: @Dup.%.loc6 (%.731) = impl_witness_access constants.%Copy.lookup_impl_witness.334, element0 [symbolic = %impl.elem0.loc6_11.2 (constants.%impl.elem0.636)]
 // CHECK:STDOUT:     %bound_method.loc6_11: <bound method> = bound_method %p.ref, %impl.elem0.loc6_11.1
-// CHECK:STDOUT:     %Copy.facet.loc6_27.1: %Copy.type = facet_value constants.%tuple.type.c96, (constants.%Copy.lookup_impl_witness.334) [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %.loc6_27.1: %Copy.type = converted constants.%tuple.type.c96, %Copy.facet.loc6_27.1 [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %Copy.facet.loc6_27.2: %Copy.type = facet_value constants.%tuple.type.c96, (constants.%Copy.lookup_impl_witness.334) [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
-// CHECK:STDOUT:     %.loc6_27.2: %Copy.type = converted constants.%tuple.type.c96, %Copy.facet.loc6_27.2 [symbolic = %Copy.facet.loc6_11 (constants.%Copy.facet)]
 // CHECK:STDOUT:     %specific_impl_fn.loc6_11.1: <specific function> = specific_impl_function %impl.elem0.loc6_11.1, @Copy.WithSelf.Op(constants.%Copy.facet) [symbolic = %specific_impl_fn.loc6_11.2 (constants.%specific_impl_fn.fa2)]
 // CHECK:STDOUT:     %bound_method.loc6_27: <bound method> = bound_method %p.ref, %specific_impl_fn.loc6_11.1
 // CHECK:STDOUT:     %.loc4_36.1: ref @Dup.%tuple.type (%tuple.type.c96) = splice_block %return.param {}

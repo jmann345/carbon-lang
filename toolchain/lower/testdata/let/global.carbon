@@ -358,7 +358,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !91
 // CHECK:STDOUT:   %j.var = alloca i32, align 4, !dbg !94
 // CHECK:STDOUT:   %var = alloca i32, align 4, !dbg !98
-// CHECK:STDOUT:   %.loc7_19.5.temp = alloca <{ i32, i1 }>, align 4, !dbg !98
+// CHECK:STDOUT:   %.loc7_19.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !98
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !91
 // CHECK:STDOUT:   %.loc4_34.3.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !92
 // CHECK:STDOUT:   %.loc4_34.6.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !92
@@ -372,21 +372,21 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   br label %for.next, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.next:                                         ; preds = %for.body, %entry
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.5.temp), !dbg !98
-// CHECK:STDOUT:   call void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %.loc7_19.5.temp, ptr %a.var, ptr %var), !dbg !98
-// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   call void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %.loc7_19.1.temp, ptr %a.var, ptr %var), !dbg !98
+// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br i1 %Optional.HasValue.call, label %for.body, label %for.done, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.body:                                         ; preds = %for.next
-// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %j.var, align 4, !dbg !105
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, %Optional.Get.call, !dbg !105
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %j.var, align 4, !dbg !105
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br label %for.next, !dbg !107
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.done:                                         ; preds = %for.next
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %.loc10 = load i32, ptr %j.var, align 4, !dbg !108
 // CHECK:STDOUT:   ret i32 %.loc10, !dbg !109
 // CHECK:STDOUT: }

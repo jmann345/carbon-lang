@@ -516,10 +516,6 @@ fn InCondition(... each b: bool) {
 // CHECK:STDOUT:       %impl.elem0.loc9_20.1: @AnyLess.%.loc9_20 (%.c8c) = impl_witness_access constants.%Less.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_20.2 (constants.%impl.elem0.225)]
 // CHECK:STDOUT:       %bound_method.loc9_20: <bound method> = bound_method %.loc9_11.2, %impl.elem0.loc9_20.1
 // CHECK:STDOUT:       %first.ref: @AnyLess.%T.as_type.loc8_28.1 (%T.as_type.5bc) = name_ref first, %first
-// CHECK:STDOUT:       %.loc9_29.1: %Less.type = converted constants.%T.as_type.5bc, constants.%T.a80 [symbolic = %T.loc8_13.1 (constants.%T.a80)]
-// CHECK:STDOUT:       %.loc9_29.2: %Less.type = converted constants.%T.as_type.5bc, constants.%T.a80 [symbolic = %T.loc8_13.1 (constants.%T.a80)]
-// CHECK:STDOUT:       %.loc9_29.3: %Less.type = converted constants.%T.as_type.5bc, constants.%T.a80 [symbolic = %T.loc8_13.1 (constants.%T.a80)]
-// CHECK:STDOUT:       %.loc9_29.4: %Less.type = converted constants.%T.as_type.5bc, constants.%T.a80 [symbolic = %T.loc8_13.1 (constants.%T.a80)]
 // CHECK:STDOUT:       %specific_impl_fn.loc9_20.1: <specific function> = specific_impl_function %impl.elem0.loc9_20.1, @Less.WithSelf.Lt(constants.%T.a80) [symbolic = %specific_impl_fn.loc9_20.2 (constants.%specific_impl_fn.aa3)]
 // CHECK:STDOUT:       %bound_method.loc9_29: <bound method> = bound_method %.loc9_11.2, %specific_impl_fn.loc9_20.1
 // CHECK:STDOUT:       %Less.WithSelf.Lt.call: init bool = call %bound_method.loc9_29(%.loc9_11.2, %first.ref)

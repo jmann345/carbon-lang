@@ -45,6 +45,31 @@ fn Use() -> i32 {
 }
 //@dump-sem-ir-end
 
+// --- constrained_class_param.carbon
+
+library "[[@TEST_NAME]]";
+
+// The type of a parameter `x: T` is known from the class, so an argument of a
+// type that doesn't implement `Z` matches if it converts to it, and a value that
+// doesn't fit rejects the member.
+interface Z {}
+impl i8 as Z {}
+impl f32 as Z {}
+
+class C(T: Z) {
+  overload fn F(unused x: T) -> bool { return true; }
+  overload fn F(unused x: f64) {}
+  overload fn G(unused x: (T, T)) -> bool { return true; }
+  overload fn G(unused x: (i32, i32)) {}
+}
+
+fn Use() {
+  let unused f: bool = C(f32).F(1.5);
+  C(f32).F(1.0e300);
+  let unused g: bool = C(i8).G((30, 1));
+  C(i8).G((300, 1));
+}
+
 // CHECK:STDOUT: --- generic_class.carbon = $generic_class
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -452,9 +477,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc8_25: <witness> = require_complete_type %Box.loc8_33.1 [symbolic = %require_complete.loc8_25 (constants.%require_complete.c84)]
 // CHECK:STDOUT:   %struct_type.tag.total: type = struct_type {.tag: @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.39d), .total: %i32} [symbolic = %struct_type.tag.total (constants.%struct_type.tag.total.562)]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.0c13a8.2)]
-// CHECK:STDOUT:   %.loc8_52.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T [symbolic = %.loc8_52.3 (constants.%.212)]
+// CHECK:STDOUT:   %.loc8_52: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T [symbolic = %.loc8_52 (constants.%.212)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.f23)]
-// CHECK:STDOUT:   %impl.elem0.loc8_52.2: @Box.Make.%.loc8_52.3 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc8_52.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:   %impl.elem0.loc8_52.2: @Box.Make.%.loc8_52 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc8_52.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc8_52.2: <specific function> = specific_impl_function %impl.elem0.loc8_52.2, @Copy.WithSelf.Op(%T) [symbolic = %specific_impl_fn.loc8_52.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: %i32, %t.param: @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.39d)) -> out %return.param: @Box.Make.%Box.loc8_33.1 (%Box.c40) {
@@ -462,10 +487,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %t.ref: @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.39d) = name_ref t, %t
 // CHECK:STDOUT:     %x.ref: %i32 = name_ref x, %x
 // CHECK:STDOUT:     %.loc8_65.1: @Box.Make.%struct_type.tag.total (%struct_type.tag.total.562) = struct_literal (%t.ref, %x.ref)
-// CHECK:STDOUT:     %impl.elem0.loc8_52.1: @Box.Make.%.loc8_52.3 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc8_52.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:     %impl.elem0.loc8_52.1: @Box.Make.%.loc8_52 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc8_52.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc8_52.1: <bound method> = bound_method %t.ref, %impl.elem0.loc8_52.1
-// CHECK:STDOUT:     %.loc8_52.1: %Copy.type = converted constants.%T.as_type.39d, constants.%T.dd2 [symbolic = %T (constants.%T.dd2)]
-// CHECK:STDOUT:     %.loc8_52.2: %Copy.type = converted constants.%T.as_type.39d, constants.%T.dd2 [symbolic = %T (constants.%T.dd2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc8_52.1: <specific function> = specific_impl_function %impl.elem0.loc8_52.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc8_52.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc8_52.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc8_52.1
 // CHECK:STDOUT:     %.loc8_65.2: ref @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.39d) = class_element_access %return.param, element0
@@ -623,10 +646,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.call: init %i64 = call %bound_method.loc15_40.2(%int_0) [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %.loc15_40.1: %i64 = value_of_initializer %Core.IntLiteral.as.As.impl.Convert.call [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %.loc15_40.2: %i64 = converted %int_0, %.loc15_40.1 [concrete = constants.%int_0.b72]
-// CHECK:STDOUT:   %Copy.facet.loc15_46.1: %Copy.type = facet_value constants.%i64, (constants.%Copy.impl_witness.30c) [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %.loc15_46.1: %Copy.type = converted constants.%i64, %Copy.facet.loc15_46.1 [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %Copy.facet.loc15_46.2: %Copy.type = facet_value constants.%i64, (constants.%Copy.impl_witness.30c) [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %.loc15_46.2: %Copy.type = converted constants.%i64, %Copy.facet.loc15_46.2 [concrete = constants.%Copy.facet.6f6]
 // CHECK:STDOUT:   %Box.Make.specific_fn: <specific function> = specific_function %Make.ref, @Box.Make(constants.%Copy.facet.6f6) [concrete = constants.%Box.Make.specific_fn]
 // CHECK:STDOUT:   %.loc15_3: ref %Box.626 = splice_block %b.var {}
 // CHECK:STDOUT:   %impl.elem0.loc15_35: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
@@ -804,7 +823,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc8_25 => constants.%complete_type.670
 // CHECK:STDOUT:   %struct_type.tag.total => constants.%struct_type.tag.total.f41
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.742
-// CHECK:STDOUT:   %.loc8_52.3 => constants.%.b04
+// CHECK:STDOUT:   %.loc8_52 => constants.%.b04
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.impl_witness.30c
 // CHECK:STDOUT:   %impl.elem0.loc8_52.2 => constants.%Int.as.Copy.impl.Op.51b
 // CHECK:STDOUT:   %specific_impl_fn.loc8_52.2 => constants.%Int.as.Copy.impl.Op.specific_fn.9f2

@@ -205,46 +205,71 @@ static auto IsAssignmentTemplateDependent(Context& context,
 
 // Adds an `AssignAction` that performs `lhs_id = rhs_id` in each specific, as
 // concrete code performs it for the specific's operands, and returns its
-// result. The right operand's storage arguments are instructions of the
-// template's body, which every specific shares, so each is replaced by a splice
-// of a result of the action, as an `InitializeAction` does.
+// result.
 static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
                             SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> SemIR::InstId {
-  PendingBlock storage_block(&context);
-  ConversionTarget target = {.kind = ConversionTarget::Kind::Initializing,
-                             .type_id = context.insts().Get(lhs_id).type_id(),
-                             .storage_id = lhs_id,
-                             .storage_access_block = &storage_block};
   auto action_id = AddDependentActionInst<SemIR::AssignAction>(
       context, loc_id,
-      {.type_id = GetTemplateInitActionType(context, target, rhs_id),
-       .lhs_id = lhs_id,
-       .rhs_id = rhs_id});
+      {.type_id = SemIR::InstType::TypeId, .lhs_id = lhs_id, .rhs_id = rhs_id});
   if (action_id == SemIR::ErrorInst::InstId) {
     return action_id;
   }
-  auto result_id =
-      SpliceTemplateStorageArgs(context, loc_id, target, rhs_id, action_id);
-  storage_block.InsertHere();
   // The result is the call of `operator=` or `Op`, or the left operand, so its
   // type is known only in the specific. The action is not registered for a
   // `DestroyTemporariesAction` (`AddActionCleanupIfInFunctionBody`): it
   // destroys its own temporaries at the end of the assignment, in a scope that
   // it pushes inside the one that `BeginPerformDelayedAction` pushes, so it
   // would leave nothing to record.
-  return AddSpliceInst(context, result_id, SemIR::TypeInstId::None);
+  return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
+}
+
+// Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
+// left operand, which is the result of the assignment, or `ErrorInst` if the
+// right operand can't initialize it. `lhs_block` holds the pending instructions
+// that compute `lhs_id`, if any.
+//
+// The evaluation of the right operand can read the object that is assigned to:
+// in an element of a literal, as in `t = (t.1, t.0)`, in a parameter that a
+// call passes by address, or through a pointer. So a right operand that might
+// be initialized in place initializes an `AssignStorage`, not the left operand.
+static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
+                           SemIR::InstId lhs_id, SemIR::InstId rhs_id,
+                           PendingBlock&& lhs_block) -> SemIR::InstId {
+  auto type_id = context.insts().Get(lhs_id).type_id();
+  // The type can still be incomplete here, as in `*p = (x, y)`: the
+  // initialization completes it.
+  auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);
+  bool needs_storage = init_repr.MightBeInPlace() ||
+                       init_repr.kind == SemIR::InitRepr::Incomplete;
+  auto storage_id = lhs_id;
+  if (needs_storage) {
+    storage_id = lhs_block.AddInst<SemIR::AssignStorage>(
+        loc_id, {.type_id = type_id, .lhs_id = lhs_id});
+  }
+  auto init = Initialize(context, loc_id,
+                         // Disable broken lint: its "fix" doesn't compile.
+                         // NOLINTNEXTLINE(performance-move-const-arg)
+                         std::move(storage_id), std::move(lhs_block), rhs_id);
+  if (init.init_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  AddInst<SemIR::Assign>(context, loc_id,
+                         {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+  if (!needs_storage) {
+    return init.storage_id;
+  }
+  // TODO: Destroy the old value of the left operand here, if the storage is a
+  // temporary. If lowering chose the left operand itself, the old value is gone
+  // already.
+  AddInst<SemIR::FinishAssign>(
+      context, loc_id, {.lhs_id = lhs_id, .storage_id = init.storage_id});
+  return lhs_id;
 }
 
 auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                    SemIR::LocId loc_id, SemIR::AssignAction action)
-    -> llvm::SmallVector<SemIR::InstId> {
-  auto result_tuple_type =
-      context.types().GetAs<SemIR::TupleType>(action.type_id);
-  llvm::SmallVector<SemIR::InstId> result_ids(
-      context.inst_blocks().Get(result_tuple_type.type_elements_id).size(),
-      SemIR::InstId::None);
-
+    -> SemIR::InstId {
   // The right operand is evaluated before this action. When its storage is
   // made in this specific, the left operand must be placed where that storage
   // is, so it is referred to from a pending block.
@@ -257,55 +282,22 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   auto lhs_id =
       AddSpecificInstToPendingBlock(lhs_block, action.lhs_id, specific_id);
   auto rhs_id = AddSpecificInst(context, action.rhs_id, specific_id);
-  ConversionTarget target = {.kind = ConversionTarget::Kind::Initializing,
-                             .type_id = context.insts().Get(lhs_id).type_id(),
-                             .storage_id = lhs_id,
-                             .storage_access_block = &lhs_block,
-                             .template_storage_args = result_ids};
 
-  {
-    // A call that this assignment builds gives a by-value parameter the right
-    // operand's spliced storage through this scope, as concrete code builds
-    // the right operand in the parameter.
-    ActionStorageScope storage_scope(context, action.rhs_id, result_ids);
-    if (!CheckAssignable(context, SemIR::LocId(action.lhs_id), lhs_id)) {
-      lhs_block.InsertHere();
-      result_ids[0] = SemIR::ErrorInst::InstId;
-    } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
-                   SemIR::ExprCategory::DurableRef &&
-               IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
-      lhs_block.InsertHere();
-      result_ids[0] = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
-    } else {
-      // A storage argument of the right operand that is a splice receives the
-      // left operand in `result_ids`, so the template's body is not changed.
-      auto init_id =
-          PerformTemplateInitialization(context, loc_id, rhs_id, target);
-      lhs_block.InsertHere();
-      auto storage_id = lhs_id;
-      if (init_id != SemIR::ErrorInst::InstId) {
-        if (auto storage_arg_id =
-                SemIR::FindStorageArgForInitializer(context.sem_ir(), init_id);
-            storage_arg_id.has_value()) {
-          storage_id = storage_arg_id;
-        }
-      }
-      AddInst<SemIR::Assign>(context, loc_id,
-                             {.lhs_id = storage_id, .rhs_id = init_id});
-      // A spliced storage argument is an instruction of the template's body.
-      // The result must be one of this specific: the left operand, now in its
-      // slot.
-      result_ids[0] = context.insts().Is<SemIR::SpliceInst>(storage_id) ||
-                              context.insts().Is<SemIR::SpliceBlock>(storage_id)
-                          ? lhs_id
-                          : storage_id;
-    }
+  auto result_id = SemIR::ErrorInst::InstId;
+  if (!CheckAssignable(context, SemIR::LocId(action.lhs_id), lhs_id)) {
+    lhs_block.InsertHere();
+  } else if (SemIR::GetExprCategory(context.sem_ir(), lhs_id) ==
+                 SemIR::ExprCategory::DurableRef &&
+             IsAssignedWithInterface(context, loc_id, lhs_id, rhs_id)) {
+    lhs_block.InsertHere();
+    result_id = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
+  } else {
+    result_id =
+        AssignDirectly(context, loc_id, lhs_id, rhs_id, std::move(lhs_block));
   }
-  FillTemplateStorageArgs(context, specific_id, loc_id, target, action.rhs_id,
-                          result_ids);
   AddAndDiscardTemporaryCleanups(context);
   context.scope_stack().Pop();
-  return result_ids;
+  return result_id;
 }
 
 auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
@@ -337,11 +329,7 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
   // assigned directly. That includes tuples, structs, classes without an impl,
   // and a right operand that only a conversion built into the compiler
   // accepts.
-  // TODO: Destroy the old value before reinitializing. This will require
-  // building the destruction code before we build the RHS subexpression.
-  rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);
-  AddInst<SemIR::Assign>(context, node_id,
-                         {.lhs_id = lhs_id, .rhs_id = rhs_id});
+  AssignDirectly(context, node_id, lhs_id, rhs_id, PendingBlock(&context));
   // We model assignment as an expression, so we need to push a value for
   // it, even though it doesn't produce a value.
   // TODO: Consider changing our parse tree to model assignment as a

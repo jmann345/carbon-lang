@@ -549,16 +549,16 @@ fn F(v: V) -> i32 {
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table, @Slice.as.IndirectIndexWith.impl(%T.loc4_10.1) [symbolic = %IndirectIndexWith.impl_witness (constants.%IndirectIndexWith.impl_witness)]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.da4 = facet_value %Slice.loc4_53.1, (%IndirectIndexWith.impl_witness) [symbolic = %IndirectIndexWith.facet (constants.%IndirectIndexWith.facet.aa9)]
 // CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(constants.%i64, %IndirectIndexWith.facet) [symbolic = %IndirectIndexWith.WithSelf.Ref.type (constants.%IndirectIndexWith.WithSelf.Ref.type.c78)]
-// CHECK:STDOUT:   %.loc5_6.2: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type, %IndirectIndexWith.facet [symbolic = %.loc5_6.2 (constants.%.21b)]
+// CHECK:STDOUT:   %.loc5_6: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type, %IndirectIndexWith.facet [symbolic = %.loc5_6 (constants.%.21b)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.type: type = fn_type @Slice.as.IndirectIndexWith.impl.Ref, @Slice.as.IndirectIndexWith.impl(%T.loc4_10.1) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.type (constants.%Slice.as.IndirectIndexWith.impl.Ref.type)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref: @Fill.%Slice.as.IndirectIndexWith.impl.Ref.type (%Slice.as.IndirectIndexWith.impl.Ref.type) = struct_value () [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.specific_fn: <specific function> = specific_function %Slice.as.IndirectIndexWith.impl.Ref, @Slice.as.IndirectIndexWith.impl.Ref(%T.loc4_10.1) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.specific_fn (constants.%Slice.as.IndirectIndexWith.impl.Ref.specific_fn)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc4_10.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.041)]
-// CHECK:STDOUT:   %Copy.facet.loc5_10.3: %Copy.type = facet_value %T.as_type.loc4_59.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet.loc5_10.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.loc5_10.3) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
-// CHECK:STDOUT:   %.loc5_10.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet.loc5_10.3 [symbolic = %.loc5_10.3 (constants.%.8f3)]
-// CHECK:STDOUT:   %impl.elem0.loc5_10.2: @Fill.%.loc5_10.3 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_10.2 (constants.%impl.elem0.186)]
-// CHECK:STDOUT:   %specific_impl_fn.loc5_10.2: <specific function> = specific_impl_function %impl.elem0.loc5_10.2, @Copy.WithSelf.Op(%Copy.facet.loc5_10.3) [symbolic = %specific_impl_fn.loc5_10.2 (constants.%specific_impl_fn.7dd)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T.as_type.loc4_59.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.b67)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
+// CHECK:STDOUT:   %.loc5_10: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc5_10 (constants.%.8f3)]
+// CHECK:STDOUT:   %impl.elem0.loc5_10.2: @Fill.%.loc5_10 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_10.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:   %specific_impl_fn.loc5_10.2: <specific function> = specific_impl_function %impl.elem0.loc5_10.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc5_10.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%s.param: @Fill.%Slice.loc4_53.1 (%Slice), %v.param: @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84)) {
 // CHECK:STDOUT:   !entry:
@@ -571,23 +571,20 @@ fn F(v: V) -> i32 {
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc5_5.2(%int_0) [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc5_5.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc5_5.2: %i64 = converted %int_0, %.loc5_5.1 [concrete = constants.%int_0.b72]
-// CHECK:STDOUT:     %impl.elem1.loc5: @Fill.%.loc5_6.2 (%.21b) = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
+// CHECK:STDOUT:     %impl.elem1.loc5: @Fill.%.loc5_6 (%.21b) = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
 // CHECK:STDOUT:     %bound_method.loc5_6.1: <bound method> = bound_method %s.ref, %impl.elem1.loc5
 // CHECK:STDOUT:     %specific_fn.loc5_6: <specific function> = specific_function %impl.elem1.loc5, @Slice.as.IndirectIndexWith.impl.Ref(constants.%T.ee8) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.specific_fn (constants.%Slice.as.IndirectIndexWith.impl.Ref.specific_fn)]
 // CHECK:STDOUT:     %bound_method.loc5_6.2: <bound method> = bound_method %s.ref, %specific_fn.loc5_6
 // CHECK:STDOUT:     %Slice.as.IndirectIndexWith.impl.Ref.call: ref @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) = call %bound_method.loc5_6.2(%s.ref, %.loc5_5.2)
 // CHECK:STDOUT:     %v.ref: @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) = name_ref v, %v
-// CHECK:STDOUT:     %impl.elem0.loc5_10.1: @Fill.%.loc5_10.3 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc5_10.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:     %impl.elem0.loc5_10.1: @Fill.%.loc5_10 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc5_10.2 (constants.%impl.elem0.186)]
 // CHECK:STDOUT:     %bound_method.loc5_10.1: <bound method> = bound_method %v.ref, %impl.elem0.loc5_10.1
-// CHECK:STDOUT:     %Copy.facet.loc5_10.1: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc5_10.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %.loc5_10.1: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc5_10.1 [symbolic = %Copy.facet.loc5_10.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %Copy.facet.loc5_10.2: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc5_10.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %.loc5_10.2: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc5_10.2 [symbolic = %Copy.facet.loc5_10.3 (constants.%Copy.facet.b67)]
 // CHECK:STDOUT:     %specific_impl_fn.loc5_10.1: <specific function> = specific_impl_function %impl.elem0.loc5_10.1, @Copy.WithSelf.Op(constants.%Copy.facet.b67) [symbolic = %specific_impl_fn.loc5_10.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:     %bound_method.loc5_10.2: <bound method> = bound_method %v.ref, %specific_impl_fn.loc5_10.1
-// CHECK:STDOUT:     %.loc5_6.1: ref @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) = splice_block %Slice.as.IndirectIndexWith.impl.Ref.call {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) to %.loc5_6.1 = call %bound_method.loc5_10.2(%v.ref)
-// CHECK:STDOUT:     assign %Slice.as.IndirectIndexWith.impl.Ref.call, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc5_8: ref @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) = assign_storage %Slice.as.IndirectIndexWith.impl.Ref.call
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Fill.%T.as_type.loc4_59.1 (%T.as_type.e84) to %.loc5_8 = call %bound_method.loc5_10.2(%v.ref)
+// CHECK:STDOUT:     assign %.loc5_8, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     finish_assign %Slice.as.IndirectIndexWith.impl.Ref.call, %.loc5_8
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

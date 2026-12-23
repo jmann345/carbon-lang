@@ -404,71 +404,67 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %Core.ref.loc5: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Optional.ref.loc5: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:   %i32.loc5: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc5_27: %OptionalStorage.type = facet_value %i32.loc5, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc5_27: %OptionalStorage.type = converted %i32.loc5, %OptionalStorage.facet.loc5_27 [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %OptionalStorage.facet.loc5: %OptionalStorage.type = facet_value %i32.loc5, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %.loc5_27: %OptionalStorage.type = converted %i32.loc5, %OptionalStorage.facet.loc5 [concrete = constants.%OptionalStorage.facet.fef]
 // CHECK:STDOUT:   %Optional.loc5: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.23a]
 // CHECK:STDOUT:   %.loc5_28: %Optional.Some.type.36d = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.Some.4fa]
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.36d = name_ref Some, %.loc5_28 [concrete = constants.%Optional.Some.4fa]
 // CHECK:STDOUT:   %o.ref: %Optional.23a = name_ref o, %o
 // CHECK:STDOUT:   %impl.elem2: %.977 = impl_witness_access constants.%Try.impl_witness.409, element2 [concrete = constants.%Optional.as.Try.impl.Branch.0c3]
 // CHECK:STDOUT:   %bound_method.loc5_35.1: <bound method> = bound_method %o.ref, %impl.elem2
-// CHECK:STDOUT:   %facet_value.loc5_35.1: %facet_type.83d = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617, constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc) [concrete = constants.%facet_value.ae2]
-// CHECK:STDOUT:   %.loc5_35.1: %facet_type.83d = converted constants.%i32, %facet_value.loc5_35.1 [concrete = constants.%facet_value.ae2]
-// CHECK:STDOUT:   %facet_value.loc5_35.2: %facet_type.83d = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617, constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc) [concrete = constants.%facet_value.ae2]
-// CHECK:STDOUT:   %.loc5_35.2: %facet_type.83d = converted constants.%i32, %facet_value.loc5_35.2 [concrete = constants.%facet_value.ae2]
 // CHECK:STDOUT:   %specific_fn.loc5_35.1: <specific function> = specific_function %impl.elem2, @Optional.as.Try.impl.Branch(constants.%facet_value.ae2) [concrete = constants.%Optional.as.Try.impl.Branch.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc5_35.2: <bound method> = bound_method %o.ref, %specific_fn.loc5_35.1
-// CHECK:STDOUT:   %.loc5_35.3: ref %ControlFlow.23b = temporary_storage
-// CHECK:STDOUT:   %Optional.as.Try.impl.Branch.call: init %ControlFlow.23b to %.loc5_35.3 = call %bound_method.loc5_35.2(%o.ref)
-// CHECK:STDOUT:   %.loc5_35.4: ref %ControlFlow.23b = temporary %.loc5_35.3, %Optional.as.Try.impl.Branch.call
+// CHECK:STDOUT:   %.loc5_35.1: ref %ControlFlow.23b = temporary_storage
+// CHECK:STDOUT:   %Optional.as.Try.impl.Branch.call: init %ControlFlow.23b to %.loc5_35.1 = call %bound_method.loc5_35.2(%o.ref)
+// CHECK:STDOUT:   %.loc5_35.2: ref %ControlFlow.23b = temporary %.loc5_35.1, %Optional.as.Try.impl.Branch.call
 // CHECK:STDOUT:   %int_1.loc5_35: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc5_35.1: %.8e1 = impl_witness_access constants.%ImplicitAs.impl_witness.291, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.761]
 // CHECK:STDOUT:   %bound_method.loc5_35.3: <bound method> = bound_method %int_1.loc5_35, %impl.elem0.loc5_35.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.50f]
 // CHECK:STDOUT:   %specific_fn.loc5_35.2: <specific function> = specific_function %impl.elem0.loc5_35.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert.1(constants.%int_1.5b8) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.014]
 // CHECK:STDOUT:   %bound_method.loc5_35.4: <bound method> = bound_method %int_1.loc5_35, %specific_fn.loc5_35.2 [concrete = constants.%bound_method.564]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5_35: init %u1 = call %bound_method.loc5_35.4(%int_1.loc5_35) [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc5_35.5: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5_35 [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc5_35.6: %u1 = converted %int_1.loc5_35, %.loc5_35.5 [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc5_35.7: ref %u1 = class_element_access %.loc5_35.4, element0
+// CHECK:STDOUT:   %.loc5_35.3: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5_35 [concrete = constants.%int_1.5c2]
+// CHECK:STDOUT:   %.loc5_35.4: %u1 = converted %int_1.loc5_35, %.loc5_35.3 [concrete = constants.%int_1.5c2]
+// CHECK:STDOUT:   %.loc5_35.5: ref %u1 = class_element_access %.loc5_35.2, element0
 // CHECK:STDOUT:   %impl.elem0.loc5_35.2: %.de2 = impl_witness_access constants.%EqWith.impl_witness.077, element0 [concrete = constants.%UInt.as.EqWith.impl.Equal.c2c]
-// CHECK:STDOUT:   %bound_method.loc5_35.5: <bound method> = bound_method %.loc5_35.6, %impl.elem0.loc5_35.2 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
+// CHECK:STDOUT:   %bound_method.loc5_35.5: <bound method> = bound_method %.loc5_35.4, %impl.elem0.loc5_35.2 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
 // CHECK:STDOUT:   %specific_fn.loc5_35.3: <specific function> = specific_function %impl.elem0.loc5_35.2, @UInt.as.EqWith.impl.Equal.1(constants.%int_1.5b8, constants.%int_1.5b8) [concrete = constants.%UInt.as.EqWith.impl.Equal.specific_fn.1d6]
-// CHECK:STDOUT:   %bound_method.loc5_35.6: <bound method> = bound_method %.loc5_35.6, %specific_fn.loc5_35.3 [concrete = constants.%bound_method.1d9]
-// CHECK:STDOUT:   %.loc5_35.8: %u1 = acquire_value %.loc5_35.7
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_35.6(%.loc5_35.6, %.loc5_35.8)
-// CHECK:STDOUT:   %.loc5_35.9: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
-// CHECK:STDOUT:   %.loc5_35.10: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc5_35.9
-// CHECK:STDOUT:   if %.loc5_35.10 br !.loc5_35.1 else br !.loc5_35.2
+// CHECK:STDOUT:   %bound_method.loc5_35.6: <bound method> = bound_method %.loc5_35.4, %specific_fn.loc5_35.3 [concrete = constants.%bound_method.1d9]
+// CHECK:STDOUT:   %.loc5_35.6: %u1 = acquire_value %.loc5_35.5
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_35.6(%.loc5_35.4, %.loc5_35.6)
+// CHECK:STDOUT:   %.loc5_35.7: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
+// CHECK:STDOUT:   %.loc5_35.8: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc5_35.7
+// CHECK:STDOUT:   if %.loc5_35.8 br !.loc5_35.1 else br !.loc5_35.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc5_35.1:
-// CHECK:STDOUT:   %.loc5_35.11: ref %.1ec = class_element_access %.loc5_35.4, element1
-// CHECK:STDOUT:   %.loc5_35.12: ref %tuple.type.9fb = class_element_access %.loc5_35.11, element1
-// CHECK:STDOUT:   %tuple.elem0.loc5_35.1: ref %empty_tuple.type = tuple_access %.loc5_35.12, element0
+// CHECK:STDOUT:   %.loc5_35.9: ref %.1ec = class_element_access %.loc5_35.2, element1
+// CHECK:STDOUT:   %.loc5_35.10: ref %tuple.type.9fb = class_element_access %.loc5_35.9, element1
+// CHECK:STDOUT:   %tuple.elem0.loc5_35.1: ref %empty_tuple.type = tuple_access %.loc5_35.10, element0
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc5_35.13: %empty_tuple.type = converted %tuple.elem0.loc5_35.1, %empty_tuple [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc5_35.11: %empty_tuple.type = converted %tuple.elem0.loc5_35.1, %empty_tuple [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%Optional.23a, (constants.%Try.impl_witness.409) [concrete = constants.%Try.facet]
-// CHECK:STDOUT:   %.loc5_35.14: %Try.type = converted constants.%Optional.23a, %Try.facet [concrete = constants.%Try.facet]
+// CHECK:STDOUT:   %.loc5_35.12: %Try.type = converted constants.%Optional.23a, %Try.facet [concrete = constants.%Try.facet]
 // CHECK:STDOUT:   %impl.elem3: %.0ec = impl_witness_access constants.%Try.impl_witness.409, element3 [concrete = constants.%Optional.as.Try.impl.FromBreak.045]
 // CHECK:STDOUT:   %specific_fn.loc5_35.4: <specific function> = specific_function %impl.elem3, @Optional.as.Try.impl.FromBreak(constants.%facet_value.ae2) [concrete = constants.%Optional.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc4_49.1: ref %Optional.23a = splice_block %return.param {}
-// CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.call: init %Optional.23a to %.loc4_49.1 = call %specific_fn.loc5_35.4(%.loc5_35.13)
+// CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.call: init %Optional.23a to %.loc4_49.1 = call %specific_fn.loc5_35.4(%.loc5_35.11)
 // CHECK:STDOUT:   return %Optional.as.Try.impl.FromBreak.call to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc5_35.2:
-// CHECK:STDOUT:   %.loc5_35.15: ref %.1ec = class_element_access %.loc5_35.4, element1
-// CHECK:STDOUT:   %.loc5_35.16: ref %tuple.type.294 = class_element_access %.loc5_35.15, element0
-// CHECK:STDOUT:   %tuple.elem0.loc5_35.2: ref %i32 = tuple_access %.loc5_35.16, element0
-// CHECK:STDOUT:   %.loc5_35.17: %i32 = acquire_value %tuple.elem0.loc5_35.2
+// CHECK:STDOUT:   %.loc5_35.13: ref %.1ec = class_element_access %.loc5_35.2, element1
+// CHECK:STDOUT:   %.loc5_35.14: ref %tuple.type.294 = class_element_access %.loc5_35.13, element0
+// CHECK:STDOUT:   %tuple.elem0.loc5_35.2: ref %i32 = tuple_access %.loc5_35.14, element0
+// CHECK:STDOUT:   %.loc5_35.15: %i32 = acquire_value %tuple.elem0.loc5_35.2
 // CHECK:STDOUT:   %int_1.loc5_39: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem1: %.587 = impl_witness_access constants.%AddWith.impl_witness.677, element1 [concrete = constants.%Int.as.AddWith.impl.Op.eb2b06.2]
-// CHECK:STDOUT:   %bound_method.loc5_37.1: <bound method> = bound_method %.loc5_35.17, %impl.elem1
+// CHECK:STDOUT:   %bound_method.loc5_37.1: <bound method> = bound_method %.loc5_35.15, %impl.elem1
 // CHECK:STDOUT:   %specific_fn.loc5_37: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.2(constants.%int_32, constants.%ImplicitAs.facet.972) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.966d93.1]
-// CHECK:STDOUT:   %bound_method.loc5_37.2: <bound method> = bound_method %.loc5_35.17, %specific_fn.loc5_37
+// CHECK:STDOUT:   %bound_method.loc5_37.2: <bound method> = bound_method %.loc5_35.15, %specific_fn.loc5_37
 // CHECK:STDOUT:   %.loc5_37.1: %Int.as.AddWith.impl.Op.type.8e68b0.1 = specific_constant imports.%Core.Op.5e1, @Int.as.AddWith.impl.778(constants.%int_32, constants.%ImplicitAs.facet.972) [concrete = constants.%Int.as.AddWith.impl.Op.eb2b06.1]
 // CHECK:STDOUT:   %Op.ref: %Int.as.AddWith.impl.Op.type.8e68b0.1 = name_ref Op, %.loc5_37.1 [concrete = constants.%Int.as.AddWith.impl.Op.eb2b06.1]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.bound: <bound method> = bound_method %.loc5_35.17, %Op.ref
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.bound: <bound method> = bound_method %.loc5_35.15, %Op.ref
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref, @Int.as.AddWith.impl.Op.3(constants.%int_32, constants.%ImplicitAs.facet.972) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.966d93.2]
-// CHECK:STDOUT:   %bound_method.loc5_37.3: <bound method> = bound_method %.loc5_35.17, %Int.as.AddWith.impl.Op.specific_fn
+// CHECK:STDOUT:   %bound_method.loc5_37.3: <bound method> = bound_method %.loc5_35.15, %Int.as.AddWith.impl.Op.specific_fn
 // CHECK:STDOUT:   %impl.elem0.loc5_39: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc5_39.1: <bound method> = bound_method %int_1.loc5_39, %impl.elem0.loc5_39 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.9c8]
 // CHECK:STDOUT:   %specific_fn.loc5_39: <specific function> = specific_function %impl.elem0.loc5_39, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.3d1]
@@ -476,11 +472,7 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5_39: init %i32 = call %bound_method.loc5_39.2(%int_1.loc5_39) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc5_39.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5_39 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc5_39.2: %i32 = converted %int_1.loc5_39, %.loc5_39.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc5_37.3(%.loc5_35.17, %.loc5_39.2)
-// CHECK:STDOUT:   %OptionalStorage.facet.loc5_40.1: %OptionalStorage.type = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc5_40.1: %OptionalStorage.type = converted constants.%i32, %OptionalStorage.facet.loc5_40.1 [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc5_40.2: %OptionalStorage.type = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc5_40.2: %OptionalStorage.type = converted constants.%i32, %OptionalStorage.facet.loc5_40.2 [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc5_37.3(%.loc5_35.15, %.loc5_39.2)
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %.loc4_49.2: ref %Optional.23a = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc5_37.2: %i32 = value_of_initializer %Int.as.AddWith.impl.Op.call
@@ -741,66 +733,58 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
 // CHECK:STDOUT:   %Core.ref.loc6: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Optional.ref.loc6: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:   %i32.loc6: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc6_27: %OptionalStorage.type = facet_value %i32.loc6, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc6_27: %OptionalStorage.type = converted %i32.loc6, %OptionalStorage.facet.loc6_27 [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %OptionalStorage.facet.loc6: %OptionalStorage.type = facet_value %i32.loc6, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %.loc6_27: %OptionalStorage.type = converted %i32.loc6, %OptionalStorage.facet.loc6 [concrete = constants.%OptionalStorage.facet.fef]
 // CHECK:STDOUT:   %Optional.loc6: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.23a]
 // CHECK:STDOUT:   %.loc6_28: %Optional.Some.type.36d = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.Some.4fa]
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.36d = name_ref Some, %.loc6_28 [concrete = constants.%Optional.Some.4fa]
 // CHECK:STDOUT:   %p.ref: %Optional.6e0 = name_ref p, %p
 // CHECK:STDOUT:   %impl.elem2: %.6c7 = impl_witness_access constants.%Try.impl_witness.b7c, element2 [concrete = constants.%Optional.as.Try.impl.Branch.793]
 // CHECK:STDOUT:   %bound_method.loc6_37.1: <bound method> = bound_method %p.ref, %impl.elem2
-// CHECK:STDOUT:   %facet_value.loc6_37.1: %facet_type.83d = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.fd7) [concrete = constants.%facet_value.af4]
-// CHECK:STDOUT:   %.loc6_37.1: %facet_type.83d = converted constants.%ptr.a17, %facet_value.loc6_37.1 [concrete = constants.%facet_value.af4]
-// CHECK:STDOUT:   %facet_value.loc6_37.2: %facet_type.83d = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5, constants.%custom_witness.b80ef6.1, constants.%DestroyImpl.impl_witness.fd7) [concrete = constants.%facet_value.af4]
-// CHECK:STDOUT:   %.loc6_37.2: %facet_type.83d = converted constants.%ptr.a17, %facet_value.loc6_37.2 [concrete = constants.%facet_value.af4]
 // CHECK:STDOUT:   %specific_fn.loc6_37.1: <specific function> = specific_function %impl.elem2, @Optional.as.Try.impl.Branch(constants.%facet_value.af4) [concrete = constants.%Optional.as.Try.impl.Branch.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_37.2: <bound method> = bound_method %p.ref, %specific_fn.loc6_37.1
-// CHECK:STDOUT:   %.loc6_37.3: ref %ControlFlow.250 = temporary_storage
-// CHECK:STDOUT:   %Optional.as.Try.impl.Branch.call: init %ControlFlow.250 to %.loc6_37.3 = call %bound_method.loc6_37.2(%p.ref)
-// CHECK:STDOUT:   %.loc6_37.4: ref %ControlFlow.250 = temporary %.loc6_37.3, %Optional.as.Try.impl.Branch.call
+// CHECK:STDOUT:   %.loc6_37.1: ref %ControlFlow.250 = temporary_storage
+// CHECK:STDOUT:   %Optional.as.Try.impl.Branch.call: init %ControlFlow.250 to %.loc6_37.1 = call %bound_method.loc6_37.2(%p.ref)
+// CHECK:STDOUT:   %.loc6_37.2: ref %ControlFlow.250 = temporary %.loc6_37.1, %Optional.as.Try.impl.Branch.call
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc6_37.1: %.8e1 = impl_witness_access constants.%ImplicitAs.impl_witness.291, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.761]
 // CHECK:STDOUT:   %bound_method.loc6_37.3: <bound method> = bound_method %int_1, %impl.elem0.loc6_37.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn.loc6_37.2: <specific function> = specific_function %impl.elem0.loc6_37.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_1.5b8) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_37.4: <bound method> = bound_method %int_1, %specific_fn.loc6_37.2 [concrete = constants.%bound_method.564]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %u1 = call %bound_method.loc6_37.4(%int_1) [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc6_37.5: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc6_37.6: %u1 = converted %int_1, %.loc6_37.5 [concrete = constants.%int_1.5c2]
-// CHECK:STDOUT:   %.loc6_37.7: ref %u1 = class_element_access %.loc6_37.4, element0
+// CHECK:STDOUT:   %.loc6_37.3: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.5c2]
+// CHECK:STDOUT:   %.loc6_37.4: %u1 = converted %int_1, %.loc6_37.3 [concrete = constants.%int_1.5c2]
+// CHECK:STDOUT:   %.loc6_37.5: ref %u1 = class_element_access %.loc6_37.2, element0
 // CHECK:STDOUT:   %impl.elem0.loc6_37.2: %.de2 = impl_witness_access constants.%EqWith.impl_witness.077, element0 [concrete = constants.%UInt.as.EqWith.impl.Equal.c2c]
-// CHECK:STDOUT:   %bound_method.loc6_37.5: <bound method> = bound_method %.loc6_37.6, %impl.elem0.loc6_37.2 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
+// CHECK:STDOUT:   %bound_method.loc6_37.5: <bound method> = bound_method %.loc6_37.4, %impl.elem0.loc6_37.2 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound]
 // CHECK:STDOUT:   %specific_fn.loc6_37.3: <specific function> = specific_function %impl.elem0.loc6_37.2, @UInt.as.EqWith.impl.Equal.1(constants.%int_1.5b8, constants.%int_1.5b8) [concrete = constants.%UInt.as.EqWith.impl.Equal.specific_fn.1d6]
-// CHECK:STDOUT:   %bound_method.loc6_37.6: <bound method> = bound_method %.loc6_37.6, %specific_fn.loc6_37.3 [concrete = constants.%bound_method.1d9]
-// CHECK:STDOUT:   %.loc6_37.8: %u1 = acquire_value %.loc6_37.7
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc6_37.6(%.loc6_37.6, %.loc6_37.8)
-// CHECK:STDOUT:   %.loc6_37.9: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
-// CHECK:STDOUT:   %.loc6_37.10: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc6_37.9
-// CHECK:STDOUT:   if %.loc6_37.10 br !.loc6_37.1 else br !.loc6_37.2
+// CHECK:STDOUT:   %bound_method.loc6_37.6: <bound method> = bound_method %.loc6_37.4, %specific_fn.loc6_37.3 [concrete = constants.%bound_method.1d9]
+// CHECK:STDOUT:   %.loc6_37.6: %u1 = acquire_value %.loc6_37.5
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc6_37.6(%.loc6_37.4, %.loc6_37.6)
+// CHECK:STDOUT:   %.loc6_37.7: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
+// CHECK:STDOUT:   %.loc6_37.8: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc6_37.7
+// CHECK:STDOUT:   if %.loc6_37.8 br !.loc6_37.1 else br !.loc6_37.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc6_37.1:
-// CHECK:STDOUT:   %.loc6_37.11: ref %.6ab = class_element_access %.loc6_37.4, element1
-// CHECK:STDOUT:   %.loc6_37.12: ref %tuple.type.9fb = class_element_access %.loc6_37.11, element1
-// CHECK:STDOUT:   %tuple.elem0.loc6_37.1: ref %empty_tuple.type = tuple_access %.loc6_37.12, element0
+// CHECK:STDOUT:   %.loc6_37.9: ref %.6ab = class_element_access %.loc6_37.2, element1
+// CHECK:STDOUT:   %.loc6_37.10: ref %tuple.type.9fb = class_element_access %.loc6_37.9, element1
+// CHECK:STDOUT:   %tuple.elem0.loc6_37.1: ref %empty_tuple.type = tuple_access %.loc6_37.10, element0
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc6_37.13: %empty_tuple.type = converted %tuple.elem0.loc6_37.1, %empty_tuple [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc6_37.11: %empty_tuple.type = converted %tuple.elem0.loc6_37.1, %empty_tuple [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %Try.facet: %Try.type = facet_value constants.%Optional.23a, (constants.%Try.impl_witness.409) [concrete = constants.%Try.facet.556]
-// CHECK:STDOUT:   %.loc6_37.14: %Try.type = converted constants.%Optional.23a, %Try.facet [concrete = constants.%Try.facet.556]
+// CHECK:STDOUT:   %.loc6_37.12: %Try.type = converted constants.%Optional.23a, %Try.facet [concrete = constants.%Try.facet.556]
 // CHECK:STDOUT:   %impl.elem3: %.0ec = impl_witness_access constants.%Try.impl_witness.409, element3 [concrete = constants.%Optional.as.Try.impl.FromBreak.045]
 // CHECK:STDOUT:   %specific_fn.loc6_37.4: <specific function> = specific_function %impl.elem3, @Optional.as.Try.impl.FromBreak(constants.%facet_value.ae2) [concrete = constants.%Optional.as.Try.impl.FromBreak.specific_fn]
 // CHECK:STDOUT:   %.loc5_54.1: ref %Optional.23a = splice_block %return.param {}
-// CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.call: init %Optional.23a to %.loc5_54.1 = call %specific_fn.loc6_37.4(%.loc6_37.13)
+// CHECK:STDOUT:   %Optional.as.Try.impl.FromBreak.call: init %Optional.23a to %.loc5_54.1 = call %specific_fn.loc6_37.4(%.loc6_37.11)
 // CHECK:STDOUT:   return %Optional.as.Try.impl.FromBreak.call to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc6_37.2:
-// CHECK:STDOUT:   %.loc6_37.15: ref %.6ab = class_element_access %.loc6_37.4, element1
-// CHECK:STDOUT:   %.loc6_37.16: ref %tuple.type.88e = class_element_access %.loc6_37.15, element0
-// CHECK:STDOUT:   %tuple.elem0.loc6_37.2: ref %ptr.a17 = tuple_access %.loc6_37.16, element0
-// CHECK:STDOUT:   %.loc6_37.17: %ptr.a17 = acquire_value %tuple.elem0.loc6_37.2
-// CHECK:STDOUT:   %.loc6_34.1: ref %i32 = deref %.loc6_37.17
-// CHECK:STDOUT:   %OptionalStorage.facet.loc6_39.1: %OptionalStorage.type = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc6_39.1: %OptionalStorage.type = converted constants.%i32, %OptionalStorage.facet.loc6_39.1 [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc6_39.2: %OptionalStorage.type = facet_value constants.%i32, (constants.%OptionalStorage.impl_witness.617) [concrete = constants.%OptionalStorage.facet.fef]
-// CHECK:STDOUT:   %.loc6_39.2: %OptionalStorage.type = converted constants.%i32, %OptionalStorage.facet.loc6_39.2 [concrete = constants.%OptionalStorage.facet.fef]
+// CHECK:STDOUT:   %.loc6_37.13: ref %.6ab = class_element_access %.loc6_37.2, element1
+// CHECK:STDOUT:   %.loc6_37.14: ref %tuple.type.88e = class_element_access %.loc6_37.13, element0
+// CHECK:STDOUT:   %tuple.elem0.loc6_37.2: ref %ptr.a17 = tuple_access %.loc6_37.14, element0
+// CHECK:STDOUT:   %.loc6_37.15: %ptr.a17 = acquire_value %tuple.elem0.loc6_37.2
+// CHECK:STDOUT:   %.loc6_34.1: ref %i32 = deref %.loc6_37.15
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet.fef) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %.loc5_54.2: ref %Optional.23a = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc6_34.2: %i32 = acquire_value %.loc6_34.1

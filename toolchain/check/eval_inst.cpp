@@ -145,6 +145,33 @@ auto EvalConstantInst(Context& context, SemIR::WrapperBinding inst)
   return ConstantEvalResult::NotConstant;
 }
 
+// Returns the constant value of the object that the reference constant `ref_id`
+// refers to, if that is a temporary or an element of one. Otherwise returns
+// `NotConstant`.
+static auto GetConstantValueInTemporary(Context& context, SemIR::InstId ref_id)
+    -> SemIR::ConstantId {
+  llvm::SmallVector<SemIR::ElementIndex> indexes;
+  while (auto access =
+             context.insts().TryGetAs<SemIR::AnyAggregateAccess>(ref_id)) {
+    indexes.push_back(access->index);
+    ref_id = access->aggregate_id;
+  }
+  auto temporary = context.insts().TryGetAs<SemIR::Temporary>(ref_id);
+  if (!temporary) {
+    return SemIR::ConstantId::NotConstant;
+  }
+  auto value_id = temporary->init_id;
+  for (auto index : llvm::reverse(indexes)) {
+    auto aggregate =
+        context.insts().TryGetAs<SemIR::AnyAggregateValue>(value_id);
+    if (!aggregate) {
+      return SemIR::ConstantId::NotConstant;
+    }
+    value_id = context.inst_blocks().Get(aggregate->elements_id)[index.index];
+  }
+  return context.constant_values().Get(value_id);
+}
+
 auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
                       SemIR::InstId source_inst_id, SemIR::AcquireValue inst)
     -> ConstantEvalResult {
@@ -153,9 +180,8 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
     const_id = EvalCppVarDecl(
         context, LocIdFromSourceInst(context, import_ir_id, source_inst_id),
         var_decl, inst.type_id);
-  } else if (auto temporary =
-                 context.insts().TryGetAs<SemIR::Temporary>(inst.value_id)) {
-    const_id = context.constant_values().Get(temporary->init_id);
+  } else {
+    const_id = GetConstantValueInTemporary(context, inst.value_id);
   }
 
   if (const_id.has_value() && const_id.is_constant()) {
@@ -1259,6 +1285,10 @@ auto EvalConstantInst(Context& context, SemIR::SpliceInst inst)
   if (auto inst_value = nested_inst.TryAs<SemIR::InstValue>()) {
     return ConstantEvalResult::Existing(
         context.constant_values().Get(inst_value->inst_id));
+  }
+  // Storage has no constant value in any specific.
+  if (nested_inst.Is<SemIR::TemporaryStorageAction>()) {
+    return ConstantEvalResult::NotConstant;
   }
   return ConstantEvalResult::NewSamePhase(inst);
 }

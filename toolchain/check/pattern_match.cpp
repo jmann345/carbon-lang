@@ -44,6 +44,9 @@ namespace {
 struct CallerState {
   // The in-progress contents of the `Call` arguments block.
   llvm::SmallVector<SemIR::InstId> call_args;
+
+  // Whether the callee was imported from C++.
+  bool is_cpp_callee = false;
 };
 
 // Manages the allocation of call parameter indices.
@@ -581,28 +584,27 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
           payload_fields[payload_field_index].type_inst_id)};
 }
 
-auto EmitChoiceDiscriminantTest(Context& context, Parse::NodeId case_node_id,
+auto EmitChoiceDiscriminantTest(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId scrutinee_id,
                                 SemIR::TypeId disc_type_id,
                                 int32_t alternative_index) -> SemIR::InstId {
   auto index_value_id = ConvertToValueOfType(
-      context, case_node_id,
-      MakeIntLiteral(context, case_node_id,
-                     context.ints().Add(alternative_index)),
+      context, loc_id,
+      MakeIntLiteral(context, loc_id, context.ints().Add(alternative_index)),
       disc_type_id);
 
   auto disc_access_id =
-      AddInst<SemIR::ClassElementAccess>(context, case_node_id,
+      AddInst<SemIR::ClassElementAccess>(context, loc_id,
                                          {.type_id = disc_type_id,
                                           .base_id = scrutinee_id,
                                           .index = SemIR::ElementIndex(0)});
   SemIR::InstId args[] = {context.types().GetTypeInstId(disc_type_id)};
-  auto eq_id = BuildBinaryOperator(context, case_node_id,
+  auto eq_id = BuildBinaryOperator(context, loc_id,
                                    {.interface_name = CoreIdentifier::EqWith,
                                     .interface_args_ref = args,
                                     .op_name = CoreIdentifier::Equal},
                                    index_value_id, disc_access_id);
-  return ConvertToBoolValue(context, case_node_id, eq_id);
+  return ConvertToBoolValue(context, loc_id, eq_id);
 }
 
 auto MatchCaseAlternativePatternMatch(Context& context,
@@ -1317,7 +1319,8 @@ auto MatchContext::DoPreWork(State state, SemIR::AnyParamPattern param_pattern,
                     GetInstLocationOrFallback(context_, scrutinee_id, loc_id_),
                     scrutinee_id,
                     {.kind = ConversionKindFor(param_pattern, entry),
-                     .type_id = expected_type_id}));
+                     .type_id = expected_type_id,
+                     .is_cpp_argument = caller_state->is_cpp_callee}));
       }
       // Do not traverse farther or schedule PostWork, because the caller side
       // of the pattern ends here.
@@ -1773,37 +1776,6 @@ auto MatchContext::DoVarPreWorkImpl(State state, SemIR::TypeId expected_type_id,
       auto storage_id = storage_block.AddInstWithCleanup<SemIR::VarStorage>(
           SemIR::LocId(entry.pattern_id),
           {.type_id = expected_type_id, .pattern_id = entry.pattern_id});
-      if (auto action_storage_args =
-              GetActionStorageArgs(context_, scrutinee_id);
-          !action_storage_args.empty()) {
-        // An action performed in a specific is building this call, and the
-        // argument has a storage argument of the action's: the action's result
-        // receives this parameter's storage.
-        auto init_id =
-            Convert(context_, SemIR::LocId(entry.pattern_id), scrutinee_id,
-                    {.kind = ConversionTarget::Kind::Initializing,
-                     .type_id = expected_type_id,
-                     .storage_id = storage_id,
-                     .storage_access_block = &storage_block,
-                     .template_storage_args = action_storage_args});
-        storage_block.InsertHere();
-        if (init_id == SemIR::ErrorInst::InstId) {
-          storage_id = SemIR::ErrorInst::InstId;
-        } else if (auto storage_arg_id = SemIR::FindStorageArgForInitializer(
-                       context_.sem_ir(), init_id);
-                   storage_arg_id.has_value() &&
-                   !llvm::is_contained(
-                       context_.action_storage_scope()->storage_arg_ids(),
-                       storage_arg_id)) {
-          // As in `Initialize`, the conversion may have written the storage
-          // over a temporary storage argument. A storage argument of the
-          // action's is the template's splice, which `storage_id` fills.
-          storage_id = storage_arg_id;
-        }
-        AddInst<SemIR::Assign>(context_, SemIR::LocId(entry.pattern_id),
-                               {.lhs_id = storage_id, .rhs_id = init_id});
-        return storage_id;
-      }
       auto init_result = Initialize(
           context_, SemIR::LocId(entry.pattern_id),
           // Disable broken lint that suggests a "fix" that doesn't compile.
@@ -2793,8 +2765,8 @@ auto CallerPatternMatch(
     SemIR::InstId self_pattern_id, SemIR::InstBlockId param_patterns_id,
     SemIR::InstId return_pattern_id, SemIR::InstId self_arg_id,
     llvm::ArrayRef<SemIR::InstId> arg_refs, SemIR::InstId return_arg_id,
-    bool is_desugared) -> SemIR::InstBlockId {
-  CallerState state;
+    bool is_desugared, bool is_cpp_callee) -> SemIR::InstBlockId {
+  CallerState state = {.is_cpp_callee = is_cpp_callee};
   MatchContext match(context, loc_id, specific_id);
 
   // When we have a separate `self_arg_id`, we concatenate that onto the front

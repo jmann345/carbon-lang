@@ -38,7 +38,9 @@ fn FromTemporary() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cpair.Main = global { i32, i32 } zeroinitializer
 // CHECK:STDOUT: @C.val = internal constant { i32, i32 } { i32 1, i32 2 }
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @C.val.loc32_32.1 = internal constant { i32, i32 } { i32 1, i32 2 }
+// CHECK:STDOUT: @tuple.05e.loc32_42.4 = internal constant { i32, i32 } { i32 2, i32 3 }
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CTakeTuple.Main(ptr)
 // CHECK:STDOUT:
@@ -78,22 +80,20 @@ fn FromTemporary() {
 // CHECK:STDOUT: define void @_CFromTemporary.Main() #0 !dbg !41 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc32_30.3.temp = alloca { i32, i32 }, align 4, !dbg !42
-// CHECK:STDOUT:   %tuple = alloca { i32, i32 }, align 4, !dbg !44
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_30.3.temp), !dbg !42
 // CHECK:STDOUT:   %.loc32_30.4.x = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 0, !dbg !42
 // CHECK:STDOUT:   %.loc32_30.7.y = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 4, !dbg !42
-// CHECK:STDOUT:   %.loc32_37.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @C.val, i64 4), align 4, !dbg !43
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple), !dbg !44
-// CHECK:STDOUT:   %tuple1 = getelementptr inbounds nuw i8, ptr %tuple, i64 0, !dbg !44
-// CHECK:STDOUT:   store i32 %.loc32_37.2, ptr %tuple1, align 4, !dbg !44
-// CHECK:STDOUT:   %tuple2 = getelementptr inbounds nuw i8, ptr %tuple, i64 4, !dbg !44
-// CHECK:STDOUT:   store i32 3, ptr %tuple2, align 4, !dbg !44
-// CHECK:STDOUT:   call void @_CTakeTuple.Main(ptr %tuple), !dbg !45
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc32_30.3.temp, ptr align 4 @C.val.loc32_32.1, i64 8, i1 false), !dbg !42
+// CHECK:STDOUT:   %.loc32_37.1.y = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 4, !dbg !43
+// CHECK:STDOUT:   call void @_CTakeTuple.Main(ptr @tuple.05e.loc32_42.4), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !47 {
@@ -102,7 +102,7 @@ fn FromTemporary() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -133,7 +133,6 @@ fn FromTemporary() {
 // CHECK:STDOUT: !41 = distinct !DISubprogram(name: "FromTemporary", linkageName: "_CFromTemporary.Main", scope: null, file: !20, line: 31, type: !29, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !42 = !DILocation(line: 32, column: 15, scope: !41)
 // CHECK:STDOUT: !43 = !DILocation(line: 32, column: 14, scope: !41)
-// CHECK:STDOUT: !44 = !DILocation(line: 32, column: 13, scope: !41)
 // CHECK:STDOUT: !45 = !DILocation(line: 32, column: 3, scope: !41)
 // CHECK:STDOUT: !46 = !DILocation(line: 31, column: 1, scope: !41)
 // CHECK:STDOUT: !47 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !20, type: !29, spFlags: DISPFlagDefinition, unit: !21)

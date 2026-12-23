@@ -291,6 +291,10 @@ static auto RefineTypedOperand(Context& context, SemIR::LocId /*loc_id*/,
     return SemIR::InstId::None;
   }
 
+  // An initializer in the template's body is shared by every specific, so give
+  // each specific storage of its own for it.
+  SpliceTemporaryStorageArgs(context, inst_id);
+
   // TODO: Can we delete this check?
   if (context.insts().Is<SemIR::SpliceInst>(inst_id)) {
     // The argument will evaluate to the spliced instruction, which is already
@@ -632,16 +636,35 @@ static auto NeedsSpecificInst(Context& context, SemIR::InstId inst_id) -> bool {
 
 auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
                      SemIR::SpecificId specific_id) -> SemIR::InstId {
-  if (!NeedsSpecificInst(context, inst_id)) {
-    return inst_id;
+  auto add_specific_inst = [&](SemIR::InstId id) -> SemIR::InstId {
+    if (!NeedsSpecificInst(context, id)) {
+      return id;
+    }
+    return AddInst<SemIR::SpecificInst>(
+        context, SemIR::LocId(id),
+        {.type_id = GetTypeOfInstInSpecific(context.sem_ir(), specific_id, id),
+         .inst_id = id,
+         .specific_id = specific_id});
+  };
+
+  // A call takes the object and the function from the `BoundMethod` itself
+  // (`GetCallee`), so refer to each of them in the specific and bind them
+  // again.
+  if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+          context.sem_ir(), inst_id, SemIR::SpecificId::None)) {
+    auto object_id = add_specific_inst(bound_method->object_id);
+    auto function_decl_id = add_specific_inst(bound_method->function_decl_id);
+    if (object_id == bound_method->object_id &&
+        function_decl_id == bound_method->function_decl_id) {
+      return inst_id;
+    }
+    return AddInst<SemIR::BoundMethod>(context, SemIR::LocId(inst_id),
+                                       {.type_id = bound_method->type_id,
+                                        .object_id = object_id,
+                                        .function_decl_id = function_decl_id});
   }
 
-  return AddInst<SemIR::SpecificInst>(
-      context, SemIR::LocId(inst_id),
-      {.type_id =
-           GetTypeOfInstInSpecific(context.sem_ir(), specific_id, inst_id),
-       .inst_id = inst_id,
-       .specific_id = specific_id});
+  return add_specific_inst(inst_id);
 }
 
 auto AddSpecificInstToPendingBlock(PendingBlock& block, SemIR::InstId inst_id,

@@ -654,6 +654,12 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     auto field_type_id =
         context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
     auto field_info = GetNestedInfo(field_type_id);
+    if (fields.size() == 1 &&
+        field_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
+      // The struct is passed and initialized as its only field is, and only a
+      // specific knows how that is.
+      return MakeDependentTypeInfo(type_id);
+    }
     if (!field_info.value_repr.IsCopyOfObjectRepr(context_->sem_ir(),
                                                   field_type_id)) {
       same_as_object_rep = false;
@@ -711,6 +717,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   SemIR::ObjectLayout layout = SemIR::ObjectLayout::Empty();
   for (auto element_type_id : context_->types().GetBlockAsTypeIds(elements)) {
     auto element_info = GetNestedInfo(element_type_id);
+    if (elements.size() == 1 &&
+        element_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
+      // As for a struct with one field.
+      return MakeDependentTypeInfo(type_id);
+    }
     if (!element_info.value_repr.IsCopyOfObjectRepr(context_->sem_ir(),
                                                     element_type_id)) {
       same_as_object_rep = false;
@@ -909,9 +920,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId /*type_id*/,
       class_info.GetObjectRepr(context_->sem_ir(), inst.specific_id);
   // TODO: Support customized value representations for classes.
   // TODO: Pick a better value representation when possible.
+  auto layout = GetNestedInfo(object_repr_type_id).object_layout;
+  AddImportedCppRecordLayout(*context_, class_info, layout);
   return {.value_repr = MakePointerValueRepr(object_repr_type_id,
                                              SemIR::ValueRepr::ObjectAggregate),
-          .object_layout = GetNestedInfo(object_repr_type_id).object_layout,
+          .object_layout = layout,
           .abstract_class_id = abstract_class_id};
 }
 

@@ -160,6 +160,16 @@ struct ObjectLayout {
   // an empty type.
   ObjectSize alignment = ObjectSize::Zero();
 
+  // The part of `size`, at its end, that is tail padding of a C++ class. C++
+  // can place a member of a derived class there, so a copy of the object must
+  // not write to it. A layout that Carbon computes adds no tail padding.
+  ObjectSize tail_padding = ObjectSize::Zero();
+
+  // Whether the object representation holds a C++ object that is not trivially
+  // relocatable, so that copying its bytes to other storage does not move the
+  // object there.
+  bool has_nontrivial_move = false;
+
   // Returns the object layout to use for an empty type.
   [[nodiscard]] static auto Empty() -> ObjectLayout {
     return {.size = ObjectSize::Zero(), .alignment = ObjectSize::Bytes(1)};
@@ -171,7 +181,8 @@ struct ObjectLayout {
   static auto ForArray(ObjectLayout element_layout, int64_t count)
       -> ObjectLayout {
     return {.size = element_layout.ArrayStride() * count,
-            .alignment = element_layout.alignment};
+            .alignment = element_layout.alignment,
+            .has_nontrivial_move = element_layout.has_nontrivial_move};
   }
 
   // Returns the stride of an array with this element type.
@@ -189,6 +200,8 @@ struct ObjectLayout {
   auto AppendField(ObjectLayout field) -> void {
     size = FieldOffset(field) + field.size;
     alignment = std::max(alignment, field.alignment);
+    tail_padding = field.tail_padding;
+    has_nontrivial_move |= field.has_nontrivial_move;
   }
 
   // Updates this aggregate layout by concatenating naturally-aligned space for
@@ -236,6 +249,13 @@ struct CompleteTypeInfo : public Printable<CompleteTypeInfo> {
     return abstract_class_id.has_value();
   }
 };
+
+// Returns the type whose representation decides how a value of the given type
+// is passed and how an object of it is initialized. For a tuple or struct with
+// one element whose value representation is not its object representation, that
+// is the type of the element, or in turn of its only element. For any other
+// type, it is the type itself.
+auto GetPassedElementType(const File& file, TypeId type_id) -> TypeId;
 
 // The representation to use for an initializing expression of some type.
 struct InitRepr : Printable<InitRepr> {

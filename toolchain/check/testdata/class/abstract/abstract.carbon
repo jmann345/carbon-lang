@@ -1113,7 +1113,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %.loc27_41.2: ref %Derived = temporary %.loc27_39.2, %.loc27_41.1 [concrete = constants.%.521]
 // CHECK:STDOUT:   %.loc27_41.3: ref %Abstract = class_element_access %.loc27_41.2, element0 [concrete = constants.%.5d3]
 // CHECK:STDOUT:   %.loc27_41.4: ref %Abstract = converted %.loc27_41.1, %.loc27_41.3 [concrete = constants.%.5d3]
-// CHECK:STDOUT:   %.loc27_41.5: %Abstract = acquire_value %.loc27_41.4
+// CHECK:STDOUT:   %.loc27_41.5: %Abstract = acquire_value %.loc27_41.4 [concrete = constants.%Abstract.val]
 // CHECK:STDOUT:   %Abstract.ref: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
 // CHECK:STDOUT:   %l: %Abstract = wrapper_binding l, %.loc27_41.5
 // CHECK:STDOUT:   name_binding_decl {
@@ -1243,7 +1243,6 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %a.ref.loc13_3: ref %Abstract = name_ref a, %a
 // CHECK:STDOUT:   %a.ref.loc13_7: ref %Abstract = name_ref a, %a
 // CHECK:STDOUT:   %.loc13: %Abstract = acquire_value %a.ref.loc13_7
-// CHECK:STDOUT:   assign %a.ref.loc13_3, <error>
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

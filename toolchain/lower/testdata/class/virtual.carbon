@@ -268,8 +268,8 @@ fn Use() {
 // CHECK:STDOUT: ; ModuleID = 'create.carbon'
 // CHECK:STDOUT: source_filename = "create.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant ptr
-// CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant ptr
+// CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT: @Base.val.loc7_3 = internal constant {} zeroinitializer
 // CHECK:STDOUT: @Intermediate.val.54b.loc8_3 = internal constant { ptr, {} } { ptr @"_CIntermediate.Classes.$vtable", {} zeroinitializer }
 // CHECK:STDOUT: @Derived.val.loc9_49.5 = internal constant { { ptr, {} } } zeroinitializer
@@ -360,8 +360,8 @@ fn Use() {
 // CHECK:STDOUT: ; ModuleID = 'create_named_ctor.carbon'
 // CHECK:STDOUT: source_filename = "create_named_ctor.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant ptr
-// CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant ptr
+// CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT: @empty_struct.ac8.loc7_12 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -503,6 +503,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CBase.MemberInit.$vtable", { 0, 2, 1 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -711,8 +712,8 @@ fn Use() {
 // CHECK:STDOUT: ; ModuleID = 'generic_use.carbon'
 // CHECK:STDOUT: source_filename = "generic_use.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable.a1ef8bf0fad04b3d" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main.a1ef8bf0fad04b3d to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable.a1ef8bf0fad04b3d" to i64)) to i32)]
-// CHECK:STDOUT: @"_CBase.Main.$vtable.0ee09fc3384d3de1" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main.0ee09fc3384d3de1 to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable.0ee09fc3384d3de1" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable.a1ef8bf0fad04b3d" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main.a1ef8bf0fad04b3d to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable.a1ef8bf0fad04b3d" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable.0ee09fc3384d3de1" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main.0ee09fc3384d3de1 to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable.0ee09fc3384d3de1" to i64)) to i32)]
 // CHECK:STDOUT: @Base.val.aea.loc16_3 = internal constant { ptr } { ptr @"_CBase.Main.$vtable.a1ef8bf0fad04b3d" }
 // CHECK:STDOUT: @Base.val.8c7.loc17_3 = internal constant { ptr } { ptr @"_CBase.Main.$vtable.0ee09fc3384d3de1" }
 // CHECK:STDOUT:
@@ -905,9 +906,10 @@ fn Use() {
 // CHECK:STDOUT:   %.loc24_18.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !227
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_10.1.temp), !dbg !230
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_9.2.temp), !dbg !231
-// CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr %.loc25_10.1.temp, align 8, !dbg !230
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc25_9.2.temp, ptr align 1 @From.val.loc18_14, i64 0, i1 false), !dbg !231
+// CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr %.loc24_18.2.base, align 8, !dbg !230
 // CHECK:STDOUT:   %Base.F.call = call ptr @llvm.load.relative.i32(ptr %Base.F.call.vtable, i32 0), !dbg !230
-// CHECK:STDOUT:   call void %Base.F.call(ptr %.loc25_10.1.temp, ptr %.loc24_18.2.base, ptr @From.val.loc18_14), !dbg !230
+// CHECK:STDOUT:   call void %Base.F.call(ptr sret({}) %.loc25_10.1.temp, ptr %.loc24_18.2.base, ptr @From.val.loc18_14), !dbg !230
 // CHECK:STDOUT:   ret void, !dbg !232
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -921,7 +923,7 @@ fn Use() {
 // CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 4, 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

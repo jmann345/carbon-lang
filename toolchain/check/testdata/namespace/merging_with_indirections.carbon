@@ -271,9 +271,10 @@ fn Run() {
 // CHECK:STDOUT:   %a.ref: ref %A = name_ref a, %a
 // CHECK:STDOUT:   %Other.ref.loc13: <namespace> = name_ref Other, imports.%Other [concrete = imports.%Other]
 // CHECK:STDOUT:   %F.ref.loc13: %F.type = name_ref F, imports.%Other.F [concrete = constants.%F]
-// CHECK:STDOUT:   %.loc13: ref %A = splice_block %a.ref {}
+// CHECK:STDOUT:   %.loc13: ref %A = assign_storage %a.ref
 // CHECK:STDOUT:   %F.call.loc13: init %A to %.loc13 = call %F.ref.loc13()
-// CHECK:STDOUT:   assign %a.ref, %F.call.loc13
+// CHECK:STDOUT:   assign %.loc13, %F.call.loc13
+// CHECK:STDOUT:   finish_assign %a.ref, %.loc13
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

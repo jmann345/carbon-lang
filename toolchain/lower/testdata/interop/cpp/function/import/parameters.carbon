@@ -121,24 +121,28 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: @int_1.5dc = internal constant i8 1
 // CHECK:STDOUT: @int_2.2d4 = internal constant i16 2
 // CHECK:STDOUT: @_Cc.Main = global i16 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT: @.str = private unnamed_addr constant [78 x i8] c"carbon: C++ exception escaped into Carbon through `pass_signed`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [80 x i8] c"carbon: C++ exception escaped into Carbon through `pass_unsigned`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [77 x i8] c"carbon: C++ exception escaped into Carbon through `pass_short`; terminating\0A\00", align 1
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMyF.Main() #0 !dbg !55 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_19.3.temp = alloca i8, align 1, !dbg !56
-// CHECK:STDOUT:   %.loc7_22.3.temp = alloca i16, align 2, !dbg !57
+// CHECK:STDOUT:   %.loc7_22.3.temp = alloca i16, align 2, !dbg !58
 // CHECK:STDOUT:   %.loc9_21.3.temp = alloca i8, align 1, !dbg !59
-// CHECK:STDOUT:   %.loc9_24.3.temp = alloca i16, align 2, !dbg !60
+// CHECK:STDOUT:   %.loc9_24.3.temp = alloca i16, align 2, !dbg !61
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.3.temp), !dbg !56
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_22.3.temp), !dbg !57
-// CHECK:STDOUT:   call void @_Z11pass_signedasil.carbon_thunk.____(ptr @int_1.2eb, ptr @int_2.fee, i32 3, i64 4), !dbg !58
+// CHECK:STDOUT:   store i8 1, ptr %.loc7_19.3.temp, align 1, !dbg !56
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_22.3.temp), !dbg !58
+// CHECK:STDOUT:   store i16 2, ptr %.loc7_22.3.temp, align 2, !dbg !58
+// CHECK:STDOUT:   call void @_Z11pass_signedasil.carbon_thunk.____(ptr %.loc7_19.3.temp, ptr %.loc7_22.3.temp, i32 3, i64 4), !dbg !57
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_21.3.temp), !dbg !59
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_24.3.temp), !dbg !60
-// CHECK:STDOUT:   call void @_Z13pass_unsignedhtjm.carbon_thunk.____(ptr @int_1.5dc, ptr @int_2.2d4, i32 3, i64 4), !dbg !61
+// CHECK:STDOUT:   store i8 1, ptr %.loc9_21.3.temp, align 1, !dbg !59
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_24.3.temp), !dbg !61
+// CHECK:STDOUT:   store i16 2, ptr %.loc9_24.3.temp, align 2, !dbg !61
+// CHECK:STDOUT:   call void @_Z13pass_unsignedhtjm.carbon_thunk.____(ptr %.loc9_21.3.temp, ptr %.loc9_24.3.temp, i32 3, i64 4), !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -392,11 +396,11 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: !52 = !DISubroutineType(types: !51)
 // CHECK:STDOUT: !55 = distinct !DISubprogram(name: "MyF", linkageName: "_CMyF.Main", scope: null, file: !35, line: 6, type: !43, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !56 = !DILocation(line: 7, column: 19, scope: !55)
-// CHECK:STDOUT: !57 = !DILocation(line: 7, column: 22, scope: !55)
-// CHECK:STDOUT: !58 = !DILocation(line: 7, column: 3, scope: !55)
+// CHECK:STDOUT: !57 = !DILocation(line: 7, column: 3, scope: !55)
+// CHECK:STDOUT: !58 = !DILocation(line: 7, column: 22, scope: !55)
 // CHECK:STDOUT: !59 = !DILocation(line: 9, column: 21, scope: !55)
-// CHECK:STDOUT: !60 = !DILocation(line: 9, column: 24, scope: !55)
-// CHECK:STDOUT: !61 = !DILocation(line: 9, column: 3, scope: !55)
+// CHECK:STDOUT: !60 = !DILocation(line: 9, column: 3, scope: !55)
+// CHECK:STDOUT: !61 = !DILocation(line: 9, column: 24, scope: !55)
 // CHECK:STDOUT: !62 = !DILocation(line: 6, column: 1, scope: !55)
 // CHECK:STDOUT: !63 = distinct !DISubprogram(name: "PassShort", linkageName: "_CPassShort.Main", scope: null, file: !35, line: 16, type: !52, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !78)
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !39)

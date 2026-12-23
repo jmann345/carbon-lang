@@ -56,6 +56,73 @@ fn F() {
   let unused ref a: i32 = G();
 }
 
+// --- ref_to_same_object.carbon
+
+library "[[@TEST_NAME]]";
+
+base class B {}
+class D { extend base: B; }
+
+fn F(ref n: i32, ref d: D) {
+  let unused ref a: const i32 = n;
+  let unused ref b: B = d;
+}
+
+// --- ref_to_pointer_in_template.carbon
+
+library "[[@TEST_NAME]]";
+
+// Whether adding `const` changes the type depends on the template argument.
+fn AddConst[template T: type](ref x: T*) -> ref const T* {
+  let unused ref y: const T* = x;
+  return x;
+}
+
+fn F(ref p: const i32*) {
+  let unused ref q: const i32* = AddConst(ref p);
+}
+
+// --- fail_ref_to_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+class Other {
+  impl as Core.ImplicitAs(C) {
+    fn Convert(self) -> C;
+  }
+}
+
+fn F(ref other: Other, ref s: {.n: i32}, ref n: const i32) {
+  // CHECK:STDERR:        ╭─┤ fail_ref_to_new_object.carbon:[[@LINE+8]]:25
+  // CHECK:STDERR: ->     │   let unused ref a: C = other;
+  // CHECK:STDERR:        ·                         ┳━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot bind reference of type `C` to
+  // CHECK:STDERR:        ·                            ┃        expression of type `Other`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let unused ref a: C = other;
+  // CHECK:STDERR:        ╭─┤ fail_ref_to_new_object.carbon:[[@LINE+8]]:25
+  // CHECK:STDERR: ->     │   let unused ref b: C = s;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot bind reference of type `C` to
+  // CHECK:STDERR:        ·                            ┃        expression of type `{.n: i32}`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let unused ref b: C = s;
+  // CHECK:STDERR:        ╭─┤ fail_ref_to_new_object.carbon:[[@LINE+8]]:27
+  // CHECK:STDERR: ->     │   let unused ref c: i32 = n;
+  // CHECK:STDERR:        ·                           ┳
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot implicitly convert expression of
+  // CHECK:STDERR:        ·                              ┃        type `const i32` to `i32`
+  // CHECK:STDERR:        ·                              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let unused ref c: i32 = n;
+}
+
 // CHECK:STDOUT: --- local.carbon = $local
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

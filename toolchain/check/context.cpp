@@ -49,6 +49,9 @@ Context::Context(DiagnosticEmitterBase* emitter,
 
 auto Context::TODO(SemIR::LocId loc_id, std::string label) -> bool {
   CARBON_DIAGNOSTIC(SemanticsTodo, Error, "semantics TODO: `{0}`", std::string);
+  // What the toolchain doesn't support yet is an error even in an operation
+  // that is only tried: it doesn't say whether the operation is valid.
+  Diagnostics::UntrapScope untrap(emitter_);
   emitter_->Emit(loc_id, SemanticsTodo, std::move(label));
   return false;
 }

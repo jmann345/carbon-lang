@@ -428,6 +428,41 @@ class T2 {
   override fn F1(ref self);
 }
 
+// --- fail_ref_param_mismatch.carbon
+
+library "[[@TEST_NAME]]";
+
+class A {}
+class B {
+  impl as Core.ImplicitAs(A) {
+    fn Convert(self) -> A;
+  }
+}
+
+base class T1 {
+  virtual fn F(self, ref x: B);
+}
+
+class T2 {
+  extend base: T1;
+  // CHECK:STDERR:        ╭─┤ fail_ref_param_mismatch.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR:        │   virtual fn F(self, ref x: B);
+  // CHECK:STDERR:        ·   ─────────────┬───────────────
+  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   override fn F(self, ref x: A);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━┳━━━━┯━━━━━━━━━
+  // CHECK:STDERR:        ·                  ┗━━━━━━━┫ error: cannot bind reference of type `A` to
+  // CHECK:STDERR:        ·                       │  ┃        expression of type `B`
+  // CHECK:STDERR:        ·                       │  ┃        [ConversionFailureRefBinding]
+  // CHECK:STDERR:        ·                       ╰────┤ initializing function parameter
+  // CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(self, ref x: A);
+}
+
 // --- fail_generic_virtual.carbon
 
 library "[[@TEST_NAME]]";

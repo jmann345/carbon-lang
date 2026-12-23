@@ -146,7 +146,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     } else if (source_repr.kind == SemIR::ValueRepr::Copy &&
                target_repr.kind == SemIR::ValueRepr::Pointer) {
       CheckCopyValueIsObject(context, source_type, source_repr);
-      auto* storage = context.CreateAlloca(target_type);
+      auto* storage = context.CreateStorage(target_type);
       context.StoreObject(source_type, value, storage);
       value = storage;
     } else {
@@ -162,11 +162,24 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
                 SemIR::Assign inst) -> void {
-  if (SemIR::GetExprCategory(
-          context.sem_ir(), inst.rhs_id, &context.specific_sem_ir(),
-          context.specific_id()) != SemIR::ExprCategory::InPlaceInitializing) {
-    context.InitializeStorage(context.GetTypeIdOfInst(inst.lhs_id), inst.lhs_id,
-                              inst.rhs_id);
+  context.InitializeStorage(context.GetTypeIdOfInst(inst.lhs_id), inst.lhs_id,
+                            inst.rhs_id);
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
+                SemIR::AssignStorage inst) -> void {
+  auto type = context.GetTypeIdOfInst(inst_id);
+  context.SetLocal(inst_id, context.IsAssignedThroughTemporary(type)
+                                ? context.CreateStorage(type, "assign.temp")
+                                : context.GetValue(inst.lhs_id));
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
+                SemIR::FinishAssign inst) -> void {
+  auto type = context.GetTypeIdOfInst(inst.lhs_id);
+  if (context.IsAssignedThroughTemporary(type)) {
+    context.CopyObject(type, context.GetValue(inst.storage_id),
+                       context.GetValue(inst.lhs_id));
   }
 }
 
@@ -217,6 +230,19 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   if (!global_var) {
     return;
   }
+
+  // The address of a global variable, or of an object that `__global_init`
+  // creates, is a constant unless it depends on the thread or on a DLL. The
+  // binding then needs no store, and an initializer that runs earlier, such as
+  // one of another file, finds the object.
+  if (auto* constant = dyn_cast<llvm::Constant>(value);
+      constant && !constant->isThreadDependent() &&
+      !constant->isDLLImportDependent()) {
+    global_var->setInitializer(constant);
+    // A binding is immutable.
+    global_var->setConstant(true);
+    return;
+  }
   global_var->setInitializer(
       llvm::Constant::getNullValue(global_var->getValueType()));
 
@@ -230,17 +256,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   auto value_rep = SemIR::ValueRepr::ForType(context.sem_ir(), inst.type_id);
   switch (value_rep.kind) {
     case SemIR::ValueRepr::Copy:
+    case SemIR::ValueRepr::Pointer:
       context.StoreObject(
           {.file = &context.sem_ir(), .type_id = value_rep.type_id}, value,
           global_var);
       break;
-    case SemIR::ValueRepr::Pointer: {
-      auto pointee_type_id = context.sem_ir().GetPointeeType(value_rep.type_id);
-      context.CopyObject(
-          {.file = &context.sem_ir(), .type_id = pointee_type_id}, value,
-          global_var);
-      break;
-    }
     default:
       CARBON_FATAL("Unexpected value repr for global binding: {0}", inst);
   }
@@ -282,13 +302,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
               {.file = canonical_ir, .type_id = canonical_binding.type_id})));
       break;
     case SemIR::ValueRepr::Copy:
+    case SemIR::ValueRepr::Pointer:
       context.SetLocal(inst_id,
                        context.LoadObject(
                            {.file = canonical_ir, .type_id = value_rep.type_id},
                            global_var));
-      break;
-    case SemIR::ValueRepr::Pointer:
-      context.SetLocal(inst_id, global_var);
       break;
     case SemIR::ValueRepr::Custom:
       CARBON_FATAL("TODO: Support global binding with custom value repr");
@@ -415,7 +433,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::ReturnSlot inst) -> void {
-  context.SetLocal(inst_id, context.GetValue(inst.storage_id));
+  context.ForwardValue(inst_id, inst.storage_id);
 }
 
 // Returns how the function being lowered returns its result, as determined
@@ -543,7 +561,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 
     case ReturnKind::ByCopy: {
       auto* value = context.GetValue(inst.expr_id);
-      if (expr_cat == SemIR::ExprCategory::InPlaceInitializing) {
+      if (expr_cat == SemIR::ExprCategory::InPlaceInitializing &&
+          !context.IsConstant(inst.expr_id)) {
         value = context.builder().CreateLoad(
             context.GetType(context.GetTypeIdOfInst(inst.expr_id)), value);
       }
@@ -553,8 +572,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 
     case ReturnKind::InPlace: {
       auto result_type = context.GetTypeIdOfInst(inst.expr_id);
-      CARBON_CHECK(context.GetValueRepr(result_type).repr.kind ==
-                       SemIR::ValueRepr::Pointer,
+      CARBON_CHECK(context.GetValueRepr(result_type).repr.kind !=
+                       SemIR::ValueRepr::Custom,
                    "TODO: Add support for ReturnExpr with custom value repr");
       context.InitializeStorage(result_type, inst.dest_id, inst.expr_id);
       context.builder().CreateRetVoid();
@@ -622,9 +641,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.LowerBlockContents(inst.block_id);
   // In a template's specific, the result can be an in-place initializer,
   // which has no value; see the `SpecificInst` case above.
-  if (auto* value = context.GetValue(inst.result_id, /*require_value=*/false)) {
-    context.SetLocal(inst_id, value);
-  }
+  context.ForwardValue(inst_id, inst.result_id, /*require_value=*/false);
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
@@ -690,7 +707,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::VarStorage /* inst */) -> void {
   context.SetLocal(inst_id,
-                   context.CreateAlloca(context.GetTypeIdOfInst(inst_id)));
+                   context.CreateStorage(context.GetTypeIdOfInst(inst_id)));
 }
 
 }  // namespace Carbon::Lower

@@ -1620,23 +1620,24 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(constants.%C, %T.loc14_7.1) [symbolic = %ImplicitAs.WithSelf.Convert.type (constants.%ImplicitAs.WithSelf.Convert.type.633)]
-// CHECK:STDOUT:   %.loc16_5.2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type, %T.loc14_7.1 [symbolic = %.loc16_5.2 (constants.%.21a)]
+// CHECK:STDOUT:   %.loc16_5.3: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type, %T.loc14_7.1 [symbolic = %.loc16_5.3 (constants.%.21a)]
 // CHECK:STDOUT:   %ImplicitAs.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc14_7.1, @ImplicitAs, @ImplicitAs(constants.%C) [symbolic = %ImplicitAs.lookup_impl_witness (constants.%ImplicitAs.lookup_impl_witness.393)]
-// CHECK:STDOUT:   %impl.elem0.loc16_5.2: @F.%.loc16_5.2 (%.21a) = impl_witness_access %ImplicitAs.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
+// CHECK:STDOUT:   %impl.elem0.loc16_5.2: @F.%.loc16_5.3 (%.21a) = impl_witness_access %ImplicitAs.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
 // CHECK:STDOUT:   %specific_impl_fn.loc16_5.2: <specific function> = specific_impl_function %impl.elem0.loc16_5.2, @ImplicitAs.WithSelf.Convert(constants.%C, %T.loc14_7.1) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.9b5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%c.param: ref %C, %t.param: @F.%T.as_type.loc14_50.1 (%T.as_type.36b)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %c.ref: ref %C = name_ref c, %c
 // CHECK:STDOUT:     %t.ref: @F.%T.as_type.loc14_50.1 (%T.as_type.36b) = name_ref t, %t
-// CHECK:STDOUT:     %impl.elem0.loc16_5.1: @F.%.loc16_5.2 (%.21a) = impl_witness_access constants.%ImplicitAs.lookup_impl_witness.393, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
+// CHECK:STDOUT:     %impl.elem0.loc16_5.1: @F.%.loc16_5.3 (%.21a) = impl_witness_access constants.%ImplicitAs.lookup_impl_witness.393, element0 [symbolic = %impl.elem0.loc16_5.2 (constants.%impl.elem0.03c)]
 // CHECK:STDOUT:     %bound_method.loc16_5.1: <bound method> = bound_method %t.ref, %impl.elem0.loc16_5.1
 // CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem0.loc16_5.1, @ImplicitAs.WithSelf.Convert(constants.%C, constants.%T.c16) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.9b5)]
 // CHECK:STDOUT:     %bound_method.loc16_5.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc16_5.1
-// CHECK:STDOUT:     %.loc16_3: ref %C = splice_block %c.ref {}
-// CHECK:STDOUT:     %ImplicitAs.WithSelf.Convert.call: init %C to %.loc16_3 = call %bound_method.loc16_5.2(%t.ref)
-// CHECK:STDOUT:     %.loc16_5.1: init %C = converted %t.ref, %ImplicitAs.WithSelf.Convert.call
-// CHECK:STDOUT:     assign %c.ref, %.loc16_5.1
+// CHECK:STDOUT:     %.loc16_5.1: ref %C = assign_storage %c.ref
+// CHECK:STDOUT:     %ImplicitAs.WithSelf.Convert.call: init %C to %.loc16_5.1 = call %bound_method.loc16_5.2(%t.ref)
+// CHECK:STDOUT:     %.loc16_5.2: init %C = converted %t.ref, %ImplicitAs.WithSelf.Convert.call
+// CHECK:STDOUT:     assign %.loc16_5.1, %.loc16_5.2
+// CHECK:STDOUT:     finish_assign %c.ref, %.loc16_5.1
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1691,24 +1692,23 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T.loc15_14.1) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.0c13a8.2)]
-// CHECK:STDOUT:   %.loc17_9.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc15_14.1 [symbolic = %.loc17_9.3 (constants.%.212)]
+// CHECK:STDOUT:   %.loc17_9: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc15_14.1 [symbolic = %.loc17_9 (constants.%.212)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc15_14.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.f23)]
-// CHECK:STDOUT:   %impl.elem0.loc17_9.2: @CopyInto.%.loc17_9.3 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:   %impl.elem0.loc17_9.2: @CopyInto.%.loc17_9 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc17_9.2: <specific function> = specific_impl_function %impl.elem0.loc17_9.2, @Copy.WithSelf.Op(%T.loc15_14.1) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type), %src.param: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref src, %src
-// CHECK:STDOUT:     %impl.elem0.loc17_9.1: @CopyInto.%.loc17_9.3 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:     %impl.elem0.loc17_9.1: @CopyInto.%.loc17_9 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc17_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc17_9.1
-// CHECK:STDOUT:     %.loc17_9.1: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc15_14.1 (constants.%T.dd2)]
-// CHECK:STDOUT:     %.loc17_9.2: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc15_14.1 (constants.%T.dd2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc17_9.1: <specific function> = specific_impl_function %impl.elem0.loc17_9.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc17_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc17_9.1
-// CHECK:STDOUT:     %.loc17_3: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = splice_block %dst.ref {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) to %.loc17_3 = call %bound_method.loc17_9.2(%src.ref)
-// CHECK:STDOUT:     assign %dst.ref, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc17_7: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = assign_storage %dst.ref
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) to %.loc17_7 = call %bound_method.loc17_9.2(%src.ref)
+// CHECK:STDOUT:     assign %.loc17_7, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     finish_assign %dst.ref, %.loc17_7
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1737,7 +1737,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.b8b
-// CHECK:STDOUT:   %.loc17_9.3 => constants.%.384
+// CHECK:STDOUT:   %.loc17_9 => constants.%.384
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.d0d
 // CHECK:STDOUT:   %impl.elem0.loc17_9.2 => constants.%C.Op
 // CHECK:STDOUT:   %specific_impl_fn.loc17_9.2 => constants.%C.Op
@@ -1756,11 +1756,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d = value_param_pattern [template]
 // CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d = wrapper_binding_pattern src, %src.param_patt.b14 [template]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignTemplate.%.loc16_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignTemplate.%.loc16_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignTemplate.%.loc16_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignTemplate.%.loc16_7.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignTemplate.%.loc16_7.10 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
@@ -1786,7 +1785,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       %operator_Equal__carbon_thunk.call: ref %C = call imports.%operator_Equal__carbon_thunk.decl(%.05d, %.460)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.fe7: ref %C = splice_block %.350 {}
 // CHECK:STDOUT:   }
@@ -1809,13 +1807,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc16_7.5: %tuple.type = assign_action %dst.ref, %src.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc16_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc16_7.6: type = type_of_inst %tuple.elem0 [template = %.loc16_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc16_7.7: @AssignTemplate.%.loc16_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc16_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_7.6 [template = %require_complete.loc16 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc16_7.5: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc16_7.6: type = type_of_inst %.loc16_7.5 [template = %.loc16_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc16_7.7: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.5 [template = %.loc16_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_7.6 [template = %require_complete.loc16 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc16_7.8: <instruction> = convert_to_category_action %.loc16_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc16_7.9: @AssignTemplate.%.loc16_7.6 (%.1db) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc16_7.9: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc16_7.10: <instruction> = destroy_temporaries_action (%.loc16_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc16_7.11: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -1823,9 +1820,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc14_29.1 (%T) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc14_29.1 (%T) = name_ref src, %src
-// CHECK:STDOUT:     %.loc16_7.1: type = type_of_inst %tuple.elem0 [template = %.loc16_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc16_7.2: @AssignTemplate.%.loc16_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc16_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc16_7.3: @AssignTemplate.%.loc16_7.6 (%.1db) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc16_7.1: type = type_of_inst %.loc16_7.5 [template = %.loc16_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc16_7.2: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.5 [template = %.loc16_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc16_7.3: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc16_7.4: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -1852,8 +1849,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc14 => constants.%complete_type
-// CHECK:STDOUT:   %.loc16_7.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc16_7.6 => constants.%C
 // CHECK:STDOUT:   %.loc16_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type
@@ -1881,11 +1877,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %.7b3: type = custom_layout_type {size=4, align=4, .value@0: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.5f5: <witness> = complete_type_witness %.7b3 [concrete]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignFrom.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignFrom.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignFrom.%.loc15_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignFrom.%.loc15_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignFrom.%.loc15_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignFrom.%.loc15_7.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignFrom.%.loc15_7.10 [template]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %src.param_patt.929: %pattern_type.d94 = value_param_pattern [concrete]
@@ -1898,7 +1893,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       %operator_Equal__carbon_thunk.call: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(@AssignFrom.%dst.ref, %.255)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b80: ref %Cell = splice_block %.7e9 {}
 // CHECK:STDOUT:   }
@@ -1921,13 +1915,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc15_7.5: %tuple.type = assign_action %dst.ref, %src.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc15_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc15_7.6: type = type_of_inst %tuple.elem0 [template = %.loc15_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc15_7.7: @AssignFrom.%.loc15_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc15_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %.loc15_7.6 [template = %require_complete.loc15 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc15_7.5: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc15_7.6: type = type_of_inst %.loc15_7.5 [template = %.loc15_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc15_7.7: @AssignFrom.%.loc15_7.6 (%.a73) = splice_inst %.loc15_7.5 [template = %.loc15_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %.loc15_7.6 [template = %require_complete.loc15 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc15_7.8: <instruction> = convert_to_category_action %.loc15_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc15_7.9: @AssignFrom.%.loc15_7.6 (%.1db) = splice_inst %.loc15_7.8 [template = %.loc15_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc15_7.9: @AssignFrom.%.loc15_7.6 (%.a73) = splice_inst %.loc15_7.8 [template = %.loc15_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc15_7.10: <instruction> = destroy_temporaries_action (%.loc15_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc15_7.11: %empty_tuple.type = splice_inst %.loc15_7.10 [template = %.loc15_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -1935,9 +1928,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref %Cell = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignFrom.%U.loc13_25.1 (%U) = name_ref src, %src
-// CHECK:STDOUT:     %.loc15_7.1: type = type_of_inst %tuple.elem0 [template = %.loc15_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc15_7.2: @AssignFrom.%.loc15_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc15_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc15_7.3: @AssignFrom.%.loc15_7.6 (%.1db) = splice_inst %.loc15_7.8 [template = %.loc15_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc15_7.1: type = type_of_inst %.loc15_7.5 [template = %.loc15_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc15_7.2: @AssignFrom.%.loc15_7.6 (%.a73) = splice_inst %.loc15_7.5 [template = %.loc15_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc15_7.3: @AssignFrom.%.loc15_7.6 (%.a73) = splice_inst %.loc15_7.8 [template = %.loc15_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc15_7.4: %empty_tuple.type = splice_inst %.loc15_7.10 [template = %.loc15_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -1960,8 +1953,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc13 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %.loc15_7.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc15_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc15_7.6 => constants.%Cell
 // CHECK:STDOUT:   %.loc15_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc15 => constants.%complete_type.5f5
@@ -1987,11 +1979,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %src.param_patt.464: %pattern_type.946 = value_param_pattern [template]
 // CHECK:STDOUT:   %src.patt.57c: %pattern_type.946 = wrapper_binding_pattern src, %src.param_patt.464 [template]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignFrom.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignFrom.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignFrom.%.loc18_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignFrom.%.loc18_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignFrom.%.loc18_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignFrom.%.loc18_7.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignFrom.%.loc18_7.10 [template]
 // CHECK:STDOUT:   %Target: type = class_type @Target [concrete]
 // CHECK:STDOUT:   %pattern_type.2e9: type = pattern_type %Target [concrete]
@@ -2023,7 +2014,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       %operator_Equal__carbon_thunk.call: ref %Target = call imports.%operator_Equal__carbon_thunk.decl(%.8c1, %.d97)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.07a: ref %Target = splice_block %.984 {}
 // CHECK:STDOUT:   }
@@ -2046,13 +2036,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc18_7.5: %tuple.type = assign_action %dst.ref, %src.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc18_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc18_7.6: type = type_of_inst %tuple.elem0 [template = %.loc18_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc18_7.7: @AssignFrom.%.loc18_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc18_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.6 [template = %require_complete.loc18 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc18_7.5: <instruction> = assign_action %dst.ref, %src.ref [template]
+// CHECK:STDOUT:   %.loc18_7.6: type = type_of_inst %.loc18_7.5 [template = %.loc18_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc18_7.7: @AssignFrom.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.5 [template = %.loc18_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.6 [template = %require_complete.loc18 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc18_7.8: <instruction> = convert_to_category_action %.loc18_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc18_7.9: @AssignFrom.%.loc18_7.6 (%.1db) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc18_7.9: @AssignFrom.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc18_7.10: <instruction> = destroy_temporaries_action (%.loc18_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc18_7.11: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -2060,9 +2049,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @AssignFrom.%T.loc16_25.1 (%T) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignFrom.%U.loc16_43.1 (%U) = name_ref src, %src
-// CHECK:STDOUT:     %.loc18_7.1: type = type_of_inst %tuple.elem0 [template = %.loc18_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc18_7.2: @AssignFrom.%.loc18_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc18_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc18_7.3: @AssignFrom.%.loc18_7.6 (%.1db) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc18_7.1: type = type_of_inst %.loc18_7.5 [template = %.loc18_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc18_7.2: @AssignFrom.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.5 [template = %.loc18_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc18_7.3: @AssignFrom.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc18_7.4: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -2096,8 +2085,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc16_58 => constants.%complete_type.5f5eb9.1
 // CHECK:STDOUT:   %require_complete.loc16_66 => constants.%complete_type.5f5eb9.2
-// CHECK:STDOUT:   %.loc18_7.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc18_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc18_7.6 => constants.%Target
 // CHECK:STDOUT:   %.loc18_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc18 => constants.%complete_type.5f5eb9.1
@@ -2122,11 +2110,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.e6b: %.695 = splice_inst @AssignMade.%Make [template]
 // CHECK:STDOUT:   %.5e1: type = type_of_inst @AssignMade.%.loc19_16.3 [template]
 // CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @AssignMade.%.loc19_16.3 [template]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignMade.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignMade.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignMade.%.loc19_7.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignMade.%.loc19_7.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignMade.%.loc19_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignMade.%.loc19_7.8 [template]
 // CHECK:STDOUT:   %.586: %empty_tuple.type = splice_inst @AssignMade.%.loc19_7.10 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
@@ -2161,7 +2148,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.2) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.116: ref %C = splice_block %.dce {}
 // CHECK:STDOUT:   }
@@ -2196,13 +2182,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.loc19_16.3: <instruction> = call_action (%.loc19_10.2), false [template]
 // CHECK:STDOUT:   %.loc19_16.4: type = type_of_inst %.loc19_16.3 [template = %.loc19_16.4 (constants.%.5e1)]
 // CHECK:STDOUT:   %.loc19_16.5: @AssignMade.%.loc19_16.4 (%.5e1) = splice_inst %.loc19_16.3 [template = %.loc19_16.5 (constants.%.03f)]
-// CHECK:STDOUT:   %.loc19_7.5: %tuple.type = assign_action %dst.ref, %.loc19_16.2 [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc19_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc19_7.6: type = type_of_inst %tuple.elem0 [template = %.loc19_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc19_7.7: @AssignMade.%.loc19_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc19_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc19: <witness> = require_complete_type %.loc19_7.6 [template = %require_complete.loc19 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc19_7.5: <instruction> = assign_action %dst.ref, %.loc19_16.2 [template]
+// CHECK:STDOUT:   %.loc19_7.6: type = type_of_inst %.loc19_7.5 [template = %.loc19_7.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc19_7.7: @AssignMade.%.loc19_7.6 (%.a73) = splice_inst %.loc19_7.5 [template = %.loc19_7.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc19: <witness> = require_complete_type %.loc19_7.6 [template = %require_complete.loc19 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc19_7.8: <instruction> = convert_to_category_action %.loc19_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc19_7.9: @AssignMade.%.loc19_7.6 (%.1db) = splice_inst %.loc19_7.8 [template = %.loc19_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc19_7.9: @AssignMade.%.loc19_7.6 (%.a73) = splice_inst %.loc19_7.8 [template = %.loc19_7.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc19_7.10: <instruction> = destroy_temporaries_action (%.loc19_7.8, %.loc19_16.3, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc19_7.11: %empty_tuple.type = splice_inst %.loc19_7.10 [template = %.loc19_7.11 (constants.%.586)]
 // CHECK:STDOUT:
@@ -2214,9 +2199,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:     %.loc19_10.2: @AssignMade.%.loc19_10.3 (%.695) = splice_inst %Make [template = %.loc19_10.4 (constants.%.e6b)]
 // CHECK:STDOUT:     %.loc19_16.1: type = type_of_inst %.loc19_16.3 [template = %.loc19_16.4 (constants.%.5e1)]
 // CHECK:STDOUT:     %.loc19_16.2: @AssignMade.%.loc19_16.4 (%.5e1) = splice_inst %.loc19_16.3 [template = %.loc19_16.5 (constants.%.03f)]
-// CHECK:STDOUT:     %.loc19_7.1: type = type_of_inst %tuple.elem0 [template = %.loc19_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc19_7.2: @AssignMade.%.loc19_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc19_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc19_7.3: @AssignMade.%.loc19_7.6 (%.1db) = splice_inst %.loc19_7.8 [template = %.loc19_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc19_7.1: type = type_of_inst %.loc19_7.5 [template = %.loc19_7.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc19_7.2: @AssignMade.%.loc19_7.6 (%.a73) = splice_inst %.loc19_7.5 [template = %.loc19_7.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc19_7.3: @AssignMade.%.loc19_7.6 (%.a73) = splice_inst %.loc19_7.8 [template = %.loc19_7.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc19_7.4: %empty_tuple.type = splice_inst %.loc19_7.10 [template = %.loc19_7.11 (constants.%.586)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -2245,8 +2230,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.loc19_16.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc19_16.4 => constants.%C
 // CHECK:STDOUT:   %.loc19_16.5 => <not constant>
-// CHECK:STDOUT:   %.loc19_7.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc19_7.5 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc19_7.6 => constants.%C
 // CHECK:STDOUT:   %.loc19_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc19 => constants.%complete_type
@@ -2279,11 +2263,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.e6b: %.695 = splice_inst @AssignMade.%Make [template]
 // CHECK:STDOUT:   %.5e1: type = type_of_inst @AssignMade.%.loc23_16.3 [template]
 // CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @AssignMade.%.loc23_16.3 [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignMade.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignMade.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignMade.%.loc23_7.8 [template]
+// CHECK:STDOUT:   %.a73b87.1: type = type_of_inst @AssignMade.%.loc23_7.5 [template]
+// CHECK:STDOUT:   %.96e881.1: %.a73b87.1 = splice_inst @AssignMade.%.loc23_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda7ea.1: <witness> = require_complete_type %.a73b87.1 [template]
+// CHECK:STDOUT:   %.eabbca.1: %.a73b87.1 = splice_inst @AssignMade.%.loc23_7.8 [template]
 // CHECK:STDOUT:   %.586: %empty_tuple.type = splice_inst @AssignMade.%.loc23_7.10 [template]
 // CHECK:STDOUT:   %t.param_patt.d4a: %pattern_type.51d = ref_param_pattern [template]
 // CHECK:STDOUT:   %t.patt.e90: %pattern_type.51d = wrapper_binding_pattern t, %t.param_patt.d4a [template]
@@ -2294,13 +2277,11 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %ptr.136: type = ptr_type %V [concrete]
 // CHECK:STDOUT:   %Make__carbon_thunk.type: type = fn_type @Make__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Make__carbon_thunk: %Make__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %tuple.type.413: type = tuple_type (<instruction>, <instruction>) [concrete]
-// CHECK:STDOUT:   %.416: %V = splice_inst @AssignMadeV.%tuple.elem1 [template]
-// CHECK:STDOUT:   %.5aa: type = type_of_inst @AssignMadeV.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.e0d: %.5aa = splice_inst @AssignMadeV.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.13c: <witness> = require_complete_type %.5aa [template]
-// CHECK:STDOUT:   %.1a0: %.5aa = splice_inst @AssignMadeV.%.loc29_7.10 [template]
-// CHECK:STDOUT:   %.b79: %empty_tuple.type = splice_inst @AssignMadeV.%.loc29_7.12 [template]
+// CHECK:STDOUT:   %.a73b87.2: type = type_of_inst @AssignMadeV.%.loc29_7.5 [template]
+// CHECK:STDOUT:   %.96e881.2: %.a73b87.2 = splice_inst @AssignMadeV.%.loc29_7.5 [template]
+// CHECK:STDOUT:   %require_complete.cda7ea.2: <witness> = require_complete_type %.a73b87.2 [template]
+// CHECK:STDOUT:   %.eabbca.2: %.a73b87.2 = splice_inst @AssignMadeV.%.loc29_7.8 [template]
+// CHECK:STDOUT:   %.b79: %empty_tuple.type = splice_inst @AssignMadeV.%.loc29_7.10 [template]
 // CHECK:STDOUT:   %pattern_type.4e9: type = pattern_type %Holder [concrete]
 // CHECK:STDOUT:   %dst.param_patt.d5a: %pattern_type.fdd = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %dst.patt.6af: %pattern_type.fdd = wrapper_binding_pattern dst, %dst.param_patt.d5a [concrete]
@@ -2328,7 +2309,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.2) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.7a5: ref %V = splice_block %.511 {}
 // CHECK:STDOUT:   }
@@ -2343,20 +2323,19 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       %.13a: ref %V = class_element_access %.a60, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.var_storage: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %_.var.6e239d.1: ref %V = var_storage @V.cpp_operator.%_.param_patt
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f3a: ref %V = splice_block %operator_Equal__carbon_thunk.call.70b {
+// CHECK:STDOUT:     %.366: ref %V = splice_block %operator_Equal__carbon_thunk.call.70b {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %addr.0da35e.1: %ptr.136 = addr_of %_.var.6e239d.1
 // CHECK:STDOUT:       %operator_Equal__carbon_thunk.call.70b: ref %V = call imports.%operator_Equal__carbon_thunk.decl(%.4f8, %addr.0da35e.1)
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.var_storage: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %_.var.6e239d.1: ref %V = var_storage @V.cpp_operator.%_.param_patt
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.37b: %tuple.type.413 = tuple_value (%inst.splice_block.426619.6, %inst.var_storage) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3cb: ref %V = splice_block %.f3a {}
+// CHECK:STDOUT:     %.6e6: ref %V = splice_block %.366 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -2393,13 +2372,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.loc23_16.3: <instruction> = call_action (%.loc23_10.2), false [template]
 // CHECK:STDOUT:   %.loc23_16.4: type = type_of_inst %.loc23_16.3 [template = %.loc23_16.4 (constants.%.5e1)]
 // CHECK:STDOUT:   %.loc23_16.5: @AssignMade.%.loc23_16.4 (%.5e1) = splice_inst %.loc23_16.3 [template = %.loc23_16.5 (constants.%.03f)]
-// CHECK:STDOUT:   %.loc23_7.5: %tuple.type.f7a = assign_action %dst.ref, %.loc23_16.2 [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc23_7.5, element0 [template]
-// CHECK:STDOUT:   %.loc23_7.6: type = type_of_inst %tuple.elem0 [template = %.loc23_7.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc23_7.7: @AssignMade.%.loc23_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc23_7.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc23: <witness> = require_complete_type %.loc23_7.6 [template = %require_complete.loc23 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc23_7.5: <instruction> = assign_action %dst.ref, %.loc23_16.2 [template]
+// CHECK:STDOUT:   %.loc23_7.6: type = type_of_inst %.loc23_7.5 [template = %.loc23_7.6 (constants.%.a73b87.1)]
+// CHECK:STDOUT:   %.loc23_7.7: @AssignMade.%.loc23_7.6 (%.a73b87.1) = splice_inst %.loc23_7.5 [template = %.loc23_7.7 (constants.%.96e881.1)]
+// CHECK:STDOUT:   %require_complete.loc23: <witness> = require_complete_type %.loc23_7.6 [template = %require_complete.loc23 (constants.%require_complete.cda7ea.1)]
 // CHECK:STDOUT:   %.loc23_7.8: <instruction> = convert_to_category_action %.loc23_7.2, discarded [template]
-// CHECK:STDOUT:   %.loc23_7.9: @AssignMade.%.loc23_7.6 (%.1db) = splice_inst %.loc23_7.8 [template = %.loc23_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc23_7.9: @AssignMade.%.loc23_7.6 (%.a73b87.1) = splice_inst %.loc23_7.8 [template = %.loc23_7.9 (constants.%.eabbca.1)]
 // CHECK:STDOUT:   %.loc23_7.10: <instruction> = destroy_temporaries_action (%.loc23_7.8, %.loc23_16.3, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc23_7.11: %empty_tuple.type = splice_inst %.loc23_7.10 [template = %.loc23_7.11 (constants.%.586)]
 // CHECK:STDOUT:
@@ -2411,9 +2389,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:     %.loc23_10.2: @AssignMade.%.loc23_10.3 (%.695) = splice_inst %Make [template = %.loc23_10.4 (constants.%.e6b)]
 // CHECK:STDOUT:     %.loc23_16.1: type = type_of_inst %.loc23_16.3 [template = %.loc23_16.4 (constants.%.5e1)]
 // CHECK:STDOUT:     %.loc23_16.2: @AssignMade.%.loc23_16.4 (%.5e1) = splice_inst %.loc23_16.3 [template = %.loc23_16.5 (constants.%.03f)]
-// CHECK:STDOUT:     %.loc23_7.1: type = type_of_inst %tuple.elem0 [template = %.loc23_7.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc23_7.2: @AssignMade.%.loc23_7.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc23_7.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc23_7.3: @AssignMade.%.loc23_7.6 (%.1db) = splice_inst %.loc23_7.8 [template = %.loc23_7.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc23_7.1: type = type_of_inst %.loc23_7.5 [template = %.loc23_7.6 (constants.%.a73b87.1)]
+// CHECK:STDOUT:     %.loc23_7.2: @AssignMade.%.loc23_7.6 (%.a73b87.1) = splice_inst %.loc23_7.5 [template = %.loc23_7.7 (constants.%.96e881.1)]
+// CHECK:STDOUT:     %.loc23_7.3: @AssignMade.%.loc23_7.6 (%.a73b87.1) = splice_inst %.loc23_7.8 [template = %.loc23_7.9 (constants.%.eabbca.1)]
 // CHECK:STDOUT:     %.loc23_7.4: %empty_tuple.type = splice_inst %.loc23_7.10 [template = %.loc23_7.11 (constants.%.586)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -2427,17 +2405,15 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %v: <instruction> = access_member_action %t.ref, v [template]
 // CHECK:STDOUT:   %.loc29_4.3: type = type_of_inst %v [template = %.loc29_4.3 (constants.%.fd0)]
 // CHECK:STDOUT:   %.loc29_4.4: @AssignMadeV.%.loc29_4.3 (%.fd0) = splice_inst %v [template = %.loc29_4.4 (constants.%.040)]
-// CHECK:STDOUT:   %.loc29_7.6: %tuple.type.413 = assign_action %.loc29_4.2, %.loc29_20 [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc29_7.6, element0 [template]
-// CHECK:STDOUT:   %tuple.elem1: <instruction> = tuple_access %.loc29_7.6, element1 [template]
-// CHECK:STDOUT:   %.loc29_7.7: %V = splice_inst %tuple.elem1 [template = %.loc29_7.7 (constants.%.416)]
-// CHECK:STDOUT:   %.loc29_7.8: type = type_of_inst %tuple.elem0 [template = %.loc29_7.8 (constants.%.5aa)]
-// CHECK:STDOUT:   %.loc29_7.9: @AssignMadeV.%.loc29_7.8 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc29_7.9 (constants.%.e0d)]
-// CHECK:STDOUT:   %require_complete.loc29: <witness> = require_complete_type %.loc29_7.8 [template = %require_complete.loc29 (constants.%require_complete.13c)]
-// CHECK:STDOUT:   %.loc29_7.10: <instruction> = convert_to_category_action %.loc29_7.3, discarded [template]
-// CHECK:STDOUT:   %.loc29_7.11: @AssignMadeV.%.loc29_7.8 (%.5aa) = splice_inst %.loc29_7.10 [template = %.loc29_7.11 (constants.%.1a0)]
-// CHECK:STDOUT:   %.loc29_7.12: <instruction> = destroy_temporaries_action (%.loc29_7.10, %v), invalid [template]
-// CHECK:STDOUT:   %.loc29_7.13: %empty_tuple.type = splice_inst %.loc29_7.12 [template = %.loc29_7.13 (constants.%.b79)]
+// CHECK:STDOUT:   %.loc29_20.3: <instruction> = temporary_storage_action constants.%V [template]
+// CHECK:STDOUT:   %.loc29_7.5: <instruction> = assign_action %.loc29_4.2, %.loc29_20.2 [template]
+// CHECK:STDOUT:   %.loc29_7.6: type = type_of_inst %.loc29_7.5 [template = %.loc29_7.6 (constants.%.a73b87.2)]
+// CHECK:STDOUT:   %.loc29_7.7: @AssignMadeV.%.loc29_7.6 (%.a73b87.2) = splice_inst %.loc29_7.5 [template = %.loc29_7.7 (constants.%.96e881.2)]
+// CHECK:STDOUT:   %require_complete.loc29: <witness> = require_complete_type %.loc29_7.6 [template = %require_complete.loc29 (constants.%require_complete.cda7ea.2)]
+// CHECK:STDOUT:   %.loc29_7.8: <instruction> = convert_to_category_action %.loc29_7.2, discarded [template]
+// CHECK:STDOUT:   %.loc29_7.9: @AssignMadeV.%.loc29_7.6 (%.a73b87.2) = splice_inst %.loc29_7.8 [template = %.loc29_7.9 (constants.%.eabbca.2)]
+// CHECK:STDOUT:   %.loc29_7.10: <instruction> = destroy_temporaries_action (%.loc29_7.8, %v), invalid [template]
+// CHECK:STDOUT:   %.loc29_7.11: %empty_tuple.type = splice_inst %.loc29_7.10 [template = %.loc29_7.11 (constants.%.b79)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @AssignMadeV.%T.loc27_26.1 (%T.67d)) {
 // CHECK:STDOUT:   !entry:
@@ -2447,14 +2423,14 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %V.ref: type = name_ref V, imports.%V.decl [concrete = constants.%V]
 // CHECK:STDOUT:     %Make.ref: %V.Make.cpp_overload_set.type = name_ref Make, imports.%V.Make.cpp_overload_set.value [concrete = constants.%V.Make.cpp_overload_set.value]
-// CHECK:STDOUT:     %.loc29_7.1: %V = splice_inst %tuple.elem1 [template = %.loc29_7.7 (constants.%.416)]
-// CHECK:STDOUT:     %addr: %ptr.136 = addr_of %.loc29_7.1
+// CHECK:STDOUT:     %.loc29_20.1: ref %V = splice_inst %.loc29_20.3
+// CHECK:STDOUT:     %addr: %ptr.136 = addr_of %.loc29_20.1
 // CHECK:STDOUT:     %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr)
-// CHECK:STDOUT:     %.loc29_20: init %V to %.loc29_7.1 = mark_in_place_init %Make__carbon_thunk.call
-// CHECK:STDOUT:     %.loc29_7.2: type = type_of_inst %tuple.elem0 [template = %.loc29_7.8 (constants.%.5aa)]
-// CHECK:STDOUT:     %.loc29_7.3: @AssignMadeV.%.loc29_7.8 (%.5aa) = splice_inst %tuple.elem0 [template = %.loc29_7.9 (constants.%.e0d)]
-// CHECK:STDOUT:     %.loc29_7.4: @AssignMadeV.%.loc29_7.8 (%.5aa) = splice_inst %.loc29_7.10 [template = %.loc29_7.11 (constants.%.1a0)]
-// CHECK:STDOUT:     %.loc29_7.5: %empty_tuple.type = splice_inst %.loc29_7.12 [template = %.loc29_7.13 (constants.%.b79)]
+// CHECK:STDOUT:     %.loc29_20.2: init %V to %.loc29_20.1 = mark_in_place_init %Make__carbon_thunk.call
+// CHECK:STDOUT:     %.loc29_7.1: type = type_of_inst %.loc29_7.5 [template = %.loc29_7.6 (constants.%.a73b87.2)]
+// CHECK:STDOUT:     %.loc29_7.2: @AssignMadeV.%.loc29_7.6 (%.a73b87.2) = splice_inst %.loc29_7.5 [template = %.loc29_7.7 (constants.%.96e881.2)]
+// CHECK:STDOUT:     %.loc29_7.3: @AssignMadeV.%.loc29_7.6 (%.a73b87.2) = splice_inst %.loc29_7.8 [template = %.loc29_7.9 (constants.%.eabbca.2)]
+// CHECK:STDOUT:     %.loc29_7.4: %empty_tuple.type = splice_inst %.loc29_7.10 [template = %.loc29_7.11 (constants.%.b79)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -2490,8 +2466,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.loc23_16.3 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc23_16.4 => constants.%V
 // CHECK:STDOUT:   %.loc23_16.5 => <not constant>
-// CHECK:STDOUT:   %.loc23_7.5 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc23_7.5 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc23_7.6 => constants.%V
 // CHECK:STDOUT:   %.loc23_7.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc23 => constants.%complete_type.d47
@@ -2513,17 +2488,15 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %v => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc29_4.3 => constants.%V
 // CHECK:STDOUT:   %.loc29_4.4 => <not constant>
-// CHECK:STDOUT:   %.loc29_7.6 => constants.%tuple.37b
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %tuple.elem1 => constants.%inst.var_storage
+// CHECK:STDOUT:   %.loc29_20.3 => constants.%inst.var_storage
+// CHECK:STDOUT:   %.loc29_7.5 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc29_7.6 => constants.%V
 // CHECK:STDOUT:   %.loc29_7.7 => <not constant>
-// CHECK:STDOUT:   %.loc29_7.8 => constants.%V
-// CHECK:STDOUT:   %.loc29_7.9 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc29 => constants.%complete_type.d47
-// CHECK:STDOUT:   %.loc29_7.10 => constants.%inst.splice_block.426619.7
-// CHECK:STDOUT:   %.loc29_7.11 => <not constant>
-// CHECK:STDOUT:   %.loc29_7.12 => constants.%inst.splice_block.426619.8
-// CHECK:STDOUT:   %.loc29_7.13 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc29_7.8 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc29_7.9 => <not constant>
+// CHECK:STDOUT:   %.loc29_7.10 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc29_7.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- template_builtin_left_operand.carbon = $template_builtin_left_operand
@@ -2543,11 +2516,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %x.patt.260: %pattern_type.51d1c4.1 = wrapper_binding_pattern x, %x.param_patt.91d [template]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.1db: type = type_of_inst @AssignInt.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.f42: %.1db = splice_inst @AssignInt.%tuple.elem0 [template]
-// CHECK:STDOUT:   %require_complete.2fe: <witness> = require_complete_type %.1db [template]
-// CHECK:STDOUT:   %.9b7: %.1db = splice_inst @AssignInt.%.loc9_5.8 [template]
+// CHECK:STDOUT:   %.a73: type = type_of_inst @AssignInt.%.loc9_5.5 [template]
+// CHECK:STDOUT:   %.96e: %.a73 = splice_inst @AssignInt.%.loc9_5.5 [template]
+// CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
+// CHECK:STDOUT:   %.eab: %.a73 = splice_inst @AssignInt.%.loc9_5.8 [template]
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignInt.%.loc9_5.10 [template]
 // CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
@@ -2571,7 +2543,6 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:       %Int.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.800(@AssignInt.%n.ref, %.b65)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.1) [concrete]
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b4f: init %empty_tuple.type = splice_block %.a53 {}
@@ -2592,13 +2563,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc9_5.5: %tuple.type = assign_action %n.ref, %x.ref [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc9_5.5, element0 [template]
-// CHECK:STDOUT:   %.loc9_5.6: type = type_of_inst %tuple.elem0 [template = %.loc9_5.6 (constants.%.1db)]
-// CHECK:STDOUT:   %.loc9_5.7: @AssignInt.%.loc9_5.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc9_5.7 (constants.%.f42)]
-// CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_5.6 [template = %require_complete.loc9 (constants.%require_complete.2fe)]
+// CHECK:STDOUT:   %.loc9_5.5: <instruction> = assign_action %n.ref, %x.ref [template]
+// CHECK:STDOUT:   %.loc9_5.6: type = type_of_inst %.loc9_5.5 [template = %.loc9_5.6 (constants.%.a73)]
+// CHECK:STDOUT:   %.loc9_5.7: @AssignInt.%.loc9_5.6 (%.a73) = splice_inst %.loc9_5.5 [template = %.loc9_5.7 (constants.%.96e)]
+// CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_5.6 [template = %require_complete.loc9 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc9_5.8: <instruction> = convert_to_category_action %.loc9_5.2, discarded [template]
-// CHECK:STDOUT:   %.loc9_5.9: @AssignInt.%.loc9_5.6 (%.1db) = splice_inst %.loc9_5.8 [template = %.loc9_5.9 (constants.%.9b7)]
+// CHECK:STDOUT:   %.loc9_5.9: @AssignInt.%.loc9_5.6 (%.a73) = splice_inst %.loc9_5.8 [template = %.loc9_5.9 (constants.%.eab)]
 // CHECK:STDOUT:   %.loc9_5.10: <instruction> = destroy_temporaries_action (%.loc9_5.8), invalid [template]
 // CHECK:STDOUT:   %.loc9_5.11: %empty_tuple.type = splice_inst %.loc9_5.10 [template = %.loc9_5.11 (constants.%.8e7)]
 // CHECK:STDOUT:
@@ -2606,9 +2576,9 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %n.ref: ref %i32 = name_ref n, %n
 // CHECK:STDOUT:     %x.ref: @AssignInt.%U.loc7_24.1 (%U.67d) = name_ref x, %x
-// CHECK:STDOUT:     %.loc9_5.1: type = type_of_inst %tuple.elem0 [template = %.loc9_5.6 (constants.%.1db)]
-// CHECK:STDOUT:     %.loc9_5.2: @AssignInt.%.loc9_5.6 (%.1db) = splice_inst %tuple.elem0 [template = %.loc9_5.7 (constants.%.f42)]
-// CHECK:STDOUT:     %.loc9_5.3: @AssignInt.%.loc9_5.6 (%.1db) = splice_inst %.loc9_5.8 [template = %.loc9_5.9 (constants.%.9b7)]
+// CHECK:STDOUT:     %.loc9_5.1: type = type_of_inst %.loc9_5.5 [template = %.loc9_5.6 (constants.%.a73)]
+// CHECK:STDOUT:     %.loc9_5.2: @AssignInt.%.loc9_5.6 (%.a73) = splice_inst %.loc9_5.5 [template = %.loc9_5.7 (constants.%.96e)]
+// CHECK:STDOUT:     %.loc9_5.3: @AssignInt.%.loc9_5.6 (%.a73) = splice_inst %.loc9_5.8 [template = %.loc9_5.9 (constants.%.eab)]
 // CHECK:STDOUT:     %.loc9_5.4: %empty_tuple.type = splice_inst %.loc9_5.10 [template = %.loc9_5.11 (constants.%.8e7)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -2631,8 +2601,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc7 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %.loc9_5.5 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc9_5.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc9_5.6 => constants.%empty_tuple.type
 // CHECK:STDOUT:   %.loc9_5.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.782
@@ -2710,7 +2679,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20: <bound method> = bound_method %c.ref.loc20, %impl.elem0.loc20
 // CHECK:STDOUT:   %.loc20_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc20: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc20_14.2: ref %C = struct_access %s.ref, element0
+// CHECK:STDOUT:   %.loc20_14.2: ref %C = splice_block %.loc20_14.4 {
+// CHECK:STDOUT:     %.loc20_5.2: ref %struct_type.c.9c9 = assign_storage %s.ref
+// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc20_13.2: ref %C = value_as_ref %c.ref.loc20
 // CHECK:STDOUT:   %addr.loc20_13.1: %ptr.0a2 = addr_of %.loc20_13.2
 // CHECK:STDOUT:   %.loc20_13.3: %ptr.0d3 = as_compatible %addr.loc20_13.1
@@ -2718,9 +2690,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %addr.loc20_13.2: %ptr.0a2 = addr_of %.loc20_14.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc20: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
 // CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20
-// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %s.ref = struct_init (%.loc20_13.5)
-// CHECK:STDOUT:   %.loc20_5: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
-// CHECK:STDOUT:   assign %s.ref, %.loc20_5
+// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.2 = struct_init (%.loc20_13.5)
+// CHECK:STDOUT:   %.loc20_5.1: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
+// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.1
+// CHECK:STDOUT:   finish_assign %s.ref, %.loc20_5.2
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -2729,25 +2702,29 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc21_8: <bound method> = bound_method %c.ref.loc21, %impl.elem0.loc21_8
 // CHECK:STDOUT:   %.loc21_8.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc21: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %tuple.elem0: ref %C = tuple_access %t.ref, element0
+// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0 {
+// CHECK:STDOUT:     %.loc21_5.2: ref %tuple.type.d91 = assign_storage %t.ref
+// CHECK:STDOUT:     %tuple.elem0: ref %C = tuple_access %.loc21_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21_8.2: ref %C = value_as_ref %c.ref.loc21
 // CHECK:STDOUT:   %addr.loc21_8.1: %ptr.0a2 = addr_of %.loc21_8.2
 // CHECK:STDOUT:   %.loc21_8.3: %ptr.0d3 = as_compatible %addr.loc21_8.1
 // CHECK:STDOUT:   %.loc21_8.4: %ptr.0d3 = converted %addr.loc21_8.1, %.loc21_8.3
-// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %tuple.elem0
+// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %.loc21_12.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc21: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
-// CHECK:STDOUT:   %.loc21_8.5: init %C to %tuple.elem0 = mark_in_place_init %C__carbon_thunk.call.loc21
+// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21
 // CHECK:STDOUT:   %impl.elem0.loc21_12: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc21_12.1: <bound method> = bound_method %int_1, %impl.elem0.loc21_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc21_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc21_12.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc21_12.2(%int_1) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %t.ref, element1
-// CHECK:STDOUT:   %.loc21_12.3: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.2 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.4: init %tuple.type.d91 to %t.ref = tuple_init (%.loc21_8.5, %.loc21_12.3)
-// CHECK:STDOUT:   %.loc21_5: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.4
-// CHECK:STDOUT:   assign %t.ref, %.loc21_5
+// CHECK:STDOUT:   %.loc21_12.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc21_5.2, element1
+// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.2 = tuple_init (%.loc21_8.5, %.loc21_12.4)
+// CHECK:STDOUT:   %.loc21_5.1: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.5
+// CHECK:STDOUT:   assign %.loc21_5.2, %.loc21_5.1
+// CHECK:STDOUT:   finish_assign %t.ref, %.loc21_5.2
 // CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
 // CHECK:STDOUT:   %c.ref.loc22: %C = name_ref c, %c
 // CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22)
@@ -2755,7 +2732,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22, %impl.elem0.loc22
 // CHECK:STDOUT:   %.loc22_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc22: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc22_14.2: ref %C = class_element_access %h.ref, element0
+// CHECK:STDOUT:   %.loc22_14.2: ref %C = splice_block %.loc22_14.4 {
+// CHECK:STDOUT:     %.loc22_5.2: ref %Holder = assign_storage %h.ref
+// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.2, element0
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22
 // CHECK:STDOUT:   %addr.loc22_13.1: %ptr.0a2 = addr_of %.loc22_13.2
 // CHECK:STDOUT:   %.loc22_13.3: %ptr.0d3 = as_compatible %addr.loc22_13.1
@@ -2763,9 +2743,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %addr.loc22_13.2: %ptr.0a2 = addr_of %.loc22_14.2
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc22: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
 // CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22
-// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %h.ref = class_init (%.loc22_13.5)
-// CHECK:STDOUT:   %.loc22_5: init %Holder = converted %.loc22_14.1, %.loc22_14.3
-// CHECK:STDOUT:   assign %h.ref, %.loc22_5
+// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.2 = class_init (%.loc22_13.5)
+// CHECK:STDOUT:   %.loc22_5.1: init %Holder = converted %.loc22_14.1, %.loc22_14.3
+// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.1
+// CHECK:STDOUT:   finish_assign %h.ref, %.loc22_5.2
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2829,7 +2810,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc19_22.2: <bound method> = bound_method %int_1, %specific_fn.loc19_22.1 [concrete = constants.%bound_method.5fc]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1: init %i32 = call %bound_method.loc19_22.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc19_22.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %p.ref, element0
+// CHECK:STDOUT:   %.loc19_5.1: ref %Point = assign_storage %p.ref
+// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %.loc19_5.1, element0
 // CHECK:STDOUT:   %.loc19_22.4: init %i32 to %.loc19_22.3 = in_place_init %.loc19_22.2 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %impl.elem0.loc19_22.2: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc19_22.3: <bound method> = bound_method %int_2, %impl.elem0.loc19_22.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b8c]
@@ -2837,11 +2819,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc19_22.4: <bound method> = bound_method %int_2, %specific_fn.loc19_22.2 [concrete = constants.%bound_method.54c]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2: init %i32 = call %bound_method.loc19_22.4(%int_2) [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc19_22.5: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %p.ref, element1
+// CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %.loc19_5.1, element1
 // CHECK:STDOUT:   %.loc19_22.7: init %i32 to %.loc19_22.6 = in_place_init %.loc19_22.5 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc19_22.8: init %Point to %p.ref = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
-// CHECK:STDOUT:   %.loc19_5: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
-// CHECK:STDOUT:   assign %p.ref, %.loc19_5
+// CHECK:STDOUT:   %.loc19_22.8: init %Point to %.loc19_5.1 = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   %.loc19_5.2: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   assign %.loc19_5.1, %.loc19_5.2
+// CHECK:STDOUT:   finish_assign %p.ref, %.loc19_5.1
 // CHECK:STDOUT:   %b.ref: ref %Box = name_ref b, %b
 // CHECK:STDOUT:   %value.ref: %Box.elem = name_ref value, @Box.%field_decl [concrete = @Box.%field_decl]
 // CHECK:STDOUT:   %.loc20_4: ref %Point = class_element_access %b.ref, element0
@@ -2854,7 +2837,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20_28.2: <bound method> = bound_method %int_3, %specific_fn.loc20_28.1 [concrete = constants.%bound_method.6d0]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1: init %i32 = call %bound_method.loc20_28.2(%int_3) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %.loc20_28.2: init %i32 = converted %int_3, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_4, element0
+// CHECK:STDOUT:   %.loc20_11.1: ref %Point = assign_storage %.loc20_4
+// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_11.1, element0
 // CHECK:STDOUT:   %.loc20_28.4: init %i32 to %.loc20_28.3 = in_place_init %.loc20_28.2 [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %impl.elem0.loc20_28.2: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:   %bound_method.loc20_28.3: <bound method> = bound_method %int_4, %impl.elem0.loc20_28.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.141]
@@ -2862,11 +2846,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %bound_method.loc20_28.4: <bound method> = bound_method %int_4, %specific_fn.loc20_28.2 [concrete = constants.%bound_method.75a]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2: init %i32 = call %bound_method.loc20_28.4(%int_4) [concrete = constants.%int_4.6bf]
 // CHECK:STDOUT:   %.loc20_28.5: init %i32 = converted %int_4, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2 [concrete = constants.%int_4.6bf]
-// CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_4, element1
+// CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_11.1, element1
 // CHECK:STDOUT:   %.loc20_28.7: init %i32 to %.loc20_28.6 = in_place_init %.loc20_28.5 [concrete = constants.%int_4.6bf]
-// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_4 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
-// CHECK:STDOUT:   %.loc20_11: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
-// CHECK:STDOUT:   assign %.loc20_4, %.loc20_11
+// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_11.1 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   %.loc20_11.2: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   assign %.loc20_11.1, %.loc20_11.2
+// CHECK:STDOUT:   finish_assign %.loc20_4, %.loc20_11.1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -31,8 +31,9 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   `Core.Result(T, E)` uses `Success` / `Failure` alternatives (realigned to
     upstream in PR 70), desugared through `Core.Try` with `ImplicitAs` error
-    conversion (`toolchain/check/handle_question.cpp`, 0 new SemIR
-    instructions).
+    conversion (`toolchain/check/handle_question.cpp`). The blocks are always
+    part of the function's body; what reads the result of `Branch` is an action,
+    so that `?` works on an operand that depends on a template parameter.
 -   C++ exception interop uses `--cpp-exceptions={auto,none}`, catching thunks
     returning `Core.Result(T, Cpp.Exception)`, and `carbon/expected.h`.
 -   Design paper:
@@ -731,3 +732,60 @@ deliberations are archived in git history at commit `cb7821735`.
     has no row for a non-template named constraint; this is that row.
 -   Prune when upstream exports named constraints to C++: adopt upstream's
     form.
+
+### F-045: The C++ globals of a file are constructed before its Carbon variables are initialized (2026-12-23)
+
+-   Shipping default: the initializers of a file's Carbon variables run after
+    the constructors of all C++ globals of the file, at the same priority
+    (`AddGlobalInit` in `toolchain/lower/context.cpp`), so they can use them.
+    Upstream uses priority 0, which runs before all C++ constructors, and in a
+    file that has both, the C++ constructors do not run.
+-   A C++ initializer that uses a Carbon variable of the same file sees it
+    before its initialization. Between files the link order decides, as in C++.
+-   Prune when upstream orders the two: adopt upstream's order.
+
+### F-046: Order of destruction of temporaries (2026-12-23)
+
+-   Shipping default: the temporaries that the elements of an initializer were
+    converted from are destroyed as C++ destroys them, relative to the object
+    that is initialized. A `var` parameter and the cursor of a `for` are
+    destroyed before them. A local `var` is destroyed after them
+    (`PendingBlock::AddPendingCleanups` in `toolchain/check/pending_block.h`,
+    PR 205; pinned by `types/class_destroy_order_diff`).
+-   Not decided here: when temporaries die. The toolchain destroys those of a
+    declaration at the end of its scope, and C++ at the end of the declaration.
+-   Upstream leaves this open: `docs/design/values.md` at `428a0800c` has the
+    open question "The lifetimes of temporaries is not yet specified." Its
+    `PendingBlock` registers a `var` parameter with its storage, so only the
+    temporaries of the first element outlive the parameter.
+-   Prune when upstream specifies the lifetime of temporaries: adopt it.
+
+### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
+
+-   Shipping default: the objects that the initializer of a `let` or `var` at
+    file scope or in a class creates have static storage. They live as long as
+    the program and are not destroyed, as a file-scope `var` is not
+    (`FunctionContext::CreateStorage` in
+    `toolchain/lower/function_context.cpp`). That is the end of the scope of the
+    declaration, where a function ends their lifetime too.
+-   A file-scope `let` refers to its object and does not copy it, as a local one
+    does. So the `let` of a class that is bound to a `var` shows a later change
+    of the `var`, where it was a copy before. "Value expressions" in
+    `docs/design/values.md` calls a use after such a change an error.
+-   A `let` that is read before its initializer ran, from an earlier initializer
+    of the file or of a file that is linked before it: if the address of its
+    object is a constant, the read finds the object, which holds zeros, as a
+    `var` does. If the initializer finds the address when it runs, the read
+    uses a null pointer and the program crashes, as with a C++ reference. That
+    is so for `let c: C = *GetPtr();`, for a `let` of a class that is bound to
+    another `let`, also of the same file (`let d: C = c;`), and for a pointer
+    inside the value of a tuple or struct. It was a zero before for a class
+    alone.
+-   Not decided here: whether file-scope objects are destroyed at the end of the
+    program. That is one question for `var` and `let`.
+-   Upstream leaves this open: `docs/design/values.md` has the open question
+    "The lifetimes of temporaries is not yet specified.", and
+    `docs/design/README.md` calls the semantics of declarations at file scope
+    provisional. Its code puts the objects on the stack of `__global_init` and
+    copies the object of a `let` byte by byte.
+-   Prune when upstream specifies either: adopt it.

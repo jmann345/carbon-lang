@@ -92,28 +92,30 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: source_filename = "empty_class.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @_Cc.Main = constant {} zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @_Cc.Main = constant ptr @C.val.c
+// CHECK:STDOUT: @C.val.c = internal constant {} zeroinitializer
+// CHECK:STDOUT: @global_init.loc5_13.2.temp = internal global {} zeroinitializer, align 1
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CSink.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !11 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSink.Main(ptr @_Cc.Main), !dbg !13
+// CHECK:STDOUT:   %c.global_ref = load ptr, ptr @_Cc.Main, align 8, !dbg !12
+// CHECK:STDOUT:   call void @_CSink.Main(ptr %c.global_ref), !dbg !13
 // CHECK:STDOUT:   ret void, !dbg !14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !15 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_13.2.temp = alloca {}, align 1, !dbg !16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc5_13.2.temp), !dbg !16
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 @global_init.loc5_13.2.temp, ptr align 1 @C.val.c, i64 0, i1 false), !dbg !16
 // CHECK:STDOUT:   ret void, !dbg !17
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -128,6 +130,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !9 = !{null}
 // CHECK:STDOUT: !10 = !DISubroutineType(types: !9)
 // CHECK:STDOUT: !11 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 9, type: !10, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !12 = !DILocation(line: 10, column: 8, scope: !11)
 // CHECK:STDOUT: !13 = !DILocation(line: 10, column: 3, scope: !11)
 // CHECK:STDOUT: !14 = !DILocation(line: 9, column: 1, scope: !11)
 // CHECK:STDOUT: !15 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !4, type: !10, spFlags: DISPFlagDefinition, unit: !5)
@@ -140,7 +143,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Main = constant i32 0
 // CHECK:STDOUT: @_Cb.Main = global i32 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CMakeInt.Main()
 // CHECK:STDOUT:
@@ -205,15 +208,18 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; ModuleID = 'pointer_and_empty_repr.carbon'
 // CHECK:STDOUT: source_filename = "pointer_and_empty_repr.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Cp.Main = global { i32, i32 } zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @_Cp.Main = constant ptr @global_init.loc10_24.1.temp
+// CHECK:STDOUT: @global_init.loc10_24.1.temp = internal global { i32, i32 } zeroinitializer, align 4
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakePair.Main(ptr sret({ i32, i32 }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CReadPairX.Main() #0 !dbg !46 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc13_33.2 = load i32, ptr @_Cp.Main, align 4, !dbg !49
+// CHECK:STDOUT:   %p.global_ref = load ptr, ptr @_Cp.Main, align 8, !dbg !49
+// CHECK:STDOUT:   %.loc13_33.1.x = getelementptr inbounds nuw i8, ptr %p.global_ref, i64 0, !dbg !49
+// CHECK:STDOUT:   %.loc13_33.2 = load i32, ptr %.loc13_33.1.x, align 4, !dbg !49
 // CHECK:STDOUT:   ret i32 %.loc13_33.2, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -226,21 +232,14 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !56 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_24.1.temp = alloca { i32, i32 }, align 4, !dbg !57
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_24.1.temp), !dbg !57
-// CHECK:STDOUT:   call void @_CMakePair.Main(ptr %.loc10_24.1.temp), !dbg !57
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 @_Cp.Main, ptr align 4 %.loc10_24.1.temp, i64 8, i1 false), !dbg !58
+// CHECK:STDOUT:   call void @_CMakePair.Main(ptr @global_init.loc10_24.1.temp), !dbg !57
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @global_init.loc10_24.1.temp, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!43}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -261,7 +260,6 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !55 = !DILocation(line: 14, column: 23, scope: !51)
 // CHECK:STDOUT: !56 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !42, type: !10, spFlags: DISPFlagDefinition, unit: !43)
 // CHECK:STDOUT: !57 = !DILocation(line: 10, column: 15, scope: !56)
-// CHECK:STDOUT: !58 = !DILocation(line: 10, column: 5, scope: !56)
 // CHECK:STDOUT: !59 = !DILocation(line: 0, scope: !56)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -271,7 +269,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: @_Cbacking.Main = global i32 0
 // CHECK:STDOUT: @_Ck.Holder.Main = constant i32 42
 // CHECK:STDOUT: @_Cr_runtime.Main = global ptr null
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare ptr @_CGetPtr.Main()
 // CHECK:STDOUT:
@@ -343,9 +341,9 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.loc4_3 = internal constant [3 x i32] [i32 1, i32 2, i32 3]
 // CHECK:STDOUT: @_Cn.Main = global i32 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_Cfn:enclosed.fa96c296d7b90d23"() #0 !dbg !88 {
@@ -353,7 +351,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !91
 // CHECK:STDOUT:   %j.var = alloca i32, align 4, !dbg !94
 // CHECK:STDOUT:   %var = alloca i32, align 4, !dbg !98
-// CHECK:STDOUT:   %.loc7_19.5.temp = alloca <{ i32, i1 }>, align 4, !dbg !98
+// CHECK:STDOUT:   %.loc7_19.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !98
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !91
 // CHECK:STDOUT:   %.loc4_34.3.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !92
 // CHECK:STDOUT:   %.loc4_34.6.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !92
@@ -367,21 +365,21 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   br label %for.next, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.next:                                         ; preds = %for.body, %entry
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.5.temp), !dbg !98
-// CHECK:STDOUT:   call void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %.loc7_19.5.temp, ptr %a.var, ptr %var), !dbg !98
-// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_19.1.temp), !dbg !98
+// CHECK:STDOUT:   call void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr %.loc7_19.1.temp, ptr %a.var, ptr %var), !dbg !98
+// CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br i1 %Optional.HasValue.call, label %for.body, label %for.done, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.body:                                         ; preds = %for.next
-// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   %Optional.Get.call = call i32 @_CGet.Optional.Core.69bf692e233ad60b(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %j.var, align 4, !dbg !105
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, %Optional.Get.call, !dbg !105
 // CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %j.var, align 4, !dbg !105
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   br label %for.next, !dbg !107
 // CHECK:STDOUT:
 // CHECK:STDOUT: for.done:                                         ; preds = %for.next
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.5.temp), !dbg !98
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bb2f51d7159590bc(ptr %.loc7_19.1.temp), !dbg !98
 // CHECK:STDOUT:   %.loc10 = load i32, ptr %j.var, align 4, !dbg !108
 // CHECK:STDOUT:   ret i32 %.loc10, !dbg !109
 // CHECK:STDOUT: }

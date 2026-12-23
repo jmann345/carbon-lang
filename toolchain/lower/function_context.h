@@ -160,9 +160,13 @@ class FunctionContext {
       -> llvm::PHINode*;
 
   // Returns whether the given instruction is treated as a constant in this
-  // function. For template-dependent instructions this requires looking in the
-  // specific, as we do not discover whether they are actually constant until
-  // instantiation.
+  // function: no instructions are emitted for it, and `GetValue` returns the
+  // lowered constant. For template-dependent instructions this requires looking
+  // in the specific, as we do not discover whether they are actually constant
+  // until instantiation. An instruction that refers to a temporary object is
+  // not treated as a constant, even if it has a constant value, unless this
+  // function doesn't make the object: a compile-time parameter, a call to a
+  // `musteval` function, and an instruction of a kind that isn't lowered.
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.
@@ -200,6 +204,25 @@ class FunctionContext {
     return static_cast<bool>(locals_.Lookup(inst_id));
   }
 
+  // Marks an instruction as the return slot of the generic, in a specific that
+  // returns by copy and so is given none. The generic can still use the slot,
+  // for example for a `returned var`: `GetValue` then creates local storage for
+  // it.
+  auto AddMissingReturnSlot(SemIR::InstId inst_id) -> void {
+    missing_return_slot_ids_.push_back(inst_id);
+  }
+
+  // Sets the value of an instruction to that of another one, if it has one; see
+  // `GetValue` for `require_value`. This is no use of a missing return slot.
+  auto ForwardValue(SemIR::InstId inst_id, SemIR::InstId from_id,
+                    bool require_value = true) -> void {
+    if (llvm::is_contained(missing_return_slot_ids_, from_id)) {
+      AddMissingReturnSlot(inst_id);
+    } else if (auto* value = GetValue(from_id, require_value)) {
+      SetLocal(inst_id, value);
+    }
+  }
+
   // Returns a lowered type for the given type_id in the given file. This adds
   // the specified type to the fingerprint.
   auto GetType(TypeInFile type) -> llvm::Type* {
@@ -232,6 +255,11 @@ class FunctionContext {
   // kind of initializing representation to the fingerprint.
   auto GetInitRepr(TypeInFile type) -> SemIR::InitRepr;
 
+  // Returns whether an `AssignStorage` of the given type is temporary storage,
+  // rather than the left operand of the assignment. This adds the result to the
+  // fingerprint.
+  auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
+
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {
     return file_context_->GetTypeAsValue();
@@ -253,13 +281,28 @@ class FunctionContext {
     return synthetic_block_ == block;
   }
 
-  // Creates an alloca instruction of the given type, adds it to the entry
-  // block, and starts the lifetime of the corresponding storage.
-  auto CreateAlloca(TypeInFile type, const llvm::Twine& name = llvm::Twine())
-      -> llvm::AllocaInst*;
+  // Creates storage for an object of the given type, which lives as long as the
+  // scope of the instruction being lowered. In a function, this is an alloca
+  // instruction in the entry block, and the lifetime of the storage starts
+  // here. In `__global_init`, this is a global variable.
+  auto CreateStorage(TypeInFile type, const llvm::Twine& name = llvm::Twine())
+      -> llvm::Value*;
 
   // Returns the debug location to associate with the specified instruction.
   auto GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc;
+
+  // Returns the element types of `type` if it is a tuple or struct type, or a
+  // qualified type or an adapter of one, whose value representation holds its
+  // elements' value representations (`ValueRepr::ValueAggregate`).
+  auto GetValueAggregateElementTypes(TypeInFile type)
+      -> std::optional<llvm::SmallVector<TypeInFile>>;
+
+  // Forms the value representation of the object of type `type` at `addr`.
+  // `element_types` is what `GetValueAggregateElementTypes` returns for `type`.
+  // This is the opposite of `CopyValueReprToObject`.
+  auto AcquireValueAggregate(TypeInFile type,
+                             llvm::SmallVector<TypeInFile> element_types,
+                             llvm::Value* addr) -> llvm::Value*;
 
   // Emits a load of an object representation of type `type`.
   auto LoadObject(TypeInFile type, llvm::Value* addr, llvm::Twine name = "")
@@ -281,10 +324,11 @@ class FunctionContext {
                  SemIR::InstId dest_id) -> void;
 
   // Emits the instructions necessary to initialize the storage at `dest_id`
-  // from the repr-initializing expression `source_id`. This assumes the
-  // instructions for `source_id` have already been emitted, so it's a no-op if
-  // the initialization was performed in-place, and otherwise performs a store
-  // or a copy.
+  // from the initializing expression `source_id`. This assumes the instructions
+  // for `source_id` have already been emitted, so it's a no-op if the
+  // initialization was performed in-place, and otherwise performs a store or a
+  // copy. No instructions are emitted for a constant `source_id`, so its value
+  // is always stored or copied.
   auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                          SemIR::InstId source_id) -> void;
 
@@ -402,6 +446,10 @@ class FunctionContext {
     // Sets the instruction we are currently emitting.
     auto SetCurrentInstId(SemIR::InstId inst_id) -> void { inst_id_ = inst_id; }
 
+    // Returns the name of the instruction we are currently emitting, or an
+    // empty string if instructions aren't named.
+    auto GetCurrentInstName() const -> llvm::StringRef;
+
     auto InsertHelper(llvm::Instruction* inst, const llvm::Twine& name,
                       llvm::BasicBlock::iterator insert_pt) const -> void;
 
@@ -476,6 +524,10 @@ class FunctionContext {
 
   // Maps a function's SemIR::File instructions to lowered values.
   Map<SemIR::InstId, llvm::Value*> locals_;
+
+  // See `AddMissingReturnSlot`.
+  llvm::SmallVector<SemIR::InstId, 2> missing_return_slot_ids_;
+  llvm::Value* missing_return_slot_ = nullptr;
 
   // While lowering the body of a pack expansion, the index of the current
   // element, and the instructions given a value in `locals_` during the

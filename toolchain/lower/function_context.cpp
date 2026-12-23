@@ -4,6 +4,8 @@
 
 #include "toolchain/lower/function_context.h"
 
+#include <variant>
+
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "toolchain/base/kind_switch.h"
@@ -278,9 +280,38 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
-  return GetConstantValueInSpecific(specific_sem_ir(), specific_id_, sem_ir(),
-                                    inst_id, pack_index_)
-      .second.is_constant();
+  auto [const_ir, const_id] = GetConstantValueInSpecific(
+      specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  if (!const_id.is_constant()) {
+    return false;
+  }
+  auto const_inst_id = const_ir->constant_values().GetInstId(const_id);
+  if (!SemIR::RefersToTemporary(*const_ir, const_inst_id)) {
+    return true;
+  }
+
+  // Lower the instruction, so that it refers to the object that this function
+  // makes. The constant refers to a read-only copy of the object, which is left
+  // for what is never lowered: the constant itself as an operand, a call to a
+  // `musteval` function, a compile-time parameter, whose object is not made in
+  // this function, and an instruction of a kind that isn't lowered.
+  if (const_ir == &sem_ir() && const_inst_id == inst_id) {
+    return true;
+  }
+  auto inst = sem_ir().insts().Get(inst_id);
+  if (auto binding = inst.TryAs<SemIR::SymbolicBinding>()) {
+    return !binding->value_id.has_value();
+  }
+  if (auto call = inst.TryAs<SemIR::Call>()) {
+    auto callee = SemIR::GetCallee(sem_ir(), call->callee_id);
+    if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+      const auto& function =
+          sem_ir().functions().Get(callee_function->function_id);
+      return function.evaluation_mode ==
+             SemIR::Function::EvaluationMode::MustEval;
+    }
+  }
+  return !inst.kind().is_lowered();
 }
 
 auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
@@ -294,6 +325,16 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
 
   if (auto result = locals_.Lookup(inst_id)) {
     return result.value();
+  }
+
+  if (llvm::is_contained(missing_return_slot_ids_, inst_id)) {
+    if (!missing_return_slot_) {
+      // Any block can use the slot, so its lifetime starts in the entry block.
+      llvm::IRBuilderBase::InsertPointGuard guard(builder());
+      builder().SetInsertPointPastAllocas(&llvm_function());
+      missing_return_slot_ = CreateStorage(GetTypeIdOfInst(inst_id), "return");
+    }
+    return missing_return_slot_;
   }
 
   if (auto result = file_context_->global_variables().Lookup(inst_id)) {
@@ -344,14 +385,17 @@ auto FunctionContext::GetValueServesConstantValueRep(SemIR::InstId inst_id)
   }
   // The remaining lookups route to `FileContext::GetConstant`, which returns
   // an address for constant reference expressions and for pointer value
-  // representations, and the constant's value representation otherwise.
+  // representations, and the constant's value representation otherwise. If the
+  // value representation holds those of the elements, its address is not that
+  // of an object.
   auto const_inst_id = const_ir->constant_values().GetInstId(const_id);
   if (SemIR::IsRefCategory(SemIR::GetExprCategory(*const_ir, const_inst_id))) {
     return false;
   }
   auto value_rep = SemIR::ValueRepr::ForType(
       *const_ir, const_ir->insts().Get(const_inst_id).type_id());
-  return value_rep.kind != SemIR::ValueRepr::Pointer;
+  return value_rep.kind != SemIR::ValueRepr::Pointer ||
+         value_rep.aggregate_kind == SemIR::ValueRepr::ValueAggregate;
 }
 
 auto FunctionContext::MakeSyntheticBlock() -> llvm::BasicBlock* {
@@ -359,8 +403,29 @@ auto FunctionContext::MakeSyntheticBlock() -> llvm::BasicBlock* {
   return synthetic_block_;
 }
 
-auto FunctionContext::CreateAlloca(TypeInFile type, const llvm::Twine& name)
-    -> llvm::AllocaInst* {
+auto FunctionContext::CreateStorage(TypeInFile type, const llvm::Twine& name)
+    -> llvm::Value* {
+  if (specific_sem_ir_function_id_ == specific_sem_ir().global_ctor_id()) {
+    // The scope of a file-scope declaration ends with the program, not with
+    // `__global_init`: the value of a file-scope binding can refer to the
+    // objects that its initializer creates. `__global_init` runs only once, so
+    // one global variable is enough.
+    auto inst_name = builder_.getInserter().GetCurrentInstName();
+    inst_name.consume_front(".");
+    llvm::StringRef separator =
+        inst_name.empty() || name.isTriviallyEmpty() ? "" : ".";
+    auto* llvm_type = GetType(type);
+    // The `.` after the prefix keeps the name apart from the name of any C++
+    // variable.
+    auto* global =
+        new llvm::GlobalVariable(llvm_module(), llvm_type, /*isConstant=*/false,
+                                 llvm::GlobalVariable::InternalLinkage,
+                                 llvm::Constant::getNullValue(llvm_type),
+                                 "global_init." + inst_name + separator + name);
+    global->setAlignment(GetAlignment(type));
+    return global;
+  }
+
   // Position the first alloca right before the start of the executable code in
   // the function.
   llvm::AllocaInst* alloca;
@@ -429,11 +494,23 @@ auto FunctionContext::GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc {
 
 auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                                         SemIR::InstId source_id) -> void {
+  // An initializer that is constant was skipped by `LowerInst`, so whatever its
+  // category is, it did not initialize the storage.
+  bool is_constant = IsConstant(source_id);
+  bool is_initialized =
+      !is_constant &&
+      SemIR::GetExprCategory(sem_ir(), source_id, &specific_sem_ir(),
+                             specific_id()) ==
+          SemIR::ExprCategory::InPlaceInitializing;
+  AddIntToCurrentFingerprint(is_initialized);
+  if (is_initialized) {
+    return;
+  }
   switch (GetInitRepr(type).kind) {
     case SemIR::InitRepr::None:
       break;
     case SemIR::InitRepr::InPlace:
-      if (IsConstant(source_id)) {
+      if (is_constant) {
         // When initializing from a constant, emission of the source doesn't
         // initialize the destination. Copy the constant value instead.
         // TODO: If the type is small, emit a store rather than a memcpy.
@@ -483,6 +560,17 @@ auto FunctionContext::GetValueRepr(TypeInFile type) -> ValueReprInFile {
 auto FunctionContext::GetInitRepr(TypeInFile type) -> SemIR::InitRepr {
   auto result = SemIR::InitRepr::ForType(*type.file, type.type_id);
   AddEnumToCurrentFingerprint(result.kind);
+  return result;
+}
+
+auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
+  auto init_repr = GetInitRepr(type);
+  CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Incomplete);
+  bool result = init_repr.kind == SemIR::InitRepr::InPlace &&
+                !type.file->types()
+                     .GetCompleteTypeInfo(type.type_id)
+                     .object_layout.has_nontrivial_move;
+  AddIntToCurrentFingerprint(result);
   return result;
 }
 
@@ -538,16 +626,18 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
                                 SemIR::InstId dest_id) -> void {
   auto value_repr = GetValueRepr(type).repr;
   if (value_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
-    // A constant is lowered to its value representation
-    // (`FileContext::GetConstant`), which for this type holds its elements'
-    // value representations, such as the address of the value of `(1, 2)` in
-    // the value of `((1, 2), 3)`, so it is neither the object representation
-    // nor its address, as the copies below assume. Any other source keeps
-    // them: for this type, an initializing expression that is not a constant
-    // produces the object representation by value (`InitRepr::ByCopy`).
-    bool is_constant = IsConstant(source_id);
-    AddIntToCurrentFingerprint(is_constant);
-    if (is_constant) {
+    // The value representation of this type holds its elements' value
+    // representations, such as the address of the value of `(1, 2)` in the
+    // value of `((1, 2), 3)`, so it is neither the object representation nor
+    // its address, as the copies below assume. The source has this value
+    // representation, unless it is an initializing expression that produces the
+    // object representation by value (`InitRepr::ByCopy`). A constant
+    // initializing expression is lowered to its value representation too
+    // (`FileContext::GetConstant`).
+    bool is_value = IsConstant(source_id) ||
+                    GetInitRepr(type).kind != SemIR::InitRepr::ByCopy;
+    AddIntToCurrentFingerprint(is_value);
+    if (is_value) {
       CopyValueReprToObject(type, GetValue(source_id), GetValue(dest_id));
       return;
     }
@@ -575,16 +665,121 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
+  auto tail_padding = type.file->types()
+                          .GetCompleteTypeInfo(type.type_id)
+                          .object_layout.tail_padding.bytes();
+  AddIntToCurrentFingerprint(tail_padding);
 
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
-  builder().CreateMemCpy(dest, align, source, align,
-                         layout.getTypeAllocSize(llvm_type));
+  builder().CreateMemCpy(
+      dest, align, source, align,
+      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding);
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
                                  SemIR::InstId dest_id) -> void {
   CopyObject(type, GetValue(source_id), GetValue(dest_id));
+}
+
+auto FunctionContext::GetValueAggregateElementTypes(TypeInFile type)
+    -> std::optional<llvm::SmallVector<TypeInFile>> {
+  if (GetValueRepr(type).repr.aggregate_kind !=
+      SemIR::ValueRepr::ValueAggregate) {
+    return std::nullopt;
+  }
+  const auto& file = *type.file;
+  auto [aggregate_type_id, _] =
+      file.types().GetTransitiveUnqualifiedAdaptedType(type.type_id);
+  auto type_inst = file.types().GetAsInst(aggregate_type_id);
+  llvm::SmallVector<TypeInFile> element_types;
+  if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
+    for (auto element_type_id : file.types().GetBlockAsTypeIds(
+             file.inst_blocks().Get(tuple_type->type_elements_id))) {
+      element_types.push_back({.file = &file, .type_id = element_type_id});
+    }
+  } else if (auto struct_type = type_inst.TryAs<SemIR::StructType>()) {
+    for (auto field : file.struct_type_fields().Get(struct_type->fields_id)) {
+      element_types.push_back(
+          {.file = &file,
+           .type_id = file.types().GetTypeIdForTypeInstId(field.type_inst_id)});
+    }
+  } else {
+    return std::nullopt;
+  }
+  return element_types;
+}
+
+auto FunctionContext::AcquireValueAggregate(
+    TypeInFile type, llvm::SmallVector<TypeInFile> element_types,
+    llvm::Value* addr) -> llvm::Value* {
+  // An aggregate to acquire, and the storage for the struct of its elements'
+  // value representations. This is a worklist rather than recursion over the
+  // elements.
+  struct PendingAggregate {
+    TypeInFile type;
+    llvm::SmallVector<TypeInFile> element_types;
+    llvm::Value* object_addr;
+    TypeInFile storage_type;
+    llvm::Value* storage;
+  };
+  // Returns the type of the struct of the elements' value representations.
+  auto get_storage_type = [&](ValueReprInFile value_repr) -> TypeInFile {
+    return value_repr.repr.kind == SemIR::ValueRepr::Pointer
+               ? value_repr.type().GetPointeeType()
+               : value_repr.type();
+  };
+  auto value_repr = GetValueRepr(type);
+  auto storage_type = get_storage_type(value_repr);
+  auto* storage = CreateStorage(storage_type, "value");
+  llvm::SmallVector<PendingAggregate> worklist = {
+      {.type = type,
+       .element_types = std::move(element_types),
+       .object_addr = addr,
+       .storage_type = storage_type,
+       .storage = storage}};
+  while (!worklist.empty()) {
+    auto aggregate = worklist.pop_back_val();
+    auto* llvm_storage_type = GetType(aggregate.storage_type);
+    auto* llvm_object_type =
+        GetType({.file = aggregate.type.file,
+                 .type_id = aggregate.type.file->types().GetObjectRepr(
+                     aggregate.type.type_id)});
+    for (auto [index, element_type] :
+         llvm::enumerate(aggregate.element_types)) {
+      auto element_repr = GetValueRepr(element_type);
+      if (element_repr.repr.kind == SemIR::ValueRepr::None) {
+        continue;
+      }
+      auto* element_addr = builder().CreateStructGEP(
+          llvm_object_type, aggregate.object_addr, index);
+      auto* element_storage = builder().CreateStructGEP(
+          llvm_storage_type, aggregate.storage, index);
+      if (auto nested_types = GetValueAggregateElementTypes(element_type)) {
+        auto element_storage_type = get_storage_type(element_repr);
+        if (element_repr.repr.kind == SemIR::ValueRepr::Pointer) {
+          // The value of the element is the address of its own struct.
+          auto* nested_storage = CreateStorage(element_storage_type, "value");
+          StoreObject(element_repr.type(), nested_storage, element_storage);
+          element_storage = nested_storage;
+        }
+        worklist.push_back({.type = element_type,
+                            .element_types = *std::move(nested_types),
+                            .object_addr = element_addr,
+                            .storage_type = element_storage_type,
+                            .storage = element_storage});
+        continue;
+      }
+      // The value representation is the object representation or its address.
+      auto* element_value = element_repr.repr.kind == SemIR::ValueRepr::Copy
+                                ? LoadObject(element_type, element_addr)
+                                : element_addr;
+      StoreObject(element_repr.type(), element_value, element_storage);
+    }
+  }
+  return value_repr.repr.kind == SemIR::ValueRepr::Pointer
+             ? storage
+             : LoadObject(storage_type, storage);
 }
 
 auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
@@ -600,27 +795,8 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
   while (!worklist.empty()) {
     auto copy = worklist.pop_back_val();
     auto value_repr = GetValueRepr(copy.type);
-    llvm::SmallVector<SemIR::TypeId> element_type_ids;
-    bool elementwise = false;
-    if (value_repr.repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
-      const auto& file = *copy.type.file;
-      auto type_inst = file.types().GetAsInst(copy.type.type_id);
-      if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
-        elementwise = true;
-        for (auto element_type_id : file.types().GetBlockAsTypeIds(
-                 file.inst_blocks().Get(tuple_type->type_elements_id))) {
-          element_type_ids.push_back(element_type_id);
-        }
-      } else if (auto struct_type = type_inst.TryAs<SemIR::StructType>()) {
-        elementwise = true;
-        for (auto field :
-             file.struct_type_fields().Get(struct_type->fields_id)) {
-          element_type_ids.push_back(
-              file.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-      }
-    }
-    if (!elementwise) {
+    auto element_types = GetValueAggregateElementTypes(copy.type);
+    if (!element_types) {
       // The value representation is the object representation or its
       // address.
       switch (value_repr.repr.kind) {
@@ -657,9 +833,7 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
         {.file = copy.type.file,
          .type_id = copy.type.file->types().GetObjectRepr(copy.type.type_id)});
     llvm::SmallVector<PendingCopy> element_copies;
-    for (auto [index, element_type_id] : llvm::enumerate(element_type_ids)) {
-      TypeInFile element_type = {.file = copy.type.file,
-                                 .type_id = element_type_id};
+    for (auto [index, element_type] : llvm::enumerate(*element_types)) {
       auto element_value_repr = GetValueRepr(element_type);
       if (element_value_repr.repr.kind == SemIR::ValueRepr::None) {
         continue;
@@ -682,13 +856,18 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
   }
 }
 
+auto FunctionContext::Inserter::GetCurrentInstName() const -> llvm::StringRef {
+  return inst_namer_ ? inst_namer_->GetUnscopedNameFor(inst_id_)
+                     : llvm::StringRef();
+}
+
 auto FunctionContext::Inserter::InsertHelper(
     llvm::Instruction* inst, const llvm::Twine& name,
     llvm::BasicBlock::iterator insert_pt) const -> void {
   llvm::StringRef base_name;
   llvm::StringRef separator;
-  if (inst_namer_ && !inst->getType()->isVoidTy()) {
-    base_name = inst_namer_->GetUnscopedNameFor(inst_id_);
+  if (!inst->getType()->isVoidTy()) {
+    base_name = GetCurrentInstName();
   }
   if (!base_name.empty() && !name.isTriviallyEmpty()) {
     separator = ".";

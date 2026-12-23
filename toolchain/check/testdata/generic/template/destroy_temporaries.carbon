@@ -2111,9 +2111,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %return.param_patt.ad4: %pattern_type.f15 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.2b9: %pattern_type.f15 = return_slot_pattern %return.param_patt.ad4, %.c54775.2 [template]
 // CHECK:STDOUT:   %require_complete.804: <witness> = require_complete_type %.c54775.2 [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.9cc: %.c54775.2 = splice_inst @Pack.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.6a9: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
+// CHECK:STDOUT:   %.e07: %.c54775.2 = splice_inst @Pack.%.loc29_17.4 [template]
+// CHECK:STDOUT:   %.688: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -2206,7 +2205,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.afae6e.1: init %i32 = splice_block %.da8156.1 {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.24243e.1: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.9) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
@@ -2269,11 +2267,10 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %return.param_patt.loc29_16.2: @Pack.%pattern_type.loc29 (%pattern_type.f15) = out_param_pattern [template = %return.param_patt.loc29_16.2 (constants.%return.param_patt.ad4)]
 // CHECK:STDOUT:   %return.patt.loc29_16.2: @Pack.%pattern_type.loc29 (%pattern_type.f15) = return_slot_pattern %return.param_patt.loc29_16.2, %.loc29_16.5 [template = %return.patt.loc29_16.2 (constants.%return.patt.2b9)]
 // CHECK:STDOUT:   %require_complete.loc29: <witness> = require_complete_type %.loc29_16.5 [template = %require_complete.loc29 (constants.%require_complete.804)]
-// CHECK:STDOUT:   %.loc29_17.4: %tuple.type.f7a = initialize_action %.loc29_16.2, %.loc29_16.5, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc29_17.4, element0 [template]
-// CHECK:STDOUT:   %.loc29_17.5: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %tuple.elem0 [template = %.loc29_17.5 (constants.%.9cc)]
+// CHECK:STDOUT:   %.loc29_17.4: <instruction> = initialize_action %.loc29_16.2, %.loc29_16.5, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc29_17.5: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_17.4 [template = %.loc29_17.5 (constants.%.e07)]
 // CHECK:STDOUT:   %.loc29_17.6: <instruction> = destroy_temporaries_action (%.loc29_17.4), invalid [template]
-// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.6a9)]
+// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.688)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: ref @Pack.%U.loc26_19.1 (%U.67db0b.1), %x.param: @Pack.%pack_type.loc26_65 (%pack_type.2c3)) -> out %return.param: @Pack.%.loc29_16.5 (%.c54775.2) [deduced] {
 // CHECK:STDOUT:   !entry:
@@ -2298,8 +2295,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %V.ref: %HasV.assoc_type = name_ref V, @HasV.WithSelf.%assoc0 [concrete = constants.%assoc0.703]
 // CHECK:STDOUT:       %impl.elem0.loc28_37.1: @Pack.%.loc28_37 (%.9d2) = impl_witness_access constants.%HasV.lookup_impl_witness.51a, element0 [symbolic = %impl.elem0.loc28_37.2 (constants.%impl.elem0.f6f)]
 // CHECK:STDOUT:       %bound_method.loc28_37: <bound method> = bound_method %.loc28_31.5, %impl.elem0.loc28_37.1
-// CHECK:STDOUT:       %.loc28_40.1: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc26_67.2 (constants.%.95b)]
-// CHECK:STDOUT:       %.loc28_40.2: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc26_67.2 (constants.%.95b)]
 // CHECK:STDOUT:       %specific_impl_fn.loc28_37.1: <specific function> = specific_impl_function %impl.elem0.loc28_37.1, @HasV.WithSelf.V(constants.%.95b) [symbolic = %specific_impl_fn.loc28_37.2 (constants.%specific_impl_fn.a84)]
 // CHECK:STDOUT:       %bound_method.loc28_40: <bound method> = bound_method %.loc28_31.5, %specific_impl_fn.loc28_37.1
 // CHECK:STDOUT:       %HasV.WithSelf.V.call: init %i32 = call %bound_method.loc28_40(%.loc28_31.5)
@@ -2312,9 +2307,9 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc29_11.2: @Pack.%.loc29_11.3 (%.1c31c2.2) = splice_inst %Get.loc29 [template = %.loc29_11.4 (constants.%.3a7b25.2)]
 // CHECK:STDOUT:     %.loc29_16.1: type = type_of_inst %.loc29_16.4 [template = %.loc29_16.5 (constants.%.c54775.2)]
 // CHECK:STDOUT:     %.loc29_16.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_16.4 [template = %.loc29_16.6 (constants.%.4247b2.2)]
-// CHECK:STDOUT:     %.loc29_17.1: @Pack.%.loc29_16.5 (%.c54775.2) = splice_block %.loc29_17.2 [template = %.loc29_17.5 (constants.%.9cc)] {
-// CHECK:STDOUT:       %.loc29_17.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %tuple.elem0 [template = %.loc29_17.5 (constants.%.9cc)]
-// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.6a9)]
+// CHECK:STDOUT:     %.loc29_17.1: @Pack.%.loc29_16.5 (%.c54775.2) = splice_block %.loc29_17.2 [template = %.loc29_17.5 (constants.%.e07)] {
+// CHECK:STDOUT:       %.loc29_17.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_17.4 [template = %.loc29_17.5 (constants.%.e07)]
+// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.688)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc29_16.3: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.fa9)]
 // CHECK:STDOUT:     return %.loc29_17.1 to %return.param
@@ -2406,8 +2401,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %return.param_patt.loc29_16.2 => constants.%return.param_patt.299
 // CHECK:STDOUT:   %return.patt.loc29_16.2 => constants.%return.patt.6fa
 // CHECK:STDOUT:   %require_complete.loc29 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %.loc29_17.4 => constants.%tuple.24243e.1
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc29_17.4 => constants.%inst.splice_block.426619.9
 // CHECK:STDOUT:   %.loc29_17.5 => <not constant>
 // CHECK:STDOUT:   %.loc29_17.6 => constants.%inst.splice_block.426619.10
 // CHECK:STDOUT:   %.loc29_17.7 => constants.%empty_tuple

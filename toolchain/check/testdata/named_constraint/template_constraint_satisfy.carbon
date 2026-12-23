@@ -347,9 +347,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.e6b: %.695 = splice_inst @MakeIt.%Make [template]
 // CHECK:STDOUT:   %.5e1: type = type_of_inst @MakeIt.%.loc14_53.3 [template]
 // CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @MakeIt.%.loc14_53.3 [template]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.cec: %T.as_type = splice_inst @MakeIt.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.dfb: %empty_tuple.type = splice_inst @MakeIt.%.loc14_54.5 [template]
+// CHECK:STDOUT:   %.c49: %T.as_type = splice_inst @MakeIt.%.loc14_54.3 [template]
+// CHECK:STDOUT:   %.f06: %empty_tuple.type = splice_inst @MakeIt.%.loc14_54.5 [template]
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
@@ -374,7 +373,6 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.5f4: init %C = splice_block %.f6e {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%inst.splice_block.426619.3) [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -427,11 +425,10 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc14_53.3: <instruction> = call_action (%.loc14_47.2), false [template]
 // CHECK:STDOUT:   %.loc14_53.4: type = type_of_inst %.loc14_53.3 [template = %.loc14_53.4 (constants.%.5e1)]
 // CHECK:STDOUT:   %.loc14_53.5: @MakeIt.%.loc14_53.4 (%.5e1) = splice_inst %.loc14_53.3 [template = %.loc14_53.5 (constants.%.03f)]
-// CHECK:STDOUT:   %.loc14_54.3: %tuple.type = initialize_action %.loc14_53.2, %T.as_type.loc14_35.1, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc14_54.3, element0 [template]
-// CHECK:STDOUT:   %.loc14_54.4: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %tuple.elem0 [template = %.loc14_54.4 (constants.%.cec)]
+// CHECK:STDOUT:   %.loc14_54.3: <instruction> = initialize_action %.loc14_53.2, %T.as_type.loc14_35.1, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc14_54.4: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %.loc14_54.3 [template = %.loc14_54.4 (constants.%.c49)]
 // CHECK:STDOUT:   %.loc14_54.5: <instruction> = destroy_temporaries_action (%.loc14_54.3, %.loc14_53.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc14_54.6: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.dfb)]
+// CHECK:STDOUT:   %.loc14_54.6: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.f06)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) {
 // CHECK:STDOUT:   !entry:
@@ -440,8 +437,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:     %.loc14_47.2: @MakeIt.%.loc14_47.3 (%.695) = splice_inst %Make [template = %.loc14_47.4 (constants.%.e6b)]
 // CHECK:STDOUT:     %.loc14_53.1: type = type_of_inst %.loc14_53.3 [template = %.loc14_53.4 (constants.%.5e1)]
 // CHECK:STDOUT:     %.loc14_53.2: @MakeIt.%.loc14_53.4 (%.5e1) = splice_inst %.loc14_53.3 [template = %.loc14_53.5 (constants.%.03f)]
-// CHECK:STDOUT:     %.loc14_54.1: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %tuple.elem0 [template = %.loc14_54.4 (constants.%.cec)]
-// CHECK:STDOUT:     %.loc14_54.2: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.dfb)]
+// CHECK:STDOUT:     %.loc14_54.1: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %.loc14_54.3 [template = %.loc14_54.4 (constants.%.c49)]
+// CHECK:STDOUT:     %.loc14_54.2: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.f06)]
 // CHECK:STDOUT:     return %.loc14_54.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -485,8 +482,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc14_53.3 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc14_53.4 => constants.%C
 // CHECK:STDOUT:   %.loc14_53.5 => <not constant>
-// CHECK:STDOUT:   %.loc14_54.3 => constants.%tuple
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc14_54.3 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc14_54.4 => <not constant>
 // CHECK:STDOUT:   %.loc14_54.5 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc14_54.6 => constants.%empty_tuple
@@ -551,8 +547,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc19_15.1: type = splice_block %Box [concrete = constants.%Box.c60] {
 // CHECK:STDOUT:     %Box.ref: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
 // CHECK:STDOUT:     %C.ref.loc19: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %HasGet.facet.loc19: %HasGet.type = facet_value %C.ref.loc19, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:     %.loc19_15.2: %HasGet.type = converted %C.ref.loc19, %HasGet.facet.loc19 [concrete = constants.%HasGet.facet]
+// CHECK:STDOUT:     %HasGet.facet: %HasGet.type = facet_value %C.ref.loc19, () [concrete = constants.%HasGet.facet]
+// CHECK:STDOUT:     %.loc19_15.2: %HasGet.type = converted %C.ref.loc19, %HasGet.facet [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:     %Box: type = class_type @Box, @Box(constants.%HasGet.facet) [concrete = constants.%Box.c60]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b: ref %Box.c60 = wrapper_binding b, %b.var
@@ -565,10 +561,6 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Call.ref: %Box.Call.type.185 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.f6d]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
-// CHECK:STDOUT:   %HasGet.facet.loc20_18.1: %HasGet.type = facet_value constants.%C, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %.loc20_18.1: %HasGet.type = converted constants.%C, %HasGet.facet.loc20_18.1 [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %HasGet.facet.loc20_18.2: %HasGet.type = facet_value constants.%C, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %.loc20_18.2: %HasGet.type = converted constants.%C, %HasGet.facet.loc20_18.2 [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %Box.Call.specific_fn
 // CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref

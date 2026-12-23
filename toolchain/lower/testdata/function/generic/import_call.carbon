@@ -635,8 +635,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CReturnTemplateDest.Main.4e7cc8e2f5e96e27(ptr sret({ i32, i32, i32 }) %return, i32 %x) #0 !dbg !291 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakeGenericBig.Main.55456748a8a2eb70(ptr %return, i32 %x), !dbg !298
-// CHECK:STDOUT:   ret void, !dbg !297
+// CHECK:STDOUT:   call void @_CMakeGenericBig.Main.55456748a8a2eb70(ptr %return, i32 %x), !dbg !297
+// CHECK:STDOUT:   ret void, !dbg !298
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -758,8 +758,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !290 = !{!283}
 // CHECK:STDOUT: !291 = distinct !DISubprogram(name: "ReturnTemplateDest", linkageName: "_CReturnTemplateDest.Main.4e7cc8e2f5e96e27", scope: null, file: !221, line: 13, type: !256, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !299)
 // CHECK:STDOUT: !292 = !DILocalVariable(arg: 1, scope: !291, type: !22)
-// CHECK:STDOUT: !297 = !DILocation(line: 14, column: 3, scope: !291)
-// CHECK:STDOUT: !298 = !DILocation(line: 14, column: 10, scope: !291)
+// CHECK:STDOUT: !297 = !DILocation(line: 14, column: 10, scope: !291)
+// CHECK:STDOUT: !298 = !DILocation(line: 14, column: 3, scope: !291)
 // CHECK:STDOUT: !299 = !{!292}
 // CHECK:STDOUT: !300 = distinct !DISubprogram(name: "CallTemplateMethod", linkageName: "_CCallTemplateMethod.Main.359d5660580969b5", scope: null, file: !221, line: 17, type: !98, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !310)
 // CHECK:STDOUT: !301 = !DILocalVariable(arg: 1, scope: !300, type: !25)

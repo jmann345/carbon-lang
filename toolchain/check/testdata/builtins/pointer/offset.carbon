@@ -301,9 +301,9 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:   %require_complete.loc5_24: <witness> = require_complete_type %ptr.loc5_27.1 [symbolic = %require_complete.loc5_24 (constants.%require_complete.81e)]
 // CHECK:STDOUT:   %require_complete.loc5_30: <witness> = require_complete_type %T.as_type.loc5_27.1 [symbolic = %require_complete.loc5_30 (constants.%require_complete.c97)]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T.loc5_10.1) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.0c13a8.2)]
-// CHECK:STDOUT:   %.loc6_10.5: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc5_10.1 [symbolic = %.loc6_10.5 (constants.%.212)]
+// CHECK:STDOUT:   %.loc6_10.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc5_10.1 [symbolic = %.loc6_10.3 (constants.%.212)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc5_10.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.f23)]
-// CHECK:STDOUT:   %impl.elem0.loc6_10.2: @Load.%.loc6_10.5 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_10.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:   %impl.elem0.loc6_10.2: @Load.%.loc6_10.3 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_10.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc6_10.2: <specific function> = specific_impl_function %impl.elem0.loc6_10.2, @Copy.WithSelf.Op(%T.loc5_10.1) [symbolic = %specific_impl_fn.loc6_10.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%p.param: @Load.%ptr.loc5_27.1 (%ptr.f6f)) -> out %return.param: @Load.%T.as_type.loc5_27.1 (%T.as_type) {
@@ -311,10 +311,8 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:     %p.ref: @Load.%ptr.loc5_27.1 (%ptr.f6f) = name_ref p, %p
 // CHECK:STDOUT:     %.loc6_10.1: ref @Load.%T.as_type.loc5_27.1 (%T.as_type) = deref %p.ref
 // CHECK:STDOUT:     %.loc6_10.2: @Load.%T.as_type.loc5_27.1 (%T.as_type) = acquire_value %.loc6_10.1
-// CHECK:STDOUT:     %impl.elem0.loc6_10.1: @Load.%.loc6_10.5 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc6_10.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:     %impl.elem0.loc6_10.1: @Load.%.loc6_10.3 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc6_10.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc6_10.1: <bound method> = bound_method %.loc6_10.2, %impl.elem0.loc6_10.1
-// CHECK:STDOUT:     %.loc6_10.3: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc5_10.1 (constants.%T.dd2)]
-// CHECK:STDOUT:     %.loc6_10.4: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc5_10.1 (constants.%T.dd2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc6_10.1: <specific function> = specific_impl_function %impl.elem0.loc6_10.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc6_10.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc6_10.2: <bound method> = bound_method %.loc6_10.2, %specific_impl_fn.loc6_10.1
 // CHECK:STDOUT:     %.loc5_33.1: ref @Load.%T.as_type.loc5_27.1 (%T.as_type) = splice_block %return.param {}
@@ -339,25 +337,24 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:   %require_complete.loc9_25: <witness> = require_complete_type %ptr.loc9_28.1 [symbolic = %require_complete.loc9_25 (constants.%require_complete.81e)]
 // CHECK:STDOUT:   %require_complete.loc9_32: <witness> = require_complete_type %T.as_type.loc9_28.1 [symbolic = %require_complete.loc9_32 (constants.%require_complete.c97)]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T.loc9_11.1) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.0c13a8.2)]
-// CHECK:STDOUT:   %.loc10_8.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc9_11.1 [symbolic = %.loc10_8.3 (constants.%.212)]
+// CHECK:STDOUT:   %.loc10_8: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc9_11.1 [symbolic = %.loc10_8 (constants.%.212)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc9_11.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.f23)]
-// CHECK:STDOUT:   %impl.elem0.loc10_8.2: @Store.%.loc10_8.3 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_8.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:   %impl.elem0.loc10_8.2: @Store.%.loc10_8 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_8.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc10_8.2: <specific function> = specific_impl_function %impl.elem0.loc10_8.2, @Copy.WithSelf.Op(%T.loc9_11.1) [symbolic = %specific_impl_fn.loc10_8.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%p.param: @Store.%ptr.loc9_28.1 (%ptr.f6f), %v.param: @Store.%T.as_type.loc9_28.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %p.ref: @Store.%ptr.loc9_28.1 (%ptr.f6f) = name_ref p, %p
-// CHECK:STDOUT:     %.loc10_3.1: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = deref %p.ref
+// CHECK:STDOUT:     %.loc10_3: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = deref %p.ref
 // CHECK:STDOUT:     %v.ref: @Store.%T.as_type.loc9_28.1 (%T.as_type) = name_ref v, %v
-// CHECK:STDOUT:     %impl.elem0.loc10_8.1: @Store.%.loc10_8.3 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc10_8.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:     %impl.elem0.loc10_8.1: @Store.%.loc10_8 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc10_8.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc10_8.1: <bound method> = bound_method %v.ref, %impl.elem0.loc10_8.1
-// CHECK:STDOUT:     %.loc10_8.1: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc9_11.1 (constants.%T.dd2)]
-// CHECK:STDOUT:     %.loc10_8.2: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc9_11.1 (constants.%T.dd2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc10_8.1: <specific function> = specific_impl_function %impl.elem0.loc10_8.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc10_8.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc10_8.2: <bound method> = bound_method %v.ref, %specific_impl_fn.loc10_8.1
-// CHECK:STDOUT:     %.loc10_3.2: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = splice_block %.loc10_3.1 {}
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Store.%T.as_type.loc9_28.1 (%T.as_type) to %.loc10_3.2 = call %bound_method.loc10_8.2(%v.ref)
-// CHECK:STDOUT:     assign %.loc10_3.1, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc10_6: ref @Store.%T.as_type.loc9_28.1 (%T.as_type) = assign_storage %.loc10_3
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Store.%T.as_type.loc9_28.1 (%T.as_type) to %.loc10_6 = call %bound_method.loc10_8.2(%v.ref)
+// CHECK:STDOUT:     assign %.loc10_6, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     finish_assign %.loc10_3, %.loc10_6
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

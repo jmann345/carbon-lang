@@ -243,12 +243,12 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetM.Main.1c08f05df8896765(ptr %t) #1 !dbg !28 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !32
+// CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !33
 // CHECK:STDOUT:   %.103.m = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !31
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !32
-// CHECK:STDOUT:   call void @_ZN1M4MakeEv.carbon_thunk.(ptr %_.var), !dbg !33
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !33
+// CHECK:STDOUT:   call void @_ZN1M4MakeEv.carbon_thunk.(ptr %_.var), !dbg !32
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call = call ptr @_ZN1MaSES_.carbon_thunk.rv(ptr %.103.m, ptr %_.var), !dbg !31
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.97a252a72cdee0bf(ptr %_.var), !dbg !32
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.97a252a72cdee0bf(ptr %_.var), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -330,8 +330,8 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: !28 = distinct !DISubprogram(name: "SetM", linkageName: "_CSetM.Main.1c08f05df8896765", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !35)
 // CHECK:STDOUT: !29 = !DILocalVariable(arg: 1, scope: !28, type: !7)
 // CHECK:STDOUT: !31 = !DILocation(line: 19, column: 3, scope: !28)
-// CHECK:STDOUT: !32 = !DILocation(line: 7, column: 19, scope: !28)
-// CHECK:STDOUT: !33 = !DILocation(line: 19, column: 9, scope: !28)
+// CHECK:STDOUT: !32 = !DILocation(line: 19, column: 9, scope: !28)
+// CHECK:STDOUT: !33 = !DILocation(line: 7, column: 19, scope: !28)
 // CHECK:STDOUT: !34 = !DILocation(line: 18, column: 1, scope: !28)
 // CHECK:STDOUT: !35 = !{!29}
 // CHECK:STDOUT: !36 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
@@ -451,17 +451,17 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetW.Main.1c08f05df8896765(ptr %t) #0 !dbg !87 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !90
-// CHECK:STDOUT:   %tuple.a40 = alloca <{ ptr, i32 }>, align 8, !dbg !92
+// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !91
+// CHECK:STDOUT:   %tuple.915 = alloca <{ ptr, i32 }>, align 8, !dbg !92
 // CHECK:STDOUT:   %.db7.w = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !90
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.126.temp), !dbg !90
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.126.temp), !dbg !91
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.126.temp), !dbg !91
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.a40), !dbg !92
-// CHECK:STDOUT:   %tuple.a401 = getelementptr inbounds nuw i8, ptr %tuple.a40, i64 0, !dbg !92
-// CHECK:STDOUT:   store ptr %.126.temp, ptr %tuple.a401, align 8, !dbg !92
-// CHECK:STDOUT:   %tuple.a402 = getelementptr inbounds nuw i8, ptr %tuple.a40, i64 8, !dbg !92
-// CHECK:STDOUT:   store i32 5, ptr %tuple.a402, align 4, !dbg !92
-// CHECK:STDOUT:   call void @"_COp.W.Main:AssignWith.8c79edbe89d3bbd2.Core"(ptr %.db7.w, ptr %tuple.a40), !dbg !90
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.915), !dbg !92
+// CHECK:STDOUT:   %tuple.9151 = getelementptr inbounds nuw i8, ptr %tuple.915, i64 0, !dbg !92
+// CHECK:STDOUT:   store ptr %.126.temp, ptr %tuple.9151, align 8, !dbg !92
+// CHECK:STDOUT:   %tuple.9152 = getelementptr inbounds nuw i8, ptr %tuple.915, i64 8, !dbg !92
+// CHECK:STDOUT:   store i32 5, ptr %tuple.9152, align 4, !dbg !92
+// CHECK:STDOUT:   call void @"_COp.W.Main:AssignWith.8c79edbe89d3bbd2.Core"(ptr %.db7.w, ptr %tuple.915), !dbg !90
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.bce8a5c8b034fb0b(ptr %.126.temp), !dbg !91
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
@@ -599,26 +599,43 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetP.Main.6f0b895dd1f20200(ptr %t) #0 !dbg !142 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.39e.assign.temp = alloca { { i32 }, { i32 } }, align 4, !dbg !145
 // CHECK:STDOUT:   %.4ba.p = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !145
-// CHECK:STDOUT:   %.bca.a = getelementptr inbounds nuw i8, ptr %.4ba.p, i64 0, !dbg !146
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.bca.a, i32 1), !dbg !147
-// CHECK:STDOUT:   %.458.b = getelementptr inbounds nuw i8, ptr %.4ba.p, i64 4, !dbg !146
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.458.b, i32 2), !dbg !148
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.39e.assign.temp), !dbg !145
+// CHECK:STDOUT:   %.f46.a = getelementptr inbounds nuw i8, ptr %.39e.assign.temp, i64 0, !dbg !147
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.f46.a, i32 1), !dbg !146
+// CHECK:STDOUT:   %.680.b = getelementptr inbounds nuw i8, ptr %.39e.assign.temp, i64 4, !dbg !147
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.680.b, i32 2), !dbg !148
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.4ba.p, ptr align 4 %.39e.assign.temp, i64 8, i1 false), !dbg !145
 // CHECK:STDOUT:   ret void, !dbg !149
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetP.Main.cf2752d6293d1864(ptr %t) #0 !dbg !151 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.fc5.assign.temp = alloca { { i32 }, { i32 } }, align 4, !dbg !154
 // CHECK:STDOUT:   %.346.p = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !154
-// CHECK:STDOUT:   %.20b.a = getelementptr inbounds nuw i8, ptr %.346.p, i64 0, !dbg !155
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.20b.a, i32 1), !dbg !156
-// CHECK:STDOUT:   %.c49.b = getelementptr inbounds nuw i8, ptr %.346.p, i64 4, !dbg !155
-// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.c49.b, i32 2), !dbg !157
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.fc5.assign.temp), !dbg !154
+// CHECK:STDOUT:   %.53b.a = getelementptr inbounds nuw i8, ptr %.fc5.assign.temp, i64 0, !dbg !156
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.53b.a, i32 1), !dbg !155
+// CHECK:STDOUT:   %.d91.b = getelementptr inbounds nuw i8, ptr %.fc5.assign.temp, i64 4, !dbg !156
+// CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.d91.b, i32 2), !dbg !157
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.346.p, ptr align 4 %.fc5.assign.temp, i64 8, i1 false), !dbg !154
 // CHECK:STDOUT:   ret void, !dbg !158
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!106}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -658,16 +675,16 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: !142 = distinct !DISubprogram(name: "SetP", linkageName: "_CSetP.Main.6f0b895dd1f20200", scope: null, file: !105, line: 14, type: !9, spFlags: DISPFlagDefinition, unit: !106, retainedNodes: !150)
 // CHECK:STDOUT: !143 = !DILocalVariable(arg: 1, scope: !142, type: !7)
 // CHECK:STDOUT: !145 = !DILocation(line: 15, column: 3, scope: !142)
-// CHECK:STDOUT: !146 = !DILocation(line: 15, column: 9, scope: !142)
-// CHECK:STDOUT: !147 = !DILocation(line: 15, column: 15, scope: !142)
+// CHECK:STDOUT: !146 = !DILocation(line: 15, column: 15, scope: !142)
+// CHECK:STDOUT: !147 = !DILocation(line: 15, column: 9, scope: !142)
 // CHECK:STDOUT: !148 = !DILocation(line: 15, column: 34, scope: !142)
 // CHECK:STDOUT: !149 = !DILocation(line: 14, column: 1, scope: !142)
 // CHECK:STDOUT: !150 = !{!143}
 // CHECK:STDOUT: !151 = distinct !DISubprogram(name: "SetP", linkageName: "_CSetP.Main.cf2752d6293d1864", scope: null, file: !105, line: 14, type: !9, spFlags: DISPFlagDefinition, unit: !106, retainedNodes: !159)
 // CHECK:STDOUT: !152 = !DILocalVariable(arg: 1, scope: !151, type: !7)
 // CHECK:STDOUT: !154 = !DILocation(line: 15, column: 3, scope: !151)
-// CHECK:STDOUT: !155 = !DILocation(line: 15, column: 9, scope: !151)
-// CHECK:STDOUT: !156 = !DILocation(line: 15, column: 15, scope: !151)
+// CHECK:STDOUT: !155 = !DILocation(line: 15, column: 15, scope: !151)
+// CHECK:STDOUT: !156 = !DILocation(line: 15, column: 9, scope: !151)
 // CHECK:STDOUT: !157 = !DILocation(line: 15, column: 34, scope: !151)
 // CHECK:STDOUT: !158 = !DILocation(line: 14, column: 1, scope: !151)
 // CHECK:STDOUT: !159 = !{!152}

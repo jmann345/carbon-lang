@@ -38,19 +38,17 @@ import library "transitive";
 fn F[T: Transitive](t: T) {
   var a: T.A = t.GetA();
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_equivalent.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_equivalent.carbon:[[@LINE+13]]:12
   // CHECK:STDERR: ->     │   t.TakesC(a);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T.(Transitive.A)` that implements
-  // CHECK:STDERR:        ·      ┃        `P & Core.Destroy` into type implementing
-  // CHECK:STDERR:        ·      ┃        `R & Core.Destroy where...`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·               ┃        `T.(Transitive.A)` to `T.(Transitive.C)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailure]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ transitive.carbon
   // CHECK:STDERR:        │   fn TakesC(self, c: C);
-  // CHECK:STDERR:        ·      ───┬──
-  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·                   ──┬─
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   t.TakesC(a);
@@ -204,19 +202,17 @@ fn F[U: Z](t: U.Z1) {
   var a: U.Z1.A = t.GetA();
 
   // Depends on the observe statement in Transitive, which is the type of `Z1`.
-  // CHECK:STDERR:        ╭─┤ fail_todo_observe_from_type_of_assoc_constant.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_observe_from_type_of_assoc_constant.carbon:[[@LINE+13]]:12
   // CHECK:STDERR: ->     │   t.TakesC(a);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `U.(Z.Z1).(Transitive.A)` that implements
-  // CHECK:STDERR:        ·      ┃        `P & Core.Destroy` into type implementing
-  // CHECK:STDERR:        ·      ┃        `R & Core.Destroy where...`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·               ┃        `U.(Z.Z1).(Transitive.A)` to `U.(Z.Z1).(Transitive.C)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailure]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ transitive.carbon
   // CHECK:STDERR:        │   fn TakesC(self, c: C);
-  // CHECK:STDERR:        ·      ───┬──
-  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·                   ──┬─
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   t.TakesC(a);
@@ -255,17 +251,16 @@ interface Y {
 fn F[T: Y](t: T.Y1) {
   var a: T.Y1.A = t.GetA();
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_observe_nested_associated_constants.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_observe_nested_associated_constants.carbon:[[@LINE+12]]:12
   // CHECK:STDERR:        │   fn TakesC(self, c: C);
-  // CHECK:STDERR:        ·      ───┬──
-  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·                   ──┬─
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   t.TakesC(a);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T.(Y.Y1).(Z.A)` that implements
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy` into type implementing `Core.Destroy where...`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·               ┃        `T.(Y.Y1).(Z.A)` to `T.(Y.Y1).(Z.C)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   t.TakesC(a);
@@ -573,18 +568,17 @@ import library "generic_observe";
 fn F[W: A, X: I(W)](x: X) {
   var v: X.V = x.GetV();
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_import.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_import.carbon:[[@LINE+13]]:12
   // CHECK:STDERR: ->     │   x.TakesT(v);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `X.(I(W).V)` that implements
-  // CHECK:STDERR:        ·      ┃        `C & Core.Destroy where...` into type implementing `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type `X.(I(W).V)`
+  // CHECK:STDERR:        ·               ┃        to `W`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailure]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ generic_observe.carbon
   // CHECK:STDERR:        │   fn TakesT(self, t: T);
-  // CHECK:STDERR:        ·      ───┬──
-  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·                   ──┬─
+  // CHECK:STDERR:        ·                     ╰──┤ initializing function parameter [InCallToFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x.TakesT(v);

@@ -217,7 +217,10 @@ static auto AddCleanups(
 // refer into the temporaries of the expression that produced it.
 static auto IsValuePassedByCopy(Context& context, SemIR::TypeId type_id)
     -> bool {
-  auto value_repr = SemIR::ValueRepr::ForType(context.sem_ir(), type_id);
+  // The value of a tuple or struct with one element is passed as that of the
+  // element is, which can be by address.
+  auto value_repr = SemIR::ValueRepr::ForType(
+      context.sem_ir(), SemIR::GetPassedElementType(context.sem_ir(), type_id));
   return value_repr.kind == SemIR::ValueRepr::Copy ||
          value_repr.kind == SemIR::ValueRepr::None;
 }
@@ -336,6 +339,14 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();
   return true;
+}
+
+auto EndReturningExprOperand(Context& context) -> void {
+  CARBON_CHECK(!IsCurrentPositionReachable(context),
+               "The block of the operand doesn't end in a `return`");
+  context.scope_stack().DiscardCleanupsSince(
+      context.scope_stack().ambient_cleanup_scope_depth());
+  context.scope_stack().Pop();
 }
 
 // TODO: When we have multiple branches or returns in the same function, share

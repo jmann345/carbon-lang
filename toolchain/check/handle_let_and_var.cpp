@@ -183,6 +183,15 @@ auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
       break;
     case FullPatternStack::Kind::ClassScopeVarDecl:
       if (InStaticClassScopeVar(context)) {
+        // Each specific of a class has static member variables of its own.
+        // TODO: Create the storage for each specific and run the initializer in
+        // it. A `VarStorage` doesn't know its specific yet, so all specifics
+        // would have the same variable.
+        auto class_decl =
+            context.scope_stack().GetCurrentScopeAs<SemIR::ClassDecl>();
+        if (context.classes().Get(class_decl.class_id).generic_id.has_value()) {
+          return context.TODO(node_id, "static member variable in generic");
+        }
         // Handle static class fields the same as NameBindingDecls.
         pattern_id = add_local_var();
       } else {

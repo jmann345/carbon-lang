@@ -100,6 +100,22 @@ fn CallF() {
   F(2);
 }
 
+// --- compile_time_parameter.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var n: i32;
+  eval fn Address(ref self) -> C* { return &self; }
+}
+
+// `P` has a value and no object in this function, so this reads the constant.
+fn Read(generic P: C*) -> i32 { return P->n; }
+
+fn CallRead() {
+  Read(({.n = 5} as C).Address());
+}
+
 // --- musteval.carbon
 
 library "[[@TEST_NAME]]";
@@ -351,6 +367,47 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'compile_time_parameter.carbon'
+// CHECK:STDOUT: source_filename = "compile_time_parameter.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @C.val = internal constant { i32 } { i32 5 }
+// CHECK:STDOUT: @C.val.loc13_18.1 = internal constant { i32 } { i32 5 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define ptr @_CAddress.C.Main(ptr %self) #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret ptr %self
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CCallRead.Main() #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc13_16.3.temp = alloca { i32 }, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_16.3.temp)
+// CHECK:STDOUT:   %.loc13_16.4.n = getelementptr inbounds nuw i8, ptr %.loc13_16.3.temp, i64 0
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc13_16.3.temp, ptr align 4 @C.val.loc13_18.1, i64 4, i1 false)
+// CHECK:STDOUT:   %C.Address.call = call ptr @_CAddress.C.Main(ptr %.loc13_16.3.temp)
+// CHECK:STDOUT:   %Read.call = call i32 @_CRead.Main.ddfbcc496363feb6()
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CRead.Main.ddfbcc496363feb6() #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc10_41.3 = load i32, ptr @C.val, align 4
+// CHECK:STDOUT:   ret i32 %.loc10_41.3
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

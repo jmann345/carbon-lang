@@ -293,11 +293,15 @@ auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
   // Lower the instruction, so that it refers to the object that this function
   // makes. The constant refers to a read-only copy of the object, which is left
   // for what is never lowered: the constant itself as an operand, a call to a
-  // `musteval` function, and an instruction of a kind that isn't lowered.
+  // `musteval` function, a compile-time parameter, whose object is not made in
+  // this function, and an instruction of a kind that isn't lowered.
   if (const_ir == &sem_ir() && const_inst_id == inst_id) {
     return true;
   }
   auto inst = sem_ir().insts().Get(inst_id);
+  if (auto binding = inst.TryAs<SemIR::SymbolicBinding>()) {
+    return !binding->value_id.has_value();
+  }
   if (auto call = inst.TryAs<SemIR::Call>()) {
     auto callee = SemIR::GetCallee(sem_ir(), call->callee_id);
     if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {

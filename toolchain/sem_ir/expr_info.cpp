@@ -484,10 +484,16 @@ auto RefersToTemporary(const File& sem_ir, InstId const_inst_id) -> bool {
       worklist.push_back(addr_of->lvalue_id);
     } else if (auto bound_method = inst.TryAs<BoundMethod>()) {
       worklist.push_back(bound_method->object_id);
-    } else if (auto aggregate = inst.TryAs<AnyAggregateValue>();
-               aggregate && visited.Insert(inst_id).is_inserted()) {
-      llvm::append_range(worklist,
-                         sem_ir.inst_blocks().Get(aggregate->elements_id));
+    } else if (auto aggregate = inst.TryAs<AnyAggregateValue>()) {
+      if (visited.Insert(inst_id).is_inserted()) {
+        llvm::append_range(worklist,
+                           sem_ir.inst_blocks().Get(aggregate->elements_id));
+      }
+    } else if (auto pack = inst.TryAs<PackValue>()) {
+      if (visited.Insert(inst_id).is_inserted()) {
+        llvm::append_range(worklist,
+                           sem_ir.inst_blocks().Get(pack->elements_id));
+      }
     }
   }
   return false;

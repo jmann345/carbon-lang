@@ -61,8 +61,8 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
 
 // Returns whether the constant instruction `const_inst_id` refers to a
 // temporary object: it is a reference to one or to a part of one, the address
-// of one, a method that is bound to one, or an aggregate that holds such an
-// address.
+// of one, a method that is bound to one, or an aggregate or a pack that holds
+// such an address.
 //
 // Such a constant says what is known about the object at compile time. It is
 // not the object: each evaluation of a `Temporary` makes one, so two of them

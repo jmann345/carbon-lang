@@ -52,7 +52,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT:   call void @"_COp.String.Core:AddWith.031c1d1c7540fb09.Core"(ptr %s.var, ptr %a, ptr %b), !dbg !27
 // CHECK:STDOUT:   call void @"_COp.StringBuf.Core:AddAssignWith.031c1d1c7540fb09.Core"(ptr %s.var, ptr @String.val.String.val), !dbg !30
 // CHECK:STDOUT:   %StringBuf.Size.call = call i64 @_CSize.StringBuf.Core(ptr %s.var), !dbg !31
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28883e36e3102f46(ptr %s.var), !dbg !26
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %s.var), !dbg !26
 // CHECK:STDOUT:   ret i64 %StringBuf.Size.call, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -74,8 +74,8 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT:   call void @"_COp.String.Core:AddWith.031c1d1c7540fb09.Core"(ptr %.loc27_29.1.temp, ptr %a, ptr %a), !dbg !40
 // CHECK:STDOUT:   call void @"_COp.StringBuf.Core:AddWith.031c1d1c7540fb09.Core"(ptr %s.var, ptr %.loc27_29.1.temp, ptr %a), !dbg !40
 // CHECK:STDOUT:   %StringBuf.Size.call = call i64 @_CSize.StringBuf.Core(ptr %s.var), !dbg !44
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28883e36e3102f46(ptr %.loc27_29.1.temp), !dbg !40
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28883e36e3102f46(ptr %s.var), !dbg !39
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %.loc27_29.1.temp), !dbg !40
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %s.var), !dbg !39
 // CHECK:STDOUT:   ret i64 %StringBuf.Size.call, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -90,7 +90,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT:   call void @"_COp.String.Core:AddWith.031c1d1c7540fb09.Core"(ptr %.loc36_33.1.text, ptr %a, ptr %a), !dbg !53
 // CHECK:STDOUT:   %.loc37_11.1.text = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !57
 // CHECK:STDOUT:   %StringBuf.Size.call = call i64 @_CSize.StringBuf.Core(ptr %.loc37_11.1.text), !dbg !57
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.29e47425df52b0a1(ptr %h.var), !dbg !52
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e7cd3d2f6119076(ptr %h.var), !dbg !52
 // CHECK:STDOUT:   ret i64 %StringBuf.Size.call, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -98,7 +98,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: define weak_odr void @"_COp.8192ac0493e3e7c8:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc36_3.1.text = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !62
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28883e36e3102f46(ptr %.loc36_3.1.text), !dbg !62
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %.loc36_3.1.text), !dbg !62
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -106,7 +106,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !64 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc36_3.1.text = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28883e36e3102f46(ptr %.loc36_3.1.text), !dbg !66
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %.loc36_3.1.text), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -114,20 +114,20 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.28883e36e3102f46(ptr %t) #0 !dbg !69 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.27af2ee86a79f86e(ptr %t) #0 !dbg !69 {
 // CHECK:STDOUT:   call void @"_COp.StringBuf.Core:DestroyImpl.Core"(ptr %t), !dbg !72
 // CHECK:STDOUT:   ret void, !dbg !74
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.29e47425df52b0a1(ptr %t) #0 !dbg !76 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e7cd3d2f6119076(ptr %t) #0 !dbg !76 {
 // CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.28883e36e3102f46, { 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.27af2ee86a79f86e, { 4, 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -180,12 +180,12 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: !66 = !DILocation(line: 36, column: 3, scope: !64)
 // CHECK:STDOUT: !67 = !{!65}
 // CHECK:STDOUT: !68 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.28883e36e3102f46", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
+// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.27af2ee86a79f86e", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
 // CHECK:STDOUT: !70 = !DILocalVariable(arg: 1, scope: !69, type: !8)
 // CHECK:STDOUT: !72 = !DILocation(line: 33, column: 5, scope: !69)
 // CHECK:STDOUT: !74 = !DILocation(line: 32, column: 1, scope: !69)
 // CHECK:STDOUT: !75 = !{!70}
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.29e47425df52b0a1", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !82)
+// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e7cd3d2f6119076", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !82)
 // CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !8)
 // CHECK:STDOUT: !80 = !DILocation(line: 34, column: 5, scope: !76)
 // CHECK:STDOUT: !81 = !DILocation(line: 32, column: 1, scope: !76)

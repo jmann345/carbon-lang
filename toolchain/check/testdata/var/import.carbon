@@ -75,7 +75,8 @@ var a: () = a_ref;
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Implicit.a_ref: ref %empty_tuple.type = import_ref Implicit//default, a_ref, loaded [concrete = %a_ref.var]
-// CHECK:STDOUT:   %a_ref.var: ref %empty_tuple.type = var_storage constants.%a_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Implicit.import_ref.cca: %pattern_type = import_ref Implicit//default, loc4_1, loaded [concrete = constants.%a_ref.var_patt]
+// CHECK:STDOUT:   %a_ref.var: ref %empty_tuple.type = var_storage %Implicit.import_ref.cca [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

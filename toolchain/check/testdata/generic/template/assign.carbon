@@ -121,36 +121,36 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:     %.052: ref %Copyable = assign_storage %.328
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.b81: ref %Copyable = splice_block %.328 {
+// CHECK:STDOUT:     %.9e4: ref %Copyable = splice_block %.328 {
 // CHECK:STDOUT:       assign %.052, @SetC.%Copyable.Make.call
 // CHECK:STDOUT:       finish_assign %.328, %.052
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.332: ref %Copyable = splice_block %.b81 {}
+// CHECK:STDOUT:     %.0a4: ref %Copyable = splice_block %.9e4 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3d4: ref %Copyable = splice_block %.40b {
+// CHECK:STDOUT:     %.3d4d: ref %Copyable = splice_block %.40b {
 // CHECK:STDOUT:       %.23c: ref %HolderB = specific_inst @SetC.%t.ref, @SetC(%HolderB)
 // CHECK:STDOUT:       %c.ref.1b5: %HolderB.elem.1bf = name_ref c, @HolderB.%field_decl.loc12_36 [concrete = @HolderB.%field_decl.loc12_36]
 // CHECK:STDOUT:       %.40b: ref %Copyable = class_element_access %.23c, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.assign_storage.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.a86: ref %Copyable = assign_storage %.3d4
+// CHECK:STDOUT:     %.a86: ref %Copyable = assign_storage %.3d4d
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.928: ref %Copyable = splice_block %.3d4 {
+// CHECK:STDOUT:     %.013: ref %Copyable = splice_block %.3d4d {
 // CHECK:STDOUT:       assign %.a86, @SetC.%Copyable.Make.call
-// CHECK:STDOUT:       finish_assign %.3d4, %.a86
+// CHECK:STDOUT:       finish_assign %.3d4d, %.a86
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.9c4: ref %Copyable = splice_block %.928 {}
+// CHECK:STDOUT:     %.8f5: ref %Copyable = splice_block %.013 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}

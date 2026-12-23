@@ -165,18 +165,18 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %return.patt.aa2: %pattern_type.5bc = return_slot_pattern %return.param_patt.f50, %Flag [concrete]
 // CHECK:STDOUT:   %MakeOn.type: type = fn_type @MakeOn [concrete]
 // CHECK:STDOUT:   %MakeOn: %MakeOn.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.77d: %Copy.type = facet_value %Flag, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f4c: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.77d) [concrete]
-// CHECK:STDOUT:   %.22b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f4c, %Copy.facet.77d [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound.47a: <bound method> = bound_method %Flag.val.df6, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.4d8: %Copy.type = facet_value %Flag, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.edd: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.4d8) [concrete]
+// CHECK:STDOUT:   %.c0d: type = fn_type_with_self_type %Copy.WithSelf.Op.type.edd, %Copy.facet.4d8 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound.30d: <bound method> = bound_method %Flag.val.df6, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT:   %RoundTrip.type: type = fn_type @RoundTrip [concrete]
 // CHECK:STDOUT:   %RoundTrip: %RoundTrip.type = struct_value () [concrete]
 // CHECK:STDOUT:   %f.patt: %pattern_type.5bc = ref_binding_pattern f [concrete]
 // CHECK:STDOUT:   %f.var_patt: %pattern_type.5bc = var_pattern %f.patt [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound.085: <bound method> = bound_method %Flag.val.865, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound.759: <bound method> = bound_method %Flag.val.865, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -205,8 +205,8 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Flag.ref.loc11_30: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
 // CHECK:STDOUT:   %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %On.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound.47a]
+// CHECK:STDOUT:   %impl.elem0: %.c0d = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %On.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound.30d]
 // CHECK:STDOUT:   %.loc11_16.1: ref %Flag = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Flag to %.loc11_16.1 = call %bound_method(%On.ref) [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:   return %Copy.WithSelf.Op.call to %return.param
@@ -217,8 +217,8 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %f.var: ref %Flag = var_storage %f.var_patt
 // CHECK:STDOUT:   %Flag.ref.loc17_17: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
 // CHECK:STDOUT:   %Off.ref: %Flag = name_ref Off, @Flag.%Off [concrete = constants.%Flag.val.865]
-// CHECK:STDOUT:   %impl.elem0.loc17: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
-// CHECK:STDOUT:   %bound_method.loc17: <bound method> = bound_method %Off.ref, %impl.elem0.loc17 [concrete = constants.%Copy.WithSelf.Op.bound.085]
+// CHECK:STDOUT:   %impl.elem0.loc17: %.c0d = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %bound_method.loc17: <bound method> = bound_method %Off.ref, %impl.elem0.loc17 [concrete = constants.%Copy.WithSelf.Op.bound.759]
 // CHECK:STDOUT:   %.loc17: ref %Flag = splice_block %f.var {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc17: init %Flag to %.loc17 = call %bound_method.loc17(%Off.ref) [concrete = constants.%Flag.val.865]
 // CHECK:STDOUT:   assign %f.var, %Copy.WithSelf.Op.call.loc17
@@ -231,15 +231,15 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %f.ref.loc18: ref %Flag = name_ref f, %f
 // CHECK:STDOUT:   %Flag.ref.loc18: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
 // CHECK:STDOUT:   %On.ref: %Flag = name_ref On, @Flag.%On [concrete = constants.%Flag.val.df6]
-// CHECK:STDOUT:   %impl.elem0.loc18: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
-// CHECK:STDOUT:   %bound_method.loc18: <bound method> = bound_method %On.ref, %impl.elem0.loc18 [concrete = constants.%Copy.WithSelf.Op.bound.47a]
+// CHECK:STDOUT:   %impl.elem0.loc18: %.c0d = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %bound_method.loc18: <bound method> = bound_method %On.ref, %impl.elem0.loc18 [concrete = constants.%Copy.WithSelf.Op.bound.30d]
 // CHECK:STDOUT:   %.loc18: ref %Flag = assign_storage %f.ref.loc18
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc18: init %Flag to %.loc18 = call %bound_method.loc18(%On.ref) [concrete = constants.%Flag.val.df6]
 // CHECK:STDOUT:   assign %.loc18, %Copy.WithSelf.Op.call.loc18
 // CHECK:STDOUT:   finish_assign %f.ref.loc18, %.loc18
 // CHECK:STDOUT:   %f.ref.loc19: ref %Flag = name_ref f, %f
 // CHECK:STDOUT:   %.loc19: %Flag = acquire_value %f.ref.loc19
-// CHECK:STDOUT:   %impl.elem0.loc19: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0.loc19: %.c0d = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method.loc19: <bound method> = bound_method %.loc19, %impl.elem0.loc19
 // CHECK:STDOUT:   %.loc16_19.1: ref %Flag = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc19: init %Flag to %.loc16_19.1 = call %bound_method.loc19(%.loc19)
@@ -263,8 +263,8 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Optional.generic: %Optional.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
-// CHECK:STDOUT:   %Optional.Some.type.433: type = fn_type @Optional.Some, @Optional(%T.67d) [symbolic]
-// CHECK:STDOUT:   %Optional.Some.ab1: %Optional.Some.type.433 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Optional.Some.type.640: type = fn_type @Optional.Some, @Optional(%T.67d) [symbolic]
+// CHECK:STDOUT:   %Optional.Some.2ea: %Optional.Some.type.640 = struct_value () [symbolic]
 // CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %To.fe9: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -282,43 +282,43 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.ece: type = custom_layout_type {size=4, align=4, .Some@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.023: type = struct_type {.discriminant: %u1, .payload: %.ece} [concrete]
-// CHECK:STDOUT:   %Optional.Some.type.ff7: type = fn_type @Optional.Some, @Optional(%i32) [concrete]
-// CHECK:STDOUT:   %Optional.Some.fb2: %Optional.Some.type.ff7 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.Some.type.431: type = fn_type @Optional.Some, @Optional(%i32) [concrete]
+// CHECK:STDOUT:   %Optional.Some.948: %Optional.Some.type.431 = struct_value () [concrete]
 // CHECK:STDOUT:   %uninit.96b: %.ece = uninitialized_value [concrete]
 // CHECK:STDOUT:   %Optional.val.067: %Optional.4ff = struct_value (%int_1.5c2, %uninit.96b) [concrete]
 // CHECK:STDOUT:   %my_opt.patt: %pattern_type.9de = ref_binding_pattern my_opt [concrete]
 // CHECK:STDOUT:   %my_opt.var_patt: %pattern_type.9de = var_pattern %my_opt.patt [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.2c6: %Copy.type = facet_value %Optional.4ff, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.e63: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.2c6) [concrete]
-// CHECK:STDOUT:   %.0e3: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e63, %Copy.facet.2c6 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Optional.val.067, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.9c1: %Copy.type = facet_value %Optional.4ff, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.4f3: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.9c1) [concrete]
+// CHECK:STDOUT:   %.9e0: type = fn_type_with_self_type %Copy.WithSelf.Op.type.4f3, %Copy.facet.9c1 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Optional.val.067, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT:   %int_42.20e: Core.IntLiteral = int_value 42 [concrete]
-// CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Optional.Some.fb2, @Optional.Some(%i32) [concrete]
+// CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Optional.Some.948, @Optional.Some(%i32) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%To.fe9) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.71e: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%To.fe9) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.4a8: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.71e = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.c2c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.2dc, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.972: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet.972) [concrete]
-// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet.972 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.595: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.3d1: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method.29e: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.3d1 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.778: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet.972) [concrete]
+// CHECK:STDOUT:   %.8ee: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.778, %ImplicitAs.facet.972 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e85: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c73: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.e85 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5c1: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c73 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.54a: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c73, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.b8d: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.54a [concrete]
 // CHECK:STDOUT:   %int_42.db5: %i32 = int_value 42 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl.0a5 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.0ad: @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.71e) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.4a8)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0ad), @Core.IntLiteral.as.ImplicitAs.impl.0a5 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generated {
-// CHECK:STDOUT:   %Optional.Some.decl: @Optional.%Optional.Some.type (%Optional.Some.type.433) = fn_decl @Optional.Some [symbolic = @Optional.%Optional.Some (constants.%Optional.Some.ab1)] {
+// CHECK:STDOUT:   %Optional.Some.decl: @Optional.%Optional.Some.type (%Optional.Some.type.640) = fn_decl @Optional.Some [symbolic = @Optional.%Optional.Some (constants.%Optional.Some.2ea)] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -348,7 +348,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %.loc14_44: %Optional.4ff = specific_constant @Optional.%None, @Optional(constants.%i32) [concrete = constants.%Optional.val.067]
 // CHECK:STDOUT:   %None.ref.loc14: %Optional.4ff = name_ref None, %.loc14_44 [concrete = constants.%Optional.val.067]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0.loc14: %.0e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0.loc14: %.9e0 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method.loc14: <bound method> = bound_method %None.ref.loc14, %impl.elem0.loc14 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %.loc14_3: ref %Optional.4ff = splice_block %my_opt.var {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc14: init %Optional.4ff to %.loc14_3 = call %bound_method.loc14(%None.ref.loc14) [concrete = constants.%Optional.val.067]
@@ -367,15 +367,15 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Optional.ref.loc15: %Optional.type = name_ref Optional, file.%Optional.decl [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:   %i32.loc15: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %Optional.loc15: type = class_type @Optional, @Optional(constants.%i32) [concrete = constants.%Optional.4ff]
-// CHECK:STDOUT:   %.loc15_25: %Optional.Some.type.ff7 = specific_constant generated.%Optional.Some.decl, @Optional(constants.%i32) [concrete = constants.%Optional.Some.fb2]
-// CHECK:STDOUT:   %Some.ref: %Optional.Some.type.ff7 = name_ref Some, %.loc15_25 [concrete = constants.%Optional.Some.fb2]
+// CHECK:STDOUT:   %.loc15_25: %Optional.Some.type.431 = specific_constant generated.%Optional.Some.decl, @Optional(constants.%i32) [concrete = constants.%Optional.Some.948]
+// CHECK:STDOUT:   %Some.ref: %Optional.Some.type.431 = name_ref Some, %.loc15_25 [concrete = constants.%Optional.Some.948]
 // CHECK:STDOUT:   %int_42: Core.IntLiteral = int_value 42 [concrete = constants.%int_42.20e]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%i32) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %.loc15_10: ref %Optional.4ff = assign_storage %my_opt.ref.loc15
-// CHECK:STDOUT:   %impl.elem0.loc15: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
-// CHECK:STDOUT:   %bound_method.loc15_31.1: <bound method> = bound_method %int_42, %impl.elem0.loc15 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.595]
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc15, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.3d1]
-// CHECK:STDOUT:   %bound_method.loc15_31.2: <bound method> = bound_method %int_42, %specific_fn [concrete = constants.%bound_method.29e]
+// CHECK:STDOUT:   %impl.elem0.loc15: %.8ee = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c73]
+// CHECK:STDOUT:   %bound_method.loc15_31.1: <bound method> = bound_method %int_42, %impl.elem0.loc15 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5c1]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc15, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.54a]
+// CHECK:STDOUT:   %bound_method.loc15_31.2: <bound method> = bound_method %int_42, %specific_fn [concrete = constants.%bound_method.b8d]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc15_31.2(%int_42) [concrete = constants.%int_42.db5]
 // CHECK:STDOUT:   %.loc15_31.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_42.db5]
 // CHECK:STDOUT:   %.loc15_31.2: %i32 = converted %int_42, %.loc15_31.1 [concrete = constants.%int_42.db5]
@@ -388,7 +388,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Optional.loc18: type = class_type @Optional, @Optional(constants.%i32) [concrete = constants.%Optional.4ff]
 // CHECK:STDOUT:   %.loc18_25: %Optional.4ff = specific_constant @Optional.%None, @Optional(constants.%i32) [concrete = constants.%Optional.val.067]
 // CHECK:STDOUT:   %None.ref.loc18: %Optional.4ff = name_ref None, %.loc18_25 [concrete = constants.%Optional.val.067]
-// CHECK:STDOUT:   %impl.elem0.loc18: %.0e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0.loc18: %.9e0 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method.loc18: <bound method> = bound_method %None.ref.loc18, %impl.elem0.loc18 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %.loc18_10: ref %Optional.4ff = assign_storage %my_opt.ref.loc18
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc18: init %Optional.4ff to %.loc18_10 = call %bound_method.loc18(%None.ref.loc18) [concrete = constants.%Optional.val.067]
@@ -396,7 +396,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   finish_assign %my_opt.ref.loc18, %.loc18_10
 // CHECK:STDOUT:   %my_opt.ref.loc19: ref %Optional.4ff = name_ref my_opt, %my_opt
 // CHECK:STDOUT:   %.loc19: %Optional.4ff = acquire_value %my_opt.ref.loc19
-// CHECK:STDOUT:   %impl.elem0.loc19: %.0e3 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0.loc19: %.9e0 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method.loc19: <bound method> = bound_method %.loc19, %impl.elem0.loc19
 // CHECK:STDOUT:   %.loc13_30.1: ref %Optional.4ff = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call.loc19: init %Optional.4ff to %.loc13_30.1 = call %bound_method.loc19(%.loc19)
@@ -442,13 +442,13 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %.d43: type = custom_layout_type {size=16, align=8, .Both@0: %tuple.type.fc1} [concrete]
 // CHECK:STDOUT:   %uninit.1e4: %.d43 = uninitialized_value [concrete]
 // CHECK:STDOUT:   %Pair.val.34a: %Pair.e38 = struct_value (%int_1.5c2, %uninit.1e4) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.af9: %Copy.type = facet_value %Pair.e38, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.ccd: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.af9) [concrete]
-// CHECK:STDOUT:   %.ccc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.ccd, %Copy.facet.af9 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Pair.val.34a, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.37b: %Copy.type = facet_value %Pair.e38, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.a55: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.37b) [concrete]
+// CHECK:STDOUT:   %.666: type = fn_type_with_self_type %Copy.WithSelf.Op.type.a55, %Copy.facet.37b [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Pair.val.34a, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -473,7 +473,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %.loc13_49: %Pair.e38 = specific_constant @Pair.%Neither, @Pair(constants.%i64) [concrete = constants.%Pair.val.34a]
 // CHECK:STDOUT:   %Neither.ref: %Pair.e38 = name_ref Neither, %.loc13_49 [concrete = constants.%Pair.val.34a]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.ccc = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.666 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %Neither.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %.loc13_29.1: ref %Pair.e38 = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Pair.e38 to %.loc13_29.1 = call %bound_method(%Neither.ref) [concrete = constants.%Pair.val.34a]
@@ -566,12 +566,12 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.9e0: <witness> = lookup_impl_witness %Opt.d9a, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet.815: %Copy.type = facet_value %Opt.d9a, (%Copy.lookup_impl_witness.9e0) [symbolic]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7d7: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.815) [symbolic]
-// CHECK:STDOUT:   %.11b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.7d7, %Copy.facet.815 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.d07: %.11b = impl_witness_access %Copy.lookup_impl_witness.9e0, element0 [symbolic]
-// CHECK:STDOUT:   %bound_method.011: <bound method> = bound_method %Opt.val.ae4, %impl.elem0.d07 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.be0: <specific function> = specific_impl_function %impl.elem0.d07, @Copy.WithSelf.Op.1(%Copy.facet.815) [symbolic]
-// CHECK:STDOUT:   %bound_method.d2d: <bound method> = bound_method %Opt.val.ae4, %specific_impl_fn.be0 [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.9dd: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.815) [symbolic]
+// CHECK:STDOUT:   %.a6e: type = fn_type_with_self_type %Copy.WithSelf.Op.type.9dd, %Copy.facet.815 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.22a: %.a6e = impl_witness_access %Copy.lookup_impl_witness.9e0, element0 [symbolic]
+// CHECK:STDOUT:   %bound_method.7b9: <bound method> = bound_method %Opt.val.ae4, %impl.elem0.22a [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.f98: <specific function> = specific_impl_function %impl.elem0.22a, @Copy.WithSelf.Op.1(%Copy.facet.815) [symbolic]
+// CHECK:STDOUT:   %bound_method.a02: <bound method> = bound_method %Opt.val.ae4, %specific_impl_fn.f98 [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Opt.90b: type = class_type @Opt, @Opt(%i32) [concrete]
@@ -588,13 +588,13 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %uninit.96b: %.ece = uninitialized_value [concrete]
 // CHECK:STDOUT:   %Opt.val.306: %Opt.90b = struct_value (%int_1.5c2, %uninit.96b) [concrete]
 // CHECK:STDOUT:   %Make.specific_fn: <specific function> = specific_function %Make, @Make(%i32) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.c9e: %Copy.type = facet_value %Opt.90b, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.4f5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.c9e) [concrete]
-// CHECK:STDOUT:   %.419: type = fn_type_with_self_type %Copy.WithSelf.Op.type.4f5, %Copy.facet.c9e [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Opt.val.306, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.650: %Copy.type = facet_value %Opt.90b, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.e88: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.650) [concrete]
+// CHECK:STDOUT:   %.d97: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e88, %Copy.facet.650 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Opt.val.306, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -645,12 +645,12 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %Opt.val: @Make.%Opt.loc13_34.1 (%Opt.d9a) = struct_value (constants.%int_1.5c2, %uninit) [symbolic = %Opt.val (constants.%Opt.val.ae4)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %Opt.loc13_34.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.9e0)]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %Opt.loc13_34.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.815)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.7d7)]
-// CHECK:STDOUT:   %.loc13_51.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc13_51.3 (constants.%.11b)]
-// CHECK:STDOUT:   %impl.elem0.loc13_51.2: @Make.%.loc13_51.3 (%.11b) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_51.2 (constants.%impl.elem0.d07)]
-// CHECK:STDOUT:   %bound_method.loc13_51.3: <bound method> = bound_method %Opt.val, %impl.elem0.loc13_51.2 [symbolic = %bound_method.loc13_51.3 (constants.%bound_method.011)]
-// CHECK:STDOUT:   %specific_impl_fn.loc13_51.2: <specific function> = specific_impl_function %impl.elem0.loc13_51.2, @Copy.WithSelf.Op.1(%Copy.facet) [symbolic = %specific_impl_fn.loc13_51.2 (constants.%specific_impl_fn.be0)]
-// CHECK:STDOUT:   %bound_method.loc13_51.4: <bound method> = bound_method %Opt.val, %specific_impl_fn.loc13_51.2 [symbolic = %bound_method.loc13_51.4 (constants.%bound_method.d2d)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.9dd)]
+// CHECK:STDOUT:   %.loc13_51.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc13_51.3 (constants.%.a6e)]
+// CHECK:STDOUT:   %impl.elem0.loc13_51.2: @Make.%.loc13_51.3 (%.a6e) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_51.2 (constants.%impl.elem0.22a)]
+// CHECK:STDOUT:   %bound_method.loc13_51.3: <bound method> = bound_method %Opt.val, %impl.elem0.loc13_51.2 [symbolic = %bound_method.loc13_51.3 (constants.%bound_method.7b9)]
+// CHECK:STDOUT:   %specific_impl_fn.loc13_51.2: <specific function> = specific_impl_function %impl.elem0.loc13_51.2, @Copy.WithSelf.Op.1(%Copy.facet) [symbolic = %specific_impl_fn.loc13_51.2 (constants.%specific_impl_fn.f98)]
+// CHECK:STDOUT:   %bound_method.loc13_51.4: <bound method> = bound_method %Opt.val, %specific_impl_fn.loc13_51.2 [symbolic = %bound_method.loc13_51.4 (constants.%bound_method.a02)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @Make.%Opt.loc13_34.1 (%Opt.d9a) {
 // CHECK:STDOUT:   !entry:
@@ -659,10 +659,10 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:     %Opt.loc13_50: type = class_type @Opt, @Opt(constants.%T.67d) [symbolic = %Opt.loc13_34.1 (constants.%Opt.d9a)]
 // CHECK:STDOUT:     %.loc13_51.1: @Make.%Opt.loc13_34.1 (%Opt.d9a) = specific_constant @Opt.%None, @Opt(constants.%T.67d) [symbolic = %Opt.val (constants.%Opt.val.ae4)]
 // CHECK:STDOUT:     %None.ref: @Make.%Opt.loc13_34.1 (%Opt.d9a) = name_ref None, %.loc13_51.1 [symbolic = %Opt.val (constants.%Opt.val.ae4)]
-// CHECK:STDOUT:     %impl.elem0.loc13_51.1: @Make.%.loc13_51.3 (%.11b) = impl_witness_access constants.%Copy.lookup_impl_witness.9e0, element0 [symbolic = %impl.elem0.loc13_51.2 (constants.%impl.elem0.d07)]
-// CHECK:STDOUT:     %bound_method.loc13_51.1: <bound method> = bound_method %None.ref, %impl.elem0.loc13_51.1 [symbolic = %bound_method.loc13_51.3 (constants.%bound_method.011)]
-// CHECK:STDOUT:     %specific_impl_fn.loc13_51.1: <specific function> = specific_impl_function %impl.elem0.loc13_51.1, @Copy.WithSelf.Op.1(constants.%Copy.facet.815) [symbolic = %specific_impl_fn.loc13_51.2 (constants.%specific_impl_fn.be0)]
-// CHECK:STDOUT:     %bound_method.loc13_51.2: <bound method> = bound_method %None.ref, %specific_impl_fn.loc13_51.1 [symbolic = %bound_method.loc13_51.4 (constants.%bound_method.d2d)]
+// CHECK:STDOUT:     %impl.elem0.loc13_51.1: @Make.%.loc13_51.3 (%.a6e) = impl_witness_access constants.%Copy.lookup_impl_witness.9e0, element0 [symbolic = %impl.elem0.loc13_51.2 (constants.%impl.elem0.22a)]
+// CHECK:STDOUT:     %bound_method.loc13_51.1: <bound method> = bound_method %None.ref, %impl.elem0.loc13_51.1 [symbolic = %bound_method.loc13_51.3 (constants.%bound_method.7b9)]
+// CHECK:STDOUT:     %specific_impl_fn.loc13_51.1: <specific function> = specific_impl_function %impl.elem0.loc13_51.1, @Copy.WithSelf.Op.1(constants.%Copy.facet.815) [symbolic = %specific_impl_fn.loc13_51.2 (constants.%specific_impl_fn.f98)]
+// CHECK:STDOUT:     %bound_method.loc13_51.2: <bound method> = bound_method %None.ref, %specific_impl_fn.loc13_51.1 [symbolic = %bound_method.loc13_51.4 (constants.%bound_method.a02)]
 // CHECK:STDOUT:     %.loc13_34.1: ref @Make.%Opt.loc13_34.1 (%Opt.d9a) = splice_block %return.param {}
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Make.%Opt.loc13_34.1 (%Opt.d9a) to %.loc13_34.1 = call %bound_method.loc13_51.2(%None.ref)
 // CHECK:STDOUT:     return %Copy.WithSelf.Op.call to %return.param
@@ -704,13 +704,13 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %.loc13_51.2 => constants.%.ece
 // CHECK:STDOUT:   %uninit => constants.%uninit.96b
 // CHECK:STDOUT:   %Opt.val => constants.%Opt.val.306
-// CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.bab
-// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.c9e
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.4f5
-// CHECK:STDOUT:   %.loc13_51.3 => constants.%.419
-// CHECK:STDOUT:   %impl.elem0.loc13_51.2 => constants.%Copy.WithSelf.Op.416
+// CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.579
+// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.650
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.e88
+// CHECK:STDOUT:   %.loc13_51.3 => constants.%.d97
+// CHECK:STDOUT:   %impl.elem0.loc13_51.2 => constants.%Copy.WithSelf.Op.5ce
 // CHECK:STDOUT:   %bound_method.loc13_51.3 => constants.%Copy.WithSelf.Op.bound
-// CHECK:STDOUT:   %specific_impl_fn.loc13_51.2 => constants.%Copy.WithSelf.Op.416
+// CHECK:STDOUT:   %specific_impl_fn.loc13_51.2 => constants.%Copy.WithSelf.Op.5ce
 // CHECK:STDOUT:   %bound_method.loc13_51.4 => constants.%Copy.WithSelf.Op.bound
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -724,12 +724,12 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %.97d: Core.Form = init_form %Flag [concrete]
 // CHECK:STDOUT:   %return.param_patt.f50: %pattern_type.5bc = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.aa2: %pattern_type.5bc = return_slot_pattern %return.param_patt.f50, %Flag [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.77d: %Copy.type = facet_value %Flag, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f4c: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.77d) [concrete]
-// CHECK:STDOUT:   %.22b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f4c, %Copy.facet.77d [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.4d8: %Copy.type = facet_value %Flag, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.edd: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.4d8) [concrete]
+// CHECK:STDOUT:   %.c0d: type = fn_type_with_self_type %Copy.WithSelf.Op.type.edd, %Copy.facet.4d8 [concrete]
 // CHECK:STDOUT:   %f.param_patt: %pattern_type.5bc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %f.patt: %pattern_type.5bc = wrapper_binding_pattern f, %f.param_patt [concrete]
 // CHECK:STDOUT:   %CopyIt.type: type = fn_type @CopyIt [concrete]
@@ -756,7 +756,7 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT: fn @CopyIt(%f.param: %Flag) -> out %return.param: %Flag {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
-// CHECK:STDOUT:   %impl.elem0: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.c0d = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %f.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc24_23.1: ref %Flag = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Flag to %.loc24_23.1 = call %bound_method(%f.ref)

@@ -141,20 +141,20 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %ptr.dcb: type = ptr_type %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ce0: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.21d: %Int.as.Copy.impl.Op.type.ce0 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.718: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.29b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.718, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.d54: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.283: %Int.as.Copy.impl.Op.type.d54 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.283, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.857: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ce0) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.21d)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.857), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Assign(%t.param: %ptr.dcb, %x.param: %ptr.a17, %y.param: %ptr.a17) {
@@ -167,7 +167,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.loc7_13.1: ref %i32 = deref %x.ref
 // CHECK:STDOUT:   %.loc7_15.1: %tuple.type.35f = tuple_literal (%.loc7_9.1, %.loc7_13.1)
 // CHECK:STDOUT:   %.loc7_9.2: %i32 = acquire_value %.loc7_9.1
-// CHECK:STDOUT:   %impl.elem0.loc7_9: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:   %impl.elem0.loc7_9: %.29b = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.283]
 // CHECK:STDOUT:   %bound_method.loc7_9.1: <bound method> = bound_method %.loc7_9.2, %impl.elem0.loc7_9
 // CHECK:STDOUT:   %specific_fn.loc7_9: <specific function> = specific_function %impl.elem0.loc7_9, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc7_9.2: <bound method> = bound_method %.loc7_9.2, %specific_fn.loc7_9
@@ -176,7 +176,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %.loc7_6.1, element0
 // CHECK:STDOUT:   %.loc7_15.2: init %i32 to %tuple.elem0 = in_place_init %Int.as.Copy.impl.Op.call.loc7_9
 // CHECK:STDOUT:   %.loc7_13.2: %i32 = acquire_value %.loc7_13.1
-// CHECK:STDOUT:   %impl.elem0.loc7_13: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:   %impl.elem0.loc7_13: %.29b = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.283]
 // CHECK:STDOUT:   %bound_method.loc7_13.1: <bound method> = bound_method %.loc7_13.2, %impl.elem0.loc7_13
 // CHECK:STDOUT:   %specific_fn.loc7_13: <specific function> = specific_function %impl.elem0.loc7_13, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc7_13.2: <bound method> = bound_method %.loc7_13.2, %specific_fn.loc7_13
@@ -220,15 +220,15 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.fac: %empty_tuple.type = splice_inst @Assign.%.loc22_5.6 [template]
 // CHECK:STDOUT:   %.adf35d.2: %C = splice_inst @Assign.%.loc23_27.3 [template]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.ce0: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.21d: %Int.as.Copy.impl.Op.type.ce0 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Copy.facet.b1b: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b1b) [concrete]
-// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet.b1b [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.718: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b1b) [concrete]
+// CHECK:STDOUT:   %.29b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.718, %Copy.facet.b1b [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.d54: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.283: %Int.as.Copy.impl.Op.type.d54 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.283, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.722: ref <instruction> = splice_block %.da6f51.2 {
 // CHECK:STDOUT:       %.da6f51.2: ref %C = class_element_access @Assign.%.loc23_5.2, element1
@@ -242,46 +242,46 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %U.67d: type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.ac707f.2: type = facet_type <@ImplicitAs, @ImplicitAs(%U.67d)> [symbolic]
 // CHECK:STDOUT:   %T.ccc: %ImplicitAs.type.ac707f.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.f60: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.67d, %T.ccc) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.0e2: %T.as_type.as.As.impl.Convert.type.f60 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.495: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.67d, %T.ccc) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.eb1: %T.as_type.as.As.impl.Convert.type.495 = struct_value () [symbolic]
 // CHECK:STDOUT:   %As.impl_witness.ea6: <witness> = impl_witness imports.%As.impl_witness_table.82d, @T.as_type.as.As.impl(%C, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %As.facet: %As.type.8b9 = facet_value %i32, (%As.impl_witness.ea6) [concrete]
-// CHECK:STDOUT:   %As.WithSelf.Convert.type.5c2: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%C, %As.facet) [concrete]
-// CHECK:STDOUT:   %.c3a: type = fn_type_with_self_type %As.WithSelf.Convert.type.5c2, %As.facet [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.800: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%C, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.63c: %T.as_type.as.As.impl.Convert.type.800 = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.63c, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %As.WithSelf.Convert.type.f32: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%C, %As.facet) [concrete]
+// CHECK:STDOUT:   %.a7d: type = fn_type_with_self_type %As.WithSelf.Convert.type.f32, %As.facet [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.4db: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%C, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.bc6: %T.as_type.as.As.impl.Convert.type.4db = struct_value () [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.bc6, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.05b: init %C = splice_block %T.as_type.as.As.impl.Convert.call.ea0 {
+// CHECK:STDOUT:     %.a3b: init %C = splice_block %T.as_type.as.As.impl.Convert.call.faf {
 // CHECK:STDOUT:       %.c75eed.2: %i32 = specific_inst @Assign.%x.ref.loc22, @Assign(%i32)
-// CHECK:STDOUT:       %impl.elem0.5544c6.2: %.c3a = impl_witness_access %As.impl_witness.ea6, element0 [concrete = %T.as_type.as.As.impl.Convert.63c]
-// CHECK:STDOUT:       %bound_method.411fe1.2: <bound method> = bound_method %.c75eed.2, %impl.elem0.5544c6.2
-// CHECK:STDOUT:       %specific_fn.c846cc.2: <specific function> = specific_function %impl.elem0.5544c6.2, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete = %T.as_type.as.As.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.33b7f6.2: <bound method> = bound_method %.c75eed.2, %specific_fn.c846cc.2
+// CHECK:STDOUT:       %impl.elem0.196632.2: %.a7d = impl_witness_access %As.impl_witness.ea6, element0 [concrete = %T.as_type.as.As.impl.Convert.bc6]
+// CHECK:STDOUT:       %bound_method.682945.2: <bound method> = bound_method %.c75eed.2, %impl.elem0.196632.2
+// CHECK:STDOUT:       %specific_fn.5a2876.2: <specific function> = specific_function %impl.elem0.196632.2, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete = %T.as_type.as.As.impl.Convert.specific_fn]
+// CHECK:STDOUT:       %bound_method.e2e54e.2: <bound method> = bound_method %.c75eed.2, %specific_fn.5a2876.2
 // CHECK:STDOUT:       %.547: ref %C = splice_block @Assign.%.loc22_5.3 {}
-// CHECK:STDOUT:       %T.as_type.as.As.impl.Convert.call.ea0: init %C to %.547 = call %bound_method.33b7f6.2(%.c75eed.2)
+// CHECK:STDOUT:       %T.as_type.as.As.impl.Convert.call.faf: init %C to %.547 = call %bound_method.e2e54e.2(%.c75eed.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.0f8: init %C = splice_block %.05b {}
+// CHECK:STDOUT:     %.339: init %C = splice_block %.a3b {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.796: init %C = splice_block %T.as_type.as.As.impl.Convert.call.247 {
+// CHECK:STDOUT:     %.fbb: init %C = splice_block %T.as_type.as.As.impl.Convert.call.c46 {
 // CHECK:STDOUT:       %.c75eed.1: %i32 = specific_inst @Assign.%x.ref.loc23, @Assign(%i32)
-// CHECK:STDOUT:       %impl.elem0.5544c6.1: %.c3a = impl_witness_access %As.impl_witness.ea6, element0 [concrete = %T.as_type.as.As.impl.Convert.63c]
-// CHECK:STDOUT:       %bound_method.411fe1.1: <bound method> = bound_method %.c75eed.1, %impl.elem0.5544c6.1
-// CHECK:STDOUT:       %specific_fn.c846cc.1: <specific function> = specific_function %impl.elem0.5544c6.1, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete = %T.as_type.as.As.impl.Convert.specific_fn]
-// CHECK:STDOUT:       %bound_method.33b7f6.1: <bound method> = bound_method %.c75eed.1, %specific_fn.c846cc.1
+// CHECK:STDOUT:       %impl.elem0.196632.1: %.a7d = impl_witness_access %As.impl_witness.ea6, element0 [concrete = %T.as_type.as.As.impl.Convert.bc6]
+// CHECK:STDOUT:       %bound_method.682945.1: <bound method> = bound_method %.c75eed.1, %impl.elem0.196632.1
+// CHECK:STDOUT:       %specific_fn.5a2876.1: <specific function> = specific_function %impl.elem0.196632.1, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete = %T.as_type.as.As.impl.Convert.specific_fn]
+// CHECK:STDOUT:       %bound_method.e2e54e.1: <bound method> = bound_method %.c75eed.1, %specific_fn.5a2876.1
 // CHECK:STDOUT:       %.da6f51.1: ref %C = class_element_access @Assign.%.loc23_5.2, element1
-// CHECK:STDOUT:       %T.as_type.as.As.impl.Convert.call.247: init %C to %.da6f51.1 = call %bound_method.33b7f6.1(%.c75eed.1)
+// CHECK:STDOUT:       %T.as_type.as.As.impl.Convert.call.c46: init %C to %.da6f51.1 = call %bound_method.e2e54e.1(%.c75eed.1)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.b6b: init %C = splice_block %.796 {}
+// CHECK:STDOUT:     %.2fa: init %C = splice_block %.fbb {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -289,10 +289,10 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.9b8: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.f60) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.0e2)]
-// CHECK:STDOUT:   %As.impl_witness_table.82d = impl_witness_table (%Core.import_ref.9b8), @T.as_type.as.As.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.857: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.ce0) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.21d)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.857), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.930: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.495) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.eb1)]
+// CHECK:STDOUT:   %As.impl_witness_table.82d = impl_witness_table (%Core.import_ref.930), @T.as_type.as.As.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Assign(%T.loc20_21.2: type) {
@@ -340,7 +340,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc23_31.1: %struct_type.n.c.269 = struct_literal (%.loc23_16.1, %.loc23_27.1)
 // CHECK:STDOUT:     %.loc23_16.2: %i32 = acquire_value %.loc23_16.1
-// CHECK:STDOUT:     %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:     %impl.elem0: %.29b = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.283]
 // CHECK:STDOUT:     %bound_method.loc23_16.1: <bound method> = bound_method %.loc23_16.2, %impl.elem0
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc23_16.2: <bound method> = bound_method %.loc23_16.2, %specific_fn

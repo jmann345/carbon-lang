@@ -40,7 +40,7 @@ fn F() {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Edible.type: type = facet_type <@Edible> [concrete]
-// CHECK:STDOUT:   %Self.e9b: %Edible.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.2f8: %Edible.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Grass: type = class_type @Grass [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
@@ -48,7 +48,7 @@ fn F() {
 // CHECK:STDOUT:   %Edible.impl_witness: <witness> = impl_witness @Grass.as.Edible.impl.%Edible.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Edible.facet: %Edible.type = facet_value %Grass, (%Edible.impl_witness) [concrete]
 // CHECK:STDOUT:   %Animal.type: type = facet_type <@Animal> [concrete]
-// CHECK:STDOUT:   %Self.a99: %Animal.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.729: %Animal.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %Food.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern Food, 0 [symbolic]
@@ -57,7 +57,7 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Eats.generic: %Eats.type.8ef = struct_value () [concrete]
 // CHECK:STDOUT:   %Eats.type.668: type = facet_type <@Eats, @Eats(%Food.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.336: %Eats.type.668 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.35a: %Eats.type.668 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.fb2: type = pattern_type %Animal.type [concrete]
 // CHECK:STDOUT:   %T.patt.a68: %pattern_type.fb2 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.5fc: %Animal.type = symbolic_binding T, 0 [symbolic]
@@ -69,7 +69,7 @@ fn F() {
 // CHECK:STDOUT:   %Eats.type.72984d.1: type = facet_type <@Eats, @Eats(%U.as_type)> [symbolic]
 // CHECK:STDOUT:   %.25fa20.1: <witness> = impl_self_witness %T.5fc, @Eats, @Eats(%U.as_type) [symbolic]
 // CHECK:STDOUT:   %Eats.impl_witness.cfa898.1: <witness> = impl_witness @T.as_type.as.Eats.impl.%Eats.impl_witness_table, @T.as_type.as.Eats.impl(%T.5fc, %U) [symbolic]
-// CHECK:STDOUT:   %Self.0c3: %Eats.type.72984d.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.36d: %Eats.type.72984d.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %require_complete.9d1: <witness> = require_complete_type %Eats.type.72984d.1 [symbolic]
 // CHECK:STDOUT:   %Eats.facet.b19: %Eats.type.72984d.1 = facet_value %T.as_type.df3, (%Eats.impl_witness.cfa898.1) [symbolic]
 // CHECK:STDOUT:   %Goat: type = class_type @Goat [concrete]
@@ -297,7 +297,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Edible {
-// CHECK:STDOUT:   %Self: %Edible.type = symbolic_binding Self, 0 [symbolic = constants.%Self.e9b]
+// CHECK:STDOUT:   %Self: %Edible.type = symbolic_binding Self, 0 [symbolic = constants.%Self.2f8]
 // CHECK:STDOUT:   %Edible.WithSelf.decl = interface_with_self_decl @Edible [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -308,7 +308,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Animal {
-// CHECK:STDOUT:   %Self: %Animal.type = symbolic_binding Self, 0 [symbolic = constants.%Self.a99]
+// CHECK:STDOUT:   %Self: %Animal.type = symbolic_binding Self, 0 [symbolic = constants.%Self.729]
 // CHECK:STDOUT:   %Animal.WithSelf.decl = interface_with_self_decl @Animal [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -324,10 +324,10 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Eats.type: type = facet_type <@Eats, @Eats(%Food.loc21_20.1)> [symbolic = %Eats.type (constants.%Eats.type.668)]
-// CHECK:STDOUT:   %Self.loc21_28.2: @Eats.%Eats.type (%Eats.type.668) = symbolic_binding Self, 1 [symbolic = %Self.loc21_28.2 (constants.%Self.336)]
+// CHECK:STDOUT:   %Self.loc21_28.2: @Eats.%Eats.type (%Eats.type.668) = symbolic_binding Self, 1 [symbolic = %Self.loc21_28.2 (constants.%Self.35a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc21_28.1: @Eats.%Eats.type (%Eats.type.668) = symbolic_binding Self, 1 [symbolic = %Self.loc21_28.2 (constants.%Self.336)]
+// CHECK:STDOUT:     %Self.loc21_28.1: @Eats.%Eats.type (%Eats.type.668) = symbolic_binding Self, 1 [symbolic = %Self.loc21_28.2 (constants.%Self.35a)]
 // CHECK:STDOUT:     %Eats.WithSelf.decl = interface_with_self_decl @Eats [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -495,7 +495,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc35_19(%self.param: ref %Goat) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Edible.WithSelf(constants.%Self.e9b) {
+// CHECK:STDOUT: specific @Edible.WithSelf(constants.%Self.2f8) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -503,7 +503,7 @@ fn F() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Animal.WithSelf(constants.%Self.a99) {
+// CHECK:STDOUT: specific @Animal.WithSelf(constants.%Self.729) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -512,7 +512,7 @@ fn F() {
 // CHECK:STDOUT:   %Food.loc21_20.1 => constants.%Food.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Eats.WithSelf(constants.%Food.67d, constants.%Self.336) {}
+// CHECK:STDOUT: specific @Eats.WithSelf(constants.%Food.67d, constants.%Self.35a) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Eats(constants.%U.as_type) {
 // CHECK:STDOUT:   %Food.patt.loc21_20.2 => constants.%Food.patt.a4c
@@ -520,7 +520,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Eats.type => constants.%Eats.type.72984d.1
-// CHECK:STDOUT:   %Self.loc21_28.2 => constants.%Self.0c3
+// CHECK:STDOUT:   %Self.loc21_28.2 => constants.%Self.36d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @T.as_type.as.Eats.impl(constants.%T.5fc, constants.%U) {
@@ -535,7 +535,7 @@ fn F() {
 // CHECK:STDOUT:   %Eats.impl_witness.loc26_49.2 => constants.%Eats.impl_witness.cfa898.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Eats.WithSelf(constants.%U.as_type, constants.%Self.336) {
+// CHECK:STDOUT: specific @Eats.WithSelf(constants.%U.as_type, constants.%Self.35a) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

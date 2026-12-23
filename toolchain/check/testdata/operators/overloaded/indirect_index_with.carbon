@@ -190,11 +190,11 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.generic: %IndirectIndexWith.type.841 = struct_value () [concrete]
 // CHECK:STDOUT:   %SubscriptType.67d: type = symbolic_binding SubscriptType, 0 [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.ea2: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.bf3: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element0, imports.%Core.ElementType [symbolic]
+// CHECK:STDOUT:   %assoc0.8ea: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element0, imports.%Core.ElementType [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: %IndirectIndexWith.type.f6b = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.688: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f) [concrete]
-// CHECK:STDOUT:   %assoc0.477: %IndirectIndexWith.assoc_type.688 = assoc_entity element0, imports.%Core.ElementType [concrete]
+// CHECK:STDOUT:   %assoc0.478: %IndirectIndexWith.assoc_type.688 = assoc_entity element0, imports.%Core.ElementType [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.c67: type = rewrite_target %.Self.frozen, @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f), element0 [symbolic_self]
 // CHECK:STDOUT:   %.Self: %IndirectIndexWith.type.f6b = symbolic_binding .Self [symbolic_self]
@@ -224,7 +224,7 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.IndirectIndexWith: %IndirectIndexWith.type.841 = import_ref Core//prelude/operators/index, IndirectIndexWith, loaded [concrete = constants.%IndirectIndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.6e3: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc0 (constants.%assoc0.bf3)]
+// CHECK:STDOUT:   %Core.import_ref.e76: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc0 (constants.%assoc0.8ea)]
 // CHECK:STDOUT:   %Core.ElementType: type = import_ref Core//prelude/operators/index, ElementType, loaded [concrete = %ElementType]
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType [concrete] {}
 // CHECK:STDOUT: }
@@ -241,8 +241,8 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:     %.Self.ref: %IndirectIndexWith.type.f6b = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc17_55.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %.loc17_55.2: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.6e3, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen) [concrete = constants.%assoc0.477]
-// CHECK:STDOUT:     %ElementType.ref: %IndirectIndexWith.assoc_type.688 = name_ref ElementType, %.loc17_55.2 [concrete = constants.%assoc0.477]
+// CHECK:STDOUT:     %.loc17_55.2: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.e76, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen) [concrete = constants.%assoc0.478]
+// CHECK:STDOUT:     %ElementType.ref: %IndirectIndexWith.assoc_type.688 = name_ref ElementType, %.loc17_55.2 [concrete = constants.%assoc0.478]
 // CHECK:STDOUT:     %rewrite.elem0.loc17_55.1: type = rewrite_target constants.%.Self.frozen, @IndirectIndexWith, @IndirectIndexWith(constants.%SubscriptType.f8f), element0 [symbolic_self = constants.%rewrite.elem0.c67]
 // CHECK:STDOUT:     %Copyable.ref: type = name_ref Copyable, file.%Copyable.decl [concrete = constants.%Copyable]
 // CHECK:STDOUT:     %rewrite.loc17_68.1 = requirement_rewrite %rewrite.elem0.loc17_55.1, %Copyable.ref [concrete]
@@ -312,16 +312,16 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.type.835: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d)> [symbolic]
 // CHECK:STDOUT:   %Self.593: %IndirectIndexWith.type.835 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.ea2: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc1.c5b: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element1, imports.%Core.Ref [symbolic]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.461: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.67d, %Self.593) [symbolic]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.3dd: %IndirectIndexWith.WithSelf.Ref.type.461 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.ea2: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element1, imports.%Core.Ref [symbolic]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.5b7: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.67d, %Self.593) [symbolic]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.59e: %IndirectIndexWith.WithSelf.Ref.type.5b7 = struct_value () [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.688: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f) [concrete]
-// CHECK:STDOUT:   %assoc1.2b3: %IndirectIndexWith.assoc_type.688 = assoc_entity element1, imports.%Core.Ref [concrete]
+// CHECK:STDOUT:   %assoc1.5b5: %IndirectIndexWith.assoc_type.688 = assoc_entity element1, imports.%Core.Ref [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.f6b = facet_value %C, (%IndirectIndexWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.907: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
-// CHECK:STDOUT:   %.fa9: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.907, %IndirectIndexWith.facet [concrete]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.670: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
+// CHECK:STDOUT:   %.9dd: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.670, %IndirectIndexWith.facet [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.type: type = fn_type @C.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref: %C.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AssignWith.type.90a: type = generic_interface_type @AssignWith [concrete]
@@ -329,8 +329,8 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.8ca: <witness> = impl_witness imports.%Copy.impl_witness_table.bb4 [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %Copyable, (%Copy.impl_witness.8ca) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.ec7: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.95c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.ec7, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.6a5: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.db8: type = fn_type_with_self_type %Copy.WithSelf.Op.type.6a5, %Copy.facet [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.type: type = fn_type @Copyable.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op: %Copyable.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -345,15 +345,15 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndirectIndexWith: %IndirectIndexWith.type.841 = import_ref Core//prelude/operators/index, IndirectIndexWith, loaded [concrete = constants.%IndirectIndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.bdf: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc1 (constants.%assoc1.c5b)]
-// CHECK:STDOUT:   %Core.Ref: @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref.type (%IndirectIndexWith.WithSelf.Ref.type.461) = import_ref Core//prelude/operators/index, Ref, loaded [symbolic = @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref (constants.%IndirectIndexWith.WithSelf.Ref.3dd)]
+// CHECK:STDOUT:   %Core.import_ref.8a4: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc1 (constants.%assoc1.ea2)]
+// CHECK:STDOUT:   %Core.Ref: @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref.type (%IndirectIndexWith.WithSelf.Ref.type.5b7) = import_ref Core//prelude/operators/index, Ref, loaded [symbolic = @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref (constants.%IndirectIndexWith.WithSelf.Ref.59e)]
 // CHECK:STDOUT:   %Main.import_ref.bdc = import_ref Main//types, loc17_49, unloaded
-// CHECK:STDOUT:   %Main.import_ref.2b0: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.2b0), @C.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.ead: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.ead), @C.as.IndirectIndexWith.impl [concrete]
 // CHECK:STDOUT:   %Core.AssignWith: %AssignWith.type.90a = import_ref Core//prelude/operators/assign, AssignWith, loaded [concrete = constants.%AssignWith.generic]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
-// CHECK:STDOUT:   %Main.import_ref.b8e: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.b8e), @Copyable.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.3e9: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.3e9), @Copyable.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C, %s.param: %SubscriptType.f8f, %v.param: %Copyable) -> ref %Copyable {
@@ -363,14 +363,14 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.ref.loc8: %IndirectIndexWith.type.841 = name_ref IndirectIndexWith, imports.%Core.IndirectIndexWith [concrete = constants.%IndirectIndexWith.generic]
 // CHECK:STDOUT:   %SubscriptType.ref.loc8: type = name_ref SubscriptType, imports.%Main.SubscriptType [concrete = constants.%SubscriptType.f8f]
 // CHECK:STDOUT:   %IndirectIndexWith.type.loc8: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(constants.%SubscriptType.f8f)> [concrete = constants.%IndirectIndexWith.type.f6b]
-// CHECK:STDOUT:   %.loc8_43: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.bdf, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %Ref.ref.loc8: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc8_43 [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %impl.elem1.loc8: %.fa9 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %.loc8_43: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.8a4, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %Ref.ref.loc8: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc8_43 [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %impl.elem1.loc8: %.9dd = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method.loc8_4: <bound method> = bound_method %c.ref.loc8, %impl.elem1.loc8
 // CHECK:STDOUT:   %s.ref.loc8: %SubscriptType.f8f = name_ref s, %s
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.call.loc8: ref %Copyable = call %bound_method.loc8_4(%c.ref.loc8, %s.ref.loc8)
 // CHECK:STDOUT:   %v.ref: %Copyable = name_ref v, %v
-// CHECK:STDOUT:   %impl.elem0: %.95c = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %impl.elem0: %.db8 = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc8_54: <bound method> = bound_method %v.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc8_52: ref %Copyable = assign_storage %C.as.IndirectIndexWith.impl.Ref.call.loc8
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc8_52 = call %bound_method.loc8_54(%v.ref)
@@ -381,9 +381,9 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.ref.loc9: %IndirectIndexWith.type.841 = name_ref IndirectIndexWith, imports.%Core.IndirectIndexWith [concrete = constants.%IndirectIndexWith.generic]
 // CHECK:STDOUT:   %SubscriptType.ref.loc9: type = name_ref SubscriptType, imports.%Main.SubscriptType [concrete = constants.%SubscriptType.f8f]
 // CHECK:STDOUT:   %IndirectIndexWith.type.loc9: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(constants.%SubscriptType.f8f)> [concrete = constants.%IndirectIndexWith.type.f6b]
-// CHECK:STDOUT:   %.loc9: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.bdf, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %Ref.ref.loc9: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc9 [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %impl.elem1.loc9: %.fa9 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %.loc9: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.8a4, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %Ref.ref.loc9: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc9 [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %impl.elem1.loc9: %.9dd = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method.loc9: <bound method> = bound_method %c.ref.loc9, %impl.elem1.loc9
 // CHECK:STDOUT:   %s.ref.loc9: %SubscriptType.f8f = name_ref s, %s
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.call.loc9: ref %Copyable = call %bound_method.loc9(%c.ref.loc9, %s.ref.loc9)
@@ -403,16 +403,16 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.type.835: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d)> [symbolic]
 // CHECK:STDOUT:   %Self.593: %IndirectIndexWith.type.835 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.ea2: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc1.c5b: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element1, imports.%Core.Ref [symbolic]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.461: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.67d, %Self.593) [symbolic]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.3dd: %IndirectIndexWith.WithSelf.Ref.type.461 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.ea2: %IndirectIndexWith.assoc_type.ea2 = assoc_entity element1, imports.%Core.Ref [symbolic]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.5b7: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.67d, %Self.593) [symbolic]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.59e: %IndirectIndexWith.WithSelf.Ref.type.5b7 = struct_value () [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.assoc_type.688: type = assoc_entity_type @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f) [concrete]
-// CHECK:STDOUT:   %assoc1.2b3: %IndirectIndexWith.assoc_type.688 = assoc_entity element1, imports.%Core.Ref [concrete]
+// CHECK:STDOUT:   %assoc1.5b5: %IndirectIndexWith.assoc_type.688 = assoc_entity element1, imports.%Core.Ref [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.f6b = facet_value %CNonCopy, (%IndirectIndexWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.bec: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
-// CHECK:STDOUT:   %.a03: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.bec, %IndirectIndexWith.facet [concrete]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.0b5: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
+// CHECK:STDOUT:   %.4c5: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.0b5, %IndirectIndexWith.facet [concrete]
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref.type: type = fn_type @CNonCopy.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -425,11 +425,11 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndirectIndexWith: %IndirectIndexWith.type.841 = import_ref Core//prelude/operators/index, IndirectIndexWith, loaded [concrete = constants.%IndirectIndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.bdf: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc1 (constants.%assoc1.c5b)]
-// CHECK:STDOUT:   %Core.Ref: @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref.type (%IndirectIndexWith.WithSelf.Ref.type.461) = import_ref Core//prelude/operators/index, Ref, loaded [symbolic = @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref (constants.%IndirectIndexWith.WithSelf.Ref.3dd)]
+// CHECK:STDOUT:   %Core.import_ref.8a4: @IndirectIndexWith.WithSelf.%IndirectIndexWith.assoc_type (%IndirectIndexWith.assoc_type.ea2) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndirectIndexWith.WithSelf.%assoc1 (constants.%assoc1.ea2)]
+// CHECK:STDOUT:   %Core.Ref: @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref.type (%IndirectIndexWith.WithSelf.Ref.type.5b7) = import_ref Core//prelude/operators/index, Ref, loaded [symbolic = @IndirectIndexWith.WithSelf.%IndirectIndexWith.WithSelf.Ref (constants.%IndirectIndexWith.WithSelf.Ref.59e)]
 // CHECK:STDOUT:   %Main.import_ref.e33 = import_ref Main//types, loc29_5, unloaded
-// CHECK:STDOUT:   %Main.import_ref.2b0: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc30_68, loaded [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.e33, %Main.import_ref.2b0), @CNonCopy.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.202: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc30_68, loaded [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.e33, %Main.import_ref.202), @CNonCopy.as.IndirectIndexWith.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %CNonCopy, %s.param: %SubscriptType.f8f) -> ref %NonCopyable {
@@ -439,9 +439,9 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.ref: %IndirectIndexWith.type.841 = name_ref IndirectIndexWith, imports.%Core.IndirectIndexWith [concrete = constants.%IndirectIndexWith.generic]
 // CHECK:STDOUT:   %SubscriptType.ref.loc8: type = name_ref SubscriptType, imports.%Main.SubscriptType [concrete = constants.%SubscriptType.f8f]
 // CHECK:STDOUT:   %IndirectIndexWith.type: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(constants.%SubscriptType.f8f)> [concrete = constants.%IndirectIndexWith.type.f6b]
-// CHECK:STDOUT:   %.loc8: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.bdf, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %Ref.ref: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc8 [concrete = constants.%assoc1.2b3]
-// CHECK:STDOUT:   %impl.elem1: %.a03 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %.loc8: %IndirectIndexWith.assoc_type.688 = specific_constant imports.%Core.import_ref.8a4, @IndirectIndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.593) [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %Ref.ref: %IndirectIndexWith.assoc_type.688 = name_ref Ref, %.loc8 [concrete = constants.%assoc1.5b5]
+// CHECK:STDOUT:   %impl.elem1: %.4c5 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem1
 // CHECK:STDOUT:   %s.ref: %SubscriptType.f8f = name_ref s, %s
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref.call: ref %NonCopyable = call %bound_method(%c.ref, %s.ref)
@@ -461,20 +461,20 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndexWith.type.a1e: type = facet_type <@IndexWith, @IndexWith(%SubscriptType.67d)> [symbolic]
 // CHECK:STDOUT:   %Self.40a: %IndexWith.type.a1e = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %IndexWith.assoc_type.783: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc1.be3: %IndexWith.assoc_type.783 = assoc_entity element1, imports.%Core.At [symbolic]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.86c: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%SubscriptType.67d, %Self.40a) [symbolic]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.bf6: %IndexWith.WithSelf.At.type.86c = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.c79: %IndexWith.assoc_type.783 = assoc_entity element1, imports.%Core.At [symbolic]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.8f0: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%SubscriptType.67d, %Self.40a) [symbolic]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.399: %IndexWith.WithSelf.At.type.8f0 = struct_value () [symbolic]
 // CHECK:STDOUT:   %IndexWith.type.1a7: type = facet_type <@IndexWith, @IndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndexWith.assoc_type.e71: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.f8f) [concrete]
-// CHECK:STDOUT:   %assoc1.d79: %IndexWith.assoc_type.e71 = assoc_entity element1, imports.%Core.At [concrete]
+// CHECK:STDOUT:   %assoc1.eaa: %IndexWith.assoc_type.e71 = assoc_entity element1, imports.%Core.At [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.type.835: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d)> [symbolic]
 // CHECK:STDOUT:   %.Self.058: %IndirectIndexWith.type.835 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.lookup_impl_witness.e61: <witness> = lookup_impl_witness %.Self.058, @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d) [symbolic]
 // CHECK:STDOUT:   %impl.elem0.de1: type = impl_witness_access %IndirectIndexWith.lookup_impl_witness.e61, element0 [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith_where.type.e29: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.67d) where %impl.elem0.de1 impls @Copy> [symbolic]
 // CHECK:STDOUT:   %T.372: %IndirectIndexWith_where.type.e29 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.type.7f4: type = fn_type @T.as_type.as.IndexWith.impl.At, @T.as_type.as.IndexWith.impl(%SubscriptType.67d, %T.372) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.492: %T.as_type.as.IndexWith.impl.At.type.7f4 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.type.332: type = fn_type @T.as_type.as.IndexWith.impl.At, @T.as_type.as.IndexWith.impl(%SubscriptType.67d, %T.372) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.fa6: %T.as_type.as.IndexWith.impl.At.type.332 = struct_value () [symbolic]
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %.Self.4a1: %IndirectIndexWith.type.f6b = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndirectIndexWith.lookup_impl_witness.821: <witness> = lookup_impl_witness %.Self.4a1, @IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f) [symbolic_self]
@@ -485,11 +485,11 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %facet_value: %IndirectIndexWith_where.type.323 = facet_value %C, (%Copy.impl_witness.8ca, %IndirectIndexWith.impl_witness) [concrete]
 // CHECK:STDOUT:   %IndexWith.impl_witness.e1b: <witness> = impl_witness imports.%IndexWith.impl_witness_table, @T.as_type.as.IndexWith.impl(%SubscriptType.f8f, %facet_value) [concrete]
 // CHECK:STDOUT:   %IndexWith.facet.289: %IndexWith.type.1a7 = facet_value %C, (%IndexWith.impl_witness.e1b) [concrete]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.2c9: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%SubscriptType.f8f, %IndexWith.facet.289) [concrete]
-// CHECK:STDOUT:   %.96a: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.2c9, %IndexWith.facet.289 [concrete]
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.type.05d: type = fn_type @T.as_type.as.IndexWith.impl.At, @T.as_type.as.IndexWith.impl(%SubscriptType.f8f, %facet_value) [concrete]
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.711: %T.as_type.as.IndexWith.impl.At.type.05d = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.specific_fn: <specific function> = specific_function %T.as_type.as.IndexWith.impl.At.711, @T.as_type.as.IndexWith.impl.At(%SubscriptType.f8f, %facet_value) [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.09d: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(%SubscriptType.f8f, %IndexWith.facet.289) [concrete]
+// CHECK:STDOUT:   %.e0c: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.09d, %IndexWith.facet.289 [concrete]
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.type.5eb: type = fn_type @T.as_type.as.IndexWith.impl.At, @T.as_type.as.IndexWith.impl(%SubscriptType.f8f, %facet_value) [concrete]
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.fe4: %T.as_type.as.IndexWith.impl.At.type.5eb = struct_value () [concrete]
+// CHECK:STDOUT:   %T.as_type.as.IndexWith.impl.At.specific_fn: <specific function> = specific_function %T.as_type.as.IndexWith.impl.At.fe4, @T.as_type.as.IndexWith.impl.At(%SubscriptType.f8f, %facet_value) [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.type: type = fn_type @C.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref: %C.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.type: type = fn_type @Copyable.as.Copy.impl.Op [concrete]
@@ -504,16 +504,16 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndexWith: %IndexWith.type.df6 = import_ref Core//prelude/operators/index, IndexWith, loaded [concrete = constants.%IndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.ac8: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.783) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc1 (constants.%assoc1.be3)]
-// CHECK:STDOUT:   %Core.At: @IndexWith.WithSelf.%IndexWith.WithSelf.At.type (%IndexWith.WithSelf.At.type.86c) = import_ref Core//prelude/operators/index, At, loaded [symbolic = @IndexWith.WithSelf.%IndexWith.WithSelf.At (constants.%IndexWith.WithSelf.At.bf6)]
+// CHECK:STDOUT:   %Core.import_ref.36c: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.783) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc1 (constants.%assoc1.c79)]
+// CHECK:STDOUT:   %Core.At: @IndexWith.WithSelf.%IndexWith.WithSelf.At.type (%IndexWith.WithSelf.At.type.8f0) = import_ref Core//prelude/operators/index, At, loaded [symbolic = @IndexWith.WithSelf.%IndexWith.WithSelf.At (constants.%IndexWith.WithSelf.At.399)]
 // CHECK:STDOUT:   %Core.import_ref.e01 = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.9d1: @T.as_type.as.IndexWith.impl.%T.as_type.as.IndexWith.impl.At.type (%T.as_type.as.IndexWith.impl.At.type.7f4) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.IndexWith.impl.%T.as_type.as.IndexWith.impl.At (constants.%T.as_type.as.IndexWith.impl.At.492)]
-// CHECK:STDOUT:   %IndexWith.impl_witness_table = impl_witness_table (%Core.import_ref.e01, %Core.import_ref.9d1), @T.as_type.as.IndexWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.d64: @T.as_type.as.IndexWith.impl.%T.as_type.as.IndexWith.impl.At.type (%T.as_type.as.IndexWith.impl.At.type.332) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.IndexWith.impl.%T.as_type.as.IndexWith.impl.At (constants.%T.as_type.as.IndexWith.impl.At.fa6)]
+// CHECK:STDOUT:   %IndexWith.impl_witness_table = impl_witness_table (%Core.import_ref.e01, %Core.import_ref.d64), @T.as_type.as.IndexWith.impl [concrete]
 // CHECK:STDOUT:   %Main.import_ref.967: type = import_ref Main//types, loc17_49, loaded [concrete = constants.%Copyable]
-// CHECK:STDOUT:   %Main.import_ref.2b0: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.967, %Main.import_ref.2b0), @C.as.IndirectIndexWith.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.b8e: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.b8e), @Copyable.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.ead: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.967, %Main.import_ref.ead), @C.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.3e9: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.3e9), @Copyable.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C, %s.param: %SubscriptType.f8f) -> out %return.param: %Copyable {
@@ -523,9 +523,9 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndexWith.ref: %IndexWith.type.df6 = name_ref IndexWith, imports.%Core.IndexWith [concrete = constants.%IndexWith.generic]
 // CHECK:STDOUT:   %SubscriptType.ref.loc8: type = name_ref SubscriptType, imports.%Main.SubscriptType [concrete = constants.%SubscriptType.f8f]
 // CHECK:STDOUT:   %IndexWith.type: type = facet_type <@IndexWith, @IndexWith(constants.%SubscriptType.f8f)> [concrete = constants.%IndexWith.type.1a7]
-// CHECK:STDOUT:   %.loc8: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.ac8, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.40a) [concrete = constants.%assoc1.d79]
-// CHECK:STDOUT:   %At.ref: %IndexWith.assoc_type.e71 = name_ref At, %.loc8 [concrete = constants.%assoc1.d79]
-// CHECK:STDOUT:   %impl.elem1: %.96a = impl_witness_access constants.%IndexWith.impl_witness.e1b, element1 [concrete = constants.%T.as_type.as.IndexWith.impl.At.711]
+// CHECK:STDOUT:   %.loc8: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.36c, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%Self.40a) [concrete = constants.%assoc1.eaa]
+// CHECK:STDOUT:   %At.ref: %IndexWith.assoc_type.e71 = name_ref At, %.loc8 [concrete = constants.%assoc1.eaa]
+// CHECK:STDOUT:   %impl.elem1: %.e0c = impl_witness_access constants.%IndexWith.impl_witness.e1b, element1 [concrete = constants.%T.as_type.as.IndexWith.impl.At.fe4]
 // CHECK:STDOUT:   %bound_method.loc8_11: <bound method> = bound_method %c.ref, %impl.elem1
 // CHECK:STDOUT:   %s.ref: %SubscriptType.f8f = name_ref s, %s
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @T.as_type.as.IndexWith.impl.At(constants.%SubscriptType.f8f, constants.%facet_value) [concrete = constants.%T.as_type.as.IndexWith.impl.At.specific_fn]
@@ -545,36 +545,36 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.f6b = facet_value %C, (%IndirectIndexWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.907: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
-// CHECK:STDOUT:   %.fa9: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.907, %IndirectIndexWith.facet [concrete]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.670: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
+// CHECK:STDOUT:   %.9dd: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.670, %IndirectIndexWith.facet [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.type: type = fn_type @C.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref: %C.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.8ca: <witness> = impl_witness imports.%Copy.impl_witness_table.bb4 [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %Copyable, (%Copy.impl_witness.8ca) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.ec7: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.95c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.ec7, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.6a5: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.db8: type = fn_type_with_self_type %Copy.WithSelf.Op.type.6a5, %Copy.facet [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.type: type = fn_type @Copyable.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op: %Copyable.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.import_ref.bdc = import_ref Main//types, loc17_49, unloaded
-// CHECK:STDOUT:   %Main.import_ref.2b0: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.2b0), @C.as.IndirectIndexWith.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.b8e: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.b8e), @Copyable.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.ead: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.ead), @C.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.3e9: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.3e9), @Copyable.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C, %s.param: %SubscriptType.f8f) -> out %return.param: %Copyable {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %s.ref: %SubscriptType.f8f = name_ref s, %s
-// CHECK:STDOUT:   %impl.elem1: %.fa9 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %impl.elem1: %.9dd = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method.loc8_13.1: <bound method> = bound_method %c.ref, %impl.elem1
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.call: ref %Copyable = call %bound_method.loc8_13.1(%c.ref, %s.ref)
 // CHECK:STDOUT:   %.loc8: %Copyable = acquire_value %C.as.IndirectIndexWith.impl.Ref.call
-// CHECK:STDOUT:   %impl.elem0: %.95c = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %impl.elem0: %.db8 = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc8_13.2: <bound method> = bound_method %.loc8, %impl.elem0
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc6_33.1 = call %bound_method.loc8_13.2(%.loc8)
@@ -591,23 +591,23 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.f6b = facet_value %CNonCopy, (%IndirectIndexWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.bec: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
-// CHECK:STDOUT:   %.a03: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.bec, %IndirectIndexWith.facet [concrete]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.0b5: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
+// CHECK:STDOUT:   %.4c5: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.0b5, %IndirectIndexWith.facet [concrete]
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref.type: type = fn_type @CNonCopy.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.import_ref.e33 = import_ref Main//types, loc29_5, unloaded
-// CHECK:STDOUT:   %Main.import_ref.2b0: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc30_68, loaded [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.e33, %Main.import_ref.2b0), @CNonCopy.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.202: %CNonCopy.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc30_68, loaded [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.e33, %Main.import_ref.202), @CNonCopy.as.IndirectIndexWith.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %CNonCopy, %s.param: %SubscriptType.f8f) -> ref %NonCopyable {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %CNonCopy = name_ref c, %c
 // CHECK:STDOUT:   %s.ref: %SubscriptType.f8f = name_ref s, %s
-// CHECK:STDOUT:   %impl.elem1: %.a03 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %impl.elem1: %.4c5 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%CNonCopy.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem1
 // CHECK:STDOUT:   %CNonCopy.as.IndirectIndexWith.impl.Ref.call: ref %NonCopyable = call %bound_method(%c.ref, %s.ref)
 // CHECK:STDOUT:   return %CNonCopy.as.IndirectIndexWith.impl.Ref.call
@@ -623,36 +623,36 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:   %IndirectIndexWith.type.f6b: type = facet_type <@IndirectIndexWith, @IndirectIndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.f6b = facet_value %C, (%IndirectIndexWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.907: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
-// CHECK:STDOUT:   %.fa9: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.907, %IndirectIndexWith.facet [concrete]
+// CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type.670: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(%SubscriptType.f8f, %IndirectIndexWith.facet) [concrete]
+// CHECK:STDOUT:   %.9dd: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type.670, %IndirectIndexWith.facet [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.type: type = fn_type @C.as.IndirectIndexWith.impl.Ref [concrete]
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref: %C.as.IndirectIndexWith.impl.Ref.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.8ca: <witness> = impl_witness imports.%Copy.impl_witness_table.bb4 [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %Copyable, (%Copy.impl_witness.8ca) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.ec7: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.95c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.ec7, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.6a5: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.db8: type = fn_type_with_self_type %Copy.WithSelf.Op.type.6a5, %Copy.facet [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.type: type = fn_type @Copyable.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op: %Copyable.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.import_ref.bdc = import_ref Main//types, loc17_49, unloaded
-// CHECK:STDOUT:   %Main.import_ref.2b0: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
-// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.2b0), @C.as.IndirectIndexWith.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.b8e: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.b8e), @Copyable.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.ead: %C.as.IndirectIndexWith.impl.Ref.type = import_ref Main//types, loc18_65, loaded [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %IndirectIndexWith.impl_witness_table = impl_witness_table (%Main.import_ref.bdc, %Main.import_ref.ead), @C.as.IndirectIndexWith.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.3e9: %Copyable.as.Copy.impl.Op.type = import_ref Main//types, loc6_32, loaded [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.bb4 = impl_witness_table (%Main.import_ref.3e9), @Copyable.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C, %s.param: %SubscriptType.f8f, %v.param: %Copyable) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %s.ref: %SubscriptType.f8f = name_ref s, %s
-// CHECK:STDOUT:   %impl.elem1: %.fa9 = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
+// CHECK:STDOUT:   %impl.elem1: %.9dd = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [concrete = constants.%C.as.IndirectIndexWith.impl.Ref]
 // CHECK:STDOUT:   %bound_method.loc8_6: <bound method> = bound_method %c.ref, %impl.elem1
 // CHECK:STDOUT:   %C.as.IndirectIndexWith.impl.Ref.call: ref %Copyable = call %bound_method.loc8_6(%c.ref, %s.ref)
 // CHECK:STDOUT:   %v.ref: %Copyable = name_ref v, %v
-// CHECK:STDOUT:   %impl.elem0: %.95c = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
+// CHECK:STDOUT:   %impl.elem0: %.db8 = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc8_10: <bound method> = bound_method %v.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc8: ref %Copyable = assign_storage %C.as.IndirectIndexWith.impl.Ref.call
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc8 = call %bound_method.loc8_10(%v.ref)

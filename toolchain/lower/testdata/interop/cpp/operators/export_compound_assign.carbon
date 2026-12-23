@@ -390,7 +390,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %d.var = alloca [4 x i8], align 4, !dbg !110
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !110
 // CHECK:STDOUT:   call void @_Z5MakeDi.carbon_thunk._(i32 40, ptr %d.var), !dbg !111
-// CHECK:STDOUT:   call void @_CAccumulate.Main.b38f338056b9cfd5(ptr %d.var, i32 2), !dbg !115
+// CHECK:STDOUT:   call void @_CAccumulate.Main.51a489f7795da564(ptr %d.var, i32 2), !dbg !115
 // CHECK:STDOUT:   %.loc26_11.1.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !116
 // CHECK:STDOUT:   %.loc26_11.3.value = getelementptr inbounds nuw i8, ptr %.loc26_11.1.base, i64 0, !dbg !116
 // CHECK:STDOUT:   %.loc26_11.4 = load i32, ptr %.loc26_11.3.value, align 4, !dbg !116
@@ -513,7 +513,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAccumulate.Main.b38f338056b9cfd5(ptr %t, i32 %n) #0 !dbg !130 {
+// CHECK:STDOUT: define linkonce_odr void @_CAccumulate.Main.51a489f7795da564(ptr %t, i32 %n) #0 !dbg !130 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main"(ptr %t, i32 %n), !dbg !135
 // CHECK:STDOUT:   ret void, !dbg !137
@@ -669,7 +669,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !126 = !DILocalVariable(arg: 2, scope: !124, type: !6)
 // CHECK:STDOUT: !128 = !DILocation(line: 10, column: 40, scope: !124)
 // CHECK:STDOUT: !129 = !{!125, !126}
-// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "Accumulate", linkageName: "_CAccumulate.Main.b38f338056b9cfd5", scope: null, file: !82, line: 19, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !138)
+// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "Accumulate", linkageName: "_CAccumulate.Main.51a489f7795da564", scope: null, file: !82, line: 19, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !138)
 // CHECK:STDOUT: !131 = !DILocalVariable(arg: 1, scope: !130, type: !7)
 // CHECK:STDOUT: !132 = !DILocalVariable(arg: 2, scope: !130, type: !6)
 // CHECK:STDOUT: !135 = !DILocation(line: 20, column: 3, scope: !130)

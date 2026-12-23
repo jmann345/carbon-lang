@@ -569,7 +569,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.3fa: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
+// CHECK:STDOUT:   %assoc0.a7f: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Z & @Y> [concrete]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
@@ -605,7 +605,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %.Self.ref.loc19_19: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:     %.Self.as_type.loc19_19: type = facet_access_type %.Self.ref.loc19_19 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc19_19: type = converted %.Self.ref.loc19_19, %.Self.as_type.loc19_19 [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:     %rewrite.elem0.loc19_19.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %.Self.ref.loc19_27: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
@@ -641,7 +641,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.3fa: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
+// CHECK:STDOUT:   %assoc0.a7f: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Z & @Y> [concrete]
 // CHECK:STDOUT:   %pattern_type.fe5: type = pattern_type %facet_type [concrete]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
@@ -651,8 +651,8 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
 // CHECK:STDOUT:   %N.type.d89: type = facet_type <@N, @N(%PeriodSelf)> [symbolic]
-// CHECK:STDOUT:   %Self.2e6: %N.type.d89 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.ed8: type = facet_access_type %Self.2e6 [symbolic]
+// CHECK:STDOUT:   %Self.6d3: %N.type.d89 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.3f0: type = facet_access_type %Self.6d3 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.493: %Z.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.493 [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.3f6: type = rewrite_target %.Self.frozen.493, @Z, element0 [symbolic_self]
@@ -660,8 +660,8 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %.Self: %Z.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.d28: type = rewrite_target %.Self, @Z, element0 [symbolic_self]
 // CHECK:STDOUT:   %Z_where.type.47c: type = facet_type <@Z where %rewrite.elem0.d28 = %C.f7e7e4.2> [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.806: type = rewrite_target %Self.2e6, @Z, element0 [symbolic]
-// CHECK:STDOUT:   %Z_where.type.6bb: type = facet_type <@Z where %rewrite.elem0.806 = %C.f7e7e4.2> [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.85e: type = rewrite_target %Self.6d3, @Z, element0 [symbolic]
+// CHECK:STDOUT:   %Z_where.type.f43: type = facet_type <@Z where %rewrite.elem0.85e = %C.f7e7e4.2> [symbolic]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %.67f: <witness> = impl_self_witness %.Self.frozen.493, @Z [symbolic_self]
 // CHECK:STDOUT:   %Y.lookup_impl_witness.8af: <witness> = lookup_impl_witness %.Self.frozen.493, @Y [symbolic_self]
@@ -699,7 +699,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %.Self.ref.loc34_19: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:     %.Self.as_type.loc34_19: type = facet_access_type %.Self.ref.loc34_19 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc34_19: type = converted %.Self.ref.loc34_19, %.Self.as_type.loc34_19 [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:     %rewrite.elem0.loc34_19.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %.Self.ref.loc34_27: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
@@ -749,14 +749,14 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %N.WithSelf.Self.as_type.impls.Z_where.type.require.decl = require_decl @N.WithSelf.Self.as_type.impls.Z_where.type.require [concrete] {
 // CHECK:STDOUT:       require %Self.as_type.loc14_18.1 impls %Z_where.type.loc14_26.1
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %Self.as_type.loc14_18.1: type = facet_access_type @N.%Self.loc12_33.1 [symbolic = %Self.as_type.loc14_18.2 (constants.%Self.as_type.ed8)]
+// CHECK:STDOUT:       %Self.as_type.loc14_18.1: type = facet_access_type @N.%Self.loc12_33.1 [symbolic = %Self.as_type.loc14_18.2 (constants.%Self.as_type.3f0)]
 // CHECK:STDOUT:       %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:       %.Self.frozen: %Z.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %Z.ref [concrete]
 // CHECK:STDOUT:       %.Self.ref: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:       %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc14_32: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:       %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:       %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:       %rewrite.elem0.loc14_32.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:       %.loc14_40: %facet_type = specific_constant @N.%PeriodSelf.loc12_24.2, @N(constants.%PeriodSelf) [symbolic = %PeriodSelf (constants.%PeriodSelf)]
@@ -769,9 +769,9 @@ fn F(generic T: type) {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Z.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc14_36.2 = requirement_rewrite %rewrite.elem0.loc14_32.2, %C.loc14_50.1 [concrete]
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %Z_where.type.loc14_26.1: type = facet_type <@Z where constants.%rewrite.elem0.806 = constants.%C.f7e7e4.2> [symbolic = %Z_where.type.loc14_26.3 (constants.%Z_where.type.6bb)]
+// CHECK:STDOUT:       %Z_where.type.loc14_26.1: type = facet_type <@Z where constants.%rewrite.elem0.85e = constants.%C.f7e7e4.2> [symbolic = %Z_where.type.loc14_26.3 (constants.%Z_where.type.f43)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc14: type = specific_constant @N.WithSelf.Self.as_type.impls.Z_where.type.require.%.loc14_26, @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.2e6) [symbolic = %Z_where.type.loc14_51 (constants.%Z_where.type.47c)]
+// CHECK:STDOUT:     %.loc14: type = specific_constant @N.WithSelf.Self.as_type.impls.Z_where.type.require.%.loc14_26, @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.6d3) [symbolic = %Z_where.type.loc14_51 (constants.%Z_where.type.47c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc12_33.1
@@ -793,12 +793,12 @@ fn F(generic T: type) {
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.Z_where.type.require(@N.%PeriodSelf.loc12_24.2: %facet_type, @N.%Self.loc12_33.1: @N.%N.type (%N.type.d89)) {
 // CHECK:STDOUT:   %PeriodSelf: %facet_type = symbolic_binding PeriodSelf, 0 [symbolic = %PeriodSelf (constants.%PeriodSelf)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%PeriodSelf)> [symbolic = %N.type (constants.%N.type.d89)]
-// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.Z_where.type.require.%N.type (%N.type.d89) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.2e6)]
-// CHECK:STDOUT:   %Self.as_type.loc14_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_18.2 (constants.%Self.as_type.ed8)]
+// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.Z_where.type.require.%N.type (%N.type.d89) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.6d3)]
+// CHECK:STDOUT:   %Self.as_type.loc14_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_18.2 (constants.%Self.as_type.3f0)]
 // CHECK:STDOUT:   %C.loc14_50.2: type = class_type @C, @C(%PeriodSelf) [symbolic = %C.loc14_50.2 (constants.%C.f7e7e4.2)]
 // CHECK:STDOUT:   %Z_where.type.loc14_26.2: type = facet_type <@Z where constants.%rewrite.elem0.d28 = %C.loc14_50.2> [symbolic = %Z_where.type.loc14_26.2 (constants.%Z_where.type.47c)]
-// CHECK:STDOUT:   %rewrite.elem0.loc14_26: type = rewrite_target %Self, @Z, element0 [symbolic = %rewrite.elem0.loc14_26 (constants.%rewrite.elem0.806)]
-// CHECK:STDOUT:   %Z_where.type.loc14_26.3: type = facet_type <@Z where %rewrite.elem0.loc14_26 = %C.loc14_50.2> [symbolic = %Z_where.type.loc14_26.3 (constants.%Z_where.type.6bb)]
+// CHECK:STDOUT:   %rewrite.elem0.loc14_26: type = rewrite_target %Self, @Z, element0 [symbolic = %rewrite.elem0.loc14_26 (constants.%rewrite.elem0.85e)]
+// CHECK:STDOUT:   %Z_where.type.loc14_26.3: type = facet_type <@Z where %rewrite.elem0.loc14_26 = %C.loc14_50.2> [symbolic = %Z_where.type.loc14_26.3 (constants.%Z_where.type.f43)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @D.as.Z.impl: %D.ref as %Z.ref {
@@ -816,17 +816,17 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %PeriodSelf.loc12_24.1 => constants.%PeriodSelf
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%PeriodSelf, constants.%Self.2e6) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%PeriodSelf, constants.%Self.6d3) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.2e6) {
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.6d3) {
 // CHECK:STDOUT:   %PeriodSelf => constants.%PeriodSelf
 // CHECK:STDOUT:   %N.type => constants.%N.type.d89
-// CHECK:STDOUT:   %Self => constants.%Self.2e6
-// CHECK:STDOUT:   %Self.as_type.loc14_18.2 => constants.%Self.as_type.ed8
+// CHECK:STDOUT:   %Self => constants.%Self.6d3
+// CHECK:STDOUT:   %Self.as_type.loc14_18.2 => constants.%Self.as_type.3f0
 // CHECK:STDOUT:   %C.loc14_50.2 => constants.%C.f7e7e4.2
 // CHECK:STDOUT:   %Z_where.type.loc14_26.2 => constants.%Z_where.type.47c
-// CHECK:STDOUT:   %rewrite.elem0.loc14_26 => constants.%rewrite.elem0.806
-// CHECK:STDOUT:   %Z_where.type.loc14_26.3 => constants.%Z_where.type.6bb
+// CHECK:STDOUT:   %rewrite.elem0.loc14_26 => constants.%rewrite.elem0.85e
+// CHECK:STDOUT:   %Z_where.type.loc14_26.3 => constants.%Z_where.type.f43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @N(constants.%facet_value.f15) {
@@ -873,7 +873,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.3fa: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
+// CHECK:STDOUT:   %assoc0.a7f: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Z & @Y> [concrete]
 // CHECK:STDOUT:   %pattern_type.fe5: type = pattern_type %facet_type [concrete]
@@ -884,8 +884,8 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
 // CHECK:STDOUT:   %N.type.d89: type = facet_type <@N, @N(%PeriodSelf)> [symbolic]
-// CHECK:STDOUT:   %Self.2e6: %N.type.d89 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.ed8: type = facet_access_type %Self.2e6 [symbolic]
+// CHECK:STDOUT:   %Self.6d3: %N.type.d89 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.3f0: type = facet_access_type %Self.6d3 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.493: %Z.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.493 [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.3f6: type = rewrite_target %.Self.frozen.493, @Z, element0 [symbolic_self]
@@ -893,8 +893,8 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %.Self: %Z.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.d28: type = rewrite_target %.Self, @Z, element0 [symbolic_self]
 // CHECK:STDOUT:   %Z_where.type.47c: type = facet_type <@Z where %rewrite.elem0.d28 = %C.f7e7e4.2> [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.806: type = rewrite_target %Self.2e6, @Z, element0 [symbolic]
-// CHECK:STDOUT:   %Z_where.type.6bb: type = facet_type <@Z where %rewrite.elem0.806 = %C.f7e7e4.2> [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.85e: type = rewrite_target %Self.6d3, @Z, element0 [symbolic]
+// CHECK:STDOUT:   %Z_where.type.f43: type = facet_type <@Z where %rewrite.elem0.85e = %C.f7e7e4.2> [symbolic]
 // CHECK:STDOUT:   %X.type: type = facet_type <@X> [concrete]
 // CHECK:STDOUT:   %pattern_type.c92: type = pattern_type %X.type [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.c92 = symbolic_binding_pattern U, 0 [symbolic]
@@ -939,7 +939,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %.Self.ref.loc23_33: %Z.type = name_ref .Self, %.Self.frozen.loc23_27 [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:     %.Self.as_type.loc23_33: type = facet_access_type %.Self.ref.loc23_33 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc23_33: type = converted %.Self.ref.loc23_33, %.Self.as_type.loc23_33 [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:     %rewrite.elem0.loc23_33.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %.Self.ref.loc23_41: %Z.type = name_ref .Self, %.Self.frozen.loc23_27 [symbolic_self = constants.%.Self.frozen.493]
@@ -994,14 +994,14 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %N.WithSelf.Self.as_type.impls.Z_where.type.require.decl = require_decl @N.WithSelf.Self.as_type.impls.Z_where.type.require [concrete] {
 // CHECK:STDOUT:       require %Self.as_type.loc14_11.1 impls %Z_where.type.loc14_19.1
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %Self.as_type.loc14_11.1: type = facet_access_type @N.%Self.loc12_33.1 [symbolic = %Self.as_type.loc14_11.2 (constants.%Self.as_type.ed8)]
+// CHECK:STDOUT:       %Self.as_type.loc14_11.1: type = facet_access_type @N.%Self.loc12_33.1 [symbolic = %Self.as_type.loc14_11.2 (constants.%Self.as_type.3f0)]
 // CHECK:STDOUT:       %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:       %.Self.frozen: %Z.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %Z.ref [concrete]
 // CHECK:STDOUT:       %.Self.ref: %Z.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:       %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc14_25: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:       %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:       %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:       %rewrite.elem0.loc14_25.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:       %.loc14_33: %facet_type = specific_constant @N.%PeriodSelf.loc12_24.2, @N(constants.%PeriodSelf) [symbolic = %PeriodSelf (constants.%PeriodSelf)]
@@ -1014,7 +1014,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Z.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc14_29.2 = requirement_rewrite %rewrite.elem0.loc14_25.2, %C.loc14_43.1 [concrete]
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %Z_where.type.loc14_19.1: type = facet_type <@Z where constants.%rewrite.elem0.806 = constants.%C.f7e7e4.2> [symbolic = %Z_where.type.loc14_19.3 (constants.%Z_where.type.6bb)]
+// CHECK:STDOUT:       %Z_where.type.loc14_19.1: type = facet_type <@Z where constants.%rewrite.elem0.85e = constants.%C.f7e7e4.2> [symbolic = %Z_where.type.loc14_19.3 (constants.%Z_where.type.f43)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -1036,12 +1036,12 @@ fn F(generic T: type) {
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.Z_where.type.require(@N.%PeriodSelf.loc12_24.2: %facet_type, @N.%Self.loc12_33.1: @N.%N.type (%N.type.d89)) {
 // CHECK:STDOUT:   %PeriodSelf: %facet_type = symbolic_binding PeriodSelf, 0 [symbolic = %PeriodSelf (constants.%PeriodSelf)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%PeriodSelf)> [symbolic = %N.type (constants.%N.type.d89)]
-// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.Z_where.type.require.%N.type (%N.type.d89) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.2e6)]
-// CHECK:STDOUT:   %Self.as_type.loc14_11.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_11.2 (constants.%Self.as_type.ed8)]
+// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.Z_where.type.require.%N.type (%N.type.d89) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.6d3)]
+// CHECK:STDOUT:   %Self.as_type.loc14_11.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_11.2 (constants.%Self.as_type.3f0)]
 // CHECK:STDOUT:   %C.loc14_43.2: type = class_type @C, @C(%PeriodSelf) [symbolic = %C.loc14_43.2 (constants.%C.f7e7e4.2)]
 // CHECK:STDOUT:   %Z_where.type.loc14_19.2: type = facet_type <@Z where constants.%rewrite.elem0.d28 = %C.loc14_43.2> [symbolic = %Z_where.type.loc14_19.2 (constants.%Z_where.type.47c)]
-// CHECK:STDOUT:   %rewrite.elem0.loc14_19: type = rewrite_target %Self, @Z, element0 [symbolic = %rewrite.elem0.loc14_19 (constants.%rewrite.elem0.806)]
-// CHECK:STDOUT:   %Z_where.type.loc14_19.3: type = facet_type <@Z where %rewrite.elem0.loc14_19 = %C.loc14_43.2> [symbolic = %Z_where.type.loc14_19.3 (constants.%Z_where.type.6bb)]
+// CHECK:STDOUT:   %rewrite.elem0.loc14_19: type = rewrite_target %Self, @Z, element0 [symbolic = %rewrite.elem0.loc14_19 (constants.%rewrite.elem0.85e)]
+// CHECK:STDOUT:   %Z_where.type.loc14_19.3: type = facet_type <@Z where %rewrite.elem0.loc14_19 = %C.loc14_43.2> [symbolic = %Z_where.type.loc14_19.3 (constants.%Z_where.type.f43)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic impl @U.as_type.as.Z.impl(%U.loc23_15.1: %X.type) {
@@ -1072,17 +1072,17 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %PeriodSelf.loc12_24.1 => constants.%PeriodSelf
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%PeriodSelf, constants.%Self.2e6) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%PeriodSelf, constants.%Self.6d3) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.2e6) {
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.Z_where.type.require(constants.%PeriodSelf, constants.%Self.6d3) {
 // CHECK:STDOUT:   %PeriodSelf => constants.%PeriodSelf
 // CHECK:STDOUT:   %N.type => constants.%N.type.d89
-// CHECK:STDOUT:   %Self => constants.%Self.2e6
-// CHECK:STDOUT:   %Self.as_type.loc14_11.2 => constants.%Self.as_type.ed8
+// CHECK:STDOUT:   %Self => constants.%Self.6d3
+// CHECK:STDOUT:   %Self.as_type.loc14_11.2 => constants.%Self.as_type.3f0
 // CHECK:STDOUT:   %C.loc14_43.2 => constants.%C.f7e7e4.2
 // CHECK:STDOUT:   %Z_where.type.loc14_19.2 => constants.%Z_where.type.47c
-// CHECK:STDOUT:   %rewrite.elem0.loc14_19 => constants.%rewrite.elem0.806
-// CHECK:STDOUT:   %Z_where.type.loc14_19.3 => constants.%Z_where.type.6bb
+// CHECK:STDOUT:   %rewrite.elem0.loc14_19 => constants.%rewrite.elem0.85e
+// CHECK:STDOUT:   %Z_where.type.loc14_19.3 => constants.%Z_where.type.f43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @N(constants.%facet_value.f15) {
@@ -1133,7 +1133,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:   %X.type: type = facet_type <@X> [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
-// CHECK:STDOUT:   %assoc0.3fa: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
+// CHECK:STDOUT:   %assoc0.a7f: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Y & @Z> [concrete]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
@@ -1177,7 +1177,7 @@ fn F(generic T: type) {
 // CHECK:STDOUT:     %.Self.ref.loc12_33: %Z.type = name_ref .Self, %.Self.frozen.loc12_27 [symbolic_self = constants.%.Self.frozen.493]
 // CHECK:STDOUT:     %.Self.as_type.loc12_33: type = facet_access_type %.Self.ref.loc12_33 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc12_33: type = converted %.Self.ref.loc12_33, %.Self.as_type.loc12_33 [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.3fa]
+// CHECK:STDOUT:     %Z1.ref: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0.a7f]
 // CHECK:STDOUT:     %rewrite.elem0.loc12_33.1: type = rewrite_target constants.%.Self.frozen.493, @Z, element0 [symbolic_self = constants.%rewrite.elem0.3f6]
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %.Self.ref.loc12_41: %Z.type = name_ref .Self, %.Self.frozen.loc12_27 [symbolic_self = constants.%.Self.frozen.493]

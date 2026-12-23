@@ -85,10 +85,10 @@ let lossy: f32 = ConvertIntLiteralToF32(123456789);
 // CHECK:STDOUT:   %pattern_type.47c: type = pattern_type %f65 [concrete]
 // CHECK:STDOUT:   %a.patt.257: %pattern_type.47c = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %ConvertTo.cbc: type = class_type @ConvertTo, @ConvertTo(%int_65) [concrete]
-// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.type.e73: type = fn_type @ConvertTo.FromIntLiteral, @ConvertTo(%int_65) [concrete]
-// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.19e: %ConvertTo.FromIntLiteral.type.e73 = struct_value () [concrete]
+// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.type.584: type = fn_type @ConvertTo.FromIntLiteral, @ConvertTo(%int_65) [concrete]
+// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.895: %ConvertTo.FromIntLiteral.type.584 = struct_value () [concrete]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete]
-// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.specific_fn: <specific function> = specific_function %ConvertTo.FromIntLiteral.19e, @ConvertTo.FromIntLiteral(%int_65) [concrete]
+// CHECK:STDOUT:   %ConvertTo.FromIntLiteral.specific_fn: <specific function> = specific_function %ConvertTo.FromIntLiteral.895, @ConvertTo.FromIntLiteral(%int_65) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -104,8 +104,8 @@ let lossy: f32 = ConvertIntLiteralToF32(123456789);
 // CHECK:STDOUT:   %ConvertTo.ref: %ConvertTo.type = name_ref ConvertTo, file.%ConvertTo.decl [concrete = constants.%ConvertTo.generic]
 // CHECK:STDOUT:   %int_65: Core.IntLiteral = int_value 65 [concrete = constants.%int_65]
 // CHECK:STDOUT:   %ConvertTo: type = class_type @ConvertTo, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.cbc]
-// CHECK:STDOUT:   %.loc11_34: %ConvertTo.FromIntLiteral.type.e73 = specific_constant @ConvertTo.%ConvertTo.FromIntLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.19e]
-// CHECK:STDOUT:   %FromIntLiteral.ref: %ConvertTo.FromIntLiteral.type.e73 = name_ref FromIntLiteral, %.loc11_34 [concrete = constants.%ConvertTo.FromIntLiteral.19e]
+// CHECK:STDOUT:   %.loc11_34: %ConvertTo.FromIntLiteral.type.584 = specific_constant @ConvertTo.%ConvertTo.FromIntLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.895]
+// CHECK:STDOUT:   %FromIntLiteral.ref: %ConvertTo.FromIntLiteral.type.584 = name_ref FromIntLiteral, %.loc11_34 [concrete = constants.%ConvertTo.FromIntLiteral.895]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
 // CHECK:STDOUT:   %ConvertTo.FromIntLiteral.specific_fn: <specific function> = specific_function %FromIntLiteral.ref, @ConvertTo.FromIntLiteral(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.specific_fn]
 // CHECK:STDOUT:   %ConvertTo.FromIntLiteral.call: init %f65 = call %ConvertTo.FromIntLiteral.specific_fn(%int_1) [concrete = <error>]

@@ -942,8 +942,9 @@ pinned by tests rather than lore.
 
 Two members of a Carbon set are distinct functions and need distinct linkage
 names. The toolchain's mangler derives names from the qualified name plus a
-generic-specific fingerprint — plus, for library-private names only, a
-fingerprint of the first declaration (`toolchain/sem_ir/mangler.cpp`) — so two
+generic-specific fingerprint — plus, for library-private names and names in
+functions only, a fingerprint of the first declaration
+(`toolchain/sem_ir/mangler.cpp`) — so two
 _public_ non-generic members of one set would collide. _Fork amendment
 2026-09-27 (D-OV-5):_ the mangled name of an overload-set member carries the
 member's **set-relative index** immediately after its name — `overload fn
@@ -952,10 +953,9 @@ and its sibling to `_CPick:overload1.Main`. The index is the member's position
 in declaration order, which is api order and the same in every file that sees
 the set, so no fingerprint of any instruction is involved; a signature
 fingerprint (this page's original mechanism) was rejected because instruction
-fingerprints are not stable across files — an imported declaration is
-fingerprinted with an empty declaration block, which is why the library-private
-fingerprint already fails to separate two libraries' functions of one name
-(`toolchain/lower/testdata/function/generic/cross_library_name_collision_private.carbon`).
+fingerprints are not stable across files. The fingerprint of such a name is the
+same in every file because it is always taken from the file that declares the
+entity.
 Exported members are **not** unaffected by Carbon-internal mangling: an exported
 member reaches C++ as an inline C++ function of the member's name whose body
 calls the member's generated Carbon thunk through a declaration carrying that

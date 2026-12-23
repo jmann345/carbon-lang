@@ -434,7 +434,7 @@ fn Run() {
 // CHECK:STDOUT:   store ptr %.coerce, ptr %coerce.dive, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.C.Main.629541006a32228c"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 8 dereferenceable(8) %0)
+// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.C.Main.76979a98dd94840d"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 8 dereferenceable(8) %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -448,7 +448,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.C.Main.629541006a32228c"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 8 dereferenceable(8) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.C.Main.76979a98dd94840d"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 8 dereferenceable(8) %retval)
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %0 = load ptr, ptr %coerce.dive, align 8
 // CHECK:STDOUT:   ret ptr %0
@@ -465,7 +465,7 @@ fn Run() {
 // CHECK:STDOUT:   store ptr %.coerce1, ptr %2, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.C.Main.131dc4d951dcc868"(ptr noundef nonnull align 8 dereferenceable(16) %this1, ptr noundef nonnull align 8 dereferenceable(16) %0)
+// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.C.Main.c351d8e69292e85d"(ptr noundef nonnull align 8 dereferenceable(16) %this1, ptr noundef nonnull align 8 dereferenceable(16) %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -476,7 +476,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.C.Main.131dc4d951dcc868"(ptr noundef nonnull align 8 dereferenceable(16) %this1, ptr noundef nonnull align 8 dereferenceable(16) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.C.Main.c351d8e69292e85d"(ptr noundef nonnull align 8 dereferenceable(16) %this1, ptr noundef nonnull align 8 dereferenceable(16) %retval)
 // CHECK:STDOUT:   %0 = load { ptr, ptr }, ptr %retval, align 8
 // CHECK:STDOUT:   ret { ptr, ptr } %0
 // CHECK:STDOUT: }
@@ -509,30 +509,30 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.C.Main.629541006a32228c"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #5 !dbg !91 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.C.Main.76979a98dd94840d"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #5 !dbg !91 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSet.C.Main.629541006a32228c(ptr %self, ptr %_), !dbg !94
+// CHECK:STDOUT:   call void @_CSet.C.Main.76979a98dd94840d(ptr %self, ptr %_), !dbg !94
 // CHECK:STDOUT:   ret void, !dbg !94
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.C.Main.629541006a32228c"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #5 !dbg !96 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.C.Main.76979a98dd94840d"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #5 !dbg !96 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CGet.C.Main.629541006a32228c(ptr %_, ptr %self), !dbg !99
+// CHECK:STDOUT:   call void @_CGet.C.Main.76979a98dd94840d(ptr %_, ptr %self), !dbg !99
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.C.Main.131dc4d951dcc868"(ptr noundef nonnull align 8 dereferenceable(16) %self, ptr noundef nonnull align 8 dereferenceable(16) %_) #5 !dbg !101 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.C.Main.c351d8e69292e85d"(ptr noundef nonnull align 8 dereferenceable(16) %self, ptr noundef nonnull align 8 dereferenceable(16) %_) #5 !dbg !101 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSet.C.Main.131dc4d951dcc868(ptr %self, ptr %_), !dbg !104
+// CHECK:STDOUT:   call void @_CSet.C.Main.c351d8e69292e85d(ptr %self, ptr %_), !dbg !104
 // CHECK:STDOUT:   ret void, !dbg !104
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.C.Main.131dc4d951dcc868"(ptr noundef nonnull align 8 dereferenceable(16) %self, ptr noundef nonnull align 8 dereferenceable(16) %_) #5 !dbg !106 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.C.Main.c351d8e69292e85d"(ptr noundef nonnull align 8 dereferenceable(16) %self, ptr noundef nonnull align 8 dereferenceable(16) %_) #5 !dbg !106 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CGet.C.Main.131dc4d951dcc868(ptr %_, ptr %self), !dbg !109
+// CHECK:STDOUT:   call void @_CGet.C.Main.c351d8e69292e85d(ptr %_, ptr %self), !dbg !109
 // CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -585,7 +585,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.629541006a32228c(ptr %self, ptr %x) #4 !dbg !114 {
+// CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.76979a98dd94840d(ptr %self, ptr %x) #4 !dbg !114 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc31_12.assign.temp = alloca { ptr }, align 8, !dbg !119
 // CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
@@ -596,7 +596,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet.C.Main.629541006a32228c(ptr sret({ ptr }) %return, ptr %self) #4 !dbg !123 {
+// CHECK:STDOUT: define linkonce_odr void @_CGet.C.Main.76979a98dd94840d(ptr sret({ ptr }) %return, ptr %self) #4 !dbg !123 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc28_16.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !128
 // CHECK:STDOUT:   call void @"_COp.A.Main:Copy.Core"(ptr %return, ptr %.loc28_16.1.x), !dbg !128
@@ -604,7 +604,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.131dc4d951dcc868(ptr %self, ptr %x) #4 !dbg !131 {
+// CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.c351d8e69292e85d(ptr %self, ptr %x) #4 !dbg !131 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc31_12.assign.temp = alloca { ptr, ptr }, align 8, !dbg !136
 // CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
@@ -615,7 +615,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet.C.Main.131dc4d951dcc868(ptr sret({ ptr, ptr }) %return, ptr %self) #4 !dbg !140 {
+// CHECK:STDOUT: define linkonce_odr void @_CGet.C.Main.c351d8e69292e85d(ptr sret({ ptr, ptr }) %return, ptr %self) #4 !dbg !140 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc28_16.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !145
 // CHECK:STDOUT:   call void @"_COp.B.Main:Copy.Core"(ptr %return, ptr %.loc28_16.1.x), !dbg !145
@@ -701,22 +701,22 @@ fn Run() {
 // CHECK:STDOUT: !88 = !DILocation(line: 20, column: 14, scope: !81)
 // CHECK:STDOUT: !89 = !DILocation(line: 20, column: 7, scope: !81)
 // CHECK:STDOUT: !90 = !{!82}
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.C.Main.629541006a32228c", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !95)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.C.Main.76979a98dd94840d", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !95)
 // CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !49)
 // CHECK:STDOUT: !93 = !DILocalVariable(arg: 2, scope: !91, type: !49)
 // CHECK:STDOUT: !94 = !DILocation(line: 30, column: 3, scope: !91)
 // CHECK:STDOUT: !95 = !{!92, !93}
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.C.Main.629541006a32228c", scope: null, file: !66, line: 27, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !100)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.C.Main.76979a98dd94840d", scope: null, file: !66, line: 27, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !100)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !49)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 2, scope: !96, type: !49)
 // CHECK:STDOUT: !99 = !DILocation(line: 27, column: 3, scope: !96)
 // CHECK:STDOUT: !100 = !{!97, !98}
-// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.C.Main.131dc4d951dcc868", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !105)
+// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.C.Main.c351d8e69292e85d", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !105)
 // CHECK:STDOUT: !102 = !DILocalVariable(arg: 1, scope: !101, type: !49)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 2, scope: !101, type: !49)
 // CHECK:STDOUT: !104 = !DILocation(line: 30, column: 3, scope: !101)
 // CHECK:STDOUT: !105 = !{!102, !103}
-// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.C.Main.131dc4d951dcc868", scope: null, file: !66, line: 27, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !110)
+// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.C.Main.c351d8e69292e85d", scope: null, file: !66, line: 27, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !110)
 // CHECK:STDOUT: !107 = !DILocalVariable(arg: 1, scope: !106, type: !49)
 // CHECK:STDOUT: !108 = !DILocalVariable(arg: 2, scope: !106, type: !49)
 // CHECK:STDOUT: !109 = !DILocation(line: 27, column: 3, scope: !106)
@@ -724,26 +724,26 @@ fn Run() {
 // CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !66, line: 51, type: !34, spFlags: DISPFlagDefinition, unit: !67)
 // CHECK:STDOUT: !112 = !DILocation(line: 52, column: 3, scope: !111)
 // CHECK:STDOUT: !113 = !DILocation(line: 51, column: 1, scope: !111)
-// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "Set", linkageName: "_CSet.C.Main.629541006a32228c", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !122)
+// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "Set", linkageName: "_CSet.C.Main.76979a98dd94840d", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !122)
 // CHECK:STDOUT: !115 = !DILocalVariable(arg: 1, scope: !114, type: !49)
 // CHECK:STDOUT: !116 = !DILocalVariable(arg: 2, scope: !114, type: !49)
 // CHECK:STDOUT: !119 = !DILocation(line: 31, column: 5, scope: !114)
 // CHECK:STDOUT: !120 = !DILocation(line: 31, column: 14, scope: !114)
 // CHECK:STDOUT: !121 = !DILocation(line: 30, column: 3, scope: !114)
 // CHECK:STDOUT: !122 = !{!115, !116}
-// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main.629541006a32228c", scope: null, file: !66, line: 27, type: !69, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !130)
+// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main.76979a98dd94840d", scope: null, file: !66, line: 27, type: !69, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !130)
 // CHECK:STDOUT: !124 = !DILocalVariable(arg: 1, scope: !123, type: !49)
 // CHECK:STDOUT: !128 = !DILocation(line: 28, column: 12, scope: !123)
 // CHECK:STDOUT: !129 = !DILocation(line: 28, column: 5, scope: !123)
 // CHECK:STDOUT: !130 = !{!124}
-// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "Set", linkageName: "_CSet.C.Main.131dc4d951dcc868", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !139)
+// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "Set", linkageName: "_CSet.C.Main.c351d8e69292e85d", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !139)
 // CHECK:STDOUT: !132 = !DILocalVariable(arg: 1, scope: !131, type: !49)
 // CHECK:STDOUT: !133 = !DILocalVariable(arg: 2, scope: !131, type: !49)
 // CHECK:STDOUT: !136 = !DILocation(line: 31, column: 5, scope: !131)
 // CHECK:STDOUT: !137 = !DILocation(line: 31, column: 14, scope: !131)
 // CHECK:STDOUT: !138 = !DILocation(line: 30, column: 3, scope: !131)
 // CHECK:STDOUT: !139 = !{!132, !133}
-// CHECK:STDOUT: !140 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main.131dc4d951dcc868", scope: null, file: !66, line: 27, type: !69, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !147)
+// CHECK:STDOUT: !140 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main.c351d8e69292e85d", scope: null, file: !66, line: 27, type: !69, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !147)
 // CHECK:STDOUT: !141 = !DILocalVariable(arg: 1, scope: !140, type: !49)
 // CHECK:STDOUT: !145 = !DILocation(line: 28, column: 12, scope: !140)
 // CHECK:STDOUT: !146 = !DILocation(line: 28, column: 5, scope: !140)

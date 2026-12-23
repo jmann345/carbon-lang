@@ -515,12 +515,12 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ { i32 }, i32 }) %return, ptr %t) #0 !dbg !210 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1"(ptr %return, ptr %t), !dbg !215
+// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.d48f1edd85c4586c"(ptr %return, ptr %t), !dbg !215
 // CHECK:STDOUT:   ret void, !dbg !216
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1"(ptr sret({ { i32 }, i32 }) %return, ptr %self) #0 !dbg !218 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.d48f1edd85c4586c"(ptr sret({ { i32 }, i32 }) %return, ptr %self) #0 !dbg !218 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !228
 // CHECK:STDOUT:   %pack.elem.load = load ptr, ptr %pack.elem, align 8, !dbg !228
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !228
@@ -558,7 +558,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !215 = !DILocation(line: 16, column: 10, scope: !210)
 // CHECK:STDOUT: !216 = !DILocation(line: 16, column: 3, scope: !210)
 // CHECK:STDOUT: !217 = !{!211}
-// CHECK:STDOUT: !218 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !196, retainedNodes: !230)
+// CHECK:STDOUT: !218 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.d48f1edd85c4586c", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !196, retainedNodes: !230)
 // CHECK:STDOUT: !219 = !DILocalVariable(arg: 1, scope: !218, type: !7)
 // CHECK:STDOUT: !228 = !DILocation(line: 53, column: 12, scope: !218)
 // CHECK:STDOUT: !229 = !DILocation(line: 53, column: 5, scope: !218)

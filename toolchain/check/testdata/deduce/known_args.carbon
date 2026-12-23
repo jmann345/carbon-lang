@@ -326,21 +326,21 @@ fn Call(s: Source, t: Target) {
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %T.b24: %Z.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %C.F.type.b90: type = fn_type @C.F, @C(%T.b24) [symbolic]
-// CHECK:STDOUT:   %C.F.ff6: %C.F.type.b90 = struct_value () [symbolic]
+// CHECK:STDOUT:   %C.F.type.7a3: type = fn_type @C.F, @C(%T.b24) [symbolic]
+// CHECK:STDOUT:   %C.F.232: %C.F.type.7a3 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Target: type = class_type @Target [concrete]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness imports.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Z.facet.6f5: %Z.type = facet_value %Target, (%Z.impl_witness) [concrete]
 // CHECK:STDOUT:   %C.8fc: type = class_type @C, @C(%Z.facet.6f5) [concrete]
-// CHECK:STDOUT:   %C.F.type.93b: type = fn_type @C.F, @C(%Z.facet.6f5) [concrete]
-// CHECK:STDOUT:   %C.F.45c: %C.F.type.93b = struct_value () [concrete]
-// CHECK:STDOUT:   %C.F.specific_fn.613: <specific function> = specific_function %C.F.45c, @C.F(%Z.facet.6f5) [concrete]
+// CHECK:STDOUT:   %C.F.type.4f0: type = fn_type @C.F, @C(%Z.facet.6f5) [concrete]
+// CHECK:STDOUT:   %C.F.ce1: %C.F.type.4f0 = struct_value () [concrete]
+// CHECK:STDOUT:   %C.F.specific_fn.5e2: <specific function> = specific_function %C.F.ce1, @C.F(%Z.facet.6f5) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c55: type = facet_type <@ImplicitAs, @ImplicitAs(%Target)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.067: %ImplicitAs.type.c55 = facet_value %Source, (%ImplicitAs.impl_witness) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.7e7: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Target, %ImplicitAs.facet.067) [concrete]
-// CHECK:STDOUT:   %.ab4: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.7e7, %ImplicitAs.facet.067 [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.062: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Target, %ImplicitAs.facet.067) [concrete]
+// CHECK:STDOUT:   %.0ca: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.062, %ImplicitAs.facet.067 [concrete]
 // CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert.type: type = fn_type @Source.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert: %Source.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -348,10 +348,10 @@ fn Call(s: Source, t: Target) {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Target: type = import_ref Main//types, Target, loaded [concrete = constants.%Target]
 // CHECK:STDOUT:   %Main.C: %C.type = import_ref Main//types, C, loaded [concrete = constants.%C.generic]
-// CHECK:STDOUT:   %Main.import_ref.05a: @C.%C.F.type (%C.F.type.b90) = import_ref Main//types, loc18_21, loaded [symbolic = @C.%C.F (constants.%C.F.ff6)]
+// CHECK:STDOUT:   %Main.import_ref.2af: @C.%C.F.type (%C.F.type.7a3) = import_ref Main//types, loc18_21, loaded [symbolic = @C.%C.F (constants.%C.F.232)]
 // CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (), @Target.as.Z.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.2a4: %Source.as.ImplicitAs.impl.Convert.type = import_ref Main//types, loc13_31, loaded [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table = impl_witness_table (%Main.import_ref.2a4), @Source.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Main.import_ref.996: %Source.as.ImplicitAs.impl.Convert.type = import_ref Main//types, loc13_31, loaded [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table = impl_witness_table (%Main.import_ref.996), @Source.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call(%s.param: %Source) {
@@ -361,11 +361,11 @@ fn Call(s: Source, t: Target) {
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %Target.ref, (constants.%Z.impl_witness) [concrete = constants.%Z.facet.6f5]
 // CHECK:STDOUT:   %.loc9_11: %Z.type = converted %Target.ref, %Z.facet [concrete = constants.%Z.facet.6f5]
 // CHECK:STDOUT:   %C: type = class_type @C, @C(constants.%Z.facet.6f5) [concrete = constants.%C.8fc]
-// CHECK:STDOUT:   %.loc9_12: %C.F.type.93b = specific_constant imports.%Main.import_ref.05a, @C(constants.%Z.facet.6f5) [concrete = constants.%C.F.45c]
-// CHECK:STDOUT:   %F.ref: %C.F.type.93b = name_ref F, %.loc9_12 [concrete = constants.%C.F.45c]
+// CHECK:STDOUT:   %.loc9_12: %C.F.type.4f0 = specific_constant imports.%Main.import_ref.2af, @C(constants.%Z.facet.6f5) [concrete = constants.%C.F.ce1]
+// CHECK:STDOUT:   %F.ref: %C.F.type.4f0 = name_ref F, %.loc9_12 [concrete = constants.%C.F.ce1]
 // CHECK:STDOUT:   %s.ref: %Source = name_ref s, %s
-// CHECK:STDOUT:   %C.F.specific_fn: <specific function> = specific_function %F.ref, @C.F(constants.%Z.facet.6f5) [concrete = constants.%C.F.specific_fn.613]
-// CHECK:STDOUT:   %impl.elem0: %.ab4 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %C.F.specific_fn: <specific function> = specific_function %F.ref, @C.F(constants.%Z.facet.6f5) [concrete = constants.%C.F.specific_fn.5e2]
+// CHECK:STDOUT:   %impl.elem0: %.0ca = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %s.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc9_15.1: ref %Target = temporary_storage
 // CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert.call: init %Target to %.loc9_15.1 = call %bound_method(%s.ref)

@@ -1,0 +1,416 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/bool.carbon
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/packages/local_entity_mangle.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/packages/local_entity_mangle.carbon
+
+// A class or a function that is declared in a function needs a symbol of its own,
+// also if another function, or another block of this function, has one of the
+// same name. A generic function can have it in each file that uses it.
+
+// --- one_file.carbon
+
+library "[[@TEST_NAME]]";
+
+base class Base {
+  virtual fn V(unused self) {}
+}
+
+fn CallG(template T: type) { T.G(); }
+
+fn First(b: bool) {
+  class Local {
+    extend base: Base;
+    override fn V(unused self) {}
+    fn G() {}
+  }
+  var _: Local = {.base = {}};
+  CallG(Local);
+  if (b) {
+    class Local {
+      fn G() {}
+    }
+    CallG(Local);
+  }
+}
+
+class C {
+  fn Second() {
+    class Local {
+      extend base: Base;
+      override fn V(unused self) {}
+      fn G() {}
+    }
+    var _: Local = {.base = {}};
+    CallG(Local);
+  }
+  fn Third() {
+    fn Local() {}
+    Local();
+  }
+}
+
+fn Fourth() {
+  fn Local() {}
+  Local();
+}
+
+// --- a.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Generic_a(unused generic T: type) {
+  class Local {
+    fn G() {}
+  }
+  Local.G();
+}
+
+// --- b.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Generic_b(unused generic T: type) {
+  class Local {
+    fn G() {}
+  }
+  Local.G();
+}
+
+// --- use.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "a";
+import library "b";
+
+fn Use() {
+  Generic_a(());
+  Generic_b(());
+}
+
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'one_file.carbon'
+// CHECK:STDOUT: source_filename = "one_file.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CV.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.677f4e016c86ac78.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local.677f4e016c86ac78:enclosed.fa14d5fedf380fff" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.677f4e016c86ac78.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.fb8eca3fb548998b.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local.fb8eca3fb548998b:enclosed.2acba01ea43958ae" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.fb8eca3fb548998b.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @Local.val.f67.loc16_29.5 = internal constant { { ptr } } zeroinitializer
+// CHECK:STDOUT: @Local.val.033.loc33_31.5 = internal constant { { ptr } } zeroinitializer
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CV.Base.Main(ptr %self) #0 !dbg !23 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !26
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CFirst.Main(i1 %b) #0 !dbg !28 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %_.var = alloca { { ptr } }, align 8, !dbg !31
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !31
+// CHECK:STDOUT:   %.loc16_29.2.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !32
+// CHECK:STDOUT:   %.loc16_28.2.vptr = getelementptr inbounds nuw i8, ptr %.loc16_29.2.base, i64 0, !dbg !33
+// CHECK:STDOUT:   %.loc16_29.6.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !32
+// CHECK:STDOUT:   %.loc16_29.7.vptr = getelementptr inbounds nuw i8, ptr %.loc16_29.6.base, i64 0, !dbg !32
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.f67.loc16_29.5, i64 8, i1 false), !dbg !32
+// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.677f4e016c86ac78.$vtable", ptr %.loc16_29.7.vptr, align 8, !dbg !32
+// CHECK:STDOUT:   call void @_CCallG.Main.6c5ce681bc352125(), !dbg !35
+// CHECK:STDOUT:   br i1 %b, label %if.then, label %if.else, !dbg !37
+// CHECK:STDOUT:
+// CHECK:STDOUT: if.then:                                          ; preds = %entry
+// CHECK:STDOUT:   call void @_CCallG.Main.9b2062e98c9a74b4(), !dbg !38
+// CHECK:STDOUT:   br label %if.else, !dbg !39
+// CHECK:STDOUT:
+// CHECK:STDOUT: if.else:                                          ; preds = %if.then, %entry
+// CHECK:STDOUT:   ret void, !dbg !40
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CV.Local:enclosed.fa14d5fedf380fff"(ptr %self) #0 !dbg !42 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !45
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.3f2cef45b0587cab"() #0 !dbg !47 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !48
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local.677f4e016c86ac78:enclosed.fa14d5fedf380fff"(ptr %self) #1 !dbg !49 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CV.Local:enclosed.fa14d5fedf380fff"(ptr %self), !dbg !52
+// CHECK:STDOUT:   ret void, !dbg !52
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.d0791760b310c881"() #0 !dbg !54 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !55
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CSecond.C.Main() #0 !dbg !56 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %_.var = alloca { { ptr } }, align 8, !dbg !57
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !57
+// CHECK:STDOUT:   %.loc33_31.2.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
+// CHECK:STDOUT:   %.loc33_30.2.vptr = getelementptr inbounds nuw i8, ptr %.loc33_31.2.base, i64 0, !dbg !59
+// CHECK:STDOUT:   %.loc33_31.6.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
+// CHECK:STDOUT:   %.loc33_31.7.vptr = getelementptr inbounds nuw i8, ptr %.loc33_31.6.base, i64 0, !dbg !58
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.033.loc33_31.5, i64 8, i1 false), !dbg !58
+// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.fb8eca3fb548998b.$vtable", ptr %.loc33_31.7.vptr, align 8, !dbg !58
+// CHECK:STDOUT:   call void @_CCallG.Main.4e70eee9f2969d96(), !dbg !61
+// CHECK:STDOUT:   ret void, !dbg !62
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CThird.C.Main() #0 !dbg !63 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CLocal:enclosed.fdc874835aabfabb"(), !dbg !64
+// CHECK:STDOUT:   ret void, !dbg !65
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CV.Local:enclosed.2acba01ea43958ae"(ptr %self) #0 !dbg !66 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !69
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.e1c37a1785f2385d"() #0 !dbg !71 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !72
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local.fb8eca3fb548998b:enclosed.2acba01ea43958ae"(ptr %self) #1 !dbg !73 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CV.Local:enclosed.2acba01ea43958ae"(ptr %self), !dbg !76
+// CHECK:STDOUT:   ret void, !dbg !76
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CLocal:enclosed.fdc874835aabfabb"() #0 !dbg !78 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !79
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CFourth.Main() #0 !dbg !80 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CLocal:enclosed.9cc86d148cc1d4e3"(), !dbg !81
+// CHECK:STDOUT:   ret void, !dbg !82
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CLocal:enclosed.9cc86d148cc1d4e3"() #0 !dbg !83 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !84
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.6c5ce681bc352125() #0 !dbg !85 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.3f2cef45b0587cab"(), !dbg !86
+// CHECK:STDOUT:   ret void, !dbg !87
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.9b2062e98c9a74b4() #0 !dbg !88 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.d0791760b310c881"(), !dbg !89
+// CHECK:STDOUT:   ret void, !dbg !90
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.4e70eee9f2969d96() #0 !dbg !91 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.e1c37a1785f2385d"(), !dbg !92
+// CHECK:STDOUT:   ret void, !dbg !93
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!17}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !16 = !DIFile(filename: "one_file.carbon", directory: "")
+// CHECK:STDOUT: !17 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !16, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !18 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !19 = !{null, !18}
+// CHECK:STDOUT: !20 = !DISubroutineType(types: !19)
+// CHECK:STDOUT: !21 = !{null}
+// CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
+// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "V", linkageName: "_CV.Base.Main", scope: null, file: !16, line: 5, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !27)
+// CHECK:STDOUT: !24 = !DILocalVariable(arg: 1, scope: !23, type: !18)
+// CHECK:STDOUT: !26 = !DILocation(line: 5, column: 3, scope: !23)
+// CHECK:STDOUT: !27 = !{!24}
+// CHECK:STDOUT: !28 = distinct !DISubprogram(name: "First", linkageName: "_CFirst.Main", scope: null, file: !16, line: 10, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !41)
+// CHECK:STDOUT: !29 = !DILocalVariable(arg: 1, scope: !28, type: !18)
+// CHECK:STDOUT: !31 = !DILocation(line: 16, column: 3, scope: !28)
+// CHECK:STDOUT: !32 = !DILocation(line: 16, column: 18, scope: !28)
+// CHECK:STDOUT: !33 = !DILocation(line: 16, column: 27, scope: !28)
+// CHECK:STDOUT: !35 = !DILocation(line: 17, column: 3, scope: !28)
+// CHECK:STDOUT: !37 = !DILocation(line: 18, column: 6, scope: !28)
+// CHECK:STDOUT: !38 = !DILocation(line: 22, column: 5, scope: !28)
+// CHECK:STDOUT: !39 = !DILocation(line: 18, column: 3, scope: !28)
+// CHECK:STDOUT: !40 = !DILocation(line: 10, column: 1, scope: !28)
+// CHECK:STDOUT: !41 = !{!29}
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.fa14d5fedf380fff", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !46)
+// CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !18)
+// CHECK:STDOUT: !45 = !DILocation(line: 13, column: 5, scope: !42)
+// CHECK:STDOUT: !46 = !{!43}
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.3f2cef45b0587cab", scope: null, file: !16, line: 14, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !48 = !DILocation(line: 14, column: 5, scope: !47)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local.677f4e016c86ac78:enclosed.fa14d5fedf380fff", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !53)
+// CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !18)
+// CHECK:STDOUT: !52 = !DILocation(line: 13, column: 5, scope: !49)
+// CHECK:STDOUT: !53 = !{!50}
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.d0791760b310c881", scope: null, file: !16, line: 20, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !55 = !DILocation(line: 20, column: 7, scope: !54)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.C.Main", scope: null, file: !16, line: 27, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !57 = !DILocation(line: 33, column: 5, scope: !56)
+// CHECK:STDOUT: !58 = !DILocation(line: 33, column: 20, scope: !56)
+// CHECK:STDOUT: !59 = !DILocation(line: 33, column: 29, scope: !56)
+// CHECK:STDOUT: !61 = !DILocation(line: 34, column: 5, scope: !56)
+// CHECK:STDOUT: !62 = !DILocation(line: 27, column: 3, scope: !56)
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Third", linkageName: "_CThird.C.Main", scope: null, file: !16, line: 36, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !64 = !DILocation(line: 38, column: 5, scope: !63)
+// CHECK:STDOUT: !65 = !DILocation(line: 36, column: 3, scope: !63)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.2acba01ea43958ae", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !70)
+// CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !18)
+// CHECK:STDOUT: !69 = !DILocation(line: 30, column: 7, scope: !66)
+// CHECK:STDOUT: !70 = !{!67}
+// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.e1c37a1785f2385d", scope: null, file: !16, line: 31, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !72 = !DILocation(line: 31, column: 7, scope: !71)
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local.fb8eca3fb548998b:enclosed.2acba01ea43958ae", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !77)
+// CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !18)
+// CHECK:STDOUT: !76 = !DILocation(line: 30, column: 7, scope: !73)
+// CHECK:STDOUT: !77 = !{!74}
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.fdc874835aabfabb", scope: null, file: !16, line: 37, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !79 = !DILocation(line: 37, column: 5, scope: !78)
+// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Fourth", linkageName: "_CFourth.Main", scope: null, file: !16, line: 42, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !81 = !DILocation(line: 44, column: 3, scope: !80)
+// CHECK:STDOUT: !82 = !DILocation(line: 42, column: 1, scope: !80)
+// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.9cc86d148cc1d4e3", scope: null, file: !16, line: 43, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !84 = !DILocation(line: 43, column: 3, scope: !83)
+// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.6c5ce681bc352125", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !86 = !DILocation(line: 8, column: 30, scope: !85)
+// CHECK:STDOUT: !87 = !DILocation(line: 8, column: 1, scope: !85)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.9b2062e98c9a74b4", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !89 = !DILocation(line: 8, column: 30, scope: !88)
+// CHECK:STDOUT: !90 = !DILocation(line: 8, column: 1, scope: !88)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.4e70eee9f2969d96", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !92 = !DILocation(line: 8, column: 30, scope: !91)
+// CHECK:STDOUT: !93 = !DILocation(line: 8, column: 1, scope: !91)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'a.carbon'
+// CHECK:STDOUT: source_filename = "a.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!95}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !94 = !DIFile(filename: "a.carbon", directory: "")
+// CHECK:STDOUT: !95 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !94, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'b.carbon'
+// CHECK:STDOUT: source_filename = "b.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!97}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !96 = !DIFile(filename: "b.carbon", directory: "")
+// CHECK:STDOUT: !97 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !96, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'use.carbon'
+// CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CUse.Main() #0 !dbg !100 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CGeneric_a.Main.e43630e9a6c38c3f(), !dbg !101
+// CHECK:STDOUT:   call void @_CGeneric_b.Main.e43630e9a6c38c3f(), !dbg !102
+// CHECK:STDOUT:   ret void, !dbg !103
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CGeneric_a.Main.e43630e9a6c38c3f() #0 !dbg !104 {
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.39971f13cd7381ed.e43630e9a6c38c3f"(), !dbg !105
+// CHECK:STDOUT:   ret void, !dbg !106
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CGeneric_b.Main.e43630e9a6c38c3f() #0 !dbg !107 {
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.a05f61161aa595d8.e43630e9a6c38c3f"(), !dbg !108
+// CHECK:STDOUT:   ret void, !dbg !109
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.39971f13cd7381ed.e43630e9a6c38c3f"() #0 !dbg !110 {
+// CHECK:STDOUT:   ret void, !dbg !111
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.a05f61161aa595d8.e43630e9a6c38c3f"() #0 !dbg !112 {
+// CHECK:STDOUT:   ret void, !dbg !113
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!99}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !21 = !{null}
+// CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
+// CHECK:STDOUT: !94 = !DIFile(filename: "a.carbon", directory: "")
+// CHECK:STDOUT: !96 = !DIFile(filename: "b.carbon", directory: "")
+// CHECK:STDOUT: !98 = !DIFile(filename: "use.carbon", directory: "")
+// CHECK:STDOUT: !99 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !98, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !98, line: 7, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !101 = !DILocation(line: 8, column: 3, scope: !100)
+// CHECK:STDOUT: !102 = !DILocation(line: 9, column: 3, scope: !100)
+// CHECK:STDOUT: !103 = !DILocation(line: 7, column: 1, scope: !100)
+// CHECK:STDOUT: !104 = distinct !DISubprogram(name: "Generic_a", linkageName: "_CGeneric_a.Main.e43630e9a6c38c3f", scope: null, file: !94, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !105 = !DILocation(line: 8, column: 3, scope: !104)
+// CHECK:STDOUT: !106 = !DILocation(line: 4, column: 1, scope: !104)
+// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Generic_b", linkageName: "_CGeneric_b.Main.e43630e9a6c38c3f", scope: null, file: !96, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !108 = !DILocation(line: 8, column: 3, scope: !107)
+// CHECK:STDOUT: !109 = !DILocation(line: 4, column: 1, scope: !107)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.39971f13cd7381ed.e43630e9a6c38c3f", scope: null, file: !94, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !111 = !DILocation(line: 6, column: 5, scope: !110)
+// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.a05f61161aa595d8.e43630e9a6c38c3f", scope: null, file: !96, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !113 = !DILocation(line: 6, column: 5, scope: !112)
+// CHECK:STDOUT:

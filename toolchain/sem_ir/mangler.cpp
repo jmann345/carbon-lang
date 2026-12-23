@@ -5,15 +5,18 @@
 #include "toolchain/sem_ir/mangler.h"
 
 #include <string>
+#include <tuple>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/IR/Module.h"
+#include "llvm/Support/SaveAndRestore.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/overload_set.h"
@@ -27,7 +30,7 @@ namespace Carbon::SemIR {
 
 Mangler::Mangler(const SemIR::File& sem_ir, int total_ir_count,
                  bool use_string_fingerprint)
-    : sem_ir_(sem_ir),
+    : sem_ir_(&sem_ir),
       fingerprinter_(
           use_string_fingerprint
               ? std::variant<HashInstFingerprinter, StringInstFingerprinter>(
@@ -65,9 +68,9 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
   while (!names_to_render.empty()) {
     auto [name_scope_id, specific_id, prefix] = names_to_render.pop_back_val();
     if (!name_scope_id.has_value()) {
-      // TODO: Include something in the mangling to identify the scope for a
-      // function-local class, function, or similar. We may need to number
-      // these within the enclosing function, as their name need not be unique.
+      // This is a function-local class, function, or similar. As for a private
+      // entity, a fingerprint identifies it, which includes the function and
+      // the number of the entity among those of the same name in there.
       os << ":enclosed";
       continue;
     }
@@ -115,6 +118,7 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .prefix = '.'});
 
             MangleUnqualifiedName(os, class_info, class_type.specific_id);
+            MangleFingerprintIfPrivate(os, class_info.first_decl_id());
             break;
           }
           case SemIR::AutoType::Kind:
@@ -184,6 +188,11 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
         CARBON_FATAL("Attempting to mangle unsupported SemIR.");
         break;
     }
+    if (prefix == ':') {
+      // This can be a scope that doesn't enclose the entity, such as the
+      // interface of an impl. Then the entity isn't private if the scope is.
+      MangleFingerprintIfPrivate(os, name_scope.inst_id());
+    }
     if (!name_scope.is_imported_package()) {
       names_to_render.push_back({.name_scope_id = next_scope_id,
                                  .specific_id = SemIR::SpecificId::None,
@@ -233,6 +242,11 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
     os << "fn";
   }
   char separator = '.';
+  // The declaration that identifies the function if its name doesn't.
+  auto identity_decl_id = SemIR::InstId::None;
+  if (function_id != sem_ir().global_ctor_id()) {
+    identity_decl_id = function.first_decl_id();
+  }
 
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
@@ -243,7 +257,11 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
       os << ":cpp_thunk";
       CARBON_CHECK(!specific_id.has_value(),
                    "C++ thunk should not itself be generic");
-      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      const auto& thunk_info = sem_ir().thunks().Get(function.cpp_thunk_id());
+      specific_id = thunk_info.specific_id;
+      // Each file that needs the thunk declares it, so only its callee knows
+      // which library it is for.
+      identity_decl_id = thunk_info.callee_id;
       break;
     }
 
@@ -302,11 +320,11 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   MangleInverseQualifiedNameScope(os, function.parent_scope_id,
                                   SemIR::SpecificId::None, separator);
 
-  if (!function.name_id.has_value() ||
-      sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
-                                                function.parent_scope_id)) {
+  if (!function.name_id.has_value()) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
+  } else if (identity_decl_id.has_value()) {
+    MangleFingerprintIfPrivate(os, identity_decl_id);
   }
 
   MangleSpecificId(os, specific_id);
@@ -323,12 +341,13 @@ auto Mangler::MangleWithPlatform(SemIR::FunctionId function_id,
                                  SemIR::SpecificId specific_id) -> std::string {
   RawStringOstream os;
 
-  CARBON_CHECK(sem_ir_.cpp_file());
+  CARBON_CHECK(sem_ir().cpp_file());
   // The only platform mangling that's relevant for us is applying a global
   // prefix, if the platform has one.
   // TODO: Cache this rather than parsing the data layout string each time we
   // need it.
-  if (char prefix = llvm::DataLayout(sem_ir_.cpp_file()
+  if (char prefix = llvm::DataLayout(sem_ir()
+                                         .cpp_file()
                                          ->ast_context()
                                          .getTargetInfo()
                                          .getDataLayoutString())
@@ -351,15 +370,48 @@ auto Mangler::MangleSpecificId(llvm::raw_ostream& os,
   }
 }
 
+auto Mangler::GetFingerprintIfPrivate(SemIR::InstId decl_id) -> std::string {
+  RawStringOstream os;
+  auto [file, canonical_id] = GetCanonicalFileAndInstId(&sem_ir(), decl_id);
+  auto name_id = SemIR::NameId::None;
+  auto parent_scope_id = SemIR::NameScopeId::None;
+  if (file->insts().Is<SemIR::VarPattern>(canonical_id)) {
+    const auto& entity_name = file->entity_names().Get(
+        SemIR::GetFirstBindingNameFromPatternId(*file, canonical_id));
+    name_id = entity_name.name_id;
+    parent_scope_id = entity_name.parent_scope_id;
+  } else {
+    std::tie(name_id, parent_scope_id) =
+        file->name_scopes().GetDeclNameAndParent(canonical_id);
+  }
+  if (file->name_scopes().IsPrivateToLibrary(name_id, parent_scope_id)) {
+    MangleFingerprint(os, file, canonical_id);
+  }
+  return os.TakeStr();
+}
+
+auto Mangler::MangleFingerprintIfPrivate(llvm::raw_ostream& os,
+                                         SemIR::InstId decl_id) -> void {
+  if (auto fingerprint = GetFingerprintIfPrivate(decl_id);
+      !fingerprint.empty()) {
+    os << "." << fingerprint;
+  }
+}
+
 auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
   if (const auto* clang_decl = sem_ir().clang_decls().Lookup(pattern_id)) {
     CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
   }
 
+  // Mangle the variable in the file that declares it, which knows whether it is
+  // private.
+  auto [file, canonical_id] = GetCanonicalFileAndInstId(&sem_ir(), pattern_id);
+  llvm::SaveAndRestore in_file(sem_ir_, file);
+
   // Use the name of the first binding in the variable as its mangled name.
   auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  return MangleGlobalBinding(var_name_id, pattern_id);
+      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), canonical_id);
+  return MangleGlobalBinding(var_name_id, canonical_id);
 }
 
 auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
@@ -398,11 +450,7 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
   MangleNameId(os, class_info.name_id);
   MangleInverseQualifiedNameScope(os, class_info.parent_scope_id);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(class_info.name_id,
-                                                class_info.parent_scope_id)) {
-    os << ".";
-    MangleFingerprint(os, &sem_ir(), class_info.first_decl_id());
-  }
+  MangleFingerprintIfPrivate(os, class_info.first_decl_id());
 
   os << ".$vtable";
 

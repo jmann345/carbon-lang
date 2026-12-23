@@ -2164,8 +2164,8 @@ int G() {
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %instance_data.patt: %pattern_type.d94 = value_binding_pattern instance_data [concrete]
 // CHECK:STDOUT:   %static_data.patt.e8c: %pattern_type.d94 = value_binding_pattern static_data [concrete]
-// CHECK:STDOUT:   %static_data.patt.c53: %pattern_type.d94 = ref_binding_pattern static_data [concrete]
-// CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt.c53 [concrete]
+// CHECK:STDOUT:   %static_data.patt.2e5: %pattern_type.d94 = ref_binding_pattern static_data [concrete]
+// CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt.2e5 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2174,7 +2174,7 @@ int G() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %NonFunctionMemberPublic.decl: type = class_decl @NonFunctionMemberPublic [concrete = constants.%NonFunctionMemberPublic] {} {}
-// CHECK:STDOUT:   %static_data.patt: %pattern_type.d94 = ref_binding_pattern static_data [concrete = constants.%static_data.patt.c53]
+// CHECK:STDOUT:   %static_data.patt: %pattern_type.d94 = ref_binding_pattern static_data [concrete = constants.%static_data.patt.2e5]
 // CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt [concrete = constants.%static_data.var_patt]
 // CHECK:STDOUT:   %static_data.var: ref %i32 = var_storage %static_data.var_patt [concrete]
 // CHECK:STDOUT: }
@@ -2215,12 +2215,12 @@ int G() {
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %instance_data.patt: %pattern_type.d94 = value_binding_pattern instance_data [concrete]
 // CHECK:STDOUT:   %static_data.patt.e8c: %pattern_type.d94 = value_binding_pattern static_data [concrete]
-// CHECK:STDOUT:   %static_data.patt.c53: %pattern_type.d94 = ref_binding_pattern static_data [concrete]
-// CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt.c53 [concrete]
+// CHECK:STDOUT:   %static_data.patt.2e5: %pattern_type.d94 = ref_binding_pattern static_data [concrete]
+// CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt.2e5 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %static_data.patt: %pattern_type.d94 = ref_binding_pattern static_data [concrete = constants.%static_data.patt.c53]
+// CHECK:STDOUT:   %static_data.patt: %pattern_type.d94 = ref_binding_pattern static_data [concrete = constants.%static_data.patt.2e5]
 // CHECK:STDOUT:   %static_data.var_patt: %pattern_type.d94 = var_pattern %static_data.patt [concrete = constants.%static_data.var_patt]
 // CHECK:STDOUT:   %static_data.var: ref %i32 = var_storage %static_data.var_patt [concrete]
 // CHECK:STDOUT: }

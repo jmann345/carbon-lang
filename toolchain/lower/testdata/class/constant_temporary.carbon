@@ -152,7 +152,7 @@ fn TakeAddress() {
 // CHECK:STDOUT:   %.loc14_11.4.n = getelementptr inbounds nuw i8, ptr %.loc14_11.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc14_11.3.temp, ptr align 4 @C.val.loc14_13.1, i64 4, i1 false)
 // CHECK:STDOUT:   call void @_CWrite.C.Main(ptr %.loc14_11.3.temp)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.loc14_11.3.temp)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %.loc14_11.3.temp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -165,12 +165,12 @@ fn TakeAddress() {
 // CHECK:STDOUT:   %.loc19_11.4.n = getelementptr inbounds nuw i8, ptr %.loc19_11.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc19_11.3.temp, ptr align 4 @C.val.loc14_13.1, i64 4, i1 false)
 // CHECK:STDOUT:   call void @_CWrite.C.Main(ptr %.loc19_11.3.temp)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.loc19_11.3.temp)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %.loc19_11.3.temp)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_11.3.temp)
 // CHECK:STDOUT:   %.loc20_11.4.n = getelementptr inbounds nuw i8, ptr %.loc20_11.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc20_11.3.temp, ptr align 4 @C.val.loc14_13.1, i64 4, i1 false)
 // CHECK:STDOUT:   call void @_CWrite.C.Main(ptr %.loc20_11.3.temp)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.loc20_11.3.temp)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %.loc20_11.3.temp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -181,7 +181,7 @@ fn TakeAddress() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %t) #0 {
 // CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -189,7 +189,7 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.98d67e74f0c77bae, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

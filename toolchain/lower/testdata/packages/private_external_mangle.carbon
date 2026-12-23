@@ -79,7 +79,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.C.Main.df01d416cc5a0873() #0 !dbg !27 {
+// CHECK:STDOUT: define void @_CCall.C.Main.e44e61ba04a8e942() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CA.Main(), !dbg !28
 // CHECK:STDOUT:   ret void, !dbg !29
@@ -99,7 +99,7 @@ fn F() {
 // CHECK:STDOUT: !24 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.c14f6fa2d8939391", scope: null, file: !20, line: 6, type: !23, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !25 = !DILocation(line: 7, column: 3, scope: !24)
 // CHECK:STDOUT: !26 = !DILocation(line: 6, column: 1, scope: !24)
-// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.C.Main.df01d416cc5a0873", scope: null, file: !20, line: 11, type: !23, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.C.Main.e44e61ba04a8e942", scope: null, file: !20, line: 11, type: !23, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !28 = !DILocation(line: 12, column: 5, scope: !27)
 // CHECK:STDOUT: !29 = !DILocation(line: 11, column: 3, scope: !27)
 // CHECK:STDOUT:
@@ -117,7 +117,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.C.Main.df01d416cc5a0873() #0 !dbg !35 {
+// CHECK:STDOUT: define void @_CCall.C.Main.b84b593259792963() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CB.Main(), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !37
@@ -137,7 +137,7 @@ fn F() {
 // CHECK:STDOUT: !32 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.d20b101f33acb508", scope: null, file: !30, line: 6, type: !23, spFlags: DISPFlagDefinition, unit: !31)
 // CHECK:STDOUT: !33 = !DILocation(line: 7, column: 3, scope: !32)
 // CHECK:STDOUT: !34 = !DILocation(line: 6, column: 1, scope: !32)
-// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.C.Main.df01d416cc5a0873", scope: null, file: !30, line: 11, type: !23, spFlags: DISPFlagDefinition, unit: !31)
+// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.C.Main.b84b593259792963", scope: null, file: !30, line: 11, type: !23, spFlags: DISPFlagDefinition, unit: !31)
 // CHECK:STDOUT: !36 = !DILocation(line: 12, column: 5, scope: !35)
 // CHECK:STDOUT: !37 = !DILocation(line: 11, column: 3, scope: !35)
 // CHECK:STDOUT:
@@ -156,14 +156,14 @@ fn F() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallInA.Main.6944efcfbb6a8360() #0 !dbg !44 {
 // CHECK:STDOUT:   call void @_CCall.Main.c14f6fa2d8939391(), !dbg !45
-// CHECK:STDOUT:   call void @_CCall.C.Main.df01d416cc5a0873(), !dbg !46
+// CHECK:STDOUT:   call void @_CCall.C.Main.e44e61ba04a8e942(), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallInB.Main.6944efcfbb6a8360() #0 !dbg !48 {
 // CHECK:STDOUT:   call void @_CCall.Main.d20b101f33acb508(), !dbg !49
-// CHECK:STDOUT:   call void @_CCall.C.Main.df01d416cc5a0873(), !dbg !50
+// CHECK:STDOUT:   call void @_CCall.C.Main.b84b593259792963(), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !51
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -171,14 +171,13 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCall.Main.c14f6fa2d8939391()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CCall.C.Main.df01d416cc5a0873()
+// CHECK:STDOUT: declare void @_CCall.C.Main.e44e61ba04a8e942()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CB.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCall.Main.d20b101f33acb508()
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CCall.C.Main.df01d416cc5a0873, { 1, 0 }
+// CHECK:STDOUT: declare void @_CCall.C.Main.b84b593259792963()
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:

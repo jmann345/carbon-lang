@@ -209,18 +209,18 @@ fn H() -> {};
 // CHECK:STDOUT:   %A: %A.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %T.dd2: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.type.e58: type = fn_type @const.as.Copy.impl.Op, @const.as.Copy.impl(%T.dd2) [symbolic]
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.7a4: %const.as.Copy.impl.Op.type.e58 = struct_value () [symbolic]
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.type.def: type = fn_type @const.as.Copy.impl.Op, @const.as.Copy.impl(%T.dd2) [symbolic]
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.875: %const.as.Copy.impl.Op.type.def = struct_value () [symbolic]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.00a: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.229: %ptr.as.Copy.impl.Op.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.20d: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.a02: %ptr.as.Copy.impl.Op.type.20d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8c5: <witness> = impl_witness imports.%Copy.impl_witness_table.39f, @ptr.as.Copy.impl(%ptr.77f) [concrete]
 // CHECK:STDOUT:   %Copy.facet.b6d: %Copy.type = facet_value %ptr.0c8, (%Copy.impl_witness.8c5) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.554: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b6d) [concrete]
-// CHECK:STDOUT:   %.578: type = fn_type_with_self_type %Copy.WithSelf.Op.type.554, %Copy.facet.b6d [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.4c6: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%ptr.77f) [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.22b: %ptr.as.Copy.impl.Op.type.4c6 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn.76c: <specific function> = specific_function %ptr.as.Copy.impl.Op.22b, @ptr.as.Copy.impl.Op(%ptr.77f) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.682: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b6d) [concrete]
+// CHECK:STDOUT:   %.d6b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.682, %Copy.facet.b6d [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.efe: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%ptr.77f) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.a1f: %ptr.as.Copy.impl.Op.type.efe = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn.132: <specific function> = specific_function %ptr.as.Copy.impl.Op.a1f, @ptr.as.Copy.impl.Op(%ptr.77f) [concrete]
 // CHECK:STDOUT:   %ptr.6b6: type = ptr_type %C [concrete]
 // CHECK:STDOUT:   %const.0f8: type = const_type %ptr.6b6 [concrete]
 // CHECK:STDOUT:   %pattern_type.76c: type = pattern_type %const.0f8 [concrete]
@@ -235,18 +235,18 @@ fn H() -> {};
 // CHECK:STDOUT:   %Copy.facet.26c: %Copy.type = facet_value %ptr.6b6, (%Copy.impl_witness.bb1) [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.e83: <witness> = impl_witness imports.%Copy.impl_witness_table.567, @const.as.Copy.impl(%Copy.facet.26c) [concrete]
 // CHECK:STDOUT:   %Copy.facet.44e: %Copy.type = facet_value %const.0f8, (%Copy.impl_witness.e83) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d8a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.44e) [concrete]
-// CHECK:STDOUT:   %.171: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d8a, %Copy.facet.44e [concrete]
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.type.b3f: type = fn_type @const.as.Copy.impl.Op, @const.as.Copy.impl(%Copy.facet.26c) [concrete]
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.97c: %const.as.Copy.impl.Op.type.b3f = struct_value () [concrete]
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %const.as.Copy.impl.Op.97c, @const.as.Copy.impl.Op(%Copy.facet.26c) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.916: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.44e) [concrete]
+// CHECK:STDOUT:   %.256: type = fn_type_with_self_type %Copy.WithSelf.Op.type.916, %Copy.facet.44e [concrete]
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.type.5cf: type = fn_type @const.as.Copy.impl.Op, @const.as.Copy.impl(%Copy.facet.26c) [concrete]
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.ab5: %const.as.Copy.impl.Op.type.5cf = struct_value () [concrete]
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %const.as.Copy.impl.Op.ab5, @const.as.Copy.impl.Op(%Copy.facet.26c) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.c20: @const.as.Copy.impl.%const.as.Copy.impl.Op.type (%const.as.Copy.impl.Op.type.e58) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @const.as.Copy.impl.%const.as.Copy.impl.Op (constants.%const.as.Copy.impl.Op.7a4)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.567 = impl_witness_table (%Core.import_ref.c20), @const.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.318), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.846: @const.as.Copy.impl.%const.as.Copy.impl.Op.type (%const.as.Copy.impl.Op.type.def) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @const.as.Copy.impl.%const.as.Copy.impl.Op (constants.%const.as.Copy.impl.Op.875)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.567 = impl_witness_table (%Core.import_ref.846), @const.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.c6b: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.20d) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.a02)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.c6b), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -297,9 +297,9 @@ fn H() -> {};
 // CHECK:STDOUT: fn @A(%p.param: %ptr.0c8) -> out %return.param: %ptr.0c8 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %ptr.0c8 = name_ref p, %p
-// CHECK:STDOUT:   %impl.elem0: %.578 = impl_witness_access constants.%Copy.impl_witness.8c5, element0 [concrete = constants.%ptr.as.Copy.impl.Op.22b]
+// CHECK:STDOUT:   %impl.elem0: %.d6b = impl_witness_access constants.%Copy.impl_witness.8c5, element0 [concrete = constants.%ptr.as.Copy.impl.Op.a1f]
 // CHECK:STDOUT:   %bound_method.loc7_10.1: <bound method> = bound_method %p.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%ptr.77f) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn.76c]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%ptr.77f) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn.132]
 // CHECK:STDOUT:   %bound_method.loc7_10.2: <bound method> = bound_method %p.ref, %specific_fn
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.call: init %ptr.0c8 = call %bound_method.loc7_10.2(%p.ref)
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
@@ -308,7 +308,7 @@ fn H() -> {};
 // CHECK:STDOUT: fn @B(%p.param: %const.0f8) -> out %return.param: %const.0f8 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %const.0f8 = name_ref p, %p
-// CHECK:STDOUT:   %impl.elem0: %.171 = impl_witness_access constants.%Copy.impl_witness.e83, element0 [concrete = constants.%const.as.Copy.impl.Op.97c]
+// CHECK:STDOUT:   %impl.elem0: %.256 = impl_witness_access constants.%Copy.impl_witness.e83, element0 [concrete = constants.%const.as.Copy.impl.Op.ab5]
 // CHECK:STDOUT:   %bound_method.loc11_10.1: <bound method> = bound_method %p.ref, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @const.as.Copy.impl.Op(constants.%Copy.facet.26c) [concrete = constants.%const.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc11_10.2: <bound method> = bound_method %p.ref, %specific_fn
@@ -334,20 +334,20 @@ fn H() -> {};
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.00a: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.229: %ptr.as.Copy.impl.Op.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.20d: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.a02: %ptr.as.Copy.impl.Op.type.20d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.8c5: <witness> = impl_witness imports.%Copy.impl_witness_table.39f, @ptr.as.Copy.impl(%ptr.77f) [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.0c8, (%Copy.impl_witness.8c5) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.554: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.578: type = fn_type_with_self_type %Copy.WithSelf.Op.type.554, %Copy.facet [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.4c6: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%ptr.77f) [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.22b: %ptr.as.Copy.impl.Op.type.4c6 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.22b, @ptr.as.Copy.impl.Op(%ptr.77f) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.682: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.d6b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.682, %Copy.facet [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.efe: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%ptr.77f) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.a1f: %ptr.as.Copy.impl.Op.type.efe = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.a1f, @ptr.as.Copy.impl.Op(%ptr.77f) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.318), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.c6b: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.20d) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.a02)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.c6b), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -379,7 +379,7 @@ fn H() -> {};
 // CHECK:STDOUT: fn @F(%p.param: %ptr.0c8) -> out %return.param: %ptr.0c8 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %ptr.0c8 = name_ref p, %p
-// CHECK:STDOUT:   %impl.elem0: %.578 = impl_witness_access constants.%Copy.impl_witness.8c5, element0 [concrete = constants.%ptr.as.Copy.impl.Op.22b]
+// CHECK:STDOUT:   %impl.elem0: %.d6b = impl_witness_access constants.%Copy.impl_witness.8c5, element0 [concrete = constants.%ptr.as.Copy.impl.Op.a1f]
 // CHECK:STDOUT:   %bound_method.loc16_10.1: <bound method> = bound_method %p.ref, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%ptr.77f) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc16_10.2: <bound method> = bound_method %p.ref, %specific_fn

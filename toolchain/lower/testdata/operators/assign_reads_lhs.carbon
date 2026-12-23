@@ -157,15 +157,15 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr %a, ptr %b, ptr %c, ptr %d) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CAssign.Main.d654afb73be2f20e(ptr %a, ptr %b), !dbg !51
-// CHECK:STDOUT:   call void @_CAssign.Main.652792b98c5b1cbb(ptr %c, ptr %d), !dbg !55
+// CHECK:STDOUT:   call void @_CAssign.Main.e48b0572e1e4e925(ptr %a, ptr %b), !dbg !51
+// CHECK:STDOUT:   call void @_CAssign.Main.205b550e69a6f32c(ptr %c, ptr %d), !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallPadded.Main(ptr %a, ptr %b) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CAssign.Main.8f73b03c6ed948b9(ptr %a, ptr %b), !dbg !66
+// CHECK:STDOUT:   call void @_CAssign.Main.cd3c1d1b510850bb(ptr %a, ptr %b), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -190,14 +190,14 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.d654afb73be2f20e(ptr %a, ptr %b) #0 !dbg !74 {
+// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.e48b0572e1e4e925(ptr %a, ptr %b) #0 !dbg !74 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.HasPinned.Main:Copy.Core"(ptr %a, ptr %b), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.652792b98c5b1cbb(ptr %a, ptr %b) #0 !dbg !83 {
+// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.205b550e69a6f32c(ptr %a, ptr %b) #0 !dbg !83 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc30_5.assign.temp = alloca { [1 x i8] }, align 1, !dbg !88
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_5.assign.temp), !dbg !88
@@ -207,7 +207,7 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.8f73b03c6ed948b9(ptr %a, ptr %b) #0 !dbg !92 {
+// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.cd3c1d1b510850bb(ptr %a, ptr %b) #0 !dbg !92 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc30_5.assign.temp = alloca [8 x i8], align 4, !dbg !97
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_5.assign.temp), !dbg !97
@@ -265,20 +265,20 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: !70 = !DILocalVariable(arg: 1, scope: !69, type: !7)
 // CHECK:STDOUT: !72 = !DILocation(line: 12, column: 8, scope: !69)
 // CHECK:STDOUT: !73 = !{!70}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.d654afb73be2f20e", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !82)
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.e48b0572e1e4e925", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !82)
 // CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !7)
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 2, scope: !74, type: !7)
 // CHECK:STDOUT: !80 = !DILocation(line: 30, column: 7, scope: !74)
 // CHECK:STDOUT: !81 = !DILocation(line: 29, column: 1, scope: !74)
 // CHECK:STDOUT: !82 = !{!75, !76}
-// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.652792b98c5b1cbb", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !91)
+// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.205b550e69a6f32c", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !91)
 // CHECK:STDOUT: !84 = !DILocalVariable(arg: 1, scope: !83, type: !7)
 // CHECK:STDOUT: !85 = !DILocalVariable(arg: 2, scope: !83, type: !7)
 // CHECK:STDOUT: !88 = !DILocation(line: 30, column: 3, scope: !83)
 // CHECK:STDOUT: !89 = !DILocation(line: 30, column: 7, scope: !83)
 // CHECK:STDOUT: !90 = !DILocation(line: 29, column: 1, scope: !83)
 // CHECK:STDOUT: !91 = !{!84, !85}
-// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.8f73b03c6ed948b9", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !100)
+// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "Assign", linkageName: "_CAssign.Main.cd3c1d1b510850bb", scope: null, file: !32, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !100)
 // CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !7)
 // CHECK:STDOUT: !94 = !DILocalVariable(arg: 2, scope: !92, type: !7)
 // CHECK:STDOUT: !97 = !DILocation(line: 30, column: 3, scope: !92)

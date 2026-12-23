@@ -81,7 +81,7 @@ fn M() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !44
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @C.val.loc15_43, i64 0, i1 false), !dbg !44
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc40_9.3.temp), !dbg !47
-// CHECK:STDOUT:   call void @_CF.Main.d3d694fc5f5e3887(ptr %.loc40_9.3.temp, ptr %c.var, i32 0), !dbg !47
+// CHECK:STDOUT:   call void @_CF.Main.613ca85cc786fa7f(ptr %.loc40_9.3.temp, ptr %c.var, i32 0), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -137,7 +137,7 @@ fn M() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.d3d694fc5f5e3887(ptr sret({}) %return, ptr %x, i32 %count) #0 !dbg !113 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.613ca85cc786fa7f(ptr sret({}) %return, ptr %x, i32 %count) #0 !dbg !113 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 0, !dbg !120
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !121
@@ -148,7 +148,7 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !125
-// CHECK:STDOUT:   call void @_CF.Main.d3d694fc5f5e3887(ptr %return, ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !126
+// CHECK:STDOUT:   call void @_CF.Main.613ca85cc786fa7f(ptr %return, ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !126
 // CHECK:STDOUT:   ret void, !dbg !127
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -227,7 +227,7 @@ fn M() {
 // CHECK:STDOUT: !94 = !DILocation(line: 25, column: 10, scope: !81)
 // CHECK:STDOUT: !95 = !DILocation(line: 25, column: 3, scope: !81)
 // CHECK:STDOUT: !96 = !{!82, !83}
-// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.d3d694fc5f5e3887", scope: null, file: !4, line: 21, type: !39, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !128)
+// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.613ca85cc786fa7f", scope: null, file: !4, line: 21, type: !39, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !128)
 // CHECK:STDOUT: !114 = !DILocalVariable(arg: 1, scope: !113, type: !7)
 // CHECK:STDOUT: !115 = !DILocalVariable(arg: 2, scope: !113, type: !6)
 // CHECK:STDOUT: !120 = !DILocation(line: 22, column: 7, scope: !113)

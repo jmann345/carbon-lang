@@ -1201,29 +1201,9 @@ auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
   return context().GetLocForDI(abs_node_ref);
 }
 
-// Returns whether an entity with the given parent scope is in a function,
-// directly or as a member of another entity.
-static auto IsInFunction(const SemIR::File& sem_ir,
-                         SemIR::NameScopeId parent_scope_id) -> bool {
-  const auto& name_scopes = sem_ir.name_scopes();
-  while (parent_scope_id.has_value()) {
-    if (name_scopes.IsPackage(parent_scope_id)) {
-      return false;
-    }
-    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
-  }
-  // A function has no name scope.
-  return true;
-}
-
 auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
     -> llvm::GlobalValue::LinkageTypes {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
-  if (IsInFunction(sem_ir(), class_info.parent_scope_id)) {
-    // The mangled name doesn't identify the class, so other files can't refer
-    // to its vtable. Each file that uses the vtable has its own.
-    return llvm::GlobalValue::InternalLinkage;
-  }
   if (class_info.generic_id.has_value()) {
     // Like the functions of a specific, its vtable is emitted in each file that
     // uses it.
@@ -1277,10 +1257,8 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
 
   // We might have already declared this vtable while lowering a different file,
   // or for the same class imported from a different file.
-  if (GetVtableLinkage(vtable) != llvm::GlobalValue::InternalLinkage) {
-    if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
-      return existing;
-    }
+  if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+    return existing;
   }
 
   auto* table_type = llvm::ArrayType::get(

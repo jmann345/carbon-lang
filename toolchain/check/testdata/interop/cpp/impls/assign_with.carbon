@@ -474,8 +474,8 @@ fn F() {
 // CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
 // CHECK:STDOUT:   %Copyable.Op.type: type = fn_type @Copyable.Op [concrete]
 // CHECK:STDOUT:   %Copyable.Op: %Copyable.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fea: <witness> = custom_witness (%Copyable.Op), @AssignWith, @AssignWith(%Copyable) [concrete]
-// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %Copyable, (%custom_witness.fea) [concrete]
+// CHECK:STDOUT:   %custom_witness.bef: <witness> = custom_witness (%Copyable.Op), @AssignWith, @AssignWith(%Copyable) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %Copyable, (%custom_witness.bef) [concrete]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -490,13 +490,13 @@ fn F() {
 // CHECK:STDOUT:   %.loc11_14: %Copyable = ref_tag %a.ref
 // CHECK:STDOUT:   %b.ref: %Copyable = name_ref b, %b
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.bef) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.1: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.1 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.bef) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.2: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.2 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.bef) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.3: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.3 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.fea) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%Copyable, (constants.%custom_witness.bef) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.4: %Assign.type = converted constants.%Copyable, %Assign.facet.loc11_22.4 [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
@@ -514,8 +514,8 @@ fn F() {
 // CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
 // CHECK:STDOUT:   %CopyAndMove.Op.type: type = fn_type @CopyAndMove.Op [concrete]
 // CHECK:STDOUT:   %CopyAndMove.Op: %CopyAndMove.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.c9e: <witness> = custom_witness (%CopyAndMove.Op), @AssignWith, @AssignWith(%CopyAndMove) [concrete]
-// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %CopyAndMove, (%custom_witness.c9e) [concrete]
+// CHECK:STDOUT:   %custom_witness.d18: <witness> = custom_witness (%CopyAndMove.Op), @AssignWith, @AssignWith(%CopyAndMove) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %CopyAndMove, (%custom_witness.d18) [concrete]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -530,13 +530,13 @@ fn F() {
 // CHECK:STDOUT:   %.loc11_14: %CopyAndMove = ref_tag %a.ref
 // CHECK:STDOUT:   %b.ref: %CopyAndMove = name_ref b, %b
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.1: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.d18) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.1: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.1 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.2: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.d18) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.2: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.2 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.3: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.d18) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.3: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.3 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.c9e) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc11_22.4: %Assign.type = facet_value constants.%CopyAndMove, (constants.%custom_witness.d18) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc11_22.4: %Assign.type = converted constants.%CopyAndMove, %Assign.facet.loc11_22.4 [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
@@ -586,24 +586,24 @@ fn F() {
 // CHECK:STDOUT:   %AssignSame: %AssignSame.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.aa9: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.540(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.3bc: %ptr.as.AssignWith.impl.Op.type.aa9 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.a0b: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.540(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.a56: %ptr.as.AssignWith.impl.Op.type.a0b = struct_value () [symbolic]
 // CHECK:STDOUT:   %AssignWith.type.1c6: type = facet_type <@AssignWith, @AssignWith(%ptr.6cb)> [concrete]
 // CHECK:STDOUT:   %AssignWith.impl_witness.d77: <witness> = impl_witness imports.%AssignWith.impl_witness_table.a68, @ptr.as.AssignWith.impl.540(%Copyable) [concrete]
 // CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %ptr.6cb, (%AssignWith.impl_witness.d77) [concrete]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.f2a: %AssignWith.type.1c6 = facet_value %ptr.6cb, (%AssignWith.impl_witness.d77) [concrete]
-// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.ad0: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%ptr.6cb, %AssignWith.facet.f2a) [concrete]
-// CHECK:STDOUT:   %.991: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.ad0, %AssignWith.facet.f2a [concrete]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.b0d: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.540(%Copyable) [concrete]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.0b0: %ptr.as.AssignWith.impl.Op.type.b0d = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.specific_fn.5fc: <specific function> = specific_function %ptr.as.AssignWith.impl.Op.0b0, @ptr.as.AssignWith.impl.Op.1(%Copyable) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.ac7: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%ptr.6cb, %AssignWith.facet.f2a) [concrete]
+// CHECK:STDOUT:   %.76f: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.ac7, %AssignWith.facet.f2a [concrete]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.e62: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.540(%Copyable) [concrete]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.074: %ptr.as.AssignWith.impl.Op.type.e62 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.specific_fn.4cd: <specific function> = specific_function %ptr.as.AssignWith.impl.Op.074, @ptr.as.AssignWith.impl.Op.1(%Copyable) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.AssignSame: %AssignSame.type = import_ref Main//generic, AssignSame, loaded [concrete = constants.%AssignSame]
-// CHECK:STDOUT:   %Core.import_ref.852: @ptr.as.AssignWith.impl.540.%ptr.as.AssignWith.impl.Op.type (%ptr.as.AssignWith.impl.Op.type.aa9) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.AssignWith.impl.540.%ptr.as.AssignWith.impl.Op (constants.%ptr.as.AssignWith.impl.Op.3bc)]
-// CHECK:STDOUT:   %AssignWith.impl_witness_table.a68 = impl_witness_table (%Core.import_ref.852), @ptr.as.AssignWith.impl.540 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.be7: @ptr.as.AssignWith.impl.540.%ptr.as.AssignWith.impl.Op.type (%ptr.as.AssignWith.impl.Op.type.a0b) = import_ref Core//prelude/operators/assign, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.AssignWith.impl.540.%ptr.as.AssignWith.impl.Op (constants.%ptr.as.AssignWith.impl.Op.a56)]
+// CHECK:STDOUT:   %AssignWith.impl_witness_table.a68 = impl_witness_table (%Core.import_ref.be7), @ptr.as.AssignWith.impl.540 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%p.param: ref %ptr.6cb, %q.param: %ptr.6cb) {
@@ -624,9 +624,9 @@ fn F() {
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%p.ref.loc11, %q.ref.loc11)
 // CHECK:STDOUT:   %p.ref.loc12: ref %ptr.6cb = name_ref p, %p
 // CHECK:STDOUT:   %q.ref.loc12: %ptr.6cb = name_ref q, %q
-// CHECK:STDOUT:   %impl.elem0: %.991 = impl_witness_access constants.%AssignWith.impl_witness.d77, element0 [concrete = constants.%ptr.as.AssignWith.impl.Op.0b0]
+// CHECK:STDOUT:   %impl.elem0: %.76f = impl_witness_access constants.%AssignWith.impl_witness.d77, element0 [concrete = constants.%ptr.as.AssignWith.impl.Op.074]
 // CHECK:STDOUT:   %bound_method.loc12_5.1: <bound method> = bound_method %p.ref.loc12, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.AssignWith.impl.Op.1(constants.%Copyable) [concrete = constants.%ptr.as.AssignWith.impl.Op.specific_fn.5fc]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.AssignWith.impl.Op.1(constants.%Copyable) [concrete = constants.%ptr.as.AssignWith.impl.Op.specific_fn.4cd]
 // CHECK:STDOUT:   %bound_method.loc12_5.2: <bound method> = bound_method %p.ref.loc12, %specific_fn
 // CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc12_5.2(%p.ref.loc12, %q.ref.loc12)
 // CHECK:STDOUT:   <elided>
@@ -643,8 +643,8 @@ fn F() {
 // CHECK:STDOUT:   %Assign.type: type = facet_type <@Assign> [concrete]
 // CHECK:STDOUT:   %MemberTemplate.Op.type: type = fn_type @MemberTemplate.Op [concrete]
 // CHECK:STDOUT:   %MemberTemplate.Op: %MemberTemplate.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.6e8: <witness> = custom_witness (%MemberTemplate.Op), @AssignWith, @AssignWith(%MemberTemplate) [concrete]
-// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %MemberTemplate, (%custom_witness.6e8) [concrete]
+// CHECK:STDOUT:   %custom_witness.dcf: <witness> = custom_witness (%MemberTemplate.Op), @AssignWith, @AssignWith(%MemberTemplate) [concrete]
+// CHECK:STDOUT:   %Assign.facet: %Assign.type = facet_value %MemberTemplate, (%custom_witness.dcf) [concrete]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame, @AssignSame(%Assign.facet) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -659,13 +659,13 @@ fn F() {
 // CHECK:STDOUT:   %.loc14_14: %MemberTemplate = ref_tag %a.ref
 // CHECK:STDOUT:   %b.ref: %MemberTemplate = name_ref b, %b
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Assign.facet.loc14_22.1: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc14_22.1: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.dcf) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc14_22.1: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc14_22.1 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc14_22.2: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc14_22.2: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.dcf) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc14_22.2: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc14_22.2 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc14_22.3: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc14_22.3: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.dcf) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc14_22.3: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc14_22.3 [concrete = constants.%Assign.facet]
-// CHECK:STDOUT:   %Assign.facet.loc14_22.4: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.6e8) [concrete = constants.%Assign.facet]
+// CHECK:STDOUT:   %Assign.facet.loc14_22.4: %Assign.type = facet_value constants.%MemberTemplate, (constants.%custom_witness.dcf) [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %.loc14_22.4: %Assign.type = converted constants.%MemberTemplate, %Assign.facet.loc14_22.4 [concrete = constants.%Assign.facet]
 // CHECK:STDOUT:   %AssignSame.specific_fn: <specific function> = specific_function %AssignSame.ref, @AssignSame(constants.%Assign.facet) [concrete = constants.%AssignSame.specific_fn]
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)

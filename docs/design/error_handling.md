@@ -605,11 +605,12 @@ anchors everything in this section:
 > Carbon. In `none` mode, no callee can throw at all.
 
 Not every cross-language call involves a thunk: the toolchain generates a
-thunk only where the boundary requires one — today for ABI bridging
-(`toolchain/check/cpp/thunk.cpp`), and under this design additionally for
-fencing or catching a potentially-throwing callee. Calls to `noexcept` callees
-and all calls in `none` mode cross the boundary as plain calls, exactly as
-they do today.
+thunk only where the boundary requires one — today for ABI bridging and for
+the functions of namespace `std` that Clang expands in place, such as
+`std::move` (`toolchain/check/cpp/thunk.cpp`), and under this design
+additionally for fencing or catching a potentially-throwing callee. All other
+calls to `noexcept` callees and all other calls in `none` mode cross the
+boundary as plain calls, exactly as they do today.
 
 Because Carbon frames are never unwound, Carbon destructor (`Destroy`) logic
 can never be skipped by a foreign exception, and no Carbon-frame cleanup ever

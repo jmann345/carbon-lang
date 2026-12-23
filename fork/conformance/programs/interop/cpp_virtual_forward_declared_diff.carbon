@@ -11,8 +11,8 @@
 // declares the object, calls the implicit constructor or derives a class.
 // `Pentagon` has a virtual function of its own, and only a call of its implicit
 // constructor uses it: that constructor must belong to the definition too.
-// `Star`, a member class of a class template, is first declared without its
-// definition too. `std::ios_base` is declared before it is defined as well, and every standard
+// Clang completes `Star`, a member class of a class template, in place.
+// `std::ios_base` is declared before it is defined as well, and every standard
 // stream derives from it.
 
 import Core library "io";

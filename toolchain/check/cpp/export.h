@@ -163,8 +163,11 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
 // name that C++ looked up, and `loc_id` is where.
 //
 // Returns `nullopt` if no `impl` of the interface for the class is defined so
-// far, or if C++ cannot have the function of the `impl` as a member. Returns
-// null if the export failed, which has been diagnosed.
+// far, or if C++ cannot have the function of the `impl` as a member. In the
+// second case, if the class has a base class, returns a deleted function
+// instead: Carbon calls the function of the `impl`, so C++ must not go on to
+// one of the base class. Returns null if the export failed, which has been
+// diagnosed.
 auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                                    clang::CXXRecordDecl* record_decl,
                                    SemIR::AssociatedEntity assoc_entity,

@@ -8,12 +8,12 @@
 //   7
 //   7
 //
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ calls the function of the base class where the derived class takes the `default fn` of the interface
+// KNOWN-FAIL: COMPILE-FAIL C++ cannot call a function that an impl takes from the `default fn` of the interface
 //
 // `Derived` has an impl of its own, which takes `Get` from the interface's
 // `default fn`, so Carbon's `d.Get()` is 7. C++ must call the same function, or
-// report that it cannot. Such a function is not exported yet, so C++ goes on to
-// the member of its base class (F-044).
+// report that it cannot. Such a function is not exported yet, and C++ sees a
+// deleted function (F-044).
 
 import Core library "io";
 import Cpp;

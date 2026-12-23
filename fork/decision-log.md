@@ -767,9 +767,10 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Not exported: members taken from an interface's `default fn`, members of
     generic interfaces, impls that are generic or are of a generic class,
     generic methods, and a function from elsewhere that the impl has an alias
-    for. C++ reports `no member named`. If a base class has a function with that
-    name, C++ calls that one, and so another function than Carbon calls. This is
-    a defect (`interop/cpp_export_default_method.carbon`).
+    for. C++ reports `no member named`. In a class that has a base class, such a
+    function is a deleted function in C++, because C++ would otherwise go on to
+    the base class and could call another function than Carbon
+    (`interop/cpp_export_default_method.carbon`).
 -   Upstream at `428a0800c` does not look into a class's extended scopes
     from C++. Prune when upstream exports interface members to C++: adopt
     upstream's form.

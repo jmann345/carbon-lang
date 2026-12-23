@@ -739,6 +739,162 @@ template <typename T> struct HasMissing<T, decltype((void)&T::Missing)> { static
 static_assert(!HasMissing<Carbon::Val>::value);
 ''';
 
+// --- fail_todo_hides_base_member.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+// Carbon calls the function of each class's own impl. C++ cannot have it as a
+// member, and does not call the one of `Base` instead.
+
+interface HasGet {
+  default fn Get(unused self: Self) -> i32 { return 1; }
+}
+
+base class Base {
+  var b: i32;
+  extend impl as HasGet {
+    fn Get(self: Self) -> i32 { return self.b; }
+  }
+}
+
+class DefaultFn {
+  extend base: Base;
+  impl as HasGet {}
+}
+
+interface Tag {}
+class GenericImpl {
+  extend base: Base;
+  impl as Tag {}
+}
+impl forall [T: Tag] T as HasGet {
+  fn Get(unused self: Self) -> i32 { return 2; }
+}
+
+class GenericClass(N: i32) {
+  extend base: Base;
+  impl as HasGet {
+    fn Get(unused self: Self) -> i32 { return 3; }
+  }
+}
+
+class ImplAlias {
+  extend base: Base;
+  fn Other(unused self: Self) -> i32 { return 4; }
+}
+impl ImplAlias as HasGet {
+  alias Get = ImplAlias.Other;
+}
+
+// The class and its base class both take the member from the `default fn`.
+base class TwoLevels {
+  extend base: Base;
+  impl as HasGet {}
+}
+base class Leaf {
+  extend base: TwoLevels;
+  impl as HasGet {}
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+21]]:57
+// CHECK:STDERR:        │ class DefaultFn {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                         ┳
+// CHECK:STDERR:        ·                                                         ┗━━┫ error: attempt to
+// CHECK:STDERR:        ·                                                            ┃        use a
+// CHECK:STDERR:        ·                                                            ┃        deleted
+// CHECK:STDERR:        ·                                                            ┃        function:
+// CHECK:STDERR:        ·                                                            ┃        Carbon calls
+// CHECK:STDERR:        ·                                                            ┃        a function
+// CHECK:STDERR:        ·                                                            ┃        of an `impl`
+// CHECK:STDERR:        ·                                                            ┃        that is not
+// CHECK:STDERR:        ·                                                            ┃        supported in
+// CHECK:STDERR:        ·                                                            ┃        C++
+// CHECK:STDERR:        ·                                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseDefaultFn(const Carbon::DefaultFn& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+14]]:61
+// CHECK:STDERR:        │ class GenericImpl {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                      │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                             ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: attempt to use a deleted function: Carbon calls a function of an `impl`
+// CHECK:STDERR:        · ┃        that is not supported in C++
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGenericImpl(const Carbon::GenericImpl& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+14]]:66
+// CHECK:STDERR:        │ class GenericClass(N: i32) {
+// CHECK:STDERR:        ·                            ┬
+// CHECK:STDERR:        ·                            ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                               │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                                  ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: attempt to use a deleted function: Carbon calls a function of an `impl`
+// CHECK:STDERR:        · ┃        that is not supported in C++
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseGenericClass(const Carbon::GenericClass<3>& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+21]]:57
+// CHECK:STDERR:        │ class ImplAlias {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                                         ┳
+// CHECK:STDERR:        ·                                                         ┗━━┫ error: attempt to
+// CHECK:STDERR:        ·                                                            ┃        use a
+// CHECK:STDERR:        ·                                                            ┃        deleted
+// CHECK:STDERR:        ·                                                            ┃        function:
+// CHECK:STDERR:        ·                                                            ┃        Carbon calls
+// CHECK:STDERR:        ·                                                            ┃        a function
+// CHECK:STDERR:        ·                                                            ┃        of an `impl`
+// CHECK:STDERR:        ·                                                            ┃        that is not
+// CHECK:STDERR:        ·                                                            ┃        supported in
+// CHECK:STDERR:        ·                                                            ┃        C++
+// CHECK:STDERR:        ·                                                            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseImplAlias(const Carbon::ImplAlias& c) { return c.Get(); }
+// CHECK:STDERR:        ╭─┤ fail_todo_hides_base_member.carbon:[[@LINE+17]]:47
+// CHECK:STDERR:        │ base class Leaf {
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ 'Get' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ int UseLeaf(const Carbon::Leaf& c) { return c.Get(); }
+// CHECK:STDERR:        ·                                               ┳
+// CHECK:STDERR:        ·                                               ┗━━┫ error: attempt to use a
+// CHECK:STDERR:        ·                                                  ┃        deleted function:
+// CHECK:STDERR:        ·                                                  ┃        Carbon calls a
+// CHECK:STDERR:        ·                                                  ┃        function of an `impl`
+// CHECK:STDERR:        ·                                                  ┃        that is not supported
+// CHECK:STDERR:        ·                                                  ┃        in C++
+// CHECK:STDERR:        ·                                                  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int UseLeaf(const Carbon::Leaf& c) { return c.Get(); }
+
+// Only a use of the member is an error.
+struct Hides : Carbon::Leaf { int Get() const { return 5; } };
+int UseHides(const Hides& c) { return c.Get(); }
+''';
+
 // --- impl_defined_after_use.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
@@ -800,6 +956,19 @@ impl forall [T: Tag] T as HasGet {
 // The use of the impl is in C++.
 inline Cpp '''
 int UseGet(const Carbon::Derived& d) {
+  // CHECK:STDERR:        ╭─┤ fail_later_impl_changes_use.carbon:[[@LINE+31]]:12
+  // CHECK:STDERR:        │ class Derived {
+  // CHECK:STDERR:        ·               ┬
+  // CHECK:STDERR:        ·               ╰──┤ 'Get' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return d.Get();
+  // CHECK:STDERR:        ·            ┳
+  // CHECK:STDERR:        ·            ┗━━┫ error: attempt to use a deleted function: Carbon calls a
+  // CHECK:STDERR:        ·               ┃        function of an `impl` that is not supported in C++
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_later_impl_changes_use.carbon:[[@LINE+18]]:15
   // CHECK:STDERR:        │ impl forall [T: Tag] T as HasGet {
   // CHECK:STDERR:        · ─────────────────┬────────────────

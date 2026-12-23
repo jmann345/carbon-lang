@@ -664,10 +664,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // decides which function that is. A name that is in a base class too is
   // ambiguous there, and C++ then finds the base's. The walk can import and
   // diagnose what C++ does not use, so it is not made for any other name.
-  // TODO: Support generic classes.
   if (!result.scope_result.is_found() &&
       isa<clang::CXXRecordDecl>(decl_context) &&
-      !clang_decl->specific_id.has_value() &&
       ExtendsInterfaceFunction(context_->sem_ir(),
                                lookup_scopes.front().name_scope_id,
                                identifier->getName())) {

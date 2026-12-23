@@ -3204,6 +3204,33 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                     : nullptr;
 }
 
+// Declares a member function of `record_decl` that C++ can call with any
+// arguments, and that is deleted because C++ cannot have the function that an
+// `impl` of the class has for it.
+static auto DeclareUnsupportedImplMember(Context& context,
+                                         clang::CXXRecordDecl* record_decl,
+                                         clang::IdentifierInfo* identifier)
+    -> clang::CXXMethodDecl* {
+  auto& ast_context = context.ast_context();
+  auto clang_loc = record_decl->getLocation();
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  ext_proto_info.TypeQuals.addConst();
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, clang_loc, {identifier, clang_loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, clang_loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, clang_loc);
+  method_decl->setAccess(clang::AS_public);
+  method_decl->setDeletedAsWritten(
+      true,
+      ast_context.getPredefinedStringLiteralFromCache(
+          "Carbon calls a function of an `impl` that is not supported in C++"));
+  return method_decl;
+}
+
 auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                                    clang::CXXRecordDecl* record_decl,
                                    SemIR::AssociatedEntity assoc_entity,
@@ -3238,9 +3265,20 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
   }
   auto table = TryGetImplWitnessTable(
       context, context.inst_blocks().Get(witnesses.inst_block_id()).front());
-  if (!table || !context.impls().Get(table->impl_id).is_complete()) {
+  if (table && !context.impls().Get(table->impl_id).is_complete()) {
     // An impl that is only declared has no functions yet.
     return std::nullopt;
+  }
+  // Carbon calls the function of the impl. If C++ cannot have it, C++ must not
+  // go on to a function of a base class.
+  auto make_unsupported = [&]() -> std::optional<clang::NamedDecl*> {
+    if (record_decl->getNumBases() == 0) {
+      return std::nullopt;
+    }
+    return DeclareUnsupportedImplMember(context, record_decl, identifier);
+  };
+  if (!table) {
+    return make_unsupported();
   }
 
   // The C++ member has the function's own name, so a member found under another
@@ -3248,13 +3286,11 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
   // function from elsewhere that the impl has an alias for is declared in C++
   // in its own scope.
   // TODO: Support impls of generic classes, generic impls and generic methods.
-  // TODO: If a base class has a function with the name, C++ goes on to that
-  // one, and so calls another function than Carbon.
   auto fn_type = TryGetImplMemberFunction(
       context, *table, context.interfaces().Get(assoc_type.interface_id),
       assoc_entity.index);
   if (!fn_type || fn_type->specific_id.has_value()) {
-    return std::nullopt;
+    return make_unsupported();
   }
   const auto& function = context.functions().Get(fn_type->function_id);
   if (function.generic_id.has_value() ||
@@ -3262,7 +3298,7 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
           identifier->getName() ||
       function.parent_scope_id !=
           context.impls().Get(table->impl_id).scope_id) {
-    return std::nullopt;
+    return make_unsupported();
   }
 
   // Export the impl's function as a member of the class.

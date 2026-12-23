@@ -272,6 +272,11 @@ auto EmitAggregateInitializer(FunctionContext& context,
       CARBON_CHECK(
           refs.size() == 1,
           "Unexpected size for aggregate with by-copy value representation");
+      if (context.GetInitRepr(context.GetTypeIdOfInst(refs[0])).kind ==
+          SemIR::InitRepr::None) {
+        // An element such as `()` has no value to store.
+        return llvm::PoisonValue::get(llvm_type);
+      }
       // TODO: Remove the LLVM StructType wrapper in this case, so we don't
       // need this `insert_value` wrapping.
       return context.builder().CreateInsertValue(

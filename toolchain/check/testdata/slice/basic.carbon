@@ -357,15 +357,11 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:   %FromArray.ref: %Slice.FromArray.type.826 = name_ref FromArray, %.loc13_43 [concrete = constants.%Slice.FromArray.d32]
 // CHECK:STDOUT:   %a.ref: ref %Array.f09 = name_ref a, %a
 // CHECK:STDOUT:   %addr: %ptr.7c0 = addr_of %a.ref
-// CHECK:STDOUT:   %facet_value.loc13_56.1: %facet_type.130 = facet_value constants.%i32, (constants.%Copy.impl_witness.a09, constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_56.1: %facet_type.130 = converted constants.%i32, %facet_value.loc13_56.1 [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %facet_value.loc13_56.2: %facet_type.130 = facet_value constants.%i32, (constants.%Copy.impl_witness.a09, constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.6dc) [concrete = constants.%facet_value]
-// CHECK:STDOUT:   %.loc13_56.2: %facet_type.130 = converted constants.%i32, %facet_value.loc13_56.2 [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %Slice.FromArray.specific_fn: <specific function> = specific_function %FromArray.ref, @Slice.FromArray(constants.%facet_value, constants.%int_4.0c1) [concrete = constants.%Slice.FromArray.specific_fn]
-// CHECK:STDOUT:   %.loc13_56.3: ref %Slice.13a = temporary_storage
-// CHECK:STDOUT:   %Slice.FromArray.call: init %Slice.13a to %.loc13_56.3 = call %Slice.FromArray.specific_fn(%addr)
-// CHECK:STDOUT:   %.loc13_56.4: ref %Slice.13a = temporary %.loc13_56.3, %Slice.FromArray.call
-// CHECK:STDOUT:   %.loc13_56.5: %Slice.13a = acquire_value %.loc13_56.4
+// CHECK:STDOUT:   %.loc13_56.1: ref %Slice.13a = temporary_storage
+// CHECK:STDOUT:   %Slice.FromArray.call: init %Slice.13a to %.loc13_56.1 = call %Slice.FromArray.specific_fn(%addr)
+// CHECK:STDOUT:   %.loc13_56.2: ref %Slice.13a = temporary %.loc13_56.1, %Slice.FromArray.call
+// CHECK:STDOUT:   %.loc13_56.3: %Slice.13a = acquire_value %.loc13_56.2
 // CHECK:STDOUT:   %.loc13_24.1: type = splice_block %Slice.loc13_24 [concrete = constants.%Slice.13a] {
 // CHECK:STDOUT:     %Core.ref.loc13_10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Slice.ref.loc13_14: %Slice.type = name_ref Slice, imports.%Core.Slice [concrete = constants.%Slice.generic]
@@ -374,7 +370,7 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:     %.loc13_24.2: %facet_type.130 = converted %i32.loc13_21, %facet_value.loc13_24 [concrete = constants.%facet_value]
 // CHECK:STDOUT:     %Slice.loc13_24: type = class_type @Slice, @Slice(constants.%facet_value) [concrete = constants.%Slice.13a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %s: %Slice.13a = wrapper_binding s, %.loc13_56.5
+// CHECK:STDOUT:   %s: %Slice.13a = wrapper_binding s, %.loc13_56.3
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %s.patt: %pattern_type.582 = value_binding_pattern s [concrete = constants.%s.patt]
 // CHECK:STDOUT:   }
@@ -1518,16 +1514,16 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:   %IndirectIndexWith.impl_witness: <witness> = impl_witness imports.%IndirectIndexWith.impl_witness_table, @Slice.as.IndirectIndexWith.impl(%T.loc13_11.1) [symbolic = %IndirectIndexWith.impl_witness (constants.%IndirectIndexWith.impl_witness)]
 // CHECK:STDOUT:   %IndirectIndexWith.facet: %IndirectIndexWith.type.da4 = facet_value %Slice.loc13_54.1, (%IndirectIndexWith.impl_witness) [symbolic = %IndirectIndexWith.facet (constants.%IndirectIndexWith.facet.aa9)]
 // CHECK:STDOUT:   %IndirectIndexWith.WithSelf.Ref.type: type = fn_type @IndirectIndexWith.WithSelf.Ref, @IndirectIndexWith.WithSelf(constants.%i64, %IndirectIndexWith.facet) [symbolic = %IndirectIndexWith.WithSelf.Ref.type (constants.%IndirectIndexWith.WithSelf.Ref.type.c78)]
-// CHECK:STDOUT:   %.loc14_13.4: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type, %IndirectIndexWith.facet [symbolic = %.loc14_13.4 (constants.%.21b)]
+// CHECK:STDOUT:   %.loc14_13.2: type = fn_type_with_self_type %IndirectIndexWith.WithSelf.Ref.type, %IndirectIndexWith.facet [symbolic = %.loc14_13.2 (constants.%.21b)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.type: type = fn_type @Slice.as.IndirectIndexWith.impl.Ref, @Slice.as.IndirectIndexWith.impl(%T.loc13_11.1) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.type (constants.%Slice.as.IndirectIndexWith.impl.Ref.type)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref: @First.%Slice.as.IndirectIndexWith.impl.Ref.type (%Slice.as.IndirectIndexWith.impl.Ref.type) = struct_value () [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
 // CHECK:STDOUT:   %Slice.as.IndirectIndexWith.impl.Ref.specific_fn: <specific function> = specific_function %Slice.as.IndirectIndexWith.impl.Ref, @Slice.as.IndirectIndexWith.impl.Ref(%T.loc13_11.1) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.specific_fn (constants.%Slice.as.IndirectIndexWith.impl.Ref.specific_fn)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc13_11.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.041)]
-// CHECK:STDOUT:   %Copy.facet.loc14_13.3: %Copy.type = facet_value %T.as_type.loc13_60.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet.loc14_13.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.loc14_13.3) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
-// CHECK:STDOUT:   %.loc14_13.5: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet.loc14_13.3 [symbolic = %.loc14_13.5 (constants.%.8f3)]
-// CHECK:STDOUT:   %impl.elem0.loc14_13.2: @First.%.loc14_13.5 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_13.2 (constants.%impl.elem0.186)]
-// CHECK:STDOUT:   %specific_impl_fn.loc14_13.2: <specific function> = specific_impl_function %impl.elem0.loc14_13.2, @Copy.WithSelf.Op(%Copy.facet.loc14_13.3) [symbolic = %specific_impl_fn.loc14_13.2 (constants.%specific_impl_fn.7dd)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T.as_type.loc13_60.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.b67)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.3c8)]
+// CHECK:STDOUT:   %.loc14_13.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc14_13.3 (constants.%.8f3)]
+// CHECK:STDOUT:   %impl.elem0.loc14_13.2: @First.%.loc14_13.3 (%.8f3) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_13.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:   %specific_impl_fn.loc14_13.2: <specific function> = specific_impl_function %impl.elem0.loc14_13.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc14_13.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%s.param: @First.%Slice.loc13_54.1 (%Slice)) -> out %return.param: @First.%T.as_type.loc13_60.1 (%T.as_type.e84) {
 // CHECK:STDOUT:   !entry:
@@ -1540,18 +1536,14 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i64 = call %bound_method.loc14_12.2(%int_0) [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc14_12.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc14_12.2: %i64 = converted %int_0, %.loc14_12.1 [concrete = constants.%int_0.b72]
-// CHECK:STDOUT:     %impl.elem1.loc14: @First.%.loc14_13.4 (%.21b) = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
+// CHECK:STDOUT:     %impl.elem1.loc14: @First.%.loc14_13.2 (%.21b) = impl_witness_access constants.%IndirectIndexWith.impl_witness, element1 [symbolic = %Slice.as.IndirectIndexWith.impl.Ref (constants.%Slice.as.IndirectIndexWith.impl.Ref)]
 // CHECK:STDOUT:     %bound_method.loc14_13.1: <bound method> = bound_method %s.ref, %impl.elem1.loc14
 // CHECK:STDOUT:     %specific_fn.loc14_13: <specific function> = specific_function %impl.elem1.loc14, @Slice.as.IndirectIndexWith.impl.Ref(constants.%T.ee8) [symbolic = %Slice.as.IndirectIndexWith.impl.Ref.specific_fn (constants.%Slice.as.IndirectIndexWith.impl.Ref.specific_fn)]
 // CHECK:STDOUT:     %bound_method.loc14_13.2: <bound method> = bound_method %s.ref, %specific_fn.loc14_13
 // CHECK:STDOUT:     %Slice.as.IndirectIndexWith.impl.Ref.call: ref @First.%T.as_type.loc13_60.1 (%T.as_type.e84) = call %bound_method.loc14_13.2(%s.ref, %.loc14_12.2)
 // CHECK:STDOUT:     %.loc14_13.1: @First.%T.as_type.loc13_60.1 (%T.as_type.e84) = acquire_value %Slice.as.IndirectIndexWith.impl.Ref.call
-// CHECK:STDOUT:     %impl.elem0.loc14_13.1: @First.%.loc14_13.5 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc14_13.2 (constants.%impl.elem0.186)]
+// CHECK:STDOUT:     %impl.elem0.loc14_13.1: @First.%.loc14_13.3 (%.8f3) = impl_witness_access constants.%Copy.lookup_impl_witness.041, element0 [symbolic = %impl.elem0.loc14_13.2 (constants.%impl.elem0.186)]
 // CHECK:STDOUT:     %bound_method.loc14_13.3: <bound method> = bound_method %.loc14_13.1, %impl.elem0.loc14_13.1
-// CHECK:STDOUT:     %Copy.facet.loc14_13.1: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc14_13.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %.loc14_13.2: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc14_13.1 [symbolic = %Copy.facet.loc14_13.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %Copy.facet.loc14_13.2: %Copy.type = facet_value constants.%T.as_type.e84, (constants.%Copy.lookup_impl_witness.041) [symbolic = %Copy.facet.loc14_13.3 (constants.%Copy.facet.b67)]
-// CHECK:STDOUT:     %.loc14_13.3: %Copy.type = converted constants.%T.as_type.e84, %Copy.facet.loc14_13.2 [symbolic = %Copy.facet.loc14_13.3 (constants.%Copy.facet.b67)]
 // CHECK:STDOUT:     %specific_impl_fn.loc14_13.1: <specific function> = specific_impl_function %impl.elem0.loc14_13.1, @Copy.WithSelf.Op(constants.%Copy.facet.b67) [symbolic = %specific_impl_fn.loc14_13.2 (constants.%specific_impl_fn.7dd)]
 // CHECK:STDOUT:     %bound_method.loc14_13.4: <bound method> = bound_method %.loc14_13.1, %specific_impl_fn.loc14_13.1
 // CHECK:STDOUT:     %.loc13_60.1: ref @First.%T.as_type.loc13_60.1 (%T.as_type.e84) = splice_block %return.param {}

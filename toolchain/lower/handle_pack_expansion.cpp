@@ -157,9 +157,9 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                      llvm::PoisonValue::get(context.GetType(tuple_type)));
     return;
   }
-  // A tuple initialized by copy, a 1-tuple, or one with nothing to
-  // initialize has no storage of its own: its element is initialized in a
-  // temporary, which is the result's object representation.
+  // A tuple initialized by copy, a 1-tuple of an element that is, or one with
+  // nothing to initialize has no storage of its own: its element is initialized
+  // in a temporary, which is the result's object representation.
   CARBON_CHECK(init_repr.kind == SemIR::InitRepr::ByCopy ||
                    init_repr.kind == SemIR::InitRepr::None,
                "Pack segment initialization of {0}",

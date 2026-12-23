@@ -286,6 +286,17 @@ auto GetQualifiedType(Context& context, SemIR::TypeId type_id,
   return type_id;
 }
 
+auto GetClassSubobjectType(Context& context,
+                           const SemIR::StructTypeField& field)
+    -> SemIR::TypeInstId {
+  if (field.name_id != SemIR::NameId::Base) {
+    return field.type_inst_id;
+  }
+  return context.types().GetTypeInstId(GetQualifiedType(
+      context, context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+      SemIR::TypeQualifiers::Partial));
+}
+
 auto GetSingletonType(Context& context, SemIR::TypeInstId singleton_id)
     -> SemIR::TypeId {
   CARBON_CHECK(SemIR::IsSingletonInstId(singleton_id));

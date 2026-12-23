@@ -329,7 +329,8 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
       context, loc_id, array_type.element_type_inst_id);
 }
 
-// Determines the destroy format for a struct type.
+// Determines the destroy format for a struct type, or for the object
+// representation of a class if `is_class`.
 //
 // Returns:
 //   -   `std::nullopt`, if a toolchain error occurs (e.g. failed to look up
@@ -341,13 +342,15 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
 //   -   Otherwise, `DestroyFormat::Trivial`.
 static auto GetStructDestroyFormat(
     Context& context, SemIR::LocId loc_id,
-    llvm::ArrayRef<SemIR::StructTypeField> fields,
+    llvm::ArrayRef<SemIR::StructTypeField> fields, bool is_class,
     DestroyFormatWitnessContext& witness_context)
     -> std::optional<DestroyFormat> {
   auto result = DestroyFormat::Trivial;
   for (const auto& subobject : fields) {
     auto destroy_format = witness_context.GetDestroyFormatForOneType(
-        context, loc_id, subobject.type_inst_id);
+        context, loc_id,
+        is_class ? GetClassSubobjectType(context, subobject)
+                 : subobject.type_inst_id);
     if (!destroy_format) {
       return std::nullopt;
     }
@@ -491,6 +494,16 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
     }
     return witness_context.GetDestroyFormatForOneType(
         context, loc_id, context.types().GetTypeInstId(adapted_type_id));
+  }
+
+  // The object representation of a class with a base is a struct type whose
+  // `.base` field doesn't say that the base is destroyed as `partial Base`, so
+  // look at the fields here.
+  if (class_info.base_id.has_value()) {
+    return GetStructDestroyFormat(context, loc_id,
+                                  class_info.GetStructTypeFields(
+                                      context.sem_ir(), class_type.specific_id),
+                                  /*is_class=*/true, witness_context);
   }
 
   auto object_repr_id =
@@ -643,7 +656,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
       return GetStructDestroyFormat(
           context, loc_id,
           context.struct_type_fields().Get(struct_type.fields_id),
-          *witness_prep);
+          /*is_class=*/false, *witness_prep);
     }
     case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
       // A native custom-layout type is the payload region of a
@@ -656,7 +669,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
       return GetStructDestroyFormat(
           context, loc_id,
           context.struct_type_fields().Get(custom_layout_type.fields_id),
-          *witness_prep);
+          /*is_class=*/false, *witness_prep);
     }
     case SemIR::TupleType::Kind: {
       return GetTupleDestroyFormat(context, loc_id,
@@ -1205,14 +1218,30 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
   return true;
 }
 
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
+// Calls `SelfDestruct(ref self.<field>)` for each field in a `StructType`, or
+// in the object representation of a class if `is_class`.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId self_id,
-    llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
+    llvm::ArrayRef<SemIR::StructTypeField> struct_fields, bool is_class)
+    -> void {
   for (auto i = static_cast<std::int64_t>(struct_fields.size()) - 1; i >= 0;
        --i) {
     auto member_id =
         PerformMemberAccess(context, loc_id, self_id, struct_fields[i].name_id);
+    if (member_id == SemIR::ErrorInst::InstId) {
+      continue;
+    }
+    if (is_class) {
+      auto subobject_type_inst_id =
+          GetClassSubobjectType(context, struct_fields[i]);
+      if (subobject_type_inst_id != struct_fields[i].type_inst_id) {
+        member_id = AddInst<SemIR::AsCompatible>(
+            context, loc_id,
+            {.type_id =
+                 context.types().GetTypeIdForTypeInstId(subobject_type_inst_id),
+             .source_id = member_id});
+      }
+    }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {
       DiscardExpr(context, self_destruct_call);
@@ -1289,7 +1318,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                 return struct_field.name_id == SemIR::NameId::Vptr ||
                        struct_field.name_id ==
                            SemIR::NameId::ChoiceDiscriminant;
-              }));
+              }),
+          /*is_class=*/true);
       return;
     }
     case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
@@ -1310,7 +1340,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
     case CARBON_KIND(SemIR::StructType struct_type): {
       DestroyStructFields(
           context, loc_id, self_id,
-          context.struct_type_fields().Get(struct_type.fields_id));
+          context.struct_type_fields().Get(struct_type.fields_id),
+          /*is_class=*/false);
       return;
     }
     case CARBON_KIND(SemIR::TupleType tuple_type): {

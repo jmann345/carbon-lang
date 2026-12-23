@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL no object can be made of a class that extends an abstract class
 // EXPECT-EXIT: 42
 //
 // A final class that extends an abstract class and defines its abstract method

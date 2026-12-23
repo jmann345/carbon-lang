@@ -217,7 +217,7 @@ fn F() {
   let unused l: Abstract = {};
 }
 
-// --- fail_todo_abstract_let_temporary.carbon
+// --- abstract_let_temporary.carbon
 library "[[@TEST_NAME]]";
 
 abstract class Abstract {
@@ -228,22 +228,6 @@ class Derived {
 }
 
 fn F() {
-  // TODO: support destroying classes that derive from abstract types.
-  //
-  // CHECK:STDERR:        ╭─┤ fail_todo_abstract_let_temporary.carbon:[[@LINE+14]]:28
-  // CHECK:STDERR: ->     │   let unused l: Abstract = {.base = {}} as Derived;
-  // CHECK:STDERR:        ·                            ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                            ┗━━┫ error: cannot convert type `Derived` into type
-  // CHECK:STDERR:        ·                               ┃        implementing `Core.Destroy`
-  // CHECK:STDERR:        ·                               ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let unused l: Abstract = {.base = {}} as Derived;
 }
 
@@ -1018,7 +1002,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_abstract_let_temporary.carbon = $fail_todo_abstract_let_temporary
+// CHECK:STDOUT: --- abstract_let_temporary.carbon = $abstract_let_temporary
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1045,8 +1029,6 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
-// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
-// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1054,14 +1036,12 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
-// CHECK:STDOUT:     .SelfDestruct = %Core.SelfDestruct
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1100,27 +1080,33 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc27_38.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct.a40]
-// CHECK:STDOUT:   %.loc27_39.1: %struct_type.base.f5e = struct_literal (%.loc27_38.1) [concrete = constants.%struct]
+// CHECK:STDOUT:   %.loc11_38.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct.a40]
+// CHECK:STDOUT:   %.loc11_39.1: %struct_type.base.f5e = struct_literal (%.loc11_38.1) [concrete = constants.%struct]
 // CHECK:STDOUT:   %Derived.ref: type = name_ref Derived, file.%Derived.decl [concrete = constants.%Derived]
-// CHECK:STDOUT:   %.loc27_39.2: ref %Derived = temporary_storage
-// CHECK:STDOUT:   %.loc27_39.3: ref %.79f = class_element_access %.loc27_39.2, element0
-// CHECK:STDOUT:   %.loc27_38.2: init %.79f to %.loc27_39.3 = class_init () [concrete = constants.%empty_struct.5e0]
-// CHECK:STDOUT:   %.loc27_39.4: init %.79f = converted %.loc27_38.1, %.loc27_38.2 [concrete = constants.%empty_struct.5e0]
-// CHECK:STDOUT:   %.loc27_39.5: init %Abstract = as_compatible %.loc27_39.4 [concrete = constants.%Abstract.val]
-// CHECK:STDOUT:   %.loc27_39.6: init %Derived to %.loc27_39.2 = class_init (%.loc27_39.5) [concrete = constants.%Derived.val]
-// CHECK:STDOUT:   %.loc27_41.1: init %Derived = converted %.loc27_39.1, %.loc27_39.6 [concrete = constants.%Derived.val]
-// CHECK:STDOUT:   %.loc27_41.2: ref %Derived = temporary %.loc27_39.2, %.loc27_41.1 [concrete = constants.%.521]
-// CHECK:STDOUT:   %.loc27_41.3: ref %Abstract = class_element_access %.loc27_41.2, element0 [concrete = constants.%.5d3]
-// CHECK:STDOUT:   %.loc27_41.4: ref %Abstract = converted %.loc27_41.1, %.loc27_41.3 [concrete = constants.%.5d3]
-// CHECK:STDOUT:   %.loc27_41.5: %Abstract = acquire_value %.loc27_41.4 [concrete = constants.%Abstract.val]
+// CHECK:STDOUT:   %.loc11_39.2: ref %Derived = temporary_storage
+// CHECK:STDOUT:   %.loc11_39.3: ref %.79f = class_element_access %.loc11_39.2, element0
+// CHECK:STDOUT:   %.loc11_38.2: init %.79f to %.loc11_39.3 = class_init () [concrete = constants.%empty_struct.5e0]
+// CHECK:STDOUT:   %.loc11_39.4: init %.79f = converted %.loc11_38.1, %.loc11_38.2 [concrete = constants.%empty_struct.5e0]
+// CHECK:STDOUT:   %.loc11_39.5: init %Abstract = as_compatible %.loc11_39.4 [concrete = constants.%Abstract.val]
+// CHECK:STDOUT:   %.loc11_39.6: init %Derived to %.loc11_39.2 = class_init (%.loc11_39.5) [concrete = constants.%Derived.val]
+// CHECK:STDOUT:   %.loc11_41.1: init %Derived = converted %.loc11_39.1, %.loc11_39.6 [concrete = constants.%Derived.val]
+// CHECK:STDOUT:   %.loc11_41.2: ref %Derived = temporary %.loc11_39.2, %.loc11_41.1 [concrete = constants.%.521]
+// CHECK:STDOUT:   %.loc11_41.3: ref %Abstract = class_element_access %.loc11_41.2, element0 [concrete = constants.%.5d3]
+// CHECK:STDOUT:   %.loc11_41.4: ref %Abstract = converted %.loc11_41.1, %.loc11_41.3 [concrete = constants.%.5d3]
+// CHECK:STDOUT:   %.loc11_41.5: %Abstract = acquire_value %.loc11_41.4 [concrete = constants.%Abstract.val]
 // CHECK:STDOUT:   %Abstract.ref: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
-// CHECK:STDOUT:   %l: %Abstract = wrapper_binding l, %.loc27_41.5
+// CHECK:STDOUT:   %l: %Abstract = wrapper_binding l, %.loc11_41.5
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %l.patt: %pattern_type.169 = value_binding_pattern l [concrete = constants.%l.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_41.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_41.2(%self.param: ref %.79f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_41.3(%self.param: ref %Derived) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_call_abstract_return.carbon = $fail_call_abstract_return
 // CHECK:STDOUT:

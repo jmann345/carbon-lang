@@ -1209,13 +1209,18 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
 
   std::string mangled_name = mangler_.MangleVTable(class_info, specific_id);
 
-  if (sem_ir()
+  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Abstract ||
+      sem_ir()
           .insts()
           .GetImportSource(class_info.first_owning_decl_id)
           .has_value()) {
     // Emit a declaration of an imported vtable using a(n opaque) pointer type.
     // This doesn't have to match the definition that appears elsewhere, it'll
     // still get merged correctly.
+    //
+    // An abstract class has no definition of its vtable at all. No object has
+    // that vtable, and nothing defines the functions that it would hold for the
+    // `abstract fn`s.
     auto* gv = new llvm::GlobalVariable(
         llvm_module(),
         llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0),

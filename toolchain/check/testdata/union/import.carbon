@@ -38,6 +38,51 @@ fn Use() -> i32 {
 }
 //@dump-sem-ir-end
 
+// --- copies_scalars.carbon
+library "[[@TEST_NAME]]";
+
+// Copying imports the impls of `Core.Copy` from the prelude into this file.
+fn CopyBoth(n: i32, x: f64) -> f64 {
+  var unused m: i32 = n;
+  var y: f64 = x;
+  return y;
+}
+
+class HasCopy {
+  var n: i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {.n = self.n}; }
+  }
+}
+
+// --- import_after_copy.carbon
+library "[[@TEST_NAME]]";
+
+import library "copies_scalars";
+
+// The prelude's impls in the library above are not the program's own.
+union Scalars {
+  var word: i32;
+  var real: f64;
+}
+
+// --- fail_import_copy_impl.carbon
+library "[[@TEST_NAME]]";
+
+import library "copies_scalars";
+
+union Copied {
+  // CHECK:STDERR:        ╭─┤ fail_import_copy_impl.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var has_copy: HasCopy;
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `has_copy` has type `HasCopy`, which is not
+  // CHECK:STDERR:        ·          ┃        trivially copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var has_copy: HasCopy;
+}
+
 // CHECK:STDOUT: --- use.carbon = $use
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

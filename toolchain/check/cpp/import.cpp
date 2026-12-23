@@ -413,10 +413,8 @@ static auto IsDeclInjectedClassName(Context& context,
   return true;
 }
 
-// Performs a qualified name lookup of the identifier in the given scope.
-// Returns the lookup result if lookup was successful.
-static auto ClangLookupName(Context& context, SemIR::NameScopeId scope_id,
-                            clang::IdentifierInfo* identifier_name)
+auto ClangLookupName(Context& context, SemIR::NameScopeId scope_id,
+                     clang::IdentifierInfo* identifier_name)
     -> std::optional<clang::LookupResult> {
   CARBON_CHECK(identifier_name, "Identifier name is empty");
   clang::Sema& sema = context.clang_sema();

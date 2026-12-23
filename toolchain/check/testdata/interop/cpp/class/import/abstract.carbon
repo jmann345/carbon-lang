@@ -125,6 +125,47 @@ struct C : Carbon::B {
 C c;
 ''';
 
+// --- fail_unimplemented_with_cpp_root.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Root {
+  virtual ~Root() {}
+  virtual void f() {}
+};
+''';
+
+abstract class Middle {
+  extend base: Cpp.Root;
+  abstract fn g(self);
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+// CHECK:STDERR:        ╭─┤ fail_unimplemented_with_cpp_root.carbon:[[@LINE+13]]:1
+// CHECK:STDERR:        │   abstract fn g(self);
+// CHECK:STDERR:        ·   ──────────┬─────────
+// CHECK:STDERR:        ·             ╰──┤ `abstract` function `g` declared here
+// CHECK:STDERR:        ·                │ [UnimplementedAbstractFunctionHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class C {
+// CHECK:STDERR:        · ┳━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: class `C` is not `abstract`, but does not override an `abstract`
+// CHECK:STDERR:        ·    ┃        function of its base class
+// CHECK:STDERR:        ·    ┃        [UnimplementedAbstractFunction]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C {
+  extend base: Middle;
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
 // --- fail_impl_some_pure_virtual.carbon
 
 library "[[@TEST_NAME]]";

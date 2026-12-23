@@ -101,10 +101,12 @@ static auto AddGlobalInit(llvm::Module& llvm_module, llvm::Function& init)
     for (auto* entry : list->operand_values()) {
       entries.push_back(cast<llvm::Constant>(entry));
     }
-    std::stable_partition(
-        entries.begin(), entries.end(), [](llvm::Constant* entry) {
-          return !entry->getAggregateElement(2u)->isNullValue();
-        });
+    std::stable_partition(entries.begin(), entries.end(),
+                          [](llvm::Constant* entry) {
+                            return !cast<llvm::ConstantStruct>(entry)
+                                        ->getOperand(2)
+                                        ->isNullValue();
+                          });
     ctors->setInitializer(llvm::ConstantArray::get(list->getType(), entries));
 
     // LLVM runs initializers at compile time if it can, also before an earlier

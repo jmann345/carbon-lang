@@ -808,17 +808,18 @@ deliberations are archived in git history at commit `cb7821735`.
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
 
-### F-055: A C++ class that a file does not declare is an incomplete class there (2026-12-23)
+### F-055: A C++ class that only a library declares can be named, and nothing is known about it (2026-12-23)
 
--   Shipping default: a C++ class, union or enumeration that a file gets through
-    another library, and for which it has no C++ declaration, is an incomplete
-    class in that file, as `struct S;` makes one in C++. A pointer to it can be
-    passed along without its header. What needs the definition reports that the
-    type is incomplete, where it is needed.
--   Before, the import of any entity that names such a type was an error
-    (`semantics TODO`, "use of imported C++ declaration with no corresponding
-    local import"), also if the file doesn't use the type.
--   Clang's mangled name of the type identifies it, so it is one class with a
-    declaration that the file gets later.
--   Prune when files share one C++ AST by default (`--share-cpp-ast`), or when
-    upstream specifies what a file sees of such a type.
+-   Shipping default: a file can get a C++ class, union or enumeration through
+    another library and have no C++ declaration of it. It can name such a type,
+    in a pointer or as an argument of a generic, and pass values of those types
+    along. Each question about the class itself is an error, where it is asked:
+    its size, members, bases, and what it implements by C++'s rules. The answer
+    is never "no".
+-   This is a limitation of files that have a C++ AST each, and no rule of the
+    language. What is accepted means the same as with `--share-cpp-ast`, and
+    everything else is an error.
+-   Before, the import of any entity that names such a type was the error, also
+    if the file doesn't use the type.
+-   Prune when files share one C++ AST by default: upstream plans that for
+    `--share-cpp-ast`.

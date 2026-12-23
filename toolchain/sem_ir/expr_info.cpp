@@ -203,8 +203,6 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
           }
         } else {
           // TODO: Do we need a way to specify a non-dependent category here?
-          // Perhaps for the first element of a MultiInstAction we should use
-          // the ActionExprCategory on the inst.
           return ExprCategory::Dependent;
         }
       } else if constexpr (std::same_as<TypedInstT, WrapperBinding>) {

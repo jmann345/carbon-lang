@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on an index of a `let` array of a choice type
 // EXPECT-EXIT: 42
 //
 // The elements of a constant array of choice values are read with `a[i]`

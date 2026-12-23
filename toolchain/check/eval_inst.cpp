@@ -1260,6 +1260,10 @@ auto EvalConstantInst(Context& context, SemIR::SpliceInst inst)
     return ConstantEvalResult::Existing(
         context.constant_values().Get(inst_value->inst_id));
   }
+  // Storage has no constant value in any specific.
+  if (nested_inst.Is<SemIR::TemporaryStorageAction>()) {
+    return ConstantEvalResult::NotConstant;
+  }
   return ConstantEvalResult::NewSamePhase(inst);
 }
 

@@ -86,6 +86,7 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
       case SpecificConstant::Kind:
       case StructAccess::Kind:
       case StructLiteral::Kind:
+      case TupleAccess::Kind:
       case TupleLiteral::Kind:
       case TypeLiteral::Kind:
       case TypeOfInst::Kind:
@@ -156,17 +157,6 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
       case CARBON_KIND(CallerPatternMatchAction match):
         inst_id = sem_ir.bundles().Get(match.args_id).arg_id;
         break;
-      case CARBON_KIND(TupleAccess access): {
-        if (access.index.index == 0 &&
-            sem_ir.insts().IsOneOf<AssignAction, InitializeAction>(
-                access.tuple_id)) {
-          inst_id =
-              DesugarToConstantValueOrUnwrap(sem_ir, inst_id, access.tuple_id);
-        } else {
-          inst_id = DesugarToConstantValueOrNone(sem_ir, inst_id);
-        }
-        break;
-      }
       case CARBON_KIND(FacetAccessType facet_access):
         inst_id = facet_access.facet_value_inst_id;
         break;
@@ -1833,16 +1823,16 @@ class Stringifier {
         DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.init_id));
   }
 
+  // This isn't an operation that is written in the source.
+  auto StringifyInst(InstId /*inst_id*/, TemporaryStorageAction /*inst*/)
+      -> void {
+    *out_ << "<temporary storage>";
+  }
+
   auto StringifyInst(InstId inst_id, TupleAccess inst) -> void {
     if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
         const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    if (inst.index.index == 0 &&
-        sem_ir_->insts().IsOneOf<AssignAction, InitializeAction>(
-            inst.tuple_id)) {
-      step_stack_->PushInstId(inst.tuple_id);
       return;
     }
     step_stack_->Push(

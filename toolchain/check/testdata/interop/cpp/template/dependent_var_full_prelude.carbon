@@ -136,10 +136,9 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %.e48: %.bdb = splice_inst @F.%S [template]
 // CHECK:STDOUT:   %.5d9: type = type_of_inst @F.%.loc10_32.3 [template]
 // CHECK:STDOUT:   %.3a4: %.5d9 = splice_inst @F.%.loc10_32.3 [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.f9c957.1: %.942bfe.3 = splice_inst @F.%tuple.elem0.loc10 [template]
-// CHECK:STDOUT:   %.f9c957.2: %.942bfe.1 = splice_inst @F.%tuple.elem0.loc11 [template]
-// CHECK:STDOUT:   %.6ed: %empty_tuple.type = splice_inst @F.%.loc11_11.5 [template]
+// CHECK:STDOUT:   %.ecfd2a.1: %.942bfe.3 = splice_inst @F.%.loc10_3.4 [template]
+// CHECK:STDOUT:   %.ecfd2a.2: %.942bfe.1 = splice_inst @F.%.loc11_11.3 [template]
+// CHECK:STDOUT:   %.9a1: %empty_tuple.type = splice_inst @F.%.loc11_11.5 [template]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -197,7 +196,6 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b70: init %S = splice_block %.2dc {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.24243e.1: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.7) [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %S.S.type.0e9520.2: type = fn_type @S.S.2 [concrete]
 // CHECK:STDOUT:   %S.S.ce82cd.2: %S.S.type.0e9520.2 = struct_value () [concrete]
@@ -230,7 +228,6 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:       %.e2a: init %S to %.3f4 = mark_in_place_init %S__carbon_thunk.call.77a
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.24243e.2: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.8) [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -353,14 +350,12 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %.loc10_32.3: <instruction> = call_action (%.loc10_29.2), false [template]
 // CHECK:STDOUT:   %.loc10_32.4: type = type_of_inst %.loc10_32.3 [template = %.loc10_32.4 (constants.%.5d9)]
 // CHECK:STDOUT:   %.loc10_32.5: @F.%.loc10_32.4 (%.5d9) = splice_inst %.loc10_32.3 [template = %.loc10_32.5 (constants.%.3a4)]
-// CHECK:STDOUT:   %.loc10_3.4: %tuple.type.f7a = initialize_action %.loc10_32.2, %.loc10_17.10, %v.var, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0.loc10: <instruction> = tuple_access %.loc10_3.4, element0 [template]
-// CHECK:STDOUT:   %.loc10_3.5: @F.%.loc10_17.10 (%.942bfe.3) = splice_inst %tuple.elem0.loc10 [template = %.loc10_3.5 (constants.%.f9c957.1)]
-// CHECK:STDOUT:   %.loc11_11.3: %tuple.type.f7a = initialize_action %v.ref, %.loc9_38.5, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0.loc11: <instruction> = tuple_access %.loc11_11.3, element0 [template]
-// CHECK:STDOUT:   %.loc11_11.4: @F.%.loc9_38.5 (%.942bfe.1) = splice_inst %tuple.elem0.loc11 [template = %.loc11_11.4 (constants.%.f9c957.2)]
+// CHECK:STDOUT:   %.loc10_3.4: <instruction> = initialize_action %.loc10_32.2, %.loc10_17.10, %v.var, none, false [template]
+// CHECK:STDOUT:   %.loc10_3.5: @F.%.loc10_17.10 (%.942bfe.3) = splice_inst %.loc10_3.4 [template = %.loc10_3.5 (constants.%.ecfd2a.1)]
+// CHECK:STDOUT:   %.loc11_11.3: <instruction> = initialize_action %v.ref, %.loc9_38.5, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc11_11.4: @F.%.loc9_38.5 (%.942bfe.1) = splice_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.ecfd2a.2)]
 // CHECK:STDOUT:   %.loc11_11.5: <instruction> = destroy_temporaries_action (%.loc11_11.3, %.loc10_3.4, %.loc10_32.3, %S, %.loc10_28.3), invalid [template]
-// CHECK:STDOUT:   %.loc11_11.6: %empty_tuple.type = splice_inst %.loc11_11.5 [template = %.loc11_11.6 (constants.%.6ed)]
+// CHECK:STDOUT:   %.loc11_11.6: %empty_tuple.type = splice_inst %.loc11_11.5 [template = %.loc11_11.6 (constants.%.9a1)]
 // CHECK:STDOUT:   %.loc10_3.6: <instruction> = call_action (constants.%SelfDestruct, %v.var), true [template]
 // CHECK:STDOUT:   %.loc10_3.7: type = type_of_inst %.loc10_3.6 [template = %.loc10_3.7 (constants.%.ca8)]
 // CHECK:STDOUT:   %.loc10_3.8: @F.%.loc10_3.7 (%.ca8) = splice_inst %.loc10_3.6 [template = %.loc10_3.8 (constants.%.942a)]
@@ -380,7 +375,7 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:     %.loc10_29.2: @F.%.loc10_29.3 (%.bdb) = splice_inst %S [template = %.loc10_29.4 (constants.%.e48)]
 // CHECK:STDOUT:     %.loc10_32.1: type = type_of_inst %.loc10_32.3 [template = %.loc10_32.4 (constants.%.5d9)]
 // CHECK:STDOUT:     %.loc10_32.2: @F.%.loc10_32.4 (%.5d9) = splice_inst %.loc10_32.3 [template = %.loc10_32.5 (constants.%.3a4)]
-// CHECK:STDOUT:     %.loc10_3.1: @F.%.loc10_17.10 (%.942bfe.3) = splice_inst %tuple.elem0.loc10 [template = %.loc10_3.5 (constants.%.f9c957.1)]
+// CHECK:STDOUT:     %.loc10_3.1: @F.%.loc10_17.10 (%.942bfe.3) = splice_inst %.loc10_3.4 [template = %.loc10_3.5 (constants.%.ecfd2a.1)]
 // CHECK:STDOUT:     assign %v.var, %.loc10_3.1
 // CHECK:STDOUT:     %.loc10_17.1: type = splice_block %.loc10_17.5 [template = %.loc10_17.10 (constants.%.942bfe.3)] {
 // CHECK:STDOUT:       %Cpp.ref.loc10_10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
@@ -397,8 +392,8 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:       %v.var_patt.loc10_3.1: @F.%pattern_type.loc10 (%pattern_type.23a627.3) = var_pattern %v.patt.loc10_8.1 [template = %v.var_patt.loc10_3.2 (constants.%v.var_patt.1f7)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %v.ref: ref @F.%.loc10_17.10 (%.942bfe.3) = name_ref v, %v
-// CHECK:STDOUT:     %.loc11_11.1: @F.%.loc9_38.5 (%.942bfe.1) = splice_inst %tuple.elem0.loc11 [template = %.loc11_11.4 (constants.%.f9c957.2)]
-// CHECK:STDOUT:     %.loc11_11.2: %empty_tuple.type = splice_inst %.loc11_11.5 [template = %.loc11_11.6 (constants.%.6ed)]
+// CHECK:STDOUT:     %.loc11_11.1: @F.%.loc9_38.5 (%.942bfe.1) = splice_inst %.loc11_11.3 [template = %.loc11_11.4 (constants.%.ecfd2a.2)]
+// CHECK:STDOUT:     %.loc11_11.2: %empty_tuple.type = splice_inst %.loc11_11.5 [template = %.loc11_11.6 (constants.%.9a1)]
 // CHECK:STDOUT:     %.loc10_3.2: type = type_of_inst %.loc10_3.6 [template = %.loc10_3.7 (constants.%.ca8)]
 // CHECK:STDOUT:     %.loc10_3.3: @F.%.loc10_3.7 (%.ca8) = splice_inst %.loc10_3.6 [template = %.loc10_3.8 (constants.%.942a)]
 // CHECK:STDOUT:     %.loc10_17.2: %empty_tuple.type = splice_inst %.loc10_17.11 [template = %.loc10_17.12 (constants.%.596)]
@@ -462,11 +457,9 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %.loc10_32.3 => constants.%inst.splice_block.426619.6
 // CHECK:STDOUT:   %.loc10_32.4 => constants.%S
 // CHECK:STDOUT:   %.loc10_32.5 => <not constant>
-// CHECK:STDOUT:   %.loc10_3.4 => constants.%tuple.24243e.1
-// CHECK:STDOUT:   %tuple.elem0.loc10 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc10_3.4 => constants.%inst.splice_block.426619.7
 // CHECK:STDOUT:   %.loc10_3.5 => <not constant>
-// CHECK:STDOUT:   %.loc11_11.3 => constants.%tuple.24243e.2
-// CHECK:STDOUT:   %tuple.elem0.loc11 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc11_11.3 => constants.%inst.splice_block.426619.8
 // CHECK:STDOUT:   %.loc11_11.4 => <not constant>
 // CHECK:STDOUT:   %.loc11_11.5 => constants.%inst.splice_block.426619.9
 // CHECK:STDOUT:   %.loc11_11.6 => constants.%empty_tuple

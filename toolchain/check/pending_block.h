@@ -69,6 +69,7 @@ class PendingBlock {
   // The pending instructions, in order.
   auto insts() const -> llvm::ArrayRef<SemIR::InstId> { return insts_; }
 
+  // Adds an instruction whose cleanup is registered by `AddPendingCleanups`.
   template <typename InstT, typename LocT>
     requires(std::convertible_to<LocT, SemIR::LocId>)
   auto AddInstWithCleanup(LocT loc_id, InstT inst) -> SemIR::InstId {
@@ -85,7 +86,6 @@ class PendingBlock {
       context_->inst_block_stack().AddInstId(id);
     }
     insts_.clear();
-    AddPendingCleanups();
   }
 
   // Consume the pending instructions and return them as an inst block.
@@ -130,34 +130,12 @@ class PendingBlock {
 
     ReplaceLocIdAndInstBeforeConstantUse(*context_, target_id, value);
     insts_.clear();
-
-    AddPendingCleanups();
     return result_id;
   }
 
-  // Merges this pending block into a single instruction that executes the
-  // instructions in the block and produces `value_id`. Cleanups are registered,
-  // but the new instruction is not added to a block; the caller is expected to
-  // add it somewhere suitable. This is used during template actions to produce
-  // the pending block as an action result.
-  auto MergeInNoBlock(SemIR::InstId value_id) -> SemIR::InstId {
-    auto result_id = value_id;
-    if (insts_.size() != 1 || insts_[0] != value_id) {
-      // Create a splice block if the block is not exactly `{value_id}`.
-      result_id = AddInstInNoBlock<SemIR::SpliceBlock>(
-          *context_, SemIR::LocId(value_id),
-          {.type_id = context_->insts().Get(value_id).type_id(),
-           .block_id = context_->inst_blocks().Add(insts_),
-           .result_id = value_id});
-    }
-
-    insts_.clear();
-
-    AddPendingCleanups();
-    return result_id;
-  }
-
- private:
+  // Registers the pending cleanups. Call this once the storage in the block has
+  // been initialized, not when it is inserted: temporaries that were made for
+  // the initialization, whose cleanups are registered by then, must outlive it.
   auto AddPendingCleanups() -> void {
     for (auto id : cleanups_) {
       MaybeAddCleanupForInst(*context_, id);
@@ -165,6 +143,7 @@ class PendingBlock {
     cleanups_.clear();
   }
 
+ private:
   Context* context_;
   llvm::SmallVector<SemIR::InstId> insts_;
   llvm::SmallVector<SemIR::InstId> cleanups_;

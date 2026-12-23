@@ -48,8 +48,6 @@
 
 namespace Carbon::Check {
 
-class ActionStorageScope;
-
 // Context stored during check.
 //
 // This file stores state, and members objects may provide an API. Other files
@@ -704,11 +702,15 @@ class Context {
     return delayed_action_cleanups_;
   }
 
-  // The scope through which an action performed in a specific gives the storage
-  // of a call's `var` parameter to its results, or null. See
-  // `ActionStorageScope`.
-  auto action_storage_scope() -> ActionStorageScope*& {
-    return action_storage_scope_;
+  // The specific, and the iteration if it iterates over a pack, that the
+  // innermost delayed action being performed belongs to. A splice in the
+  // template's body has its value there.
+  struct DelayedActionSpecific {
+    SemIR::SpecificId specific_id = SemIR::SpecificId::None;
+    std::optional<uint64_t> pack_index = std::nullopt;
+  };
+  auto delayed_action_specific() -> DelayedActionSpecific& {
+    return delayed_action_specific_;
   }
 
   auto eval_impl_lookup_to_identified_witness() -> int32_t& {
@@ -1109,8 +1111,8 @@ class Context {
   // See `delayed_action_cleanups()`.
   Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;
 
-  // See `action_storage_scope()`.
-  ActionStorageScope* action_storage_scope_ = nullptr;
+  // See `delayed_action_specific()`.
+  DelayedActionSpecific delayed_action_specific_;
 
   // Declared return form for the in-progress function declaration, if any.
   std::optional<FormExpr> return_form_expr_;

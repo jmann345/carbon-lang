@@ -189,9 +189,8 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %Local.667: %Local.type.3e4 = struct_value () [template]
 // CHECK:STDOUT:   %require_complete.b43ae1.1: <witness> = require_complete_type %.237907.1 [template]
 // CHECK:STDOUT:   %require_complete.b43ae1.2: <witness> = require_complete_type %.237907.2 [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.26b: %.237907.2 = splice_inst @Local.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.925: %empty_tuple.type = splice_inst @Local.%.loc14_13.5 [template]
+// CHECK:STDOUT:   %.4a7: %.237907.2 = splice_inst @Local.%.loc14_13.3 [template]
+// CHECK:STDOUT:   %.d73: %empty_tuple.type = splice_inst @Local.%.loc14_13.5 [template]
 // CHECK:STDOUT:   %a.patt.2a2: %pattern_type.a55 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %inst.name_ref.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %Make.ref.b85793.1: %S.Make.type = name_ref Make, @S.%S.Make.decl [concrete = %S.Make]
@@ -273,7 +272,6 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.681(%.7d2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.10) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
@@ -355,17 +353,16 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc13_13: <witness> = require_complete_type %T [template = %require_complete.loc13_13 (constants.%require_complete.944)]
 // CHECK:STDOUT:   %require_complete.loc13_19: <witness> = require_complete_type %.loc13_29.1 [template = %require_complete.loc13_19 (constants.%require_complete.b43ae1.1)]
 // CHECK:STDOUT:   %require_complete.loc13_34: <witness> = require_complete_type %.loc13_45.1 [template = %require_complete.loc13_34 (constants.%require_complete.b43ae1.2)]
-// CHECK:STDOUT:   %.loc14_13.3: %tuple.type.f7a = initialize_action %y.ref, %.loc13_45.1, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc14_13.3, element0 [template]
-// CHECK:STDOUT:   %.loc14_13.4: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.4 (constants.%.26b)]
+// CHECK:STDOUT:   %.loc14_13.3: <instruction> = initialize_action %y.ref, %.loc13_45.1, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc14_13.4: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.4a7)]
 // CHECK:STDOUT:   %.loc14_13.5: <instruction> = destroy_temporaries_action (%.loc14_13.3), invalid [template]
-// CHECK:STDOUT:   %.loc14_13.6: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.925)]
+// CHECK:STDOUT:   %.loc14_13.6: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.d73)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%_.param: @Local.%T (%T.67db0b.1), %y.param: @Local.%.loc13_29.1 (%.237907.1)) -> out %return.param: @Local.%.loc13_45.1 (%.237907.2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %y.ref: @Local.%.loc13_29.1 (%.237907.1) = name_ref y, %y
-// CHECK:STDOUT:     %.loc14_13.1: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.4 (constants.%.26b)]
-// CHECK:STDOUT:     %.loc14_13.2: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.925)]
+// CHECK:STDOUT:     %.loc14_13.1: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.4a7)]
+// CHECK:STDOUT:     %.loc14_13.2: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.d73)]
 // CHECK:STDOUT:     return %.loc14_13.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -454,8 +451,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc13_13 => constants.%complete_type.31e
 // CHECK:STDOUT:   %require_complete.loc13_19 => constants.%complete_type.f8a
 // CHECK:STDOUT:   %require_complete.loc13_34 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %.loc14_13.3 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc14_13.3 => constants.%inst.splice_block.426619.10
 // CHECK:STDOUT:   %.loc14_13.4 => <not constant>
 // CHECK:STDOUT:   %.loc14_13.5 => constants.%inst.splice_block.426619.11
 // CHECK:STDOUT:   %.loc14_13.6 => constants.%empty_tuple

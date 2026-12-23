@@ -631,7 +631,7 @@ struct OverloadProbeResult {
   // Why the candidate was rejected; `nullopt` if it was accepted.
   std::optional<OverloadRejectReason> reject_reason;
   // The error that the probe trapped, if one rejected the candidate.
-  std::string error = "";
+  std::string error;
   // Whether an error was reported, which doesn't say whether the candidate
   // accepts the call: a 0.1 gate, or an error in something that is kept and
   // that the call is the first to use, such as a specific. The whole call is an

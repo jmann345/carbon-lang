@@ -559,7 +559,9 @@ of `impl` lookups, an `eval fn` that calls a function without `eval`, a feature
 that the toolchain doesn't support yet (`semantics TODO`), and one that Clang
 reports. Such an error is reported, and the call is an error. A value that is
 first seen after the match test, when the selected member is compiled, takes no
-part in it: that of a literal converted to a `Core.Optional` is one.)
+part in it: that of a literal converted to a `Core.Optional` is one, and one for
+which an `eval fn Convert` of another library fails, because the toolchain does
+not evaluate an imported `eval fn` yet.)
 
 1.  **Arity.** The number of arguments is within the candidate's accepted
     range; for method calls, the receiver binds to `self` and the

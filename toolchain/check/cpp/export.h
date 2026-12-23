@@ -150,7 +150,7 @@ struct ExportedCopyConstructor {
 // Returns the function of the given class that C++ sees as a copy constructor,
 // if it has one: the function with the name of the class, if it can be called
 // with only a reference to an object of the class. `record_decl` is the C++
-// class. Exports and diagnoses nothing.
+// class. Exports no function and diagnoses nothing.
 auto FindCopyConstructorToExport(Context& context, SemIR::ClassType class_type,
                                  clang::CXXRecordDecl* record_decl)
     -> std::optional<ExportedCopyConstructor>;

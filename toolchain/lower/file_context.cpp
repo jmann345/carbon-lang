@@ -511,10 +511,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
         // this value -- that is, it has an empty value representation.
         continue;
       }
-      // For a type with a pointer value representation, the lowered constant
-      // is the object representation, which is what the global holds.
-      auto* init =
-          constants_.Get(sem_ir().constant_values().GetInstId(value_const_id));
+      auto* init = cast<llvm::Constant>(GetConstant(value_const_id, inst_id));
       CARBON_CHECK(init->getType() == llvm_var->getValueType(),
                    "Constant initializer type mismatch for {0}", *binding);
       llvm_var->setInitializer(init);
@@ -974,7 +971,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     function_lowering.builder().SetInsertPoint(entry_block);
     function_lowering.SetLocal(
         result_return_param_id,
-        function_lowering.CreateAlloca(
+        function_lowering.CreateStorage(
             {.file = &sem_ir(),
              .type_id = function_info->entry_point_result_type_id},
             "return"));
@@ -1170,10 +1167,8 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
         global_bindings_.Insert(binding_inst_id, nullptr);
         return nullptr;
       case SemIR::ValueRepr::Copy:
-        type = GetType(value_rep.type_id);
-        break;
       case SemIR::ValueRepr::Pointer:
-        type = GetType(sem_ir().GetPointeeType(value_rep.type_id));
+        type = GetType(value_rep.type_id);
         break;
       case SemIR::ValueRepr::Custom:
         CARBON_FATAL("TODO: Support global binding with custom value repr");

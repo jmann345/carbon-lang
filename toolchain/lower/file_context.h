@@ -207,9 +207,11 @@ class FileContext {
   auto BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::GlobalVariable*;
 
-  // Returns or creates the global storage for a non-constant global or static
+  // Returns or creates the global variable for a non-constant global or static
   // `let` binding (`WrapperBinding`), or `nullptr` if its value representation
-  // is empty.
+  // is empty. The variable holds what a local binding is lowered to: the
+  // address of the object for a reference binding, and otherwise the value
+  // representation, which for some types is also an address.
   auto GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
       -> llvm::GlobalVariable*;
 
@@ -363,7 +365,7 @@ class FileContext {
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;
 
   // Maps non-constant global/static `let` bindings (`WrapperBinding`) to their
-  // lowered global storage.
+  // global variables. See `GetOrCreateGlobalBinding`.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_bindings_;
 
   // For a generic function, keep track of the specifics for which LLVM

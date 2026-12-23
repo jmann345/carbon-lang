@@ -748,32 +748,28 @@ deliberations are archived in git history at commit `cb7821735`.
     work too.
 -   A name in two extended interfaces gives no member, as Carbon finds it
     ambiguous. A name in a base class and an extended interface is also
-    ambiguous in Carbon, but C++ then finds the base's member itself: it
-    calls it, or, for a protected one, reports that it is protected. That
-    holds too when the base has the member from an `extend impl` of its own.
+    ambiguous in Carbon, but C++ then finds the base's member itself, also when
+    the base has it from an `extend impl` of its own.
 -   A class-scope alias of an interface member is exported only when its
     name is the function's own (`alias Get = HasGet.Get;`, which works even
     with a separately declared impl, as in Carbon); `alias G = HasGet.Get;`
     is not exported.
 -   A separately declared impl (`impl Val as HasGet`) adds no member, as in
-    Carbon; `interop/cpp_concept_export_predicate.carbon` uses an `extend impl`
-    and runs. When a base class extends the impl, a derived class's own
-    separately declared impl is exported as the derived class's member, because
-    Carbon's `d.Get()` also does impl lookup on the derived class. A derived
-    class with no impl of its own reaches the base's member through its C++
-    base, where Carbon reports an error. The impl can be defined after the
-    first use: C++ code after it calls the impl's function, and C++ code before
-    it calls the base's.
--   This lookup imports nothing from a C++ base class (`FindNameInCpp`). It only
-    asks Clang whether a member with the name is there, so C++ code uses the
-    members of a C++ base class through a Carbon class as before, also those
-    that Carbon does not support.
+    Carbon. When a base class extends the impl, a derived class's own impl is
+    exported as the derived class's member, because Carbon's `d.Get()` also does
+    impl lookup on the derived class. Until that impl is defined, C++ calls the
+    base's function, where Carbon reports an error.
+-   Every other name means in C++ what it meant before: a `let`, an alias, an
+    associated constant, and whatever an adapted class or a C++ base class has.
+    The walk is made only for the name of a function of an interface that the
+    class extends (`ExtendsInterfaceFunction`), and it only asks Clang whether a
+    C++ base class has the name (`FindNameInCpp`).
 -   Not exported: members taken from an interface's `default fn`, members of
     generic interfaces, impls that are generic or are of a generic class,
     generic methods, and a function from elsewhere that the impl has an alias
-    for. C++ reports `no member named`. In a class that has a base class, such a
-    member is a deleted function in C++, because C++ would otherwise go on to
-    the base class and could call another function than Carbon.
+    for. C++ reports `no member named`. If a base class has a function with that
+    name, C++ calls that one, and so another function than Carbon calls. This is
+    a defect (`interop/cpp_export_default_method.carbon`).
 -   Upstream at `428a0800c` does not look into a class's extended scopes
     from C++. Prune when upstream exports interface members to C++: adopt
     upstream's form.

@@ -3204,80 +3204,7 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
                     : nullptr;
 }
 
-// Returns the witness of the impl of `assoc_type`'s interface for the class
-// `class_type_id`, or `None` if there is no such impl. This imports the impl if
-// it is in another library.
-static auto LookupClassImplWitness(Context& context,
-                                   SemIR::TypeId class_type_id,
-                                   SemIR::AssociatedEntityType assoc_type)
-    -> SemIR::InstId {
-  auto class_const_id = GetCanonicalFacet(
-      context.sem_ir(), context.types().GetConstantId(class_type_id));
-  auto interface_type_id =
-      GetInterfaceType(context, assoc_type.interface_id,
-                       assoc_type.interface_without_self_specific_id);
-  context.inst_block_stack().Push();
-  auto witnesses =
-      LookupImplWitness(context, SemIR::LocId::None, class_const_id,
-                        interface_type_id.AsConstantId(), /*diagnose=*/false);
-  context.inst_block_stack().PopAndDiscard();
-  if (!witnesses.has_value() || witnesses.has_error_value()) {
-    return SemIR::InstId::None;
-  }
-  auto witness_ids = context.inst_blocks().Get(witnesses.inst_block_id());
-  return witness_ids.size() == 1 ? witness_ids.front() : SemIR::InstId::None;
-}
-
-// Returns whether the function `fn_type` that `impl` has for a member can be a
-// C++ member with the name `identifier`.
-static auto CanExportImplMember(Context& context, const SemIR::Impl& impl,
-                                SemIR::FunctionType fn_type,
-                                clang::IdentifierInfo* identifier) -> bool {
-  // TODO: Support impls of generic classes, generic impls and generic methods.
-  const auto& function = context.functions().Get(fn_type.function_id);
-  if (fn_type.specific_id.has_value() || function.generic_id.has_value()) {
-    return false;
-  }
-  // The C++ member has the function's own name, so a member found under
-  // another name, such as a class-scope `alias G = HasGet.Get;`, is not
-  // exported.
-  if (context.names().GetAsStringIfIdentifier(function.name_id) !=
-      identifier->getName()) {
-    return false;
-  }
-  // A function from elsewhere that the impl has an alias for is declared in
-  // C++ in its own scope.
-  return function.parent_scope_id == impl.scope_id;
-}
-
-// Declares a member function of `record_decl` that C++ can call with any
-// arguments, and that is deleted because C++ cannot have the function that an
-// `impl` of the class has for it.
-static auto DeclareUnsupportedImplMember(Context& context,
-                                         clang::CXXRecordDecl* record_decl,
-                                         clang::IdentifierInfo* identifier)
-    -> clang::CXXMethodDecl* {
-  auto& ast_context = context.ast_context();
-  auto clang_loc = record_decl->getLocation();
-  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
-  ext_proto_info.Variadic = true;
-  ext_proto_info.TypeQuals.addConst();
-  auto type =
-      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
-  auto* method_decl = clang::CXXMethodDecl::Create(
-      ast_context, record_decl, clang_loc, {identifier, clang_loc}, type,
-      ast_context.getTrivialTypeSourceInfo(type, clang_loc), clang::SC_None,
-      /*UsesFPIntrin=*/false, /*isInline=*/true,
-      clang::ConstexprSpecKind::Unspecified, clang_loc);
-  method_decl->setAccess(clang::AS_public);
-  method_decl->setDeletedAsWritten(
-      true,
-      ast_context.getPredefinedStringLiteralFromCache(
-          "Carbon calls a function of an `impl` that is not supported in C++"));
-  return method_decl;
-}
-
-auto ExportExtendedImplMemberToCpp(Context& context,
+auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                                    clang::CXXRecordDecl* record_decl,
                                    SemIR::AssociatedEntity assoc_entity,
                                    clang::IdentifierInfo* identifier)
@@ -3291,37 +3218,54 @@ auto ExportExtendedImplMemberToCpp(Context& context,
   CARBON_CHECK(class_info, "Lookup in a class that Carbon does not own");
   auto assoc_type =
       context.types().GetAs<SemIR::AssociatedEntityType>(assoc_entity.type_id);
-  auto witness_id =
-      LookupClassImplWitness(context, class_info->first, assoc_type);
-  if (!witness_id.has_value()) {
+
+  // Find the class's impl of the interface. This imports the impl if it is in
+  // another library.
+  context.inst_block_stack().Push();
+  auto witnesses = LookupImplWitness(
+      context, loc_id,
+      GetCanonicalFacet(context.sem_ir(),
+                        context.types().GetConstantId(class_info->first)),
+      GetInterfaceType(context, assoc_type.interface_id,
+                       SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  context.inst_block_stack().PopAndDiscard();
+  if (!witnesses.has_value() || witnesses.has_error_value()) {
     // Carbon found the member through a base class whose impl this class does
     // not have, so C++ finds the base's.
     return std::nullopt;
   }
-  auto table = TryGetImplWitnessTable(context, witness_id);
-  if (table && !context.impls().Get(table->impl_id).is_complete()) {
-    // The impl is only declared, so it has no functions yet.
+  auto table = TryGetImplWitnessTable(
+      context, context.inst_blocks().Get(witnesses.inst_block_id()).front());
+  if (!table || !context.impls().Get(table->impl_id).is_complete()) {
+    // An impl that is only declared has no functions yet.
     return std::nullopt;
   }
 
-  // TODO: Support members of generic interfaces.
-  std::optional<SemIR::FunctionType> fn_type;
-  if (table && !assoc_type.interface_without_self_specific_id.has_value()) {
-    fn_type = TryGetImplMemberFunction(
-        context, *table, context.interfaces().Get(assoc_type.interface_id),
-        assoc_entity.index);
+  // The C++ member has the function's own name, so a member found under another
+  // name, such as a class-scope `alias G = HasGet.Get;`, is not exported. A
+  // function from elsewhere that the impl has an alias for is declared in C++
+  // in its own scope.
+  // TODO: Support impls of generic classes, generic impls and generic methods.
+  // TODO: If a base class has a function with the name, C++ goes on to that
+  // one, and so calls another function than Carbon.
+  auto fn_type = TryGetImplMemberFunction(
+      context, *table, context.interfaces().Get(assoc_type.interface_id),
+      assoc_entity.index);
+  if (!fn_type || fn_type->specific_id.has_value()) {
+    return std::nullopt;
   }
-  if (!fn_type ||
-      !CanExportImplMember(context, context.impls().Get(table->impl_id),
-                           *fn_type, identifier)) {
-    if (record_decl->getNumBases() == 0) {
-      return std::nullopt;
-    }
-    return DeclareUnsupportedImplMember(context, record_decl, identifier);
+  const auto& function = context.functions().Get(fn_type->function_id);
+  if (function.generic_id.has_value() ||
+      context.names().GetAsStringIfIdentifier(function.name_id) !=
+          identifier->getName() ||
+      function.parent_scope_id !=
+          context.impls().Get(table->impl_id).scope_id) {
+    return std::nullopt;
   }
 
   // Export the impl's function as a member of the class.
-  const auto& function = context.functions().Get(fn_type->function_id);
   FunctionInfo target(context, fn_type->function_id, SemIR::SpecificId::None,
                       /*scope_specific_id=*/SemIR::SpecificId::None, function,
                       record_decl, /*export_as_constructor=*/false);

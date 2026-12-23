@@ -875,9 +875,8 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:   %require_complete.9443dd.2: <witness> = require_complete_type %T.67db0b.2 [template]
 // CHECK:STDOUT:   %.1d9: type = type_of_inst @GetTemplate.%item [template]
 // CHECK:STDOUT:   %.1f3: %.1d9 = splice_inst @GetTemplate.%item [template]
-// CHECK:STDOUT:   %tuple.type.f7a: type = tuple_type (<instruction>) [concrete]
-// CHECK:STDOUT:   %.38e: %T.67db0b.2 = splice_inst @GetTemplate.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.e84: %empty_tuple.type = splice_inst @GetTemplate.%.loc9_16.5 [template]
+// CHECK:STDOUT:   %.05f: %T.67db0b.2 = splice_inst @GetTemplate.%.loc9_16.3 [template]
+// CHECK:STDOUT:   %.08a: %empty_tuple.type = splice_inst @GetTemplate.%.loc9_16.5 [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -927,7 +926,6 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.077(%.31f)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.3) [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -990,19 +988,18 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:   %item: <instruction> = access_member_action %h.ref, item [template]
 // CHECK:STDOUT:   %.loc9_11.3: type = type_of_inst %item [template = %.loc9_11.3 (constants.%.1d9)]
 // CHECK:STDOUT:   %.loc9_11.4: @GetTemplate.%.loc9_11.3 (%.1d9) = splice_inst %item [template = %.loc9_11.4 (constants.%.1f3)]
-// CHECK:STDOUT:   %.loc9_16.3: %tuple.type.f7a = initialize_action %.loc9_11.2, %T.loc8_26.1, %return.param, none, false [template]
-// CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc9_16.3, element0 [template]
-// CHECK:STDOUT:   %.loc9_16.4: @GetTemplate.%T.loc8_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc9_16.4 (constants.%.38e)]
+// CHECK:STDOUT:   %.loc9_16.3: <instruction> = initialize_action %.loc9_11.2, %T.loc8_26.1, %return.param, none, false [template]
+// CHECK:STDOUT:   %.loc9_16.4: @GetTemplate.%T.loc8_26.1 (%T.67db0b.2) = splice_inst %.loc9_16.3 [template = %.loc9_16.4 (constants.%.05f)]
 // CHECK:STDOUT:   %.loc9_16.5: <instruction> = destroy_temporaries_action (%.loc9_16.3, %item), invalid [template]
-// CHECK:STDOUT:   %.loc9_16.6: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.e84)]
+// CHECK:STDOUT:   %.loc9_16.6: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.08a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%h.param: @GetTemplate.%.loc8_45.5 (%.942bfe.1)) -> out %return.param: @GetTemplate.%T.loc8_26.1 (%T.67db0b.2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %h.ref: @GetTemplate.%.loc8_45.5 (%.942bfe.1) = name_ref h, %h
 // CHECK:STDOUT:     %.loc9_11.1: type = type_of_inst %item [template = %.loc9_11.3 (constants.%.1d9)]
 // CHECK:STDOUT:     %.loc9_11.2: @GetTemplate.%.loc9_11.3 (%.1d9) = splice_inst %item [template = %.loc9_11.4 (constants.%.1f3)]
-// CHECK:STDOUT:     %.loc9_16.1: @GetTemplate.%T.loc8_26.1 (%T.67db0b.2) = splice_inst %tuple.elem0 [template = %.loc9_16.4 (constants.%.38e)]
-// CHECK:STDOUT:     %.loc9_16.2: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.e84)]
+// CHECK:STDOUT:     %.loc9_16.1: @GetTemplate.%T.loc8_26.1 (%T.67db0b.2) = splice_inst %.loc9_16.3 [template = %.loc9_16.4 (constants.%.05f)]
+// CHECK:STDOUT:     %.loc9_16.2: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.08a)]
 // CHECK:STDOUT:     return %.loc9_16.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1046,8 +1043,7 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:   %item => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc9_11.3 => constants.%i32
 // CHECK:STDOUT:   %.loc9_11.4 => <not constant>
-// CHECK:STDOUT:   %.loc9_16.3 => constants.%tuple.242
-// CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc9_16.3 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc9_16.4 => <not constant>
 // CHECK:STDOUT:   %.loc9_16.5 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc9_16.6 => constants.%empty_tuple

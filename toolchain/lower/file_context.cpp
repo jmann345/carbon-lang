@@ -721,6 +721,7 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
                std::move(function_type_info.lowered_param_indices),
            .unused_param_indices =
                std::move(function_type_info.unused_param_indices),
+           .sret_type = function_type_info.sret_type,
            .llvm_function = llvm_function,
            .return_kind = function_type_info.return_kind,
            .inexact = function_type_info.inexact,

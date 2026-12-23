@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Single inheritance
-// KNOWN-FAIL: COMPILE-FAIL a field that a function returns is lost in a literal of a derived class with a virtual function
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   35

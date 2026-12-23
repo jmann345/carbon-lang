@@ -20,6 +20,7 @@
 //   118
 //   19
 //   41
+//   42
 //   7
 //   -4
 //   -2
@@ -91,6 +92,9 @@ fn Run() -> i32 {
 
   // Elements that are adapters, which are passed as what they adapt.
   Core.Print(Wrap((41 as i32) as Box(i32)).0 as i32);
+  let qualified: Box(const (Box(i32),)) =
+      Wrap((42 as i32) as Box(i32)) as Box(const (Box(i32),));
+  Core.Print(((qualified as const (Box(i32),)) as (Box(i32),)).0 as i32);
   var n: i32 = 7;
   let pointer: Core.Optional(i32*) = Core.Optional(i32*).Some(&n);
   var optional: (Core.Optional(i32*),) = Wrap(pointer);

@@ -236,12 +236,10 @@ struct AssignAction {
   static constexpr auto Kind = InstKind::AssignAction.Define<Parse::NodeId>(
       {.ir_name = "assign_action",
        .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::MultiInstAction,
+       .constant_kind = InstConstantKind::InstAction,
        .action_needs_specific_id = true,
        .is_lowered = false});
 
-  // A tuple of InstTypes: one for the expression that the assignment produces,
-  // then one for each of the storage arguments in the right operand.
   TypeId type_id;
   // The left operand.
   MetaInstId lhs_id;
@@ -1375,7 +1373,7 @@ struct InitializeAction {
   static constexpr auto Kind = InstKind::InitializeAction.Define<Parse::NodeId>(
       {.ir_name = "initialize_action",
        .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::MultiInstAction,
+       .constant_kind = InstConstantKind::InstAction,
        .action_needs_specific_id = true,
        .is_lowered = false});
 
@@ -1391,8 +1389,6 @@ struct InitializeAction {
     BoolValue in_place;
   };
 
-  // A tuple of InstTypes: one for the finished initialization expression, then
-  // one for each of the storage arguments in the source expression.
   TypeId type_id;
   // The source initializing expression.
   MetaInstId init_id;
@@ -2635,6 +2631,21 @@ struct TemporaryStorage {
        .constant_kind = InstConstantKind::Never});
 
   TypeId type_id;
+};
+
+// An action that produces a `TemporaryStorage`, for the storage argument of an
+// initializer in a template's body that is an operand of another action: every
+// specific shares the body, but performs that action on storage of its own.
+struct TemporaryStorageAction {
+  static constexpr auto Kind =
+      InstKind::TemporaryStorageAction.Define<Parse::NodeId>(
+          {.ir_name = "temporary_storage_action",
+           .expr_category = ActionExprCategory(ExprCategory::EphemeralRef),
+           .constant_kind = InstConstantKind::InstAction,
+           .is_lowered = false});
+
+  TypeId type_id;
+  TypeInstId storage_type_inst_id;
 };
 
 // Access to a tuple member.

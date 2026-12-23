@@ -17,6 +17,7 @@ namespace {
 
 using testing::_;
 using testing::ElementsAre;
+using testing::Eq;
 
 class FakeEmitter : public Diagnostics::Emitter<int> {
  public:
@@ -125,6 +126,95 @@ TEST_F(EmitterTest, ContextScopesAttachLabelsInnermostFirst) {
   Diagnostics::ContextScope inner(
       &emitter_, [&](auto& builder) { builder.Attach(2, TestLabel, "inner"); });
   emitter_.Emit(1, TestDiagnostic);
+}
+
+TEST_F(EmitterTest, TrapScope) {
+  CARBON_DIAGNOSTIC(TestDiagnostic, Error, "arg: `{0}`", std::string);
+  // Only the diagnostic after the scope reaches the consumer.
+  EXPECT_CALL(consumer_, HandleDiagnostic(IsSingleDiagnostic(
+                             Diagnostics::Kind::TestDiagnostic,
+                             Diagnostics::Level::Error, 1, 5, "arg: `e`")));
+  {
+    Diagnostics::TrapScope outer(&emitter_, [] { return true; });
+    {
+      // A warning is trapped and is not an error.
+      CARBON_DIAGNOSTIC(TestDiagnostic, Warning, "simple warning");
+      emitter_.Emit(1, TestDiagnostic);
+      EXPECT_FALSE(outer.error());
+      EXPECT_TRUE(emitter_.is_trapped());
+    }
+    {
+      Diagnostics::TrapScope inner(&emitter_, [] { return true; });
+      emitter_.Emit(2, TestDiagnostic, "b");
+      emitter_.Emit(3, TestDiagnostic, "c");
+      // The first error is recorded, in the innermost scope only.
+      ASSERT_TRUE(inner.error());
+      EXPECT_THAT(inner.error()->Format(), Eq("arg: `b`"));
+      EXPECT_FALSE(outer.error());
+    }
+    emitter_.Emit(4, TestDiagnostic, "d");
+    ASSERT_TRUE(outer.error());
+    EXPECT_THAT(outer.error()->Format(), Eq("arg: `d`"));
+  }
+  EXPECT_FALSE(emitter_.is_trapped());
+  EXPECT_THAT(emitter_.num_errors(), Eq(0));
+  emitter_.Emit(5, TestDiagnostic, "e");
+  EXPECT_THAT(emitter_.num_errors(), Eq(1));
+}
+
+TEST_F(EmitterTest, TrapScopeNotCurrent) {
+  CARBON_DIAGNOSTIC(TestDiagnostic, Error, "simple error");
+  EXPECT_CALL(consumer_, HandleDiagnostic(IsSingleDiagnostic(
+                             Diagnostics::Kind::TestDiagnostic,
+                             Diagnostics::Level::Error, 1, 1, "simple error")));
+  int depth = 0;
+  Diagnostics::TrapScope outer(&emitter_, [&] { return depth == 0; });
+  // Work that is not the operation's own is not trapped, but an operation that
+  // it tries is.
+  depth = 1;
+  EXPECT_FALSE(emitter_.is_trapped());
+  emitter_.Emit(1, TestDiagnostic);
+  EXPECT_THAT(emitter_.num_errors(), Eq(1));
+  {
+    Diagnostics::TrapScope inner(&emitter_, [&] { return depth == 1; });
+    emitter_.Emit(2, TestDiagnostic);
+    EXPECT_TRUE(inner.error());
+  }
+  EXPECT_FALSE(outer.error());
+  // What follows it is trapped again.
+  depth = 0;
+  emitter_.Emit(3, TestDiagnostic);
+  EXPECT_TRUE(outer.error());
+  EXPECT_THAT(emitter_.num_errors(), Eq(1));
+}
+
+TEST_F(EmitterTest, UntrapScope) {
+  CARBON_DIAGNOSTIC(TestDiagnostic, Error, "simple error");
+  for (int line : {1, 3}) {
+    EXPECT_CALL(consumer_,
+                HandleDiagnostic(IsSingleDiagnostic(
+                    Diagnostics::Kind::TestDiagnostic,
+                    Diagnostics::Level::Error, 1, line, "simple error")));
+  }
+  Diagnostics::TrapScope trap(&emitter_, [] { return true; });
+  {
+    Diagnostics::UntrapScope untrap(&emitter_);
+    EXPECT_FALSE(emitter_.is_trapped());
+    emitter_.Emit(1, TestDiagnostic);
+    // A scope inside it traps again.
+    Diagnostics::TrapScope inner(&emitter_, [] { return true; });
+    emitter_.Emit(2, TestDiagnostic);
+    EXPECT_TRUE(inner.error());
+  }
+  EXPECT_FALSE(trap.error());
+
+  // A diagnostic of an external source is not trapped, and what follows is.
+  emitter_.AddFlushFn([&] { emitter_.Emit(3, TestDiagnostic); });
+  emitter_.Flush();
+  EXPECT_FALSE(trap.error());
+  emitter_.Emit(4, TestDiagnostic);
+  EXPECT_TRUE(trap.error());
+  EXPECT_THAT(emitter_.num_errors(), Eq(2));
 }
 
 TEST_F(EmitterTest, Flush) {

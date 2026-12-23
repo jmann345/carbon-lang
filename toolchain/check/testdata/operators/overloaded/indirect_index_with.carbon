@@ -136,6 +136,45 @@ fn F(c: C, s: SubscriptType, v: Copyable) {
   //@dump-sem-ir-end
 }
 
+// --- fail_error_in_ref.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+class CEval {
+  var ptr: NonCopyable*;
+}
+
+impl CEval as Core.IndirectIndexWith(SubscriptType)
+    where .ElementType = NonCopyable {
+  // CHECK:STDERR:        ╭─┤ fail_error_in_ref.carbon:[[@LINE+14]]:57
+  // CHECK:STDERR: ->     │   eval fn Ref(self, unused subscript: SubscriptType) -> ref NonCopyable {
+  // CHECK:STDERR:        ·                                                         ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                                                         ┗━━┫ error: expression
+  // CHECK:STDERR:        ·                                                            ┃        is runtime;
+  // CHECK:STDERR:        ·                                                            ┃        expected
+  // CHECK:STDERR:        ·                                                            ┃        constant
+  // CHECK:STDERR:        ·                                                            ┃        [EvalRequiresConstantValue]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return ({.ptr = &n} as CEval)[{} as SubscriptType];
+  // CHECK:STDERR:        ·          ─────────────────────┬─────────────────────
+  // CHECK:STDERR:        ·                               ╰──┤ in call to Ref here [InCallToEvalFn]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  eval fn Ref(self, unused subscript: SubscriptType) -> ref NonCopyable {
+    return *self.ptr;
+  }
+}
+
+var n: NonCopyable = {};
+
+// `CEval` implements the interface, so an error in `Ref` doesn't make this try
+// `Core.IndexWith`, which it doesn't implement.
+fn F() -> ref NonCopyable {
+  return ({.ptr = &n} as CEval)[{} as SubscriptType];
+}
+
 // CHECK:STDOUT: --- types.carbon = $types.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

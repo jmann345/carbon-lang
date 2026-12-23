@@ -20,7 +20,7 @@ This directory holds the lean governance, CI, and conformance harness for
 -   [decision-log.md](decision-log.md) — The design choices that upstream has
     not made.
 -   [devkit/](devkit/kit.py) — `kit.py` builds and tests the toolchain in a
-    session, without Bazel.
+    session, without Bazel, from the kit that `Fork CI` packs.
 -   [gap-analysis.md](gap-analysis.md) — Status table of all 56 official 0.1
     milestone bullets (parsed directly by `fork/conformance/runner.py`).
 -   [ci/](ci/README.md) — `check_oracle_integrity.py` (anti-Goodhart and
@@ -35,8 +35,6 @@ This directory holds the lean governance, CI, and conformance harness for
     `runner.py --self-test`.
 -   `register/` — Upstream drift quote/grep check tables.
 -   `inventory/` — Work-item ID ledger (`work-items.json`).
--   `devkit/` — Compiles and tests the toolchain in a session without Bazel,
-    from the kit that `Fork CI` packs (`kit.py`).
 
 Historical `fork/<lane>/plan.md` citations and pre-reset rulebook numbers
 (`R11` to `R33`) referenced in older comments and commits resolve at

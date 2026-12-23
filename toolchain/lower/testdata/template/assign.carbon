@@ -333,7 +333,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !106
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %_.var), !dbg !107
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc39 = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %.loc39_5.x, ptr %_.var), !dbg !105
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bce8a5c8b034fb0b(ptr %_.var), !dbg !106
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0297cfb5de93c823(ptr %_.var), !dbg !106
 // CHECK:STDOUT:   %.loc40_5.x = getelementptr inbounds nuw i8, ptr %bk, i64 0, !dbg !108
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc40_8.assign.temp), !dbg !108
 // CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.loc40_8.assign.temp, ptr %k), !dbg !109
@@ -492,8 +492,8 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetFrom.Box.Main.fc8b3e0dc71c345e(ptr %self, ptr %v) #0 !dbg !114 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.500.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.60b = call ptr @_ZN1CaSERKS_.carbon_thunk.r_(ptr %.500.x, ptr %v), !dbg !119
+// CHECK:STDOUT:   %.70c.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.70a = call ptr @_ZN1CaSERKS_.carbon_thunk.r_(ptr %.70c.x, ptr %v), !dbg !119
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -501,33 +501,33 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: define linkonce_odr void @_CSetMade.Box.Main.fc8b3e0dc71c345e(ptr %self) #0 !dbg !123 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !128
-// CHECK:STDOUT:   %.216.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !126
+// CHECK:STDOUT:   %.025.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !126
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !128
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %_.var), !dbg !127
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.99a = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %.216.x, ptr %_.var), !dbg !126
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bce8a5c8b034fb0b(ptr %_.var), !dbg !128
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.f6d = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %.025.x, ptr %_.var), !dbg !126
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0297cfb5de93c823(ptr %_.var), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetFrom.Box.Main.26f756392bb63f25(ptr %self, ptr %v) #0 !dbg !131 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.946.assign.temp = alloca { i32 }, align 4, !dbg !136
-// CHECK:STDOUT:   %.acb.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.946.assign.temp), !dbg !136
-// CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.946.assign.temp, ptr %v), !dbg !137
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.acb.x, ptr align 4 %.946.assign.temp, i64 4, i1 false), !dbg !136
+// CHECK:STDOUT:   %.461.assign.temp = alloca { i32 }, align 4, !dbg !136
+// CHECK:STDOUT:   %.8e4.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.461.assign.temp), !dbg !136
+// CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.461.assign.temp, ptr %v), !dbg !137
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.8e4.x, ptr align 4 %.461.assign.temp, i64 4, i1 false), !dbg !136
 // CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSetMade.Box.Main.26f756392bb63f25(ptr %self) #0 !dbg !140 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.dc6.assign.temp = alloca { i32 }, align 4, !dbg !143
-// CHECK:STDOUT:   %.4de.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !143
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.dc6.assign.temp), !dbg !143
-// CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.dc6.assign.temp), !dbg !144
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.4de.x, ptr align 4 %.dc6.assign.temp, i64 4, i1 false), !dbg !143
+// CHECK:STDOUT:   %.310.assign.temp = alloca { i32 }, align 4, !dbg !143
+// CHECK:STDOUT:   %.c7e.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !143
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.310.assign.temp), !dbg !143
+// CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.310.assign.temp), !dbg !144
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.c7e.x, ptr align 4 %.310.assign.temp, i64 4, i1 false), !dbg !143
 // CHECK:STDOUT:   ret void, !dbg !145
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -535,7 +535,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.bce8a5c8b034fb0b(ptr %t) #0 !dbg !148 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0297cfb5de93c823(ptr %t) #0 !dbg !148 {
 // CHECK:STDOUT:   call void @_ZN1CD1Ev(ptr %t), !dbg !152
 // CHECK:STDOUT:   ret void, !dbg !153
 // CHECK:STDOUT: }
@@ -567,7 +567,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.bce8a5c8b034fb0b, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.0297cfb5de93c823, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 2, 3, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 2, 1, 0 }
@@ -664,7 +664,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: !145 = !DILocation(line: 25, column: 3, scope: !140)
 // CHECK:STDOUT: !146 = !{!141}
 // CHECK:STDOUT: !147 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !148 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.bce8a5c8b034fb0b", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !58, retainedNodes: !154)
+// CHECK:STDOUT: !148 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0297cfb5de93c823", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !58, retainedNodes: !154)
 // CHECK:STDOUT: !149 = !DILocalVariable(arg: 1, scope: !148, type: !7)
 // CHECK:STDOUT: !152 = !DILocation(line: 34, column: 5, scope: !148)
 // CHECK:STDOUT: !153 = !DILocation(line: 32, column: 1, scope: !148)
@@ -912,7 +912,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !222
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.loc30_23.1.temp, ptr %_.var), !dbg !222
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.loc30_4.v, ptr %_.var), !dbg !220
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.99fa26b7ec8cec90(ptr %_.var), !dbg !222
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98031db41864ad1e(ptr %_.var), !dbg !222
 // CHECK:STDOUT:   ret void, !dbg !223
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1044,7 +1044,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.17a769.1.temp, ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.b58 = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.d77.v, ptr %_.var.6e239d.2), !dbg !228
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.99fa26b7ec8cec90(ptr %_.var.6e239d.2), !dbg !230
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98031db41864ad1e(ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   ret void, !dbg !231
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1059,7 +1059,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.17a769.2.temp, ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.bbd = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.17d.v, ptr %_.var.6e239d.1), !dbg !236
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.99fa26b7ec8cec90(ptr %_.var.6e239d.1), !dbg !238
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98031db41864ad1e(ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   ret void, !dbg !239
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1067,7 +1067,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.99fa26b7ec8cec90(ptr %t) #1 !dbg !241 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.98031db41864ad1e(ptr %t) #1 !dbg !241 {
 // CHECK:STDOUT:   call void @_ZN1VD1Ev(ptr %t), !dbg !245
 // CHECK:STDOUT:   ret void, !dbg !246
 // CHECK:STDOUT: }
@@ -1104,7 +1104,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN1VD1Ev, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.99fa26b7ec8cec90, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.98031db41864ad1e, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 2, 3, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 2, 1, 0 }
@@ -1173,7 +1173,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: !238 = !DILocation(line: 12, column: 19, scope: !233)
 // CHECK:STDOUT: !239 = !DILocation(line: 20, column: 1, scope: !233)
 // CHECK:STDOUT: !240 = !{!234}
-// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.99fa26b7ec8cec90", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !203, retainedNodes: !247)
+// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98031db41864ad1e", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !203, retainedNodes: !247)
 // CHECK:STDOUT: !242 = !DILocalVariable(arg: 1, scope: !241, type: !7)
 // CHECK:STDOUT: !245 = !DILocation(line: 34, column: 5, scope: !241)
 // CHECK:STDOUT: !246 = !DILocation(line: 32, column: 1, scope: !241)
@@ -1219,7 +1219,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AssignWith.94b3f32af0737ace.Core:W.Main:AssignWith.da4ea692b9e8bf98.Core"(ptr %self, ptr %other) #1 !dbg !288 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AssignWith.3d02e18cc1e120f5.Core:W.Main:AssignWith.da4ea692b9e8bf98.Core"(ptr %self, ptr %other) #1 !dbg !288 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %other.var = alloca { { i32 }, { i32 } }, align 4, !dbg !293
 // CHECK:STDOUT:   %.loc14_21.1.a = getelementptr inbounds nuw i8, ptr %other, i64 0, !dbg !293
@@ -1304,27 +1304,27 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.978a33.1.temp = alloca { i32 }, align 4, !dbg !329
 // CHECK:STDOUT:   %.978a33.2.temp = alloca { i32 }, align 4, !dbg !330
-// CHECK:STDOUT:   %struct.184cc3.2 = alloca { ptr, ptr }, align 8, !dbg !331
+// CHECK:STDOUT:   %struct.7324cc.2 = alloca { ptr, ptr }, align 8, !dbg !331
 // CHECK:STDOUT:   %other.var.7c5546.3 = alloca { { i32 }, { i32 } }, align 4, !dbg !332
 // CHECK:STDOUT:   %.065.w = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !328
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.978a33.1.temp), !dbg !329
 // CHECK:STDOUT:   call void @_CMake.K.Main(ptr %.978a33.1.temp, i32 1), !dbg !329
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.978a33.2.temp), !dbg !330
 // CHECK:STDOUT:   call void @_CMake.K.Main(ptr %.978a33.2.temp, i32 2), !dbg !330
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.184cc3.2), !dbg !331
-// CHECK:STDOUT:   %struct.184cc3.21 = getelementptr inbounds nuw i8, ptr %struct.184cc3.2, i64 0, !dbg !331
-// CHECK:STDOUT:   store ptr %.978a33.1.temp, ptr %struct.184cc3.21, align 8, !dbg !331
-// CHECK:STDOUT:   %struct.184cc3.22 = getelementptr inbounds nuw i8, ptr %struct.184cc3.2, i64 8, !dbg !331
-// CHECK:STDOUT:   store ptr %.978a33.2.temp, ptr %struct.184cc3.22, align 8, !dbg !331
-// CHECK:STDOUT:   %.0777ca.2.a = getelementptr inbounds nuw i8, ptr %struct.184cc3.2, i64 0, !dbg !331
-// CHECK:STDOUT:   %.0777ca.2.a.load = load ptr, ptr %.0777ca.2.a, align 8, !dbg !331
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.7324cc.2), !dbg !331
+// CHECK:STDOUT:   %struct.7324cc.21 = getelementptr inbounds nuw i8, ptr %struct.7324cc.2, i64 0, !dbg !331
+// CHECK:STDOUT:   store ptr %.978a33.1.temp, ptr %struct.7324cc.21, align 8, !dbg !331
+// CHECK:STDOUT:   %struct.7324cc.22 = getelementptr inbounds nuw i8, ptr %struct.7324cc.2, i64 8, !dbg !331
+// CHECK:STDOUT:   store ptr %.978a33.2.temp, ptr %struct.7324cc.22, align 8, !dbg !331
+// CHECK:STDOUT:   %.8b8f38.2.a = getelementptr inbounds nuw i8, ptr %struct.7324cc.2, i64 0, !dbg !331
+// CHECK:STDOUT:   %.8b8f38.2.a.load = load ptr, ptr %.8b8f38.2.a, align 8, !dbg !331
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %other.var.7c5546.3), !dbg !332
 // CHECK:STDOUT:   %.16aa64.3.a = getelementptr inbounds nuw i8, ptr %other.var.7c5546.3, i64 0, !dbg !331
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.3.a, ptr %.0777ca.2.a.load), !dbg !331
-// CHECK:STDOUT:   %.70ec3b.2.b = getelementptr inbounds nuw i8, ptr %struct.184cc3.2, i64 8, !dbg !331
-// CHECK:STDOUT:   %.70ec3b.2.b.load = load ptr, ptr %.70ec3b.2.b, align 8, !dbg !331
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.3.a, ptr %.8b8f38.2.a.load), !dbg !331
+// CHECK:STDOUT:   %.800f1c.2.b = getelementptr inbounds nuw i8, ptr %struct.7324cc.2, i64 8, !dbg !331
+// CHECK:STDOUT:   %.800f1c.2.b.load = load ptr, ptr %.800f1c.2.b, align 8, !dbg !331
 // CHECK:STDOUT:   %.06617c.3.b = getelementptr inbounds nuw i8, ptr %other.var.7c5546.3, i64 4, !dbg !331
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.3.b, ptr %.70ec3b.2.b.load), !dbg !331
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.3.b, ptr %.800f1c.2.b.load), !dbg !331
 // CHECK:STDOUT:   call void @"_COp.W.Main:AssignWith.da4ea692b9e8bf98.Core"(ptr %.065.w, ptr %other.var.7c5546.3), !dbg !328
 // CHECK:STDOUT:   ret void, !dbg !333
 // CHECK:STDOUT: }
@@ -1334,27 +1334,27 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.978a33.3.temp = alloca { i32 }, align 4, !dbg !339
 // CHECK:STDOUT:   %.978a33.4.temp = alloca { i32 }, align 4, !dbg !340
-// CHECK:STDOUT:   %struct.184cc3.1 = alloca { ptr, ptr }, align 8, !dbg !341
+// CHECK:STDOUT:   %struct.7324cc.1 = alloca { ptr, ptr }, align 8, !dbg !341
 // CHECK:STDOUT:   %other.var.7c5546.2 = alloca { { i32 }, { i32 } }, align 4, !dbg !342
 // CHECK:STDOUT:   %.7e0.w = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !338
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.978a33.3.temp), !dbg !339
 // CHECK:STDOUT:   call void @_CMake.K.Main(ptr %.978a33.3.temp, i32 1), !dbg !339
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.978a33.4.temp), !dbg !340
 // CHECK:STDOUT:   call void @_CMake.K.Main(ptr %.978a33.4.temp, i32 2), !dbg !340
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.184cc3.1), !dbg !341
-// CHECK:STDOUT:   %struct.184cc3.11 = getelementptr inbounds nuw i8, ptr %struct.184cc3.1, i64 0, !dbg !341
-// CHECK:STDOUT:   store ptr %.978a33.3.temp, ptr %struct.184cc3.11, align 8, !dbg !341
-// CHECK:STDOUT:   %struct.184cc3.12 = getelementptr inbounds nuw i8, ptr %struct.184cc3.1, i64 8, !dbg !341
-// CHECK:STDOUT:   store ptr %.978a33.4.temp, ptr %struct.184cc3.12, align 8, !dbg !341
-// CHECK:STDOUT:   %.0777ca.1.a = getelementptr inbounds nuw i8, ptr %struct.184cc3.1, i64 0, !dbg !341
-// CHECK:STDOUT:   %.0777ca.1.a.load = load ptr, ptr %.0777ca.1.a, align 8, !dbg !341
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.7324cc.1), !dbg !341
+// CHECK:STDOUT:   %struct.7324cc.11 = getelementptr inbounds nuw i8, ptr %struct.7324cc.1, i64 0, !dbg !341
+// CHECK:STDOUT:   store ptr %.978a33.3.temp, ptr %struct.7324cc.11, align 8, !dbg !341
+// CHECK:STDOUT:   %struct.7324cc.12 = getelementptr inbounds nuw i8, ptr %struct.7324cc.1, i64 8, !dbg !341
+// CHECK:STDOUT:   store ptr %.978a33.4.temp, ptr %struct.7324cc.12, align 8, !dbg !341
+// CHECK:STDOUT:   %.8b8f38.1.a = getelementptr inbounds nuw i8, ptr %struct.7324cc.1, i64 0, !dbg !341
+// CHECK:STDOUT:   %.8b8f38.1.a.load = load ptr, ptr %.8b8f38.1.a, align 8, !dbg !341
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %other.var.7c5546.2), !dbg !342
 // CHECK:STDOUT:   %.16aa64.2.a = getelementptr inbounds nuw i8, ptr %other.var.7c5546.2, i64 0, !dbg !341
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.2.a, ptr %.0777ca.1.a.load), !dbg !341
-// CHECK:STDOUT:   %.70ec3b.1.b = getelementptr inbounds nuw i8, ptr %struct.184cc3.1, i64 8, !dbg !341
-// CHECK:STDOUT:   %.70ec3b.1.b.load = load ptr, ptr %.70ec3b.1.b, align 8, !dbg !341
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.2.a, ptr %.8b8f38.1.a.load), !dbg !341
+// CHECK:STDOUT:   %.800f1c.1.b = getelementptr inbounds nuw i8, ptr %struct.7324cc.1, i64 8, !dbg !341
+// CHECK:STDOUT:   %.800f1c.1.b.load = load ptr, ptr %.800f1c.1.b, align 8, !dbg !341
 // CHECK:STDOUT:   %.06617c.2.b = getelementptr inbounds nuw i8, ptr %other.var.7c5546.2, i64 4, !dbg !341
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.2.b, ptr %.70ec3b.1.b.load), !dbg !341
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.2.b, ptr %.800f1c.1.b.load), !dbg !341
 // CHECK:STDOUT:   call void @"_COp.W.Main:AssignWith.da4ea692b9e8bf98.Core"(ptr %.7e0.w, ptr %other.var.7c5546.2), !dbg !338
 // CHECK:STDOUT:   ret void, !dbg !343
 // CHECK:STDOUT: }
@@ -1363,26 +1363,26 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: define linkonce_odr void @_CSetWDependent.Main.6f0b895dd1f20200(ptr %t) #0 !dbg !345 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.978a33.5.temp = alloca { i32 }, align 4, !dbg !349
-// CHECK:STDOUT:   %struct.9b5 = alloca { ptr, ptr }, align 8, !dbg !351
+// CHECK:STDOUT:   %struct.430 = alloca { ptr, ptr }, align 8, !dbg !351
 // CHECK:STDOUT:   %other.var.7c5546.1 = alloca { { i32 }, { i32 } }, align 4, !dbg !352
 // CHECK:STDOUT:   %.f9f.w = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !348
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.978a33.5.temp), !dbg !349
 // CHECK:STDOUT:   call void @_CMake.K.Main(ptr %.978a33.5.temp, i32 3), !dbg !349
 // CHECK:STDOUT:   %.bbe.k = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !350
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.9b5), !dbg !351
-// CHECK:STDOUT:   %struct.9b51 = getelementptr inbounds nuw i8, ptr %struct.9b5, i64 0, !dbg !351
-// CHECK:STDOUT:   store ptr %.978a33.5.temp, ptr %struct.9b51, align 8, !dbg !351
-// CHECK:STDOUT:   %struct.9b52 = getelementptr inbounds nuw i8, ptr %struct.9b5, i64 8, !dbg !351
-// CHECK:STDOUT:   store ptr %.bbe.k, ptr %struct.9b52, align 8, !dbg !351
-// CHECK:STDOUT:   %.ca0.a = getelementptr inbounds nuw i8, ptr %struct.9b5, i64 0, !dbg !351
-// CHECK:STDOUT:   %.ca0.a.load = load ptr, ptr %.ca0.a, align 8, !dbg !351
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.430), !dbg !351
+// CHECK:STDOUT:   %struct.4301 = getelementptr inbounds nuw i8, ptr %struct.430, i64 0, !dbg !351
+// CHECK:STDOUT:   store ptr %.978a33.5.temp, ptr %struct.4301, align 8, !dbg !351
+// CHECK:STDOUT:   %struct.4302 = getelementptr inbounds nuw i8, ptr %struct.430, i64 8, !dbg !351
+// CHECK:STDOUT:   store ptr %.bbe.k, ptr %struct.4302, align 8, !dbg !351
+// CHECK:STDOUT:   %.67a.a = getelementptr inbounds nuw i8, ptr %struct.430, i64 0, !dbg !351
+// CHECK:STDOUT:   %.67a.a.load = load ptr, ptr %.67a.a, align 8, !dbg !351
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %other.var.7c5546.1), !dbg !352
 // CHECK:STDOUT:   %.16aa64.1.a = getelementptr inbounds nuw i8, ptr %other.var.7c5546.1, i64 0, !dbg !351
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.1.a, ptr %.ca0.a.load), !dbg !351
-// CHECK:STDOUT:   %.6ef.b = getelementptr inbounds nuw i8, ptr %struct.9b5, i64 8, !dbg !351
-// CHECK:STDOUT:   %.6ef.b.load = load ptr, ptr %.6ef.b, align 8, !dbg !351
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.16aa64.1.a, ptr %.67a.a.load), !dbg !351
+// CHECK:STDOUT:   %.0ac.b = getelementptr inbounds nuw i8, ptr %struct.430, i64 8, !dbg !351
+// CHECK:STDOUT:   %.0ac.b.load = load ptr, ptr %.0ac.b, align 8, !dbg !351
 // CHECK:STDOUT:   %.06617c.1.b = getelementptr inbounds nuw i8, ptr %other.var.7c5546.1, i64 4, !dbg !351
-// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.1.b, ptr %.6ef.b.load), !dbg !351
+// CHECK:STDOUT:   call void @"_COp.K.Main:Copy.Core"(ptr %.06617c.1.b, ptr %.0ac.b.load), !dbg !351
 // CHECK:STDOUT:   call void @"_COp.W.Main:AssignWith.da4ea692b9e8bf98.Core"(ptr %.f9f.w, ptr %other.var.7c5546.1), !dbg !348
 // CHECK:STDOUT:   ret void, !dbg !353
 // CHECK:STDOUT: }
@@ -1429,7 +1429,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: !285 = !DILocation(line: 14, column: 59, scope: !278)
 // CHECK:STDOUT: !286 = !DILocation(line: 14, column: 5, scope: !278)
 // CHECK:STDOUT: !287 = !{!279, !280}
-// CHECK:STDOUT: !288 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AssignWith.94b3f32af0737ace.Core:W.Main:AssignWith.da4ea692b9e8bf98.Core", scope: null, file: !256, line: 14, type: !13, spFlags: DISPFlagDefinition, unit: !257, retainedNodes: !294)
+// CHECK:STDOUT: !288 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AssignWith.3d02e18cc1e120f5.Core:W.Main:AssignWith.da4ea692b9e8bf98.Core", scope: null, file: !256, line: 14, type: !13, spFlags: DISPFlagDefinition, unit: !257, retainedNodes: !294)
 // CHECK:STDOUT: !289 = !DILocalVariable(arg: 1, scope: !288, type: !7)
 // CHECK:STDOUT: !290 = !DILocalVariable(arg: 2, scope: !288, type: !7)
 // CHECK:STDOUT: !292 = !DILocation(line: 14, column: 5, scope: !288)

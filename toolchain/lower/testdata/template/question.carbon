@@ -62,26 +62,26 @@ fn CallWide(x: Core.Result(i64, i32)) -> Core.Result(i64, i32) {
 // CHECK:STDOUT:   %.637.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.637.temp), !dbg !36
 // CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.7a1bb1538d7ce503"(ptr %.637.temp, ptr %x), !dbg !36
-// CHECK:STDOUT:   %.efa8.discriminant = getelementptr inbounds nuw i8, ptr %.637.temp, i64 0, !dbg !36
-// CHECK:STDOUT:   %.ce5c = load i8, ptr %.efa8.discriminant, align 1, !dbg !36
-// CHECK:STDOUT:   %.ce5c1 = trunc i8 %.ce5c to i1, !dbg !36
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.94e = icmp eq i1 true, %.ce5c1, !dbg !36
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.94e, label %.loc4_15.1, label %.loc4_15.2, !dbg !36
+// CHECK:STDOUT:   %.0bb.discriminant = getelementptr inbounds nuw i8, ptr %.637.temp, i64 0, !dbg !36
+// CHECK:STDOUT:   %.e9f = load i8, ptr %.0bb.discriminant, align 1, !dbg !36
+// CHECK:STDOUT:   %.e9f1 = trunc i8 %.e9f to i1, !dbg !36
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.170 = icmp eq i1 true, %.e9f1, !dbg !36
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.170, label %.loc4_15.1, label %.loc4_15.2, !dbg !36
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc4_15.1:                                       ; preds = %entry
-// CHECK:STDOUT:   %.d5e609.2.payload = getelementptr inbounds nuw i8, ptr %.637.temp, i64 4, !dbg !36
-// CHECK:STDOUT:   %.5dc.Break = getelementptr inbounds nuw i8, ptr %.d5e609.2.payload, i64 0, !dbg !36
-// CHECK:STDOUT:   %tuple.elem0.df2.tuple.elem = getelementptr inbounds nuw i8, ptr %.5dc.Break, i64 0, !dbg !36
-// CHECK:STDOUT:   %.249 = load i32, ptr %tuple.elem0.df2.tuple.elem, align 4, !dbg !36
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.7a1bb1538d7ce503"(ptr %return, i32 %.249), !dbg !36
+// CHECK:STDOUT:   %.47e32a.2.payload = getelementptr inbounds nuw i8, ptr %.637.temp, i64 4, !dbg !36
+// CHECK:STDOUT:   %.3af.Break = getelementptr inbounds nuw i8, ptr %.47e32a.2.payload, i64 0, !dbg !36
+// CHECK:STDOUT:   %tuple.elem0.10d.tuple.elem = getelementptr inbounds nuw i8, ptr %.3af.Break, i64 0, !dbg !36
+// CHECK:STDOUT:   %.58b = load i32, ptr %tuple.elem0.10d.tuple.elem, align 4, !dbg !36
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.7a1bb1538d7ce503"(ptr %return, i32 %.58b), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc4_15.2:                                       ; preds = %entry
-// CHECK:STDOUT:   %.d5e609.1.payload = getelementptr inbounds nuw i8, ptr %.637.temp, i64 4, !dbg !36
-// CHECK:STDOUT:   %.0cd.Continue = getelementptr inbounds nuw i8, ptr %.d5e609.1.payload, i64 0, !dbg !36
-// CHECK:STDOUT:   %tuple.elem0.171.tuple.elem = getelementptr inbounds nuw i8, ptr %.0cd.Continue, i64 0, !dbg !36
-// CHECK:STDOUT:   %.56a = load i16, ptr %tuple.elem0.171.tuple.elem, align 2, !dbg !36
-// CHECK:STDOUT:   call void @_CSuccess.Result.Core.7a1bb1538d7ce503(ptr %return, i16 %.56a), !dbg !42
+// CHECK:STDOUT:   %.47e32a.1.payload = getelementptr inbounds nuw i8, ptr %.637.temp, i64 4, !dbg !36
+// CHECK:STDOUT:   %.e04.Continue = getelementptr inbounds nuw i8, ptr %.47e32a.1.payload, i64 0, !dbg !36
+// CHECK:STDOUT:   %tuple.elem0.e73.tuple.elem = getelementptr inbounds nuw i8, ptr %.e04.Continue, i64 0, !dbg !36
+// CHECK:STDOUT:   %.8f1 = load i16, ptr %tuple.elem0.e73.tuple.elem, align 2, !dbg !36
+// CHECK:STDOUT:   call void @_CSuccess.Result.Core.7a1bb1538d7ce503(ptr %return, i16 %.8f1), !dbg !42
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -91,26 +91,26 @@ fn CallWide(x: Core.Result(i64, i32)) -> Core.Result(i64, i32) {
 // CHECK:STDOUT:   %.683.temp = alloca <{ <{ i1, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !52
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.683.temp), !dbg !52
 // CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.a4a224ad0e73390f"(ptr %.683.temp, ptr %x), !dbg !52
-// CHECK:STDOUT:   %.e5e.discriminant = getelementptr inbounds nuw i8, ptr %.683.temp, i64 0, !dbg !52
-// CHECK:STDOUT:   %.e17 = load i8, ptr %.e5e.discriminant, align 1, !dbg !52
-// CHECK:STDOUT:   %.e171 = trunc i8 %.e17 to i1, !dbg !52
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.953 = icmp eq i1 true, %.e171, !dbg !52
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.953, label %.loc4_15.1, label %.loc4_15.2, !dbg !52
+// CHECK:STDOUT:   %.6da.discriminant = getelementptr inbounds nuw i8, ptr %.683.temp, i64 0, !dbg !52
+// CHECK:STDOUT:   %.9f6 = load i8, ptr %.6da.discriminant, align 1, !dbg !52
+// CHECK:STDOUT:   %.9f61 = trunc i8 %.9f6 to i1, !dbg !52
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.88b = icmp eq i1 true, %.9f61, !dbg !52
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.88b, label %.loc4_15.1, label %.loc4_15.2, !dbg !52
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc4_15.1:                                       ; preds = %entry
-// CHECK:STDOUT:   %.95d47a.2.payload = getelementptr inbounds nuw i8, ptr %.683.temp, i64 8, !dbg !52
-// CHECK:STDOUT:   %.747.Break = getelementptr inbounds nuw i8, ptr %.95d47a.2.payload, i64 0, !dbg !52
-// CHECK:STDOUT:   %tuple.elem0.f34.tuple.elem = getelementptr inbounds nuw i8, ptr %.747.Break, i64 0, !dbg !52
-// CHECK:STDOUT:   %.0f4 = load i32, ptr %tuple.elem0.f34.tuple.elem, align 4, !dbg !52
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.0f4), !dbg !52
+// CHECK:STDOUT:   %.abb1da.2.payload = getelementptr inbounds nuw i8, ptr %.683.temp, i64 8, !dbg !52
+// CHECK:STDOUT:   %.082.Break = getelementptr inbounds nuw i8, ptr %.abb1da.2.payload, i64 0, !dbg !52
+// CHECK:STDOUT:   %tuple.elem0.6c6.tuple.elem = getelementptr inbounds nuw i8, ptr %.082.Break, i64 0, !dbg !52
+// CHECK:STDOUT:   %.0c5c = load i32, ptr %tuple.elem0.6c6.tuple.elem, align 4, !dbg !52
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.0c5c), !dbg !52
 // CHECK:STDOUT:   ret void, !dbg !52
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc4_15.2:                                       ; preds = %entry
-// CHECK:STDOUT:   %.95d47a.1.payload = getelementptr inbounds nuw i8, ptr %.683.temp, i64 8, !dbg !52
-// CHECK:STDOUT:   %.a2d.Continue = getelementptr inbounds nuw i8, ptr %.95d47a.1.payload, i64 0, !dbg !52
-// CHECK:STDOUT:   %tuple.elem0.f96.tuple.elem = getelementptr inbounds nuw i8, ptr %.a2d.Continue, i64 0, !dbg !52
-// CHECK:STDOUT:   %.7af = load i64, ptr %tuple.elem0.f96.tuple.elem, align 8, !dbg !52
-// CHECK:STDOUT:   call void @_CSuccess.Result.Core.a4a224ad0e73390f(ptr %return, i64 %.7af), !dbg !56
+// CHECK:STDOUT:   %.abb1da.1.payload = getelementptr inbounds nuw i8, ptr %.683.temp, i64 8, !dbg !52
+// CHECK:STDOUT:   %.969.Continue = getelementptr inbounds nuw i8, ptr %.abb1da.1.payload, i64 0, !dbg !52
+// CHECK:STDOUT:   %tuple.elem0.951.tuple.elem = getelementptr inbounds nuw i8, ptr %.969.Continue, i64 0, !dbg !52
+// CHECK:STDOUT:   %.ec8 = load i64, ptr %tuple.elem0.951.tuple.elem, align 8, !dbg !52
+// CHECK:STDOUT:   call void @_CSuccess.Result.Core.a4a224ad0e73390f(ptr %return, i64 %.ec8), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

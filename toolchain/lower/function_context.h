@@ -256,6 +256,11 @@ class FunctionContext {
   // fingerprint.
   auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
 
+  // Returns whether the storage argument of the initializer `init_id` is within
+  // the object that `object_id` refers to. This adds the result to the
+  // fingerprint.
+  auto IsInitPartOf(SemIR::InstId init_id, SemIR::InstId object_id) -> bool;
+
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {
     return file_context_->GetTypeAsValue();

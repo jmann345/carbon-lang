@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_RETURN_H_
 
 #include "toolchain/check/context.h"
+#include "toolchain/check/control_flow.h"
 #include "toolchain/parse/node_ids.h"
 
 namespace Carbon::Check {
@@ -51,9 +52,12 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
 // Checks and builds SemIR for a `return;` statement.
 auto BuildReturnWithNoExpr(Context& context, SemIR::LocId loc_id) -> void;
 
-// Checks and builds SemIR for a `return <expression>;` statement.
+// Checks and builds SemIR for a `return <expression>;` statement, or for an
+// early return in the middle of an expression that has made the `pending`
+// objects, for which see `AddReturnInstWithCleanups`.
 auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
-                         SemIR::InstId expr_id) -> void;
+                         SemIR::InstId expr_id,
+                         llvm::ArrayRef<PendingObject> pending = {}) -> void;
 
 // Checks and builds SemIR for a `return var;` statement.
 auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id) -> void;

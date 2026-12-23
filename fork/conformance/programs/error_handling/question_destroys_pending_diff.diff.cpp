@@ -1,0 +1,121 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// The C++ version of question_destroys_pending_diff.carbon: `Find` throws where
+// the Carbon version returns early, and the caller of each function catches.
+
+#include <cstdio>
+
+struct Failure {};
+
+struct Object {
+  explicit Object(int id) : id(id) { std::printf("%d\n", id); }
+  Object(const Object&) = delete;
+  Object(Object&& other) = delete;
+  auto operator=(Object&& other) -> Object& = default;
+  ~Object() { std::printf("%d\n", -id); }
+  auto Get(int k) const -> int { return k; }
+  auto operator+(int k) const -> int { return k; }
+
+  int id;
+};
+
+static auto Make(int id) -> Object { return Object(id); }
+
+static auto Find(int id) -> int {
+  if (id > 3) {
+    return id;
+  }
+  throw Failure();
+}
+
+static auto Use(const Object& /*a*/, const Object& /*b*/, int k) -> int {
+  return k;
+}
+static auto UseVar(const Object& /*a*/, int k) -> int { return k; }
+
+struct Inner {
+  Object object;
+  int k;
+};
+struct Record {
+  Object first;
+  Inner inner;
+  Object last;
+};
+struct Base {
+  Object object;
+};
+struct Derived : Base {
+  int k;
+};
+
+static auto Arguments(int id) -> void { Use(Make(1), Make(2), Find(id)); }
+static auto NestedCalls(int id) -> void {
+  Use(Make(1), Make(2), UseVar(Make(3), Find(id)));
+}
+static auto Operand(int id) -> void { (void)(Make(1) + Make(2).Get(Find(id))); }
+static auto Variable(int id) -> void {
+  [[maybe_unused]] Object a = Make(1);
+  [[maybe_unused]] Object b = Make(Find(id));
+}
+static auto Fields(int id) -> void {
+  [[maybe_unused]] Record record = {Make(1), {Make(2), Find(id)}, Make(3)};
+}
+static auto BasePart(int id) -> void {
+  [[maybe_unused]] Derived derived = {{Make(1)}, Find(id)};
+}
+static auto Elements(int id) -> void {
+  [[maybe_unused]] Object objects[2] = {Make(1), Make(Find(id))};
+}
+static auto Arm(int id) -> void {
+  Use(Make(1), Make(2), id < 9 ? UseVar(Make(3), Find(id)) : 0);
+}
+static auto Assigned(int id) -> void {
+  Inner inner = {Make(1), 0};
+  inner = Inner{Make(2), Find(id)};
+}
+static auto Result(int id) -> void {
+  [[maybe_unused]] Inner result = {Make(1), Find(id)};
+}
+
+static auto Try(auto (*function)(int)->void, int id) -> void {
+  try {
+    function(id);
+  } catch (const Failure&) {
+  }
+}
+
+static auto Common(int id) -> void {
+  std::printf("100\n");
+  Try(Arguments, id);
+  std::printf("101\n");
+  Try(Variable, id);
+  std::printf("102\n");
+  Try(Fields, id);
+  std::printf("103\n");
+  Try(BasePart, id);
+  std::printf("104\n");
+  Try(Elements, id);
+  std::printf("105\n");
+  Try(Arm, id);
+  std::printf("106\n");
+  try {
+    Result(id);
+  } catch (const Failure&) {
+    Make(9);
+  }
+}
+
+auto main() -> int {
+  Common(5);
+  Common(2);
+  std::printf("107\n");
+  Try(NestedCalls, 2);
+  std::printf("108\n");
+  Try(Operand, 2);
+  std::printf("109\n");
+  Try(Assigned, 2);
+  return 0;
+}

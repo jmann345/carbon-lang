@@ -360,7 +360,8 @@ auto BuildReturnWithNoExpr(Context& context, SemIR::LocId loc_id) -> void {
 }
 
 auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
-                         SemIR::InstId expr_id) -> void {
+                         SemIR::InstId expr_id,
+                         llvm::ArrayRef<PendingObject> pending) -> void {
   const auto& function = GetCurrentFunctionForReturn(context);
   auto returned_var_id = GetCurrentReturnedVar(context);
 
@@ -396,7 +397,7 @@ auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
   }
   AddReturnInstWithCleanups(
       context, loc_id,
-      {.expr_id = converted.expr_id, .dest_id = converted.dest_id});
+      {.expr_id = converted.expr_id, .dest_id = converted.dest_id}, pending);
 }
 
 auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id)

@@ -188,6 +188,12 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
+                SemIR::InitIsPartOf inst) -> void {
+  context.SetLocal(inst_id, context.builder().getInt1(context.IsInitPartOf(
+                                inst.init_id, inst.object_id)));
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AliasBinding inst) -> void {
   if (IsNamespace(context, inst_id)) {
     return;

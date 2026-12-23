@@ -151,11 +151,32 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
+// An object that an unfinished expression has made and not yet converted. It
+// gets a cleanup only when it is converted, so an early return in the middle of
+// the expression destroys it as a pending object.
+struct PendingObject {
+  // The initializing expression, or one of dependent category that can be an
+  // initializing expression in a specific.
+  SemIR::InstId init_id;
+  // The left operand of the expression, if the object can be a part of a
+  // literal that is assigned to it, and otherwise `None`. If the assignment
+  // initializes the left operand in place, the object is a part of it already
+  // and is destroyed with it.
+  SemIR::InstId lhs_id;
+};
+
+// Adds instructions that destroy the given object. `node_id` is the location of
+// the early return.
+auto DestroyPendingObject(Context& context, Parse::NodeId node_id,
+                          PendingObject object) -> void;
+
 // Adds a return instruction, along with cleanups for all live variables or
 // temporaries in the current function. If no instruction is passed, it
-// defaults to `SemIR::Return{}`. Returns the return instruction.
+// defaults to `SemIR::Return{}`. Returns the return instruction. An early
+// return passes the `pending` objects in the order in which they were made.
 auto AddReturnInstWithCleanups(Context& context,
-                               SemIR::LocIdAndInst loc_id_and_inst)
+                               SemIR::LocIdAndInst loc_id_and_inst,
+                               llvm::ArrayRef<PendingObject> pending = {})
     -> SemIR::InstId;
 
 template <typename LocT>
@@ -165,8 +186,11 @@ auto AddReturnInstWithCleanups(Context& context, LocT loc) -> SemIR::InstId {
 }
 template <typename LocT>
 auto AddReturnInstWithCleanups(Context& context, LocT loc,
-                               SemIR::ReturnExpr inst) -> SemIR::InstId {
-  return AddReturnInstWithCleanups(context, SemIR::LocIdAndInst(loc, inst));
+                               SemIR::ReturnExpr inst,
+                               llvm::ArrayRef<PendingObject> pending = {})
+    -> SemIR::InstId {
+  return AddReturnInstWithCleanups(context, SemIR::LocIdAndInst(loc, inst),
+                                   pending);
 }
 
 }  // namespace Carbon::Check

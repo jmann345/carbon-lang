@@ -21,6 +21,9 @@
 // objects start with the pointer to the vtable, and the fields of the base come
 // after it. C++ has to know that when it reads a field, converts a pointer to the
 // base, calls a method of the base, and derives a class.
+//
+// The base of an `OverCpp` holds 2 and that of an `OverCarbon` 3. A 1 says that
+// there is room for the pointer before the base.
 
 import Core library "io";
 import Cpp inline '''c++

@@ -587,8 +587,11 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.629541006a32228c(ptr %self, ptr %x) #4 !dbg !114 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc31_9.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
-// CHECK:STDOUT:   call void @"_COp.A.Main:Copy.Core"(ptr %.loc31_9.1.x, ptr %x), !dbg !120
+// CHECK:STDOUT:   %.loc31_12.assign.temp = alloca { ptr }, align 8, !dbg !119
+// CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_12.assign.temp), !dbg !119
+// CHECK:STDOUT:   call void @"_COp.A.Main:Copy.Core"(ptr %.loc31_12.assign.temp, ptr %x), !dbg !120
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 8, i1 false), !dbg !119
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -603,8 +606,11 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSet.C.Main.131dc4d951dcc868(ptr %self, ptr %x) #4 !dbg !131 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc31_9.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
-// CHECK:STDOUT:   call void @"_COp.B.Main:Copy.Core"(ptr %.loc31_9.1.x, ptr %x), !dbg !137
+// CHECK:STDOUT:   %.loc31_12.assign.temp = alloca { ptr, ptr }, align 8, !dbg !136
+// CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_12.assign.temp), !dbg !136
+// CHECK:STDOUT:   call void @"_COp.B.Main:Copy.Core"(ptr %.loc31_12.assign.temp, ptr %x), !dbg !137
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 16, i1 false), !dbg !136
 // CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -635,9 +641,9 @@ fn Run() {
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 7, 6, 5, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memset.p0.i64, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.end.p0, { 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

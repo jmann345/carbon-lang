@@ -35,6 +35,7 @@
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
@@ -605,6 +606,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
 
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
     -> clang::TagDecl* {
+  // An export is kept, so diagnose an error in it even if what needs it is only
+  // tried.
+  Diagnostics::UntrapScope untrap(&context.emitter());
+
   const auto& class_info = context.classes().Get(class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
 
@@ -2331,6 +2336,9 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
                               SemIR::FunctionId function_id,
                               SemIR::SpecificId scope_specific_id)
     -> clang::NamedDecl* {
+  // As in `ExportClassToCpp`.
+  Diagnostics::UntrapScope untrap(&context.emitter());
+
   SemIR::Function& function = context.functions().Get(function_id);
   if (auto* exported =
           LookupExportedFunctionDecl(context, function, scope_specific_id)) {

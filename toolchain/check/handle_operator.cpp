@@ -224,6 +224,47 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
 }
 
+// Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
+// left operand, which is the result of the assignment, or `ErrorInst` if the
+// right operand can't initialize it. `lhs_block` holds the pending instructions
+// that compute `lhs_id`, if any.
+//
+// The evaluation of the right operand can read the object that is assigned to:
+// in an element of a literal, as in `t = (t.1, t.0)`, in a parameter that a
+// call passes by address, or through a pointer. So a right operand that might
+// be initialized in place initializes an `AssignStorage`, not the left operand.
+static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
+                           SemIR::InstId lhs_id, SemIR::InstId rhs_id,
+                           PendingBlock&& lhs_block) -> SemIR::InstId {
+  auto type_id = context.insts().Get(lhs_id).type_id();
+  // The type can still be incomplete here, as in `*p = (x, y)`: the
+  // initialization completes it.
+  auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);
+  bool needs_storage = init_repr.MightBeInPlace() ||
+                       init_repr.kind == SemIR::InitRepr::Incomplete;
+  auto storage_id = lhs_id;
+  if (needs_storage) {
+    storage_id = lhs_block.AddInst<SemIR::AssignStorage>(
+        loc_id, {.type_id = type_id, .lhs_id = lhs_id});
+  }
+  auto init = Initialize(context, loc_id,
+                         // Disable broken lint: its "fix" doesn't compile.
+                         // NOLINTNEXTLINE(performance-move-const-arg)
+                         std::move(storage_id), std::move(lhs_block), rhs_id);
+  if (init.init_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  AddInst<SemIR::Assign>(context, loc_id,
+                         {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+  if (!needs_storage) {
+    return init.storage_id;
+  }
+  // TODO: Destroy the old value of the left operand here.
+  AddInst<SemIR::FinishAssign>(
+      context, loc_id, {.lhs_id = lhs_id, .storage_id = init.storage_id});
+  return lhs_id;
+}
+
 auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                    SemIR::LocId loc_id, SemIR::AssignAction action)
     -> SemIR::InstId {
@@ -249,13 +290,8 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
     lhs_block.InsertHere();
     result_id = BuildAssignWithCall(context, loc_id, lhs_id, rhs_id);
   } else {
-    auto init = Initialize(context, loc_id,
-                           // Disable broken lint: its "fix" doesn't compile.
-                           // NOLINTNEXTLINE(performance-move-const-arg)
-                           std::move(lhs_id), std::move(lhs_block), rhs_id);
-    result_id = init.storage_id;
-    AddInst<SemIR::Assign>(context, loc_id,
-                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    result_id =
+        AssignDirectly(context, loc_id, lhs_id, rhs_id, std::move(lhs_block));
   }
   AddAndDiscardTemporaryCleanups(context);
   context.scope_stack().Pop();
@@ -291,11 +327,7 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorEqualId node_id)
   // assigned directly. That includes tuples, structs, classes without an impl,
   // and a right operand that only a conversion built into the compiler
   // accepts.
-  // TODO: Destroy the old value before reinitializing. This will require
-  // building the destruction code before we build the RHS subexpression.
-  rhs_id = InitializeExisting(context, node_id, lhs_id, rhs_id);
-  AddInst<SemIR::Assign>(context, node_id,
-                         {.lhs_id = lhs_id, .rhs_id = rhs_id});
+  AssignDirectly(context, node_id, lhs_id, rhs_id, PendingBlock(&context));
   // We model assignment as an expression, so we need to push a value for
   // it, even though it doesn't produce a value.
   // TODO: Consider changing our parse tree to model assignment as a

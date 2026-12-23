@@ -232,6 +232,11 @@ class FunctionContext {
   // kind of initializing representation to the fingerprint.
   auto GetInitRepr(TypeInFile type) -> SemIR::InitRepr;
 
+  // Returns whether an `AssignStorage` of the given type is temporary storage,
+  // rather than the left operand of the assignment. This adds the result to the
+  // fingerprint.
+  auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
+
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {
     return file_context_->GetTypeAsValue();

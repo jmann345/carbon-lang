@@ -3424,8 +3424,9 @@ static auto GetInstOperand(SemIR::IdAndKind arg) -> SemIR::InstId {
 // Returns whether `inst_id` allocates storage: such an instruction is one
 // object, which every use must share, so it is never copied.
 static auto IsStorageRoot(Context& context, SemIR::InstId inst_id) -> bool {
-  return context.insts().IsOneOf<SemIR::VarStorage, SemIR::TemporaryStorage>(
-      inst_id);
+  return context.insts()
+      .IsOneOf<SemIR::VarStorage, SemIR::TemporaryStorage,
+               SemIR::AssignStorage>(inst_id);
 }
 
 // Prepares the storage of a template-dependent initialization for an

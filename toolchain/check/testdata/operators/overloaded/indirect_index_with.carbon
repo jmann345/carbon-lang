@@ -333,9 +333,10 @@ fn F(c: C, s: SubscriptType, v: Copyable) {
 // CHECK:STDOUT:   %v.ref: %Copyable = name_ref v, %v
 // CHECK:STDOUT:   %impl.elem0: %.95c = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc8_54: <bound method> = bound_method %v.ref, %impl.elem0
-// CHECK:STDOUT:   %.loc8_50: ref %Copyable = splice_block %C.as.IndirectIndexWith.impl.Ref.call.loc8 {}
-// CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc8_50 = call %bound_method.loc8_54(%v.ref)
-// CHECK:STDOUT:   assign %C.as.IndirectIndexWith.impl.Ref.call.loc8, %Copyable.as.Copy.impl.Op.call
+// CHECK:STDOUT:   %.loc8_52: ref %Copyable = assign_storage %C.as.IndirectIndexWith.impl.Ref.call.loc8
+// CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc8_52 = call %bound_method.loc8_54(%v.ref)
+// CHECK:STDOUT:   assign %.loc8_52, %Copyable.as.Copy.impl.Op.call
+// CHECK:STDOUT:   finish_assign %C.as.IndirectIndexWith.impl.Ref.call.loc8, %.loc8_52
 // CHECK:STDOUT:   %c.ref.loc9: %C = name_ref c, %c
 // CHECK:STDOUT:   %Core.ref.loc9: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %IndirectIndexWith.ref.loc9: %IndirectIndexWith.type.841 = name_ref IndirectIndexWith, imports.%Core.IndirectIndexWith [concrete = constants.%IndirectIndexWith.generic]
@@ -614,9 +615,10 @@ fn F(c: C, s: SubscriptType, v: Copyable) {
 // CHECK:STDOUT:   %v.ref: %Copyable = name_ref v, %v
 // CHECK:STDOUT:   %impl.elem0: %.95c = impl_witness_access constants.%Copy.impl_witness.8ca, element0 [concrete = constants.%Copyable.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc8_10: <bound method> = bound_method %v.ref, %impl.elem0
-// CHECK:STDOUT:   %.loc8: ref %Copyable = splice_block %C.as.IndirectIndexWith.impl.Ref.call {}
+// CHECK:STDOUT:   %.loc8: ref %Copyable = assign_storage %C.as.IndirectIndexWith.impl.Ref.call
 // CHECK:STDOUT:   %Copyable.as.Copy.impl.Op.call: init %Copyable to %.loc8 = call %bound_method.loc8_10(%v.ref)
-// CHECK:STDOUT:   assign %C.as.IndirectIndexWith.impl.Ref.call, %Copyable.as.Copy.impl.Op.call
+// CHECK:STDOUT:   assign %.loc8, %Copyable.as.Copy.impl.Op.call
+// CHECK:STDOUT:   finish_assign %C.as.IndirectIndexWith.impl.Ref.call, %.loc8
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

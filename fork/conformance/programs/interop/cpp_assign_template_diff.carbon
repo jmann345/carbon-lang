@@ -12,7 +12,7 @@
 // in the template, a converting operator for `i32`), a
 // Carbon class calls its `Core.AssignWith` impl, and a copyable Carbon class
 // with no such impl is assigned directly. A right operand made in the template
-// that does not depend on it initializes the left operand of each specific,
+// that does not depend on it is moved to the left operand of each specific,
 // here fields at different offsets. The operators count their calls.
 
 import Core library "io";

@@ -98,6 +98,53 @@ class Overload3Params {
   override fn f(self, x: Cpp.X, y: Cpp.Y, z: Cpp.X);
 }
 
+// --- unsupported.h
+
+// CHECK:STDERR:        ╷ ╭── included from: fail_todo_override_with_unsupported.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./unsupported.h:[[@LINE+27]]:8
+// CHECK:STDERR: ->     │ struct Unsupported {
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        ·        ┗━━┫ error: semantics TODO: `Unsupported: Variadic function`
+// CHECK:STDERR:        ·           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_todo_override_with_unsupported.carbon
+// CHECK:STDERR:        │   extend base: Cpp.Unsupported;
+// CHECK:STDERR:        ·                ───────┬───────
+// CHECK:STDERR:        ·                       ╰──┤ in completion of type `Cpp.Unsupported` here
+// CHECK:STDERR:        ·                          │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── included from: fail_todo_override_with_unsupported.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./unsupported.h:[[@LINE+13]]:8
+// CHECK:STDERR: ->     │ struct Unsupported {
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        ·        ┗━━┫ error: semantics TODO: `Unsupported: parameter type: long double`
+// CHECK:STDERR:        ·           ┃        [SemanticsTodo]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_todo_override_with_unsupported.carbon
+// CHECK:STDERR:        │   extend base: Cpp.Unsupported;
+// CHECK:STDERR:        ·                ───────┬───────
+// CHECK:STDERR:        ·                       ╰──┤ in completion of type `Cpp.Unsupported` here
+// CHECK:STDERR:        ·                          │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+struct Unsupported {
+  virtual void ellipsis(...);
+  virtual void long_double(long double x);
+  virtual void f();
+};
+
+// --- fail_todo_override_with_unsupported.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "unsupported.h";
+
+class D {
+  extend base: Cpp.Unsupported;
+  override fn f(ref self);
+}
+
 // --- fail_overload_type.carbon
 // TODO: The conversion diagnostics here should have a location.
 

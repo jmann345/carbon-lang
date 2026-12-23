@@ -796,24 +796,47 @@ deliberations are archived in git history at commit `cb7821735`.
     alignment, as `sizeof` is in C++. So the elements of an array, of a slice
     and of a buffer and a C++ pointer step are the same distance apart
     (`ObjectLayout::size` in `toolchain/sem_ir/type_info.h`, PR 229). `i24` has
-    4 bytes and `i96` has 16. A class, struct or tuple includes its tail
-    padding, and a next field or the fields of a derived class start after it.
-    Struct and tuple types follow the rule because a class can adapt them, and
-    an adapter has the layout of the type that it adapts.
--   Upstream leaves the padding out. A class with an `i64` and an `i32` has 12
-    bytes, 16 apart in an array, and a next field can start at 12. C++ sees
-    `sizeof` 12 and steps by 12 over the same array. Two golden tests pin that:
-    `interop/cpp/class/export/layout` (`sizeof` 12 and 16, where the fork has 16
-    and 24) and `struct/layout`. An `i96` has 12 bytes, where LLVM's takes 16 on
-    the targets that we have, so a class with a field after it stops the
-    compiler. `docs/design/classes.md` ("Memory layout") says only that "we may"
-    let a derived class reuse the padding of its base.
+    4 bytes and `i96` has 16. Struct and tuple types follow the rule because a
+    class can adapt them, and an adapter has the layout of the type that it
+    adapts.
+-   Nothing is placed in the tail padding of a Carbon class, by either language.
+    The exported C++ class has an unnamed bit-field for each byte of it
+    (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
+    member, but data that C++ doesn't share.
+-   **This overrides a choice of upstream.** Its pull request 7066 says: "We
+    allow tail padding reuse for structs and tuple types (and by extension, for
+    classes, since they use structs as their object representation), but not for
+    arrays." Its 7071 uses "the Carbon-determined size and alignment for
+    Carbon-defined classes, rather than allowing Clang to work one out for
+    itself using the C++ rules". So a class with an `i64` and an `i32` has 12
+    bytes there, 16 apart in an array, and C++ sees `sizeof` 12 and steps by 12
+    over the same array. Neither text mentions that. Take the fork's side in a
+    sync, also for the golden tests `interop/cpp/class/export/layout` (`sizeof`
+    12 and 16, where the fork has 16 and 24) and `struct/layout`.
 -   Why not pack the fields and give C++ the size 16: C++ may write `sizeof`
     bytes to a field, for example with placement new or `memcpy`, and would
-    overwrite the next one. Clang would also need each such field marked as
-    `[[no_unique_address]]`, each such class marked as no POD, and storage of 16
-    bytes for each variable.
+    overwrite the next one. An `i96` of 12 bytes also has no LLVM type: LLVM's
+    takes 16 on the targets that we have, so a class with a field after it
+    stops the compiler.
 -   Cost: a class with a padded field or base class can be larger, and golden
     output differs from upstream's where a type has padding at its end.
 -   Prune when upstream makes `sizeof` of an exported class agree with the
     distance between the elements of an array: adopt its layout.
+
+### F-051: A class that is not `abstract` implements every `abstract` function (2026-12-23)
+
+-   Shipping default: a class that is not `abstract`, a `base class` included,
+    is an error if it leaves an `abstract` function of its base without an
+    `override fn` (`BuildVtable` in `toolchain/check/class.cpp`). A C++ function
+    with `= 0` is an `abstract` one.
+-   `docs/design/classes.md`, "Virtual modifier keywords": "Only abstract
+    classes may have unimplemented abstract methods." The table below says that
+    such a function "may not be mentioned if `D` is not final", which can be
+    read as allowing it in a `base class`. The sentence decides, because an
+    object of a `base class` can be made.
+-   Upstream at `9a5a45307` has no such error. In its golden test
+    `interop/cpp/class/import/abstract.carbon`, the split
+    `derive_base_from_abstract` has a `base class` without the override. Here it
+    has the override, `fail_derive_base_without_override` has the class as it
+    was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
+-   Prune when upstream diagnoses it: adopt its diagnostic and its splits.

@@ -159,10 +159,11 @@ struct ObjectLayout {
   // an empty type.
   ObjectSize alignment = ObjectSize::Zero();
 
-  // The part of `size`, at its end, that is tail padding of a class, struct or
-  // tuple. Carbon places nothing there, but C++ can place a member of a derived
-  // class there, also if the base is a Carbon class. So a copy of the object
-  // must not write to it.
+  // The part of `size`, at its end, that is tail padding of a C++ class. C++
+  // can place a member of a derived class there, so a copy of the object must
+  // not write to it. This is zero for a type of Carbon, unless it consists of
+  // an empty C++ class: C++ takes the padding of a Carbon class for data (see
+  // `ExportTailPaddingToCpp`).
   ObjectSize tail_padding = ObjectSize::Zero();
 
   // Whether the object representation holds a C++ object that is not trivially
@@ -176,8 +177,8 @@ struct ObjectLayout {
   }
 
   // Returns the object layout to use for an array of `count` elements. The
-  // padding of the last element is not `tail_padding` of the array, because C++
-  // places nothing there.
+  // result never has tail padding, so this is *not* the same as adding the
+  // element to itself `count` times in general.
   static auto ForArray(ObjectLayout element_layout, int64_t count)
       -> ObjectLayout {
     return {.size = element_layout.size * count,
@@ -219,13 +220,15 @@ struct ObjectLayout {
     }
   }
 
-  // Completes this aggregate layout after its last field, if it is valid, by
-  // making its size a multiple of its alignment.
+  // Completes this aggregate layout after its last field, if it is valid. The
+  // size becomes a multiple of the alignment, and nothing can be placed in the
+  // padding, also not in that of the last field, unless the object is empty.
   auto AddTailPadding() -> void {
     if (has_value()) {
-      auto padded_size = size.AlignedTo(alignment);
-      tail_padding += ObjectSize::Bytes(padded_size.bytes() - size.bytes());
-      size = padded_size;
+      if (tail_padding != size) {
+        tail_padding = ObjectSize::Zero();
+      }
+      size = size.AlignedTo(alignment);
     }
   }
 

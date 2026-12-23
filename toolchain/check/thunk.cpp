@@ -14,6 +14,7 @@
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/operator.h"
@@ -267,6 +268,25 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
 static auto HasDeclaredReturnType(Context& context,
                                   SemIR::FunctionId function_id) -> bool {
   return context.functions().Get(function_id).return_type_inst_id.has_value();
+}
+
+auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
+    -> bool {
+  LoadImportRef(context, thunk_info.callee_id);
+  const auto& callee = context.functions().Get(
+      SemIR::GetCalleeAsFunction(context.sem_ir(), thunk_info.callee_id)
+          .function_id);
+  const auto& signature = context.functions().Get(thunk_info.signature_id);
+  if (!callee.return_type_inst_id.has_value() &&
+      signature.GetDeclaredReturnType(context.sem_ir(),
+                                      thunk_info.specific_id) ==
+          GetTupleType(context, {})) {
+    // The callee returns `()` without saying so.
+    return false;
+  }
+  return !CheckFunctionReturnTypeMatches(context, callee, signature,
+                                         thunk_info.specific_id,
+                                         /*diagnose=*/false);
 }
 
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,

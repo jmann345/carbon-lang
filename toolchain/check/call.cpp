@@ -573,7 +573,14 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
     RequireBuiltinCallPointeeComplete(context, loc_id, callee, return_type_id,
                                       converted_args_id);
   }
-  switch (callee.special_function_kind) {
+  auto special_function_kind = callee.special_function_kind;
+  if (special_function_kind == SemIR::Function::SpecialFunctionKind::Thunk &&
+      ThunkConvertsResult(context,
+                          context.sem_ir().thunks().Get(callee.thunk_id()))) {
+    // Call the thunk like any other function: it converts the result.
+    special_function_kind = SemIR::Function::SpecialFunctionKind::None;
+  }
+  switch (special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::Thunk: {
       // If we're about to form a direct call to a thunk, inline it.
       const auto& thunk_info = context.sem_ir().thunks().Get(callee.thunk_id());

@@ -120,15 +120,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main(ptr sret({ i32 }) %return, ptr %a) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc24_20.1.temp = alloca { i32 }, align 4, !dbg !64
-// CHECK:STDOUT:   %.loc24_20.2.temp = alloca { i32 }, align 4, !dbg !64
-// CHECK:STDOUT:   %.loc24_19.1.temp = alloca { i32 }, align 4, !dbg !63
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_20.1.temp), !dbg !64
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_20.2.temp), !dbg !64
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_19.1.temp), !dbg !63
-// CHECK:STDOUT:   call void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %.loc24_19.1.temp, ptr %a), !dbg !63
-// CHECK:STDOUT:   call void @"_CF.61ea2aba74ab3bf1:I.Main"(ptr %.loc24_20.2.temp, ptr %.loc24_19.1.temp), !dbg !64
-// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.9522ff908e97e267.Core"(ptr %return, ptr %.loc24_20.2.temp), !dbg !65
+// CHECK:STDOUT:   call void @"_CF:thunk:I.e76857549f5899e0.Main:61ea2aba74ab3bf1:I.Main"(ptr %return, ptr %a), !dbg !64
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -136,7 +128,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
@@ -176,7 +168,6 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !57 = !{!54}
 // CHECK:STDOUT: !58 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !20, line: 23, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !66)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !23)
-// CHECK:STDOUT: !63 = !DILocation(line: 24, column: 19, scope: !58)
 // CHECK:STDOUT: !64 = !DILocation(line: 24, column: 10, scope: !58)
 // CHECK:STDOUT: !65 = !DILocation(line: 24, column: 3, scope: !58)
 // CHECK:STDOUT: !66 = !{!59}
@@ -198,15 +189,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc22_23.1.temp = alloca {}, align 1, !dbg !85
-// CHECK:STDOUT:   %.loc22_23.3.temp = alloca {}, align 1, !dbg !85
-// CHECK:STDOUT:   %.loc22_22.1.temp = alloca {}, align 1, !dbg !86
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_23.1.temp), !dbg !85
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_23.3.temp), !dbg !85
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_22.1.temp), !dbg !86
-// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.loc22_22.1.temp, ptr %b), !dbg !86
-// CHECK:STDOUT:   call void @"_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %.loc22_23.3.temp, ptr %c, ptr %.loc22_22.1.temp), !dbg !85
-// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %return, ptr %.loc22_23.3.temp), !dbg !87
+// CHECK:STDOUT:   call void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -220,38 +203,38 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %x) #2 !dbg !101 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc18_32.2.temp = alloca {}, align 1, !dbg !105
+// CHECK:STDOUT:   %.loc18_32.3.temp = alloca {}, align 1, !dbg !105
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.2.temp), !dbg !105
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.3.temp), !dbg !105
+// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.loc18_32.3.temp, ptr %x), !dbg !105
+// CHECK:STDOUT:   call void @"_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %.loc18_32.2.temp, ptr %self, ptr %.loc18_32.3.temp), !dbg !105
+// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %return, ptr %.loc18_32.2.temp), !dbg !105
+// CHECK:STDOUT:   ret void, !dbg !105
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.e67fd12b654eaf96(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !107 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !114
+// CHECK:STDOUT:   ret void, !dbg !116
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %_) #0 !dbg !101 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %_) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc18_43, i64 0, i1 false), !dbg !108
-// CHECK:STDOUT:   ret void, !dbg !108
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.e67fd12b654eaf96(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !110 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !117
-// CHECK:STDOUT:   ret void, !dbg !119
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %x) #2 !dbg !121 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc18_32.2.temp = alloca {}, align 1, !dbg !125
-// CHECK:STDOUT:   %.loc18_32.3.temp = alloca {}, align 1, !dbg !125
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.2.temp), !dbg !125
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.3.temp), !dbg !125
-// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.loc18_32.3.temp, ptr %x), !dbg !125
-// CHECK:STDOUT:   call void @"_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %.loc18_32.2.temp, ptr %self, ptr %.loc18_32.3.temp), !dbg !125
-// CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %return, ptr %.loc18_32.2.temp), !dbg !125
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc18_43, i64 0, i1 false), !dbg !125
 // CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 4, 3, 2 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -277,7 +260,6 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !23)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 2, scope: !78, type: !23)
 // CHECK:STDOUT: !85 = !DILocation(line: 22, column: 10, scope: !78)
-// CHECK:STDOUT: !86 = !DILocation(line: 22, column: 22, scope: !78)
 // CHECK:STDOUT: !87 = !DILocation(line: 22, column: 3, scope: !78)
 // CHECK:STDOUT: !88 = !{!79, !80}
 // CHECK:STDOUT: !89 = distinct !DISubprogram(name: "CallCallGeneric", linkageName: "_CCallCallGeneric.Main", scope: null, file: !67, line: 29, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !100)
@@ -286,20 +268,20 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !98 = !DILocation(line: 30, column: 10, scope: !89)
 // CHECK:STDOUT: !99 = !DILocation(line: 30, column: 3, scope: !89)
 // CHECK:STDOUT: !100 = !{!90, !91}
-// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !109)
+// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !106)
 // CHECK:STDOUT: !102 = !DILocalVariable(arg: 1, scope: !101, type: !23)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 2, scope: !101, type: !23)
-// CHECK:STDOUT: !108 = !DILocation(line: 18, column: 34, scope: !101)
-// CHECK:STDOUT: !109 = !{!102, !103}
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "CallGeneric", linkageName: "_CCallGeneric.Main.e67fd12b654eaf96", scope: null, file: !67, line: 25, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !120)
-// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !23)
-// CHECK:STDOUT: !112 = !DILocalVariable(arg: 2, scope: !110, type: !23)
-// CHECK:STDOUT: !117 = !DILocation(line: 26, column: 10, scope: !110)
-// CHECK:STDOUT: !119 = !DILocation(line: 26, column: 3, scope: !110)
-// CHECK:STDOUT: !120 = !{!111, !112}
-// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !126)
-// CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !23)
-// CHECK:STDOUT: !123 = !DILocalVariable(arg: 2, scope: !121, type: !23)
-// CHECK:STDOUT: !125 = !DILocation(line: 18, column: 3, scope: !121)
-// CHECK:STDOUT: !126 = !{!122, !123}
+// CHECK:STDOUT: !105 = !DILocation(line: 18, column: 3, scope: !101)
+// CHECK:STDOUT: !106 = !{!102, !103}
+// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "CallGeneric", linkageName: "_CCallGeneric.Main.e67fd12b654eaf96", scope: null, file: !67, line: 25, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !117)
+// CHECK:STDOUT: !108 = !DILocalVariable(arg: 1, scope: !107, type: !23)
+// CHECK:STDOUT: !109 = !DILocalVariable(arg: 2, scope: !107, type: !23)
+// CHECK:STDOUT: !114 = !DILocation(line: 26, column: 10, scope: !107)
+// CHECK:STDOUT: !116 = !DILocation(line: 26, column: 3, scope: !107)
+// CHECK:STDOUT: !117 = !{!108, !109}
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !126)
+// CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !23)
+// CHECK:STDOUT: !120 = !DILocalVariable(arg: 2, scope: !118, type: !23)
+// CHECK:STDOUT: !125 = !DILocation(line: 18, column: 34, scope: !118)
+// CHECK:STDOUT: !126 = !{!119, !120}
 // CHECK:STDOUT:

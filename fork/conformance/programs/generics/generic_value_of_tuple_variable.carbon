@@ -19,6 +19,10 @@
 //   14
 //   15
 //   16
+//   17
+//   18
+//   19
+//   20
 //
 // A generic copies its argument into a variable and uses the value of that
 // variable. A value of a tuple type is made from the values of the elements
@@ -58,6 +62,22 @@ fn IdOfVariable[T: Core.Copy & Core.Destroy & GetId](x: T) -> i32 {
   var variable: T = x;
   let value: T = variable;
   return value.(GetId.Get)();
+}
+
+class Box(T: type) { adapt T; }
+
+fn Unbox[T: Core.Copy & Core.Destroy](x: T) -> T {
+  var box: Box(const T) = (x.(Core.Copy.Op)() as const T) as Box(const T);
+  let value: Box(const T) = box;
+  return (value as const T) as T;
+}
+
+interface FirstId { fn First(self) -> i32; }
+impl (C, i32) as FirstId { fn First(self) -> i32 { return self.0.id; } }
+impl (C,) as FirstId { fn First(self) -> i32 { return self.0.id; } }
+
+fn IdInBox[T: Core.Copy & Core.Destroy & FirstId](x: T) -> i32 {
+  return Unbox(x).(FirstId.First)();
 }
 
 class Holder(T: Core.Copy & Core.Destroy) {
@@ -105,5 +125,13 @@ fn Run() -> i32 {
       CopyTwice(({.id = 15, .padding = 0} as C, 16 as i32) as Adapter);
   Core.Print((adapter as (C, i32)).0.id);
   Core.Print((adapter as (C, i32)).1);
+
+  // An adapter in code that is not generic, and generic ones for a `const` type.
+  var plain: Adapter = ({.id = 17, .padding = 0} as C, 18 as i32) as Adapter;
+  let plain_value: Adapter = plain;
+  Core.Print((plain_value as (C, i32)).0.id);
+  Core.Print((plain_value as (C, i32)).1);
+  Core.Print(IdInBox((({.id = 19, .padding = 0} as C, 1 as i32))));
+  Core.Print(IdInBox(({.id = 20, .padding = 0} as C,)));
   return 0;
 }

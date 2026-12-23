@@ -609,12 +609,9 @@ auto FunctionContext::GetValueAggregateElementTypes(TypeInFile type)
     return std::nullopt;
   }
   const auto& file = *type.file;
-  auto object_type_id = file.types().GetObjectRepr(type.type_id);
-  while (file.types().Is<SemIR::ClassType>(object_type_id)) {
-    // The type is a generic adapter for a class, which is an adapter as well.
-    object_type_id = file.types().GetObjectRepr(object_type_id);
-  }
-  auto type_inst = file.types().GetAsInst(object_type_id);
+  auto [aggregate_type_id, _] =
+      file.types().GetTransitiveUnqualifiedAdaptedType(type.type_id);
+  auto type_inst = file.types().GetAsInst(aggregate_type_id);
   llvm::SmallVector<TypeInFile> element_types;
   if (auto tuple_type = type_inst.TryAs<SemIR::TupleType>()) {
     for (auto element_type_id : file.types().GetBlockAsTypeIds(
@@ -633,13 +630,15 @@ auto FunctionContext::GetValueAggregateElementTypes(TypeInFile type)
   return element_types;
 }
 
-auto FunctionContext::AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
-    -> llvm::Value* {
+auto FunctionContext::AcquireValueAggregate(
+    TypeInFile type, llvm::SmallVector<TypeInFile> element_types,
+    llvm::Value* addr) -> llvm::Value* {
   // An aggregate to acquire, and the storage for the struct of its elements'
   // value representations. This is a worklist rather than recursion over the
   // elements.
   struct PendingAggregate {
     TypeInFile type;
+    llvm::SmallVector<TypeInFile> element_types;
     llvm::Value* object_addr;
     TypeInFile storage_type;
     llvm::Value* storage;
@@ -653,10 +652,12 @@ auto FunctionContext::AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
   auto value_repr = GetValueRepr(type);
   auto storage_type = get_storage_type(value_repr);
   auto* storage = CreateAlloca(storage_type, "value");
-  llvm::SmallVector<PendingAggregate> worklist = {{.type = type,
-                                                   .object_addr = addr,
-                                                   .storage_type = storage_type,
-                                                   .storage = storage}};
+  llvm::SmallVector<PendingAggregate> worklist = {
+      {.type = type,
+       .element_types = std::move(element_types),
+       .object_addr = addr,
+       .storage_type = storage_type,
+       .storage = storage}};
   while (!worklist.empty()) {
     auto aggregate = worklist.pop_back_val();
     auto* llvm_storage_type = GetType(aggregate.storage_type);
@@ -665,7 +666,7 @@ auto FunctionContext::AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
                  .type_id = aggregate.type.file->types().GetObjectRepr(
                      aggregate.type.type_id)});
     for (auto [index, element_type] :
-         llvm::enumerate(*GetValueAggregateElementTypes(aggregate.type))) {
+         llvm::enumerate(aggregate.element_types)) {
       auto element_repr = GetValueRepr(element_type);
       if (element_repr.repr.kind == SemIR::ValueRepr::None) {
         continue;
@@ -674,7 +675,7 @@ auto FunctionContext::AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
           llvm_object_type, aggregate.object_addr, index);
       auto* element_storage = builder().CreateStructGEP(
           llvm_storage_type, aggregate.storage, index);
-      if (GetValueAggregateElementTypes(element_type)) {
+      if (auto nested_types = GetValueAggregateElementTypes(element_type)) {
         auto element_storage_type = get_storage_type(element_repr);
         if (element_repr.repr.kind == SemIR::ValueRepr::Pointer) {
           // The value of the element is the address of its own struct.
@@ -683,6 +684,7 @@ auto FunctionContext::AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
           element_storage = nested_storage;
         }
         worklist.push_back({.type = element_type,
+                            .element_types = *std::move(nested_types),
                             .object_addr = element_addr,
                             .storage_type = element_storage_type,
                             .storage = element_storage});

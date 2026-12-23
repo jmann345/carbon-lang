@@ -286,11 +286,12 @@ class FunctionContext {
   auto GetValueAggregateElementTypes(TypeInFile type)
       -> std::optional<llvm::SmallVector<TypeInFile>>;
 
-  // Forms the value representation of the object of type `type` at `addr`, for
-  // a type with `GetValueAggregateElementTypes`. This is the opposite of
-  // `CopyValueReprToObject`.
-  auto AcquireValueAggregate(TypeInFile type, llvm::Value* addr)
-      -> llvm::Value*;
+  // Forms the value representation of the object of type `type` at `addr`.
+  // `element_types` is what `GetValueAggregateElementTypes` returns for `type`.
+  // This is the opposite of `CopyValueReprToObject`.
+  auto AcquireValueAggregate(TypeInFile type,
+                             llvm::SmallVector<TypeInFile> element_types,
+                             llvm::Value* addr) -> llvm::Value*;
 
   // Emits a load of an object representation of type `type`.
   auto LoadObject(TypeInFile type, llvm::Value* addr, llvm::Twine name = "")

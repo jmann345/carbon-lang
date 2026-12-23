@@ -68,7 +68,7 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: source_filename = "def.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ctotal.Main = global i32 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CSeed.Main() #0 !dbg !25 {
@@ -210,7 +210,7 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: source_filename = "private.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Chidden.Main.2aed4add8ec7a817 = global i32 0
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CPrivateSeed.Main() #0 !dbg !66 {

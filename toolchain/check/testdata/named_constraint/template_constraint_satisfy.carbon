@@ -551,8 +551,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc19_15.1: type = splice_block %Box [concrete = constants.%Box.c60] {
 // CHECK:STDOUT:     %Box.ref: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
 // CHECK:STDOUT:     %C.ref.loc19: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %HasGet.facet.loc19: %HasGet.type = facet_value %C.ref.loc19, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:     %.loc19_15.2: %HasGet.type = converted %C.ref.loc19, %HasGet.facet.loc19 [concrete = constants.%HasGet.facet]
+// CHECK:STDOUT:     %HasGet.facet: %HasGet.type = facet_value %C.ref.loc19, () [concrete = constants.%HasGet.facet]
+// CHECK:STDOUT:     %.loc19_15.2: %HasGet.type = converted %C.ref.loc19, %HasGet.facet [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:     %Box: type = class_type @Box, @Box(constants.%HasGet.facet) [concrete = constants.%Box.c60]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b: ref %Box.c60 = wrapper_binding b, %b.var
@@ -565,10 +565,6 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Call.ref: %Box.Call.type.185 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.f6d]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
-// CHECK:STDOUT:   %HasGet.facet.loc20_18.1: %HasGet.type = facet_value constants.%C, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %.loc20_18.1: %HasGet.type = converted constants.%C, %HasGet.facet.loc20_18.1 [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %HasGet.facet.loc20_18.2: %HasGet.type = facet_value constants.%C, () [concrete = constants.%HasGet.facet]
-// CHECK:STDOUT:   %.loc20_18.2: %HasGet.type = converted constants.%C, %HasGet.facet.loc20_18.2 [concrete = constants.%HasGet.facet]
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %Box.Call.specific_fn
 // CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref

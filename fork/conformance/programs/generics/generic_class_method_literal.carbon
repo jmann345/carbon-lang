@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL a method call on an instance of a generic class deduces the class's parameter again from the argument
 // EXPECT-EXIT: 42
 //
 // In `Table(i32)`, the parameter `key: K` is an `i32`, and an integer literal

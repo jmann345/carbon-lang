@@ -347,14 +347,12 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0.ce1]
 // CHECK:STDOUT:       %impl.elem0.loc21_21.1: @ForEach.%.loc21_21 (%.612) = impl_witness_access constants.%Code.lookup_impl_witness.83f, element0 [symbolic = %impl.elem0.loc21_21.2 (constants.%impl.elem0.214)]
 // CHECK:STDOUT:       %bound_method.loc21_21: <bound method> = bound_method %.loc21_15.5, %impl.elem0.loc21_21.1
-// CHECK:STDOUT:       %.loc21_26.1: %Code.type = converted constants.%as_type.340, constants.%.cf0 [symbolic = %.loc20_42.2 (constants.%.cf0)]
-// CHECK:STDOUT:       %.loc21_26.2: %Code.type = converted constants.%as_type.340, constants.%.cf0 [symbolic = %.loc20_42.2 (constants.%.cf0)]
 // CHECK:STDOUT:       %specific_impl_fn.loc21_21.1: <specific function> = specific_impl_function %impl.elem0.loc21_21.1, @Code.WithSelf.Get(constants.%.cf0) [symbolic = %specific_impl_fn.loc21_21.2 (constants.%specific_impl_fn.a7e)]
 // CHECK:STDOUT:       %bound_method.loc21_26: <bound method> = bound_method %.loc21_15.5, %specific_impl_fn.loc21_21.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc21_26(%.loc21_15.5)
-// CHECK:STDOUT:       %.loc21_26.3: %i64 = value_of_initializer %Code.WithSelf.Get.call
-// CHECK:STDOUT:       %.loc21_26.4: %i64 = converted %Code.WithSelf.Get.call, %.loc21_26.3
-// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc21_26.4)
+// CHECK:STDOUT:       %.loc21_26.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
+// CHECK:STDOUT:       %.loc21_26.2: %i64 = converted %Code.WithSelf.Get.call, %.loc21_26.1
+// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc21_26.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -966,14 +964,12 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0]
 // CHECK:STDOUT:       %impl.elem0.loc11_21.1: @ForEach.%.loc11_21 (%.612) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_21.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:       %bound_method.loc11_21: <bound method> = bound_method %.loc11_15.5, %impl.elem0.loc11_21.1
-// CHECK:STDOUT:       %.loc11_33.1: %Code.type = converted constants.%as_type, constants.%.cf0 [symbolic = %.loc10_42.2 (constants.%.cf0)]
-// CHECK:STDOUT:       %.loc11_33.2: %Code.type = converted constants.%as_type, constants.%.cf0 [symbolic = %.loc10_42.2 (constants.%.cf0)]
 // CHECK:STDOUT:       %specific_impl_fn.loc11_21.1: <specific function> = specific_impl_function %impl.elem0.loc11_21.1, @Code.WithSelf.Get(constants.%.cf0) [symbolic = %specific_impl_fn.loc11_21.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:       %bound_method.loc11_33: <bound method> = bound_method %.loc11_15.5, %specific_impl_fn.loc11_21.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc11_33(%.loc11_15.5)
-// CHECK:STDOUT:       %.loc11_33.3: %i64 = value_of_initializer %Code.WithSelf.Get.call
-// CHECK:STDOUT:       %.loc11_33.4: %i64 = converted %Code.WithSelf.Get.call, %.loc11_33.3
-// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc11_33.4)
+// CHECK:STDOUT:       %.loc11_33.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
+// CHECK:STDOUT:       %.loc11_33.2: %i64 = converted %Code.WithSelf.Get.call, %.loc11_33.1
+// CHECK:STDOUT:       %Consume.call: init %empty_tuple.type = call %Consume.ref(%.loc11_33.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -1196,8 +1192,6 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %V.ref: %HasV.assoc_type = name_ref V, @HasV.WithSelf.%assoc0 [concrete = constants.%assoc0.703]
 // CHECK:STDOUT:       %impl.elem0.loc23_26.1: @F.%.loc23_26 (%.9d2) = impl_witness_access constants.%HasV.lookup_impl_witness.51a, element0 [symbolic = %impl.elem0.loc23_26.2 (constants.%impl.elem0.f6f)]
 // CHECK:STDOUT:       %bound_method.loc23_26: <bound method> = bound_method %.loc23_20.5, %impl.elem0.loc23_26.1
-// CHECK:STDOUT:       %.loc23_29.1: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc22_60.2 (constants.%.95b)]
-// CHECK:STDOUT:       %.loc23_29.2: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc22_60.2 (constants.%.95b)]
 // CHECK:STDOUT:       %specific_impl_fn.loc23_26.1: <specific function> = specific_impl_function %impl.elem0.loc23_26.1, @HasV.WithSelf.V(constants.%.95b) [symbolic = %specific_impl_fn.loc23_26.2 (constants.%specific_impl_fn.a84)]
 // CHECK:STDOUT:       %bound_method.loc23_29: <bound method> = bound_method %.loc23_20.5, %specific_impl_fn.loc23_26.1
 // CHECK:STDOUT:       %HasV.WithSelf.V.call: init %i64 = call %bound_method.loc23_29(%.loc23_20.5)

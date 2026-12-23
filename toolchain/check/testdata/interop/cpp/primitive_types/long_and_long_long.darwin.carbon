@@ -1829,14 +1829,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc17: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc17_5: %.c65 = impl_witness_access constants.%EqWith.impl_witness.82a, element0 [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.4b6fed.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.1: <bound method> = bound_method %a.ref.loc17, %impl.elem0.loc17_5
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc17_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc17_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc17_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc17_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc17: <specific function> = specific_function %impl.elem0.loc17_5, @Cpp.long.as.EqWith.impl.Equal.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.specific_fn.960496.1]
 // CHECK:STDOUT:   %bound_method.loc17_5.2: <bound method> = bound_method %a.ref.loc17, %specific_fn.loc17
-// CHECK:STDOUT:   %.loc17_5.3: %Cpp.long.as.EqWith.impl.Equal.type.a99a80.1 = specific_constant imports.%Core.Equal.a03, @Cpp.long.as.EqWith.impl.a08(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.4b6fed.1]
-// CHECK:STDOUT:   %Equal.ref.loc17: %Cpp.long.as.EqWith.impl.Equal.type.a99a80.1 = name_ref Equal, %.loc17_5.3 [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.4b6fed.1]
+// CHECK:STDOUT:   %.loc17_5: %Cpp.long.as.EqWith.impl.Equal.type.a99a80.1 = specific_constant imports.%Core.Equal.a03, @Cpp.long.as.EqWith.impl.a08(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.4b6fed.1]
+// CHECK:STDOUT:   %Equal.ref.loc17: %Cpp.long.as.EqWith.impl.Equal.type.a99a80.1 = name_ref Equal, %.loc17_5 [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.4b6fed.1]
 // CHECK:STDOUT:   %Cpp.long.as.EqWith.impl.Equal.bound: <bound method> = bound_method %a.ref.loc17, %Equal.ref.loc17
 // CHECK:STDOUT:   %Cpp.long.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Equal.ref.loc17, @Cpp.long.as.EqWith.impl.Equal.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.Equal.specific_fn.960496.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.3: <bound method> = bound_method %a.ref.loc17, %Cpp.long.as.EqWith.impl.Equal.specific_fn
@@ -1850,14 +1846,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc18: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem1.loc18: %.feb = impl_witness_access constants.%EqWith.impl_witness.82a, element1 [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.b05bee.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.1: <bound method> = bound_method %a.ref.loc18, %impl.elem1.loc18
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc18_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc18_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc18_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc18_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc18: <specific function> = specific_function %impl.elem1.loc18, @Cpp.long.as.EqWith.impl.NotEqual.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.specific_fn.afe950.1]
 // CHECK:STDOUT:   %bound_method.loc18_5.2: <bound method> = bound_method %a.ref.loc18, %specific_fn.loc18
-// CHECK:STDOUT:   %.loc18_5.3: %Cpp.long.as.EqWith.impl.NotEqual.type.65cdf8.1 = specific_constant imports.%Core.NotEqual.b8e, @Cpp.long.as.EqWith.impl.a08(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.b05bee.1]
-// CHECK:STDOUT:   %NotEqual.ref.loc18: %Cpp.long.as.EqWith.impl.NotEqual.type.65cdf8.1 = name_ref NotEqual, %.loc18_5.3 [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.b05bee.1]
+// CHECK:STDOUT:   %.loc18_5: %Cpp.long.as.EqWith.impl.NotEqual.type.65cdf8.1 = specific_constant imports.%Core.NotEqual.b8e, @Cpp.long.as.EqWith.impl.a08(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.b05bee.1]
+// CHECK:STDOUT:   %NotEqual.ref.loc18: %Cpp.long.as.EqWith.impl.NotEqual.type.65cdf8.1 = name_ref NotEqual, %.loc18_5 [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.b05bee.1]
 // CHECK:STDOUT:   %Cpp.long.as.EqWith.impl.NotEqual.bound: <bound method> = bound_method %a.ref.loc18, %NotEqual.ref.loc18
 // CHECK:STDOUT:   %Cpp.long.as.EqWith.impl.NotEqual.specific_fn: <specific function> = specific_function %NotEqual.ref.loc18, @Cpp.long.as.EqWith.impl.NotEqual.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.EqWith.impl.NotEqual.specific_fn.afe950.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.3: <bound method> = bound_method %a.ref.loc18, %Cpp.long.as.EqWith.impl.NotEqual.specific_fn
@@ -1871,14 +1863,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc19: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem2.loc19: %.8ce = impl_witness_access constants.%OrderedWith.impl_witness.ce5, element2 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.58f2d2.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.1: <bound method> = bound_method %a.ref.loc19, %impl.elem2.loc19
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc19_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc19_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc19_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc19_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc19: <specific function> = specific_function %impl.elem2.loc19, @Cpp.long.as.OrderedWith.impl.Greater.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.specific_fn.c82644.1]
 // CHECK:STDOUT:   %bound_method.loc19_5.2: <bound method> = bound_method %a.ref.loc19, %specific_fn.loc19
-// CHECK:STDOUT:   %.loc19_5.3: %Cpp.long.as.OrderedWith.impl.Greater.type.957104.1 = specific_constant imports.%Core.Greater.30b, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.58f2d2.1]
-// CHECK:STDOUT:   %Greater.ref.loc19: %Cpp.long.as.OrderedWith.impl.Greater.type.957104.1 = name_ref Greater, %.loc19_5.3 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.58f2d2.1]
+// CHECK:STDOUT:   %.loc19_5: %Cpp.long.as.OrderedWith.impl.Greater.type.957104.1 = specific_constant imports.%Core.Greater.30b, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.58f2d2.1]
+// CHECK:STDOUT:   %Greater.ref.loc19: %Cpp.long.as.OrderedWith.impl.Greater.type.957104.1 = name_ref Greater, %.loc19_5 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.58f2d2.1]
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.Greater.bound: <bound method> = bound_method %a.ref.loc19, %Greater.ref.loc19
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.Greater.specific_fn: <specific function> = specific_function %Greater.ref.loc19, @Cpp.long.as.OrderedWith.impl.Greater.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Greater.specific_fn.c82644.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.3: <bound method> = bound_method %a.ref.loc19, %Cpp.long.as.OrderedWith.impl.Greater.specific_fn
@@ -1892,14 +1880,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc20: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc20_5: %.a5a = impl_witness_access constants.%OrderedWith.impl_witness.ce5, element0 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.e97a6e.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.1: <bound method> = bound_method %a.ref.loc20, %impl.elem0.loc20_5
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc20_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc20_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc20_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc20_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc20: <specific function> = specific_function %impl.elem0.loc20_5, @Cpp.long.as.OrderedWith.impl.Less.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.specific_fn.e50e91.1]
 // CHECK:STDOUT:   %bound_method.loc20_5.2: <bound method> = bound_method %a.ref.loc20, %specific_fn.loc20
-// CHECK:STDOUT:   %.loc20_5.3: %Cpp.long.as.OrderedWith.impl.Less.type.194e7a.1 = specific_constant imports.%Core.Less.3bd, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.e97a6e.1]
-// CHECK:STDOUT:   %Less.ref.loc20: %Cpp.long.as.OrderedWith.impl.Less.type.194e7a.1 = name_ref Less, %.loc20_5.3 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.e97a6e.1]
+// CHECK:STDOUT:   %.loc20_5: %Cpp.long.as.OrderedWith.impl.Less.type.194e7a.1 = specific_constant imports.%Core.Less.3bd, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.e97a6e.1]
+// CHECK:STDOUT:   %Less.ref.loc20: %Cpp.long.as.OrderedWith.impl.Less.type.194e7a.1 = name_ref Less, %.loc20_5 [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.e97a6e.1]
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.Less.bound: <bound method> = bound_method %a.ref.loc20, %Less.ref.loc20
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Less.ref.loc20, @Cpp.long.as.OrderedWith.impl.Less.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.Less.specific_fn.e50e91.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.3: <bound method> = bound_method %a.ref.loc20, %Cpp.long.as.OrderedWith.impl.Less.specific_fn
@@ -1913,14 +1897,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc21: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem3.loc21: %.073 = impl_witness_access constants.%OrderedWith.impl_witness.ce5, element3 [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.a9effa.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.1: <bound method> = bound_method %a.ref.loc21, %impl.elem3.loc21
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc21_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc21_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc21_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc21_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc21: <specific function> = specific_function %impl.elem3.loc21, @Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn.d17263.1]
 // CHECK:STDOUT:   %bound_method.loc21_5.2: <bound method> = bound_method %a.ref.loc21, %specific_fn.loc21
-// CHECK:STDOUT:   %.loc21_5.3: %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.type.d8e70a.1 = specific_constant imports.%Core.GreaterOrEquivalent.f02, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.a9effa.1]
-// CHECK:STDOUT:   %GreaterOrEquivalent.ref.loc21: %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.type.d8e70a.1 = name_ref GreaterOrEquivalent, %.loc21_5.3 [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.a9effa.1]
+// CHECK:STDOUT:   %.loc21_5: %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.type.d8e70a.1 = specific_constant imports.%Core.GreaterOrEquivalent.f02, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.a9effa.1]
+// CHECK:STDOUT:   %GreaterOrEquivalent.ref.loc21: %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.type.d8e70a.1 = name_ref GreaterOrEquivalent, %.loc21_5 [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.a9effa.1]
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.bound: <bound method> = bound_method %a.ref.loc21, %GreaterOrEquivalent.ref.loc21
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn: <specific function> = specific_function %GreaterOrEquivalent.ref.loc21, @Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn.d17263.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.3: <bound method> = bound_method %a.ref.loc21, %Cpp.long.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn
@@ -1934,14 +1914,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc22: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem1.loc22: %.b08 = impl_witness_access constants.%OrderedWith.impl_witness.ce5, element1 [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.063fe8.2]
 // CHECK:STDOUT:   %bound_method.loc22_5.1: <bound method> = bound_method %a.ref.loc22, %impl.elem1.loc22
-// CHECK:STDOUT:   %ImplicitAs.facet.loc22_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc22_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc22_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc22_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc22_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc22_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc22: <specific function> = specific_function %impl.elem1.loc22, @Cpp.long.as.OrderedWith.impl.LessOrEquivalent.1(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.specific_fn.13bf78.1]
 // CHECK:STDOUT:   %bound_method.loc22_5.2: <bound method> = bound_method %a.ref.loc22, %specific_fn.loc22
-// CHECK:STDOUT:   %.loc22_5.3: %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.type.86dbc6.1 = specific_constant imports.%Core.LessOrEquivalent.c81, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.063fe8.1]
-// CHECK:STDOUT:   %LessOrEquivalent.ref.loc22: %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.type.86dbc6.1 = name_ref LessOrEquivalent, %.loc22_5.3 [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.063fe8.1]
+// CHECK:STDOUT:   %.loc22_5: %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.type.86dbc6.1 = specific_constant imports.%Core.LessOrEquivalent.c81, @Cpp.long.as.OrderedWith.impl.3af(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.063fe8.1]
+// CHECK:STDOUT:   %LessOrEquivalent.ref.loc22: %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.type.86dbc6.1 = name_ref LessOrEquivalent, %.loc22_5 [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.063fe8.1]
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.bound: <bound method> = bound_method %a.ref.loc22, %LessOrEquivalent.ref.loc22
 // CHECK:STDOUT:   %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.specific_fn: <specific function> = specific_function %LessOrEquivalent.ref.loc22, @Cpp.long.as.OrderedWith.impl.LessOrEquivalent.2(constants.%ImplicitAs.facet.e81) [concrete = constants.%Cpp.long.as.OrderedWith.impl.LessOrEquivalent.specific_fn.13bf78.2]
 // CHECK:STDOUT:   %bound_method.loc22_5.3: <bound method> = bound_method %a.ref.loc22, %Cpp.long.as.OrderedWith.impl.LessOrEquivalent.specific_fn
@@ -2327,14 +2303,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc17: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem0.loc17_5: %.ee0 = impl_witness_access constants.%EqWith.impl_witness.a5a, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.838251.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.1: <bound method> = bound_method %int_1.loc17, %impl.elem0.loc17_5 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.948289.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc17_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc17_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc17_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc17_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc17: <specific function> = specific_function %impl.elem0.loc17_5, @T.as_type.as.EqWith.impl.Equal.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.Equal.specific_fn.bf10f8.1]
 // CHECK:STDOUT:   %bound_method.loc17_5.2: <bound method> = bound_method %int_1.loc17, %specific_fn.loc17 [concrete = constants.%bound_method.5645a4.1]
-// CHECK:STDOUT:   %.loc17_5.3: %T.as_type.as.EqWith.impl.Equal.type.19ad37.1 = specific_constant imports.%Core.Equal.7d9, @T.as_type.as.EqWith.impl.bea(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.Equal.838251.1]
-// CHECK:STDOUT:   %Equal.ref.loc17: %T.as_type.as.EqWith.impl.Equal.type.19ad37.1 = name_ref Equal, %.loc17_5.3 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.838251.1]
+// CHECK:STDOUT:   %.loc17_5: %T.as_type.as.EqWith.impl.Equal.type.19ad37.1 = specific_constant imports.%Core.Equal.7d9, @T.as_type.as.EqWith.impl.bea(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.Equal.838251.1]
+// CHECK:STDOUT:   %Equal.ref.loc17: %T.as_type.as.EqWith.impl.Equal.type.19ad37.1 = name_ref Equal, %.loc17_5 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.838251.1]
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.bound: <bound method> = bound_method %int_1.loc17, %Equal.ref.loc17 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.948289.2]
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Equal.ref.loc17, @T.as_type.as.EqWith.impl.Equal.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.Equal.specific_fn.bf10f8.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.3: <bound method> = bound_method %int_1.loc17, %T.as_type.as.EqWith.impl.Equal.specific_fn [concrete = constants.%bound_method.5645a4.2]
@@ -2348,14 +2320,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc18: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem1.loc18: %.4ad = impl_witness_access constants.%EqWith.impl_witness.a5a, element1 [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.6a921c.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.1: <bound method> = bound_method %int_1.loc18, %impl.elem1.loc18 [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.bound.152720.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc18_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc18_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc18_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc18_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc18: <specific function> = specific_function %impl.elem1.loc18, @T.as_type.as.EqWith.impl.NotEqual.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.specific_fn.936cdf.1]
 // CHECK:STDOUT:   %bound_method.loc18_5.2: <bound method> = bound_method %int_1.loc18, %specific_fn.loc18 [concrete = constants.%bound_method.061f09.1]
-// CHECK:STDOUT:   %.loc18_5.3: %T.as_type.as.EqWith.impl.NotEqual.type.c70cd8.1 = specific_constant imports.%Core.NotEqual.cc5, @T.as_type.as.EqWith.impl.bea(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.6a921c.1]
-// CHECK:STDOUT:   %NotEqual.ref.loc18: %T.as_type.as.EqWith.impl.NotEqual.type.c70cd8.1 = name_ref NotEqual, %.loc18_5.3 [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.6a921c.1]
+// CHECK:STDOUT:   %.loc18_5: %T.as_type.as.EqWith.impl.NotEqual.type.c70cd8.1 = specific_constant imports.%Core.NotEqual.cc5, @T.as_type.as.EqWith.impl.bea(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.6a921c.1]
+// CHECK:STDOUT:   %NotEqual.ref.loc18: %T.as_type.as.EqWith.impl.NotEqual.type.c70cd8.1 = name_ref NotEqual, %.loc18_5 [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.6a921c.1]
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.NotEqual.bound: <bound method> = bound_method %int_1.loc18, %NotEqual.ref.loc18 [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.bound.152720.2]
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.NotEqual.specific_fn: <specific function> = specific_function %NotEqual.ref.loc18, @T.as_type.as.EqWith.impl.NotEqual.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.EqWith.impl.NotEqual.specific_fn.936cdf.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.3: <bound method> = bound_method %int_1.loc18, %T.as_type.as.EqWith.impl.NotEqual.specific_fn [concrete = constants.%bound_method.061f09.2]
@@ -2369,14 +2337,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc19: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem2.loc19: %.c76 = impl_witness_access constants.%OrderedWith.impl_witness.237, element2 [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.3be5b8.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.1: <bound method> = bound_method %int_1.loc19, %impl.elem2.loc19 [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.bound.e90da3.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc19_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc19_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc19_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc19_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc19: <specific function> = specific_function %impl.elem2.loc19, @T.as_type.as.OrderedWith.impl.Greater.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.specific_fn.bb383e.1]
 // CHECK:STDOUT:   %bound_method.loc19_5.2: <bound method> = bound_method %int_1.loc19, %specific_fn.loc19 [concrete = constants.%bound_method.eb7847.1]
-// CHECK:STDOUT:   %.loc19_5.3: %T.as_type.as.OrderedWith.impl.Greater.type.452281.1 = specific_constant imports.%Core.Greater.550, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.3be5b8.1]
-// CHECK:STDOUT:   %Greater.ref.loc19: %T.as_type.as.OrderedWith.impl.Greater.type.452281.1 = name_ref Greater, %.loc19_5.3 [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.3be5b8.1]
+// CHECK:STDOUT:   %.loc19_5: %T.as_type.as.OrderedWith.impl.Greater.type.452281.1 = specific_constant imports.%Core.Greater.550, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.3be5b8.1]
+// CHECK:STDOUT:   %Greater.ref.loc19: %T.as_type.as.OrderedWith.impl.Greater.type.452281.1 = name_ref Greater, %.loc19_5 [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.3be5b8.1]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Greater.bound: <bound method> = bound_method %int_1.loc19, %Greater.ref.loc19 [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.bound.e90da3.2]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Greater.specific_fn: <specific function> = specific_function %Greater.ref.loc19, @T.as_type.as.OrderedWith.impl.Greater.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Greater.specific_fn.bb383e.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.3: <bound method> = bound_method %int_1.loc19, %T.as_type.as.OrderedWith.impl.Greater.specific_fn [concrete = constants.%bound_method.eb7847.2]
@@ -2390,14 +2354,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc20: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem0.loc20_5: %.82b = impl_witness_access constants.%OrderedWith.impl_witness.237, element0 [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.db577a.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.1: <bound method> = bound_method %int_1.loc20, %impl.elem0.loc20_5 [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.bound.c030b7.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc20_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc20_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc20_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc20_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc20: <specific function> = specific_function %impl.elem0.loc20_5, @T.as_type.as.OrderedWith.impl.Less.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.specific_fn.d4d144.1]
 // CHECK:STDOUT:   %bound_method.loc20_5.2: <bound method> = bound_method %int_1.loc20, %specific_fn.loc20 [concrete = constants.%bound_method.f41ada.1]
-// CHECK:STDOUT:   %.loc20_5.3: %T.as_type.as.OrderedWith.impl.Less.type.527a75.1 = specific_constant imports.%Core.Less.14f, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.db577a.1]
-// CHECK:STDOUT:   %Less.ref.loc20: %T.as_type.as.OrderedWith.impl.Less.type.527a75.1 = name_ref Less, %.loc20_5.3 [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.db577a.1]
+// CHECK:STDOUT:   %.loc20_5: %T.as_type.as.OrderedWith.impl.Less.type.527a75.1 = specific_constant imports.%Core.Less.14f, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.db577a.1]
+// CHECK:STDOUT:   %Less.ref.loc20: %T.as_type.as.OrderedWith.impl.Less.type.527a75.1 = name_ref Less, %.loc20_5 [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.db577a.1]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Less.bound: <bound method> = bound_method %int_1.loc20, %Less.ref.loc20 [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.bound.c030b7.2]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Less.ref.loc20, @T.as_type.as.OrderedWith.impl.Less.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.Less.specific_fn.d4d144.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.3: <bound method> = bound_method %int_1.loc20, %T.as_type.as.OrderedWith.impl.Less.specific_fn [concrete = constants.%bound_method.f41ada.2]
@@ -2411,14 +2371,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc21: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem3.loc21: %.2f5 = impl_witness_access constants.%OrderedWith.impl_witness.237, element3 [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.8892e2.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.1: <bound method> = bound_method %int_1.loc21, %impl.elem3.loc21 [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.bound.946edc.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc21_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc21_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc21_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc21_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc21: <specific function> = specific_function %impl.elem3.loc21, @T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn.ea0cc7.1]
 // CHECK:STDOUT:   %bound_method.loc21_5.2: <bound method> = bound_method %int_1.loc21, %specific_fn.loc21 [concrete = constants.%bound_method.7db426.1]
-// CHECK:STDOUT:   %.loc21_5.3: %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2dd314.1 = specific_constant imports.%Core.GreaterOrEquivalent.974, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.8892e2.1]
-// CHECK:STDOUT:   %GreaterOrEquivalent.ref.loc21: %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2dd314.1 = name_ref GreaterOrEquivalent, %.loc21_5.3 [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.8892e2.1]
+// CHECK:STDOUT:   %.loc21_5: %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2dd314.1 = specific_constant imports.%Core.GreaterOrEquivalent.974, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.8892e2.1]
+// CHECK:STDOUT:   %GreaterOrEquivalent.ref.loc21: %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.type.2dd314.1 = name_ref GreaterOrEquivalent, %.loc21_5 [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.8892e2.1]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.bound: <bound method> = bound_method %int_1.loc21, %GreaterOrEquivalent.ref.loc21 [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.bound.946edc.2]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn: <specific function> = specific_function %GreaterOrEquivalent.ref.loc21, @T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn.ea0cc7.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.3: <bound method> = bound_method %int_1.loc21, %T.as_type.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn [concrete = constants.%bound_method.7db426.2]
@@ -2432,14 +2388,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %a.ref.loc22: %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %impl.elem1.loc22: %.ac6 = impl_witness_access constants.%OrderedWith.impl_witness.237, element1 [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.252e55.2]
 // CHECK:STDOUT:   %bound_method.loc22_5.1: <bound method> = bound_method %int_1.loc22, %impl.elem1.loc22 [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.bound.c1badd.1]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc22_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc22_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc22_5.1 [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc22_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet.e81]
-// CHECK:STDOUT:   %.loc22_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc22_5.2 [concrete = constants.%ImplicitAs.facet.e81]
 // CHECK:STDOUT:   %specific_fn.loc22: <specific function> = specific_function %impl.elem1.loc22, @T.as_type.as.OrderedWith.impl.LessOrEquivalent.5(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.specific_fn.cd93c8.1]
 // CHECK:STDOUT:   %bound_method.loc22_5.2: <bound method> = bound_method %int_1.loc22, %specific_fn.loc22 [concrete = constants.%bound_method.1d34f9.1]
-// CHECK:STDOUT:   %.loc22_5.3: %T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.f9c4af.1 = specific_constant imports.%Core.LessOrEquivalent.c41, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.252e55.1]
-// CHECK:STDOUT:   %LessOrEquivalent.ref.loc22: %T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.f9c4af.1 = name_ref LessOrEquivalent, %.loc22_5.3 [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.252e55.1]
+// CHECK:STDOUT:   %.loc22_5: %T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.f9c4af.1 = specific_constant imports.%Core.LessOrEquivalent.c41, @T.as_type.as.OrderedWith.impl.169(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.252e55.1]
+// CHECK:STDOUT:   %LessOrEquivalent.ref.loc22: %T.as_type.as.OrderedWith.impl.LessOrEquivalent.type.f9c4af.1 = name_ref LessOrEquivalent, %.loc22_5 [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.252e55.1]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.LessOrEquivalent.bound: <bound method> = bound_method %int_1.loc22, %LessOrEquivalent.ref.loc22 [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.bound.c1badd.2]
 // CHECK:STDOUT:   %T.as_type.as.OrderedWith.impl.LessOrEquivalent.specific_fn: <specific function> = specific_function %LessOrEquivalent.ref.loc22, @T.as_type.as.OrderedWith.impl.LessOrEquivalent.6(constants.%ImplicitAs.facet.e81) [concrete = constants.%T.as_type.as.OrderedWith.impl.LessOrEquivalent.specific_fn.cd93c8.2]
 // CHECK:STDOUT:   %bound_method.loc22_5.3: <bound method> = bound_method %int_1.loc22, %T.as_type.as.OrderedWith.impl.LessOrEquivalent.specific_fn [concrete = constants.%bound_method.1d34f9.2]
@@ -2720,15 +2672,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc11: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc11: %.738 = impl_witness_access constants.%AddAssignWith.impl_witness.d73, element0 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.e53144.2]
 // CHECK:STDOUT:   %bound_method.loc11_5.1: <bound method> = bound_method %a.ref.loc11, %impl.elem0.loc11
-// CHECK:STDOUT:   %ImplicitAs.facet.loc11_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc11_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc11_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc11_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc11_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc11_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc11: <specific function> = specific_function %impl.elem0.loc11, @Cpp.long.as.AddAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.specific_fn.050fe4.1]
 // CHECK:STDOUT:   %bound_method.loc11_5.2: <bound method> = bound_method %a.ref.loc11, %specific_fn.loc11
 // CHECK:STDOUT:   %.loc11_8: %Cpp.long = acquire_value %b.ref.loc11
-// CHECK:STDOUT:   %.loc11_5.3: %Cpp.long.as.AddAssignWith.impl.Op.type.16c7e7.1 = specific_constant imports.%Core.Op.5e2, @Cpp.long.as.AddAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.e53144.1]
-// CHECK:STDOUT:   %Op.ref.loc11: %Cpp.long.as.AddAssignWith.impl.Op.type.16c7e7.1 = name_ref Op, %.loc11_5.3 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.e53144.1]
+// CHECK:STDOUT:   %.loc11_5: %Cpp.long.as.AddAssignWith.impl.Op.type.16c7e7.1 = specific_constant imports.%Core.Op.5e2, @Cpp.long.as.AddAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.e53144.1]
+// CHECK:STDOUT:   %Op.ref.loc11: %Cpp.long.as.AddAssignWith.impl.Op.type.16c7e7.1 = name_ref Op, %.loc11_5 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.e53144.1]
 // CHECK:STDOUT:   %Cpp.long.as.AddAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc11, %Op.ref.loc11
 // CHECK:STDOUT:   %Cpp.long.as.AddAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc11, @Cpp.long.as.AddAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.specific_fn.050fe4.2]
 // CHECK:STDOUT:   %bound_method.loc11_5.3: <bound method> = bound_method %a.ref.loc11, %Cpp.long.as.AddAssignWith.impl.Op.specific_fn
@@ -2737,15 +2685,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc12: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc12: %.31d = impl_witness_access constants.%SubAssignWith.impl_witness.de2, element0 [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.c58435.2]
 // CHECK:STDOUT:   %bound_method.loc12_5.1: <bound method> = bound_method %a.ref.loc12, %impl.elem0.loc12
-// CHECK:STDOUT:   %ImplicitAs.facet.loc12_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc12_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc12_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc12_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc12_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc12_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc12: <specific function> = specific_function %impl.elem0.loc12, @Cpp.long.as.SubAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.specific_fn.b784b6.1]
 // CHECK:STDOUT:   %bound_method.loc12_5.2: <bound method> = bound_method %a.ref.loc12, %specific_fn.loc12
 // CHECK:STDOUT:   %.loc12_8: %Cpp.long = acquire_value %b.ref.loc12
-// CHECK:STDOUT:   %.loc12_5.3: %Cpp.long.as.SubAssignWith.impl.Op.type.e27740.1 = specific_constant imports.%Core.Op.668, @Cpp.long.as.SubAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.c58435.1]
-// CHECK:STDOUT:   %Op.ref.loc12: %Cpp.long.as.SubAssignWith.impl.Op.type.e27740.1 = name_ref Op, %.loc12_5.3 [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.c58435.1]
+// CHECK:STDOUT:   %.loc12_5: %Cpp.long.as.SubAssignWith.impl.Op.type.e27740.1 = specific_constant imports.%Core.Op.668, @Cpp.long.as.SubAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.c58435.1]
+// CHECK:STDOUT:   %Op.ref.loc12: %Cpp.long.as.SubAssignWith.impl.Op.type.e27740.1 = name_ref Op, %.loc12_5 [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.c58435.1]
 // CHECK:STDOUT:   %Cpp.long.as.SubAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc12, %Op.ref.loc12
 // CHECK:STDOUT:   %Cpp.long.as.SubAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc12, @Cpp.long.as.SubAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.specific_fn.b784b6.2]
 // CHECK:STDOUT:   %bound_method.loc12_5.3: <bound method> = bound_method %a.ref.loc12, %Cpp.long.as.SubAssignWith.impl.Op.specific_fn
@@ -2754,15 +2698,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc13: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc13: %.cebf = impl_witness_access constants.%MulAssignWith.impl_witness.0cd, element0 [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.bda43a.2]
 // CHECK:STDOUT:   %bound_method.loc13_5.1: <bound method> = bound_method %a.ref.loc13, %impl.elem0.loc13
-// CHECK:STDOUT:   %ImplicitAs.facet.loc13_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc13_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc13_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc13_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc13_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc13_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc13: <specific function> = specific_function %impl.elem0.loc13, @Cpp.long.as.MulAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.specific_fn.2819fa.1]
 // CHECK:STDOUT:   %bound_method.loc13_5.2: <bound method> = bound_method %a.ref.loc13, %specific_fn.loc13
 // CHECK:STDOUT:   %.loc13_8: %Cpp.long = acquire_value %b.ref.loc13
-// CHECK:STDOUT:   %.loc13_5.3: %Cpp.long.as.MulAssignWith.impl.Op.type.15d976.1 = specific_constant imports.%Core.Op.043, @Cpp.long.as.MulAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.bda43a.1]
-// CHECK:STDOUT:   %Op.ref.loc13: %Cpp.long.as.MulAssignWith.impl.Op.type.15d976.1 = name_ref Op, %.loc13_5.3 [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.bda43a.1]
+// CHECK:STDOUT:   %.loc13_5: %Cpp.long.as.MulAssignWith.impl.Op.type.15d976.1 = specific_constant imports.%Core.Op.043, @Cpp.long.as.MulAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.bda43a.1]
+// CHECK:STDOUT:   %Op.ref.loc13: %Cpp.long.as.MulAssignWith.impl.Op.type.15d976.1 = name_ref Op, %.loc13_5 [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.bda43a.1]
 // CHECK:STDOUT:   %Cpp.long.as.MulAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc13, %Op.ref.loc13
 // CHECK:STDOUT:   %Cpp.long.as.MulAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc13, @Cpp.long.as.MulAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.MulAssignWith.impl.Op.specific_fn.2819fa.2]
 // CHECK:STDOUT:   %bound_method.loc13_5.3: <bound method> = bound_method %a.ref.loc13, %Cpp.long.as.MulAssignWith.impl.Op.specific_fn
@@ -2771,15 +2711,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc14: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc14: %.260 = impl_witness_access constants.%DivAssignWith.impl_witness.64c, element0 [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.a9dc84.2]
 // CHECK:STDOUT:   %bound_method.loc14_5.1: <bound method> = bound_method %a.ref.loc14, %impl.elem0.loc14
-// CHECK:STDOUT:   %ImplicitAs.facet.loc14_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc14_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc14_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc14_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc14_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc14_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc14: <specific function> = specific_function %impl.elem0.loc14, @Cpp.long.as.DivAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.specific_fn.321fd2.1]
 // CHECK:STDOUT:   %bound_method.loc14_5.2: <bound method> = bound_method %a.ref.loc14, %specific_fn.loc14
 // CHECK:STDOUT:   %.loc14_8: %Cpp.long = acquire_value %b.ref.loc14
-// CHECK:STDOUT:   %.loc14_5.3: %Cpp.long.as.DivAssignWith.impl.Op.type.c7e003.1 = specific_constant imports.%Core.Op.f78, @Cpp.long.as.DivAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.a9dc84.1]
-// CHECK:STDOUT:   %Op.ref.loc14: %Cpp.long.as.DivAssignWith.impl.Op.type.c7e003.1 = name_ref Op, %.loc14_5.3 [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.a9dc84.1]
+// CHECK:STDOUT:   %.loc14_5: %Cpp.long.as.DivAssignWith.impl.Op.type.c7e003.1 = specific_constant imports.%Core.Op.f78, @Cpp.long.as.DivAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.a9dc84.1]
+// CHECK:STDOUT:   %Op.ref.loc14: %Cpp.long.as.DivAssignWith.impl.Op.type.c7e003.1 = name_ref Op, %.loc14_5 [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.a9dc84.1]
 // CHECK:STDOUT:   %Cpp.long.as.DivAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc14, %Op.ref.loc14
 // CHECK:STDOUT:   %Cpp.long.as.DivAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc14, @Cpp.long.as.DivAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.DivAssignWith.impl.Op.specific_fn.321fd2.2]
 // CHECK:STDOUT:   %bound_method.loc14_5.3: <bound method> = bound_method %a.ref.loc14, %Cpp.long.as.DivAssignWith.impl.Op.specific_fn
@@ -2788,15 +2724,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc15: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc15: %.0db = impl_witness_access constants.%ModAssignWith.impl_witness.d70, element0 [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.4da72e.2]
 // CHECK:STDOUT:   %bound_method.loc15_5.1: <bound method> = bound_method %a.ref.loc15, %impl.elem0.loc15
-// CHECK:STDOUT:   %ImplicitAs.facet.loc15_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc15_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc15_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc15_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc15_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc15_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc15: <specific function> = specific_function %impl.elem0.loc15, @Cpp.long.as.ModAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.specific_fn.9168fb.1]
 // CHECK:STDOUT:   %bound_method.loc15_5.2: <bound method> = bound_method %a.ref.loc15, %specific_fn.loc15
 // CHECK:STDOUT:   %.loc15_8: %Cpp.long = acquire_value %b.ref.loc15
-// CHECK:STDOUT:   %.loc15_5.3: %Cpp.long.as.ModAssignWith.impl.Op.type.2df2b3.1 = specific_constant imports.%Core.Op.1e6, @Cpp.long.as.ModAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.4da72e.1]
-// CHECK:STDOUT:   %Op.ref.loc15: %Cpp.long.as.ModAssignWith.impl.Op.type.2df2b3.1 = name_ref Op, %.loc15_5.3 [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.4da72e.1]
+// CHECK:STDOUT:   %.loc15_5: %Cpp.long.as.ModAssignWith.impl.Op.type.2df2b3.1 = specific_constant imports.%Core.Op.1e6, @Cpp.long.as.ModAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.4da72e.1]
+// CHECK:STDOUT:   %Op.ref.loc15: %Cpp.long.as.ModAssignWith.impl.Op.type.2df2b3.1 = name_ref Op, %.loc15_5 [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.4da72e.1]
 // CHECK:STDOUT:   %Cpp.long.as.ModAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc15, %Op.ref.loc15
 // CHECK:STDOUT:   %Cpp.long.as.ModAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc15, @Cpp.long.as.ModAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.ModAssignWith.impl.Op.specific_fn.9168fb.2]
 // CHECK:STDOUT:   %bound_method.loc15_5.3: <bound method> = bound_method %a.ref.loc15, %Cpp.long.as.ModAssignWith.impl.Op.specific_fn
@@ -2805,15 +2737,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc17: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc17: %.c72 = impl_witness_access constants.%BitAndAssignWith.impl_witness.759, element0 [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.6a3c9f.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.1: <bound method> = bound_method %a.ref.loc17, %impl.elem0.loc17
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc17_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc17_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc17_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc17_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc17_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc17: <specific function> = specific_function %impl.elem0.loc17, @Cpp.long.as.BitAndAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.specific_fn.68f0ec.1]
 // CHECK:STDOUT:   %bound_method.loc17_5.2: <bound method> = bound_method %a.ref.loc17, %specific_fn.loc17
 // CHECK:STDOUT:   %.loc17_8: %Cpp.long = acquire_value %b.ref.loc17
-// CHECK:STDOUT:   %.loc17_5.3: %Cpp.long.as.BitAndAssignWith.impl.Op.type.3da353.1 = specific_constant imports.%Core.Op.4c1, @Cpp.long.as.BitAndAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.6a3c9f.1]
-// CHECK:STDOUT:   %Op.ref.loc17: %Cpp.long.as.BitAndAssignWith.impl.Op.type.3da353.1 = name_ref Op, %.loc17_5.3 [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.6a3c9f.1]
+// CHECK:STDOUT:   %.loc17_5: %Cpp.long.as.BitAndAssignWith.impl.Op.type.3da353.1 = specific_constant imports.%Core.Op.4c1, @Cpp.long.as.BitAndAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.6a3c9f.1]
+// CHECK:STDOUT:   %Op.ref.loc17: %Cpp.long.as.BitAndAssignWith.impl.Op.type.3da353.1 = name_ref Op, %.loc17_5 [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.6a3c9f.1]
 // CHECK:STDOUT:   %Cpp.long.as.BitAndAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc17, %Op.ref.loc17
 // CHECK:STDOUT:   %Cpp.long.as.BitAndAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc17, @Cpp.long.as.BitAndAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitAndAssignWith.impl.Op.specific_fn.68f0ec.2]
 // CHECK:STDOUT:   %bound_method.loc17_5.3: <bound method> = bound_method %a.ref.loc17, %Cpp.long.as.BitAndAssignWith.impl.Op.specific_fn
@@ -2822,15 +2750,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc18: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc18: %.e59 = impl_witness_access constants.%BitOrAssignWith.impl_witness.024, element0 [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.622015.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.1: <bound method> = bound_method %a.ref.loc18, %impl.elem0.loc18
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc18_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc18_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc18_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc18_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc18_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc18: <specific function> = specific_function %impl.elem0.loc18, @Cpp.long.as.BitOrAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.specific_fn.111aa6.1]
 // CHECK:STDOUT:   %bound_method.loc18_5.2: <bound method> = bound_method %a.ref.loc18, %specific_fn.loc18
 // CHECK:STDOUT:   %.loc18_8: %Cpp.long = acquire_value %b.ref.loc18
-// CHECK:STDOUT:   %.loc18_5.3: %Cpp.long.as.BitOrAssignWith.impl.Op.type.0ce70b.1 = specific_constant imports.%Core.Op.255, @Cpp.long.as.BitOrAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.622015.1]
-// CHECK:STDOUT:   %Op.ref.loc18: %Cpp.long.as.BitOrAssignWith.impl.Op.type.0ce70b.1 = name_ref Op, %.loc18_5.3 [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.622015.1]
+// CHECK:STDOUT:   %.loc18_5: %Cpp.long.as.BitOrAssignWith.impl.Op.type.0ce70b.1 = specific_constant imports.%Core.Op.255, @Cpp.long.as.BitOrAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.622015.1]
+// CHECK:STDOUT:   %Op.ref.loc18: %Cpp.long.as.BitOrAssignWith.impl.Op.type.0ce70b.1 = name_ref Op, %.loc18_5 [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.622015.1]
 // CHECK:STDOUT:   %Cpp.long.as.BitOrAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc18, %Op.ref.loc18
 // CHECK:STDOUT:   %Cpp.long.as.BitOrAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc18, @Cpp.long.as.BitOrAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitOrAssignWith.impl.Op.specific_fn.111aa6.2]
 // CHECK:STDOUT:   %bound_method.loc18_5.3: <bound method> = bound_method %a.ref.loc18, %Cpp.long.as.BitOrAssignWith.impl.Op.specific_fn
@@ -2839,15 +2763,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc19: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc19: %.8dd = impl_witness_access constants.%BitXorAssignWith.impl_witness.aa6, element0 [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.04f600.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.1: <bound method> = bound_method %a.ref.loc19, %impl.elem0.loc19
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc19_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc19_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc19_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc19_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc19_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc19: <specific function> = specific_function %impl.elem0.loc19, @Cpp.long.as.BitXorAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.specific_fn.3f9959.1]
 // CHECK:STDOUT:   %bound_method.loc19_5.2: <bound method> = bound_method %a.ref.loc19, %specific_fn.loc19
 // CHECK:STDOUT:   %.loc19_8: %Cpp.long = acquire_value %b.ref.loc19
-// CHECK:STDOUT:   %.loc19_5.3: %Cpp.long.as.BitXorAssignWith.impl.Op.type.e5a8db.1 = specific_constant imports.%Core.Op.721, @Cpp.long.as.BitXorAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.04f600.1]
-// CHECK:STDOUT:   %Op.ref.loc19: %Cpp.long.as.BitXorAssignWith.impl.Op.type.e5a8db.1 = name_ref Op, %.loc19_5.3 [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.04f600.1]
+// CHECK:STDOUT:   %.loc19_5: %Cpp.long.as.BitXorAssignWith.impl.Op.type.e5a8db.1 = specific_constant imports.%Core.Op.721, @Cpp.long.as.BitXorAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.04f600.1]
+// CHECK:STDOUT:   %Op.ref.loc19: %Cpp.long.as.BitXorAssignWith.impl.Op.type.e5a8db.1 = name_ref Op, %.loc19_5 [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.04f600.1]
 // CHECK:STDOUT:   %Cpp.long.as.BitXorAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc19, %Op.ref.loc19
 // CHECK:STDOUT:   %Cpp.long.as.BitXorAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc19, @Cpp.long.as.BitXorAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.BitXorAssignWith.impl.Op.specific_fn.3f9959.2]
 // CHECK:STDOUT:   %bound_method.loc19_5.3: <bound method> = bound_method %a.ref.loc19, %Cpp.long.as.BitXorAssignWith.impl.Op.specific_fn
@@ -2856,15 +2776,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc20: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc20: %.b79 = impl_witness_access constants.%LeftShiftAssignWith.impl_witness.f66, element0 [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.a52008.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.1: <bound method> = bound_method %a.ref.loc20, %impl.elem0.loc20
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc20_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc20_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc20_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc20_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc20_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc20: <specific function> = specific_function %impl.elem0.loc20, @Cpp.long.as.LeftShiftAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.specific_fn.f6ef56.1]
 // CHECK:STDOUT:   %bound_method.loc20_5.2: <bound method> = bound_method %a.ref.loc20, %specific_fn.loc20
 // CHECK:STDOUT:   %.loc20_9: %Cpp.long = acquire_value %b.ref.loc20
-// CHECK:STDOUT:   %.loc20_5.3: %Cpp.long.as.LeftShiftAssignWith.impl.Op.type.4f919d.1 = specific_constant imports.%Core.Op.45d, @Cpp.long.as.LeftShiftAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.a52008.1]
-// CHECK:STDOUT:   %Op.ref.loc20: %Cpp.long.as.LeftShiftAssignWith.impl.Op.type.4f919d.1 = name_ref Op, %.loc20_5.3 [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.a52008.1]
+// CHECK:STDOUT:   %.loc20_5: %Cpp.long.as.LeftShiftAssignWith.impl.Op.type.4f919d.1 = specific_constant imports.%Core.Op.45d, @Cpp.long.as.LeftShiftAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.a52008.1]
+// CHECK:STDOUT:   %Op.ref.loc20: %Cpp.long.as.LeftShiftAssignWith.impl.Op.type.4f919d.1 = name_ref Op, %.loc20_5 [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.a52008.1]
 // CHECK:STDOUT:   %Cpp.long.as.LeftShiftAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc20, %Op.ref.loc20
 // CHECK:STDOUT:   %Cpp.long.as.LeftShiftAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc20, @Cpp.long.as.LeftShiftAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.LeftShiftAssignWith.impl.Op.specific_fn.f6ef56.2]
 // CHECK:STDOUT:   %bound_method.loc20_5.3: <bound method> = bound_method %a.ref.loc20, %Cpp.long.as.LeftShiftAssignWith.impl.Op.specific_fn
@@ -2873,15 +2789,11 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %b.ref.loc21: ref %Cpp.long = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc21: %.4c4 = impl_witness_access constants.%RightShiftAssignWith.impl_witness.eea, element0 [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.98ab16.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.1: <bound method> = bound_method %a.ref.loc21, %impl.elem0.loc21
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.1: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc21_5.1: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc21_5.1 [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc21_5.2: %ImplicitAs.type.9a8 = facet_value constants.%Cpp.long, (constants.%ImplicitAs.impl_witness.734) [concrete = constants.%ImplicitAs.facet.6ce]
-// CHECK:STDOUT:   %.loc21_5.2: %ImplicitAs.type.9a8 = converted constants.%Cpp.long, %ImplicitAs.facet.loc21_5.2 [concrete = constants.%ImplicitAs.facet.6ce]
 // CHECK:STDOUT:   %specific_fn.loc21: <specific function> = specific_function %impl.elem0.loc21, @Cpp.long.as.RightShiftAssignWith.impl.Op.1(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.specific_fn.84f79a.1]
 // CHECK:STDOUT:   %bound_method.loc21_5.2: <bound method> = bound_method %a.ref.loc21, %specific_fn.loc21
 // CHECK:STDOUT:   %.loc21_9: %Cpp.long = acquire_value %b.ref.loc21
-// CHECK:STDOUT:   %.loc21_5.3: %Cpp.long.as.RightShiftAssignWith.impl.Op.type.9b7eaa.1 = specific_constant imports.%Core.Op.54c, @Cpp.long.as.RightShiftAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.98ab16.1]
-// CHECK:STDOUT:   %Op.ref.loc21: %Cpp.long.as.RightShiftAssignWith.impl.Op.type.9b7eaa.1 = name_ref Op, %.loc21_5.3 [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.98ab16.1]
+// CHECK:STDOUT:   %.loc21_5: %Cpp.long.as.RightShiftAssignWith.impl.Op.type.9b7eaa.1 = specific_constant imports.%Core.Op.54c, @Cpp.long.as.RightShiftAssignWith.impl(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.98ab16.1]
+// CHECK:STDOUT:   %Op.ref.loc21: %Cpp.long.as.RightShiftAssignWith.impl.Op.type.9b7eaa.1 = name_ref Op, %.loc21_5 [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.98ab16.1]
 // CHECK:STDOUT:   %Cpp.long.as.RightShiftAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref.loc21, %Op.ref.loc21
 // CHECK:STDOUT:   %Cpp.long.as.RightShiftAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref.loc21, @Cpp.long.as.RightShiftAssignWith.impl.Op.2(constants.%ImplicitAs.facet.6ce) [concrete = constants.%Cpp.long.as.RightShiftAssignWith.impl.Op.specific_fn.84f79a.2]
 // CHECK:STDOUT:   %bound_method.loc21_5.3: <bound method> = bound_method %a.ref.loc21, %Cpp.long.as.RightShiftAssignWith.impl.Op.specific_fn
@@ -3383,14 +3295,10 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %int_1.loc9: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc9_5: %.0be = impl_witness_access constants.%AddAssignWith.impl_witness.f8c, element0 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.fc3335.2]
 // CHECK:STDOUT:   %bound_method.loc9_5.1: <bound method> = bound_method %a.ref, %impl.elem0.loc9_5
-// CHECK:STDOUT:   %ImplicitAs.facet.loc9_5.1: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc9_5.1: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc9_5.1 [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %ImplicitAs.facet.loc9_5.2: %ImplicitAs.type.9a8 = facet_value Core.IntLiteral, (constants.%ImplicitAs.impl_witness.640) [concrete = constants.%ImplicitAs.facet]
-// CHECK:STDOUT:   %.loc9_5.2: %ImplicitAs.type.9a8 = converted Core.IntLiteral, %ImplicitAs.facet.loc9_5.2 [concrete = constants.%ImplicitAs.facet]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc9_5, @Cpp.long.as.AddAssignWith.impl.Op.1(constants.%ImplicitAs.facet) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.specific_fn.024d80.1]
 // CHECK:STDOUT:   %bound_method.loc9_5.2: <bound method> = bound_method %a.ref, %specific_fn
-// CHECK:STDOUT:   %.loc9_5.3: %Cpp.long.as.AddAssignWith.impl.Op.type.a87ac2.1 = specific_constant imports.%Core.Op.5e2, @Cpp.long.as.AddAssignWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.fc3335.1]
-// CHECK:STDOUT:   %Op.ref: %Cpp.long.as.AddAssignWith.impl.Op.type.a87ac2.1 = name_ref Op, %.loc9_5.3 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.fc3335.1]
+// CHECK:STDOUT:   %.loc9_5: %Cpp.long.as.AddAssignWith.impl.Op.type.a87ac2.1 = specific_constant imports.%Core.Op.5e2, @Cpp.long.as.AddAssignWith.impl(constants.%ImplicitAs.facet) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.fc3335.1]
+// CHECK:STDOUT:   %Op.ref: %Cpp.long.as.AddAssignWith.impl.Op.type.a87ac2.1 = name_ref Op, %.loc9_5 [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.fc3335.1]
 // CHECK:STDOUT:   %Cpp.long.as.AddAssignWith.impl.Op.bound: <bound method> = bound_method %a.ref, %Op.ref
 // CHECK:STDOUT:   %Cpp.long.as.AddAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref, @Cpp.long.as.AddAssignWith.impl.Op.2(constants.%ImplicitAs.facet) [concrete = constants.%Cpp.long.as.AddAssignWith.impl.Op.specific_fn.024d80.2]
 // CHECK:STDOUT:   %bound_method.loc9_5.3: <bound method> = bound_method %a.ref, %Cpp.long.as.AddAssignWith.impl.Op.specific_fn

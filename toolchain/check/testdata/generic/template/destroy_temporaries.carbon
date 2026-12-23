@@ -2298,8 +2298,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %V.ref: %HasV.assoc_type = name_ref V, @HasV.WithSelf.%assoc0 [concrete = constants.%assoc0.703]
 // CHECK:STDOUT:       %impl.elem0.loc28_37.1: @Pack.%.loc28_37 (%.9d2) = impl_witness_access constants.%HasV.lookup_impl_witness.51a, element0 [symbolic = %impl.elem0.loc28_37.2 (constants.%impl.elem0.f6f)]
 // CHECK:STDOUT:       %bound_method.loc28_37: <bound method> = bound_method %.loc28_31.5, %impl.elem0.loc28_37.1
-// CHECK:STDOUT:       %.loc28_40.1: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc26_67.2 (constants.%.95b)]
-// CHECK:STDOUT:       %.loc28_40.2: %HasV.type = converted constants.%as_type.798, constants.%.95b [symbolic = %.loc26_67.2 (constants.%.95b)]
 // CHECK:STDOUT:       %specific_impl_fn.loc28_37.1: <specific function> = specific_impl_function %impl.elem0.loc28_37.1, @HasV.WithSelf.V(constants.%.95b) [symbolic = %specific_impl_fn.loc28_37.2 (constants.%specific_impl_fn.a84)]
 // CHECK:STDOUT:       %bound_method.loc28_40: <bound method> = bound_method %.loc28_31.5, %specific_impl_fn.loc28_37.1
 // CHECK:STDOUT:       %HasV.WithSelf.V.call: init %i32 = call %bound_method.loc28_40(%.loc28_31.5)

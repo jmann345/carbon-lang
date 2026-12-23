@@ -717,9 +717,10 @@ static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
 // `Buf(T)`'s impl, which is in every file's import set through the prelude, put
 // every class outside the trivially-destructible set (`i32` included, since it
 // is the class `Int(32)`), breaking the union field rule and the C++ export
-// predicate. Known same-file ordering hole: an impl textually after the class's
-// first clang completion is not yet in the local store when this scan runs,
-// where real lookup would poison and diagnose the use-before-declaration.
+// predicate. An impl textually after the class's first clang completion is not
+// yet in the local store when this scan runs. Completing the class also looks
+// up its destruction (`CarbonExternalASTSource::CompleteType`), so such an impl
+// is diagnosed as one that follows a use.
 //
 // This is the EXPORT predicate's scan, deliberately broader than the destroy
 // lookup's own yield (`GetDestroyFormatForOneType`, which asks impl lookup for
@@ -791,13 +792,16 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
       continue;
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
-    if (outside_core_only &&
-        import_sem_ir.package_id() == PackageNameId::Core) {
-      continue;
-    }
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreDestroyImplInFile(import_sem_ir,
                                    impl.interface.interface_id)) {
+        continue;
+      }
+      // Any file can hold the prelude's impls, as imports.
+      bool impl_in_core =
+          SemIR::GetCanonicalFileAndInstId(&import_sem_ir, impl.first_decl_id())
+              .first->package_id() == PackageNameId::Core;
+      if (outside_core_only && impl_in_core) {
         continue;
       }
       auto impl_self_const_id =
@@ -813,7 +817,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
         if (impl_self_const_id.is_symbolic()) {
           // A blanket impl covers every class, except the prelude's `no_op`
           // default.
-          if (import_sem_ir.package_id() == PackageNameId::Core) {
+          if (impl_in_core) {
             continue;
           }
           return true;

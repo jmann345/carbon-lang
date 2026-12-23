@@ -47,6 +47,7 @@
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/operator.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/diagnostics/emitter.h"
@@ -731,7 +732,19 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
+    if (IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
+      // From here on, C++ relies on the class needing no destruction. This
+      // lookup makes a `Core.DestroyImpl` impl that follows an error. That
+      // error points at the C++ code, or at the class if no C++ is being
+      // parsed.
+      auto& parser = context_->cpp_context()->parser();
+      auto loc_id = parser.getCurToken().is(clang::tok::eof)
+                        ? SemIR::LocId(class_info.first_decl_id())
+                        : GetCurrentCppLocId();
+      context_->inst_block_stack().Push();
+      LookupTrivialDestroy(*context_, loc_id, class_type_id);
+      context_->inst_block_stack().PopAndDiscard();
+    } else {
       class_decl->addDecl(
           ExportDestructorToCpp(*context_, class_info, class_decl));
     }

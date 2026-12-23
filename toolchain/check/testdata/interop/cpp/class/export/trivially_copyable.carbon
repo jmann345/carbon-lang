@@ -80,3 +80,30 @@ class Meters {
 fn G() {
   var unused m: Cpp.atomic(Meters);
 }
+
+// --- destroys_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class Vec2 {
+  var x: i32;
+  var y: i32;
+}
+
+// This imports the impls of `Core.DestroyImpl` from the prelude into this file.
+fn F() {
+  var unused v: Vec2 = {.x = 1, .y = 2};
+}
+
+// --- import_after_destruction.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "destroys_object";
+import Cpp library "atomic.h";
+
+// The prelude's impls in the library above are not the program's own, so the
+// class is trivially copyable here as well.
+fn G() {
+  var unused a: Cpp.atomic(Vec2);
+}

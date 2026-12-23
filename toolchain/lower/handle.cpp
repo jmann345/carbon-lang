@@ -432,7 +432,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::ReturnSlot inst) -> void {
-  context.SetLocal(inst_id, context.GetValue(inst.storage_id));
+  context.ForwardValue(inst_id, inst.storage_id);
 }
 
 // Returns how the function being lowered returns its result, as determined
@@ -570,8 +570,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 
     case ReturnKind::InPlace: {
       auto result_type = context.GetTypeIdOfInst(inst.expr_id);
-      CARBON_CHECK(context.GetValueRepr(result_type).repr.kind ==
-                       SemIR::ValueRepr::Pointer,
+      CARBON_CHECK(context.GetValueRepr(result_type).repr.kind !=
+                       SemIR::ValueRepr::Custom,
                    "TODO: Add support for ReturnExpr with custom value repr");
       context.InitializeStorage(result_type, inst.dest_id, inst.expr_id);
       context.builder().CreateRetVoid();
@@ -639,9 +639,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.LowerBlockContents(inst.block_id);
   // In a template's specific, the result can be an in-place initializer,
   // which has no value; see the `SpecificInst` case above.
-  if (auto* value = context.GetValue(inst.result_id, /*require_value=*/false)) {
-    context.SetLocal(inst_id, value);
-  }
+  context.ForwardValue(inst_id, inst.result_id, /*require_value=*/false);
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,

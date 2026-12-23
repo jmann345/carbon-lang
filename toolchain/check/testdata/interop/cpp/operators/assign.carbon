@@ -1692,19 +1692,17 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T.loc15_14.1) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.0c13a8.2)]
-// CHECK:STDOUT:   %.loc17_9.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc15_14.1 [symbolic = %.loc17_9.3 (constants.%.212)]
+// CHECK:STDOUT:   %.loc17_9: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %T.loc15_14.1 [symbolic = %.loc17_9 (constants.%.212)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc15_14.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.f23)]
-// CHECK:STDOUT:   %impl.elem0.loc17_9.2: @CopyInto.%.loc17_9.3 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:   %impl.elem0.loc17_9.2: @CopyInto.%.loc17_9 (%.212) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc17_9.2: <specific function> = specific_impl_function %impl.elem0.loc17_9.2, @Copy.WithSelf.Op(%T.loc15_14.1) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type), %src.param: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref src, %src
-// CHECK:STDOUT:     %impl.elem0.loc17_9.1: @CopyInto.%.loc17_9.3 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
+// CHECK:STDOUT:     %impl.elem0.loc17_9.1: @CopyInto.%.loc17_9 (%.212) = impl_witness_access constants.%Copy.lookup_impl_witness.f23, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.8b3)]
 // CHECK:STDOUT:     %bound_method.loc17_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc17_9.1
-// CHECK:STDOUT:     %.loc17_9.1: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc15_14.1 (constants.%T.dd2)]
-// CHECK:STDOUT:     %.loc17_9.2: %Copy.type = converted constants.%T.as_type, constants.%T.dd2 [symbolic = %T.loc15_14.1 (constants.%T.dd2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc17_9.1: <specific function> = specific_impl_function %impl.elem0.loc17_9.1, @Copy.WithSelf.Op(constants.%T.dd2) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a27)]
 // CHECK:STDOUT:     %bound_method.loc17_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc17_9.1
 // CHECK:STDOUT:     %.loc17_7: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = assign_storage %dst.ref
@@ -1739,7 +1737,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.b8b
-// CHECK:STDOUT:   %.loc17_9.3 => constants.%.384
+// CHECK:STDOUT:   %.loc17_9 => constants.%.384
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.d0d
 // CHECK:STDOUT:   %impl.elem0.loc17_9.2 => constants.%C.Op
 // CHECK:STDOUT:   %specific_impl_fn.loc17_9.2 => constants.%C.Op

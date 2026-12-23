@@ -220,6 +220,21 @@ class DeductionContext {
   }
 
  private:
+  // Returns whether the value of the generic parameter with the given index is
+  // to be deduced from the types of the arguments: the parameter does not
+  // belong to the enclosing specific, and no argument was specified for it.
+  auto IsDeduced(SemIR::CompileTimeBindIndex index) const -> bool {
+    return index.has_value() && index >= first_deduced_index_ &&
+           !non_deduced_indexes_[index.index - first_deduced_index_.index];
+  }
+
+  // Returns whether `Deduce` can deduce a generic argument by matching the
+  // value of `param_id` against the value of an argument. This is false for a
+  // constant or a parameter that has nothing to deduce, and for forms that
+  // `Deduce` doesn't match. It looks only at the outermost form: `Deduce` asks
+  // again for the operands of a compound form when it reaches them.
+  auto CanDeduceFromValue(SemIR::InstId param_id) const -> bool;
+
   auto ConvertBindingArg(SemIR::InstId binding_id, SemIR::InstId arg_id,
                          SemIR::TypeId type_id) -> SemIR::InstId;
 
@@ -345,6 +360,31 @@ DeductionContext::DeductionContext(Context* context, SemIR::LocId loc_id,
                               first_deduced_index_.index);
 }
 
+auto DeductionContext::CanDeduceFromValue(SemIR::InstId param_id) const
+    -> bool {
+  auto const_id = context().constant_values().Get(param_id);
+  if (!const_id.has_value()) {
+    return false;
+  }
+  auto const_inst =
+      context().insts().Get(context().constant_values().GetInstId(const_id));
+  if (const_inst.Is<SemIR::SymbolicBindingPattern>()) {
+    return true;
+  }
+  if (!const_id.is_symbolic()) {
+    return false;
+  }
+  if (auto bind = const_inst.TryAs<SemIR::SymbolicBinding>()) {
+    return IsDeduced(
+        context().entity_names().Get(bind->entity_name_id).bind_index());
+  }
+  // An expression that `Deduce` does not match operand by operand, such as an
+  // associated constant `T.(I.X)`, does not determine the parameters that it
+  // refers to.
+  return const_inst.Is<SemIR::SpliceInst>() ||
+         const_inst.kind().deduce_through();
+}
+
 auto DeductionContext::Deduce() -> bool {
   while (!worklist_.Done()) {
     auto [param_id, arg_id, want_value, param_loc_id] = worklist_.PopNext();
@@ -352,9 +392,6 @@ auto DeductionContext::Deduce() -> bool {
     if (param_id == SemIR::ErrorInst::InstId) {
       return false;
     }
-    // TODO: Bail out if there's nothing to deduce: if we're not in a pattern
-    // and the parameter doesn't have a symbolic constant value.
-
     auto param = context().insts().Get(param_id);
     auto param_type_id = param.type_id();
     if (param_type_id == SemIR::ErrorInst::TypeId) {
@@ -384,6 +421,13 @@ auto DeductionContext::Deduce() -> bool {
           context().types().GetTypeInstId(
               context().insts().Get(arg_id).type_id()),
           /*want_value=*/true);
+    } else if (!CanDeduceFromValue(param_id)) {
+      // There's nothing to deduce here, so don't require the argument to have
+      // the type of the parameter. For example, if `param_id` is a parameter
+      // `T: Z` of the enclosing class, and so the type of a function parameter
+      // `x: T` is already known, the type of the argument for `x` doesn't need
+      // to implement `Z`: the argument is converted to the type of `x` later.
+      continue;
     } else if (want_value) {
       // The argument (e.g. a TupleLiteral of types) may be convertible to a
       // compile-time value (e.g. TupleType) that we can decompose further.
@@ -456,8 +500,7 @@ auto DeductionContext::Deduce() -> bool {
       case CARBON_KIND(SemIR::SymbolicBinding bind): {
         auto& entity_name = context().entity_names().Get(bind.entity_name_id);
         auto index = entity_name.bind_index();
-        if (!index.has_value() || index < first_deduced_index_ ||
-            non_deduced_indexes_[index.index - first_deduced_index_.index]) {
+        if (!IsDeduced(index)) {
           break;
         }
 

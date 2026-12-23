@@ -108,11 +108,13 @@ comment block:
     newlines (each line newline-terminated). Note `Core.Print(x)` prints
     `<int>\n`.
 -   `COMPILE-ARGS` is whitespace-split and inserted into the `carbon compile`
-    command line right after `compile` (before the runner's own `--output` /
-    `--output-last-input-only` flags). Programs use it to pin a per-program
+    command line after the flags of the run (`--extra-compile-arg`), so that it
+    wins over them, and before the runner's own `--output` /
+    `--output-last-input-only` flags. Programs use it to pin a per-program
     compile configuration — for example `--cpp-exceptions=none` for the
-    error-handling boundary programs. A program whose flags the driver does not
-    know yet is a `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
+    error-handling boundary programs. A flag for the LLVM verifier is an error.
+    A program whose flags the driver does not know yet is a
+    `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
@@ -125,12 +127,12 @@ comment block:
     that had to pass, or changing its `<status>`, needs an
     `ALLOW-ORACLE-CHANGE:` trailer. `COMPILE-FAIL` and `RUN-FAIL` do not tell a
     crash or a timeout from an ordinary failure; the detail of the result does.
-    The program must fail in the same way every time, with and without
-    `--optimize=speed`: the gate runs without it, `deep-verify` with it. A
-    defect that does not is no known failure: give it a program that shows a
-    stable part of it. Both runs use an optimized toolchain without LLVM's
-    assertions, so a defect that only an assertion shows belongs in a golden
-    test.
+    The program must fail in the same way every time and at every optimization
+    level: the gate runs it with the default, `none` and `speed`. For a defect
+    that differs between the levels, name one with `COMPILE-ARGS`, which a run
+    keeps, for example `--optimize=none`. All runs use an optimized toolchain
+    without LLVM's assertions, so a defect that only an assertion shows belongs
+    in a golden test.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.

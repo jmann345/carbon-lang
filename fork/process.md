@@ -47,7 +47,9 @@ write yourself.
 ## What a review allows
 
 -   **`PASS`:** merge. Its `FIX` findings are done first (tests, comments, text,
-    records); one reply says how. Its `MINOR` findings are optional.
+    records); one reply says how. Its `MINOR` findings are optional. A defect
+    that it names under "Open" gets a known-failure program, there or in the
+    next pull request.
 -   **`REVISE`:** the behaviour is wrong, or a test that is needed to know it is
     missing or wrong. Fix the cause in new commits and get a new review. After a
     second `REVISE`, cut the change down to the part that holds and land that,

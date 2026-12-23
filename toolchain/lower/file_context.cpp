@@ -910,7 +910,9 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   }
 
   // Add local variables for the SemIR parameters that aren't LLVM parameters.
-  // These shouldn't actually be used, so they're set to poison values.
+  // These shouldn't actually be used, so they're set to poison values. The
+  // exception is the return slot of a specific that returns by copy: a generic
+  // can use it, for example for a `returned var`, so it gets storage on demand.
   for (auto [llvm_index, index] :
        llvm::enumerate(function_info->unused_param_indices)) {
     auto param_id = call_param_ids[index.index];

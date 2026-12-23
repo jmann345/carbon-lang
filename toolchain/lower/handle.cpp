@@ -146,7 +146,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     } else if (source_repr.kind == SemIR::ValueRepr::Copy &&
                target_repr.kind == SemIR::ValueRepr::Pointer) {
       CheckCopyValueIsObject(context, source_type, source_repr);
-      auto* storage = context.CreateAlloca(target_type);
+      auto* storage = context.CreateStorage(target_type);
       context.StoreObject(source_type, value, storage);
       value = storage;
     } else {
@@ -174,7 +174,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::AssignStorage inst) -> void {
   auto type = context.GetTypeIdOfInst(inst_id);
   context.SetLocal(inst_id, context.IsAssignedThroughTemporary(type)
-                                ? context.CreateAlloca(type, "assign.temp")
+                                ? context.CreateStorage(type, "assign.temp")
                                 : context.GetValue(inst.lhs_id));
 }
 
@@ -234,6 +234,19 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   if (!global_var) {
     return;
   }
+
+  // The address of a global variable, or of an object that `__global_init`
+  // creates, is a constant unless it depends on the thread or on a DLL. The
+  // binding then needs no store, and an initializer that runs earlier, such as
+  // one of another file, finds the object.
+  if (auto* constant = dyn_cast<llvm::Constant>(value);
+      constant && !constant->isThreadDependent() &&
+      !constant->isDLLImportDependent()) {
+    global_var->setInitializer(constant);
+    // A binding is immutable.
+    global_var->setConstant(true);
+    return;
+  }
   global_var->setInitializer(
       llvm::Constant::getNullValue(global_var->getValueType()));
 
@@ -247,17 +260,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   auto value_rep = SemIR::ValueRepr::ForType(context.sem_ir(), inst.type_id);
   switch (value_rep.kind) {
     case SemIR::ValueRepr::Copy:
+    case SemIR::ValueRepr::Pointer:
       context.StoreObject(
           {.file = &context.sem_ir(), .type_id = value_rep.type_id}, value,
           global_var);
       break;
-    case SemIR::ValueRepr::Pointer: {
-      auto pointee_type_id = context.sem_ir().GetPointeeType(value_rep.type_id);
-      context.CopyObject(
-          {.file = &context.sem_ir(), .type_id = pointee_type_id}, value,
-          global_var);
-      break;
-    }
     default:
       CARBON_FATAL("Unexpected value repr for global binding: {0}", inst);
   }
@@ -299,13 +306,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
               {.file = canonical_ir, .type_id = canonical_binding.type_id})));
       break;
     case SemIR::ValueRepr::Copy:
+    case SemIR::ValueRepr::Pointer:
       context.SetLocal(inst_id,
                        context.LoadObject(
                            {.file = canonical_ir, .type_id = value_rep.type_id},
                            global_var));
-      break;
-    case SemIR::ValueRepr::Pointer:
-      context.SetLocal(inst_id, global_var);
       break;
     case SemIR::ValueRepr::Custom:
       CARBON_FATAL("TODO: Support global binding with custom value repr");
@@ -705,7 +710,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::VarStorage /* inst */) -> void {
   context.SetLocal(inst_id,
-                   context.CreateAlloca(context.GetTypeIdOfInst(inst_id)));
+                   context.CreateStorage(context.GetTypeIdOfInst(inst_id)));
 }
 
 }  // namespace Carbon::Lower

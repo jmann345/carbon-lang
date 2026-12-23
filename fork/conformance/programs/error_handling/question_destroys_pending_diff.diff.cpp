@@ -79,11 +79,26 @@ static auto Assigned(int id) -> void {
 static auto Result(int id) -> void {
   [[maybe_unused]] Inner result = {Make(1), Find(id)};
 }
+static auto CallInResult(int id) -> void {
+  [[maybe_unused]] Inner result = {Make(1), Use(Make(2), Make(3), Find(id))};
+}
+static auto MethodInResult(int id) -> void {
+  [[maybe_unused]] Inner result = {Make(1), Make(2).Get(Find(id))};
+}
 
 static auto Try(auto (*function)(int)->void, int id) -> void {
   try {
     function(id);
   } catch (const Failure&) {
+  }
+}
+
+// The caller of a function with a result gets another one if it fails.
+static auto TryResult(auto (*function)(int)->void, int id) -> void {
+  try {
+    function(id);
+  } catch (const Failure&) {
+    Make(9);
   }
 }
 
@@ -101,21 +116,21 @@ static auto Common(int id) -> void {
   std::printf("105\n");
   Try(Arm, id);
   std::printf("106\n");
-  try {
-    Result(id);
-  } catch (const Failure&) {
-    Make(9);
-  }
+  TryResult(Result, id);
+  std::printf("107\n");
+  TryResult(CallInResult, id);
+  std::printf("108\n");
+  TryResult(MethodInResult, id);
 }
 
 auto main() -> int {
   Common(5);
   Common(2);
-  std::printf("107\n");
-  Try(NestedCalls, 2);
-  std::printf("108\n");
-  Try(Operand, 2);
   std::printf("109\n");
+  Try(NestedCalls, 2);
+  std::printf("110\n");
+  Try(Operand, 2);
+  std::printf("111\n");
   Try(Assigned, 2);
   return 0;
 }

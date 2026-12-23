@@ -2,6 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <algorithm>
 #include <optional>
 
 #include "toolchain/check/action.h"
@@ -133,18 +134,6 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   return ConvertToValueExpr(context, element_id);
 }
 
-namespace {
-// The objects that the expressions around a `?` have made before it, in the
-// order in which they were made.
-struct PendingObjects {
-  // The parts of a literal that is the operand of a `return`. They are in the
-  // storage of the function's result, which the early return needs.
-  llvm::SmallVector<PendingObject> returned;
-  // The others.
-  llvm::SmallVector<PendingObject> other;
-};
-}  // namespace
-
 // Appends to `pending` the objects that `operand_ids` have made: the operands
 // that are initializing expressions, or can be in a specific, and such elements
 // of literals. Leaves out an object whose destruction does nothing.
@@ -175,12 +164,26 @@ static auto AppendPendingObjects(Context& context,
   }
 }
 
-// Finds the objects that are pending where a `?` is checked. An expression that
-// is not finished is held by the node stack: its evaluated operands are there,
-// from the start of the statement on, and the arguments of a call and the
-// elements of a literal are in the list that belongs to its start node. An
+// Describes the early return of the `?` that is being checked. An expression
+// that is not finished is held by the node stack: its evaluated operands are
+// there, from the start of the statement on, and the arguments of a call and
+// the elements of a literal are in the list that belongs to its start node. An
 // object that is in none of these has been converted, and has a cleanup.
-static auto FindPendingObjects(Context& context) -> PendingObjects {
+//
+// What was evaluated last before the operand of the `?` is one of these
+// instructions too, or the callee of an open call. That tells the temporaries
+// of the operand itself, which come later, from the others. They have to
+// outlive the call of `FromBreak`, because the payload of `Break` can refer to
+// them. The operand cannot name a temporary of an expression around it.
+static auto GetEarlyReturn(Context& context) -> EarlyReturn {
+  EarlyReturn early_return;
+  auto set_last = [&](SemIR::InstId inst_id) {
+    if (inst_id.has_value()) {
+      early_return.last_index = std::max(early_return.last_index,
+                                         context.insts().GetRawIndex(inst_id));
+    }
+  };
+
   // An open call or literal with its operands, or the operand of an operator.
   struct OpenNode {
     Parse::NodeKind kind;
@@ -191,6 +194,7 @@ static auto FindPendingObjects(Context& context) -> PendingObjects {
   bool in_return = false;
   context.node_stack().VisitFromTop(
       [&](Parse::NodeKind kind, SemIR::InstId inst_id) {
+        set_last(inst_id);
         switch (kind) {
           case Parse::NodeKind::CallExprStart:
           case Parse::NodeKind::StructLiteralStart:
@@ -219,7 +223,6 @@ static auto FindPendingObjects(Context& context) -> PendingObjects {
 
   // From the outermost node in. The elements of a literal are initialized where
   // the literal is, and so are those of the literals in it.
-  PendingObjects pending;
   auto lhs_id = SemIR::InstId::None;
   for (const auto& [kind, operand_ids] : llvm::reverse(open_nodes)) {
     if (kind != Parse::NodeKind::StructLiteralStart &&
@@ -227,8 +230,12 @@ static auto FindPendingObjects(Context& context) -> PendingObjects {
       in_return = false;
       lhs_id = SemIR::InstId::None;
     }
-    AppendPendingObjects(context, operand_ids, lhs_id,
-                         in_return ? pending.returned : pending.other);
+    AppendPendingObjects(context, operand_ids, lhs_id, early_return.pending);
+    if (in_return && !early_return.pending.empty()) {
+      early_return.first_part_index =
+          context.insts().GetRawIndex(early_return.pending.front().init_id);
+    }
+    llvm::for_each(operand_ids, set_last);
     // Only a durable reference can be assigned to.
     if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
       auto category =
@@ -239,7 +246,7 @@ static auto FindPendingObjects(Context& context) -> PendingObjects {
       }
     }
   }
-  return pending;
+  return early_return;
 }
 
 // Diagnoses the enclosing-context requirements of `?` before any inst is
@@ -512,25 +519,22 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // retained, and `BuildReturnWithExpr` still terminates the block on that
   // path. The argument conversion in `PerformCall` is the `ImplicitAs` error
   // conversion; `BuildReturnWithExpr` forwards the initializing call result
-  // into the return slot and discharges every enclosing cleanup
-  // (`AddReturnInstWithCleanups`) — the continue path discharges the same set
-  // at statement end, and the paths are exclusive. The temporaries of the break
-  // block itself, such as the converted error, exist only on this path, so the
-  // block has a cleanup scope of its own.
-  //
-  // An object that the expressions around the `?` have made, such as an earlier
-  // argument in `F(MakeClass(), expr?)`, gets its cleanup only when it is
-  // converted, on the continue path, so the early return destroys it here.
-  auto pending = FindPendingObjects(context);
+  // into the return slot and destroys every object of the function that exists
+  // (`AddReturnInstWithCleanups`). That includes each `PendingObject` of the
+  // expressions around the `?`, such as an earlier argument in `F(MakeClass(),
+  // expr?)`, but not a variable whose initializer holds the `?`. The
+  // temporaries of the break block itself, such as the converted error, exist
+  // only on this path, so the block has a cleanup scope of its own.
+  auto early_return = GetEarlyReturn(context);
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(break_block_id);
   context.region_stack().AddToRegion(break_block_id, node_id);
   BeginConditionalExprOperand(context);
-  // The result of `FromBreak` is made where the parts of an unfinished result
-  // are, so these are destroyed before the call.
-  for (auto object : llvm::reverse(pending.returned)) {
-    DestroyPendingObject(context, node_id, object);
-  }
+  // A C++ exception that is thrown in place of the `?` destroys the temporaries
+  // of its operand before the finished parts of a returned literal. Here they
+  // are destroyed after the call of `FromBreak`; see `GetEarlyReturn`.
+  AddEarlyReturnCleanups(context, SemIR::LocId(node_id), early_return,
+                         /*before_result=*/true);
   {
     auto break_value_id = HandleAction<SemIR::ChoicePayloadAction>(
         context, node_id, SemIR::TypeInstId::None,
@@ -569,7 +573,7 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
                       {break_value_id}, /*is_desugared=*/true);
     }
     BuildReturnWithExpr(context, SemIR::LocId(node_id), return_value_id,
-                        pending.other);
+                        early_return);
   }
   EndReturningExprOperand(context);
 

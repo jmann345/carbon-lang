@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_CONTROL_FLOW_H_
 
 #include <initializer_list>
+#include <limits>
 
 #include "toolchain/check/context.h"
 #include "toolchain/check/inst.h"
@@ -165,18 +166,35 @@ struct PendingObject {
   SemIR::InstId lhs_id;
 };
 
-// Adds instructions that destroy the given object. `node_id` is the location of
-// the early return.
-auto DestroyPendingObject(Context& context, Parse::NodeId node_id,
-                          PendingObject object) -> void;
+// An early return in the middle of an expression.
+struct EarlyReturn {
+  // The pending objects, in the order in which they were made.
+  llvm::SmallVector<PendingObject> pending;
+  // The first finished part of a literal that is the operand of a `return`, if
+  // there is one. The parts are in the storage of the function's result, so the
+  // early return has to destroy them before it makes its own result there. To
+  // keep the order, it then also destroys what was made after this part, up to
+  // `last_index`. Both are raw indexes of instructions, which are numbered in
+  // the order of their evaluation.
+  int32_t first_part_index = std::numeric_limits<int32_t>::max();
+  // The last instruction of the expression before the operand that returns
+  // early.
+  int32_t last_index = 0;
+};
+
+// Adds cleanups for the objects of the function that `early_return` destroys
+// before the function's result is made or, if `before_result` is false, after.
+auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
+                            const EarlyReturn& early_return, bool before_result)
+    -> void;
 
 // Adds a return instruction, along with cleanups for all live variables or
 // temporaries in the current function. If no instruction is passed, it
-// defaults to `SemIR::Return{}`. Returns the return instruction. An early
-// return passes the `pending` objects in the order in which they were made.
+// defaults to `SemIR::Return{}`. Returns the return instruction. For an
+// `early_return`, this leaves out what is destroyed before the result is made.
 auto AddReturnInstWithCleanups(Context& context,
                                SemIR::LocIdAndInst loc_id_and_inst,
-                               llvm::ArrayRef<PendingObject> pending = {})
+                               const EarlyReturn& early_return = {})
     -> SemIR::InstId;
 
 template <typename LocT>
@@ -186,11 +204,8 @@ auto AddReturnInstWithCleanups(Context& context, LocT loc) -> SemIR::InstId {
 }
 template <typename LocT>
 auto AddReturnInstWithCleanups(Context& context, LocT loc,
-                               SemIR::ReturnExpr inst,
-                               llvm::ArrayRef<PendingObject> pending = {})
-    -> SemIR::InstId {
-  return AddReturnInstWithCleanups(context, SemIR::LocIdAndInst(loc, inst),
-                                   pending);
+                               SemIR::ReturnExpr inst) -> SemIR::InstId {
+  return AddReturnInstWithCleanups(context, SemIR::LocIdAndInst(loc, inst));
 }
 
 }  // namespace Carbon::Check

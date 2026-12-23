@@ -17,6 +17,29 @@
 //   2
 //   -2
 //   -1
+//   102
+//   1
+//   2
+//   3
+//   -3
+//   -2
+//   -1
+//   9
+//   -9
+//   103
+//   1
+//   2
+//   -2
+//   -1
+//   9
+//   -9
+//   104
+//   1
+//   2
+//   -2
+//   -1
+//   9
+//   -9
 //   0
 //   200
 //   1
@@ -30,6 +53,29 @@
 //   1
 //   2
 //   -2
+//   102
+//   1
+//   2
+//   3
+//   -3
+//   -2
+//   -1
+//   9
+//   -9
+//   103
+//   1
+//   2
+//   -2
+//   -1
+//   9
+//   -9
+//   104
+//   1
+//   2
+//   -2
+//   -1
+//   9
+//   -9
 //   0
 //   1
 //   2
@@ -48,7 +94,9 @@
 // makes. In an assignment, the new value of a class with a C++ object that is
 // not trivially relocatable is made in the variable itself, so the variable
 // destroys its parts. For other types it is made in a temporary, which nothing
-// else destroys. Which of the two applies is known only when the type is.
+// else destroys. Which of the two applies is known only when the type is. The
+// finished parts of a result and what was made after them are destroyed before
+// the result of the early return, object 9, is made.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -57,6 +105,7 @@ struct CppObject {
   explicit CppObject(int id) : id(id) { printf("%d\\n", id); }
   CppObject(const CppObject& other) : id(other.id) {}
   ~CppObject() { printf("%d\\n", -id); }
+  int Get(int k) const { return k; }
   int id;
 };
 inline CppObject MakeCpp(int id) { return CppObject(id); }
@@ -64,9 +113,11 @@ inline CppObject MakeCpp(int id) { return CppObject(id); }
 
 interface Makes {
   fn Make(id: i32) -> Self;
+  fn Get(self, k: i32) -> i32;
 }
 class Object {
   var id: i32;
+  fn Get(unused self, k: i32) -> i32 { return k; }
   impl as Core.DestroyImpl { fn Op(ref self) { Core.Print(-self.id); } }
 }
 impl Object as Makes {
@@ -74,9 +125,11 @@ impl Object as Makes {
     Core.Print(id);
     return {.id = id};
   }
+  fn Get(unused self, k: i32) -> i32 { return k; }
 }
 impl Cpp.CppObject as Makes {
   fn Make(id: i32) -> Self { return Cpp.MakeCpp(id); }
+  fn Get(unused self, k: i32) -> i32 { return k; }
 }
 
 fn Find(id: i32) -> Core.Optional(i32) {
@@ -84,11 +137,18 @@ fn Find(id: i32) -> Core.Optional(i32) {
   return Core.Optional(i32).None();
 }
 
-fn Use[T: Core.Destroy](unused a: T, unused b: T, unused k: i32) {}
+fn Use[T: Core.Destroy](unused a: T, unused b: T, k: i32) -> i32 { return k; }
 
 class Holder(T: Core.Destroy) {
   var object: T;
   var k: i32;
+}
+final impl forall [T: Makes & Core.Destroy] Holder(T) as Core.Try
+    where .ContinueType = i32 and .BreakType = () {
+  fn Branch(self) -> Core.ControlFlow(i32, ()) {
+    return Core.ControlFlow(i32, ()).Continue(self.k);
+  }
+  fn FromBreak(unused b: ()) -> Self { return {.object = T.Make(9), .k = 0}; }
 }
 
 fn Arguments[template T: type](unused type_of: T*) -> Core.Optional(i32) {
@@ -111,6 +171,18 @@ fn AssignChecked[T: Makes & Core.Destroy](unused type_of: T*)
   holder = {.object = T.Make(2), .k = Find(3)?};
   return Core.Optional(i32).Some(holder.k);
 }
+fn CallInResult[template T: Makes & Core.Destroy](unused type_of: T*)
+    -> Holder(T) {
+  return {.object = T.Make(1), .k = Use(T.Make(2), T.Make(3), Find(3)?)};
+}
+fn MethodInResult[template T: Makes & Core.Destroy](unused type_of: T*)
+    -> Holder(T) {
+  return {.object = T.Make(1), .k = T.Make(2).Get(Find(3)?)};
+}
+fn MethodInResultChecked[T: Makes & Core.Destroy](unused type_of: T*)
+    -> Holder(T) {
+  return {.object = T.Make(1), .k = T.Make(2).Get(Find(3)?)};
+}
 
 fn All[template T: Makes & Core.Destroy](type_of: T*) {
   Arguments(type_of);
@@ -118,6 +190,12 @@ fn All[template T: Makes & Core.Destroy](type_of: T*) {
   Field(type_of);
   Core.Print(101);
   Assign(type_of);
+  Core.Print(102);
+  CallInResult(type_of);
+  Core.Print(103);
+  MethodInResult(type_of);
+  Core.Print(104);
+  MethodInResultChecked(type_of);
 }
 
 fn Run() -> i32 {

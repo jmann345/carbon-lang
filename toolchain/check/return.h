@@ -53,11 +53,10 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
 auto BuildReturnWithNoExpr(Context& context, SemIR::LocId loc_id) -> void;
 
 // Checks and builds SemIR for a `return <expression>;` statement, or for an
-// early return in the middle of an expression that has made the `pending`
-// objects, for which see `AddReturnInstWithCleanups`.
+// early return in the middle of an expression.
 auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
                          SemIR::InstId expr_id,
-                         llvm::ArrayRef<PendingObject> pending = {}) -> void;
+                         const EarlyReturn& early_return = {}) -> void;
 
 // Checks and builds SemIR for a `return var;` statement.
 auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id) -> void;

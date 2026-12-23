@@ -222,8 +222,10 @@ static auto AddCleanups(
   AddCleanupsFor(context, cleanup_ids, value_type_inst_id, loc_id);
 }
 
-auto DestroyPendingObject(Context& context, Parse::NodeId node_id,
-                          PendingObject object) -> void {
+// Adds instructions that destroy the given object. `node_id` is the location of
+// the early return.
+static auto DestroyPendingObject(Context& context, Parse::NodeId node_id,
+                                 PendingObject object) -> void {
   auto done_block_id = SemIR::InstBlockId::None;
   if (object.lhs_id.has_value()) {
     auto is_part_id = AddInst<SemIR::InitIsPartOf>(
@@ -428,35 +430,49 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
   AddInst<SemIR::Branch>(context, loc_id, {.target_id = target_id});
 }
 
-auto AddReturnInstWithCleanups(Context& context,
-                               SemIR::LocIdAndInst loc_id_and_inst,
-                               llvm::ArrayRef<PendingObject> pending)
-    -> SemIR::InstId {
+auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
+                            const EarlyReturn& early_return, bool before_result)
+    -> void {
+  auto is_excluded = [&](SemIR::InstId inst_id) {
+    int32_t index = context.insts().GetRawIndex(inst_id);
+    return before_result != (index >= early_return.first_part_index &&
+                             index <= early_return.last_index);
+  };
+
   llvm::SmallVector<SemIR::InstId> cleanup_storage(
       context.scope_stack().GetCleanupsSince(
           context.scope_stack().function_cleanup_scope_depth()));
+  llvm::erase_if(cleanup_storage, is_excluded);
   // A variable whose initializer holds the early return is not complete. Those
   // of its parts that are initialized are pending objects.
   for (auto var : context.full_pattern_stack().PeekUninitializedVars()) {
     llvm::erase(cleanup_storage, var.storage_id);
   }
-  // An object is destroyed before those that were made before it. Instructions
-  // are numbered in the order of their evaluation.
+  // An object is destroyed before those that were made before it.
   llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;
-  for (auto object : llvm::reverse(pending)) {
-    auto made_later = [&](SemIR::InstId cleanup_id) {
-      return context.insts().GetRawIndex(cleanup_id) >
-             context.insts().GetRawIndex(object.init_id);
-    };
+  for (auto object : llvm::reverse(early_return.pending)) {
+    if (is_excluded(object.init_id)) {
+      continue;
+    }
     size_t num_before = cleanup_ids.size();
-    while (num_before > 0 && made_later(cleanup_ids[num_before - 1])) {
+    while (num_before > 0 &&
+           context.insts().GetRawIndex(cleanup_ids[num_before - 1]) >
+               context.insts().GetRawIndex(object.init_id)) {
       --num_before;
     }
     AddCleanupsFor(context, cleanup_ids.drop_front(num_before));
     cleanup_ids = cleanup_ids.take_front(num_before);
-    DestroyPendingObject(context, loc_id_and_inst.loc_id.node_id(), object);
+    DestroyPendingObject(context, loc_id.node_id(), object);
   }
   AddCleanupsFor(context, cleanup_ids);
+}
+
+auto AddReturnInstWithCleanups(Context& context,
+                               SemIR::LocIdAndInst loc_id_and_inst,
+                               const EarlyReturn& early_return)
+    -> SemIR::InstId {
+  AddEarlyReturnCleanups(context, loc_id_and_inst.loc_id, early_return,
+                         /*before_result=*/false);
   return AddInst(context, loc_id_and_inst);
 }
 

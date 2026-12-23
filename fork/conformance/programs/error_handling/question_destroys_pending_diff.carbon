@@ -94,7 +94,7 @@ fn Assigned(id: i32) -> Core.Optional(i32) {
 }
 
 // The parts of an unfinished result are destroyed before the result of the
-// early return takes their place.
+// early return takes their place, and so is what was made after them.
 class Outcome {
   var object: Object;
   var k: i32;
@@ -104,6 +104,12 @@ impl Outcome as Core.Try where .ContinueType = i32 and .BreakType = () {
   fn FromBreak(unused b: ()) -> Self { return {.object = Make(9), .k = 0}; }
 }
 fn Result(id: i32) -> Outcome { return {.object = Make(1), .k = Find(id)?}; }
+fn CallInResult(id: i32) -> Outcome {
+  return {.object = Make(1), .k = Use(Make(2), Make(3), Find(id)?)};
+}
+fn MethodInResult(id: i32) -> Outcome {
+  return {.object = Make(1), .k = Make(2).Get(Find(id)?)};
+}
 
 // Calls the functions that destroy in the order of C++ without a failure too.
 fn Common(id: i32) {
@@ -121,6 +127,10 @@ fn Common(id: i32) {
   Arm(id);
   Core.Print(106);
   Result(id);
+  Core.Print(107);
+  CallInResult(id);
+  Core.Print(108);
+  MethodInResult(id);
 }
 
 fn Run() -> i32 {
@@ -129,11 +139,11 @@ fn Run() -> i32 {
   // Without a failure, the temporaries of nested calls are destroyed in another
   // order than in C++, and an assignment does not destroy the old value yet
   // (types/class_assign_destroys_old_value.carbon).
-  Core.Print(107);
-  NestedCalls(2);
-  Core.Print(108);
-  Operand(2);
   Core.Print(109);
+  NestedCalls(2);
+  Core.Print(110);
+  Operand(2);
+  Core.Print(111);
   Assigned(2);
   return 0;
 }

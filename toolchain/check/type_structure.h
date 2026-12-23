@@ -255,6 +255,23 @@ auto BuildTypeStructure(Context& context, SemIR::InstId self_inst_id,
                         SemIR::SpecificInterface interface)
     -> std::optional<TypeStructure>;
 
+// Calls `visit` with each entity that has a name in the type structure of an
+// `impl`, or of a query for one: the interface, and the entities in the self
+// type and in the arguments of the interface. By the orphan rule, one of them
+// is declared in the file of the `impl`, so impl lookup finds the `impl` in the
+// files of these entities. An entity can be visited more than once.
+//
+// Symbolic values have no names here, because the type structure replaces them
+// by a `?`. That includes the constraint of a symbolic binding.
+//
+// `visit` gets null for a C++ function pointer type, which has no declaration,
+// but belongs to C++.
+auto VisitNamesInTypeStructure(
+    Context& context, SemIR::InstId self_inst_id,
+    SemIR::SpecificInterface specific_interface,
+    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
+    -> void;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_TYPE_STRUCTURE_H_

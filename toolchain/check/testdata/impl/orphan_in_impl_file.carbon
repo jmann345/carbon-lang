@@ -15,12 +15,15 @@ library "[[@TEST_NAME]]";
 
 interface Z {}
 interface Y(T: type) {}
+interface W { let X: type; }
 constraint N {
   extend require impls Z;
 }
 
 class C {}
-class D(T: type) {}
+class D(T: type) {
+  fn F() {}
+}
 class AnyParam[T: type](X: T) {}
 class HasReq(T: Z) {}
 
@@ -59,7 +62,7 @@ class L {
   impl as Z {}
 }
 class Param(T: type) {}
-interface J {}
+interface J { let A: type; }
 interface JParam(T: type) {}
 constraint M {}
 constraint MParam(T: type) {}
@@ -81,8 +84,23 @@ impl D(M) as Z {}
 impl D(MParam(C)) as Z {}
 impl AnyParam(MParam) as Z {}
 
+// In the constraints of a facet type.
+impl D(W & J) as Z {}
+impl D(W where .Self impls J) as Z {}
+impl D(W where .X impls J) as Z {}
+impl D(W where .X impls MParam(C)) as Z {}
+impl D(W where .X = L) as Z {}
+impl D(W where .X = (C, L*)) as Z {}
+
 // The type of a function is declared by the function.
 impl AnyParam(H) as Z {}
+impl AnyParam(D(L).F) as Z {}
+
+// In other values.
+impl AnyParam((L, C)) as Z {}
+impl AnyParam({.l = L}) as Z {}
+impl AnyParam(J.A) as Z {}
+impl AnyParam({} as L) as Z {}
 
 // --- names_in_scopes.impl.carbon
 impl library "names";
@@ -114,7 +132,7 @@ impl library "names";
 // CHECK:STDERR:        ·    ┃        [ImplIsOrphan]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ names.carbon
-// CHECK:STDERR:        │ class D(T: type) {}
+// CHECK:STDERR:        │ class D(T: type) {
 // CHECK:STDERR:        · ─────────┬────────
 // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
 // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -130,7 +148,7 @@ impl D(C) as Z {}
 // CHECK:STDERR:        ·    ┃        [ImplIsOrphan]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ names.carbon
-// CHECK:STDERR:        │ class D(T: type) {}
+// CHECK:STDERR:        │ class D(T: type) {
 // CHECK:STDERR:        · ─────────┬────────
 // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
 // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -162,7 +180,7 @@ impl () as Z {}
 // CHECK:STDERR:        ·    ┃        [ImplIsOrphan]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ names.carbon
-// CHECK:STDERR:        │ class D(T: type) {}
+// CHECK:STDERR:        │ class D(T: type) {
 // CHECK:STDERR:        · ─────────┬────────
 // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
 // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -260,7 +278,7 @@ class Opaque {}
 // CHECK:STDERR:        ·    ┃        [ImplIsOrphan]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ names.carbon
-// CHECK:STDERR:        │ class D(T: type) {}
+// CHECK:STDERR:        │ class D(T: type) {
 // CHECK:STDERR:        · ─────────┬────────
 // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
 // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -312,7 +330,7 @@ fn G() {
   // CHECK:STDERR:        ·      ┃        [ImplIsOrphan]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ names.carbon
-  // CHECK:STDERR:        │ class D(T: type) {}
+  // CHECK:STDERR:        │ class D(T: type) {
   // CHECK:STDERR:        · ─────────┬────────
   // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
   // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -330,7 +348,7 @@ class L {
   // CHECK:STDERR:        ·      ┃        [ImplIsOrphan]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ names.carbon
-  // CHECK:STDERR:        │ class D(T: type) {}
+  // CHECK:STDERR:        │ class D(T: type) {
   // CHECK:STDERR:        · ─────────┬────────
   // CHECK:STDERR:        ·          ╰──┤ declared in the API file, so the `impl` must be declared there
   // CHECK:STDERR:        ·             │ [ImplIsOrphanDeclaredInApiFile]
@@ -384,85 +402,160 @@ impl C as Core.DestroyImpl {
   fn Op(unused ref self) {}
 }
 
-// --- interface_argument.carbon
+// --- lookup_names.carbon
 library "[[@TEST_NAME]]";
 
-import library "names";
-
-interface J {}
-impl D(J) as Z {}
-
-// --- use_interface_argument.carbon
-library "[[@TEST_NAME]]";
-
-import library "names";
-import library "interface_argument";
-
-fn Use(unused T: Z) {}
-
-fn Run() {
-  Use(D(J));
+interface Z { let R: type; }
+interface W { let X: type; }
+class C {}
+class D(T: type) {
+  fn F() {}
 }
+class AnyParam[T: type](X: T) {}
 
-// --- constraint_argument.carbon
+impl forall [T: type] T as Z where .R = {} {}
+
+// --- lookup_impls.carbon
 library "[[@TEST_NAME]]";
 
-import library "names";
+import library "lookup_names";
 
+class L {}
+interface J { let A: type; }
+interface JParam(T: type) {}
 constraint M {}
-impl D(M) as Z {}
-
-// --- use_constraint_argument.carbon
-library "[[@TEST_NAME]]";
-
-import library "names";
-import library "constraint_argument";
-
-fn Use(unused T: Z) {}
-
-fn Run() {
-  Use(D(M));
-}
-
-// --- generic_constraint_argument.carbon
-library "[[@TEST_NAME]]";
-
-import library "names";
-
-constraint M(T: type) {}
-impl AnyParam(M) as Z {}
-
-// --- use_generic_constraint_argument.carbon
-library "[[@TEST_NAME]]";
-
-import library "names";
-import library "generic_constraint_argument";
-
-fn Use(unused T: Z) {}
-
-fn Run() {
-  Use(AnyParam(M));
-}
-
-// --- function_argument.carbon
-library "[[@TEST_NAME]]";
-
-import library "names";
-
+constraint MParam(T: type) {}
 fn H() {}
-impl AnyParam(H) as Z {}
 
-// --- use_function_argument.carbon
+impl D(W where .X impls J) as Z where .R = () {}
+impl D(W where .X impls M) as Z where .R = () {}
+impl D(W where .X impls JParam(C)) as Z where .R = () {}
+impl D(W where .Self impls J) as Z where .R = () {}
+impl D(W & M) as Z where .R = () {}
+impl D(W where .X = L) as Z where .R = () {}
+impl D(J) as Z where .R = () {}
+impl AnyParam(MParam) as Z where .R = () {}
+impl {.a: L} as Z where .R = () {}
+impl AnyParam((L, C)) as Z where .R = () {}
+impl AnyParam({.a = L}) as Z where .R = () {}
+impl AnyParam(J.A) as Z where .R = () {}
+impl AnyParam(H) as Z where .R = () {}
+impl AnyParam(D(L).F) as Z where .R = () {}
+
+// --- lookup_impls_interface.carbon
 library "[[@TEST_NAME]]";
 
-import library "names";
-import library "function_argument";
+// From here on, each file makes only one lookup, and has to find the `impl` of
+// `lookup_impls` with it, and not the one of `lookup_names`.
 
-fn Use(unused T: Z) {}
+import library "lookup_names";
+import library "lookup_impls";
 
-fn Run() {
-  Use(AnyParam(H));
-}
+fn F() { let unused r: (D(W where .X impls J) as Z).R = (); }
+
+// --- lookup_impls_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(W where .X impls M) as Z).R = (); }
+
+// --- lookup_impls_generic.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(W where .X impls JParam(C)) as Z).R = (); }
+
+// --- lookup_self_impls.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(W where .Self impls J) as Z).R = (); }
+
+// --- lookup_extend.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(W & M) as Z).R = (); }
+
+// --- lookup_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(W where .X = L) as Z).R = (); }
+
+// --- lookup_interface.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (D(J) as Z).R = (); }
+
+// --- lookup_generic_constraint.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam(MParam) as Z).R = (); }
+
+// --- lookup_struct_type.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: ({.a: L} as Z).R = (); }
+
+// --- lookup_tuple_value.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam((L, C)) as Z).R = (); }
+
+// --- lookup_struct_value.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam({.a = L}) as Z).R = (); }
+
+// --- lookup_associated_constant.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam(J.A) as Z).R = (); }
+
+// --- lookup_function.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam(H) as Z).R = (); }
+
+// --- lookup_function_of_specific.carbon
+library "[[@TEST_NAME]]";
+
+import library "lookup_names";
+import library "lookup_impls";
+
+fn F() { let unused r: (AnyParam(D(L).F) as Z).R = (); }
 
 // --- fail_names_from_import.carbon
 library "[[@TEST_NAME]]";
@@ -488,3 +581,21 @@ impl D(Z) as Y(N) {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl AnyParam(F) as Z {}
+
+// --- fail_impl_with_error.carbon
+library "[[@TEST_NAME]]";
+
+class C {}
+// CHECK:STDERR:        ╭─┤ fail_impl_with_error.carbon:[[@LINE+6]]:11
+// CHECK:STDERR: ->     │ impl C as Undeclared {}
+// CHECK:STDERR:        ·           ━━━━━┳━━━━
+// CHECK:STDERR:        ·                ┗━━┫ error: name `Undeclared` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C as Undeclared {}
+
+// --- impl_with_error.impl.carbon
+impl library "[[@TEST_NAME]]";
+
+// The error was given for the api file.
+class L {}

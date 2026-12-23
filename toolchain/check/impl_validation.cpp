@@ -126,72 +126,6 @@ static auto DiagnoseFinalImplNotInSameFileAsRootSelfTypeOrInterface(
   return false;
 }
 
-// Returns the first owning declaration of the entity that a step of a type
-// structure names. Returns `None` if the step doesn't name an entity.
-static auto GetNamedEntityDeclId(Context& context,
-                                 const SemIR::TypeIterator::Step& step)
-    -> SemIR::InstId {
-  using Step = SemIR::TypeIterator::Step;
-  CARBON_KIND_SWITCH(step.any) {
-    case CARBON_KIND(Step::ClassStart start): {
-      return context.classes().Get(start.class_id).first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::ClassStartOnly start): {
-      return context.classes().Get(start.class_id).first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::InterfaceStart start): {
-      return context.interfaces().Get(start.interface_id).first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::InterfaceStartOnly start): {
-      return context.interfaces().Get(start.interface_id).first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::NamedConstraintStart start): {
-      return context.named_constraints()
-          .Get(start.named_constraint_id)
-          .first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::NamedConstraintStartOnly start): {
-      return context.named_constraints()
-          .Get(start.named_constraint_id)
-          .first_owning_decl_id;
-    }
-    case CARBON_KIND(Step::ConcreteType type): {
-      // `ParameterizedClassType`, `GenericInterfaceType` and
-      // `GenericNamedConstraintType` are found in a specific when a
-      // `GenericClass`, a `GenericInterface` or a `GenericNamedConstraint`
-      // appears. The generic instruction itself is evaluated to a callable
-      // StructValue in the type, but the specific also contains the callable's
-      // type which is one of these.
-      CARBON_KIND_SWITCH(context.types().GetAsInst(type.type_id)) {
-        case CARBON_KIND(SemIR::ParameterizedClassType class_type): {
-          return context.classes()
-              .Get(class_type.class_id)
-              .first_owning_decl_id;
-        }
-        case CARBON_KIND(SemIR::GenericInterfaceType interface_type): {
-          return context.interfaces()
-              .Get(interface_type.interface_id)
-              .first_owning_decl_id;
-        }
-        case CARBON_KIND(SemIR::GenericNamedConstraintType constraint_type): {
-          return context.named_constraints()
-              .Get(constraint_type.named_constraint_id)
-              .first_owning_decl_id;
-        }
-        case CARBON_KIND(SemIR::FunctionType function_type): {
-          return context.functions()
-              .Get(function_type.function_id)
-              .first_owning_decl_id;
-        }
-        default:
-          return SemIR::InstId::None;
-      }
-    }
-    default:
-      return SemIR::InstId::None;
-  }
-}
-
 // Some name in the type structure of an impl must be first declared in the same
 // file as the impl. An api and impl file are different files here: other
 // libraries can see the names in the api file, but not an impl in the impl
@@ -199,34 +133,27 @@ static auto GetNamedEntityDeclId(Context& context,
 //
 // Returns true if an error was diagnosed.
 static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
+  bool is_anchored = false;
   // The first name that is declared in the api file of this impl file, if any.
   auto api_decl_id = SemIR::InstId::None;
-
-  auto type_iter = SemIR::TypeIterator(&context.sem_ir());
-  type_iter.Add(impl.interface);
-  type_iter.Add(impl.self_id);
-
-  using Step = SemIR::TypeIterator::Step;
-  for (auto step = type_iter.Next(); !step.Is<Step::Done>();
-       step = type_iter.Next()) {
-    // The iterator doesn't enter a facet type, which has the names of an
-    // interface or a named constraint that is an argument.
-    if (auto* type = std::get_if<Step::ConcreteType>(&step.any)) {
-      if (auto facet_type =
-              context.types().TryGetAs<SemIR::FacetType>(type->type_id)) {
-        type_iter.Add(*facet_type);
-        continue;
-      }
-    }
-
-    auto decl_id = GetNamedEntityDeclId(context, step);
-    if (IsSameFile(context, decl_id)) {
-      return false;
-    }
-    if (decl_id.has_value() && !api_decl_id.has_value() &&
-        GetIRId(context, decl_id) == SemIR::ImportIRId::ApiForImpl) {
-      api_decl_id = decl_id;
-    }
+  VisitNamesInTypeStructure(
+      context,
+      context.constant_values().GetInstId(
+          context.constant_values().Get(impl.self_id)),
+      impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {
+        if (!entity || !entity->first_owning_decl_id.has_value()) {
+          return;
+        }
+        auto ir_id = GetIRId(context, entity->first_owning_decl_id);
+        if (ir_id == SemIR::ImportIRId::Local) {
+          is_anchored = true;
+        } else if (ir_id == SemIR::ImportIRId::ApiForImpl &&
+                   !api_decl_id.has_value()) {
+          api_decl_id = entity->first_owning_decl_id;
+        }
+      });
+  if (is_anchored) {
+    return false;
   }
 
   // TODO: Remove this once an impl that the api file declares can be defined in

@@ -811,9 +811,12 @@ deliberations are archived in git history at commit `cb7821735`.
     as upstream, so an `impl` for it is accepted in every file and library.
     `docs/design/README.md` has a TODO about a Carbon wrapper library for each
     C++ library.
--   An interface, a named constraint or a function that is an argument counts as
-    a name, as a generic interface does upstream. Impl lookup also looks into
-    the file of a named constraint.
+-   The orphan check and impl lookup look at the same names
+    (`VisitNamesInTypeStructure` in `toolchain/check/type_structure.cpp`): each
+    entity in the self type and in the arguments of the interface, also in
+    values and in the constraints of a facet type. Upstream's check knows
+    classes, and interfaces and constraints only if they are generic, and its
+    lookup misses named constraints and some lists of a facet type.
 -   Upstream compares libraries. One upstream test needs that: the split
     `import_generic_with_different_specific.impl` in
     `impl/import_generic.carbon`, whose comment says "so they are allowed". It

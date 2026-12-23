@@ -1732,6 +1732,8 @@ static auto TryFinishSpecific(ImportRefResolver& resolver,
         resolver, import_specific.definition_block_id, definition_block);
     local_specific.definition_block_has_error =
         import_specific.definition_block_has_error;
+    local_specific.definition_block_is_imported =
+        import_specific.definition_block_id.has_value();
   }
   return true;
 }
@@ -3630,38 +3632,32 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto virtual_functions =
       resolver.import_inst_blocks().Get(import_vtable.virtual_functions_id);
 
-  llvm::SmallVector<SemIR::InstId> lazy_virtual_functions;
-  lazy_virtual_functions.reserve(virtual_functions.size());
+  llvm::SmallVector<SemIR::ConstantId> virtual_function_const_ids;
+  virtual_function_const_ids.reserve(virtual_functions.size());
   for (auto vtable_entry_id : virtual_functions) {
-    auto local_attached_constant_id =
-        GetLocalConstantId(resolver, vtable_entry_id);
-    lazy_virtual_functions.push_back(
-        resolver.local_constant_values().GetInstIdIfValid(
-            local_attached_constant_id));
+    virtual_function_const_ids.push_back(
+        GetLocalConstantId(resolver, vtable_entry_id));
   }
 
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
-  for (auto [import_vtable_entry_inst_id, local_vtable_entry_inst_id] :
-       llvm::zip_equal(virtual_functions, lazy_virtual_functions)) {
-    if (!local_vtable_entry_inst_id.has_value()) {
-      continue;
-    }
+  llvm::SmallVector<SemIR::InstId> lazy_virtual_functions;
+  lazy_virtual_functions.reserve(virtual_functions.size());
+  for (auto [vtable_entry_id, const_id] :
+       llvm::zip_equal(virtual_functions, virtual_function_const_ids)) {
     // Use LoadedImportRef for imported symbolic constant vtable entries so they
     // can carry attached constants necessary for applying specifics to these
     // constants when they are used.
-    auto local_attached_constant_id =
-        resolver.local_constant_values().GetAttached(
-            local_vtable_entry_inst_id);
-    if (local_attached_constant_id.is_symbolic()) {
-      local_vtable_entry_inst_id = AddLoadedImportRef(
-          resolver,
-          GetSingletonType(resolver.local_context(),
-                           SemIR::SpecificFunctionType::TypeInstId),
-          import_vtable_entry_inst_id, local_attached_constant_id);
-    }
+    lazy_virtual_functions.push_back(
+        const_id.has_value() && const_id.is_symbolic()
+            ? AddLoadedImportRef(
+                  resolver,
+                  GetSingletonType(resolver.local_context(),
+                                   SemIR::SpecificFunctionType::TypeInstId),
+                  vtable_entry_id, const_id)
+            : resolver.local_constant_values().GetInstIdIfValid(const_id));
   }
 
   auto class_id = SemIR::ClassId::None;

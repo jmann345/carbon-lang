@@ -64,7 +64,7 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
       lowered_specifics_(sem_ir.generics(),
                          llvm::SmallVector<SemIR::SpecificId>()),
       coalescer_(vlog_stream_, sem_ir.specifics()),
-      vtables_(decltype(vtables_)::MakeForOverwrite(sem_ir.vtables())),
+      vtables_(sem_ir.vtables(), nullptr),
       specific_vtables_(sem_ir.specifics(), nullptr),
       mangler_(sem_ir, context.total_ir_count(),
                context.mangle_string_fingerprint()) {
@@ -96,14 +96,11 @@ auto FileContext::PrepareToLower() -> void {
     functions_.Set(id, BuildFunctionDecl(id));
   }
 
-  // TODO: Split vtable declaration creation from definition creation to avoid
-  // redundant vtable definitions for imported vtables.
+  // Lower vtable declarations. The vtables that aren't owned by the file that
+  // defines the class are built when they are used.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    const auto& class_info = sem_ir().classes().Get(vtable.class_id);
-    // Vtables can't be generated for generics, only for their specifics - and
-    // must be done lazily based on the use of those specifics.
-    if (!class_info.generic_id.has_value()) {
-      vtables_.Set(id, BuildVtable(vtable, SemIR::SpecificId::None));
+    if (GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
+      vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
   }
 
@@ -113,6 +110,21 @@ auto FileContext::PrepareToLower() -> void {
 
 // TODO: Move this to lower.cpp.
 auto FileContext::LowerDefinitions() -> void {
+  // Lower the vtable definitions that this file owns: those of the classes that
+  // it defines. Clang defines the vtables with the C++ layout.
+  for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
+    const auto& class_info = sem_ir().classes().Get(vtable.class_id);
+    if (vtable.carbon_native_vtable &&
+        GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage &&
+        !sem_ir()
+             .insts()
+             .GetImportSource(class_info.definition_id)
+             .has_value()) {
+      BuildVtableDefinition(vtable, SemIR::SpecificId::None,
+                            cast<llvm::GlobalVariable>(vtables_.Get(id)));
+    }
+  }
+
   // Lower global variable definitions.
   // TODO: Storing both a `constants_` array and a separate `global_variables_`
   // map is redundant.
@@ -1194,8 +1206,59 @@ auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
   return context().GetLocForDI(abs_node_ref);
 }
 
-auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
-                              SemIR::SpecificId specific_id)
+// Returns whether an entity with the given parent scope is in a function,
+// directly or as a member of another entity.
+static auto IsInFunction(const SemIR::File& sem_ir,
+                         SemIR::NameScopeId parent_scope_id) -> bool {
+  const auto& name_scopes = sem_ir.name_scopes();
+  while (parent_scope_id.has_value()) {
+    if (name_scopes.IsPackage(parent_scope_id)) {
+      return false;
+    }
+    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
+  }
+  // A function has no name scope.
+  return true;
+}
+
+auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
+    -> llvm::GlobalValue::LinkageTypes {
+  const auto& class_info = sem_ir().classes().Get(vtable.class_id);
+  if (IsInFunction(sem_ir(), class_info.parent_scope_id)) {
+    // The mangled name doesn't identify the class, so other files can't refer
+    // to its vtable. Each file that uses the vtable has its own.
+    return llvm::GlobalValue::InternalLinkage;
+  }
+  if (class_info.generic_id.has_value()) {
+    // Like the functions of a specific, its vtable is emitted in each file that
+    // uses it.
+    return llvm::GlobalValue::LinkOnceODRLinkage;
+  }
+  return llvm::GlobalValue::ExternalLinkage;
+}
+
+auto FileContext::GetVtable(SemIR::VtableId vtable_id,
+                            SemIR::SpecificId specific_id) -> llvm::Constant* {
+  auto*& llvm_vtable = specific_id.has_value()
+                           ? specific_vtables_.Get(specific_id)
+                           : vtables_.Get(vtable_id);
+  if (!llvm_vtable) {
+    const auto& vtable = sem_ir().vtables().Get(vtable_id);
+    llvm_vtable = BuildVtableDecl(vtable, specific_id);
+    // Each file that uses this vtable defines it. We might have already done so
+    // while lowering a different file.
+    if (vtable.carbon_native_vtable) {
+      auto* variable = cast<llvm::GlobalVariable>(llvm_vtable);
+      if (variable->isDeclaration()) {
+        BuildVtableDefinition(vtable, specific_id, variable);
+      }
+    }
+  }
+  return llvm_vtable;
+}
+
+auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
+                                  SemIR::SpecificId specific_id)
     -> llvm::Constant* {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
   if (!vtable.carbon_native_vtable) {
@@ -1217,37 +1280,38 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
 
   std::string mangled_name = mangler_.MangleVTable(class_info, specific_id);
 
-  if (sem_ir()
-          .insts()
-          .GetImportSource(class_info.first_owning_decl_id)
-          .has_value()) {
-    // Emit a declaration of an imported vtable using a(n opaque) pointer type.
-    // This doesn't have to match the definition that appears elsewhere, it'll
-    // still get merged correctly.
-    auto* gv = new llvm::GlobalVariable(
-        llvm_module(),
-        llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0),
-        /*isConstant=*/true, llvm::GlobalValue::ExternalLinkage, nullptr,
-        mangled_name);
-    gv->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
-    return gv;
+  // We might have already declared this vtable while lowering a different file,
+  // or for the same class imported from a different file.
+  if (GetVtableLinkage(vtable) != llvm::GlobalValue::InternalLinkage) {
+    if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+      return existing;
+    }
   }
 
-  auto vtable_inst_block =
-      sem_ir().inst_blocks().Get(vtable.virtual_functions_id);
+  auto* table_type = llvm::ArrayType::get(
+      llvm::IntegerType::getInt32Ty(llvm_context()),
+      sem_ir().inst_blocks().Get(vtable.virtual_functions_id).size());
+  auto* llvm_vtable =
+      new llvm::GlobalVariable(llvm_module(), table_type, /*isConstant=*/true,
+                               llvm::GlobalValue::ExternalLinkage,
+                               /*Initializer=*/nullptr, mangled_name);
+  llvm_vtable->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
+  return llvm_vtable;
+}
 
-  auto* entry_type = llvm::IntegerType::getInt32Ty(llvm_context());
-  auto* table_type = llvm::ArrayType::get(entry_type, vtable_inst_block.size());
-
-  auto* llvm_vtable = new llvm::GlobalVariable(
-      llvm_module(), table_type, /*isConstant=*/true,
-      llvm::GlobalValue::ExternalLinkage, nullptr, mangled_name);
+auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
+                                        SemIR::SpecificId specific_id,
+                                        llvm::GlobalVariable* llvm_vtable)
+    -> void {
+  llvm_vtable->setLinkage(GetVtableLinkage(vtable));
 
   auto* i32_type = llvm::IntegerType::getInt32Ty(llvm_context());
   auto* i64_type = llvm::IntegerType::getInt64Ty(llvm_context());
   auto* vtable_const_int =
       llvm::ConstantExpr::getPtrToInt(llvm_vtable, i64_type);
 
+  auto vtable_inst_block =
+      sem_ir().inst_blocks().Get(vtable.virtual_functions_id);
   llvm::SmallVector<llvm::Constant*> vfuncs;
   vfuncs.reserve(vtable_inst_block.size());
 
@@ -1255,19 +1319,33 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
     auto [_1, _2, fn_id, fn_specific_id] =
         DecomposeVirtualFunction(sem_ir(), fn_decl_id, specific_id);
 
+    // The definition of a specific function is lowered here too, but types in
+    // its signature might only be complete in the file that defines the generic
+    // function.
+    FileContext* definition_context = nullptr;
+    auto definition_fn_id = SemIR::FunctionId::None;
+    if (fn_specific_id.has_value()) {
+      auto [definition_ir, definition_ir_fn_id] =
+          GetFunctionDefinition(&sem_ir(), fn_id);
+      if (definition_ir && definition_ir != &sem_ir()) {
+        definition_context = &context().GetFileContext(definition_ir);
+        definition_fn_id = definition_ir_fn_id;
+      }
+    }
+    auto* llvm_function =
+        GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
+                                definition_fn_id)
+            ->llvm_function;
+
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(
         llvm::ConstantExpr::getSub(
-            llvm::ConstantExpr::getPtrToInt(
-                GetOrCreateFunctionInfo(fn_id, fn_specific_id)->llvm_function,
-                i64_type),
+            llvm::ConstantExpr::getPtrToInt(llvm_function, i64_type),
             vtable_const_int),
         i32_type));
   }
 
-  llvm_vtable->setInitializer(llvm::ConstantArray::get(table_type, vfuncs));
-  llvm_vtable->setUnnamedAddr(llvm::GlobalValue::UnnamedAddr::Global);
-
-  return llvm_vtable;
+  llvm_vtable->setInitializer(llvm::ConstantArray::get(
+      cast<llvm::ArrayType>(llvm_vtable->getValueType()), vfuncs));
 }
 
 }  // namespace Carbon::Lower

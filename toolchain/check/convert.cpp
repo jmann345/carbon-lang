@@ -373,10 +373,11 @@ static auto GetAggregateElementConversionTargetKind(SemIR::File& sem_ir,
   // element.
   if (target.is_initializer()) {
     // Perform a final destination store if we're performing an in-place
-    // initialization.
+    // initialization. If that depends on a specific, this is an aggregate with
+    // one element. In each specific, it has the same initializing
+    // representation as the element, or the element has no value. So the
+    // initializer of the element is enough.
     auto init_repr = SemIR::InitRepr::ForType(sem_ir, target.type_id);
-    CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Dependent,
-                 "Aggregate should not have dependent init kind");
     if (init_repr.kind == SemIR::InitRepr::InPlace) {
       return ConversionTarget::Kind::InPlaceInitializing;
     }

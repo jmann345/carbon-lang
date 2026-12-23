@@ -201,10 +201,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %impl.elem0: %.596 = impl_witness_access constants.%DestroyImpl.impl_witness.a64, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.b88]
 // CHECK:STDOUT:   %bound_method.loc4_14.1: <bound method> = bound_method %self.param, %impl.elem0
-// CHECK:STDOUT:   %SubobjectDestroy.facet.loc4_14.1: %SubobjectDestroy.type = facet_value constants.%Z, (constants.%custom_witness.b80ef6.2) [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %.loc4_14.1: %SubobjectDestroy.type = converted constants.%Z, %SubobjectDestroy.facet.loc4_14.1 [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.loc4_14.2: %SubobjectDestroy.type = facet_value constants.%Z, (constants.%custom_witness.b80ef6.2) [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %.loc4_14.2: %SubobjectDestroy.type = converted constants.%Z, %SubobjectDestroy.facet.loc4_14.2 [concrete = constants.%SubobjectDestroy.facet.014]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.014) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc4_14.2: <bound method> = bound_method %self.param, %specific_fn
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.loc4_14.2(%self.param)
@@ -487,10 +483,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %Op.ref: %DestroyImpl.assoc_type = name_ref Op, imports.%Core.import_ref.d90 [concrete = constants.%assoc0.653]
 // CHECK:STDOUT:   %impl.elem0: %.596 = impl_witness_access constants.%DestroyImpl.impl_witness.a64, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.b88]
 // CHECK:STDOUT:   %bound_method.1: <bound method> = bound_method %self.param, %impl.elem0
-// CHECK:STDOUT:   %SubobjectDestroy.facet.1: %SubobjectDestroy.type = facet_value constants.%Z, (constants.%custom_witness.b80ef6.2) [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %.1: %SubobjectDestroy.type = converted constants.%Z, %SubobjectDestroy.facet.1 [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.2: %SubobjectDestroy.type = facet_value constants.%Z, (constants.%custom_witness.b80ef6.2) [concrete = constants.%SubobjectDestroy.facet.014]
-// CHECK:STDOUT:   %.2: %SubobjectDestroy.type = converted constants.%Z, %SubobjectDestroy.facet.2 [concrete = constants.%SubobjectDestroy.facet.014]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.014) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.335]
 // CHECK:STDOUT:   %bound_method.2: <bound method> = bound_method %self.param, %specific_fn
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.2(%self.param)
@@ -521,10 +513,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %impl.elem0: %.878 = impl_witness_access constants.%DestroyImpl.impl_witness.532, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.cff]
 // CHECK:STDOUT:   %bound_method.loc6_9.1: <bound method> = bound_method %self.param, %impl.elem0
-// CHECK:STDOUT:   %SubobjectDestroy.facet.loc6_9.1: %SubobjectDestroy.type = facet_value constants.%D, (constants.%custom_witness.b80ef6.4) [concrete = constants.%SubobjectDestroy.facet.293]
-// CHECK:STDOUT:   %.loc6_9.1: %SubobjectDestroy.type = converted constants.%D, %SubobjectDestroy.facet.loc6_9.1 [concrete = constants.%SubobjectDestroy.facet.293]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.loc6_9.2: %SubobjectDestroy.type = facet_value constants.%D, (constants.%custom_witness.b80ef6.4) [concrete = constants.%SubobjectDestroy.facet.293]
-// CHECK:STDOUT:   %.loc6_9.2: %SubobjectDestroy.type = converted constants.%D, %SubobjectDestroy.facet.loc6_9.2 [concrete = constants.%SubobjectDestroy.facet.293]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.293) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.fee]
 // CHECK:STDOUT:   %bound_method.loc6_9.2: <bound method> = bound_method %self.param, %specific_fn
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.loc6_9.2(%self.param)

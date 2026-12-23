@@ -80,7 +80,7 @@ fn Test() -> i32 {
 // CHECK:STDOUT:   %fn.call.loc11_58 = call i32 @"_Cfn:enclosed.315dbbc87885875b.c1e78edb0fdb70ce"(i32 %fn.call.loc11_57), !dbg !47
 // CHECK:STDOUT:   %fn.call.loc11_59 = call i32 @"_Cfn:enclosed.7c4a94efd515b6fa"(i32 %fn.call.loc11_58), !dbg !48
 // CHECK:STDOUT:   %fn.call.loc11_60 = call i32 @"_Cfn:enclosed.889edae1e1566640.c1e78edb0fdb70ce"(i32 %fn.call.loc11_59), !dbg !49
-// CHECK:STDOUT:   %fn.call.loc11_61 = call i32 @"_Cfn:enclosed.8fd3a9221ceb5b4c.c1e78edb0fdb70ce"(i32 %fn.call.loc11_60), !dbg !50
+// CHECK:STDOUT:   %fn.call.loc11_61 = call i32 @"_Cfn:enclosed.23d005e840d5765b.c1e78edb0fdb70ce"(i32 %fn.call.loc11_60), !dbg !50
 // CHECK:STDOUT:   ret i32 %fn.call.loc11_61, !dbg !51
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -106,7 +106,7 @@ fn Test() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_Cfn:enclosed.8fd3a9221ceb5b4c.c1e78edb0fdb70ce"(i32 %y) #0 !dbg !70 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_Cfn:enclosed.23d005e840d5765b.c1e78edb0fdb70ce"(i32 %y) #0 !dbg !70 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %y, !dbg !73
 // CHECK:STDOUT: }
@@ -146,7 +146,7 @@ fn Test() -> i32 {
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !22)
 // CHECK:STDOUT: !68 = !DILocation(line: 9, column: 40, scope: !65)
 // CHECK:STDOUT: !69 = !{!66}
-// CHECK:STDOUT: !70 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.8fd3a9221ceb5b4c.c1e78edb0fdb70ce", scope: null, file: !38, line: 10, type: !24, spFlags: DISPFlagDefinition, unit: !39, retainedNodes: !74)
+// CHECK:STDOUT: !70 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.23d005e840d5765b.c1e78edb0fdb70ce", scope: null, file: !38, line: 10, type: !24, spFlags: DISPFlagDefinition, unit: !39, retainedNodes: !74)
 // CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !22)
 // CHECK:STDOUT: !73 = !DILocation(line: 10, column: 38, scope: !70)
 // CHECK:STDOUT: !74 = !{!71}

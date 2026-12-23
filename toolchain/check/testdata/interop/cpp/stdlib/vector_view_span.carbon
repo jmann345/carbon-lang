@@ -500,27 +500,23 @@ fn L() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %impl.elem0.loc17: %.225 = impl_witness_access constants.%ImplicitAs.impl_witness.349, element0 [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.536]
 // CHECK:STDOUT:   %bound_method.loc17_37.1: <bound method> = bound_method %v.ref, %impl.elem0.loc17
-// CHECK:STDOUT:   %facet_value.loc17_37.1: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc17_37.1: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc17_37.1 [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %facet_value.loc17_37.2: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc17_37.2: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc17_37.2 [concrete = constants.%facet_value.fbf]
 // CHECK:STDOUT:   %specific_fn.loc17: <specific function> = specific_function %impl.elem0.loc17, @C.as_type.as.ImplicitAs.impl.Convert(constants.%facet_value.fbf) [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc17_37.2: <bound method> = bound_method %v.ref, %specific_fn.loc17
-// CHECK:STDOUT:   %.loc17_37.3: ref %Slice.725 = temporary_storage
-// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc17_37.3 = call %bound_method.loc17_37.2(%v.ref)
-// CHECK:STDOUT:   %.loc17_37.4: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc17_37.5: ref %Slice.725 = temporary %.loc17_37.3, %.loc17_37.4
-// CHECK:STDOUT:   %.loc17_37.6: %Slice.725 = acquire_value %.loc17_37.5
+// CHECK:STDOUT:   %.loc17_37.1: ref %Slice.725 = temporary_storage
+// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc17_37.1 = call %bound_method.loc17_37.2(%v.ref)
+// CHECK:STDOUT:   %.loc17_37.2: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc17_37.3: ref %Slice.725 = temporary %.loc17_37.1, %.loc17_37.2
+// CHECK:STDOUT:   %.loc17_37.4: %Slice.725 = acquire_value %.loc17_37.3
 // CHECK:STDOUT:   %.loc17_33.1: type = splice_block %Slice.loc17 [concrete = constants.%Slice.725] {
 // CHECK:STDOUT:     %Core.ref.loc17: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Slice.ref.loc17: %Slice.type = name_ref Slice, imports.%Core.Slice [concrete = constants.%Slice.generic]
 // CHECK:STDOUT:     %i32.loc17: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %const.loc17: type = const_type %i32.loc17 [concrete = constants.%const.003]
-// CHECK:STDOUT:     %facet_value.loc17_33: %facet_type.130 = facet_value %const.loc17, (constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745) [concrete = constants.%facet_value.e21]
-// CHECK:STDOUT:     %.loc17_33.2: %facet_type.130 = converted %const.loc17, %facet_value.loc17_33 [concrete = constants.%facet_value.e21]
+// CHECK:STDOUT:     %facet_value.loc17: %facet_type.130 = facet_value %const.loc17, (constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745) [concrete = constants.%facet_value.e21]
+// CHECK:STDOUT:     %.loc17_33.2: %facet_type.130 = converted %const.loc17, %facet_value.loc17 [concrete = constants.%facet_value.e21]
 // CHECK:STDOUT:     %Slice.loc17: type = class_type @Slice, @Slice(constants.%facet_value.e21) [concrete = constants.%Slice.725]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %view: %Slice.725 = wrapper_binding view, %.loc17_37.6
+// CHECK:STDOUT:   %view: %Slice.725 = wrapper_binding view, %.loc17_37.4
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %view.patt: %pattern_type.56d = value_binding_pattern view [concrete = constants.%view.patt]
 // CHECK:STDOUT:   }
@@ -789,28 +785,24 @@ fn L() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %impl.elem0: %.225 = impl_witness_access constants.%ImplicitAs.impl_witness.349, element0 [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.536]
 // CHECK:STDOUT:   %bound_method.loc13_44.1: <bound method> = bound_method %v.ref, %impl.elem0
-// CHECK:STDOUT:   %facet_value.loc13_44.1: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc13_44.1: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc13_44.1 [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %facet_value.loc13_44.2: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc13_44.2: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc13_44.2 [concrete = constants.%facet_value.fbf]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @C.as_type.as.ImplicitAs.impl.Convert(constants.%facet_value.fbf) [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_44.2: <bound method> = bound_method %v.ref, %specific_fn
-// CHECK:STDOUT:   %.loc13_44.3: ref %Slice.725 = temporary_storage
-// CHECK:STDOUT:   %.loc13_44.4: %VecLike = acquire_value %v.ref
-// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc13_44.3 = call %bound_method.loc13_44.2(%.loc13_44.4)
-// CHECK:STDOUT:   %.loc13_44.5: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc13_44.6: ref %Slice.725 = temporary %.loc13_44.3, %.loc13_44.5
-// CHECK:STDOUT:   %.loc13_44.7: %Slice.725 = acquire_value %.loc13_44.6
+// CHECK:STDOUT:   %.loc13_44.1: ref %Slice.725 = temporary_storage
+// CHECK:STDOUT:   %.loc13_44.2: %VecLike = acquire_value %v.ref
+// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc13_44.1 = call %bound_method.loc13_44.2(%.loc13_44.2)
+// CHECK:STDOUT:   %.loc13_44.3: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc13_44.4: ref %Slice.725 = temporary %.loc13_44.1, %.loc13_44.3
+// CHECK:STDOUT:   %.loc13_44.5: %Slice.725 = acquire_value %.loc13_44.4
 // CHECK:STDOUT:   %.loc13_40.1: type = splice_block %Slice.loc13 [concrete = constants.%Slice.725] {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Slice.ref: %Slice.type = name_ref Slice, imports.%Core.Slice [concrete = constants.%Slice.generic]
 // CHECK:STDOUT:     %i32.loc13: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %const: type = const_type %i32.loc13 [concrete = constants.%const.003]
-// CHECK:STDOUT:     %facet_value.loc13_40: %facet_type.130 = facet_value %const, (constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745) [concrete = constants.%facet_value.e21]
-// CHECK:STDOUT:     %.loc13_40.2: %facet_type.130 = converted %const, %facet_value.loc13_40 [concrete = constants.%facet_value.e21]
+// CHECK:STDOUT:     %facet_value.loc13: %facet_type.130 = facet_value %const, (constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745) [concrete = constants.%facet_value.e21]
+// CHECK:STDOUT:     %.loc13_40.2: %facet_type.130 = converted %const, %facet_value.loc13 [concrete = constants.%facet_value.e21]
 // CHECK:STDOUT:     %Slice.loc13: type = class_type @Slice, @Slice(constants.%facet_value.e21) [concrete = constants.%Slice.725]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %view: %Slice.725 = wrapper_binding view, %.loc13_44.7
+// CHECK:STDOUT:   %view: %Slice.725 = wrapper_binding view, %.loc13_44.5
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %view.patt: %pattern_type.56d = value_binding_pattern view [concrete = constants.%view.patt]
 // CHECK:STDOUT:   }
@@ -1038,19 +1030,15 @@ fn L() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %impl.elem0: %.225 = impl_witness_access constants.%ImplicitAs.impl_witness.349, element0 [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.536]
 // CHECK:STDOUT:   %bound_method.loc13_15.1: <bound method> = bound_method %v.ref, %impl.elem0
-// CHECK:STDOUT:   %facet_value.loc13_15.1: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc13_15.1: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc13_15.1 [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %facet_value.loc13_15.2: %CppContiguous_where.type.a2c = facet_value constants.%VecLike, (constants.%custom_witness.b80ef6.8, constants.%DestroyImpl.impl_witness.d34, constants.%CppSizeToI64.impl_witness.3ae, constants.%custom_witness.b80ef6.3, constants.%DestroyImpl.impl_witness.a35, constants.%Copy.impl_witness.745, constants.%custom_witness.b80ef6.9, constants.%DestroyImpl.impl_witness.7b6, constants.%CppDataPointer.impl_witness.cc1, constants.%custom_witness.8b1) [concrete = constants.%facet_value.fbf]
-// CHECK:STDOUT:   %.loc13_15.2: %CppContiguous_where.type.a2c = converted constants.%VecLike, %facet_value.loc13_15.2 [concrete = constants.%facet_value.fbf]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @C.as_type.as.ImplicitAs.impl.Convert(constants.%facet_value.fbf) [concrete = constants.%C.as_type.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc13_15.2: <bound method> = bound_method %v.ref, %specific_fn
-// CHECK:STDOUT:   %.loc13_15.3: ref %Slice.725 = temporary_storage
-// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc13_15.3 = call %bound_method.loc13_15.2(%v.ref)
-// CHECK:STDOUT:   %.loc13_15.4: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
-// CHECK:STDOUT:   %.loc13_15.5: ref %Slice.725 = temporary %.loc13_15.3, %.loc13_15.4
-// CHECK:STDOUT:   %.loc13_15.6: %Slice.725 = acquire_value %.loc13_15.5
-// CHECK:STDOUT:   %.loc13_15.7: ref %Slice.725 = value_as_ref %.loc13_15.6
-// CHECK:STDOUT:   %addr: %ptr.d85 = addr_of %.loc13_15.7
+// CHECK:STDOUT:   %.loc13_15.1: ref %Slice.725 = temporary_storage
+// CHECK:STDOUT:   %C.as_type.as.ImplicitAs.impl.Convert.call: init %Slice.725 to %.loc13_15.1 = call %bound_method.loc13_15.2(%v.ref)
+// CHECK:STDOUT:   %.loc13_15.2: init %Slice.725 = converted %v.ref, %C.as_type.as.ImplicitAs.impl.Convert.call
+// CHECK:STDOUT:   %.loc13_15.3: ref %Slice.725 = temporary %.loc13_15.1, %.loc13_15.2
+// CHECK:STDOUT:   %.loc13_15.4: %Slice.725 = acquire_value %.loc13_15.3
+// CHECK:STDOUT:   %.loc13_15.5: ref %Slice.725 = value_as_ref %.loc13_15.4
+// CHECK:STDOUT:   %addr: %ptr.d85 = addr_of %.loc13_15.5
 // CHECK:STDOUT:   %Consume__carbon_thunk.call: init %empty_tuple.type = call imports.%Consume__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }

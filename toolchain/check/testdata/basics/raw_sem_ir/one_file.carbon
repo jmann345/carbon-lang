@@ -92,7 +92,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     import_ir_inst31: {ir_id: import_ir78000006, inst_id: inst480000D4}
 // CHECK:STDOUT:     import_ir_inst32: {ir_id: import_ir78000006, inst_id: inst480000D5}
 // CHECK:STDOUT:     import_ir_inst33: {ir_id: import_ir78000006, inst_id: inst480000D6}
-// CHECK:STDOUT:     import_ir_inst34: {ir_id: import_ir78000006, inst_id: inst480000E2}
+// CHECK:STDOUT:     import_ir_inst34: {ir_id: import_ir78000006, inst_id: inst480000E0}
 // CHECK:STDOUT:     import_ir_inst35: {ir_id: import_ir78000006, inst_id: inst4800007E}
 // CHECK:STDOUT:     import_ir_inst36: {ir_id: import_ir78000006, inst_id: inst48000089}
 // CHECK:STDOUT:     import_ir_inst37: {ir_id: import_ir78000006, inst_id: inst4800008C}
@@ -105,192 +105,192 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     import_ir_inst3E: {ir_id: import_ir78000006, inst_id: inst48000095}
 // CHECK:STDOUT:     import_ir_inst3F: {ir_id: import_ir78000006, inst_id: inst480000B8}
 // CHECK:STDOUT:     import_ir_inst40: {ir_id: import_ir78000006, inst_id: inst480000B9}
-// CHECK:STDOUT:     import_ir_inst41: {ir_id: import_ir78000006, inst_id: inst480000F5}
-// CHECK:STDOUT:     import_ir_inst42: {ir_id: import_ir78000006, inst_id: inst480000F1}
-// CHECK:STDOUT:     import_ir_inst43: {ir_id: import_ir78000006, inst_id: inst480000EF}
-// CHECK:STDOUT:     import_ir_inst44: {ir_id: import_ir78000006, inst_id: inst480000F0}
-// CHECK:STDOUT:     import_ir_inst45: {ir_id: import_ir78000006, inst_id: inst480000F2}
-// CHECK:STDOUT:     import_ir_inst46: {ir_id: import_ir78000006, inst_id: inst48000114}
-// CHECK:STDOUT:     import_ir_inst47: {ir_id: import_ir78000006, inst_id: inst48000110}
-// CHECK:STDOUT:     import_ir_inst48: {ir_id: import_ir78000006, inst_id: inst4800010E}
-// CHECK:STDOUT:     import_ir_inst49: {ir_id: import_ir78000006, inst_id: inst4800010F}
-// CHECK:STDOUT:     import_ir_inst4A: {ir_id: import_ir78000006, inst_id: inst48000111}
-// CHECK:STDOUT:     import_ir_inst4B: {ir_id: import_ir78000006, inst_id: inst48000133}
-// CHECK:STDOUT:     import_ir_inst4C: {ir_id: import_ir78000006, inst_id: inst4800012F}
-// CHECK:STDOUT:     import_ir_inst4D: {ir_id: import_ir78000006, inst_id: inst4800012D}
-// CHECK:STDOUT:     import_ir_inst4E: {ir_id: import_ir78000006, inst_id: inst4800012E}
-// CHECK:STDOUT:     import_ir_inst4F: {ir_id: import_ir78000006, inst_id: inst48000130}
-// CHECK:STDOUT:     import_ir_inst50: {ir_id: import_ir78000006, inst_id: inst48000152}
-// CHECK:STDOUT:     import_ir_inst51: {ir_id: import_ir78000006, inst_id: inst4800014E}
-// CHECK:STDOUT:     import_ir_inst52: {ir_id: import_ir78000006, inst_id: inst4800014C}
-// CHECK:STDOUT:     import_ir_inst53: {ir_id: import_ir78000006, inst_id: inst4800014D}
-// CHECK:STDOUT:     import_ir_inst54: {ir_id: import_ir78000006, inst_id: inst4800014F}
-// CHECK:STDOUT:     import_ir_inst55: {ir_id: import_ir78000006, inst_id: inst4800017E}
-// CHECK:STDOUT:     import_ir_inst56: {ir_id: import_ir78000006, inst_id: inst48000179}
-// CHECK:STDOUT:     import_ir_inst57: {ir_id: import_ir78000006, inst_id: inst4800019D}
-// CHECK:STDOUT:     import_ir_inst58: {ir_id: import_ir78000006, inst_id: inst4800017D}
-// CHECK:STDOUT:     import_ir_inst59: {ir_id: import_ir78000006, inst_id: inst4800016D}
-// CHECK:STDOUT:     import_ir_inst5A: {ir_id: import_ir78000006, inst_id: inst48000174}
-// CHECK:STDOUT:     import_ir_inst5B: {ir_id: import_ir78000006, inst_id: inst48000177}
-// CHECK:STDOUT:     import_ir_inst5C: {ir_id: import_ir78000006, inst_id: inst4800017A}
-// CHECK:STDOUT:     import_ir_inst5D: {ir_id: import_ir78000006, inst_id: inst48000170}
-// CHECK:STDOUT:     import_ir_inst5E: {ir_id: import_ir78000006, inst_id: inst4800016F}
-// CHECK:STDOUT:     import_ir_inst5F: {ir_id: import_ir78000006, inst_id: inst48000172}
-// CHECK:STDOUT:     import_ir_inst60: {ir_id: import_ir78000006, inst_id: inst48000176}
-// CHECK:STDOUT:     import_ir_inst61: {ir_id: import_ir78000006, inst_id: inst4800017C}
-// CHECK:STDOUT:     import_ir_inst62: {ir_id: import_ir78000006, inst_id: inst48000180}
-// CHECK:STDOUT:     import_ir_inst63: {ir_id: import_ir78000006, inst_id: inst48000194}
-// CHECK:STDOUT:     import_ir_inst64: {ir_id: import_ir78000006, inst_id: inst48000187}
-// CHECK:STDOUT:     import_ir_inst65: {ir_id: import_ir78000006, inst_id: inst48000186}
-// CHECK:STDOUT:     import_ir_inst66: {ir_id: import_ir78000006, inst_id: inst48000193}
-// CHECK:STDOUT:     import_ir_inst67: {ir_id: import_ir78000006, inst_id: inst4800018A}
-// CHECK:STDOUT:     import_ir_inst68: {ir_id: import_ir78000006, inst_id: inst4800018F}
-// CHECK:STDOUT:     import_ir_inst69: {ir_id: import_ir78000006, inst_id: inst48000190}
-// CHECK:STDOUT:     import_ir_inst6A: {ir_id: import_ir78000006, inst_id: inst48000196}
-// CHECK:STDOUT:     import_ir_inst6B: {ir_id: import_ir78000006, inst_id: inst48000182}
-// CHECK:STDOUT:     import_ir_inst6C: {ir_id: import_ir78000006, inst_id: inst48000183}
-// CHECK:STDOUT:     import_ir_inst6D: {ir_id: import_ir78000006, inst_id: inst48000188}
-// CHECK:STDOUT:     import_ir_inst6E: {ir_id: import_ir78000006, inst_id: inst48000189}
-// CHECK:STDOUT:     import_ir_inst6F: {ir_id: import_ir78000006, inst_id: inst4800018C}
-// CHECK:STDOUT:     import_ir_inst70: {ir_id: import_ir78000006, inst_id: inst48000192}
-// CHECK:STDOUT:     import_ir_inst71: {ir_id: import_ir78000006, inst_id: inst48000195}
-// CHECK:STDOUT:     import_ir_inst72: {ir_id: import_ir78000006, inst_id: inst48000198}
-// CHECK:STDOUT:     import_ir_inst73: {ir_id: import_ir78000006, inst_id: inst480001A0}
-// CHECK:STDOUT:     import_ir_inst74: {ir_id: import_ir78000006, inst_id: inst480001A1}
-// CHECK:STDOUT:     import_ir_inst75: {ir_id: import_ir78000006, inst_id: inst480001A4}
-// CHECK:STDOUT:     import_ir_inst76: {ir_id: import_ir78000006, inst_id: inst480001AE}
-// CHECK:STDOUT:     import_ir_inst77: {ir_id: import_ir78000006, inst_id: inst480001AA}
-// CHECK:STDOUT:     import_ir_inst78: {ir_id: import_ir78000006, inst_id: inst480001A8}
-// CHECK:STDOUT:     import_ir_inst79: {ir_id: import_ir78000006, inst_id: inst480001A9}
-// CHECK:STDOUT:     import_ir_inst7A: {ir_id: import_ir78000006, inst_id: inst480001AB}
-// CHECK:STDOUT:     import_ir_inst7B: {ir_id: import_ir78000006, inst_id: inst480001CB}
-// CHECK:STDOUT:     import_ir_inst7C: {ir_id: import_ir78000006, inst_id: inst480001C7}
-// CHECK:STDOUT:     import_ir_inst7D: {ir_id: import_ir78000006, inst_id: inst480001C5}
-// CHECK:STDOUT:     import_ir_inst7E: {ir_id: import_ir78000006, inst_id: inst480001C6}
-// CHECK:STDOUT:     import_ir_inst7F: {ir_id: import_ir78000006, inst_id: inst480001C8}
-// CHECK:STDOUT:     import_ir_inst80: {ir_id: import_ir78000006, inst_id: inst4800020B}
-// CHECK:STDOUT:     import_ir_inst81: {ir_id: import_ir78000006, inst_id: inst48000206}
-// CHECK:STDOUT:     import_ir_inst82: {ir_id: import_ir78000006, inst_id: inst48000231}
-// CHECK:STDOUT:     import_ir_inst83: {ir_id: import_ir78000006, inst_id: inst4800020A}
-// CHECK:STDOUT:     import_ir_inst84: {ir_id: import_ir78000006, inst_id: inst48000228}
-// CHECK:STDOUT:     import_ir_inst85: {ir_id: import_ir78000006, inst_id: inst4800021B}
-// CHECK:STDOUT:     import_ir_inst86: {ir_id: import_ir78000006, inst_id: inst4800021A}
-// CHECK:STDOUT:     import_ir_inst87: {ir_id: import_ir78000006, inst_id: inst48000227}
-// CHECK:STDOUT:     import_ir_inst88: {ir_id: import_ir78000006, inst_id: inst4800021E}
-// CHECK:STDOUT:     import_ir_inst89: {ir_id: import_ir78000006, inst_id: inst48000223}
-// CHECK:STDOUT:     import_ir_inst8A: {ir_id: import_ir78000006, inst_id: inst48000224}
-// CHECK:STDOUT:     import_ir_inst8B: {ir_id: import_ir78000006, inst_id: inst4800022A}
-// CHECK:STDOUT:     import_ir_inst8C: {ir_id: import_ir78000006, inst_id: inst480001E8}
-// CHECK:STDOUT:     import_ir_inst8D: {ir_id: import_ir78000006, inst_id: inst480001EF}
-// CHECK:STDOUT:     import_ir_inst8E: {ir_id: import_ir78000006, inst_id: inst48000213}
-// CHECK:STDOUT:     import_ir_inst8F: {ir_id: import_ir78000006, inst_id: inst48000214}
-// CHECK:STDOUT:     import_ir_inst90: {ir_id: import_ir78000006, inst_id: inst48000215}
-// CHECK:STDOUT:     import_ir_inst91: {ir_id: import_ir78000006, inst_id: inst48000216}
-// CHECK:STDOUT:     import_ir_inst92: {ir_id: import_ir78000006, inst_id: inst48000217}
-// CHECK:STDOUT:     import_ir_inst93: {ir_id: import_ir78000006, inst_id: inst4800021C}
-// CHECK:STDOUT:     import_ir_inst94: {ir_id: import_ir78000006, inst_id: inst4800021D}
-// CHECK:STDOUT:     import_ir_inst95: {ir_id: import_ir78000006, inst_id: inst48000220}
-// CHECK:STDOUT:     import_ir_inst96: {ir_id: import_ir78000006, inst_id: inst48000226}
-// CHECK:STDOUT:     import_ir_inst97: {ir_id: import_ir78000006, inst_id: inst48000229}
-// CHECK:STDOUT:     import_ir_inst98: {ir_id: import_ir78000006, inst_id: inst4800022C}
-// CHECK:STDOUT:     import_ir_inst99: {ir_id: import_ir78000006, inst_id: inst4800023C}
-// CHECK:STDOUT:     import_ir_inst9A: {ir_id: import_ir78000006, inst_id: inst48000242}
-// CHECK:STDOUT:     import_ir_inst9B: {ir_id: import_ir78000006, inst_id: inst48000246}
-// CHECK:STDOUT:     import_ir_inst9C: {ir_id: import_ir78000006, inst_id: inst48000247}
-// CHECK:STDOUT:     import_ir_inst9D: {ir_id: import_ir78000006, inst_id: inst48000248}
-// CHECK:STDOUT:     import_ir_inst9E: {ir_id: import_ir78000006, inst_id: inst48000249}
-// CHECK:STDOUT:     import_ir_inst9F: {ir_id: import_ir78000006, inst_id: inst4800024E}
-// CHECK:STDOUT:     import_ir_instA0: {ir_id: import_ir78000006, inst_id: inst48000258}
-// CHECK:STDOUT:     import_ir_instA1: {ir_id: import_ir78000006, inst_id: inst48000261}
-// CHECK:STDOUT:     import_ir_instA2: {ir_id: import_ir78000006, inst_id: inst48000262}
-// CHECK:STDOUT:     import_ir_instA3: {ir_id: import_ir78000006, inst_id: inst48000263}
-// CHECK:STDOUT:     import_ir_instA4: {ir_id: import_ir78000006, inst_id: inst48000264}
-// CHECK:STDOUT:     import_ir_instA5: {ir_id: import_ir78000006, inst_id: inst48000270}
-// CHECK:STDOUT:     import_ir_instA6: {ir_id: import_ir78000006, inst_id: inst480001E6}
-// CHECK:STDOUT:     import_ir_instA7: {ir_id: import_ir78000006, inst_id: inst480001EC}
-// CHECK:STDOUT:     import_ir_instA8: {ir_id: import_ir78000006, inst_id: inst48000201}
-// CHECK:STDOUT:     import_ir_instA9: {ir_id: import_ir78000006, inst_id: inst48000203}
-// CHECK:STDOUT:     import_ir_instAA: {ir_id: import_ir78000006, inst_id: inst48000207}
-// CHECK:STDOUT:     import_ir_instAB: {ir_id: import_ir78000006, inst_id: inst480001E7}
-// CHECK:STDOUT:     import_ir_instAC: {ir_id: import_ir78000006, inst_id: inst480001E9}
-// CHECK:STDOUT:     import_ir_instAD: {ir_id: import_ir78000006, inst_id: inst480001EE}
-// CHECK:STDOUT:     import_ir_instAE: {ir_id: import_ir78000006, inst_id: inst480001F1}
-// CHECK:STDOUT:     import_ir_instAF: {ir_id: import_ir78000006, inst_id: inst480001F7}
-// CHECK:STDOUT:     import_ir_instB0: {ir_id: import_ir78000006, inst_id: inst480001FA}
-// CHECK:STDOUT:     import_ir_instB1: {ir_id: import_ir78000006, inst_id: inst480001FE}
-// CHECK:STDOUT:     import_ir_instB2: {ir_id: import_ir78000006, inst_id: inst48000202}
-// CHECK:STDOUT:     import_ir_instB3: {ir_id: import_ir78000006, inst_id: inst48000209}
-// CHECK:STDOUT:     import_ir_instB4: {ir_id: import_ir78000006, inst_id: inst4800020D}
-// CHECK:STDOUT:     import_ir_instB5: {ir_id: import_ir78000006, inst_id: inst48000234}
-// CHECK:STDOUT:     import_ir_instB6: {ir_id: import_ir78000006, inst_id: inst48000235}
-// CHECK:STDOUT:     import_ir_instB7: {ir_id: import_ir78000006, inst_id: inst480002B1}
-// CHECK:STDOUT:     import_ir_instB8: {ir_id: import_ir78000006, inst_id: inst480002AC}
-// CHECK:STDOUT:     import_ir_instB9: {ir_id: import_ir78000006, inst_id: inst480002DB}
-// CHECK:STDOUT:     import_ir_instBA: {ir_id: import_ir78000006, inst_id: inst480002B0}
-// CHECK:STDOUT:     import_ir_instBB: {ir_id: import_ir78000006, inst_id: inst480002D2}
-// CHECK:STDOUT:     import_ir_instBC: {ir_id: import_ir78000006, inst_id: inst480002C5}
-// CHECK:STDOUT:     import_ir_instBD: {ir_id: import_ir78000006, inst_id: inst480002C4}
-// CHECK:STDOUT:     import_ir_instBE: {ir_id: import_ir78000006, inst_id: inst480002D1}
-// CHECK:STDOUT:     import_ir_instBF: {ir_id: import_ir78000006, inst_id: inst480002C8}
-// CHECK:STDOUT:     import_ir_instC0: {ir_id: import_ir78000006, inst_id: inst480002CD}
-// CHECK:STDOUT:     import_ir_instC1: {ir_id: import_ir78000006, inst_id: inst480002CE}
-// CHECK:STDOUT:     import_ir_instC2: {ir_id: import_ir78000006, inst_id: inst480002D4}
-// CHECK:STDOUT:     import_ir_instC3: {ir_id: import_ir78000006, inst_id: inst48000283}
-// CHECK:STDOUT:     import_ir_instC4: {ir_id: import_ir78000006, inst_id: inst48000289}
-// CHECK:STDOUT:     import_ir_instC5: {ir_id: import_ir78000006, inst_id: inst48000290}
-// CHECK:STDOUT:     import_ir_instC6: {ir_id: import_ir78000006, inst_id: inst480002BB}
-// CHECK:STDOUT:     import_ir_instC7: {ir_id: import_ir78000006, inst_id: inst480002BC}
-// CHECK:STDOUT:     import_ir_instC8: {ir_id: import_ir78000006, inst_id: inst480002BD}
-// CHECK:STDOUT:     import_ir_instC9: {ir_id: import_ir78000006, inst_id: inst480002BE}
-// CHECK:STDOUT:     import_ir_instCA: {ir_id: import_ir78000006, inst_id: inst480002BF}
-// CHECK:STDOUT:     import_ir_instCB: {ir_id: import_ir78000006, inst_id: inst480002C0}
-// CHECK:STDOUT:     import_ir_instCC: {ir_id: import_ir78000006, inst_id: inst480002C1}
-// CHECK:STDOUT:     import_ir_instCD: {ir_id: import_ir78000006, inst_id: inst480002C6}
-// CHECK:STDOUT:     import_ir_instCE: {ir_id: import_ir78000006, inst_id: inst480002C7}
-// CHECK:STDOUT:     import_ir_instCF: {ir_id: import_ir78000006, inst_id: inst480002CA}
-// CHECK:STDOUT:     import_ir_instD0: {ir_id: import_ir78000006, inst_id: inst480002D0}
-// CHECK:STDOUT:     import_ir_instD1: {ir_id: import_ir78000006, inst_id: inst480002D3}
-// CHECK:STDOUT:     import_ir_instD2: {ir_id: import_ir78000006, inst_id: inst480002D6}
-// CHECK:STDOUT:     import_ir_instD3: {ir_id: import_ir78000006, inst_id: inst480002E6}
-// CHECK:STDOUT:     import_ir_instD4: {ir_id: import_ir78000006, inst_id: inst480002EB}
-// CHECK:STDOUT:     import_ir_instD5: {ir_id: import_ir78000006, inst_id: inst480002EF}
-// CHECK:STDOUT:     import_ir_instD6: {ir_id: import_ir78000006, inst_id: inst480002F0}
-// CHECK:STDOUT:     import_ir_instD7: {ir_id: import_ir78000006, inst_id: inst480002F1}
-// CHECK:STDOUT:     import_ir_instD8: {ir_id: import_ir78000006, inst_id: inst480002F2}
-// CHECK:STDOUT:     import_ir_instD9: {ir_id: import_ir78000006, inst_id: inst480002F7}
-// CHECK:STDOUT:     import_ir_instDA: {ir_id: import_ir78000006, inst_id: inst480002FF}
-// CHECK:STDOUT:     import_ir_instDB: {ir_id: import_ir78000006, inst_id: inst48000303}
-// CHECK:STDOUT:     import_ir_instDC: {ir_id: import_ir78000006, inst_id: inst48000304}
-// CHECK:STDOUT:     import_ir_instDD: {ir_id: import_ir78000006, inst_id: inst48000305}
-// CHECK:STDOUT:     import_ir_instDE: {ir_id: import_ir78000006, inst_id: inst48000306}
-// CHECK:STDOUT:     import_ir_instDF: {ir_id: import_ir78000006, inst_id: inst4800030B}
-// CHECK:STDOUT:     import_ir_instE0: {ir_id: import_ir78000006, inst_id: inst48000315}
-// CHECK:STDOUT:     import_ir_instE1: {ir_id: import_ir78000006, inst_id: inst4800031E}
-// CHECK:STDOUT:     import_ir_instE2: {ir_id: import_ir78000006, inst_id: inst4800031F}
-// CHECK:STDOUT:     import_ir_instE3: {ir_id: import_ir78000006, inst_id: inst48000320}
-// CHECK:STDOUT:     import_ir_instE4: {ir_id: import_ir78000006, inst_id: inst48000321}
-// CHECK:STDOUT:     import_ir_instE5: {ir_id: import_ir78000006, inst_id: inst4800032D}
-// CHECK:STDOUT:     import_ir_instE6: {ir_id: import_ir78000006, inst_id: inst48000281}
-// CHECK:STDOUT:     import_ir_instE7: {ir_id: import_ir78000006, inst_id: inst48000287}
-// CHECK:STDOUT:     import_ir_instE8: {ir_id: import_ir78000006, inst_id: inst4800028D}
-// CHECK:STDOUT:     import_ir_instE9: {ir_id: import_ir78000006, inst_id: inst480002A6}
-// CHECK:STDOUT:     import_ir_instEA: {ir_id: import_ir78000006, inst_id: inst480002A8}
-// CHECK:STDOUT:     import_ir_instEB: {ir_id: import_ir78000006, inst_id: inst480002AD}
-// CHECK:STDOUT:     import_ir_instEC: {ir_id: import_ir78000006, inst_id: inst48000282}
-// CHECK:STDOUT:     import_ir_instED: {ir_id: import_ir78000006, inst_id: inst48000284}
-// CHECK:STDOUT:     import_ir_instEE: {ir_id: import_ir78000006, inst_id: inst48000288}
-// CHECK:STDOUT:     import_ir_instEF: {ir_id: import_ir78000006, inst_id: inst4800028A}
-// CHECK:STDOUT:     import_ir_instF0: {ir_id: import_ir78000006, inst_id: inst4800028F}
-// CHECK:STDOUT:     import_ir_instF1: {ir_id: import_ir78000006, inst_id: inst48000292}
-// CHECK:STDOUT:     import_ir_instF2: {ir_id: import_ir78000006, inst_id: inst48000299}
-// CHECK:STDOUT:     import_ir_instF3: {ir_id: import_ir78000006, inst_id: inst4800029C}
-// CHECK:STDOUT:     import_ir_instF4: {ir_id: import_ir78000006, inst_id: inst4800029F}
-// CHECK:STDOUT:     import_ir_instF5: {ir_id: import_ir78000006, inst_id: inst480002A3}
-// CHECK:STDOUT:     import_ir_instF6: {ir_id: import_ir78000006, inst_id: inst480002A7}
-// CHECK:STDOUT:     import_ir_instF7: {ir_id: import_ir78000006, inst_id: inst480002AF}
-// CHECK:STDOUT:     import_ir_instF8: {ir_id: import_ir78000006, inst_id: inst480002B3}
-// CHECK:STDOUT:     import_ir_instF9: {ir_id: import_ir78000006, inst_id: inst480002DE}
-// CHECK:STDOUT:     import_ir_instFA: {ir_id: import_ir78000006, inst_id: inst480002DF}
+// CHECK:STDOUT:     import_ir_inst41: {ir_id: import_ir78000006, inst_id: inst480000F3}
+// CHECK:STDOUT:     import_ir_inst42: {ir_id: import_ir78000006, inst_id: inst480000EF}
+// CHECK:STDOUT:     import_ir_inst43: {ir_id: import_ir78000006, inst_id: inst480000ED}
+// CHECK:STDOUT:     import_ir_inst44: {ir_id: import_ir78000006, inst_id: inst480000EE}
+// CHECK:STDOUT:     import_ir_inst45: {ir_id: import_ir78000006, inst_id: inst480000F0}
+// CHECK:STDOUT:     import_ir_inst46: {ir_id: import_ir78000006, inst_id: inst48000112}
+// CHECK:STDOUT:     import_ir_inst47: {ir_id: import_ir78000006, inst_id: inst4800010E}
+// CHECK:STDOUT:     import_ir_inst48: {ir_id: import_ir78000006, inst_id: inst4800010C}
+// CHECK:STDOUT:     import_ir_inst49: {ir_id: import_ir78000006, inst_id: inst4800010D}
+// CHECK:STDOUT:     import_ir_inst4A: {ir_id: import_ir78000006, inst_id: inst4800010F}
+// CHECK:STDOUT:     import_ir_inst4B: {ir_id: import_ir78000006, inst_id: inst48000131}
+// CHECK:STDOUT:     import_ir_inst4C: {ir_id: import_ir78000006, inst_id: inst4800012D}
+// CHECK:STDOUT:     import_ir_inst4D: {ir_id: import_ir78000006, inst_id: inst4800012B}
+// CHECK:STDOUT:     import_ir_inst4E: {ir_id: import_ir78000006, inst_id: inst4800012C}
+// CHECK:STDOUT:     import_ir_inst4F: {ir_id: import_ir78000006, inst_id: inst4800012E}
+// CHECK:STDOUT:     import_ir_inst50: {ir_id: import_ir78000006, inst_id: inst48000150}
+// CHECK:STDOUT:     import_ir_inst51: {ir_id: import_ir78000006, inst_id: inst4800014C}
+// CHECK:STDOUT:     import_ir_inst52: {ir_id: import_ir78000006, inst_id: inst4800014A}
+// CHECK:STDOUT:     import_ir_inst53: {ir_id: import_ir78000006, inst_id: inst4800014B}
+// CHECK:STDOUT:     import_ir_inst54: {ir_id: import_ir78000006, inst_id: inst4800014D}
+// CHECK:STDOUT:     import_ir_inst55: {ir_id: import_ir78000006, inst_id: inst4800017C}
+// CHECK:STDOUT:     import_ir_inst56: {ir_id: import_ir78000006, inst_id: inst48000177}
+// CHECK:STDOUT:     import_ir_inst57: {ir_id: import_ir78000006, inst_id: inst4800019B}
+// CHECK:STDOUT:     import_ir_inst58: {ir_id: import_ir78000006, inst_id: inst4800017B}
+// CHECK:STDOUT:     import_ir_inst59: {ir_id: import_ir78000006, inst_id: inst4800016B}
+// CHECK:STDOUT:     import_ir_inst5A: {ir_id: import_ir78000006, inst_id: inst48000172}
+// CHECK:STDOUT:     import_ir_inst5B: {ir_id: import_ir78000006, inst_id: inst48000175}
+// CHECK:STDOUT:     import_ir_inst5C: {ir_id: import_ir78000006, inst_id: inst48000178}
+// CHECK:STDOUT:     import_ir_inst5D: {ir_id: import_ir78000006, inst_id: inst4800016E}
+// CHECK:STDOUT:     import_ir_inst5E: {ir_id: import_ir78000006, inst_id: inst4800016D}
+// CHECK:STDOUT:     import_ir_inst5F: {ir_id: import_ir78000006, inst_id: inst48000170}
+// CHECK:STDOUT:     import_ir_inst60: {ir_id: import_ir78000006, inst_id: inst48000174}
+// CHECK:STDOUT:     import_ir_inst61: {ir_id: import_ir78000006, inst_id: inst4800017A}
+// CHECK:STDOUT:     import_ir_inst62: {ir_id: import_ir78000006, inst_id: inst4800017E}
+// CHECK:STDOUT:     import_ir_inst63: {ir_id: import_ir78000006, inst_id: inst48000192}
+// CHECK:STDOUT:     import_ir_inst64: {ir_id: import_ir78000006, inst_id: inst48000185}
+// CHECK:STDOUT:     import_ir_inst65: {ir_id: import_ir78000006, inst_id: inst48000184}
+// CHECK:STDOUT:     import_ir_inst66: {ir_id: import_ir78000006, inst_id: inst48000191}
+// CHECK:STDOUT:     import_ir_inst67: {ir_id: import_ir78000006, inst_id: inst48000188}
+// CHECK:STDOUT:     import_ir_inst68: {ir_id: import_ir78000006, inst_id: inst4800018D}
+// CHECK:STDOUT:     import_ir_inst69: {ir_id: import_ir78000006, inst_id: inst4800018E}
+// CHECK:STDOUT:     import_ir_inst6A: {ir_id: import_ir78000006, inst_id: inst48000194}
+// CHECK:STDOUT:     import_ir_inst6B: {ir_id: import_ir78000006, inst_id: inst48000180}
+// CHECK:STDOUT:     import_ir_inst6C: {ir_id: import_ir78000006, inst_id: inst48000181}
+// CHECK:STDOUT:     import_ir_inst6D: {ir_id: import_ir78000006, inst_id: inst48000186}
+// CHECK:STDOUT:     import_ir_inst6E: {ir_id: import_ir78000006, inst_id: inst48000187}
+// CHECK:STDOUT:     import_ir_inst6F: {ir_id: import_ir78000006, inst_id: inst4800018A}
+// CHECK:STDOUT:     import_ir_inst70: {ir_id: import_ir78000006, inst_id: inst48000190}
+// CHECK:STDOUT:     import_ir_inst71: {ir_id: import_ir78000006, inst_id: inst48000193}
+// CHECK:STDOUT:     import_ir_inst72: {ir_id: import_ir78000006, inst_id: inst48000196}
+// CHECK:STDOUT:     import_ir_inst73: {ir_id: import_ir78000006, inst_id: inst4800019E}
+// CHECK:STDOUT:     import_ir_inst74: {ir_id: import_ir78000006, inst_id: inst4800019F}
+// CHECK:STDOUT:     import_ir_inst75: {ir_id: import_ir78000006, inst_id: inst480001A2}
+// CHECK:STDOUT:     import_ir_inst76: {ir_id: import_ir78000006, inst_id: inst480001AC}
+// CHECK:STDOUT:     import_ir_inst77: {ir_id: import_ir78000006, inst_id: inst480001A8}
+// CHECK:STDOUT:     import_ir_inst78: {ir_id: import_ir78000006, inst_id: inst480001A6}
+// CHECK:STDOUT:     import_ir_inst79: {ir_id: import_ir78000006, inst_id: inst480001A7}
+// CHECK:STDOUT:     import_ir_inst7A: {ir_id: import_ir78000006, inst_id: inst480001A9}
+// CHECK:STDOUT:     import_ir_inst7B: {ir_id: import_ir78000006, inst_id: inst480001C9}
+// CHECK:STDOUT:     import_ir_inst7C: {ir_id: import_ir78000006, inst_id: inst480001C5}
+// CHECK:STDOUT:     import_ir_inst7D: {ir_id: import_ir78000006, inst_id: inst480001C3}
+// CHECK:STDOUT:     import_ir_inst7E: {ir_id: import_ir78000006, inst_id: inst480001C4}
+// CHECK:STDOUT:     import_ir_inst7F: {ir_id: import_ir78000006, inst_id: inst480001C6}
+// CHECK:STDOUT:     import_ir_inst80: {ir_id: import_ir78000006, inst_id: inst48000209}
+// CHECK:STDOUT:     import_ir_inst81: {ir_id: import_ir78000006, inst_id: inst48000204}
+// CHECK:STDOUT:     import_ir_inst82: {ir_id: import_ir78000006, inst_id: inst4800022F}
+// CHECK:STDOUT:     import_ir_inst83: {ir_id: import_ir78000006, inst_id: inst48000208}
+// CHECK:STDOUT:     import_ir_inst84: {ir_id: import_ir78000006, inst_id: inst48000226}
+// CHECK:STDOUT:     import_ir_inst85: {ir_id: import_ir78000006, inst_id: inst48000219}
+// CHECK:STDOUT:     import_ir_inst86: {ir_id: import_ir78000006, inst_id: inst48000218}
+// CHECK:STDOUT:     import_ir_inst87: {ir_id: import_ir78000006, inst_id: inst48000225}
+// CHECK:STDOUT:     import_ir_inst88: {ir_id: import_ir78000006, inst_id: inst4800021C}
+// CHECK:STDOUT:     import_ir_inst89: {ir_id: import_ir78000006, inst_id: inst48000221}
+// CHECK:STDOUT:     import_ir_inst8A: {ir_id: import_ir78000006, inst_id: inst48000222}
+// CHECK:STDOUT:     import_ir_inst8B: {ir_id: import_ir78000006, inst_id: inst48000228}
+// CHECK:STDOUT:     import_ir_inst8C: {ir_id: import_ir78000006, inst_id: inst480001E6}
+// CHECK:STDOUT:     import_ir_inst8D: {ir_id: import_ir78000006, inst_id: inst480001ED}
+// CHECK:STDOUT:     import_ir_inst8E: {ir_id: import_ir78000006, inst_id: inst48000211}
+// CHECK:STDOUT:     import_ir_inst8F: {ir_id: import_ir78000006, inst_id: inst48000212}
+// CHECK:STDOUT:     import_ir_inst90: {ir_id: import_ir78000006, inst_id: inst48000213}
+// CHECK:STDOUT:     import_ir_inst91: {ir_id: import_ir78000006, inst_id: inst48000214}
+// CHECK:STDOUT:     import_ir_inst92: {ir_id: import_ir78000006, inst_id: inst48000215}
+// CHECK:STDOUT:     import_ir_inst93: {ir_id: import_ir78000006, inst_id: inst4800021A}
+// CHECK:STDOUT:     import_ir_inst94: {ir_id: import_ir78000006, inst_id: inst4800021B}
+// CHECK:STDOUT:     import_ir_inst95: {ir_id: import_ir78000006, inst_id: inst4800021E}
+// CHECK:STDOUT:     import_ir_inst96: {ir_id: import_ir78000006, inst_id: inst48000224}
+// CHECK:STDOUT:     import_ir_inst97: {ir_id: import_ir78000006, inst_id: inst48000227}
+// CHECK:STDOUT:     import_ir_inst98: {ir_id: import_ir78000006, inst_id: inst4800022A}
+// CHECK:STDOUT:     import_ir_inst99: {ir_id: import_ir78000006, inst_id: inst4800023A}
+// CHECK:STDOUT:     import_ir_inst9A: {ir_id: import_ir78000006, inst_id: inst48000240}
+// CHECK:STDOUT:     import_ir_inst9B: {ir_id: import_ir78000006, inst_id: inst48000244}
+// CHECK:STDOUT:     import_ir_inst9C: {ir_id: import_ir78000006, inst_id: inst48000245}
+// CHECK:STDOUT:     import_ir_inst9D: {ir_id: import_ir78000006, inst_id: inst48000246}
+// CHECK:STDOUT:     import_ir_inst9E: {ir_id: import_ir78000006, inst_id: inst48000247}
+// CHECK:STDOUT:     import_ir_inst9F: {ir_id: import_ir78000006, inst_id: inst4800024A}
+// CHECK:STDOUT:     import_ir_instA0: {ir_id: import_ir78000006, inst_id: inst48000254}
+// CHECK:STDOUT:     import_ir_instA1: {ir_id: import_ir78000006, inst_id: inst4800025D}
+// CHECK:STDOUT:     import_ir_instA2: {ir_id: import_ir78000006, inst_id: inst4800025E}
+// CHECK:STDOUT:     import_ir_instA3: {ir_id: import_ir78000006, inst_id: inst4800025F}
+// CHECK:STDOUT:     import_ir_instA4: {ir_id: import_ir78000006, inst_id: inst48000260}
+// CHECK:STDOUT:     import_ir_instA5: {ir_id: import_ir78000006, inst_id: inst4800026A}
+// CHECK:STDOUT:     import_ir_instA6: {ir_id: import_ir78000006, inst_id: inst480001E4}
+// CHECK:STDOUT:     import_ir_instA7: {ir_id: import_ir78000006, inst_id: inst480001EA}
+// CHECK:STDOUT:     import_ir_instA8: {ir_id: import_ir78000006, inst_id: inst480001FF}
+// CHECK:STDOUT:     import_ir_instA9: {ir_id: import_ir78000006, inst_id: inst48000201}
+// CHECK:STDOUT:     import_ir_instAA: {ir_id: import_ir78000006, inst_id: inst48000205}
+// CHECK:STDOUT:     import_ir_instAB: {ir_id: import_ir78000006, inst_id: inst480001E5}
+// CHECK:STDOUT:     import_ir_instAC: {ir_id: import_ir78000006, inst_id: inst480001E7}
+// CHECK:STDOUT:     import_ir_instAD: {ir_id: import_ir78000006, inst_id: inst480001EC}
+// CHECK:STDOUT:     import_ir_instAE: {ir_id: import_ir78000006, inst_id: inst480001EF}
+// CHECK:STDOUT:     import_ir_instAF: {ir_id: import_ir78000006, inst_id: inst480001F5}
+// CHECK:STDOUT:     import_ir_instB0: {ir_id: import_ir78000006, inst_id: inst480001F8}
+// CHECK:STDOUT:     import_ir_instB1: {ir_id: import_ir78000006, inst_id: inst480001FC}
+// CHECK:STDOUT:     import_ir_instB2: {ir_id: import_ir78000006, inst_id: inst48000200}
+// CHECK:STDOUT:     import_ir_instB3: {ir_id: import_ir78000006, inst_id: inst48000207}
+// CHECK:STDOUT:     import_ir_instB4: {ir_id: import_ir78000006, inst_id: inst4800020B}
+// CHECK:STDOUT:     import_ir_instB5: {ir_id: import_ir78000006, inst_id: inst48000232}
+// CHECK:STDOUT:     import_ir_instB6: {ir_id: import_ir78000006, inst_id: inst48000233}
+// CHECK:STDOUT:     import_ir_instB7: {ir_id: import_ir78000006, inst_id: inst480002AB}
+// CHECK:STDOUT:     import_ir_instB8: {ir_id: import_ir78000006, inst_id: inst480002A6}
+// CHECK:STDOUT:     import_ir_instB9: {ir_id: import_ir78000006, inst_id: inst480002D5}
+// CHECK:STDOUT:     import_ir_instBA: {ir_id: import_ir78000006, inst_id: inst480002AA}
+// CHECK:STDOUT:     import_ir_instBB: {ir_id: import_ir78000006, inst_id: inst480002CC}
+// CHECK:STDOUT:     import_ir_instBC: {ir_id: import_ir78000006, inst_id: inst480002BF}
+// CHECK:STDOUT:     import_ir_instBD: {ir_id: import_ir78000006, inst_id: inst480002BE}
+// CHECK:STDOUT:     import_ir_instBE: {ir_id: import_ir78000006, inst_id: inst480002CB}
+// CHECK:STDOUT:     import_ir_instBF: {ir_id: import_ir78000006, inst_id: inst480002C2}
+// CHECK:STDOUT:     import_ir_instC0: {ir_id: import_ir78000006, inst_id: inst480002C7}
+// CHECK:STDOUT:     import_ir_instC1: {ir_id: import_ir78000006, inst_id: inst480002C8}
+// CHECK:STDOUT:     import_ir_instC2: {ir_id: import_ir78000006, inst_id: inst480002CE}
+// CHECK:STDOUT:     import_ir_instC3: {ir_id: import_ir78000006, inst_id: inst4800027D}
+// CHECK:STDOUT:     import_ir_instC4: {ir_id: import_ir78000006, inst_id: inst48000283}
+// CHECK:STDOUT:     import_ir_instC5: {ir_id: import_ir78000006, inst_id: inst4800028A}
+// CHECK:STDOUT:     import_ir_instC6: {ir_id: import_ir78000006, inst_id: inst480002B5}
+// CHECK:STDOUT:     import_ir_instC7: {ir_id: import_ir78000006, inst_id: inst480002B6}
+// CHECK:STDOUT:     import_ir_instC8: {ir_id: import_ir78000006, inst_id: inst480002B7}
+// CHECK:STDOUT:     import_ir_instC9: {ir_id: import_ir78000006, inst_id: inst480002B8}
+// CHECK:STDOUT:     import_ir_instCA: {ir_id: import_ir78000006, inst_id: inst480002B9}
+// CHECK:STDOUT:     import_ir_instCB: {ir_id: import_ir78000006, inst_id: inst480002BA}
+// CHECK:STDOUT:     import_ir_instCC: {ir_id: import_ir78000006, inst_id: inst480002BB}
+// CHECK:STDOUT:     import_ir_instCD: {ir_id: import_ir78000006, inst_id: inst480002C0}
+// CHECK:STDOUT:     import_ir_instCE: {ir_id: import_ir78000006, inst_id: inst480002C1}
+// CHECK:STDOUT:     import_ir_instCF: {ir_id: import_ir78000006, inst_id: inst480002C4}
+// CHECK:STDOUT:     import_ir_instD0: {ir_id: import_ir78000006, inst_id: inst480002CA}
+// CHECK:STDOUT:     import_ir_instD1: {ir_id: import_ir78000006, inst_id: inst480002CD}
+// CHECK:STDOUT:     import_ir_instD2: {ir_id: import_ir78000006, inst_id: inst480002D0}
+// CHECK:STDOUT:     import_ir_instD3: {ir_id: import_ir78000006, inst_id: inst480002E0}
+// CHECK:STDOUT:     import_ir_instD4: {ir_id: import_ir78000006, inst_id: inst480002E5}
+// CHECK:STDOUT:     import_ir_instD5: {ir_id: import_ir78000006, inst_id: inst480002E9}
+// CHECK:STDOUT:     import_ir_instD6: {ir_id: import_ir78000006, inst_id: inst480002EA}
+// CHECK:STDOUT:     import_ir_instD7: {ir_id: import_ir78000006, inst_id: inst480002EB}
+// CHECK:STDOUT:     import_ir_instD8: {ir_id: import_ir78000006, inst_id: inst480002EC}
+// CHECK:STDOUT:     import_ir_instD9: {ir_id: import_ir78000006, inst_id: inst480002EF}
+// CHECK:STDOUT:     import_ir_instDA: {ir_id: import_ir78000006, inst_id: inst480002F7}
+// CHECK:STDOUT:     import_ir_instDB: {ir_id: import_ir78000006, inst_id: inst480002FB}
+// CHECK:STDOUT:     import_ir_instDC: {ir_id: import_ir78000006, inst_id: inst480002FC}
+// CHECK:STDOUT:     import_ir_instDD: {ir_id: import_ir78000006, inst_id: inst480002FD}
+// CHECK:STDOUT:     import_ir_instDE: {ir_id: import_ir78000006, inst_id: inst480002FE}
+// CHECK:STDOUT:     import_ir_instDF: {ir_id: import_ir78000006, inst_id: inst48000301}
+// CHECK:STDOUT:     import_ir_instE0: {ir_id: import_ir78000006, inst_id: inst4800030B}
+// CHECK:STDOUT:     import_ir_instE1: {ir_id: import_ir78000006, inst_id: inst48000314}
+// CHECK:STDOUT:     import_ir_instE2: {ir_id: import_ir78000006, inst_id: inst48000315}
+// CHECK:STDOUT:     import_ir_instE3: {ir_id: import_ir78000006, inst_id: inst48000316}
+// CHECK:STDOUT:     import_ir_instE4: {ir_id: import_ir78000006, inst_id: inst48000317}
+// CHECK:STDOUT:     import_ir_instE5: {ir_id: import_ir78000006, inst_id: inst48000321}
+// CHECK:STDOUT:     import_ir_instE6: {ir_id: import_ir78000006, inst_id: inst4800027B}
+// CHECK:STDOUT:     import_ir_instE7: {ir_id: import_ir78000006, inst_id: inst48000281}
+// CHECK:STDOUT:     import_ir_instE8: {ir_id: import_ir78000006, inst_id: inst48000287}
+// CHECK:STDOUT:     import_ir_instE9: {ir_id: import_ir78000006, inst_id: inst480002A0}
+// CHECK:STDOUT:     import_ir_instEA: {ir_id: import_ir78000006, inst_id: inst480002A2}
+// CHECK:STDOUT:     import_ir_instEB: {ir_id: import_ir78000006, inst_id: inst480002A7}
+// CHECK:STDOUT:     import_ir_instEC: {ir_id: import_ir78000006, inst_id: inst4800027C}
+// CHECK:STDOUT:     import_ir_instED: {ir_id: import_ir78000006, inst_id: inst4800027E}
+// CHECK:STDOUT:     import_ir_instEE: {ir_id: import_ir78000006, inst_id: inst48000282}
+// CHECK:STDOUT:     import_ir_instEF: {ir_id: import_ir78000006, inst_id: inst48000284}
+// CHECK:STDOUT:     import_ir_instF0: {ir_id: import_ir78000006, inst_id: inst48000289}
+// CHECK:STDOUT:     import_ir_instF1: {ir_id: import_ir78000006, inst_id: inst4800028C}
+// CHECK:STDOUT:     import_ir_instF2: {ir_id: import_ir78000006, inst_id: inst48000293}
+// CHECK:STDOUT:     import_ir_instF3: {ir_id: import_ir78000006, inst_id: inst48000296}
+// CHECK:STDOUT:     import_ir_instF4: {ir_id: import_ir78000006, inst_id: inst48000299}
+// CHECK:STDOUT:     import_ir_instF5: {ir_id: import_ir78000006, inst_id: inst4800029D}
+// CHECK:STDOUT:     import_ir_instF6: {ir_id: import_ir78000006, inst_id: inst480002A1}
+// CHECK:STDOUT:     import_ir_instF7: {ir_id: import_ir78000006, inst_id: inst480002A9}
+// CHECK:STDOUT:     import_ir_instF8: {ir_id: import_ir78000006, inst_id: inst480002AD}
+// CHECK:STDOUT:     import_ir_instF9: {ir_id: import_ir78000006, inst_id: inst480002D8}
+// CHECK:STDOUT:     import_ir_instFA: {ir_id: import_ir78000006, inst_id: inst480002D9}
 // CHECK:STDOUT:   clang_decls:     {}
 // CHECK:STDOUT:   clang_decl_signatures: {}
 // CHECK:STDOUT:   name_scopes:
@@ -1056,25 +1056,19 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001F9:    {kind: FunctionTypeWithSelfType, arg0: inst780001F8, arg1: inst780001F7, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001FA:    {kind: ImplWitnessAccess, arg0: inst780001F6, arg1: element0, type: type(symbolic_constant780001DC)}
 // CHECK:STDOUT:     inst780001FB:    {kind: BoundMethod, arg0: inst78000050, arg1: inst780001F4, type: type(inst(BoundMethodType))}
-// CHECK:STDOUT:     inst780001FC:    {kind: LookupImplWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001FD:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000081, type: type(inst78000058)}
-// CHECK:STDOUT:     inst780001FE:    {kind: Converted, arg0: inst7800001D, arg1: inst780001FD, type: type(inst78000058)}
-// CHECK:STDOUT:     inst780001FF:    {kind: LookupImplWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst78000200:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000081, type: type(inst78000058)}
-// CHECK:STDOUT:     inst78000201:    {kind: Converted, arg0: inst7800001D, arg1: inst78000200, type: type(inst78000058)}
-// CHECK:STDOUT:     inst78000202:    {kind: SpecificImplFunction, arg0: inst780001F4, arg1: specific78000024, type: type(inst(SpecificFunctionType))}
-// CHECK:STDOUT:     inst78000203:    {kind: SpecificImplFunction, arg0: inst780001F5, arg1: specific78000024, type: type(inst(SpecificFunctionType))}
-// CHECK:STDOUT:     inst78000204:    {kind: SpecificImplFunction, arg0: inst780001FA, arg1: specific78000025, type: type(inst(SpecificFunctionType))}
-// CHECK:STDOUT:     inst78000205:    {kind: BoundMethod, arg0: inst78000050, arg1: inst78000202, type: type(inst(BoundMethodType))}
-// CHECK:STDOUT:     inst78000206:    {kind: Call, arg0: inst78000205, arg1: inst_block78000088, type: type(symbolic_constant78000006)}
-// CHECK:STDOUT:     inst78000207:    {kind: InPlaceInit, arg0: inst78000206, arg1: inst78000054, type: type(symbolic_constant78000006)}
-// CHECK:STDOUT:     inst78000208:    {kind: TupleAccess, arg0: inst78000044, arg1: element1, type: type(inst7800002A)}
-// CHECK:STDOUT:     inst78000209:    {kind: TupleInit, arg0: inst_block_empty, arg1: inst78000208, type: type(inst7800002A)}
-// CHECK:STDOUT:     inst7800020A:    {kind: Converted, arg0: inst78000051, arg1: inst78000209, type: type(inst7800002A)}
-// CHECK:STDOUT:     inst7800020B:    {kind: InPlaceInit, arg0: inst7800020A, arg1: inst78000208, type: type(inst7800002A)}
-// CHECK:STDOUT:     inst7800020C:    {kind: TupleInit, arg0: inst_block78000089, arg1: inst78000044, type: type(symbolic_constant78000010)}
-// CHECK:STDOUT:     inst7800020D:    {kind: Converted, arg0: inst78000052, arg1: inst7800020C, type: type(symbolic_constant78000010)}
-// CHECK:STDOUT:     inst7800020E:    {kind: ReturnExpr, arg0: inst7800020D, arg1: inst78000044}
+// CHECK:STDOUT:     inst780001FC:    {kind: SpecificImplFunction, arg0: inst780001F4, arg1: specific78000024, type: type(inst(SpecificFunctionType))}
+// CHECK:STDOUT:     inst780001FD:    {kind: SpecificImplFunction, arg0: inst780001F5, arg1: specific78000024, type: type(inst(SpecificFunctionType))}
+// CHECK:STDOUT:     inst780001FE:    {kind: SpecificImplFunction, arg0: inst780001FA, arg1: specific78000025, type: type(inst(SpecificFunctionType))}
+// CHECK:STDOUT:     inst780001FF:    {kind: BoundMethod, arg0: inst78000050, arg1: inst780001FC, type: type(inst(BoundMethodType))}
+// CHECK:STDOUT:     inst78000200:    {kind: Call, arg0: inst780001FF, arg1: inst_block78000088, type: type(symbolic_constant78000006)}
+// CHECK:STDOUT:     inst78000201:    {kind: InPlaceInit, arg0: inst78000200, arg1: inst78000054, type: type(symbolic_constant78000006)}
+// CHECK:STDOUT:     inst78000202:    {kind: TupleAccess, arg0: inst78000044, arg1: element1, type: type(inst7800002A)}
+// CHECK:STDOUT:     inst78000203:    {kind: TupleInit, arg0: inst_block_empty, arg1: inst78000202, type: type(inst7800002A)}
+// CHECK:STDOUT:     inst78000204:    {kind: Converted, arg0: inst78000051, arg1: inst78000203, type: type(inst7800002A)}
+// CHECK:STDOUT:     inst78000205:    {kind: InPlaceInit, arg0: inst78000204, arg1: inst78000202, type: type(inst7800002A)}
+// CHECK:STDOUT:     inst78000206:    {kind: TupleInit, arg0: inst_block78000089, arg1: inst78000044, type: type(symbolic_constant78000010)}
+// CHECK:STDOUT:     inst78000207:    {kind: Converted, arg0: inst78000052, arg1: inst78000206, type: type(symbolic_constant78000010)}
+// CHECK:STDOUT:     inst78000208:    {kind: ReturnExpr, arg0: inst78000207, arg1: inst78000044}
 // CHECK:STDOUT:   bundles:         {}
 // CHECK:STDOUT:   constant_values:
 // CHECK:STDOUT:     values:
@@ -1563,16 +1557,12 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       inst780001F8:    symbolic_constant780001DB
 // CHECK:STDOUT:       inst780001F9:    symbolic_constant780001DC
 // CHECK:STDOUT:       inst780001FA:    symbolic_constant780001DD
-// CHECK:STDOUT:       inst780001FD:    symbolic_constant780001DA
-// CHECK:STDOUT:       inst780001FE:    symbolic_constant780001DA
-// CHECK:STDOUT:       inst78000200:    symbolic_constant780001DA
-// CHECK:STDOUT:       inst78000201:    symbolic_constant780001DA
-// CHECK:STDOUT:       inst78000202:    symbolic_constant780001DF
-// CHECK:STDOUT:       inst78000203:    symbolic_constant780001DE
-// CHECK:STDOUT:       inst78000204:    symbolic_constant780001DF
-// CHECK:STDOUT:       inst78000209:    concrete_constant(inst7800002C)
-// CHECK:STDOUT:       inst7800020A:    concrete_constant(inst7800002C)
-// CHECK:STDOUT:       inst7800020B:    concrete_constant(inst7800002C)
+// CHECK:STDOUT:       inst780001FC:    symbolic_constant780001DF
+// CHECK:STDOUT:       inst780001FD:    symbolic_constant780001DE
+// CHECK:STDOUT:       inst780001FE:    symbolic_constant780001DF
+// CHECK:STDOUT:       inst78000203:    concrete_constant(inst7800002C)
+// CHECK:STDOUT:       inst78000204:    concrete_constant(inst7800002C)
+// CHECK:STDOUT:       inst78000205:    concrete_constant(inst7800002C)
 // CHECK:STDOUT:     symbolic_constants:
 // CHECK:STDOUT:       symbolic_constant78000000: {inst: inst78000012, kind: self, attached: null}
 // CHECK:STDOUT:       symbolic_constant78000001: {inst: inst78000016, kind: checked, attached: null}
@@ -2052,8 +2042,8 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       symbolic_constant780001DB: {inst: inst780001F1, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def4}}
 // CHECK:STDOUT:       symbolic_constant780001DC: {inst: inst780001F3, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def5}}
 // CHECK:STDOUT:       symbolic_constant780001DD: {inst: inst780001F5, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant780001DE: {inst: inst78000203, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001DF: {inst: inst78000203, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant780001DE: {inst: inst780001FD, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001DF: {inst: inst780001FD, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def7}}
 // CHECK:STDOUT:   inst_blocks:
 // CHECK:STDOUT:     inst_block_empty: {}
 // CHECK:STDOUT:     exports:
@@ -2314,22 +2304,18 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       2:               inst78000052
 // CHECK:STDOUT:       3:               inst780001F4
 // CHECK:STDOUT:       4:               inst780001FB
-// CHECK:STDOUT:       5:               inst780001FD
-// CHECK:STDOUT:       6:               inst780001FE
+// CHECK:STDOUT:       5:               inst780001FC
+// CHECK:STDOUT:       6:               inst780001FF
 // CHECK:STDOUT:       7:               inst78000200
-// CHECK:STDOUT:       8:               inst78000201
-// CHECK:STDOUT:       9:               inst78000202
-// CHECK:STDOUT:       10:              inst78000205
-// CHECK:STDOUT:       11:              inst78000206
-// CHECK:STDOUT:       12:              inst78000054
-// CHECK:STDOUT:       13:              inst78000207
-// CHECK:STDOUT:       14:              inst78000208
-// CHECK:STDOUT:       15:              inst78000209
-// CHECK:STDOUT:       16:              inst7800020A
-// CHECK:STDOUT:       17:              inst7800020B
-// CHECK:STDOUT:       18:              inst7800020C
-// CHECK:STDOUT:       19:              inst7800020D
-// CHECK:STDOUT:       20:              inst7800020E
+// CHECK:STDOUT:       8:               inst78000054
+// CHECK:STDOUT:       9:               inst78000201
+// CHECK:STDOUT:       10:              inst78000202
+// CHECK:STDOUT:       11:              inst78000203
+// CHECK:STDOUT:       12:              inst78000204
+// CHECK:STDOUT:       13:              inst78000205
+// CHECK:STDOUT:       14:              inst78000206
+// CHECK:STDOUT:       15:              inst78000207
+// CHECK:STDOUT:       16:              inst78000208
 // CHECK:STDOUT:     inst_block7800001A:
 // CHECK:STDOUT:       0:               inst78000050
 // CHECK:STDOUT:       1:               inst78000051
@@ -2824,8 +2810,8 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst_block78000088:
 // CHECK:STDOUT:       0:               inst78000050
 // CHECK:STDOUT:     inst_block78000089:
-// CHECK:STDOUT:       0:               inst78000207
-// CHECK:STDOUT:       1:               inst7800020B
+// CHECK:STDOUT:       0:               inst78000201
+// CHECK:STDOUT:       1:               inst78000205
 // CHECK:STDOUT:     inst_block7800008A:
 // CHECK:STDOUT:       0:               inst7800004B
 // CHECK:STDOUT:       1:               inst7800004F
@@ -2834,7 +2820,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       4:               inst780001F8
 // CHECK:STDOUT:       5:               inst780001F9
 // CHECK:STDOUT:       6:               inst780001FA
-// CHECK:STDOUT:       7:               inst78000204
+// CHECK:STDOUT:       7:               inst780001FE
 // CHECK:STDOUT:     inst_block7800008B:
 // CHECK:STDOUT:       0:               inst(Package)
 // CHECK:STDOUT:       1:               inst7800000F

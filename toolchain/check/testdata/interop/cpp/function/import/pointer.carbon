@@ -1821,23 +1821,19 @@ fn F(ref p: i32*) {
 // CHECK:STDOUT:   %Cpp.ref.loc9_40: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %NullableParamS.ref.loc9: type = name_ref NullableParamS, imports.%NullableParamS.decl [concrete = constants.%NullableParamS]
 // CHECK:STDOUT:   %ptr: type = ptr_type %NullableParamS.ref.loc9 [concrete = constants.%ptr.1f0]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc9_59: %OptionalStorage.type = facet_value %ptr, (constants.%OptionalStorage.impl_witness.f54) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc9_59: %OptionalStorage.type = converted %ptr, %OptionalStorage.facet.loc9_59 [concrete = constants.%OptionalStorage.facet]
+// CHECK:STDOUT:   %OptionalStorage.facet: %OptionalStorage.type = facet_value %ptr, (constants.%OptionalStorage.impl_witness.f54) [concrete = constants.%OptionalStorage.facet]
+// CHECK:STDOUT:   %.loc9_59: %OptionalStorage.type = converted %ptr, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet]
 // CHECK:STDOUT:   %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet) [concrete = constants.%Optional.e85]
 // CHECK:STDOUT:   %.loc9_60: %Optional.Some.type.775 = specific_constant imports.%Core.import_ref.5bf, @Optional(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.efc]
 // CHECK:STDOUT:   %Some.ref: %Optional.Some.type.775 = name_ref Some, %.loc9_60 [concrete = constants.%Optional.Some.efc]
 // CHECK:STDOUT:   %s.ref: ref %NullableParamS = name_ref s, %s
 // CHECK:STDOUT:   %addr: %ptr.1f0 = addr_of %s.ref
-// CHECK:STDOUT:   %OptionalStorage.facet.loc9_68.1: %OptionalStorage.type = facet_value constants.%ptr.1f0, (constants.%OptionalStorage.impl_witness.f54) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc9_68.1: %OptionalStorage.type = converted constants.%ptr.1f0, %OptionalStorage.facet.loc9_68.1 [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %OptionalStorage.facet.loc9_68.2: %OptionalStorage.type = facet_value constants.%ptr.1f0, (constants.%OptionalStorage.impl_witness.f54) [concrete = constants.%OptionalStorage.facet]
-// CHECK:STDOUT:   %.loc9_68.2: %OptionalStorage.type = converted constants.%ptr.1f0, %OptionalStorage.facet.loc9_68.2 [concrete = constants.%OptionalStorage.facet]
 // CHECK:STDOUT:   %Optional.Some.specific_fn: <specific function> = specific_function %Some.ref, @Optional.Some(constants.%OptionalStorage.facet) [concrete = constants.%Optional.Some.specific_fn]
 // CHECK:STDOUT:   %Optional.Some.call: init %Optional.e85 = call %Optional.Some.specific_fn(%addr)
-// CHECK:STDOUT:   %.loc9_68.3: ref %Optional.e85 = temporary_storage
-// CHECK:STDOUT:   %.loc9_68.4: ref %Optional.e85 = temporary %.loc9_68.3, %Optional.Some.call
-// CHECK:STDOUT:   %.loc9_68.5: %Optional.e85 = acquire_value %.loc9_68.4
-// CHECK:STDOUT:   %nullable_param_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%nullable_param_foo__carbon_thunk.decl(%.loc9_68.5)
+// CHECK:STDOUT:   %.loc9_68.1: ref %Optional.e85 = temporary_storage
+// CHECK:STDOUT:   %.loc9_68.2: ref %Optional.e85 = temporary %.loc9_68.1, %Optional.Some.call
+// CHECK:STDOUT:   %.loc9_68.3: %Optional.e85 = acquire_value %.loc9_68.2
+// CHECK:STDOUT:   %nullable_param_foo__carbon_thunk.call: init %empty_tuple.type = call imports.%nullable_param_foo__carbon_thunk.decl(%.loc9_68.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: fundamental types (bool, iN, fN)
-// COMPILE-ARGS: --optimize=none
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   10

@@ -148,16 +148,16 @@ fn Call(c: C) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %u.var), !dbg !46
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem.load = load ptr, ptr %.loc16_32.6.tuple.elem, align 8, !dbg !47
-// CHECK:STDOUT:   %.loc16_32.12.tuple.elem = getelementptr inbounds nuw i8, ptr %u.var, i64 0, !dbg !47
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_32.12.tuple.elem, ptr %.loc16_32.6.tuple.elem.load), !dbg !47
+// CHECK:STDOUT:   %.loc16_32.10.tuple.elem = getelementptr inbounds nuw i8, ptr %u.var, i64 0, !dbg !47
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_32.10.tuple.elem, ptr %.loc16_32.6.tuple.elem.load), !dbg !47
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem1 = getelementptr inbounds nuw i8, ptr %t, i64 8, !dbg !47
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem.load2 = load i32, ptr %.loc16_32.6.tuple.elem1, align 4, !dbg !47
-// CHECK:STDOUT:   %.loc16_32.12.tuple.elem3 = getelementptr inbounds nuw i8, ptr %u.var, i64 4, !dbg !47
-// CHECK:STDOUT:   store i32 %.loc16_32.6.tuple.elem.load2, ptr %.loc16_32.12.tuple.elem3, align 4, !dbg !47
+// CHECK:STDOUT:   %.loc16_32.10.tuple.elem3 = getelementptr inbounds nuw i8, ptr %u.var, i64 4, !dbg !47
+// CHECK:STDOUT:   store i32 %.loc16_32.6.tuple.elem.load2, ptr %.loc16_32.10.tuple.elem3, align 4, !dbg !47
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem4 = getelementptr inbounds nuw i8, ptr %t, i64 16, !dbg !47
 // CHECK:STDOUT:   %.loc16_32.6.tuple.elem.load5 = load ptr, ptr %.loc16_32.6.tuple.elem4, align 8, !dbg !47
-// CHECK:STDOUT:   %.loc16_32.12.tuple.elem6 = getelementptr inbounds nuw i8, ptr %u.var, i64 8, !dbg !47
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_32.12.tuple.elem6, ptr %.loc16_32.6.tuple.elem.load5), !dbg !47
+// CHECK:STDOUT:   %.loc16_32.10.tuple.elem6 = getelementptr inbounds nuw i8, ptr %u.var, i64 8, !dbg !47
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_32.10.tuple.elem6, ptr %.loc16_32.6.tuple.elem.load5), !dbg !47
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.384ca70c5d99782c(ptr %u.var), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
@@ -303,12 +303,12 @@ fn Call(c: C) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !117
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem.load = load ptr, ptr %.loc16_10.6.tuple.elem, align 8, !dbg !117
-// CHECK:STDOUT:   %.loc16_10.12.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !117
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_10.12.tuple.elem, ptr %.loc16_10.6.tuple.elem.load), !dbg !117
+// CHECK:STDOUT:   %.loc16_10.10.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !117
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_10.10.tuple.elem, ptr %.loc16_10.6.tuple.elem.load), !dbg !117
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem1 = getelementptr inbounds nuw i8, ptr %t, i64 8, !dbg !117
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem.load2 = load i32, ptr %.loc16_10.6.tuple.elem1, align 4, !dbg !117
-// CHECK:STDOUT:   %.loc16_10.12.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !117
-// CHECK:STDOUT:   store i32 %.loc16_10.6.tuple.elem.load2, ptr %.loc16_10.12.tuple.elem3, align 4, !dbg !117
+// CHECK:STDOUT:   %.loc16_10.10.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !117
+// CHECK:STDOUT:   store i32 %.loc16_10.6.tuple.elem.load2, ptr %.loc16_10.10.tuple.elem3, align 4, !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !118
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -448,12 +448,12 @@ fn Call(c: C) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !176
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem.load = load i32, ptr %.loc16_10.6.tuple.elem, align 4, !dbg !176
-// CHECK:STDOUT:   %.loc16_10.12.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !176
-// CHECK:STDOUT:   store i32 %.loc16_10.6.tuple.elem.load, ptr %.loc16_10.12.tuple.elem, align 4, !dbg !176
+// CHECK:STDOUT:   %.loc16_10.10.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !176
+// CHECK:STDOUT:   store i32 %.loc16_10.6.tuple.elem.load, ptr %.loc16_10.10.tuple.elem, align 4, !dbg !176
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem1 = getelementptr inbounds nuw i8, ptr %t, i64 8, !dbg !176
 // CHECK:STDOUT:   %.loc16_10.6.tuple.elem.load2 = load ptr, ptr %.loc16_10.6.tuple.elem1, align 8, !dbg !176
-// CHECK:STDOUT:   %.loc16_10.12.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !176
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_10.12.tuple.elem3, ptr %.loc16_10.6.tuple.elem.load2), !dbg !176
+// CHECK:STDOUT:   %.loc16_10.10.tuple.elem3 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !176
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %.loc16_10.10.tuple.elem3, ptr %.loc16_10.6.tuple.elem.load2), !dbg !176
 // CHECK:STDOUT:   ret void, !dbg !177
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

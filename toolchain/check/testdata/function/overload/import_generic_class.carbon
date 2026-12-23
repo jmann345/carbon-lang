@@ -184,10 +184,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.call: init %i64 = call %bound_method.loc8_40.2(%int_0) [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %.loc8_40.1: %i64 = value_of_initializer %Core.IntLiteral.as.As.impl.Convert.call [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %.loc8_40.2: %i64 = converted %int_0, %.loc8_40.1 [concrete = constants.%int_0.b72]
-// CHECK:STDOUT:   %Copy.facet.loc8_46.1: %Copy.type = facet_value constants.%i64, (constants.%Copy.impl_witness.30c) [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %.loc8_46.1: %Copy.type = converted constants.%i64, %Copy.facet.loc8_46.1 [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %Copy.facet.loc8_46.2: %Copy.type = facet_value constants.%i64, (constants.%Copy.impl_witness.30c) [concrete = constants.%Copy.facet.6f6]
-// CHECK:STDOUT:   %.loc8_46.2: %Copy.type = converted constants.%i64, %Copy.facet.loc8_46.2 [concrete = constants.%Copy.facet.6f6]
 // CHECK:STDOUT:   %Box.Make.specific_fn: <specific function> = specific_function %Make.ref, @Box.Make(constants.%Copy.facet.6f6) [concrete = constants.%Box.Make.specific_fn]
 // CHECK:STDOUT:   %.loc8_3: ref %Box.626 = splice_block %b.var {}
 // CHECK:STDOUT:   %impl.elem0.loc8_35: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]

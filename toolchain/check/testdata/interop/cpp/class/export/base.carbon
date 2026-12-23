@@ -39,37 +39,19 @@ base class CarbonPlain { var id: i32; }
 // These add the pointer to the vtable, so their base isn't at offset 0.
 base class OverCpp {
   extend base: Cpp.CppPlain;
-  // CHECK:STDERR:        ╭─┤ vtable_pointer_before_base.carbon:[[@LINE+6]]:16
-  // CHECK:STDERR: ->     │   virtual fn F(self) {}
-  // CHECK:STDERR:        ·                ━━┳━
-  // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  virtual fn F(self) {}
+  virtual fn F(unused self) {}
 }
 
 base class OverCarbon {
   extend base: CarbonPlain;
   var own: i32;
-  // CHECK:STDERR:        ╭─┤ vtable_pointer_before_base.carbon:[[@LINE+6]]:16
-  // CHECK:STDERR: ->     │   virtual fn F(self) {}
-  // CHECK:STDERR:        ·                ━━┳━
-  // CHECK:STDERR:        ·                  ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  virtual fn F(self) {}
+  virtual fn F(unused self) {}
 }
 
 // The vtable pointer of this class is in its base.
 base class OverDynamic {
   extend base: OverCarbon;
-  // CHECK:STDERR:        ╭─┤ vtable_pointer_before_base.carbon:[[@LINE+6]]:17
-  // CHECK:STDERR: ->     │   override fn F(self) {}
-  // CHECK:STDERR:        ·                 ━━┳━
-  // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  override fn F(self) {}
+  override fn F(unused self) {}
 }
 
 inline Cpp '''c++

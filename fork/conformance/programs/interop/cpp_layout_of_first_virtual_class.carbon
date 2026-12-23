@@ -5,14 +5,14 @@
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
+//   2
 //   1
+//   2
+//   2
+//   3
 //   1
-//   1
-//   1
-//   1
-//   1
-//   1
-//   1
+//   3
+//   3
 //   7
 //   16
 //   5
@@ -83,13 +83,13 @@ inline int ReadWide(const Carbon::OverWide* p) { return p->id; }
 ''';
 
 fn Run() -> i32 {
-  var over_cpp: OverCpp = {.base = Cpp.CppPlain.CppPlain(1)};
+  var over_cpp: OverCpp = {.base = Cpp.CppPlain.CppPlain(2)};
   Core.Print(over_cpp.Get());
   Core.Print(Cpp.OverCppHasRoom());
   Core.Print(Cpp.ReadField(&over_cpp));
   Core.Print(Cpp.ReadThroughBase(&over_cpp));
 
-  var over_carbon: OverCarbon = {.base = {.id = 1}};
+  var over_carbon: OverCarbon = {.base = {.id = 3}};
   Core.Print(over_carbon.Get());
   Core.Print(Cpp.OverCarbonHasRoom());
   Core.Print(Cpp.CallMethodOfBase(&over_carbon));

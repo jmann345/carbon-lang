@@ -296,7 +296,7 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
 // discriminant's integer type `disc_type_id` (`GetChoiceDiscriminantType`'s
 // result for the scrutinee's type). Shared between `match` `case`
 // alternative patterns and the postfix `?` desugar (handle_question.cpp).
-auto EmitChoiceDiscriminantTest(Context& context, Parse::NodeId case_node_id,
+auto EmitChoiceDiscriminantTest(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId scrutinee_id,
                                 SemIR::TypeId disc_type_id,
                                 int32_t alternative_index) -> SemIR::InstId;

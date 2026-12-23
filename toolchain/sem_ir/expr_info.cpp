@@ -8,6 +8,9 @@
 #include <utility>
 
 #include "common/check.h"
+#include "common/set.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_kind.h"
@@ -463,6 +466,37 @@ auto FindStorageArgForInitializerInSpecific(const File& sem_ir, InstId init_id,
         CARBON_FATAL("Initialization from unexpected inst {0}", init_untyped);
     }
   }
+}
+
+auto RefersToTemporary(const File& sem_ir, InstId const_inst_id) -> bool {
+  llvm::SmallVector<InstId> worklist = {const_inst_id};
+  // Constants are shared, so an aggregate can hold the same one many times.
+  Set<InstId> visited;
+  while (!worklist.empty()) {
+    auto inst_id = worklist.pop_back_val();
+    auto inst = sem_ir.insts().Get(inst_id);
+    if (inst.Is<Temporary>()) {
+      return true;
+    }
+    if (auto access = inst.TryAs<AnyAggregateAccess>()) {
+      worklist.push_back(access->aggregate_id);
+    } else if (auto addr_of = inst.TryAs<AddrOf>()) {
+      worklist.push_back(addr_of->lvalue_id);
+    } else if (auto bound_method = inst.TryAs<BoundMethod>()) {
+      worklist.push_back(bound_method->object_id);
+    } else if (auto aggregate = inst.TryAs<AnyAggregateValue>()) {
+      if (visited.Insert(inst_id).is_inserted()) {
+        llvm::append_range(worklist,
+                           sem_ir.inst_blocks().Get(aggregate->elements_id));
+      }
+    } else if (auto pack = inst.TryAs<PackValue>()) {
+      if (visited.Insert(inst_id).is_inserted()) {
+        llvm::append_range(worklist,
+                           sem_ir.inst_blocks().Get(pack->elements_id));
+      }
+    }
+  }
+  return false;
 }
 
 // Given a type, determines the category of the decomposed form of an expression

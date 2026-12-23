@@ -173,9 +173,12 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: define void @_CRoundTrip.Main(ptr sret(<{ <{ i1, [7 x i8] }>, [16 x i8] }>) %return, ptr %p) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %q.var = alloca <{ <{ i1, [7 x i8] }>, [16 x i8] }>, align 8, !dbg !44
+// CHECK:STDOUT:   %.loc20_5.assign.temp = alloca <{ <{ i1, [7 x i8] }>, [16 x i8] }>, align 8, !dbg !47
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %q.var), !dbg !44
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %q.var, ptr align 8 %p, i64 24, i1 false), !dbg !45
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %q.var, ptr align 8 @Pair.val.34a.Copy.WithSelf.Op.call, i64 24, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_5.assign.temp), !dbg !47
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc20_5.assign.temp, ptr align 8 @Pair.val.34a.Copy.WithSelf.Op.call, i64 24, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %q.var, ptr align 8 %.loc20_5.assign.temp, i64 24, i1 false), !dbg !47
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 %q.var, i64 24, i1 false), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
@@ -187,7 +190,8 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

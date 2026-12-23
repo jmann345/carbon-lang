@@ -194,11 +194,13 @@ fn Class.F(self) -> i32 {
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%Class) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc19_15.2: <bound method> = bound_method %addr, %specific_fn
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.call: init %ptr.7ee = call %bound_method.loc19_15.2(%addr)
-// CHECK:STDOUT:   %.loc19_17.2: ref %ptr.7ee = class_element_access %s.ref.loc19_5, element0
+// CHECK:STDOUT:   %.loc19_7.1: ref %Class = assign_storage %s.ref.loc19_5
+// CHECK:STDOUT:   %.loc19_17.2: ref %ptr.7ee = class_element_access %.loc19_7.1, element0
 // CHECK:STDOUT:   %.loc19_17.3: init %ptr.7ee to %.loc19_17.2 = in_place_init %ptr.as.Copy.impl.Op.call
-// CHECK:STDOUT:   %.loc19_17.4: init %Class to %s.ref.loc19_5 = class_init (%.loc19_17.3)
-// CHECK:STDOUT:   %.loc19_7: init %Class = converted %.loc19_17.1, %.loc19_17.4
-// CHECK:STDOUT:   assign %s.ref.loc19_5, %.loc19_7
+// CHECK:STDOUT:   %.loc19_17.4: init %Class to %.loc19_7.1 = class_init (%.loc19_17.3)
+// CHECK:STDOUT:   %.loc19_7.2: init %Class = converted %.loc19_17.1, %.loc19_17.4
+// CHECK:STDOUT:   assign %.loc19_7.1, %.loc19_7.2
+// CHECK:STDOUT:   finish_assign %s.ref.loc19_5, %.loc19_7.1
 // CHECK:STDOUT:   %.loc18_19: %Class = acquire_value %s
 // CHECK:STDOUT:   return %.loc18_19 to %return.param
 // CHECK:STDOUT: }

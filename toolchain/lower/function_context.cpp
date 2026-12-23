@@ -4,6 +4,8 @@
 
 #include "toolchain/lower/function_context.h"
 
+#include <variant>
+
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "toolchain/base/kind_switch.h"
@@ -278,9 +280,38 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
-  return GetConstantValueInSpecific(specific_sem_ir(), specific_id_, sem_ir(),
-                                    inst_id, pack_index_)
-      .second.is_constant();
+  auto [const_ir, const_id] = GetConstantValueInSpecific(
+      specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  if (!const_id.is_constant()) {
+    return false;
+  }
+  auto const_inst_id = const_ir->constant_values().GetInstId(const_id);
+  if (!SemIR::RefersToTemporary(*const_ir, const_inst_id)) {
+    return true;
+  }
+
+  // Lower the instruction, so that it refers to the object that this function
+  // makes. The constant refers to a read-only copy of the object, which is left
+  // for what is never lowered: the constant itself as an operand, a call to a
+  // `musteval` function, a compile-time parameter, whose object is not made in
+  // this function, and an instruction of a kind that isn't lowered.
+  if (const_ir == &sem_ir() && const_inst_id == inst_id) {
+    return true;
+  }
+  auto inst = sem_ir().insts().Get(inst_id);
+  if (auto binding = inst.TryAs<SemIR::SymbolicBinding>()) {
+    return !binding->value_id.has_value();
+  }
+  if (auto call = inst.TryAs<SemIR::Call>()) {
+    auto callee = SemIR::GetCallee(sem_ir(), call->callee_id);
+    if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+      const auto& function =
+          sem_ir().functions().Get(callee_function->function_id);
+      return function.evaluation_mode ==
+             SemIR::Function::EvaluationMode::MustEval;
+    }
+  }
+  return !inst.kind().is_lowered();
 }
 
 auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
@@ -301,7 +332,7 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
       // Any block can use the slot, so its lifetime starts in the entry block.
       llvm::IRBuilderBase::InsertPointGuard guard(builder());
       builder().SetInsertPointPastAllocas(&llvm_function());
-      missing_return_slot_ = CreateAlloca(GetTypeIdOfInst(inst_id), "return");
+      missing_return_slot_ = CreateStorage(GetTypeIdOfInst(inst_id), "return");
     }
     return missing_return_slot_;
   }
@@ -372,8 +403,29 @@ auto FunctionContext::MakeSyntheticBlock() -> llvm::BasicBlock* {
   return synthetic_block_;
 }
 
-auto FunctionContext::CreateAlloca(TypeInFile type, const llvm::Twine& name)
-    -> llvm::AllocaInst* {
+auto FunctionContext::CreateStorage(TypeInFile type, const llvm::Twine& name)
+    -> llvm::Value* {
+  if (specific_sem_ir_function_id_ == specific_sem_ir().global_ctor_id()) {
+    // The scope of a file-scope declaration ends with the program, not with
+    // `__global_init`: the value of a file-scope binding can refer to the
+    // objects that its initializer creates. `__global_init` runs only once, so
+    // one global variable is enough.
+    auto inst_name = builder_.getInserter().GetCurrentInstName();
+    inst_name.consume_front(".");
+    llvm::StringRef separator =
+        inst_name.empty() || name.isTriviallyEmpty() ? "" : ".";
+    auto* llvm_type = GetType(type);
+    // The `.` after the prefix keeps the name apart from the name of any C++
+    // variable.
+    auto* global =
+        new llvm::GlobalVariable(llvm_module(), llvm_type, /*isConstant=*/false,
+                                 llvm::GlobalVariable::InternalLinkage,
+                                 llvm::Constant::getNullValue(llvm_type),
+                                 "global_init." + inst_name + separator + name);
+    global->setAlignment(GetAlignment(type));
+    return global;
+  }
+
   // Position the first alloca right before the start of the executable code in
   // the function.
   llvm::AllocaInst* alloca;
@@ -442,11 +494,23 @@ auto FunctionContext::GetDebugLoc(SemIR::InstId inst_id) -> llvm::DebugLoc {
 
 auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                                         SemIR::InstId source_id) -> void {
+  // An initializer that is constant was skipped by `LowerInst`, so whatever its
+  // category is, it did not initialize the storage.
+  bool is_constant = IsConstant(source_id);
+  bool is_initialized =
+      !is_constant &&
+      SemIR::GetExprCategory(sem_ir(), source_id, &specific_sem_ir(),
+                             specific_id()) ==
+          SemIR::ExprCategory::InPlaceInitializing;
+  AddIntToCurrentFingerprint(is_initialized);
+  if (is_initialized) {
+    return;
+  }
   switch (GetInitRepr(type).kind) {
     case SemIR::InitRepr::None:
       break;
     case SemIR::InitRepr::InPlace:
-      if (IsConstant(source_id)) {
+      if (is_constant) {
         // When initializing from a constant, emission of the source doesn't
         // initialize the destination. Copy the constant value instead.
         // TODO: If the type is small, emit a store rather than a memcpy.
@@ -496,6 +560,17 @@ auto FunctionContext::GetValueRepr(TypeInFile type) -> ValueReprInFile {
 auto FunctionContext::GetInitRepr(TypeInFile type) -> SemIR::InitRepr {
   auto result = SemIR::InitRepr::ForType(*type.file, type.type_id);
   AddEnumToCurrentFingerprint(result.kind);
+  return result;
+}
+
+auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
+  auto init_repr = GetInitRepr(type);
+  CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Incomplete);
+  bool result = init_repr.kind == SemIR::InitRepr::InPlace &&
+                !type.file->types()
+                     .GetCompleteTypeInfo(type.type_id)
+                     .object_layout.has_nontrivial_move;
+  AddIntToCurrentFingerprint(result);
   return result;
 }
 
@@ -590,11 +665,16 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
+  auto tail_padding = type.file->types()
+                          .GetCompleteTypeInfo(type.type_id)
+                          .object_layout.tail_padding.bytes();
+  AddIntToCurrentFingerprint(tail_padding);
 
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
-  builder().CreateMemCpy(dest, align, source, align,
-                         layout.getTypeAllocSize(llvm_type));
+  builder().CreateMemCpy(
+      dest, align, source, align,
+      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding);
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
@@ -651,7 +731,7 @@ auto FunctionContext::AcquireValueAggregate(
   };
   auto value_repr = GetValueRepr(type);
   auto storage_type = get_storage_type(value_repr);
-  auto* storage = CreateAlloca(storage_type, "value");
+  auto* storage = CreateStorage(storage_type, "value");
   llvm::SmallVector<PendingAggregate> worklist = {
       {.type = type,
        .element_types = std::move(element_types),
@@ -679,7 +759,7 @@ auto FunctionContext::AcquireValueAggregate(
         auto element_storage_type = get_storage_type(element_repr);
         if (element_repr.repr.kind == SemIR::ValueRepr::Pointer) {
           // The value of the element is the address of its own struct.
-          auto* nested_storage = CreateAlloca(element_storage_type, "value");
+          auto* nested_storage = CreateStorage(element_storage_type, "value");
           StoreObject(element_repr.type(), nested_storage, element_storage);
           element_storage = nested_storage;
         }
@@ -776,13 +856,18 @@ auto FunctionContext::CopyValueReprToObject(TypeInFile type, llvm::Value* value,
   }
 }
 
+auto FunctionContext::Inserter::GetCurrentInstName() const -> llvm::StringRef {
+  return inst_namer_ ? inst_namer_->GetUnscopedNameFor(inst_id_)
+                     : llvm::StringRef();
+}
+
 auto FunctionContext::Inserter::InsertHelper(
     llvm::Instruction* inst, const llvm::Twine& name,
     llvm::BasicBlock::iterator insert_pt) const -> void {
   llvm::StringRef base_name;
   llvm::StringRef separator;
-  if (inst_namer_ && !inst->getType()->isVoidTy()) {
-    base_name = inst_namer_->GetUnscopedNameFor(inst_id_);
+  if (!inst->getType()->isVoidTy()) {
+    base_name = GetCurrentInstName();
   }
   if (!base_name.empty() && !name.isTriviallyEmpty()) {
     separator = ".";

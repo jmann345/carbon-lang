@@ -203,9 +203,8 @@ fn Run() -> i32 {
     case .Red => { Core.Print(0); }
     case .Green => { Core.Print(1); }
   }
-  // To exchange elements, copy the old value first.
-  var old: (i32, i32) = t;
-  t = (old.1, old.0);
+  // The right-hand side reads the old value, so this exchanges the elements.
+  t = (t.1, t.0);
   Core.Print(t.0);
   return 0;
 }
@@ -232,20 +231,22 @@ fn Reset(ref p: Point, q: Point) {
 
 The toolchain reports ``cannot copy value of type `Point` ``.
 
-When the right-hand side reads the object being assigned, the result depends
-on how the statement is written. With `t` holding `(1, 2)`, `t = (t.1, t.0);`
-assigns element by element from the literal and leaves `(2, 2)`, and
+When the right-hand side reads the object being assigned, it reads the old
+value. With `t` holding `(1, 2)`, `t = (t.1, t.0);` leaves `(2, 1)`, and
 `s = {.a = s.b, .b = s.a};` does the same to a struct holding `.a = 1` and
 `.b = 2`. Binding the right-hand side first,
-`let u: (i32, i32) = (t.1, t.0); t = u;`, or copying into a `var` first, as
-the last lines of the example do, leaves `(2, 1)`. Leads issue 686, linked
-below, was answered in 2022: by default, assignment initializes a temporary
-from the right-hand side, destroys the destination, and moves the temporary
-into it, and a type may customize assignment where a different approach is
-more efficient. No proposal incorporates that answer yet (proposal 2511 does
-not; [issue 2489](https://github.com/carbon-language/carbon-lang/issues/2489)
-tracks one). Under it, both literal forms leave `(2, 1)`; the 0.1 toolchain's
-`(2, 2)` differs (fork work item W-188).
+`let u: (i32, i32) = (t.1, t.0); t = u;`, gives the same result. Leads issue
+686, linked below, was answered in 2022: by default, assignment initializes a
+temporary from the right-hand side, destroys the destination, and moves the
+temporary into it, and a type may customize assignment where a different
+approach is more efficient. No proposal incorporates that answer yet (proposal
+2511 does not;
+[issue 2489](https://github.com/carbon-language/carbon-lang/issues/2489) tracks
+one). The 0.1 toolchain differs in two ways. It does not destroy the old value
+of the destination (fork work item W-160). An object with a C++ subobject whose
+class is not trivially relocatable, such as a tuple of `Cpp.std.string`, is not
+moved from a temporary: the right-hand side initializes it in place, and so must
+not read it.
 
 See leads issue
 [#686: Operation order in struct/class assignment/initialization](https://github.com/carbon-language/carbon-lang/issues/686)
@@ -295,8 +296,10 @@ Given `var x: T` and `y: U`:
 > an assignment whose left operand or the type of either operand depends on a
 > template parameter is decided when the template is instantiated, by these same
 > rules applied to the specific's operands. Every other assignment is performed
-> directly: the left operand is initialized in place from the right operand,
-> converted to its type. `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `bool`
+> directly: the right operand, converted to the type of the left operand,
+> initializes a temporary, which is then moved to the left operand, with the two
+> differences [described above](#tuples-structs-choice-types-and-data-classes).
+> `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `bool`
 > and every pointer type implement `AssignWith(Self)`, with a `final` impl, and
 > `AssignWith(U)` for every `U` that implicitly converts to them, so they
 > satisfy `Assign`. Other built-in types, such as `Core.Char` and the literal

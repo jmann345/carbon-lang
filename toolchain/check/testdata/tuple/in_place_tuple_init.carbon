@@ -102,9 +102,10 @@ fn H() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %v.ref: ref %tuple.type.35f = name_ref v, %v
 // CHECK:STDOUT:   %F.ref.loc8: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
-// CHECK:STDOUT:   %.loc8: ref %tuple.type.35f = splice_block %v.ref {}
+// CHECK:STDOUT:   %.loc8: ref %tuple.type.35f = assign_storage %v.ref
 // CHECK:STDOUT:   %F.call.loc8: init %tuple.type.35f to %.loc8 = call %F.ref.loc8()
-// CHECK:STDOUT:   assign %v.ref, %F.call.loc8
+// CHECK:STDOUT:   assign %.loc8, %F.call.loc8
+// CHECK:STDOUT:   finish_assign %v.ref, %.loc8
 // CHECK:STDOUT:   %F.ref.loc9: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %F.call.loc9: init %tuple.type.35f to %.loc5_20.1 = call %F.ref.loc9()

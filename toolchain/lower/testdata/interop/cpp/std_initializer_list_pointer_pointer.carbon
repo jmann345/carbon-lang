@@ -83,7 +83,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: $_ZN15nontrivial_dtorC2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array = internal constant [3 x i32] [i32 1, i32 2, i32 3]
-// CHECK:STDOUT: @array.loc13_50.15 = internal constant [3 x i32] [i32 1, i32 2, i32 3]
+// CHECK:STDOUT: @array.loc13_50.13 = internal constant [3 x i32] [i32 1, i32 2, i32 3]
 // CHECK:STDOUT: @.str = private unnamed_addr constant [91 x i8] c"carbon: C++ exception escaped into Carbon through `vector_like::vector_like`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [99 x i8] c"carbon: C++ exception escaped into Carbon through `nontrivial_dtor::nontrivial_dtor`; terminating\0A\00", align 1
 // CHECK:STDOUT:
@@ -99,10 +99,11 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %.loc13_50.4.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 0, !dbg !16
 // CHECK:STDOUT:   %.loc13_50.7.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 4, !dbg !16
 // CHECK:STDOUT:   %.loc13_50.10.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 8, !dbg !16
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc13_50.3.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !16
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !15
-// CHECK:STDOUT:   store ptr @array.loc13_50.15, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !15
+// CHECK:STDOUT:   store ptr @array.loc13_50.13, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !15
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.end = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !15
-// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc13_50.15, i64 12), ptr %initializer_list.initializer_list.call.init_list.end, align 8, !dbg !15
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc13_50.13, i64 12), ptr %initializer_list.initializer_list.call.init_list.end, align 8, !dbg !15
 // CHECK:STDOUT:   call void @_CWithinLifetime.Main(), !dbg !18
 // CHECK:STDOUT:   ret void, !dbg !19
 // CHECK:STDOUT: }
@@ -119,10 +120,11 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %.loc18_36.6.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 0, !dbg !22
 // CHECK:STDOUT:   %.loc18_36.9.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 4, !dbg !22
 // CHECK:STDOUT:   %.loc18_36.12.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 8, !dbg !22
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc18_36.5.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !22
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc18_36.3.temp, i64 0, !dbg !22
-// CHECK:STDOUT:   store ptr @array.loc13_50.15, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !22
+// CHECK:STDOUT:   store ptr @array.loc13_50.13, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !22
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.end = getelementptr inbounds nuw i8, ptr %.loc18_36.3.temp, i64 8, !dbg !22
-// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc13_50.15, i64 12), ptr %initializer_list.initializer_list.call.init_list.end, align 8, !dbg !22
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc13_50.13, i64 12), ptr %initializer_list.initializer_list.call.init_list.end, align 8, !dbg !22
 // CHECK:STDOUT:   call void @_ZN11vector_likeC1ESt16initializer_listIiE.carbon_thunk._(ptr %.loc18_36.3.temp, ptr %_.var), !dbg !21
 // CHECK:STDOUT:   call void @_CWithinLifetime.Main(), !dbg !24
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.471d81322cec225f(ptr %_.var), !dbg !21
@@ -276,6 +278,9 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.471d81322cec225f(ptr %t) #0 !dbg !37 {
 // CHECK:STDOUT:   call void @_ZN11vector_likeD2Ev(ptr %t), !dbg !41
@@ -321,9 +326,6 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN11vector_likeC2ESt16initializer_listIiE(ptr noundef nonnull align 1 dereferenceable(1) %this, ptr %list.coerce0, ptr %list.coerce1) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
@@ -368,6 +370,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple., { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 7, 6, 5, 4, 3, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }

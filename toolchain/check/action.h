@@ -99,7 +99,8 @@ auto AddSpliceInst(Context& context, SemIR::InstId inst_value_id,
 // Returns an instruction with the same meaning as `inst_id`, which is an
 // instruction within a generic, but with the type and constant value that it
 // has within `specific_id`. If `inst_id` is not template-dependent within the
-// generic, it is returned unchanged; otherwise a `SpecificInst` is added to the
+// generic, it is returned unchanged; otherwise a `SpecificInst`, or a
+// `BoundMethod` of the object and the function in the specific, is added to the
 // current block.
 auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
                      SemIR::SpecificId specific_id) -> SemIR::InstId;

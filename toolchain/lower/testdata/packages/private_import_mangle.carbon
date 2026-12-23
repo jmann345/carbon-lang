@@ -233,8 +233,8 @@ fn UseB() {
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.3ae84b42c786b7e3.$vtable" = external unnamed_addr constant ptr
-// CHECK:STDOUT: @"_CBase.Main.aa877af8d171478a.$vtable" = external unnamed_addr constant ptr
+// CHECK:STDOUT: @"_CBase.Main.3ae84b42c786b7e3.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CBase.Main.aa877af8d171478a.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT: @_Cv.Main.109fca09bec80011 = global i32 0
 // CHECK:STDOUT: @_Cv.Main.2447a9cd2b044588 = external global i32
 // CHECK:STDOUT: @_Cs.C.Main.7649c2a9798ab38c = external global i32

@@ -44,8 +44,11 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
         split `Core.Destroy` into `SubobjectDestroy & DestroyImpl` instead of
         special-casing destruction inside the compiler.
     -   _Good fork precedent (`handle_question.cpp`, `?` operator):_ Desugared
-        entirely onto existing SemIR machinery with 0 new SemIR instructions and
-        0 lowering changes.
+        onto existing SemIR machinery with 0 lowering changes. Its first version
+        read the type of its operand outside the action machinery, and returned
+        an error value without a diagnostic where a template hid that type: the
+        statement vanished. An early exit that returns `ErrorInst` names the
+        diagnostic that came before it, or checks that there is one.
 4.  **Ship C++ unit tests and invariants, not only golden snapshots.**
     -   Upstream pairs compiler changes with `*_test.cpp` unit tests and
         verifiers (such as the SemIR SSA verifier `c2d9cde67` and `StableStack`

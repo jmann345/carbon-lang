@@ -102,6 +102,42 @@ impl AnyParam({.l = L}) as Z {}
 impl AnyParam(J.A) as Z {}
 impl AnyParam({} as L) as Z {}
 
+// --- names_not_seen.impl.carbon
+impl library "names";
+
+// The check doesn't look into all parts of a type structure. If it can't know
+// that there is no name of this file, a name of the api file is enough.
+class L {}
+interface J { let A: type; }
+impl forall [T: type] T as J where .A = () {}
+
+impl D(W where .X = .Self.(J.A)) as Z {}
+impl D(W where .X = (.Self.(J.A), C)) as Z {}
+impl D(W where .X == L) as Z {}
+
+// TODO: This is an orphan.
+impl D(W where .X == C) as Y(()) {}
+
+// --- names_of_cpp.impl.carbon
+impl library "names";
+
+import Cpp inline '''
+struct Widget { void Method(); };
+enum Color { Red };
+template <typename T> struct Box {};
+using Callback = void (*)(int);
+void Function();
+''';
+
+// A C++ name belongs to no Carbon file.
+impl D(Cpp.Widget) as Z {}
+impl D(Cpp.Color) as Z {}
+impl D(Cpp.Box(Cpp.Widget)) as Z {}
+impl D(Cpp.Callback) as Z {}
+impl AnyParam(Cpp.Box) as Z {}
+impl AnyParam(Cpp.Function) as Z {}
+impl AnyParam(Cpp.Widget.Method) as Z {}
+
 // --- names_in_scopes.impl.carbon
 impl library "names";
 

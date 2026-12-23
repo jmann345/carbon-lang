@@ -815,6 +815,11 @@ deliberations are archived in git history at commit `cb7821735`.
     in an impl file is an error if its type structure has only names of other
     files, the API file of the library included. "Orphan rule" in
     `docs/design/generics/details.md` (proposal 7140) says so.
+-   The error needs certainty. If the type structure has a part that the check
+    doesn't look into, such as a `==` constraint, or a name that belongs to no
+    Carbon file, such as a C++ function, function pointer type or template, a
+    name of the API file is enough, as before. Then other files can find a
+    different `impl`, or none.
 -   One exception, which the design rejects: the self type is a class that this
     file defines and the API file only declares. The design wants the `impl` to
     be declared in the API file and defined in the impl file, and the toolchain

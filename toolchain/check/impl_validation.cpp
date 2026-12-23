@@ -134,14 +134,17 @@ static auto DiagnoseFinalImplNotInSameFileAsRootSelfTypeOrInterface(
 // Returns true if an error was diagnosed.
 static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
   bool is_anchored = false;
+  // Whether there is a name that belongs to no Carbon file, such as a C++ one.
+  bool has_other_name = false;
   // The first name that is declared in the api file of this impl file, if any.
   auto api_decl_id = SemIR::InstId::None;
-  VisitNamesInTypeStructure(
+  bool visited_all = VisitNamesInTypeStructure(
       context,
       context.constant_values().GetInstId(
           context.constant_values().Get(impl.self_id)),
       impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {
         if (!entity || !entity->first_owning_decl_id.has_value()) {
+          has_other_name = true;
           return;
         }
         auto ir_id = GetIRId(context, entity->first_owning_decl_id);
@@ -153,6 +156,12 @@ static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
         }
       });
   if (is_anchored) {
+    return false;
+  }
+
+  // In an impl file, only reject the impl if all of its names are surely from
+  // other files. If not, a name of the api file is enough.
+  if (api_decl_id.has_value() && (!visited_all || has_other_name)) {
     return false;
   }
 

@@ -484,8 +484,9 @@ auto VisitNamesInTypeStructure(
     Context& context, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
     llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
-    -> void {
+    -> bool {
   llvm::SmallVector<SemIR::InstId> worklist;
+  bool visited_all = true;
 
   auto push_block = [&](SemIR::InstBlockId block_id) {
     if (block_id.has_value()) {
@@ -506,6 +507,8 @@ auto VisitNamesInTypeStructure(
     push_args(constraint.specific_id);
   };
   auto visit_facet_type = [&](const SemIR::DeclaredFacetType& facet_type) {
+    // TODO: The facet type doesn't store `==` constraints.
+    visited_all &= !facet_type.other_requirements;
     llvm::for_each(facet_type.extend_constraints, visit_interface);
     llvm::for_each(facet_type.self_impls_constraints, visit_interface);
     llvm::for_each(facet_type.extend_named_constraints, visit_constraint);
@@ -533,7 +536,12 @@ auto VisitNamesInTypeStructure(
       continue;
     }
     auto inst = context.insts().Get(inst_id);
-    if (IsReplacedInSpecific(inst.kind())) {
+    // A value that only depends on the `.Self` of a facet type is not replaced,
+    // so it can have names. `.Self` itself has none.
+    if (IsReplacedInSpecific(inst.kind()) &&
+        (inst.Is<SemIR::SymbolicBinding>() ||
+         context.constant_values().DependsOnGenericParameter(
+             context.constant_values().Get(inst_id)))) {
       continue;
     }
     // The witnesses only say how the type implements the interfaces.
@@ -574,6 +582,19 @@ auto VisitNamesInTypeStructure(
           visit(&context.interfaces().Get(interface_id));
           break;
         }
+        case CARBON_KIND(SemIR::SpecificInterfaceId specific_interface_id): {
+          visit_interface(
+              context.specific_interfaces().Get(specific_interface_id));
+          break;
+        }
+        case CARBON_KIND(
+            SemIR::BundleId<SemIR::RewriteTarget::Args> bundle_id): {
+          auto args = context.bundles().Get(bundle_id);
+          worklist.push_back(args.query_self_inst_id);
+          visit_interface(context.specific_interfaces().Get(
+              args.query_specific_interface_id));
+          break;
+        }
         case CARBON_KIND(SemIR::NamedConstraintId named_constraint_id): {
           visit(&context.named_constraints().Get(named_constraint_id));
           break;
@@ -602,7 +623,21 @@ auto VisitNamesInTypeStructure(
           visit(nullptr);
           break;
         }
+        case SemIR::IdKind::None:
+        case SemIR::IdKind::For<SemIR::BoolValue>:
+        case SemIR::IdKind::For<SemIR::CharId>:
+        case SemIR::IdKind::For<SemIR::ElementIndex>:
+        case SemIR::IdKind::For<FloatId>:
+        case SemIR::IdKind::For<SemIR::FloatKind>:
+        case SemIR::IdKind::For<IntId>:
+        case SemIR::IdKind::For<SemIR::IntKind>:
+        case SemIR::IdKind::For<RealId>:
+        case SemIR::IdKind::For<StringLiteralValueId>: {
+          break;
+        }
         default: {
+          // For example a C++ function or template.
+          visited_all = false;
           break;
         }
       }
@@ -610,6 +645,7 @@ auto VisitNamesInTypeStructure(
   }
 
   visit(&context.interfaces().Get(specific_interface.interface_id));
+  return visited_all;
 }
 
 }  // namespace Carbon::Check

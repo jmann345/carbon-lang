@@ -261,16 +261,20 @@ auto BuildTypeStructure(Context& context, SemIR::InstId self_inst_id,
 // is declared in the file of the `impl`, so impl lookup finds the `impl` in the
 // files of these entities. An entity can be visited more than once.
 //
-// Symbolic values have no names here, because the type structure replaces them
-// by a `?`. That includes the constraint of a symbolic binding.
+// Values that depend on a parameter of the `impl` have no names here, because
+// the type structure replaces them by a `?`. That includes the constraint of
+// such a parameter.
 //
 // `visit` gets null for a C++ function pointer type, which has no declaration,
 // but belongs to C++.
+//
+// Returns whether these are all names. If not, the type structure has a part
+// that this function doesn't look into.
 auto VisitNamesInTypeStructure(
     Context& context, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
     llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
-    -> void;
+    -> bool;
 
 }  // namespace Carbon::Check
 

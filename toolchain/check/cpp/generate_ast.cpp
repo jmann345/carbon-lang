@@ -784,6 +784,12 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
+      // Carbon hides an `override fn`: name lookup finds the function that it
+      // overrides, and checks the access of that one. So C++ does, too.
+      if (method_decl->size_overridden_methods() > 0) {
+        method_decl->setAccess(
+            (*method_decl->begin_overridden_methods())->getAccess());
+      }
       exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(

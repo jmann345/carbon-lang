@@ -177,10 +177,9 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-// Adds cleanups for variables added after `depth`, except for those whose
-// initializer is being evaluated, which hold no object yet. Delayed actions
-// among them are destroyed by `DestroyTemporariesAction`s, given
-// `value_type_inst_id` and located at `loc_id` if it has a value.
+// Adds cleanups for variables added after `depth`. Delayed actions among them
+// are destroyed by `DestroyTemporariesAction`s, given `value_type_inst_id` and
+// located at `loc_id` if it has a value.
 static auto AddCleanups(
     Context& context, ScopeStack::CleanupScopeDepth depth,
     SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
@@ -189,9 +188,6 @@ static auto AddCleanups(
   // so the cleanups are copied first.
   llvm::SmallVector<SemIR::InstId> cleanup_ids(
       context.scope_stack().GetCleanupsSince(depth));
-  for (auto var : context.full_pattern_stack().PeekUninitializedVars()) {
-    llvm::erase(cleanup_ids, var.storage_id);
-  }
   // The delayed actions met since the last instruction destroyed, in the order
   // in which their temporaries are destroyed. One `DestroyTemporariesAction`
   // destroys the temporaries of a run of actions.

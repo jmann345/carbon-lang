@@ -38,12 +38,9 @@ fn MakeArgument(id: i32) -> Core.Optional(i32) {
   return Core.Optional(i32).None();
 }
 
-class Pair {
-  var first: Object;
-  var second: Object;
-}
-fn MakeField(id: i32) -> Core.Optional(i32) {
-  var unused pair: Pair = {.first = Make(8), .second = Make(Find(id)?)};
+fn UseTuple(unused argument: (Object, i32)) {}
+fn MakeElement(id: i32) -> Core.Optional(i32) {
+  UseTuple((Make(8), Find(id)?));
   return Core.Optional(i32).None();
 }
 
@@ -53,6 +50,6 @@ fn Run() -> i32 {
   Core.Print(2);
   MakeArgument(2);
   Core.Print(3);
-  MakeField(2);
+  MakeElement(2);
   return 0;
 }

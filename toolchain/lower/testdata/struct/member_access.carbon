@@ -23,12 +23,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @struct.242.loc14_3 = internal constant <{ double, i32 }> <{ double 0.000000e+00, i32 1 }>
+// CHECK:STDOUT: @struct.242.loc14_3 = internal constant { double, i32 } { double 0.000000e+00, i32 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %x.var = alloca <{ double, i32 }>, align 8, !dbg !42
+// CHECK:STDOUT:   %x.var = alloca { double, i32 }, align 8, !dbg !42
 // CHECK:STDOUT:   %y.var = alloca i32, align 4, !dbg !45
 // CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !42

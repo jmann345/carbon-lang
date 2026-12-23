@@ -385,6 +385,9 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
     return definition_info(*this).has_cleanup;
   }
 
+  // Returns true if the instruction is lowered.
+  auto is_lowered() const -> bool { return definition_info(*this).is_lowered; }
+
   // Returns true if the passed `NodeKind` is allowed.
   auto IsAllowedNodeKind(Parse::NodeKind node_kind) const -> bool;
 

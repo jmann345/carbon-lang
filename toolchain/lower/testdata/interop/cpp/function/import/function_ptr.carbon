@@ -533,7 +533,8 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !60
 // CHECK:STDOUT:   %GetCallback__carbon_thunk.call = call ptr @_Z11GetCallbackv.carbon_thunk.(), !dbg !61
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_41.3.temp), !dbg !62
-// CHECK:STDOUT:   %__invoke__carbon_thunk.call = call i32 @__invoke._ZTSFifE.carbon_thunk.__(ptr %GetCallback__carbon_thunk.call, ptr @float.239), !dbg !61
+// CHECK:STDOUT:   store float 1.000000e+00, ptr %.loc6_41.3.temp, align 4, !dbg !62
+// CHECK:STDOUT:   %__invoke__carbon_thunk.call = call i32 @__invoke._ZTSFifE.carbon_thunk.__(ptr %GetCallback__carbon_thunk.call, ptr %.loc6_41.3.temp), !dbg !61
 // CHECK:STDOUT:   store i32 %__invoke__carbon_thunk.call, ptr %x.var, align 4, !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }

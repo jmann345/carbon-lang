@@ -45,7 +45,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %b.var = alloca <{ i64, i32 }>, align 8, !dbg !13
+// CHECK:STDOUT:   %b.var = alloca { i64, i32 }, align 8, !dbg !13
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !13
 // CHECK:STDOUT:   call void @_CMake.Box.Main.e35051056dd95430(ptr %b.var, i32 1, i64 0), !dbg !14
 // CHECK:STDOUT:   call void @"_CAdd:overload0.Box.Main.e35051056dd95430"(ptr %b.var, i32 1), !dbg !19
@@ -58,7 +58,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.e35051056dd95430(ptr sret(<{ i64, i32 }>) %return, i32 %x, i64 %t) #0 !dbg !29 {
+// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.e35051056dd95430(ptr sret({ i64, i32 }) %return, i32 %x, i64 %t) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_65.2.tag = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !38
 // CHECK:STDOUT:   store i64 %t, ptr %.loc7_65.2.tag, align 8, !dbg !38

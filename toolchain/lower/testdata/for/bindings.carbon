@@ -49,7 +49,7 @@ fn For() {
 // CHECK:STDOUT:   %r.var = alloca {}, align 1, !dbg !15
 // CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !17
 // CHECK:STDOUT:   %var = alloca {}, align 1, !dbg !20
-// CHECK:STDOUT:   %.loc29_33.1.temp = alloca <{ { i32, i32 }, i1 }>, align 4, !dbg !20
+// CHECK:STDOUT:   %.loc29_33.1.temp = alloca { { i32, i32 }, i1 }, align 4, !dbg !20
 // CHECK:STDOUT:   %.loc29_33.8.temp = alloca { i32, i32 }, align 4, !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r.var), !dbg !15
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %r.var, ptr align 1 @EmptyRange.val.loc27_3, i64 0, i1 false), !dbg !15
@@ -101,7 +101,7 @@ fn For() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNext.EmptyRange.535cb57531807375.Main:Iterate.Core.f1e3ee39ee62a78b"(ptr sret(<{ { i32, i32 }, i1 }>) %return, ptr %self, ptr %_) #0 !dbg !44 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNext.EmptyRange.535cb57531807375.Main:Iterate.Core.f1e3ee39ee62a78b"(ptr sret({ { i32, i32 }, i1 }) %return, ptr %self, ptr %_) #0 !dbg !44 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CNone.Optional.Core.f2b0a9bcd5d56de2(ptr %return), !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !54
@@ -145,7 +145,7 @@ fn For() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.f2b0a9bcd5d56de2(ptr sret(<{ { i32, i32 }, i1 }>) %return) #0 !dbg !98 {
+// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.f2b0a9bcd5d56de2(ptr sret({ { i32, i32 }, i1 }) %return) #0 !dbg !98 {
 // CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f1e3ee39ee62a78b"(ptr %return), !dbg !101
 // CHECK:STDOUT:   ret void, !dbg !102
 // CHECK:STDOUT: }
@@ -187,7 +187,7 @@ fn For() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f1e3ee39ee62a78b"(ptr sret(<{ { i32, i32 }, i1 }>) %return) #0 !dbg !130 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f1e3ee39ee62a78b"(ptr sret({ { i32, i32 }, i1 }) %return) #0 !dbg !130 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !137
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !137
 // CHECK:STDOUT:   ret void, !dbg !138

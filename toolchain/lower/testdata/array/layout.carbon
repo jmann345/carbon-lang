@@ -16,9 +16,9 @@ library "[[@TEST_NAME]]";
 fn Check(p: i32*);
 
 fn Test() {
-  // We insert tail padding after each element (including the last) to keep the
-  // array elements properly aligned and to ensure that a past-the-end address
-  // points within the overall object.
+  // Each element has tail padding (including the last), which keeps the array
+  // elements properly aligned and ensures that a past-the-end address points
+  // within the overall object.
   var v: array({.a: ()*, .b: i32}, 3);
   Check(&v[0].b);
   Check(&v[1].b);
@@ -41,7 +41,7 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %v.var = alloca [3 x <{ <{ ptr, i32 }>, [4 x i8] }>], align 8, !dbg !31
+// CHECK:STDOUT:   %v.var = alloca [3 x { ptr, i32 }], align 8, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %v.var), !dbg !31
 // CHECK:STDOUT:   %.loc10_13.array.index = getelementptr inbounds i8, ptr %v.var, i64 0, !dbg !33
 // CHECK:STDOUT:   %.loc10_14.b = getelementptr inbounds nuw i8, ptr %.loc10_13.array.index, i64 8, !dbg !33

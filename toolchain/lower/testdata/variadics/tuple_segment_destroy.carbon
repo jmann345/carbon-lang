@@ -264,7 +264,7 @@ fn Call(c: C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr %c) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple = alloca <{ ptr, i32 }>, align 8, !dbg !88
+// CHECK:STDOUT:   %tuple = alloca { ptr, i32 }, align 8, !dbg !88
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple), !dbg !88
 // CHECK:STDOUT:   %tuple1 = getelementptr inbounds nuw i8, ptr %tuple, i64 0, !dbg !88
 // CHECK:STDOUT:   store ptr %c, ptr %tuple1, align 8, !dbg !88
@@ -290,7 +290,7 @@ fn Call(c: C) {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.540021a4b4f2ed99(ptr %t) #0 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_35.1.temp = alloca { { i32 }, i32 }, align 4, !dbg !100
-// CHECK:STDOUT:   %.loc20_35.4.value = alloca <{ ptr, i32 }>, align 8, !dbg !100
+// CHECK:STDOUT:   %.loc20_35.4.value = alloca { ptr, i32 }, align 8, !dbg !100
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_35.1.temp), !dbg !100
 // CHECK:STDOUT:   call void @_CG.Main.540021a4b4f2ed99(ptr %.loc20_35.1.temp, ptr %t), !dbg !100
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_35.4.value), !dbg !100

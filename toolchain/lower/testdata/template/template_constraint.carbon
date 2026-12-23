@@ -422,7 +422,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @StructuralOnly.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @StructuralOnly.val.loc14_28.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @StructuralOnly.val.loc14_28.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.StructuralOnly.Main(ptr %self) #0 !dbg !12 {
@@ -435,12 +435,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc14_28.2.temp = alloca {}, align 1, !dbg !22
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_28.2.temp), !dbg !22
-// CHECK:STDOUT:   %CallGet.call = call i32 @_CCallGet.Main.acc762887205d10d(ptr @StructuralOnly.val.loc14_28.6), !dbg !26
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc14_28.2.temp, ptr align 1 @StructuralOnly.val.loc14_28.4, i64 0, i1 false), !dbg !22
+// CHECK:STDOUT:   %CallGet.call = call i32 @_CCallGet.Main.acc762887205d10d(ptr @StructuralOnly.val.loc14_28.4), !dbg !26
 // CHECK:STDOUT:   ret i32 %CallGet.call, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CCallGet.Main.acc762887205d10d(ptr %x) #0 !dbg !28 {
@@ -486,7 +490,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc15_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc15_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !38 {
@@ -499,12 +503,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc15_15.2.temp = alloca {}, align 1, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_15.2.temp), !dbg !48
-// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc15_15.6), !dbg !51
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc15_15.2.temp, ptr align 1 @C.val.loc15_15.4, i64 0, i1 false), !dbg !48
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc15_15.4), !dbg !51
 // CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -538,7 +546,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc26_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc26_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !55 {
@@ -551,12 +559,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc26_15.2.temp = alloca {}, align 1, !dbg !65
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_15.2.temp), !dbg !65
-// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc26_15.6), !dbg !68
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc26_15.2.temp, ptr align 1 @C.val.loc26_15.4, i64 0, i1 false), !dbg !65
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc26_15.4), !dbg !68
 // CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !69
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -590,7 +602,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc21_15.6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc21_15.4 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CN.C.Main() #0 !dbg !72 {
@@ -603,16 +615,20 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc21_15.2.temp = alloca {}, align 1, !dbg !79
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc21_15.2.temp), !dbg !79
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc21_15.2.temp, ptr align 1 @C.val.loc21_15.4, i64 0, i1 false), !dbg !79
 // CHECK:STDOUT:   %Take.call.loc22_25 = call i32 @_CTake.Main.46f278d30c60e682(), !dbg !82
 // CHECK:STDOUT:   %Take.call.loc22_47 = call i32 @_CTake.Main.46f278d30c60e682(), !dbg !83
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc22_27 = add i32 %Take.call.loc22_25, %Take.call.loc22_47, !dbg !82
-// CHECK:STDOUT:   %Dependent.call = call i32 @_CDependent.Main.1f754281aefef16e(ptr @C.val.loc21_15.6), !dbg !85
+// CHECK:STDOUT:   %Dependent.call = call i32 @_CDependent.Main.1f754281aefef16e(ptr @C.val.loc21_15.4), !dbg !85
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc22_49 = add i32 %Int.as.AddWith.impl.Op.call.loc22_27, %Dependent.call, !dbg !82
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.loc22_49, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CTake.Main.46f278d30c60e682() #0 !dbg !87 {
@@ -1131,7 +1147,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 1 }
-// CHECK:STDOUT: @C.val.loc41_21.9 = internal constant { i32 } { i32 1 }
+// CHECK:STDOUT: @C.val.loc41_21.7 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CGet.C.Main(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !338 {
@@ -1169,14 +1185,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc41_21.3.temp = alloca { i32 }, align 4, !dbg !367
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc41_21.3.temp), !dbg !367
 // CHECK:STDOUT:   %.loc41_21.4.v = getelementptr inbounds nuw i8, ptr %.loc41_21.3.temp, i64 0, !dbg !367
-// CHECK:STDOUT:   %CallDo.call = call i32 @_CCallDo.Main.865a7088b17be8ef(ptr @C.val.loc41_21.9), !dbg !371
-// CHECK:STDOUT:   %CallGet.call = call i32 @_CCallGet.Main.f98cb52724befaf4(ptr @C.val.loc41_21.9), !dbg !373
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc41_21.3.temp, ptr align 4 @C.val.loc41_21.7, i64 4, i1 false), !dbg !367
+// CHECK:STDOUT:   %CallDo.call = call i32 @_CCallDo.Main.865a7088b17be8ef(ptr @C.val.loc41_21.7), !dbg !371
+// CHECK:STDOUT:   %CallGet.call = call i32 @_CCallGet.Main.f98cb52724befaf4(ptr @C.val.loc41_21.7), !dbg !373
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %CallDo.call, %CallGet.call, !dbg !371
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !374
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CCallDo.Main.865a7088b17be8ef(ptr %x) #0 !dbg !375 {
@@ -1257,8 +1277,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT: @D.val = internal constant { i32 } { i32 3 }
-// CHECK:STDOUT: @C.val.loc44_21.9 = internal constant { i32 } { i32 3 }
-// CHECK:STDOUT: @D.val.loc45_21.9 = internal constant { i32 } { i32 3 }
+// CHECK:STDOUT: @C.val.loc44_21.7 = internal constant { i32 } { i32 3 }
+// CHECK:STDOUT: @D.val.loc45_21.7 = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CK.C.Main:J.Main"(ptr %self) #0 !dbg !393 {
@@ -1309,11 +1329,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc45_21.3.temp = alloca { i32 }, align 4, !dbg !440
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc44_21.3.temp), !dbg !437
 // CHECK:STDOUT:   %.loc44_21.4.v = getelementptr inbounds nuw i8, ptr %.loc44_21.3.temp, i64 0, !dbg !437
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc44_21.3.temp, ptr align 4 @C.val.loc44_21.7, i64 4, i1 false), !dbg !437
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc45_21.3.temp), !dbg !440
 // CHECK:STDOUT:   %.loc45_21.4.v = getelementptr inbounds nuw i8, ptr %.loc45_21.3.temp, i64 0, !dbg !440
-// CHECK:STDOUT:   %P.call.loc46_13 = call i32 @"_CP:overload0.Main.ec23a2cf18d1f150"(ptr @C.val.loc44_21.9), !dbg !444
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc45_21.3.temp, ptr align 4 @D.val.loc45_21.7, i64 4, i1 false), !dbg !440
+// CHECK:STDOUT:   %P.call.loc46_13 = call i32 @"_CP:overload0.Main.ec23a2cf18d1f150"(ptr @C.val.loc44_21.7), !dbg !444
 // CHECK:STDOUT:   %Int.as.MulWith.impl.Op.call = mul i32 %P.call.loc46_13, 2, !dbg !444
-// CHECK:STDOUT:   %P.call.loc46_24 = call i32 @"_CP:overload1.Main.931317eeae6ffe17"(ptr @D.val.loc45_21.9), !dbg !446
+// CHECK:STDOUT:   %P.call.loc46_24 = call i32 @"_CP:overload1.Main.931317eeae6ffe17"(ptr @D.val.loc45_21.7), !dbg !446
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Int.as.MulWith.impl.Op.call, %P.call.loc46_24, !dbg !444
 // CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Int.as.AddWith.impl.Op.call, 40, !dbg !444
 // CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !447
@@ -1321,6 +1343,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CP:overload0.Main.ec23a2cf18d1f150"(ptr %x) #0 !dbg !448 {
@@ -1336,6 +1361,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -1403,7 +1429,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 7 }
-// CHECK:STDOUT: @C.val.loc18_21.9 = internal constant { i32 } { i32 7 }
+// CHECK:STDOUT: @C.val.loc18_21.7 = internal constant { i32 } { i32 7 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !464 {
@@ -1419,12 +1445,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc18_21.3.temp = alloca { i32 }, align 4, !dbg !475
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_21.3.temp), !dbg !475
 // CHECK:STDOUT:   %.loc18_21.4.v = getelementptr inbounds nuw i8, ptr %.loc18_21.3.temp, i64 0, !dbg !475
-// CHECK:STDOUT:   %Caller.call = call i32 @_CCaller.Main.9522ff908e97e267(ptr @C.val.loc18_21.9), !dbg !479
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc18_21.3.temp, ptr align 4 @C.val.loc18_21.7, i64 4, i1 false), !dbg !475
+// CHECK:STDOUT:   %Caller.call = call i32 @_CCaller.Main.9522ff908e97e267(ptr @C.val.loc18_21.7), !dbg !479
 // CHECK:STDOUT:   ret i32 %Caller.call, !dbg !480
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CCaller.Main.9522ff908e97e267(ptr %x) #0 !dbg !481 {

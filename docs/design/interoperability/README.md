@@ -743,7 +743,8 @@ declaration, placed after the Carbon declarations it names as in the sample
 below. A checked generic function
 whose generic parameters are types is a C++ function template, and C++ deduces
 its arguments; an exported [overload set](#overload-resolution) is resolved by
-C++'s rules.
+C++'s rules. An exported class has the same size, alignment and field offsets in
+both languages ([Memory layout](../classes.md#memory-layout)).
 
 ```carbon
 import Core library "io";

@@ -16,6 +16,7 @@
 #include "llvm/IR/Module.h"
 #include "toolchain/lower/file_context.h"
 #include "toolchain/lower/specific_coalescer.h"
+#include "toolchain/lower/type.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -160,9 +161,13 @@ class FunctionContext {
       -> llvm::PHINode*;
 
   // Returns whether the given instruction is treated as a constant in this
-  // function. For template-dependent instructions this requires looking in the
-  // specific, as we do not discover whether they are actually constant until
-  // instantiation.
+  // function: no instructions are emitted for it, and `GetValue` returns the
+  // lowered constant. For template-dependent instructions this requires looking
+  // in the specific, as we do not discover whether they are actually constant
+  // until instantiation. An instruction that refers to a temporary object is
+  // not treated as a constant, even if it has a constant value, unless this
+  // function doesn't make the object: a compile-time parameter, a call to a
+  // `musteval` function, and an instruction of a kind that isn't lowered.
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.
@@ -223,6 +228,16 @@ class FunctionContext {
   // the specified type to the fingerprint.
   auto GetType(TypeInFile type) -> llvm::Type* {
     auto* llvm_type = GetFileContext(type.file).GetType(type.type_id);
+    AddTypeToCurrentFingerprint(llvm_type);
+    return llvm_type;
+  }
+
+  // Returns the type of an element in an array of the given type, whose size is
+  // the distance between two elements. See `BuildArrayElementType`. This adds
+  // the type to the fingerprint.
+  auto GetArrayElementType(TypeInFile type) -> llvm::Type* {
+    auto* llvm_type =
+        BuildArrayElementType(GetFileContext(type.file), type.type_id);
     AddTypeToCurrentFingerprint(llvm_type);
     return llvm_type;
   }
@@ -320,10 +335,11 @@ class FunctionContext {
                  SemIR::InstId dest_id) -> void;
 
   // Emits the instructions necessary to initialize the storage at `dest_id`
-  // from the repr-initializing expression `source_id`. This assumes the
-  // instructions for `source_id` have already been emitted, so it's a no-op if
-  // the initialization was performed in-place, and otherwise performs a store
-  // or a copy.
+  // from the initializing expression `source_id`. This assumes the instructions
+  // for `source_id` have already been emitted, so it's a no-op if the
+  // initialization was performed in-place, and otherwise performs a store or a
+  // copy. No instructions are emitted for a constant `source_id`, so its value
+  // is always stored or copied.
   auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
                          SemIR::InstId source_id) -> void;
 

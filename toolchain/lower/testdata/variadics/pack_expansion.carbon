@@ -117,8 +117,8 @@ fn Call(h: Holder, k: Holder) -> i64 {
 // --- padded_element.carbon
 library "[[@TEST_NAME]]";
 
-// W-368: a pack of an element whose LLVM type, a packed struct of 5 bytes, is
-// smaller than its array stride, 8 bytes, is laid out at the stride.
+// W-368: a pack of an element with tail padding is laid out as an array of it is,
+// with 8 bytes for each element.
 fn Add(a: i32, b: i32) -> i32 = "int.sadd";
 
 fn Make(a: i32) -> {.a: i32, .b: bool} { return {.a = a, .b = true}; }
@@ -725,7 +725,7 @@ fn Call() -> i64 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMake.Main(ptr sret(<{ i32, i1 }>) %return, i32 %a) #0 !dbg !275 {
+// CHECK:STDOUT: define void @_CMake.Main(ptr sret({ i32, i1 }) %return, i32 %a) #0 !dbg !275 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_67.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !281
 // CHECK:STDOUT:   store i32 %a, ptr %.loc7_67.2.a, align 4, !dbg !281
@@ -737,12 +737,12 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCall.Main() #0 !dbg !284 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_21.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !287
-// CHECK:STDOUT:   %.loc16_30.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !288
-// CHECK:STDOUT:   %.loc16_39.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !289
-// CHECK:STDOUT:   %struct.loc16_21 = alloca <{ i32, i1 }>, align 4, !dbg !287
-// CHECK:STDOUT:   %struct.loc16_30 = alloca <{ i32, i1 }>, align 4, !dbg !288
-// CHECK:STDOUT:   %struct.loc16_39 = alloca <{ i32, i1 }>, align 4, !dbg !289
+// CHECK:STDOUT:   %.loc16_21.1.temp = alloca { i32, i1 }, align 4, !dbg !287
+// CHECK:STDOUT:   %.loc16_30.1.temp = alloca { i32, i1 }, align 4, !dbg !288
+// CHECK:STDOUT:   %.loc16_39.1.temp = alloca { i32, i1 }, align 4, !dbg !289
+// CHECK:STDOUT:   %struct.loc16_21 = alloca { i32, i1 }, align 4, !dbg !287
+// CHECK:STDOUT:   %struct.loc16_30 = alloca { i32, i1 }, align 4, !dbg !288
+// CHECK:STDOUT:   %struct.loc16_39 = alloca { i32, i1 }, align 4, !dbg !289
 // CHECK:STDOUT:   %.loc16_21.9.pack = alloca [3 x ptr], align 8, !dbg !287
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_21.1.temp), !dbg !287
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc16_21.1.temp, i32 1), !dbg !287

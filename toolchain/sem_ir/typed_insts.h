@@ -1431,6 +1431,22 @@ struct InitForm {
   TypeInstId type_component_inst_id;
 };
 
+// Whether the object that the initializing expression `init_id` makes is a part
+// of the object that the reference `object_id` refers to. An early return needs
+// this for a part of a literal that is assigned to `object_id`: that object
+// owns the part if it is initialized in place, which only lowering knows. See
+// `AssignStorage`.
+struct InitIsPartOf {
+  static constexpr auto Kind = InstKind::InitIsPartOf.Define<Parse::NodeId>(
+      {.ir_name = "init_is_part_of",
+       .expr_category = ExprCategory::Value,
+       .constant_kind = InstConstantKind::Never});
+
+  TypeId type_id;
+  InstId init_id;
+  InstId object_id;
+};
+
 // An action that performs initialization of a given target.
 struct InitializeAction {
   static constexpr auto Kind = InstKind::InitializeAction.Define<Parse::NodeId>(

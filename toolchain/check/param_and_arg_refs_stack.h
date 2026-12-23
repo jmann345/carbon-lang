@@ -68,6 +68,12 @@ class ParamAndArgRefsStack {
     return stack_.PeekCurrentBlockContents();
   }
 
+  // Returns a view of the parameters or arguments handled so far by the list
+  // that is `depth` levels out from the current one.
+  auto PeekBlockContents(int depth) const -> llvm::ArrayRef<SemIR::InstId> {
+    return stack_.PeekBlockContents(depth);
+  }
+
   // Runs verification that the processing cleanly finished.
   auto VerifyOnFinish() const -> void { stack_.VerifyOnFinish(); }
 

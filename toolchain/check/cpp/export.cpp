@@ -3317,6 +3317,11 @@ auto ExportExtendedImplMemberToCpp(Context& context, SemIR::LocId loc_id,
                       /*scope_specific_id=*/SemIR::SpecificId::None, function,
                       record_decl, /*export_as_constructor=*/false);
   target.is_impl_member = true;
+  // Name the thunk as the member of the class that it is in C++. The name in
+  // the scope of the impl is for the thunk of an operator, which can have the
+  // same function, such as the `Op` of `extend impl as Core.Negate`.
+  target.thunk_parent_scope_id =
+      context.classes().Get(class_info->second.class_id).scope_id;
   auto* exported = ExportNonGenericFunctionToCpp(
       context, SemIR::LocId(function.first_decl_id()), target);
   if (!exported) {

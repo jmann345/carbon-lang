@@ -9,11 +9,13 @@
 //   107
 //   7042
 //   12
+//   -77
 //
 // C++ calls the functions of an `extend impl` as members of the Carbon class
 // (F-044): a `ref self` method that writes to the object, a class function that
-// returns an object, a method that returns a class in memory, and a method
-// whose parameter is wider than the interface's.
+// returns an object, a method that returns a class in memory, a method whose
+// parameter is wider than the interface's, and a method that C++ also has as an
+// operator.
 
 import Core library "io";
 import Cpp;
@@ -41,6 +43,9 @@ class Count {
     fn Snapshot(self: Self) -> Big { return {.a = self.n, .b = 40, .c = 2}; }
     fn Plus(self: Self, x: i64) -> i64 { return x + self.n; }
   }
+  extend impl as Core.Negate where .Result = i32 {
+    fn Op(self: Self) -> i32 { return -self.n; }
+  }
 }
 
 inline Cpp '''
@@ -51,6 +56,7 @@ int UseBig(const Carbon::Count& c) {
   return b.a * 1000 + b.b + b.c;
 }
 int UsePlus(const Carbon::Count* c) { return c->Plus(5); }
+int UseNegate(const Carbon::Count& c) { return -c * 10 + c.Op(); }
 ''';
 
 fn Run() -> i32 {
@@ -60,5 +66,6 @@ fn Run() -> i32 {
   Core.Print(Cpp.AddTo(ref d));
   Core.Print(Cpp.UseBig(c));
   Core.Print(Cpp.UsePlus(&c));
+  Core.Print(Cpp.UseNegate(c));
   return 0;
 }

@@ -115,7 +115,7 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !69
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !69
-// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
+// CHECK:STDOUT:   call void @"_CSet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -126,7 +126,7 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !68
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
@@ -151,14 +151,14 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #4 !dbg !51 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #4 !dbg !51 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CSet.Val.Main:HasGet.Main"(ptr %self, i32 %_), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #4 !dbg !56 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #4 !dbg !56 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Val.as.HasGet.impl.Get.call = call i32 @"_CGet.Val.Main:HasGet.Main"(ptr %self), !dbg !59
 // CHECK:STDOUT:   store i32 %Val.as.HasGet.impl.Get.call, ptr %_, align 4, !dbg !59
@@ -208,12 +208,12 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT: !47 = !DILocation(line: 14, column: 38, scope: !42)
 // CHECK:STDOUT: !49 = !DILocation(line: 14, column: 5, scope: !42)
 // CHECK:STDOUT: !50 = !{!43, !44}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.Val.Main:HasGet.Main", scope: null, file: !24, line: 14, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !55)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.Val.Main", scope: null, file: !24, line: 14, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !55)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !27)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 2, scope: !51, type: !26)
 // CHECK:STDOUT: !54 = !DILocation(line: 14, column: 5, scope: !51)
 // CHECK:STDOUT: !55 = !{!52, !53}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Val.Main:HasGet.Main", scope: null, file: !24, line: 13, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !60)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Val.Main", scope: null, file: !24, line: 13, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !60)
 // CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !27)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 2, scope: !56, type: !26)
 // CHECK:STDOUT: !59 = !DILocation(line: 13, column: 5, scope: !56)
@@ -358,7 +358,7 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !68
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
@@ -372,7 +372,7 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Val.Main:HasGet.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !109 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Val.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !109 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Val.as.HasGet.impl.Get.call = call i32 @"_CGet.Val.Main:HasGet.Main"(ptr %self), !dbg !112
 // CHECK:STDOUT:   store i32 %Val.as.HasGet.impl.Get.call, ptr %_, align 4, !dbg !112
@@ -415,7 +415,7 @@ int CallGet(Carbon::Val v) { return v.Get(); }
 // CHECK:STDOUT: !106 = !DILocation(line: 14, column: 38, scope: !101)
 // CHECK:STDOUT: !107 = !DILocation(line: 14, column: 31, scope: !101)
 // CHECK:STDOUT: !108 = !{!102}
-// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Val.Main:HasGet.Main", scope: null, file: !99, line: 14, type: !31, spFlags: DISPFlagDefinition, unit: !100, retainedNodes: !113)
+// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Val.Main", scope: null, file: !99, line: 14, type: !31, spFlags: DISPFlagDefinition, unit: !100, retainedNodes: !113)
 // CHECK:STDOUT: !110 = !DILocalVariable(arg: 1, scope: !109, type: !27)
 // CHECK:STDOUT: !111 = !DILocalVariable(arg: 2, scope: !109, type: !26)
 // CHECK:STDOUT: !112 = !DILocation(line: 14, column: 3, scope: !109)

@@ -133,6 +133,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   auto LoadExternalSpecializations(
       const clang::Decl* decl,
       llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool override {
+    // As in `ExportClassToCpp`.
+    Diagnostics::UntrapScope untrap(&context_->emitter());
+
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
       auto* mutable_decl =
@@ -426,6 +429,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
     -> bool {
+  // As in `ExportClassToCpp`.
+  Diagnostics::UntrapScope untrap(&context_->emitter());
+
   // Clang expects us to modify the DeclContext but passes it as `const`.
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
@@ -645,6 +651,9 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 }
 
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
+  // As in `ExportClassToCpp`.
+  Diagnostics::UntrapScope untrap(&context_->emitter());
+
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
   if (!class_decl) {
     // TODO: If we start producing clang EnumTypes, we may have to handle them

@@ -7,8 +7,8 @@
 // EXPECT-STDOUT:
 //   2005
 //   4
-//   2004
 //   1004
+//   2004
 //   1001
 //   8
 //   2008
@@ -47,9 +47,11 @@
 // In a template, both paths of `?` on an operand that depends on a parameter
 // destroy each object once and in the order of other code: the operand's
 // result, the variables in scope, and the error that is converted for the
-// return type, which only the failure path makes. An object that the same
-// expression made before the `?` is not destroyed yet, here as in other code
-// (error_handling/question_destroys_made_objects.carbon).
+// return type, which only the failure path makes. Two cases are wrong here as in
+// other code and have programs of their own: an object that the same expression
+// made before the `?` (error_handling/question_destroys_made_objects.carbon),
+// and a variable whose initializer holds the `?`
+// (error_handling/question_destroys_uninitialized_part.carbon).
 
 import Core library "io";
 
@@ -98,7 +100,8 @@ fn Statements[template T: type](x: T) -> Outcome {
   var a: Object = Make(1);
   Check(x)?;
   if (a.id == 1) {
-    var b: Object = Make(Check(x - 1)?);
+    let id: i32 = Check(x - 1)?;
+    var b: Object = Make(id);
     Core.Print(b.id);
   }
   return Check(8);

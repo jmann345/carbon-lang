@@ -489,11 +489,12 @@ code valid:
 
 -   A postfix [`?`](error_handling.md#catching-imports-resultt-cppexception)
     that catches the exceptions of a C++ call, `Cpp.F(x)?`, when an argument of
-    the call depends on a template parameter. The call is chosen when the
-    function is instantiated, where it is not known to be the operand of `?`, so
-    it does not catch: for a C++ function that returns `int`, the instantiation
-    reports that `i32` does not implement `Core.Try`. The same call with
-    arguments that do not depend on a parameter works (pinned as `fail_todo` by
+    the call depends on a template parameter, or on a checked parameter. The
+    call is chosen when the function is instantiated, where it is not known to
+    be the operand of `?`, so it does not catch: for a C++ function that returns
+    `int`, the instantiation reports that `i32` does not implement `Core.Try`.
+    The same call with arguments that do not depend on a parameter works (pinned
+    as `fail_todo` by
     `interop/cpp/exceptions/catching_in_template.carbon` in the toolchain's
     check tests).
 -   A value whose type is a template parameter cannot be called: for

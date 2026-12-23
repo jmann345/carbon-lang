@@ -769,13 +769,8 @@ deliberations are archived in git history at commit `cb7821735`.
     error: `partial T` then has the representation and the destructor of `T`.
     But a `partial i32` can't be copied or initialized from a literal, as a
     `const i32` can.
--   The result of an expression that initializes an object converts from
-    `partial T` to `T` if `T` is a class that is known there and not `abstract`
-    (`CanRemoveQualifiers` in `toolchain/check/convert.cpp`). The conversion
-    stores the vtable pointer of that class. For a type parameter `T` of a
-    checked generic it is an error, also with `unsafe as`: no specific would add
-    the pointer. The class `Box(T)` is known in a generic, and a template
-    converts in each specific.
+-   `partial T` doesn't convert to `T` in a checked generic, which can't know
+    the vtable of `T` (F-053).
 -   A type has each qualifier once and in one order: `partial (partial C)`,
     which a specific can form, is `partial C`, and `partial (const C)` is
     `const (partial C)`, the only order that can be written (`EvalConstantInst`
@@ -845,3 +840,31 @@ deliberations are archived in git history at commit `cb7821735`.
     has the override, `fail_derive_base_without_override` has the class as it
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
+
+### F-053: The vtable pointer of an object that converts from `partial T` to `T` (2026-12-23)
+
+-   Shipping default: the result of an expression that initializes an object
+    converts from `partial T` to `T`, and the conversion stores the pointer to
+    the vtable of the class at the end of the chain of adapters that starts at
+    `T` (`GetVtableClassOfCompleteObject` in `toolchain/check/convert.cpp`).
+    That is the same for an implicit conversion, `as` and `unsafe as`.
+-   Nothing is stored
+    -   if the chain ends at a type that is no class, such as a tuple: its
+        elements are complete objects already;
+    -   if an adapter in the chain adapts a `partial` type: the object stays
+        partial, and gets the pointer when it converts to the class;
+    -   for a C++ class: its constructor has set the pointers.
+-   The conversion is an error if the class is `abstract`, and in a checked
+    generic if only a specific tells at which type the chain ends, as for
+    `partial Adapter(T)` with `base class Adapter(T: type) { adapt T; }`. No
+    specific would add the pointer. The class `Box(T)` is known in a generic,
+    and a template converts in each specific.
+-   An object of a Carbon class that extends a C++ class with several
+    polymorphic base classes needs one pointer for each. The toolchain stores
+    only one, so initializing such an object is a TODO.
+-   `docs/design/classes.md` has the conversion in "Partial class type" and says
+    in "Adapters" that the virtual functions are a part of the representation
+    that an adapter shares. It does not say what a generic does. Upstream at
+    `9a5a45307` stores the pointer only for a variable and a `return`, and none
+    for an adapter.
+-   Prune when upstream completes such objects: adopt its rule for generics.

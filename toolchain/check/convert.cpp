@@ -1350,8 +1350,13 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
     }
 
     // Otherwise, step through to the base class and try again.
-    CARBON_CHECK(class_info.base_id.has_value(),
-                 "Could not find vptr for dynamic class");
+    if (!class_info.base_id.has_value()) {
+      // This C++ class has a vtable pointer in each of several base classes.
+      context.TODO(loc_id,
+                   "initializing an object of a class that extends a C++ class "
+                   "with several polymorphic base classes");
+      return SemIR::ErrorInst::InstId;
+    }
     auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id);
     class_type_id = context.types().GetTypeIdForTypeInstId(
         repr_fields[base_decl.index.index].type_inst_id);
@@ -1393,6 +1398,9 @@ static auto ConvertPartialInitializerToNonPartial(Context& context,
         context, loc_id, {.type_id = class_type_id, .source_id = storage_id});
   }
   auto dest_id = PerformVptrAccess(context, loc_id, storage_id);
+  if (dest_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
       context, loc_id,
       {.type_id = context.insts().Get(dest_id).type_id(),
@@ -2348,6 +2356,50 @@ static auto IsValidExprCategoryForConversionTarget(
   }
 }
 
+// Finds the class whose vtable pointer an object of type `partial T` needs to
+// become a complete object of type `T`, which is `type_id`. That is the class
+// at the end of the chain of adapters that starts at `T`: an adapter has the
+// object representation of the type that it adapts.
+//
+// Returns `None` if there is nothing to store, and nullopt if `T` has no
+// complete objects, or if only a specific tells which class that is.
+static auto GetVtableClassOfCompleteObject(Context& context,
+                                           SemIR::TypeId type_id)
+    -> std::optional<SemIR::TypeId> {
+  auto [object_type_id, quals] =
+      context.types().GetTransitiveUnqualifiedAdaptedType(type_id);
+  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
+    // An adapter of a `partial` type holds an object that stays partial.
+    return SemIR::TypeId::None;
+  }
+
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(object_type_id);
+  if (!class_type) {
+    // Only a class has a vtable pointer of its own. The elements of a tuple, a
+    // struct or an array are complete objects already.
+    if (context.types().GetConstantId(object_type_id).is_concrete() ||
+        context.types()
+            .IsOneOf<SemIR::ArrayType, SemIR::FloatType, SemIR::IntType,
+                     SemIR::PointerType, SemIR::StructType, SemIR::TupleType>(
+                object_type_id)) {
+      return SemIR::TypeId::None;
+    }
+    return std::nullopt;
+  }
+
+  const auto& class_info = context.classes().Get(class_type->class_id);
+  if (class_info.inheritance_kind == SemIR::Class::Abstract) {
+    return std::nullopt;
+  }
+  if (class_info.scope_id.has_value() &&
+      context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+    // The constructor of a C++ class has set each vtable pointer of the object.
+    return SemIR::TypeId::None;
+  }
+  return class_info.vtable_decl_id.has_value() ? object_type_id
+                                               : SemIR::TypeId::None;
+}
+
 // Determines whether the initialization representation of the type is a copy of
 // the value representation.
 static auto InitReprIsCopyOfValueRepr(const SemIR::File& sem_ir,
@@ -2397,10 +2449,9 @@ static auto CanAddQualifiers(SemIR::TypeQualifiers quals,
 }
 
 // Determine whether the given set of qualifiers can be removed by a conversion
-// of an expression of the given category. `type_id` is the unqualified type of
-// the expression.
-static auto CanRemoveQualifiers(Context& context, SemIR::TypeQualifiers quals,
-                                SemIR::TypeId type_id, SemIR::ExprCategory cat,
+// of an expression of the given category.
+static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
+                                SemIR::ExprCategory cat,
                                 ConversionTarget::Kind kind) -> bool {
   bool allow_unsafe = kind == ConversionTarget::Kind::ExplicitUnsafeAs;
 
@@ -2419,18 +2470,6 @@ static auto CanRemoveQualifiers(Context& context, SemIR::TypeQualifiers quals,
     // expression. But it's OK for an initializing expression because we will
     // initialize the vptr as part of the conversion.
     return false;
-  }
-
-  if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
-      SemIR::IsInitializerCategory(cat)) {
-    // To initialize the vptr, we need to know the class here: a specific
-    // doesn't add that. An abstract class has no complete objects.
-    auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-    if (!class_type ||
-        context.classes().Get(class_type->class_id).inheritance_kind ==
-            SemIR::Class::InheritanceKind::Abstract) {
-      return false;
-    }
   }
 
   if (quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed) &&
@@ -2637,9 +2676,16 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto category = SemIR::GetExprCategory(context.sem_ir(), value_id);
       auto added_quals = target_quals & ~value_quals;
       auto removed_quals = value_quals & ~target_quals;
-      if (CanAddQualifiers(added_quals, category) &&
-          CanRemoveQualifiers(context, removed_quals, value_foundation_id,
-                              category, target.kind)) {
+      // Removing `partial` from an initializing expression completes the object
+      // that it initializes.
+      std::optional<SemIR::TypeId> vtable_class_type_id = SemIR::TypeId::None;
+      if (removed_quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
+          SemIR::IsInitializerCategory(category)) {
+        vtable_class_type_id =
+            GetVtableClassOfCompleteObject(context, value_foundation_id);
+      }
+      if (vtable_class_type_id && CanAddQualifiers(added_quals, category) &&
+          CanRemoveQualifiers(removed_quals, category, target.kind)) {
         // For a struct or tuple literal, perform a category conversion if
         // necessary.
         if (category == SemIR::ExprCategory::Mixed) {
@@ -2671,12 +2717,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
           }
         }
 
-        if ((removed_quals & SemIR::TypeQualifiers::Partial) !=
-                SemIR::TypeQualifiers::None &&
-            SemIR::IsInitializerCategory(category)) {
+        if (vtable_class_type_id->has_value()) {
           value_id = ConvertPartialInitializerToNonPartial(
               context, GetInstLocationOrFallback(context, value_id, loc_id),
-              value_foundation_id, value_id);
+              *vtable_class_type_id, value_id);
         }
 
         // An expression of type T converts to U if T is a class derived from U.

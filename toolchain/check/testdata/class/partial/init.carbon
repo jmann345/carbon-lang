@@ -58,6 +58,57 @@ fn Complete() {
   var unused constant: const Base = Base.Make();
 }
 
+// --- complete_adapter.carbon
+
+library "[[@TEST_NAME]]";
+
+base class Base {
+  virtual fn F(unused self) {}
+  fn Make() -> partial Self { return {}; }
+}
+base class Adapter {
+  adapt Base;
+  fn Make() -> partial Self { return Base.Make() as (partial Self); }
+}
+base class AdapterOfAdapter {
+  adapt Adapter;
+  fn Make() -> partial Self { return Base.Make() as (partial Self); }
+}
+base class AdapterOfPartial {
+  adapt partial Base;
+  fn Make() -> partial Self { return Base.Make() as (partial Self); }
+}
+base class AdapterOfTuple(T: type) {
+  adapt (T*, Base);
+}
+
+// The vtable pointer is that of the class at the end of the chain of adapters.
+fn Complete() {
+  //@dump-sem-ir-begin
+  var unused adapter: Adapter = Adapter.Make();
+  var unused with_as: Adapter = Adapter.Make() as Adapter;
+  var unused twice: AdapterOfAdapter = AdapterOfAdapter.Make();
+  //@dump-sem-ir-end
+}
+
+// The object of an adapter of a `partial` class stays partial, until it is
+// converted to the class.
+fn StayPartial() {
+  //@dump-sem-ir-begin
+  var unused adapter: AdapterOfPartial = AdapterOfPartial.Make();
+  var unused complete: Base = AdapterOfPartial.Make() as Base;
+  //@dump-sem-ir-end
+}
+
+fn MakeTuple[T: type](p: T*) -> (T*, Base) {
+  return (p, Base.Make());
+}
+
+// Whatever `T` is, a tuple has no vtable pointer, and its elements are complete.
+fn CompleteTuple[T: type](p: T*) -> AdapterOfTuple(T) {
+  return MakeTuple(p) as (partial AdapterOfTuple(T));
+}
+
 // --- complete_known_class.carbon
 
 library "[[@TEST_NAME]]";
@@ -83,47 +134,80 @@ fn Call(p: Base({})*) {
 library "[[@TEST_NAME]]";
 
 interface Maker {
-  fn Make() -> partial Self;
+  fn Make() -> Self;
 }
 
-class Holder(T: Maker & Core.Destroy) {
-  var t: T;
+base class Adapter(T: Core.Destroy) {
+  adapt T;
+}
+
+class Holder(T: Core.Destroy) {
+  var a: Adapter(T);
 }
 
 // Only a specific tells whether `T` has a vtable pointer.
-fn AsReturn[T: Maker & Core.Destroy](unused p: T*) -> T {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   return T.(Maker.Make)();
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `partial T` to `T`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
+fn Implicit[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
+  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   return T.(Maker.Make)() as (partial Adapter(T));
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `partial Adapter(T as Core.Destroy)` to
+  // CHECK:STDERR:        ·      ┃        `Adapter(T as Core.Destroy)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  return T.(Maker.Make)();
+  return T.(Maker.Make)() as (partial Adapter(T));
+}
+
+fn ExplicitAs[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
+  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
+  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) as Adapter(T);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
+  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
+  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)` with `as`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (T.(Maker.Make)() as (partial Adapter(T))) as Adapter(T);
+}
+
+fn UnsafeAs[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
+  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
+  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) unsafe as Adapter(T);
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
+  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
+  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)` with `unsafe as`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (T.(Maker.Make)() as (partial Adapter(T))) unsafe as Adapter(T);
+}
+
+fn AsAdapted[T: Maker & Core.Destroy](unused p: T*) -> T {
+  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) as T;
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
+  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to `T` with `as`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (T.(Maker.Make)() as (partial Adapter(T))) as T;
 }
 
 fn AsField[T: Maker & Core.Destroy](unused p: T*) -> Holder(T) {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+8]]:10
-  // CHECK:STDERR: ->     │   return {.t = T.(Maker.Make)()};
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `partial T` to
-  // CHECK:STDERR:        ·             ┃        `T`
+  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
+  // CHECK:STDERR: ->     │   return {.a = T.(Maker.Make)() as (partial Adapter(T))};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
+  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)`
   // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  return {.t = T.(Maker.Make)()};
-}
-
-fn AsUnsafe[T: Maker & Core.Destroy](unused p: T*) -> T {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+8]]:10
-  // CHECK:STDERR: ->     │   return T.(Maker.Make)() unsafe as T;
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type `partial T` to `T` with
-  // CHECK:STDERR:        ·             ┃        `unsafe as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return T.(Maker.Make)() unsafe as T;
+  return {.a = T.(Maker.Make)() as (partial Adapter(T))};
 }
 
 // --- fail_complete_abstract.carbon
@@ -291,6 +375,162 @@ fn F() {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_3.1(%self.param: ref %struct_type.b.a78) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_3.2(%self.param: ref %Holder) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- complete_adapter.carbon = $complete_adapter
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %pattern_type.912: type = pattern_type %Base [concrete]
+// CHECK:STDOUT:   %.edf: type = partial_type %Base [concrete]
+// CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
+// CHECK:STDOUT:   %struct_type.vptr: type = struct_type {.<vptr>: %ptr.454} [concrete]
+// CHECK:STDOUT:   %Adapter: type = class_type @Adapter [concrete]
+// CHECK:STDOUT:   %.4e9: type = partial_type %Adapter [concrete]
+// CHECK:STDOUT:   %Adapter.Make.type: type = fn_type @Adapter.Make [concrete]
+// CHECK:STDOUT:   %Adapter.Make: %Adapter.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AdapterOfAdapter: type = class_type @AdapterOfAdapter [concrete]
+// CHECK:STDOUT:   %.b00: type = partial_type %AdapterOfAdapter [concrete]
+// CHECK:STDOUT:   %AdapterOfAdapter.Make.type: type = fn_type @AdapterOfAdapter.Make [concrete]
+// CHECK:STDOUT:   %AdapterOfAdapter.Make: %AdapterOfAdapter.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AdapterOfPartial: type = class_type @AdapterOfPartial [concrete]
+// CHECK:STDOUT:   %.16e: type = partial_type %AdapterOfPartial [concrete]
+// CHECK:STDOUT:   %AdapterOfPartial.Make.type: type = fn_type @AdapterOfPartial.Make [concrete]
+// CHECK:STDOUT:   %AdapterOfPartial.Make: %AdapterOfPartial.Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.e90: type = pattern_type %Adapter [concrete]
+// CHECK:STDOUT:   %adapter.patt.efd: %pattern_type.e90 = ref_binding_pattern adapter [concrete]
+// CHECK:STDOUT:   %adapter.var_patt.652: %pattern_type.e90 = var_pattern %adapter.patt.efd [concrete]
+// CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete]
+// CHECK:STDOUT:   %with_as.patt: %pattern_type.e90 = ref_binding_pattern with_as [concrete]
+// CHECK:STDOUT:   %with_as.var_patt: %pattern_type.e90 = var_pattern %with_as.patt [concrete]
+// CHECK:STDOUT:   %pattern_type.5e3: type = pattern_type %AdapterOfAdapter [concrete]
+// CHECK:STDOUT:   %twice.patt: %pattern_type.5e3 = ref_binding_pattern twice [concrete]
+// CHECK:STDOUT:   %twice.var_patt: %pattern_type.5e3 = var_pattern %twice.patt [concrete]
+// CHECK:STDOUT:   %pattern_type.188: type = pattern_type %AdapterOfPartial [concrete]
+// CHECK:STDOUT:   %adapter.patt.427: %pattern_type.188 = ref_binding_pattern adapter [concrete]
+// CHECK:STDOUT:   %adapter.var_patt.7f3: %pattern_type.188 = var_pattern %adapter.patt.427 [concrete]
+// CHECK:STDOUT:   %complete.patt: %pattern_type.912 = ref_binding_pattern complete [concrete]
+// CHECK:STDOUT:   %complete.var_patt: %pattern_type.912 = var_pattern %complete.patt [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   @Base.%Base.F.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Complete() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %adapter.var: ref %Adapter = var_storage %adapter.var_patt
+// CHECK:STDOUT:   %Adapter.ref.loc27_33: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %Make.ref.loc27: %Adapter.Make.type = name_ref Make, @Adapter.%Adapter.Make.decl [concrete = constants.%Adapter.Make]
+// CHECK:STDOUT:   %.loc27_3.1: ref %Adapter = splice_block %adapter.var {}
+// CHECK:STDOUT:   %Adapter.Make.call.loc27: init %.4e9 to %.loc27_3.1 = call %Make.ref.loc27()
+// CHECK:STDOUT:   %Base.vtable_ptr.loc27: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc27_46.1: ref %Base = as_compatible %.loc27_3.1
+// CHECK:STDOUT:   %.loc27_46.2: ref %ptr.454 = class_element_access %.loc27_46.1, element0
+// CHECK:STDOUT:   %.loc27_46.3: init %ptr.454 to %.loc27_46.2 = in_place_init %Base.vtable_ptr.loc27 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc27_46.4: init %Base = update_init %Adapter.Make.call.loc27, %.loc27_46.3
+// CHECK:STDOUT:   %.loc27_3.2: init %Adapter = as_compatible %.loc27_46.4
+// CHECK:STDOUT:   %.loc27_3.3: init %Adapter = converted %Adapter.Make.call.loc27, %.loc27_3.2
+// CHECK:STDOUT:   assign %adapter.var, %.loc27_3.3
+// CHECK:STDOUT:   %Adapter.ref.loc27_23: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %adapter: ref %Adapter = wrapper_binding adapter, %adapter.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %adapter.patt: %pattern_type.e90 = ref_binding_pattern adapter [concrete = constants.%adapter.patt.efd]
+// CHECK:STDOUT:     %adapter.var_patt: %pattern_type.e90 = var_pattern %adapter.patt [concrete = constants.%adapter.var_patt.652]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %with_as.var: ref %Adapter = var_storage %with_as.var_patt
+// CHECK:STDOUT:   %Adapter.ref.loc28_33: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %Make.ref.loc28: %Adapter.Make.type = name_ref Make, @Adapter.%Adapter.Make.decl [concrete = constants.%Adapter.Make]
+// CHECK:STDOUT:   %.loc28_3: ref %Adapter = splice_block %with_as.var {}
+// CHECK:STDOUT:   %Adapter.Make.call.loc28: init %.4e9 to %.loc28_3 = call %Make.ref.loc28()
+// CHECK:STDOUT:   %Adapter.ref.loc28_51: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %Base.vtable_ptr.loc28: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc28_46.1: ref %Base = as_compatible %.loc28_3
+// CHECK:STDOUT:   %.loc28_46.2: ref %ptr.454 = class_element_access %.loc28_46.1, element0
+// CHECK:STDOUT:   %.loc28_46.3: init %ptr.454 to %.loc28_46.2 = in_place_init %Base.vtable_ptr.loc28 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc28_46.4: init %Base = update_init %Adapter.Make.call.loc28, %.loc28_46.3
+// CHECK:STDOUT:   %.loc28_48.1: init %Adapter = as_compatible %.loc28_46.4
+// CHECK:STDOUT:   %.loc28_48.2: init %Adapter = converted %Adapter.Make.call.loc28, %.loc28_48.1
+// CHECK:STDOUT:   assign %with_as.var, %.loc28_48.2
+// CHECK:STDOUT:   %Adapter.ref.loc28_23: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
+// CHECK:STDOUT:   %with_as: ref %Adapter = wrapper_binding with_as, %with_as.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %with_as.patt: %pattern_type.e90 = ref_binding_pattern with_as [concrete = constants.%with_as.patt]
+// CHECK:STDOUT:     %with_as.var_patt: %pattern_type.e90 = var_pattern %with_as.patt [concrete = constants.%with_as.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %twice.var: ref %AdapterOfAdapter = var_storage %twice.var_patt
+// CHECK:STDOUT:   %AdapterOfAdapter.ref.loc29_40: type = name_ref AdapterOfAdapter, file.%AdapterOfAdapter.decl [concrete = constants.%AdapterOfAdapter]
+// CHECK:STDOUT:   %Make.ref.loc29: %AdapterOfAdapter.Make.type = name_ref Make, @AdapterOfAdapter.%AdapterOfAdapter.Make.decl [concrete = constants.%AdapterOfAdapter.Make]
+// CHECK:STDOUT:   %.loc29_3.1: ref %AdapterOfAdapter = splice_block %twice.var {}
+// CHECK:STDOUT:   %AdapterOfAdapter.Make.call: init %.b00 to %.loc29_3.1 = call %Make.ref.loc29()
+// CHECK:STDOUT:   %Base.vtable_ptr.loc29: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc29_62.1: ref %Base = as_compatible %.loc29_3.1
+// CHECK:STDOUT:   %.loc29_62.2: ref %ptr.454 = class_element_access %.loc29_62.1, element0
+// CHECK:STDOUT:   %.loc29_62.3: init %ptr.454 to %.loc29_62.2 = in_place_init %Base.vtable_ptr.loc29 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc29_62.4: init %Base = update_init %AdapterOfAdapter.Make.call, %.loc29_62.3
+// CHECK:STDOUT:   %.loc29_3.2: init %AdapterOfAdapter = as_compatible %.loc29_62.4
+// CHECK:STDOUT:   %.loc29_3.3: init %AdapterOfAdapter = converted %AdapterOfAdapter.Make.call, %.loc29_3.2
+// CHECK:STDOUT:   assign %twice.var, %.loc29_3.3
+// CHECK:STDOUT:   %AdapterOfAdapter.ref.loc29_21: type = name_ref AdapterOfAdapter, file.%AdapterOfAdapter.decl [concrete = constants.%AdapterOfAdapter]
+// CHECK:STDOUT:   %twice: ref %AdapterOfAdapter = wrapper_binding twice, %twice.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %twice.patt: %pattern_type.5e3 = ref_binding_pattern twice [concrete = constants.%twice.patt]
+// CHECK:STDOUT:     %twice.var_patt: %pattern_type.5e3 = var_pattern %twice.patt [concrete = constants.%twice.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_3.1(%self.param: ref %ptr.454) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_3.2(%self.param: ref %struct_type.vptr) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_3.3(%self.param: ref %Base) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_3.4(%self.param: ref %Adapter) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_3.5(%self.param: ref %AdapterOfAdapter) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @StayPartial() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %adapter.var: ref %AdapterOfPartial = var_storage %adapter.var_patt
+// CHECK:STDOUT:   %AdapterOfPartial.ref.loc37_42: type = name_ref AdapterOfPartial, file.%AdapterOfPartial.decl [concrete = constants.%AdapterOfPartial]
+// CHECK:STDOUT:   %Make.ref.loc37: %AdapterOfPartial.Make.type = name_ref Make, @AdapterOfPartial.%AdapterOfPartial.Make.decl [concrete = constants.%AdapterOfPartial.Make]
+// CHECK:STDOUT:   %.loc37_3.1: ref %AdapterOfPartial = splice_block %adapter.var {}
+// CHECK:STDOUT:   %AdapterOfPartial.Make.call.loc37: init %.16e to %.loc37_3.1 = call %Make.ref.loc37()
+// CHECK:STDOUT:   %.loc37_3.2: init %AdapterOfPartial = as_compatible %AdapterOfPartial.Make.call.loc37
+// CHECK:STDOUT:   %.loc37_3.3: init %AdapterOfPartial = converted %AdapterOfPartial.Make.call.loc37, %.loc37_3.2
+// CHECK:STDOUT:   assign %adapter.var, %.loc37_3.3
+// CHECK:STDOUT:   %AdapterOfPartial.ref.loc37_23: type = name_ref AdapterOfPartial, file.%AdapterOfPartial.decl [concrete = constants.%AdapterOfPartial]
+// CHECK:STDOUT:   %adapter: ref %AdapterOfPartial = wrapper_binding adapter, %adapter.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %adapter.patt: %pattern_type.188 = ref_binding_pattern adapter [concrete = constants.%adapter.patt.427]
+// CHECK:STDOUT:     %adapter.var_patt: %pattern_type.188 = var_pattern %adapter.patt [concrete = constants.%adapter.var_patt.7f3]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %complete.var: ref %Base = var_storage %complete.var_patt
+// CHECK:STDOUT:   %AdapterOfPartial.ref.loc38: type = name_ref AdapterOfPartial, file.%AdapterOfPartial.decl [concrete = constants.%AdapterOfPartial]
+// CHECK:STDOUT:   %Make.ref.loc38: %AdapterOfPartial.Make.type = name_ref Make, @AdapterOfPartial.%AdapterOfPartial.Make.decl [concrete = constants.%AdapterOfPartial.Make]
+// CHECK:STDOUT:   %.loc38_3: ref %Base = splice_block %complete.var {}
+// CHECK:STDOUT:   %AdapterOfPartial.Make.call.loc38: init %.16e to %.loc38_3 = call %Make.ref.loc38()
+// CHECK:STDOUT:   %Base.ref.loc38_58: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc38_53.1: ref %Base = as_compatible %.loc38_3
+// CHECK:STDOUT:   %.loc38_53.2: ref %ptr.454 = class_element_access %.loc38_53.1, element0
+// CHECK:STDOUT:   %.loc38_53.3: init %ptr.454 to %.loc38_53.2 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc38_53.4: init %Base = update_init %AdapterOfPartial.Make.call.loc38, %.loc38_53.3
+// CHECK:STDOUT:   %.loc38_55: init %Base = converted %AdapterOfPartial.Make.call.loc38, %.loc38_53.4
+// CHECK:STDOUT:   assign %complete.var, %.loc38_55
+// CHECK:STDOUT:   %Base.ref.loc38_24: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   %complete: ref %Base = wrapper_binding complete, %complete.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %complete.patt: %pattern_type.912 = ref_binding_pattern complete [concrete = constants.%complete.patt]
+// CHECK:STDOUT:     %complete.var_patt: %pattern_type.912 = var_pattern %complete.patt [concrete = constants.%complete.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc37_3.1(%self.param: ref %.edf) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc37_3.2(%self.param: ref %AdapterOfPartial) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- complete_known_class.carbon = $complete_known_class
 // CHECK:STDOUT:

@@ -10,6 +10,8 @@
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/IR/InlineAsm.h"
+#include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/lower/file_context.h"
@@ -86,6 +88,26 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     if (file_context) {
       file_context->Finalize();
     }
+  }
+
+  // Clang writes the list of the constructors of C++ globals when it finishes a
+  // translation unit, and expects that there is none yet. Our initializers can
+  // use these globals, so they run after them: at the same priority, functions
+  // run in the order of the list.
+  if (global_init_) {
+    if (llvm_module_->getNamedGlobal("llvm.global_ctors")) {
+      // LLVM runs initializers at compile time if it can, and not always in
+      // this order. Our initializers must not see a C++ global as it is before
+      // its constructor, so keep LLVM from running them.
+      auto* type = llvm::FunctionType::get(
+          llvm::Type::getVoidTy(llvm_context()), /*isVarArg=*/false);
+      auto* barrier = llvm::InlineAsm::get(type, "", "~{memory}",
+                                           /*hasSideEffects=*/true);
+      auto& entry = global_init_->getEntryBlock();
+      llvm::CallInst::Create(type, barrier, "", entry.getFirstNonPHIOrAlloca());
+    }
+    llvm::appendToGlobalCtors(*llvm_module_, global_init_,
+                              /*Priority=*/65535);
   }
 
   if (di_compile_unit_) {

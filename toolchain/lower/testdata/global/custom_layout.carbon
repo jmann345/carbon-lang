@@ -85,7 +85,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: @_Cpoint.Main = global [8 x i8] zeroinitializer
 // CHECK:STDOUT: @_Clabeled.Main = global { [8 x i8], i32 } zeroinitializer
 // CHECK:STDOUT: @_Cpair.Main = global { i32, [8 x i8] } zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN5PointC1Ev.carbon_thunk.(ptr noundef %return) #0 {
@@ -226,7 +226,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: source_filename = "union.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cword.Main = global [8 x i8] zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWriteLow.Main() #0 !dbg !63 {
@@ -276,7 +276,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: source_filename = "choice.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cshape.Main = global <{ <{ i1, [3 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCircle.Shape.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [8 x i8] }>) %return, i32 %_) #0 !dbg !83 {

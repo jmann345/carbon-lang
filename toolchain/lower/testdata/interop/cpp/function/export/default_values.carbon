@@ -92,7 +92,7 @@ void CallF() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_C__carbon_default_value__CF.OtherFunction_0.Main = global i32 0, align 4
 // CHECK:STDOUT: @_C__carbon_default_value__CF.FirstFunction_0.Main = global i32 0, align 4
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local void @_Z5CallFv() #0 {

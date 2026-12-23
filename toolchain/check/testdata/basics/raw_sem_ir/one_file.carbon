@@ -379,10 +379,10 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:   functions:
 // CHECK:STDOUT:     function78000000: {name: name0, parent_scope: name_scope0, call_param_patterns_id: inst_block78000011, call_params_id: inst_block78000012, return_type_inst_id: inst78000034, return_form_inst_id: inst78000036, return_pattern_id: inst7800003E, body: [inst_block78000019]}
 // CHECK:STDOUT:     function78000001: {name: name4, parent_scope: name_scope78000003, call_param_patterns_id: inst_block7800001F, return_type_inst_id: inst78000070, return_form_inst_id: inst78000071, return_pattern_id: inst78000072}
-// CHECK:STDOUT:     function78000002: {name: name4, parent_scope: name_scope78000004, call_param_patterns_id: inst_block7800002A, return_type_inst_id: inst780000A1, return_form_inst_id: inst780000A2, return_pattern_id: inst780000A3}
-// CHECK:STDOUT:     function78000003: {name: name4, parent_scope: name_scope78000009, call_param_patterns_id: inst_block78000040, return_type_inst_id: inst7800010A, return_form_inst_id: inst7800010B, return_pattern_id: inst7800010C, builtin: primitive_copy}
-// CHECK:STDOUT:     function78000004: {name: name4, parent_scope: name_scope7800000C, call_param_patterns_id: inst_block7800004D, return_type_inst_id: inst78000144, return_form_inst_id: inst78000145, return_pattern_id: inst78000146}
-// CHECK:STDOUT:     function78000005: {name: name4, parent_scope: name_scope7800000D, call_param_patterns_id: inst_block78000069, return_type_inst_id: inst780001A1, return_form_inst_id: inst780001A2, return_pattern_id: inst780001A3}
+// CHECK:STDOUT:     function78000002: {name: name4, parent_scope: name_scope78000004, call_param_patterns_id: inst_block7800002B, return_type_inst_id: inst780000A1, return_form_inst_id: inst780000A2, return_pattern_id: inst780000A3}
+// CHECK:STDOUT:     function78000003: {name: name4, parent_scope: name_scope78000009, call_param_patterns_id: inst_block78000041, return_type_inst_id: inst7800010A, return_form_inst_id: inst7800010B, return_pattern_id: inst7800010C, builtin: primitive_copy}
+// CHECK:STDOUT:     function78000004: {name: name4, parent_scope: name_scope7800000C, call_param_patterns_id: inst_block7800004E, return_type_inst_id: inst78000144, return_form_inst_id: inst78000145, return_pattern_id: inst78000146}
+// CHECK:STDOUT:     function78000005: {name: name4, parent_scope: name_scope7800000D, call_param_patterns_id: inst_block7800006A, return_type_inst_id: inst780001A1, return_form_inst_id: inst780001A2, return_pattern_id: inst780001A3}
 // CHECK:STDOUT:   classes:         {}
 // CHECK:STDOUT:   interfaces:
 // CHECK:STDOUT:     interface78000000: {name: name3, parent_scope: name_scope78000001, require_impls_block_id: require_block_empty, core_interface: Copy}
@@ -399,56 +399,56 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     impl78000008:    {self: inst78000173, constraint: inst78000174, witness: inst78000127}
 // CHECK:STDOUT:     impl78000009:    {self: inst780001DA, constraint: inst780001DB, witness: inst78000184}
 // CHECK:STDOUT:   generics:
-// CHECK:STDOUT:     generic78000000: {decl: inst78000046, bindings: inst_block78000015, self_specific_id: specific78000000, decl_block_id: inst_block78000017, definition_block_id: inst_block7800008A}
+// CHECK:STDOUT:     generic78000000: {decl: inst78000046, bindings: inst_block78000015, self_specific_id: specific78000000, decl_block_id: inst_block78000017, definition_block_id: inst_block7800008B}
 // CHECK:STDOUT:     generic78000001: {decl: inst78000059, bindings: inst_block7800001C, self_specific_id: specific78000001, decl_block_id: inst_block_empty, definition_block_id: inst_block78000025}
 // CHECK:STDOUT:     generic78000002: {decl: inst7800005E, bindings: inst_block78000021, self_specific_id: specific78000002, decl_block_id: inst_block78000022, definition_block_id: inst_block<none>}
-// CHECK:STDOUT:     generic78000003: {decl: inst78000086, bindings: inst_block78000035, self_specific_id: specific78000004, decl_block_id: inst_block78000037, definition_block_id: inst_block78000039}
-// CHECK:STDOUT:     generic78000004: {decl: inst7800008E, bindings: inst_block7800002C, self_specific_id: specific78000007, decl_block_id: inst_block7800002D, definition_block_id: inst_block78000032}
-// CHECK:STDOUT:     generic78000005: {decl: inst780000EB, bindings: inst_block7800003D, self_specific_id: specific7800000B, decl_block_id: inst_block7800003F, definition_block_id: inst_block78000046}
-// CHECK:STDOUT:     generic78000006: {decl: inst780000FA, bindings: inst_block78000042, self_specific_id: specific7800000D, decl_block_id: inst_block78000043, definition_block_id: inst_block_empty}
-// CHECK:STDOUT:     generic78000007: {decl: inst78000128, bindings: inst_block7800005C, self_specific_id: specific7800000E, decl_block_id: inst_block78000060, definition_block_id: inst_block78000062}
-// CHECK:STDOUT:     generic78000008: {decl: inst78000130, bindings: inst_block7800004F, self_specific_id: specific78000011, decl_block_id: inst_block78000051, definition_block_id: inst_block78000059}
-// CHECK:STDOUT:     generic78000009: {decl: inst78000185, bindings: inst_block7800007A, self_specific_id: specific78000017, decl_block_id: inst_block7800007E, definition_block_id: inst_block78000080}
-// CHECK:STDOUT:     generic7800000A: {decl: inst7800018D, bindings: inst_block7800006B, self_specific_id: specific7800001A, decl_block_id: inst_block7800006D, definition_block_id: inst_block78000077}
+// CHECK:STDOUT:     generic78000003: {decl: inst78000086, bindings: inst_block78000036, self_specific_id: specific78000004, decl_block_id: inst_block78000038, definition_block_id: inst_block7800003A}
+// CHECK:STDOUT:     generic78000004: {decl: inst7800008E, bindings: inst_block7800002D, self_specific_id: specific78000007, decl_block_id: inst_block7800002E, definition_block_id: inst_block78000033}
+// CHECK:STDOUT:     generic78000005: {decl: inst780000EB, bindings: inst_block7800003E, self_specific_id: specific7800000B, decl_block_id: inst_block78000040, definition_block_id: inst_block78000047}
+// CHECK:STDOUT:     generic78000006: {decl: inst780000FA, bindings: inst_block78000043, self_specific_id: specific7800000D, decl_block_id: inst_block78000044, definition_block_id: inst_block_empty}
+// CHECK:STDOUT:     generic78000007: {decl: inst78000128, bindings: inst_block7800005D, self_specific_id: specific7800000E, decl_block_id: inst_block78000061, definition_block_id: inst_block78000063}
+// CHECK:STDOUT:     generic78000008: {decl: inst78000130, bindings: inst_block78000050, self_specific_id: specific78000011, decl_block_id: inst_block78000052, definition_block_id: inst_block7800005A}
+// CHECK:STDOUT:     generic78000009: {decl: inst78000185, bindings: inst_block7800007B, self_specific_id: specific78000017, decl_block_id: inst_block7800007F, definition_block_id: inst_block78000081}
+// CHECK:STDOUT:     generic7800000A: {decl: inst7800018D, bindings: inst_block7800006C, self_specific_id: specific7800001A, decl_block_id: inst_block7800006E, definition_block_id: inst_block78000078}
 // CHECK:STDOUT:   specifics:
 // CHECK:STDOUT:     specific78000000: {generic: generic78000000, args: inst_block78000016, identified: 0, decl_block_id: inst_block78000018, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000001: {generic: generic78000001, args: inst_block7800001D, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block7800001E, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000001: {generic: generic78000001, args: inst_block7800001D, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000026, definition_has_error: 0}
 // CHECK:STDOUT:     specific78000002: {generic: generic78000002, args: inst_block7800001D, identified: 0, decl_block_id: inst_block78000023, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
 // CHECK:STDOUT:     specific78000003: {generic: generic78000001, args: inst_block78000024, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000004: {generic: generic78000003, args: inst_block78000027, identified: 0, decl_block_id: inst_block78000028, decl_has_error: 0, definition_block_id: inst_block78000029, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000005: {generic: generic78000001, args: inst_block78000027, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block7800002E, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000006: {generic: generic78000002, args: inst_block78000027, identified: 0, decl_block_id: inst_block7800002F, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000007: {generic: generic78000004, args: inst_block78000027, identified: 0, decl_block_id: inst_block78000033, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000008: {generic: generic78000001, args: inst_block78000030, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000009: {generic: generic78000002, args: inst_block78000030, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000A: {generic: generic78000003, args: inst_block78000036, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000B: {generic: generic78000005, args: inst_block78000016, identified: 0, decl_block_id: inst_block7800003B, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000C: {generic: generic78000005, args: inst_block7800003E, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000D: {generic: generic78000006, args: inst_block78000016, identified: 0, decl_block_id: inst_block78000044, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000E: {generic: generic78000007, args: inst_block78000049, identified: 0, decl_block_id: inst_block7800004B, decl_has_error: 0, definition_block_id: inst_block7800004C, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800000F: {generic: generic78000001, args: inst_block78000052, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000053, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000010: {generic: generic78000002, args: inst_block78000052, identified: 0, decl_block_id: inst_block78000054, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000011: {generic: generic78000008, args: inst_block78000049, identified: 0, decl_block_id: inst_block7800005A, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000012: {generic: generic78000001, args: inst_block78000055, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000013: {generic: generic78000002, args: inst_block78000055, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000014: {generic: generic78000001, args: inst_block78000057, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000015: {generic: generic78000002, args: inst_block78000057, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000016: {generic: generic78000007, args: inst_block7800005D, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000017: {generic: generic78000009, args: inst_block78000065, identified: 0, decl_block_id: inst_block78000067, decl_has_error: 0, definition_block_id: inst_block78000068, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000018: {generic: generic78000001, args: inst_block7800006E, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block7800006F, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000019: {generic: generic78000002, args: inst_block7800006E, identified: 0, decl_block_id: inst_block78000070, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001A: {generic: generic7800000A, args: inst_block78000065, identified: 0, decl_block_id: inst_block78000078, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001B: {generic: generic78000001, args: inst_block78000071, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001C: {generic: generic78000002, args: inst_block78000071, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001D: {generic: generic78000001, args: inst_block78000073, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001E: {generic: generic78000002, args: inst_block78000073, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific7800001F: {generic: generic78000001, args: inst_block78000075, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000020: {generic: generic78000002, args: inst_block78000075, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000021: {generic: generic78000009, args: inst_block7800007B, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000022: {generic: generic78000001, args: inst_block78000082, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000083, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000023: {generic: generic78000001, args: inst_block78000085, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000024: {generic: generic78000002, args: inst_block78000082, identified: 0, decl_block_id: inst_block78000086, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
-// CHECK:STDOUT:     specific78000025: {generic: generic78000002, args: inst_block78000085, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000004: {generic: generic78000003, args: inst_block78000028, identified: 0, decl_block_id: inst_block78000029, decl_has_error: 0, definition_block_id: inst_block7800002A, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000005: {generic: generic78000001, args: inst_block78000028, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block7800002F, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000006: {generic: generic78000002, args: inst_block78000028, identified: 0, decl_block_id: inst_block78000030, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000007: {generic: generic78000004, args: inst_block78000028, identified: 0, decl_block_id: inst_block78000034, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000008: {generic: generic78000001, args: inst_block78000031, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000009: {generic: generic78000002, args: inst_block78000031, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000A: {generic: generic78000003, args: inst_block78000037, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000B: {generic: generic78000005, args: inst_block78000016, identified: 0, decl_block_id: inst_block7800003C, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000C: {generic: generic78000005, args: inst_block7800003F, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000D: {generic: generic78000006, args: inst_block78000016, identified: 0, decl_block_id: inst_block78000045, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000E: {generic: generic78000007, args: inst_block7800004A, identified: 0, decl_block_id: inst_block7800004C, decl_has_error: 0, definition_block_id: inst_block7800004D, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800000F: {generic: generic78000001, args: inst_block78000053, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000054, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000010: {generic: generic78000002, args: inst_block78000053, identified: 0, decl_block_id: inst_block78000055, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000011: {generic: generic78000008, args: inst_block7800004A, identified: 0, decl_block_id: inst_block7800005B, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000012: {generic: generic78000001, args: inst_block78000056, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000013: {generic: generic78000002, args: inst_block78000056, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000014: {generic: generic78000001, args: inst_block78000058, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000015: {generic: generic78000002, args: inst_block78000058, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000016: {generic: generic78000007, args: inst_block7800005E, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000017: {generic: generic78000009, args: inst_block78000066, identified: 0, decl_block_id: inst_block78000068, decl_has_error: 0, definition_block_id: inst_block78000069, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000018: {generic: generic78000001, args: inst_block7800006F, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000070, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000019: {generic: generic78000002, args: inst_block7800006F, identified: 0, decl_block_id: inst_block78000071, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001A: {generic: generic7800000A, args: inst_block78000066, identified: 0, decl_block_id: inst_block78000079, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001B: {generic: generic78000001, args: inst_block78000072, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001C: {generic: generic78000002, args: inst_block78000072, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001D: {generic: generic78000001, args: inst_block78000074, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001E: {generic: generic78000002, args: inst_block78000074, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific7800001F: {generic: generic78000001, args: inst_block78000076, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000020: {generic: generic78000002, args: inst_block78000076, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000021: {generic: generic78000009, args: inst_block7800007C, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000022: {generic: generic78000001, args: inst_block78000083, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block78000084, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000023: {generic: generic78000001, args: inst_block78000086, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000024: {generic: generic78000002, args: inst_block78000083, identified: 0, decl_block_id: inst_block78000087, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
+// CHECK:STDOUT:     specific78000025: {generic: generic78000002, args: inst_block78000086, identified: 0, decl_block_id: inst_block<none>, decl_has_error: 0, definition_block_id: inst_block<none>, definition_has_error: 0}
 // CHECK:STDOUT:   specific_interfaces:
 // CHECK:STDOUT:     specific_interface78000000: {interface_id: interface78000000, specific_id: specific<none>}
 // CHECK:STDOUT:   struct_type_fields:
@@ -688,7 +688,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000089:    {kind: ConstType, arg0: inst78000088, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800008A:    {kind: ImplSelfWitness, arg0: inst78000089, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800008B:    {kind: ImportRefUnloaded, arg0: import_ir_inst1A, arg1: entity_name<none>}
-// CHECK:STDOUT:     inst7800008C:    {kind: ImplWitnessTable, arg0: inst_block78000026, arg1: impl78000000}
+// CHECK:STDOUT:     inst7800008C:    {kind: ImplWitnessTable, arg0: inst_block78000027, arg1: impl78000000}
 // CHECK:STDOUT:     inst7800008D:    {kind: ImplWitness, arg0: inst7800008C, arg1: specific78000004, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800008E:    {kind: FunctionDecl, arg0: function78000002, arg1: inst_block_empty, type: type(symbolic_constant78000052)}
 // CHECK:STDOUT:     inst7800008F:    {kind: FunctionType, arg0: function78000002, arg1: specific78000004, type: type(TypeType)}
@@ -786,7 +786,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780000EB:    {kind: ImplDecl, arg0: impl78000005, arg1: inst_block_empty}
 // CHECK:STDOUT:     inst780000EC:    {kind: ImplSelfWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780000ED:    {kind: ImportRefUnloaded, arg0: import_ir_inst57, arg1: entity_name<none>}
-// CHECK:STDOUT:     inst780000EE:    {kind: ImplWitnessTable, arg0: inst_block7800003A, arg1: impl78000005}
+// CHECK:STDOUT:     inst780000EE:    {kind: ImplWitnessTable, arg0: inst_block7800003B, arg1: impl78000005}
 // CHECK:STDOUT:     inst780000EF:    {kind: ImplWitness, arg0: inst780000EE, arg1: specific7800000B, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780000F0:    {kind: ImportRefLoaded, arg0: import_ir_inst59, arg1: entity_name<none>, type: type(inst78000014)}
 // CHECK:STDOUT:     inst780000F1:    {kind: ImportRefLoaded, arg0: import_ir_inst5A, arg1: entity_name<none>, type: type(TypeType)}
@@ -847,18 +847,18 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000128:    {kind: ImplDecl, arg0: impl78000008, arg1: inst_block_empty}
 // CHECK:STDOUT:     inst78000129:    {kind: SymbolicBinding, arg0: entity_name78000020, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst7800012A:    {kind: FacetAccessType, arg0: inst78000129, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800012B:    {kind: TupleType, arg0: inst_block78000047, type: type(TypeType)}
+// CHECK:STDOUT:     inst7800012B:    {kind: TupleType, arg0: inst_block78000048, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800012C:    {kind: ImplSelfWitness, arg0: inst7800012B, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800012D:    {kind: ImportRefUnloaded, arg0: import_ir_inst82, arg1: entity_name<none>}
-// CHECK:STDOUT:     inst7800012E:    {kind: ImplWitnessTable, arg0: inst_block78000048, arg1: impl78000008}
+// CHECK:STDOUT:     inst7800012E:    {kind: ImplWitnessTable, arg0: inst_block78000049, arg1: impl78000008}
 // CHECK:STDOUT:     inst7800012F:    {kind: ImplWitness, arg0: inst7800012E, arg1: specific7800000E, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000130:    {kind: FunctionDecl, arg0: function78000004, arg1: inst_block_empty, type: type(symbolic_constant780000E3)}
 // CHECK:STDOUT:     inst78000131:    {kind: FunctionType, arg0: function78000004, arg1: specific7800000E, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000132:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000DE)}
 // CHECK:STDOUT:     inst78000133:    {kind: PatternType, arg0: inst7800012B, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000134:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000E1)}
-// CHECK:STDOUT:     inst78000135:    {kind: TupleType, arg0: inst_block7800004A, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000136:    {kind: TupleValue, arg0: inst_block78000049, type: type(inst78000135)}
+// CHECK:STDOUT:     inst78000135:    {kind: TupleType, arg0: inst_block7800004B, type: type(TypeType)}
+// CHECK:STDOUT:     inst78000136:    {kind: TupleValue, arg0: inst_block7800004A, type: type(inst78000135)}
 // CHECK:STDOUT:     inst78000137:    {kind: SymbolicBindingPattern, arg0: entity_name78000020, type: type(inst78000093)}
 // CHECK:STDOUT:     inst78000138:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
 // CHECK:STDOUT:     inst78000139:    {kind: ReturnSlotPattern, arg0: inst78000134, arg1: inst<none>, type: type(symbolic_constant780000E1)}
@@ -881,7 +881,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800014A:    {kind: FacetAccessType, arg0: inst78000149, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800014B:    {kind: SymbolicBinding, arg0: entity_name78000020, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst7800014C:    {kind: FacetAccessType, arg0: inst7800014B, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800014D:    {kind: TupleType, arg0: inst_block78000050, type: type(TypeType)}
+// CHECK:STDOUT:     inst7800014D:    {kind: TupleType, arg0: inst_block78000051, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800014E:    {kind: PatternType, arg0: inst7800014D, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800014F:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000102)}
 // CHECK:STDOUT:     inst78000150:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800014F, type: type(symbolic_constant78000102)}
@@ -928,10 +928,10 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000179:    {kind: SymbolicBinding, arg0: entity_name78000001, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst7800017A:    {kind: SymbolicBindingPattern, arg0: entity_name78000020, type: type(inst78000093)}
 // CHECK:STDOUT:     inst7800017B:    {kind: SymbolicBinding, arg0: entity_name78000020, arg1: inst<none>, type: type(inst78000058)}
-// CHECK:STDOUT:     inst7800017C:    {kind: TupleValue, arg0: inst_block7800005D, type: type(inst78000135)}
+// CHECK:STDOUT:     inst7800017C:    {kind: TupleValue, arg0: inst_block7800005E, type: type(inst78000135)}
 // CHECK:STDOUT:     inst7800017D:    {kind: FacetAccessType, arg0: inst78000179, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800017E:    {kind: FacetAccessType, arg0: inst7800017B, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800017F:    {kind: TupleType, arg0: inst_block7800005E, type: type(TypeType)}
+// CHECK:STDOUT:     inst7800017F:    {kind: TupleType, arg0: inst_block7800005F, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000180:    {kind: ImplSelfWitness, arg0: inst7800017F, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000181:    {kind: ImplWitness, arg0: inst7800012E, arg1: specific78000016, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000182:    {kind: FunctionType, arg0: function78000004, arg1: specific78000016, type: type(TypeType)}
@@ -940,18 +940,18 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000185:    {kind: ImplDecl, arg0: impl78000009, arg1: inst_block_empty}
 // CHECK:STDOUT:     inst78000186:    {kind: SymbolicBinding, arg0: entity_name7800002F, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst78000187:    {kind: FacetAccessType, arg0: inst78000186, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000188:    {kind: TupleType, arg0: inst_block78000063, type: type(TypeType)}
+// CHECK:STDOUT:     inst78000188:    {kind: TupleType, arg0: inst_block78000064, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000189:    {kind: ImplSelfWitness, arg0: inst78000188, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800018A:    {kind: ImportRefUnloaded, arg0: import_ir_instB9, arg1: entity_name<none>}
-// CHECK:STDOUT:     inst7800018B:    {kind: ImplWitnessTable, arg0: inst_block78000064, arg1: impl78000009}
+// CHECK:STDOUT:     inst7800018B:    {kind: ImplWitnessTable, arg0: inst_block78000065, arg1: impl78000009}
 // CHECK:STDOUT:     inst7800018C:    {kind: ImplWitness, arg0: inst7800018B, arg1: specific78000017, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800018D:    {kind: FunctionDecl, arg0: function78000005, arg1: inst_block_empty, type: type(symbolic_constant78000155)}
 // CHECK:STDOUT:     inst7800018E:    {kind: FunctionType, arg0: function78000005, arg1: specific78000017, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800018F:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000150)}
 // CHECK:STDOUT:     inst78000190:    {kind: PatternType, arg0: inst78000188, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000191:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000153)}
-// CHECK:STDOUT:     inst78000192:    {kind: TupleType, arg0: inst_block78000066, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000193:    {kind: TupleValue, arg0: inst_block78000065, type: type(inst78000192)}
+// CHECK:STDOUT:     inst78000192:    {kind: TupleType, arg0: inst_block78000067, type: type(TypeType)}
+// CHECK:STDOUT:     inst78000193:    {kind: TupleValue, arg0: inst_block78000066, type: type(inst78000192)}
 // CHECK:STDOUT:     inst78000194:    {kind: SymbolicBindingPattern, arg0: entity_name7800002F, type: type(inst78000093)}
 // CHECK:STDOUT:     inst78000195:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
 // CHECK:STDOUT:     inst78000196:    {kind: ReturnSlotPattern, arg0: inst78000191, arg1: inst<none>, type: type(symbolic_constant78000153)}
@@ -977,7 +977,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001AA:    {kind: FacetAccessType, arg0: inst780001A9, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001AB:    {kind: SymbolicBinding, arg0: entity_name7800002F, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001AC:    {kind: FacetAccessType, arg0: inst780001AB, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001AD:    {kind: TupleType, arg0: inst_block7800006C, type: type(TypeType)}
+// CHECK:STDOUT:     inst780001AD:    {kind: TupleType, arg0: inst_block7800006D, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001AE:    {kind: PatternType, arg0: inst780001AD, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001AF:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000179)}
 // CHECK:STDOUT:     inst780001B0:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst780001AF, type: type(symbolic_constant78000179)}
@@ -1034,24 +1034,24 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001E3:    {kind: SymbolicBinding, arg0: entity_name78000020, arg1: inst<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001E4:    {kind: SymbolicBindingPattern, arg0: entity_name7800002F, type: type(inst78000093)}
 // CHECK:STDOUT:     inst780001E5:    {kind: SymbolicBinding, arg0: entity_name7800002F, arg1: inst<none>, type: type(inst78000058)}
-// CHECK:STDOUT:     inst780001E6:    {kind: TupleValue, arg0: inst_block7800007B, type: type(inst78000192)}
+// CHECK:STDOUT:     inst780001E6:    {kind: TupleValue, arg0: inst_block7800007C, type: type(inst78000192)}
 // CHECK:STDOUT:     inst780001E7:    {kind: FacetAccessType, arg0: inst780001E1, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001E8:    {kind: FacetAccessType, arg0: inst780001E3, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001E9:    {kind: FacetAccessType, arg0: inst780001E5, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001EA:    {kind: TupleType, arg0: inst_block7800007C, type: type(TypeType)}
+// CHECK:STDOUT:     inst780001EA:    {kind: TupleType, arg0: inst_block7800007D, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001EB:    {kind: ImplSelfWitness, arg0: inst780001EA, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001EC:    {kind: ImplWitness, arg0: inst7800018B, arg1: specific78000021, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001ED:    {kind: FunctionType, arg0: function78000005, arg1: specific78000021, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001EE:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001D0)}
 // CHECK:STDOUT:     inst780001EF:    {kind: LookupImplWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001F0:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000081, type: type(inst78000058)}
+// CHECK:STDOUT:     inst780001F0:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000082, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001F1:    {kind: FunctionType, arg0: function78000001, arg1: specific78000022, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001F2:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001D5)}
 // CHECK:STDOUT:     inst780001F3:    {kind: FunctionTypeWithSelfType, arg0: inst780001F1, arg1: inst780001F0, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001F4:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001DC)}
 // CHECK:STDOUT:     inst780001F5:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001D7)}
 // CHECK:STDOUT:     inst780001F6:    {kind: LookupImplWitness, arg0: inst7800001E, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001F7:    {kind: FacetValue, arg0: inst7800001E, arg1: inst_block78000084, type: type(inst78000058)}
+// CHECK:STDOUT:     inst780001F7:    {kind: FacetValue, arg0: inst7800001E, arg1: inst_block78000085, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001F8:    {kind: FunctionType, arg0: function78000001, arg1: specific78000023, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001F9:    {kind: FunctionTypeWithSelfType, arg0: inst780001F8, arg1: inst780001F7, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001FA:    {kind: ImplWitnessAccess, arg0: inst780001F6, arg1: element0, type: type(symbolic_constant780001DC)}
@@ -1060,13 +1060,13 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001FD:    {kind: SpecificImplFunction, arg0: inst780001F5, arg1: specific78000024, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst780001FE:    {kind: SpecificImplFunction, arg0: inst780001FA, arg1: specific78000025, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst780001FF:    {kind: BoundMethod, arg0: inst78000050, arg1: inst780001FC, type: type(inst(BoundMethodType))}
-// CHECK:STDOUT:     inst78000200:    {kind: Call, arg0: inst780001FF, arg1: inst_block78000088, type: type(symbolic_constant78000006)}
+// CHECK:STDOUT:     inst78000200:    {kind: Call, arg0: inst780001FF, arg1: inst_block78000089, type: type(symbolic_constant78000006)}
 // CHECK:STDOUT:     inst78000201:    {kind: InPlaceInit, arg0: inst78000200, arg1: inst78000054, type: type(symbolic_constant78000006)}
 // CHECK:STDOUT:     inst78000202:    {kind: TupleAccess, arg0: inst78000044, arg1: element1, type: type(inst7800002A)}
 // CHECK:STDOUT:     inst78000203:    {kind: TupleInit, arg0: inst_block_empty, arg1: inst78000202, type: type(inst7800002A)}
 // CHECK:STDOUT:     inst78000204:    {kind: Converted, arg0: inst78000051, arg1: inst78000203, type: type(inst7800002A)}
 // CHECK:STDOUT:     inst78000205:    {kind: InPlaceInit, arg0: inst78000204, arg1: inst78000202, type: type(inst7800002A)}
-// CHECK:STDOUT:     inst78000206:    {kind: TupleInit, arg0: inst_block78000089, arg1: inst78000044, type: type(symbolic_constant78000010)}
+// CHECK:STDOUT:     inst78000206:    {kind: TupleInit, arg0: inst_block7800008A, arg1: inst78000044, type: type(symbolic_constant78000010)}
 // CHECK:STDOUT:     inst78000207:    {kind: Converted, arg0: inst78000052, arg1: inst78000206, type: type(symbolic_constant78000010)}
 // CHECK:STDOUT:     inst78000208:    {kind: ReturnExpr, arg0: inst78000207, arg1: inst78000044}
 // CHECK:STDOUT:   bundles:         {}
@@ -2361,27 +2361,31 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       1:               inst7800007F
 // CHECK:STDOUT:       2:               inst78000080
 // CHECK:STDOUT:     inst_block78000026:
-// CHECK:STDOUT:       0:               inst7800008B
+// CHECK:STDOUT:       0:               inst7800005A
+// CHECK:STDOUT:       1:               inst7800005F
+// CHECK:STDOUT:       2:               inst78000060
 // CHECK:STDOUT:     inst_block78000027:
-// CHECK:STDOUT:       0:               inst78000087
+// CHECK:STDOUT:       0:               inst7800008B
 // CHECK:STDOUT:     inst_block78000028:
+// CHECK:STDOUT:       0:               inst78000087
+// CHECK:STDOUT:     inst_block78000029:
 // CHECK:STDOUT:       0:               inst78000094
 // CHECK:STDOUT:       1:               inst78000087
 // CHECK:STDOUT:       2:               inst78000088
 // CHECK:STDOUT:       3:               inst78000089
 // CHECK:STDOUT:       4:               inst7800008A
 // CHECK:STDOUT:       5:               inst7800008D
-// CHECK:STDOUT:     inst_block78000029:
+// CHECK:STDOUT:     inst_block7800002A:
 // CHECK:STDOUT:       0:               inst7800008F
 // CHECK:STDOUT:       1:               inst78000090
-// CHECK:STDOUT:     inst_block7800002A:
+// CHECK:STDOUT:     inst_block7800002B:
 // CHECK:STDOUT:       0:               inst7800009D
 // CHECK:STDOUT:       1:               inst7800009E
-// CHECK:STDOUT:     inst_block7800002B:
-// CHECK:STDOUT:       0:               inst780000A0
 // CHECK:STDOUT:     inst_block7800002C:
-// CHECK:STDOUT:       0:               inst780000A4
+// CHECK:STDOUT:       0:               inst780000A0
 // CHECK:STDOUT:     inst_block7800002D:
+// CHECK:STDOUT:       0:               inst780000A4
+// CHECK:STDOUT:     inst_block7800002E:
 // CHECK:STDOUT:       0:               inst780000A5
 // CHECK:STDOUT:       1:               inst780000A6
 // CHECK:STDOUT:       2:               inst780000A7
@@ -2391,11 +2395,11 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       6:               inst780000AB
 // CHECK:STDOUT:       7:               inst780000AC
 // CHECK:STDOUT:       8:               inst780000AD
-// CHECK:STDOUT:     inst_block7800002E:
+// CHECK:STDOUT:     inst_block7800002F:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst780000AF
 // CHECK:STDOUT:       2:               inst780000B0
-// CHECK:STDOUT:     inst_block7800002F:
+// CHECK:STDOUT:     inst_block78000030:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000088
 // CHECK:STDOUT:       2:               inst780000B3
@@ -2404,11 +2408,11 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst780000B6
 // CHECK:STDOUT:       6:               inst780000B7
 // CHECK:STDOUT:       7:               inst780000B8
-// CHECK:STDOUT:     inst_block78000030:
-// CHECK:STDOUT:       0:               inst780000A5
 // CHECK:STDOUT:     inst_block78000031:
 // CHECK:STDOUT:       0:               inst780000A5
 // CHECK:STDOUT:     inst_block78000032:
+// CHECK:STDOUT:       0:               inst780000A5
+// CHECK:STDOUT:     inst_block78000033:
 // CHECK:STDOUT:       0:               inst780000BC
 // CHECK:STDOUT:       1:               inst780000BD
 // CHECK:STDOUT:       2:               inst780000BE
@@ -2416,7 +2420,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       4:               inst780000C0
 // CHECK:STDOUT:       5:               inst780000C1
 // CHECK:STDOUT:       6:               inst780000C2
-// CHECK:STDOUT:     inst_block78000033:
+// CHECK:STDOUT:     inst_block78000034:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000088
 // CHECK:STDOUT:       2:               inst78000089
@@ -2426,52 +2430,52 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       6:               inst7800009B
 // CHECK:STDOUT:       7:               inst78000092
 // CHECK:STDOUT:       8:               inst78000096
-// CHECK:STDOUT:     inst_block78000034:
-// CHECK:STDOUT:       0:               inst780000C5
 // CHECK:STDOUT:     inst_block78000035:
-// CHECK:STDOUT:       0:               inst780000C9
+// CHECK:STDOUT:       0:               inst780000C5
 // CHECK:STDOUT:     inst_block78000036:
-// CHECK:STDOUT:       0:               inst780000CB
+// CHECK:STDOUT:       0:               inst780000C9
 // CHECK:STDOUT:     inst_block78000037:
+// CHECK:STDOUT:       0:               inst780000CB
+// CHECK:STDOUT:     inst_block78000038:
 // CHECK:STDOUT:       0:               inst780000CA
 // CHECK:STDOUT:       1:               inst780000CB
 // CHECK:STDOUT:       2:               inst780000CC
 // CHECK:STDOUT:       3:               inst780000CD
 // CHECK:STDOUT:       4:               inst780000CE
 // CHECK:STDOUT:       5:               inst780000CF
-// CHECK:STDOUT:     inst_block78000038:
-// CHECK:STDOUT:       0:               inst780000CB
 // CHECK:STDOUT:     inst_block78000039:
+// CHECK:STDOUT:       0:               inst780000CB
+// CHECK:STDOUT:     inst_block7800003A:
 // CHECK:STDOUT:       0:               inst780000D0
 // CHECK:STDOUT:       1:               inst780000D1
-// CHECK:STDOUT:     inst_block7800003A:
-// CHECK:STDOUT:       0:               inst780000ED
 // CHECK:STDOUT:     inst_block7800003B:
+// CHECK:STDOUT:       0:               inst780000ED
+// CHECK:STDOUT:     inst_block7800003C:
 // CHECK:STDOUT:       0:               inst78000016
 // CHECK:STDOUT:       1:               inst78000019
 // CHECK:STDOUT:       2:               inst7800001D
 // CHECK:STDOUT:       3:               inst780000EC
 // CHECK:STDOUT:       4:               inst780000EF
-// CHECK:STDOUT:     inst_block7800003C:
-// CHECK:STDOUT:       0:               inst780000F0
 // CHECK:STDOUT:     inst_block7800003D:
-// CHECK:STDOUT:       0:               inst780000F4
+// CHECK:STDOUT:       0:               inst780000F0
 // CHECK:STDOUT:     inst_block7800003E:
-// CHECK:STDOUT:       0:               inst780000F6
+// CHECK:STDOUT:       0:               inst780000F4
 // CHECK:STDOUT:     inst_block7800003F:
+// CHECK:STDOUT:       0:               inst780000F6
+// CHECK:STDOUT:     inst_block78000040:
 // CHECK:STDOUT:       0:               inst780000F5
 // CHECK:STDOUT:       1:               inst780000F6
 // CHECK:STDOUT:       2:               inst780000F7
 // CHECK:STDOUT:       3:               inst780000F8
 // CHECK:STDOUT:       4:               inst780000F9
-// CHECK:STDOUT:     inst_block78000040:
+// CHECK:STDOUT:     inst_block78000041:
 // CHECK:STDOUT:       0:               inst78000106
 // CHECK:STDOUT:       1:               inst78000107
-// CHECK:STDOUT:     inst_block78000041:
-// CHECK:STDOUT:       0:               inst78000109
 // CHECK:STDOUT:     inst_block78000042:
-// CHECK:STDOUT:       0:               inst7800010D
+// CHECK:STDOUT:       0:               inst78000109
 // CHECK:STDOUT:     inst_block78000043:
+// CHECK:STDOUT:       0:               inst7800010D
+// CHECK:STDOUT:     inst_block78000044:
 // CHECK:STDOUT:       0:               inst7800010E
 // CHECK:STDOUT:       1:               inst7800010F
 // CHECK:STDOUT:       2:               inst78000110
@@ -2480,7 +2484,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst78000113
 // CHECK:STDOUT:       6:               inst78000114
 // CHECK:STDOUT:       7:               inst78000115
-// CHECK:STDOUT:     inst_block78000044:
+// CHECK:STDOUT:     inst_block78000045:
 // CHECK:STDOUT:       0:               inst78000019
 // CHECK:STDOUT:       1:               inst7800001D
 // CHECK:STDOUT:       2:               inst7800001F
@@ -2489,24 +2493,24 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst78000104
 // CHECK:STDOUT:       6:               inst780000FD
 // CHECK:STDOUT:       7:               inst780000FF
-// CHECK:STDOUT:     inst_block78000045:
-// CHECK:STDOUT:       0:               inst780000F6
 // CHECK:STDOUT:     inst_block78000046:
+// CHECK:STDOUT:       0:               inst780000F6
+// CHECK:STDOUT:     inst_block78000047:
 // CHECK:STDOUT:       0:               inst78000118
 // CHECK:STDOUT:       1:               inst78000119
 // CHECK:STDOUT:       2:               inst7800011A
-// CHECK:STDOUT:     inst_block78000047:
+// CHECK:STDOUT:     inst_block78000048:
 // CHECK:STDOUT:       0:               inst78000088
 // CHECK:STDOUT:       1:               inst7800012A
-// CHECK:STDOUT:     inst_block78000048:
-// CHECK:STDOUT:       0:               inst7800012D
 // CHECK:STDOUT:     inst_block78000049:
+// CHECK:STDOUT:       0:               inst7800012D
+// CHECK:STDOUT:     inst_block7800004A:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000129
-// CHECK:STDOUT:     inst_block7800004A:
+// CHECK:STDOUT:     inst_block7800004B:
 // CHECK:STDOUT:       0:               inst78000058
 // CHECK:STDOUT:       1:               inst78000058
-// CHECK:STDOUT:     inst_block7800004B:
+// CHECK:STDOUT:     inst_block7800004C:
 // CHECK:STDOUT:       0:               inst78000094
 // CHECK:STDOUT:       1:               inst78000087
 // CHECK:STDOUT:       2:               inst78000137
@@ -2517,21 +2521,21 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       7:               inst7800012B
 // CHECK:STDOUT:       8:               inst7800012C
 // CHECK:STDOUT:       9:               inst7800012F
-// CHECK:STDOUT:     inst_block7800004C:
+// CHECK:STDOUT:     inst_block7800004D:
 // CHECK:STDOUT:       0:               inst78000131
 // CHECK:STDOUT:       1:               inst78000132
-// CHECK:STDOUT:     inst_block7800004D:
+// CHECK:STDOUT:     inst_block7800004E:
 // CHECK:STDOUT:       0:               inst78000140
 // CHECK:STDOUT:       1:               inst78000141
-// CHECK:STDOUT:     inst_block7800004E:
-// CHECK:STDOUT:       0:               inst78000143
 // CHECK:STDOUT:     inst_block7800004F:
+// CHECK:STDOUT:       0:               inst78000143
+// CHECK:STDOUT:     inst_block78000050:
 // CHECK:STDOUT:       0:               inst78000147
 // CHECK:STDOUT:       1:               inst78000148
-// CHECK:STDOUT:     inst_block78000050:
+// CHECK:STDOUT:     inst_block78000051:
 // CHECK:STDOUT:       0:               inst7800014A
 // CHECK:STDOUT:       1:               inst7800014C
-// CHECK:STDOUT:     inst_block78000051:
+// CHECK:STDOUT:     inst_block78000052:
 // CHECK:STDOUT:       0:               inst78000149
 // CHECK:STDOUT:       1:               inst7800014A
 // CHECK:STDOUT:       2:               inst7800014B
@@ -2543,13 +2547,13 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       8:               inst78000151
 // CHECK:STDOUT:       9:               inst78000152
 // CHECK:STDOUT:       10:              inst78000153
-// CHECK:STDOUT:     inst_block78000052:
-// CHECK:STDOUT:       0:               inst78000129
 // CHECK:STDOUT:     inst_block78000053:
+// CHECK:STDOUT:       0:               inst78000129
+// CHECK:STDOUT:     inst_block78000054:
 // CHECK:STDOUT:       0:               inst78000129
 // CHECK:STDOUT:       1:               inst78000155
 // CHECK:STDOUT:       2:               inst78000156
-// CHECK:STDOUT:     inst_block78000054:
+// CHECK:STDOUT:     inst_block78000055:
 // CHECK:STDOUT:       0:               inst78000129
 // CHECK:STDOUT:       1:               inst7800012A
 // CHECK:STDOUT:       2:               inst78000159
@@ -2558,15 +2562,15 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst7800015C
 // CHECK:STDOUT:       6:               inst7800015D
 // CHECK:STDOUT:       7:               inst7800015E
-// CHECK:STDOUT:     inst_block78000055:
-// CHECK:STDOUT:       0:               inst78000149
 // CHECK:STDOUT:     inst_block78000056:
 // CHECK:STDOUT:       0:               inst78000149
 // CHECK:STDOUT:     inst_block78000057:
-// CHECK:STDOUT:       0:               inst7800014B
+// CHECK:STDOUT:       0:               inst78000149
 // CHECK:STDOUT:     inst_block78000058:
 // CHECK:STDOUT:       0:               inst7800014B
 // CHECK:STDOUT:     inst_block78000059:
+// CHECK:STDOUT:       0:               inst7800014B
+// CHECK:STDOUT:     inst_block7800005A:
 // CHECK:STDOUT:       0:               inst78000162
 // CHECK:STDOUT:       1:               inst78000163
 // CHECK:STDOUT:       2:               inst78000164
@@ -2580,7 +2584,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       10:              inst7800016C
 // CHECK:STDOUT:       11:              inst7800016D
 // CHECK:STDOUT:       12:              inst7800016E
-// CHECK:STDOUT:     inst_block7800005A:
+// CHECK:STDOUT:     inst_block7800005B:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000088
 // CHECK:STDOUT:       2:               inst78000129
@@ -2592,22 +2596,22 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       8:               inst7800013E
 // CHECK:STDOUT:       9:               inst78000134
 // CHECK:STDOUT:       10:              inst78000139
-// CHECK:STDOUT:     inst_block7800005B:
+// CHECK:STDOUT:     inst_block7800005C:
 // CHECK:STDOUT:       0:               inst78000171
 // CHECK:STDOUT:       1:               inst78000172
-// CHECK:STDOUT:     inst_block7800005C:
+// CHECK:STDOUT:     inst_block7800005D:
 // CHECK:STDOUT:       0:               inst78000176
 // CHECK:STDOUT:       1:               inst78000177
-// CHECK:STDOUT:     inst_block7800005D:
+// CHECK:STDOUT:     inst_block7800005E:
 // CHECK:STDOUT:       0:               inst78000179
 // CHECK:STDOUT:       1:               inst7800017B
-// CHECK:STDOUT:     inst_block7800005E:
+// CHECK:STDOUT:     inst_block7800005F:
 // CHECK:STDOUT:       0:               inst7800017D
 // CHECK:STDOUT:       1:               inst7800017E
-// CHECK:STDOUT:     inst_block7800005F:
+// CHECK:STDOUT:     inst_block78000060:
 // CHECK:STDOUT:       0:               inst78000179
 // CHECK:STDOUT:       1:               inst7800017B
-// CHECK:STDOUT:     inst_block78000060:
+// CHECK:STDOUT:     inst_block78000061:
 // CHECK:STDOUT:       0:               inst78000178
 // CHECK:STDOUT:       1:               inst78000179
 // CHECK:STDOUT:       2:               inst7800017A
@@ -2618,27 +2622,27 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       7:               inst7800017F
 // CHECK:STDOUT:       8:               inst78000180
 // CHECK:STDOUT:       9:               inst78000181
-// CHECK:STDOUT:     inst_block78000061:
+// CHECK:STDOUT:     inst_block78000062:
 // CHECK:STDOUT:       0:               inst78000179
 // CHECK:STDOUT:       1:               inst7800017B
-// CHECK:STDOUT:     inst_block78000062:
+// CHECK:STDOUT:     inst_block78000063:
 // CHECK:STDOUT:       0:               inst78000182
 // CHECK:STDOUT:       1:               inst78000183
-// CHECK:STDOUT:     inst_block78000063:
+// CHECK:STDOUT:     inst_block78000064:
 // CHECK:STDOUT:       0:               inst78000088
 // CHECK:STDOUT:       1:               inst7800012A
 // CHECK:STDOUT:       2:               inst78000187
-// CHECK:STDOUT:     inst_block78000064:
-// CHECK:STDOUT:       0:               inst7800018A
 // CHECK:STDOUT:     inst_block78000065:
+// CHECK:STDOUT:       0:               inst7800018A
+// CHECK:STDOUT:     inst_block78000066:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000129
 // CHECK:STDOUT:       2:               inst78000186
-// CHECK:STDOUT:     inst_block78000066:
+// CHECK:STDOUT:     inst_block78000067:
 // CHECK:STDOUT:       0:               inst78000058
 // CHECK:STDOUT:       1:               inst78000058
 // CHECK:STDOUT:       2:               inst78000058
-// CHECK:STDOUT:     inst_block78000067:
+// CHECK:STDOUT:     inst_block78000068:
 // CHECK:STDOUT:       0:               inst78000094
 // CHECK:STDOUT:       1:               inst78000087
 // CHECK:STDOUT:       2:               inst78000137
@@ -2652,23 +2656,23 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       10:              inst78000188
 // CHECK:STDOUT:       11:              inst78000189
 // CHECK:STDOUT:       12:              inst7800018C
-// CHECK:STDOUT:     inst_block78000068:
+// CHECK:STDOUT:     inst_block78000069:
 // CHECK:STDOUT:       0:               inst7800018E
 // CHECK:STDOUT:       1:               inst7800018F
-// CHECK:STDOUT:     inst_block78000069:
+// CHECK:STDOUT:     inst_block7800006A:
 // CHECK:STDOUT:       0:               inst7800019D
 // CHECK:STDOUT:       1:               inst7800019E
-// CHECK:STDOUT:     inst_block7800006A:
-// CHECK:STDOUT:       0:               inst780001A0
 // CHECK:STDOUT:     inst_block7800006B:
+// CHECK:STDOUT:       0:               inst780001A0
+// CHECK:STDOUT:     inst_block7800006C:
 // CHECK:STDOUT:       0:               inst780001A4
 // CHECK:STDOUT:       1:               inst780001A5
 // CHECK:STDOUT:       2:               inst780001A6
-// CHECK:STDOUT:     inst_block7800006C:
+// CHECK:STDOUT:     inst_block7800006D:
 // CHECK:STDOUT:       0:               inst780001A8
 // CHECK:STDOUT:       1:               inst780001AA
 // CHECK:STDOUT:       2:               inst780001AC
-// CHECK:STDOUT:     inst_block7800006D:
+// CHECK:STDOUT:     inst_block7800006E:
 // CHECK:STDOUT:       0:               inst780001A7
 // CHECK:STDOUT:       1:               inst780001A8
 // CHECK:STDOUT:       2:               inst780001A9
@@ -2682,13 +2686,13 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       10:              inst780001B1
 // CHECK:STDOUT:       11:              inst780001B2
 // CHECK:STDOUT:       12:              inst780001B3
-// CHECK:STDOUT:     inst_block7800006E:
-// CHECK:STDOUT:       0:               inst78000186
 // CHECK:STDOUT:     inst_block7800006F:
+// CHECK:STDOUT:       0:               inst78000186
+// CHECK:STDOUT:     inst_block78000070:
 // CHECK:STDOUT:       0:               inst78000186
 // CHECK:STDOUT:       1:               inst780001B5
 // CHECK:STDOUT:       2:               inst780001B6
-// CHECK:STDOUT:     inst_block78000070:
+// CHECK:STDOUT:     inst_block78000071:
 // CHECK:STDOUT:       0:               inst78000186
 // CHECK:STDOUT:       1:               inst78000187
 // CHECK:STDOUT:       2:               inst780001B9
@@ -2697,19 +2701,19 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst780001BC
 // CHECK:STDOUT:       6:               inst780001BD
 // CHECK:STDOUT:       7:               inst780001BE
-// CHECK:STDOUT:     inst_block78000071:
-// CHECK:STDOUT:       0:               inst780001A7
 // CHECK:STDOUT:     inst_block78000072:
 // CHECK:STDOUT:       0:               inst780001A7
 // CHECK:STDOUT:     inst_block78000073:
-// CHECK:STDOUT:       0:               inst780001A9
+// CHECK:STDOUT:       0:               inst780001A7
 // CHECK:STDOUT:     inst_block78000074:
 // CHECK:STDOUT:       0:               inst780001A9
 // CHECK:STDOUT:     inst_block78000075:
-// CHECK:STDOUT:       0:               inst780001AB
+// CHECK:STDOUT:       0:               inst780001A9
 // CHECK:STDOUT:     inst_block78000076:
 // CHECK:STDOUT:       0:               inst780001AB
 // CHECK:STDOUT:     inst_block78000077:
+// CHECK:STDOUT:       0:               inst780001AB
+// CHECK:STDOUT:     inst_block78000078:
 // CHECK:STDOUT:       0:               inst780001C2
 // CHECK:STDOUT:       1:               inst780001C3
 // CHECK:STDOUT:       2:               inst780001C4
@@ -2729,7 +2733,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       16:              inst780001D2
 // CHECK:STDOUT:       17:              inst780001D3
 // CHECK:STDOUT:       18:              inst780001D4
-// CHECK:STDOUT:     inst_block78000078:
+// CHECK:STDOUT:     inst_block78000079:
 // CHECK:STDOUT:       0:               inst78000087
 // CHECK:STDOUT:       1:               inst78000088
 // CHECK:STDOUT:       2:               inst78000129
@@ -2743,27 +2747,27 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       10:              inst7800019B
 // CHECK:STDOUT:       11:              inst78000191
 // CHECK:STDOUT:       12:              inst78000196
-// CHECK:STDOUT:     inst_block78000079:
+// CHECK:STDOUT:     inst_block7800007A:
 // CHECK:STDOUT:       0:               inst780001D7
 // CHECK:STDOUT:       1:               inst780001D8
 // CHECK:STDOUT:       2:               inst780001D9
-// CHECK:STDOUT:     inst_block7800007A:
+// CHECK:STDOUT:     inst_block7800007B:
 // CHECK:STDOUT:       0:               inst780001DD
 // CHECK:STDOUT:       1:               inst780001DE
 // CHECK:STDOUT:       2:               inst780001DF
-// CHECK:STDOUT:     inst_block7800007B:
+// CHECK:STDOUT:     inst_block7800007C:
 // CHECK:STDOUT:       0:               inst780001E1
 // CHECK:STDOUT:       1:               inst780001E3
 // CHECK:STDOUT:       2:               inst780001E5
-// CHECK:STDOUT:     inst_block7800007C:
+// CHECK:STDOUT:     inst_block7800007D:
 // CHECK:STDOUT:       0:               inst780001E7
 // CHECK:STDOUT:       1:               inst780001E8
 // CHECK:STDOUT:       2:               inst780001E9
-// CHECK:STDOUT:     inst_block7800007D:
+// CHECK:STDOUT:     inst_block7800007E:
 // CHECK:STDOUT:       0:               inst780001E1
 // CHECK:STDOUT:       1:               inst780001E3
 // CHECK:STDOUT:       2:               inst780001E5
-// CHECK:STDOUT:     inst_block7800007E:
+// CHECK:STDOUT:     inst_block7800007F:
 // CHECK:STDOUT:       0:               inst780001E0
 // CHECK:STDOUT:       1:               inst780001E1
 // CHECK:STDOUT:       2:               inst780001E2
@@ -2777,26 +2781,26 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       10:              inst780001EA
 // CHECK:STDOUT:       11:              inst780001EB
 // CHECK:STDOUT:       12:              inst780001EC
-// CHECK:STDOUT:     inst_block7800007F:
+// CHECK:STDOUT:     inst_block78000080:
 // CHECK:STDOUT:       0:               inst780001E1
 // CHECK:STDOUT:       1:               inst780001E3
 // CHECK:STDOUT:       2:               inst780001E5
-// CHECK:STDOUT:     inst_block78000080:
+// CHECK:STDOUT:     inst_block78000081:
 // CHECK:STDOUT:       0:               inst780001ED
 // CHECK:STDOUT:       1:               inst780001EE
-// CHECK:STDOUT:     inst_block78000081:
-// CHECK:STDOUT:       0:               inst780001EF
 // CHECK:STDOUT:     inst_block78000082:
-// CHECK:STDOUT:       0:               inst780001F0
+// CHECK:STDOUT:       0:               inst780001EF
 // CHECK:STDOUT:     inst_block78000083:
+// CHECK:STDOUT:       0:               inst780001F0
+// CHECK:STDOUT:     inst_block78000084:
 // CHECK:STDOUT:       0:               inst780001F0
 // CHECK:STDOUT:       1:               inst780001F1
 // CHECK:STDOUT:       2:               inst780001F2
-// CHECK:STDOUT:     inst_block78000084:
-// CHECK:STDOUT:       0:               inst780001F6
 // CHECK:STDOUT:     inst_block78000085:
-// CHECK:STDOUT:       0:               inst780001F7
+// CHECK:STDOUT:       0:               inst780001F6
 // CHECK:STDOUT:     inst_block78000086:
+// CHECK:STDOUT:       0:               inst780001F7
+// CHECK:STDOUT:     inst_block78000087:
 // CHECK:STDOUT:       0:               inst780001F0
 // CHECK:STDOUT:       1:               inst7800001D
 // CHECK:STDOUT:       2:               inst7800001F
@@ -2805,14 +2809,14 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst78000104
 // CHECK:STDOUT:       6:               inst780000FD
 // CHECK:STDOUT:       7:               inst780000FF
-// CHECK:STDOUT:     inst_block78000087:
-// CHECK:STDOUT:       0:               inst780001F7
 // CHECK:STDOUT:     inst_block78000088:
-// CHECK:STDOUT:       0:               inst78000050
+// CHECK:STDOUT:       0:               inst780001F7
 // CHECK:STDOUT:     inst_block78000089:
+// CHECK:STDOUT:       0:               inst78000050
+// CHECK:STDOUT:     inst_block7800008A:
 // CHECK:STDOUT:       0:               inst78000201
 // CHECK:STDOUT:       1:               inst78000205
-// CHECK:STDOUT:     inst_block7800008A:
+// CHECK:STDOUT:     inst_block7800008B:
 // CHECK:STDOUT:       0:               inst7800004B
 // CHECK:STDOUT:       1:               inst7800004F
 // CHECK:STDOUT:       2:               inst780001F6
@@ -2821,7 +2825,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       5:               inst780001F9
 // CHECK:STDOUT:       6:               inst780001FA
 // CHECK:STDOUT:       7:               inst780001FE
-// CHECK:STDOUT:     inst_block7800008B:
+// CHECK:STDOUT:     inst_block7800008C:
 // CHECK:STDOUT:       0:               inst(Package)
 // CHECK:STDOUT:       1:               inst7800000F
 // CHECK:STDOUT:       2:               inst78000046

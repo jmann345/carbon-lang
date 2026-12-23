@@ -298,9 +298,9 @@ A finding has one of three levels:
 -   `BLOCKER`: the behaviour of the compiler, the library or the harness is
     wrong, or a test is wrong or missing whose result you cannot tell without
     it. So is a rule that lets a defect through, and a bullet set to `DONE` that
-    does not meet rulebook R3, and a finding whose repair changes code of the
-    compiler or the library beyond a name, a comment or a leftover. The change
-    needs another review after it.
+    does not meet rulebook R3, and a finding that must be repaired before the
+    merge by a change of compiler or library code beyond a name, a comment or a
+    leftover. The change needs another review after it.
 -   `FIX`: it must be done before the merge and you need not see it again: a
     test to add whose result you have already observed, a comment or a document
     that says something false, a name, a leftover.

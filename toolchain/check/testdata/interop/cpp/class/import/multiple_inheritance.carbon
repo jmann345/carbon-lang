@@ -187,3 +187,131 @@ fn ConvertDToX(p: Cpp.D*) -> Cpp.X* {
 fn ReadDX(d: Cpp.D) -> i32 {
   return d.x;
 }
+
+// --- polymorphic_bases.h
+
+struct A { virtual void f(); };
+struct B { virtual void g(); };
+struct C : A, B {};
+
+// --- complete_partial.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "polymorphic_bases.h";
+
+fn MakePartial() -> partial Cpp.C { return Cpp.C.C(); }
+
+// The constructor has set both vtable pointers, so nothing is stored.
+fn Complete() {
+  //@dump-sem-ir-begin
+  var unused c: Cpp.C = MakePartial();
+  //@dump-sem-ir-end
+}
+
+// --- fail_todo_init_derived.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "polymorphic_bases.h";
+
+base class D {
+  extend base: Cpp.C;
+}
+
+fn Literal() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_init_derived.carbon:[[@LINE+9]]:21
+  // CHECK:STDERR: ->     │   var unused d: D = {.base = Cpp.C.C()};
+  // CHECK:STDERR:        ·                     ━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var unused d: D = {.base = Cpp.C.C()};
+}
+
+fn MakePartial() -> partial D { return {.base = Cpp.C.C()}; }
+
+fn Complete() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_init_derived.carbon:[[@LINE+9]]:21
+  // CHECK:STDERR: ->     │   var unused d: D = MakePartial();
+  // CHECK:STDERR:        ·                     ━━━━━━┳━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var unused d: D = MakePartial();
+}
+
+// CHECK:STDOUT: --- complete_partial.carbon = $complete_partial
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %.292: type = partial_type %C [concrete]
+// CHECK:STDOUT:   %MakePartial.type: type = fn_type @MakePartial [concrete]
+// CHECK:STDOUT:   %MakePartial: %MakePartial.type = struct_value () [concrete]
+// CHECK:STDOUT:   %A.f.type: type = fn_type @A.f [concrete]
+// CHECK:STDOUT:   %A.f: %A.f.type = struct_value () [concrete]
+// CHECK:STDOUT:   %B.g.type: type = fn_type @B.g [concrete]
+// CHECK:STDOUT:   %B.g: %B.g.type = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
+// CHECK:STDOUT:   %c.patt: %pattern_type.bbc = ref_binding_pattern c [concrete]
+// CHECK:STDOUT:   %c.var_patt: %pattern_type.bbc = var_pattern %c.patt [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .C = %C.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
+// CHECK:STDOUT:   %A.f.decl: %A.f.type = fn_decl @A.f [concrete = constants.%A.f] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %B.g.decl: %B.g.type = fn_decl @B.g [concrete = constants.%B.g] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @C.vtable {
+// CHECK:STDOUT:   imports.%A.f.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @B.vtable {
+// CHECK:STDOUT:   imports.%B.g.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: vtable @A.vtable {
+// CHECK:STDOUT:   imports.%A.f.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Complete() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %c.var: ref %C = var_storage %c.var_patt
+// CHECK:STDOUT:   %MakePartial.ref: %MakePartial.type = name_ref MakePartial, file.%MakePartial.decl [concrete = constants.%MakePartial]
+// CHECK:STDOUT:   %.loc11_3.1: ref %C = splice_block %c.var {}
+// CHECK:STDOUT:   %MakePartial.call: init %.292 to %.loc11_3.1 = call %MakePartial.ref()
+// CHECK:STDOUT:   %.loc11_3.2: init %C = as_compatible %MakePartial.call
+// CHECK:STDOUT:   %.loc11_3.3: init %C = converted %MakePartial.call, %.loc11_3.2
+// CHECK:STDOUT:   assign %c.var, %.loc11_3.3
+// CHECK:STDOUT:   %.loc11_20: type = splice_block %C.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %C.ref: type = name_ref C, imports.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %c: ref %C = wrapper_binding c, %c.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %c.patt: %pattern_type.bbc = ref_binding_pattern c [concrete = constants.%c.patt]
+// CHECK:STDOUT:     %c.var_patt: %pattern_type.bbc = var_pattern %c.patt [concrete = constants.%c.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

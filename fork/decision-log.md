@@ -807,3 +807,30 @@ deliberations are archived in git history at commit `cb7821735`.
     has the override, `fail_derive_base_without_override` has the class as it
     was, and `todo_fail_derive_final_from_abstract` lost its `todo_`.
 -   Prune when upstream diagnoses it: adopt its diagnostic and its splits.
+
+### F-054: A name that C++ cannot have is hidden in C++ (2026-12-23)
+
+-   Shipping default: a Carbon class or namespace can declare a name for
+    something that is not exported to C++, such as an alias of a generic
+    interface or of its function, a `let`, or a method with the name of the
+    class. C++ finds a deleted function under that name, and where only a type
+    or namespace can be meant, such as before a `::`, an undefined struct. So a
+    use of the name is an error. Before, C++ silently used what it found next: a
+    member of a base class, of another base class of a derived C++ class, or a
+    name of an enclosing scope, where Carbon uses what it declares.
+-   This is C++'s own rule, that a declaration hides those of the base classes
+    and of the enclosing scopes. So a private or protected name hides them too,
+    as a private method does, although Carbon code outside of the class goes on
+    to the base class.
+-   Under the name of the class itself, C++ finds the class, as in each class of
+    C++. So a method with that name is not callable, and a derived C++ class can
+    still name the class.
+-   A lookup that is not a use, for example to detect a member, reports nothing
+    new. `d.Base::Get()` still names the member of the base class. A name that
+    Carbon does not declare is unknown as before (`no member named`).
+-   Carbon code that uses the name through a C++ class derived from the Carbon
+    class gets the error too, because Carbon asks Clang there. It called the
+    member of the base class before.
+-   Operators are not names of members in Carbon. They follow F-035.
+-   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
+    exports these names, or declares something under them.

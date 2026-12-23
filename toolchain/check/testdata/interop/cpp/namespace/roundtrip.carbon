@@ -90,18 +90,22 @@ inline Cpp '''
 void FRaw();
 
 void GRaw() {
-  // CHECK:STDERR:        ╭─┤ fail_carbon_raw_cpp.carbon:[[@LINE+14]]:16
+  // CHECK:STDERR:        ╭─┤ fail_carbon_raw_cpp.carbon:[[@LINE+18]]:16
   // CHECK:STDERR: ->     │   Carbon::Cpp::FRaw();
   // CHECK:STDERR:        ·                ┳
   // CHECK:STDERR:        ·                ┗━━┫ error: semantics TODO: `interop with translation unit decl`
   // CHECK:STDERR:        ·                   ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_carbon_raw_cpp.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR:        ╭─┤ fail_carbon_raw_cpp.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ alias r#Cpp = Cpp;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ forward declaration of 'Carbon::Main::Cpp' [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::Cpp::FRaw();
-  // CHECK:STDERR:        ·   ━━━━━━━╸╻
-  // CHECK:STDERR:        ·           ┗━━┫ error: no member named 'Cpp' in namespace 'Carbon'
-  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: incomplete type 'Carbon::Main::Cpp' named in nested name specifier
+  // CHECK:STDERR:        ·      ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::Cpp::FRaw();

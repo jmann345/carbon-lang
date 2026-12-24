@@ -759,6 +759,9 @@ static auto InventPrimitiveClangArg(Context& context, SemIR::FormInfo form)
   if (arg_cpp_type.isNull()) {
     arg_cpp_type = MapToCppType(context, form.type_id);
   }
+  if (DiagnoseHiddenCppType(context, form.loc_id, arg_cpp_type)) {
+    return nullptr;
+  }
 
   if (arg_cpp_type.isNull()) {
     CARBON_DIAGNOSTIC(CppCallArgTypeNotSupported, Error,

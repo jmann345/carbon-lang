@@ -56,6 +56,11 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// If `type` is or mentions a class that only another library declares, so that
+// this file knows nothing about it but its name, reports that and returns true.
+auto DiagnoseHiddenCppType(Context& context, SemIR::LocId loc_id,
+                           clang::QualType type) -> bool;
+
 // Imports a declaration into the current context that was previously imported
 // into another file.
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

@@ -742,6 +742,12 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
     arg_exprs.push_back(
         &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
   }
+  // C++ has no operators for other types that an overload set could have.
+  if (llvm::none_of(arg_exprs, [](const clang::Expr* expr) {
+        return expr->getType()->isOverloadableType();
+      })) {
+    return SemIR::InstId::None;
+  }
   return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
 }
 

@@ -7,6 +7,8 @@
 #include <optional>
 #include <variant>
 
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/Decl.h"
 #include "common/concepts.h"
 #include "common/increment_scope.h"
 #include "llvm/ADT/SmallVector.h"
@@ -523,6 +525,17 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
       if (!class_info.is_complete() && class_info.scope_id.has_value()) {
         auto& scope = context_->name_scopes().Get(class_info.scope_id);
         if (scope.clang_decl_context_id().has_value()) {
+          // Report this here, where the location is known.
+          const auto* tag_decl =
+              dyn_cast<clang::TagDecl>(context_->clang_decls()
+                                           .Get(scope.clang_decl_context_id())
+                                           .decl());
+          if (tag_decl && !tag_decl->getDefinition() &&
+              DiagnoseHiddenCppType(
+                  *context_, loc_id_,
+                  context_->ast_context().getCanonicalTagType(tag_decl))) {
+            return false;
+          }
           if (!ImportClassDefinitionForClangDecl(
                   *context_, inst.class_id, scope.clang_decl_context_id())) {
             // Clang produced a diagnostic. Don't produce one of our own.

@@ -177,6 +177,99 @@ static auto CheckForCppContextForIndirectImport(Context& context,
   return true;
 }
 
+// Returns whether `decl` is a type or a template that only another library
+// declares.
+static auto IsHiddenCppDecl(const clang::NamedDecl* decl) -> bool {
+  const auto* canonical_decl = decl->getCanonicalDecl();
+  return canonical_decl->getFriendObjectKind() == clang::Decl::FOK_Undeclared &&
+         canonical_decl->getLocation().isInvalid() &&
+         canonical_decl->getMostRecentDecl() == canonical_decl;
+}
+
+// Returns whether a type is, or mentions, one that only another library
+// declares, so that C++ code in this file could not name it.
+static auto MentionsHiddenCppDecl(clang::QualType type) -> bool {
+  llvm::SmallVector<clang::QualType> types = {type};
+  llvm::SmallPtrSet<const clang::Type*, 8> visited;
+  auto add_args = [&](llvm::ArrayRef<clang::TemplateArgument> args) {
+    for (const auto& arg : args) {
+      switch (arg.getKind()) {
+        case clang::TemplateArgument::Type:
+          types.push_back(arg.getAsType());
+          break;
+        case clang::TemplateArgument::Integral:
+          types.push_back(arg.getIntegralType());
+          break;
+        case clang::TemplateArgument::NullPtr:
+          types.push_back(arg.getNullPtrType());
+          break;
+        case clang::TemplateArgument::Declaration:
+          types.push_back(arg.getParamTypeForDecl());
+          break;
+        case clang::TemplateArgument::Template:
+          if (IsHiddenCppDecl(arg.getAsTemplate().getAsTemplateDecl())) {
+            return true;
+          }
+          break;
+        default:
+          break;
+      }
+    }
+    return false;
+  };
+  while (!types.empty()) {
+    auto part = types.pop_back_val().getCanonicalType();
+    if (!visited.insert(part.getTypePtr()).second) {
+      continue;
+    }
+    if (const auto* function_type = part->getAs<clang::FunctionProtoType>()) {
+      types.push_back(function_type->getReturnType());
+      llvm::append_range(types, function_type->param_types());
+    } else if (const auto* array_type = part->getAsArrayTypeUnsafe()) {
+      types.push_back(array_type->getElementType());
+    } else if (auto pointee = part->getPointeeType(); !pointee.isNull()) {
+      types.push_back(pointee);
+    }
+    const clang::DeclContext* scope = part->getAsTagDecl();
+    if (const auto* member_type = part->getAs<clang::MemberPointerType>()) {
+      scope = member_type->getMostRecentCXXRecordDecl();
+    }
+    for (; scope && scope->isRecord(); scope = scope->getParent()) {
+      const auto* record_decl = cast<clang::RecordDecl>(scope);
+      if (IsHiddenCppDecl(record_decl)) {
+        return true;
+      }
+      const auto* spec =
+          dyn_cast<clang::ClassTemplateSpecializationDecl>(record_decl);
+      if (!spec) {
+        continue;
+      }
+      if (IsHiddenCppDecl(spec->getSpecializedTemplate())) {
+        return true;
+      }
+      for (const auto& arg : spec->getTemplateArgs().asArray()) {
+        if (add_args(arg.getKind() == clang::TemplateArgument::Pack
+                         ? arg.pack_elements()
+                         : llvm::ArrayRef(arg))) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+auto DiagnoseHiddenCppType(Context& context, SemIR::LocId loc_id,
+                           clang::QualType type) -> bool {
+  if (type.isNull() || !MentionsHiddenCppDecl(type)) {
+    return false;
+  }
+  context.TODO(
+      loc_id,
+      "use of imported C++ declaration with no corresponding local import");
+  return true;
+}
+
 namespace {
 // Finds the declaration in the C++ AST of `context` that corresponds to one in
 // the C++ AST of another file.
@@ -258,6 +351,16 @@ class CorrespondingDeclFinder {
     llvm::SmallVector<clang::Decl*> missing_;
   };
 
+  // Declares a type that this file has no declaration of, or the template or
+  // the namespace that it is in, as `friend class C;` declares a class: C++
+  // finds the name only to declare it again. Returns nullptr if `parent` has
+  // something else under the name.
+  auto DeclareHidden(Importer& importer, clang::NamedDecl* decl,
+                     clang::DeclContext* parent) -> clang::NamedDecl*;
+  auto DeclareHiddenTemplate(Importer& importer, clang::ClassTemplateDecl* decl,
+                             clang::DeclContext* parent)
+      -> clang::ClassTemplateDecl*;
+
   // Each of these returns nullptr if there is no such declaration, or if
   // `importer` misses a declaration that is needed to know.
   auto TryFind(Importer& importer, clang::NamedDecl* decl) -> clang::Decl*;
@@ -270,6 +373,8 @@ class CorrespondingDeclFinder {
   Context* context_;
   const SemIR::File* file_;
   llvm::StringLiteral error_ = "";
+  // Whether what is missing is declared.
+  bool can_declare_ = false;
 };
 }  // namespace
 
@@ -317,6 +422,7 @@ auto CorrespondingDeclFinder::Find(clang::Decl* decl) -> clang::Decl* {
   DeclMap found = {{source.getTranslationUnitDecl(),
                     context_->ast_context().getTranslationUnitDecl()}};
   decl = decl->getCanonicalDecl();
+  can_declare_ = isa<clang::TagDecl>(decl);
   llvm::SmallVector<clang::Decl*> stack = {decl};
   llvm::SmallPtrSet<const clang::Decl*, 8> attempted;
   while (!stack.empty()) {
@@ -438,7 +544,133 @@ auto CorrespondingDeclFinder::TryFindSpecialization(
   auto type = sema.CheckTemplateIdType(
       clang::ElaboratedTypeKeyword::None, clang::TemplateName(target_template),
       loc, arg_list, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
-  return type.isNull() ? nullptr : type->getAsCXXRecordDecl();
+  auto* result = type.isNull() ? nullptr : type->getAsCXXRecordDecl();
+  if (result && !result->getDefinition() &&
+      MentionsHiddenCppDecl(
+          context_->ast_context().getCanonicalTagType(result))) {
+    // The library can have a specialization that this file doesn't know. Have
+    // Clang ask `CompleteType` before it instantiates the template.
+    result->setHasExternalLexicalStorage();
+  }
+  return result;
+}
+
+auto CorrespondingDeclFinder::DeclareHiddenTemplate(
+    Importer& importer, clang::ClassTemplateDecl* decl,
+    clang::DeclContext* parent) -> clang::ClassTemplateDecl* {
+  auto& ast_context = context_->ast_context();
+  auto* params = decl->getTemplateParameters();
+  if (params->hasAssociatedConstraints()) {
+    return nullptr;
+  }
+  llvm::SmallVector<clang::NamedDecl*> target_params;
+  for (auto* param : *params) {
+    auto* name =
+        importer.ImportOrNull(param->getDeclName()).getAsIdentifierInfo();
+    if (auto* type_param = dyn_cast<clang::TemplateTypeParmDecl>(param)) {
+      target_params.push_back(clang::TemplateTypeParmDecl::Create(
+          ast_context, parent, clang::SourceLocation(), clang::SourceLocation(),
+          type_param->getDepth(), type_param->getIndex(), name,
+          type_param->wasDeclaredWithTypename(),
+          type_param->isParameterPack()));
+    } else if (auto* value_param =
+                   dyn_cast<clang::NonTypeTemplateParmDecl>(param);
+               value_param && !value_param->isExpandedParameterPack()) {
+      auto type =
+          importer.ImportOrNull(value_param->getType().getCanonicalType());
+      if (type.isNull()) {
+        return nullptr;
+      }
+      target_params.push_back(clang::NonTypeTemplateParmDecl::Create(
+          ast_context, parent, clang::SourceLocation(), clang::SourceLocation(),
+          value_param->getDepth(), value_param->getIndex(), name, type,
+          value_param->isParameterPack(),
+          ast_context.getTrivialTypeSourceInfo(type)));
+    } else {
+      // TODO: Support a template as a parameter.
+      return nullptr;
+    }
+  }
+  auto* target_params_list = clang::TemplateParameterList::Create(
+      ast_context, clang::SourceLocation(), clang::SourceLocation(),
+      target_params, clang::SourceLocation(), /*RequiresClause=*/nullptr);
+  auto name = importer.ImportOrNull(decl->getDeclName());
+  auto* record_decl = clang::CXXRecordDecl::Create(
+      ast_context, decl->getTemplatedDecl()->getTagKind(), parent,
+      clang::SourceLocation(), clang::SourceLocation(),
+      name.getAsIdentifierInfo());
+  auto* result = clang::ClassTemplateDecl::Create(
+      ast_context, parent, clang::SourceLocation(), name, target_params_list,
+      record_decl);
+  record_decl->setDescribedClassTemplate(result);
+  record_decl->setObjectOfFriendDecl();
+  return result;
+}
+
+auto CorrespondingDeclFinder::DeclareHidden(Importer& importer,
+                                            clang::NamedDecl* decl,
+                                            clang::DeclContext* parent)
+    -> clang::NamedDecl* {
+  auto& ast_context = context_->ast_context();
+  auto* tag_decl = dyn_cast<clang::TagDecl>(decl);
+  auto* typedef_decl =
+      tag_decl ? tag_decl->getTypedefNameForAnonDecl() : nullptr;
+  auto name = importer.ImportOrNull(typedef_decl ? typedef_decl->getDeclName()
+                                                 : decl->getDeclName());
+  auto* parent_class = dyn_cast<clang::RecordDecl>(parent);
+  auto* scope = dyn_cast<clang::DeclContext>(decl);
+  if (auto* template_decl = dyn_cast<clang::ClassTemplateDecl>(decl)) {
+    scope = template_decl->getTemplatedDecl();
+  }
+  // TODO: Find the Carbon class for one that was exported to C++.
+  if (!can_declare_ || name.isEmpty() || !scope ||
+      (scope->isRecord() && scope->hasExternalVisibleStorage()) ||
+      (parent_class && parent_class->isCompleteDefinition())) {
+    return nullptr;
+  }
+  for (auto* other : parent->lookup(name)) {
+    // Only a function can have the name of a type.
+    if (!isa<clang::FunctionDecl, clang::FunctionTemplateDecl>(other)) {
+      return nullptr;
+    }
+  }
+
+  if (auto* namespace_decl = dyn_cast<clang::NamespaceDecl>(decl)) {
+    auto* result = clang::NamespaceDecl::Create(
+        ast_context, parent, namespace_decl->isInline(),
+        clang::SourceLocation(), clang::SourceLocation(),
+        name.getAsIdentifierInfo(), /*PrevDecl=*/nullptr,
+        namespace_decl->isNested());
+    for (const auto* attr : decl->specific_attrs<clang::AbiTagAttr>()) {
+      result->addAttr(attr->clone(ast_context));
+    }
+    parent->addDecl(result);
+    return result;
+  }
+
+  clang::NamedDecl* result = nullptr;
+  if (auto* template_decl = dyn_cast<clang::ClassTemplateDecl>(decl)) {
+    result = DeclareHiddenTemplate(importer, template_decl, parent);
+  } else if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl)) {
+    auto* target_decl = clang::CXXRecordDecl::Create(
+        ast_context, record_decl->getTagKind(), parent, clang::SourceLocation(),
+        clang::SourceLocation(), name.getAsIdentifierInfo());
+    target_decl->setHasExternalLexicalStorage();
+    result = target_decl;
+  }
+  if (!result) {
+    return nullptr;
+  }
+  result->setLexicalDeclContext(parent->getEnclosingNamespaceContext());
+  if (parent_class) {
+    result->setAccess(decl->getAccess());
+  }
+  result->setObjectOfFriendDecl();
+  for (const auto* attr : decl->specific_attrs<clang::AbiTagAttr>()) {
+    result->addAttr(attr->clone(ast_context));
+  }
+  parent->makeDeclVisibleInContext(result);
+  return result;
 }
 
 // Returns the classes and enumerations in a scope that have no name, not even a
@@ -462,6 +694,10 @@ auto CorrespondingDeclFinder::TryFindUnnamedTag(Importer& importer,
   if (auto* typedef_decl = decl->getTypedefNameForAnonDecl()) {
     for (auto* candidate :
          parent->lookup(importer.ImportOrNull(typedef_decl->getDeclName()))) {
+      if (auto* hidden = dyn_cast<clang::CXXRecordDecl>(candidate);
+          hidden && IsHiddenCppDecl(hidden)) {
+        return hidden;
+      }
       auto* typedef_name = dyn_cast<clang::TypedefNameDecl>(candidate);
       auto* tag_decl = typedef_name
                            ? typedef_name->getUnderlyingType()->getAsTagDecl()
@@ -525,7 +761,8 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   if (!parent || parent->isFunctionOrMethod() || !CanFindByName(decl)) {
     return nullptr;
   }
-  if (auto* record = dyn_cast<clang::CXXRecordDecl>(parent)) {
+  if (auto* record = dyn_cast<clang::CXXRecordDecl>(parent);
+      record && !IsHiddenCppDecl(record)) {
     // Instantiate the class if it is a specialization of a template. Without
     // that, it has no members.
     context_->clang_sema().isCompleteType(
@@ -544,7 +781,8 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   if (auto* tag_decl = dyn_cast<clang::TagDecl>(decl);
       tag_decl && !tag_decl->getDeclName()) {
     auto* result = TryFindUnnamedTag(importer, tag_decl, parent);
-    return result && is_same(result) ? result : nullptr;
+    return result ? (is_same(result) ? result : nullptr)
+                  : DeclareHidden(importer, decl, parent);
   }
 
   // Functions of one name differ in their type.
@@ -570,7 +808,7 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
       result = candidate;
     }
   }
-  return result;
+  return result ? result : DeclareHidden(importer, decl, parent);
 }
 
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,

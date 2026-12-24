@@ -136,6 +136,9 @@ static auto ConvertArgToTemplateArg(
       }
       return std::nullopt;
     }
+    if (DiagnoseHiddenCppType(context, SemIR::LocId(arg_id), clang_type)) {
+      return std::nullopt;
+    }
     return clang::TemplateArgumentLoc(
         clang_type,
         context.ast_context().getTrivialTypeSourceInfo(

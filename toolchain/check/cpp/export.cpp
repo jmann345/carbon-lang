@@ -824,6 +824,9 @@ static auto CreateCppFieldDecl(Context& context,
   auto cpp_type =
       MapToCppType(context, context.types().GetTypeIdForTypeInstId(
                                 unbound_element_type.element_type_inst_id));
+  if (DiagnoseHiddenCppType(context, SemIR::LocId(field_inst_id), cpp_type)) {
+    return nullptr;
+  }
   if (cpp_type.isNull()) {
     context.TODO(field_inst_id, "failed to map Carbon type to C++");
     return nullptr;
@@ -1542,7 +1545,7 @@ static auto MapToCppParamType(Context& context, SemIR::LocId loc_id,
                               const FunctionInfo::Param& param,
                               bool diagnose = true) -> clang::QualType {
   auto cpp_type = MapToCppType(context, param.type_id, diagnose);
-  if (cpp_type.isNull()) {
+  if (cpp_type.isNull() || DiagnoseHiddenCppType(context, loc_id, cpp_type)) {
     return clang::QualType();
   }
   if (param.kind == Check::ParamPatternKind::Ref) {
@@ -1603,6 +1606,9 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
   if (!target.export_as_constructor &&
       (target.return_type_id != SemIR::TypeId::None)) {
     cpp_return_type = MapToCppType(context, target.return_type_id, diagnose);
+    if (DiagnoseHiddenCppType(context, loc_id, cpp_return_type)) {
+      return nullptr;
+    }
     if (cpp_return_type.isNull()) {
       if (!diagnose) {
         return nullptr;
@@ -2650,6 +2656,9 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
 
   // Map the type.
   auto cpp_type = MapToCppType(context, var_storage.type_id);
+  if (DiagnoseHiddenCppType(context, loc_id, cpp_type)) {
+    return nullptr;
+  }
   if (cpp_type.isNull()) {
     context.TODO(loc_id, "failed to map Carbon type to C++");
     return nullptr;

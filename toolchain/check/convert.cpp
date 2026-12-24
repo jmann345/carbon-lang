@@ -2829,9 +2829,12 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto src_pointee_id =
           context.types().GetTypeIdForTypeInstId(src_pointer_type->pointee_id);
       // Try to complete the pointee types so that we can walk through adapters
-      // to their adapted types.
-      TryToCompleteClassType(context, target_pointee_id, loc_id);
-      TryToCompleteClassType(context, src_pointee_id, loc_id);
+      // to their adapted types. One and the same class needs no definition.
+      if (context.types().GetUnqualifiedType(target_pointee_id) !=
+          context.types().GetUnqualifiedType(src_pointee_id)) {
+        TryToCompleteClassType(context, target_pointee_id, loc_id);
+        TryToCompleteClassType(context, src_pointee_id, loc_id);
+      }
       auto [unqual_target_pointee_type_id, target_quals] =
           sem_ir.types().GetTransitiveUnqualifiedAdaptedType(target_pointee_id);
       auto [unqual_src_pointee_type_id, src_quals] =

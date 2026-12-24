@@ -262,6 +262,9 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
       context_->TODO(GetCurrentCppLocId(), "interop with unsupported type");
       return nullptr;
     }
+    if (DiagnoseHiddenCppType(*context_, GetCurrentCppLocId(), type)) {
+      return nullptr;
+    }
     return type;
   }
 
@@ -664,6 +667,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);
   if (!carbon_class_info) {
+    if (!class_decl->hasDefinition()) {
+      DiagnoseHiddenCppType(
+          *context_, GetCurrentCppLocId(),
+          context_->ast_context().getCanonicalTagType(class_decl));
+    }
     return;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;

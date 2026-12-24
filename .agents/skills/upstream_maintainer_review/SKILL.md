@@ -266,15 +266,21 @@ and report what fails:
     commands. This is the part of the review that finds the most, so spend your
     time here. Quote the program, the command and the output.
     -   Decide what the design requires before you run it, and cite the
-        specification. When the output differs, run it on `trunk` too. What the
-        change makes worse is a `BLOCKER`: an error, a crash or another value
-        for something that `trunk` gets right, or a silent wrong value for
-        something that `trunk` rejects. What is as wrong as on `trunk`, or less
-        wrong, is none. If the change claims to repair it, it is a `FIX`: the
-        author repairs it, or corrects the claim and adds a known-failure
-        program. If it is the case that the change was made for, the change does
-        not do its job, and that is a `BLOCKER`. Everything else that `trunk`
-        has as well is named under "Open".
+        specification. When the output differs, run it on `trunk` too. Results
+        have this order, from good to bad:
+        1.  right, which includes a correct error;
+        2.  a wrong error;
+        3.  the compiler stops;
+        4.  a silent wrong result: another value, a crash at run time, or a
+            program accepted that must be rejected. In this group, an object
+            that is destroyed twice is worse than one that is never destroyed.
+    -   A program that the change moves down in this order is a `BLOCKER`, also
+        when `trunk` was wrong before. So is a program of the kind that the
+        change was made for, if it stays wrong: the change does not do its job.
+    -   Any other program that stays wrong is a `FIX` if the change claims to
+        repair it: the author corrects the claim and adds a known-failure
+        program before the merge. If the change claims nothing about it, name it
+        under "Open".
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
     -   A change of the compiler or the library gets no `PASS` without a

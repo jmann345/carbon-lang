@@ -790,6 +790,43 @@ deliberations are archived in git history at commit `cb7821735`.
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
 
+### F-050: The size of a type is a multiple of its alignment (2026-12-23)
+
+-   Shipping default: the object size of every type is a multiple of its
+    alignment, as `sizeof` is in C++. So the elements of an array, of a slice
+    and of a buffer and a C++ pointer step are the same distance apart
+    (`ObjectLayout::size` in `toolchain/sem_ir/type_info.h`, PR 229). `i24` has
+    4 bytes and `i96` has 16. Struct and tuple types follow the rule because a
+    class can adapt them, and an adapter has the layout of the type that it
+    adapts.
+-   Nothing is placed in the tail padding of a Carbon class, by either language.
+    The exported C++ class has an unnamed bit-field for each byte of it
+    (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
+    member, but data that C++ doesn't share. One type trait sees it: a class
+    without fields over a C++ class with tail padding has no standard layout.
+-   Not covered, as before: C++ takes a choice and an adapter for empty classes,
+    and can place a member over them, and in the tail padding of a union with a
+    private field (`interop/cpp_member_over_union_choice_adapter`).
+-   **This overrides a choice of upstream.** Its pull request 7066 says: "We
+    allow tail padding reuse for structs and tuple types (and by extension, for
+    classes, since they use structs as their object representation), but not for
+    arrays." Its 7071 uses "the Carbon-determined size and alignment for
+    Carbon-defined classes, rather than allowing Clang to work one out for
+    itself using the C++ rules". So a class with an `i64` and an `i32` has 12
+    bytes there, 16 apart in an array, and C++ sees `sizeof` 12 and steps by 12
+    over the same array. Neither text mentions that. Take the fork's side in a
+    sync, also for the golden tests `interop/cpp/class/export/layout` (`sizeof`
+    12 and 16, where the fork has 16 and 24) and `struct/layout`.
+-   Why not pack the fields and give C++ the size 16: C++ may write `sizeof`
+    bytes to a field, for example with placement new or `memcpy`, and would
+    overwrite the next one. An `i96` of 12 bytes also has no LLVM type: LLVM's
+    takes 16 on the targets that we have, so a class with a field after it
+    stops the compiler.
+-   Cost: a class with a padded field or base class can be larger, and golden
+    output differs from upstream's where a type has padding at its end.
+-   Prune when upstream makes `sizeof` of an exported class agree with the
+    distance between the elements of an array: adopt its layout.
+
 ### F-051: A class that is not `abstract` implements every `abstract` function (2026-12-23)
 
 -   Shipping default: a class that is not `abstract`, a `base class` included,

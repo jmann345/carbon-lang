@@ -256,7 +256,7 @@ fn TakeAddress() {
 // CHECK:STDOUT: source_filename = "address.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 5 }
-// CHECK:STDOUT: @Holder.val = internal constant <{ ptr, i32 }> <{ ptr @C.val, i32 1 }>
+// CHECK:STDOUT: @Holder.val = internal constant { ptr, i32 } { ptr @C.val, i32 1 }
 // CHECK:STDOUT: @C.val.loc18_28.1 = internal constant { i32 } { i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -290,7 +290,7 @@ fn TakeAddress() {
 // CHECK:STDOUT: define void @_CHoldAddress.Main() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_28.3.temp = alloca { i32 }, align 4
-// CHECK:STDOUT:   %.loc23_53.2.temp = alloca <{ ptr, i32 }>, align 8
+// CHECK:STDOUT:   %.loc23_53.2.temp = alloca { ptr, i32 }, align 8
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.3.temp)
 // CHECK:STDOUT:   %.loc23_28.4.n = getelementptr inbounds nuw i8, ptr %.loc23_28.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc23_28.3.temp, ptr align 4 @C.val.loc18_28.1, i64 4, i1 false)

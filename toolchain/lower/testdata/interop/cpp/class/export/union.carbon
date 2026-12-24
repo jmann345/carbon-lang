@@ -131,13 +131,7 @@ fn CallUse() -> i32 {
 // CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !79
 // CHECK:STDOUT:   store ptr %self, ptr %1, align 8, !dbg !83
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8, !dbg !81
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d506bc94b7c2530b(ptr %1), !dbg !79
-// CHECK:STDOUT:   ret ptr %2, !dbg !87
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d506bc94b7c2530b(ptr %t) #2 !dbg !90 {
-// CHECK:STDOUT:   ret void, !dbg !95
+// CHECK:STDOUT:   ret ptr %2, !dbg !85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -150,8 +144,8 @@ fn CallUse() -> i32 {
 // CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!11}
-// CHECK:STDOUT: !llvm.module.flags = !{!98, !99, !100, !101, !8, !9}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!103}
+// CHECK:STDOUT: !llvm.module.flags = !{!88, !89, !90, !91, !8, !9}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!93}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -205,25 +199,18 @@ fn CallUse() -> i32 {
 // CHECK:STDOUT: !71 = !DILocation(line: 35, column: 12, scope: !66)
 // CHECK:STDOUT: !72 = !DILocation(line: 35, column: 5, scope: !66)
 // CHECK:STDOUT: !73 = !{!67}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e8f8f92d3d08d149:OptionalStorage.Core.995c1960e4244e9e", scope: null, file: !48, line: 189, type: !43, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !88)
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e8f8f92d3d08d149:OptionalStorage.Core.995c1960e4244e9e", scope: null, file: !48, line: 189, type: !43, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !86)
 // CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !14)
 // CHECK:STDOUT: !79 = !DILocation(line: 190, column: 14, scope: !74)
 // CHECK:STDOUT: !81 = !DILocation(line: 190, column: 18, scope: !74)
 // CHECK:STDOUT: !83 = !DILocation(line: 192, column: 5, scope: !74)
-// CHECK:STDOUT: !85 = !{null, !14}
-// CHECK:STDOUT: !86 = !DISubroutineType(types: !85)
-// CHECK:STDOUT: !87 = !DILocation(line: 193, column: 5, scope: !74)
-// CHECK:STDOUT: !88 = !{!75}
-// CHECK:STDOUT: !89 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d506bc94b7c2530b", scope: null, file: !89, line: 32, type: !86, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !96)
-// CHECK:STDOUT: !91 = !DILocalVariable(arg: 1, scope: !90, type: !14)
-// CHECK:STDOUT: !95 = !DILocation(line: 32, column: 1, scope: !90)
-// CHECK:STDOUT: !96 = !{!91}
-// CHECK:STDOUT: !97 = !{!"int", !1, i64 0}
-// CHECK:STDOUT: !98 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !99 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !100 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !101 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !102 = !{!"__libc_errno", !97, i64 0}
-// CHECK:STDOUT: !103 = !{!102, !97, i64 0}
+// CHECK:STDOUT: !85 = !DILocation(line: 193, column: 5, scope: !74)
+// CHECK:STDOUT: !86 = !{!75}
+// CHECK:STDOUT: !87 = !{!"int", !1, i64 0}
+// CHECK:STDOUT: !88 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !89 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !90 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !91 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !92 = !{!"__libc_errno", !87, i64 0}
+// CHECK:STDOUT: !93 = !{!92, !87, i64 0}
 // CHECK:STDOUT:

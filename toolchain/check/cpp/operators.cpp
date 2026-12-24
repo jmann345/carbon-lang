@@ -316,7 +316,7 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
     return SemIR::InstId::None;
   }
 
-  auto dest_type = MapToCppType(context, dest_type_id);
+  auto dest_type = MapToCppType(context, loc_id, dest_type_id);
   if (dest_type.isNull()) {
     return SemIR::InstId::None;
   }
@@ -720,7 +720,7 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   std::optional<clang::OpaqueValueExpr> operand_exprs[2];
   llvm::SmallVector<clang::Expr*, 2> arg_exprs;
   for (auto [operand, operand_expr] : llvm::zip(operands, operand_exprs)) {
-    auto cpp_type = MapToCppType(context, operand.type_id);
+    auto cpp_type = MapToCppTypeEvenIfHidden(context, operand.type_id);
     if (cpp_type.isNull()) {
       return SemIR::InstId::None;
     }
@@ -747,6 +747,11 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
         return expr->getType()->isOverloadableType();
       })) {
     return SemIR::InstId::None;
+  }
+  if (llvm::any_of(arg_exprs, [&](const clang::Expr* expr) {
+        return DiagnoseHiddenCppType(context, loc_id, expr->getType());
+      })) {
+    return SemIR::ErrorInst::InstId;
   }
   return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
 }

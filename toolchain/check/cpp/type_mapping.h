@@ -26,8 +26,17 @@ namespace Carbon::Check {
 // no mapping. To export a class that is a member of another class completes
 // that one, and errors in its fields, base, destructor and virtual functions
 // are reported in any case.
-auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose = true)
-    -> clang::QualType;
+//
+// A type that mentions a C++ class that only another library declares has no
+// mapping, and is reported at `loc_id` in any case. C++ code in this file could
+// take another function or template for it than C++ code that has the class.
+auto MapToCppType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
+                  bool diagnose = true) -> clang::QualType;
+
+// The same, but for a type that mentions such a class. The caller must not ask
+// C++ about the type without `DiagnoseHiddenCppType`.
+auto MapToCppTypeEvenIfHidden(Context& context, SemIR::TypeId type_id,
+                              bool diagnose = true) -> clang::QualType;
 
 // Looks up a C++ class template by name, and returns its declaration, or
 // `nullptr` if the lookup finds no class template. `name_components` is the

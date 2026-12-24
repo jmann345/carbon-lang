@@ -623,8 +623,15 @@ struct MapToCppFrame {
 };
 }  // namespace
 
-auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
-    -> clang::QualType {
+auto MapToCppType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
+                  bool diagnose) -> clang::QualType {
+  auto type = MapToCppTypeEvenIfHidden(context, type_id, diagnose);
+  return DiagnoseHiddenCppType(context, loc_id, type) ? clang::QualType()
+                                                      : type;
+}
+
+auto MapToCppTypeEvenIfHidden(Context& context, SemIR::TypeId type_id,
+                              bool diagnose) -> clang::QualType {
   // TODO: unify this with the C++ to Carbon type mapping function.
   llvm::SmallVector<MapToCppFrame> frames;
   while (true) {
@@ -757,10 +764,7 @@ static auto InventPrimitiveClangArg(Context& context, SemIR::FormInfo form)
   }
 
   if (arg_cpp_type.isNull()) {
-    arg_cpp_type = MapToCppType(context, form.type_id);
-  }
-  if (DiagnoseHiddenCppType(context, form.loc_id, arg_cpp_type)) {
-    return nullptr;
+    arg_cpp_type = MapToCppType(context, form.loc_id, form.type_id);
   }
 
   if (arg_cpp_type.isNull()) {

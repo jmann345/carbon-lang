@@ -129,14 +129,11 @@ static auto ConvertArgToTemplateArg(
     if (type.type_id == SemIR::ErrorInst::TypeId) {
       return std::nullopt;
     }
-    auto clang_type = MapToCppType(context, type.type_id);
+    auto clang_type = MapToCppType(context, SemIR::LocId(arg_id), type.type_id);
     if (clang_type.isNull()) {
       if (diagnose) {
         context.TODO(arg_id, "unsupported type used as template argument");
       }
-      return std::nullopt;
-    }
-    if (DiagnoseHiddenCppType(context, SemIR::LocId(arg_id), clang_type)) {
       return std::nullopt;
     }
     return clang::TemplateArgumentLoc(

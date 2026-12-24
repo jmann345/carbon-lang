@@ -543,7 +543,7 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
 
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
-  auto type = MapToCppType(context, self_type_id);
+  auto type = MapToCppType(context, loc_id, self_type_id);
   if (type.isNull()) {
     return SemIR::InstId::None;
   }

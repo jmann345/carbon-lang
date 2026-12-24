@@ -1014,7 +1014,7 @@ auto MapCarbonSumTypeToCpp(Context& context, SemIR::LocId loc_id,
     // `()` is the payload of a `std::monostate` alternative.
     auto cpp_arg_type = arg_type_id == GetTupleType(context, {})
                             ? LookupCppType(context, {"std", "monostate"})
-                            : MapToCppType(context, arg_type_id);
+                            : MapToCppType(context, loc_id, arg_type_id);
     if (cpp_arg_type.isNull()) {
       return clang::QualType();
     }

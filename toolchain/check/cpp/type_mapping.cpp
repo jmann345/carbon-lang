@@ -633,6 +633,13 @@ auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
 
     CARBON_KIND_SWITCH(TryMapType(context, type_id, diagnose)) {
       case CARBON_KIND(clang::QualType type): {
+        // C++ code in this file could take another function or template for a
+        // missing class than C++ code that has the class.
+        if (!type.isNull() &&
+            DiagnoseMissingCppClass(context, SemIR::LocId::None,
+                                    type->getAsCXXRecordDecl())) {
+          return clang::QualType();
+        }
         mapped_type = type;
         have_type = true;
         break;

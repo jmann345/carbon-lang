@@ -177,6 +177,26 @@ static auto CheckForCppContextForIndirectImport(Context& context,
   return true;
 }
 
+// Returns whether `decl` is from `DeclareMissingCppClass`, and this file has
+// not declared the class since.
+static auto IsMissingCppClass(const clang::Decl* decl) -> bool {
+  const auto* class_decl = dyn_cast_or_null<clang::CXXRecordDecl>(decl);
+  return class_decl && class_decl->getLocation().isInvalid() &&
+         class_decl->getFriendObjectKind() == clang::Decl::FOK_Undeclared &&
+         class_decl->getMostRecentDecl() == class_decl;
+}
+
+auto DiagnoseMissingCppClass(Context& context, SemIR::LocId loc_id,
+                             const clang::Decl* decl) -> bool {
+  if (!IsMissingCppClass(decl)) {
+    return false;
+  }
+  context.TODO(
+      loc_id,
+      "use of imported C++ declaration with no corresponding local import");
+  return true;
+}
+
 namespace {
 // Finds the class, enumeration or namespace in the C++ AST of `context` that
 // corresponds to one in the C++ AST of another file.
@@ -550,7 +570,8 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
 
   auto is_same = [&](const clang::NamedDecl* candidate) {
     return candidate->getKind() == decl->getKind() &&
-           candidate->getDeclContext()->getRedeclContext()->Equals(parent);
+           candidate->getDeclContext()->getRedeclContext()->Equals(parent) &&
+           !IsMissingCppClass(candidate);
   };
   if (auto* tag_decl = dyn_cast<clang::TagDecl>(decl);
       tag_decl && !tag_decl->getDeclName()) {
@@ -560,6 +581,76 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   auto candidates = parent->lookup(importer.ImportOrNull(decl->getDeclName()));
   auto it = llvm::find_if(candidates, is_same);
   return it != candidates.end() ? *it : nullptr;
+}
+
+// Declares a C++ class that another library's interface names, and that this
+// file has no declaration of, as `friend class C;` does: C++ finds the name
+// only to declare the class again. Nothing but the name is known about the
+// class, so each question about it is an error. Returns nullptr if `decl` is no
+// such class, or if this file has something else under the name.
+static auto DeclareMissingCppClass(Context& context, const SemIR::File& file,
+                                   clang::Decl* decl) -> clang::Decl* {
+  auto* source = dyn_cast<clang::CXXRecordDecl>(decl);
+  // TODO: Support specializations of class templates, and classes that only
+  // have a typedef name. A class in a class can't be declared before its parent
+  // is defined: Clang takes a later declaration of it for another class.
+  if (!source || !source->getIdentifier() || !source->isExternallyVisible() ||
+      isa<clang::ClassTemplateSpecializationDecl>(source) ||
+      !source->getDeclContext()->getRedeclContext()->isFileContext() ||
+      source->hasExternalVisibleStorage()) {
+    return nullptr;
+  }
+  llvm::SmallVector<clang::NamedDecl*> path = {source};
+  while (auto* parent = dyn_cast<clang::NamespaceDecl>(
+             path.back()->getDeclContext()->getRedeclContext())) {
+    path.push_back(parent);
+  }
+
+  auto& ast_context = context.ast_context();
+  clang::DeclContext* parent = ast_context.getTranslationUnitDecl();
+  clang::CXXRecordDecl* result = nullptr;
+  for (auto* next : llvm::reverse(path)) {
+    auto* name = &ast_context.Idents.get(next->getName());
+    clang::NamedDecl* found = nullptr;
+    for (auto* other : parent->lookup(name)) {
+      // Only a function can have the same name as a class.
+      if (isa<clang::FunctionDecl, clang::FunctionTemplateDecl>(other)) {
+        continue;
+      }
+      if (other->getKind() != next->getKind() ||
+          !other->getDeclContext()->getRedeclContext()->Equals(parent) ||
+          (next == source && !IsMissingCppClass(other))) {
+        return nullptr;
+      }
+      found = other;
+    }
+    if (next == source) {
+      result = cast_or_null<clang::CXXRecordDecl>(found);
+      if (!result) {
+        result = clang::CXXRecordDecl::Create(ast_context, source->getTagKind(),
+                                              parent, clang::SourceLocation(),
+                                              clang::SourceLocation(), name);
+        result->setHasExternalLexicalStorage();
+        result->setObjectOfFriendDecl();
+        parent->addDecl(result);
+      }
+      break;
+    }
+    if (!found) {
+      found = clang::NamespaceDecl::Create(
+          ast_context, parent, cast<clang::NamespaceDecl>(next)->isInline(),
+          clang::SourceLocation(), clang::SourceLocation(), name,
+          /*PrevDecl=*/nullptr, /*Nested=*/false);
+      parent->addDecl(found);
+    }
+    parent = cast<clang::NamespaceDecl>(found);
+  }
+  // The class can have an ABI tag, for example.
+  return IsUnion(result) == IsUnion(source) &&
+                 GetMangledTypeName(context.sem_ir(), result) ==
+                     GetMangledTypeName(file, source)
+             ? result
+             : nullptr;
 }
 
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
@@ -588,6 +679,9 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   }
 
   auto* corresponding = CorrespondingDeclFinder(context, file).Find(key.decl);
+  if (!corresponding) {
+    corresponding = DeclareMissingCppClass(context, file, key.decl);
+  }
   if (!corresponding) {
     // TODO: This needs a proper diagnostic.
     context.TODO(

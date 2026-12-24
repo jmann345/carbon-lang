@@ -99,7 +99,8 @@ auto FileContext::PrepareToLower() -> void {
   // Lower vtable declarations. The vtables that aren't owned by the file that
   // defines the class are built when they are used.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    if (GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
+    if (vtable.carbon_native_vtable &&
+        GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
       vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
   }

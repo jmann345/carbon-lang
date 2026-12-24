@@ -56,6 +56,11 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// If `decl` is a C++ class that only another library declares, so that this
+// file knows nothing about it but its name, reports that and returns true.
+auto DiagnoseMissingCppClass(Context& context, SemIR::LocId loc_id,
+                             const clang::Decl* decl) -> bool;
+
 // Imports a declaration into the current context that was previously imported
 // into another file.
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

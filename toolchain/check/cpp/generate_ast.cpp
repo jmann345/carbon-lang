@@ -664,6 +664,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);
   if (!carbon_class_info) {
+    DiagnoseMissingCppClass(*context_, GetCurrentCppLocId(), tag_decl);
     return;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;

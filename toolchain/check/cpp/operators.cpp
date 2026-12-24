@@ -709,6 +709,12 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
 
   CARBON_CHECK(operands.size() == 1 || operands.size() == 2,
                "C++ operator lookup with {0} operands", operands.size());
+  // C++ can't overload an operator for pointers only.
+  if (llvm::all_of(operands, [&](const CppOperatorOperand& operand) {
+        return context.types().Is<SemIR::PointerType>(operand.type_id);
+      })) {
+    return SemIR::InstId::None;
+  }
   auto op_kind =
       GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
   if (!op_kind) {

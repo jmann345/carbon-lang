@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Code organization: Libraries
+// CONFORMANCE-BULLET: Code organization: Importing
 // KNOWN-FAIL: COMPILE-FAIL a call to an `eval fn` of another library is no constant
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:

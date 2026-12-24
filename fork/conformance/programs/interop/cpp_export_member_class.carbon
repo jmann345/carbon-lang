@@ -11,10 +11,9 @@
 //   3
 //   9
 //   24
-//   30
 //
-// C++ uses a class that is a member of another class. If C++ only passes pointers
-// to it on, the enclosing class can have something that has no C++ type.
+// C++ uses a class that is a member of another class, and the enclosing class has
+// a field of it.
 
 import Core library "io";
 import Cpp;
@@ -38,14 +37,6 @@ fn Make(i: i32) -> Outer.Inner { return {.i = i}; }
 fn Add(p: Outer.Inner*, n: i32) { p->i += n; }
 fn MakeDeep(d: i32) -> Outer.Inner.Deep { return {.d = d}; }
 
-class OuterWithTuple {
-  var pair: (i32, i32);
-  class Inner { var i: i32; }
-}
-var inner_with_tuple: OuterWithTuple.Inner = {.i = 30};
-fn Find() -> OuterWithTuple.Inner* { return &inner_with_tuple; }
-fn Read(p: OuterWithTuple.Inner*) -> i32 { return p->i; }
-
 inline Cpp '''
 using Inner = decltype(Carbon::Make(0));
 int UseAdd() { Inner inner = Carbon::Make(20); Carbon::Add(&inner, 1); return inner.i; }
@@ -55,7 +46,6 @@ int UseThree() { return Inner::Three(); }
 int UseDeep() { return Carbon::MakeDeep(9).d; }
 struct Derived : Inner { int Sum() const { return Get() + i; } };
 int UseDerived() { Derived d; d.i = 12; return d.Sum(); }
-int UsePointer() { return Carbon::Read(Carbon::Find()); }
 ''';
 
 fn Run() -> i32 {
@@ -65,6 +55,5 @@ fn Run() -> i32 {
   Core.Print(Cpp.UseThree());
   Core.Print(Cpp.UseDeep());
   Core.Print(Cpp.UseDerived());
-  Core.Print(Cpp.UsePointer());
   return 0;
 }

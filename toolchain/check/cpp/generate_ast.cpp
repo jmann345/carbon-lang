@@ -682,20 +682,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     return;
   }
 
-  // C++ defines a member class in the enclosing class, or after it. So complete
-  // that class first. This can complete the member class, such as for a field.
-  if (auto* parent_decl =
-          dyn_cast<clang::CXXRecordDecl>(class_decl->getParent());
-      parent_decl && !parent_decl->hasDefinition()) {
-    if (context_->clang_sema().RequireCompleteType(
-            GetCppLocation(*context_, GetCurrentCppLocId()),
-            context_->ast_context().getCanonicalTagType(parent_decl),
-            clang::diag::err_incomplete_member_access) ||
-        class_decl->hasDefinition()) {
-      return;
-    }
-  }
-
   auto& class_info = context_->classes().Get(class_type.class_id);
   class_decl->startDefinition();
   CARBON_CHECK(class_decl->hasDefinition());

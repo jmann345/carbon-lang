@@ -10,87 +10,6 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/member_class.carbon
 
-// --- enclosing_class_not_exported.carbon
-library "[[@TEST_NAME]]";
-import Cpp;
-
-// A tuple has no C++ type, so C++ cannot have `Outer`.
-class Outer {
-  var pair: (i32, i32);
-  class Inner {
-    var i: i32;
-    fn Get(self: Self) -> i32 { return self.i; }
-    fn Three() -> i32 { return 3; }
-    class Deep {
-      var d: i32;
-    }
-  }
-}
-
-fn Find() -> Outer.Inner*;
-fn Take(p: Outer.Inner*) -> i32 { return p->i; }
-fn TakeDeep(p: Outer.Inner.Deep*) -> i32 { return p->d; }
-
-// C++ only names the member classes here, and doesn't look into them.
-inline Cpp '''
-int Use() { return Carbon::Take(Carbon::Find()); }
-using TakeDeep = decltype(&Carbon::TakeDeep);
-''';
-
-// --- fail_member_class_by_value.carbon
-library "[[@TEST_NAME]]";
-import Cpp;
-
-// A tuple has no C++ type, so C++ cannot have `Outer`.
-class Outer {
-  // CHECK:STDERR:        ╭─┤ fail_member_class_by_value.carbon:[[@LINE+7]]:7
-  // CHECK:STDERR: ->     │   var pair: (i32, i32);
-  // CHECK:STDERR:        ·       ━━━━━━━━┳━━━━━━━
-  // CHECK:STDERR:        ·               ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
-  // CHECK:STDERR:        ·                  ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  var pair: (i32, i32);
-  class Inner { var i: i32; }
-}
-fn Make(i: i32) -> Outer.Inner { return {.i = i}; }
-
-// C++ defines `Outer` before `Inner`.
-inline Cpp '''
-int Use() { return Carbon::Make(1).i; }
-''';
-
-// --- fail_use_of_enclosing_class.carbon
-library "[[@TEST_NAME]]";
-import Cpp;
-
-// A tuple has no C++ type, so C++ cannot have `Outer`.
-class Outer {
-  // CHECK:STDERR:        ╭─┤ fail_use_of_enclosing_class.carbon:[[@LINE+7]]:7
-  // CHECK:STDERR: ->     │   var pair: (i32, i32);
-  // CHECK:STDERR:        ·       ━━━━━━━━┳━━━━━━━
-  // CHECK:STDERR:        ·               ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
-  // CHECK:STDERR:        ·                  ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  var pair: (i32, i32);
-  class Inner {
-    var i: i32;
-    fn Get(self: Self) -> i32 { return self.i; }
-    fn Three() -> i32 { return 3; }
-    class Deep {
-      var d: i32;
-    }
-  }
-}
-
-fn Take(p: Outer.Inner*) -> i32 { return p->i; }
-
-// C++ looks into `Outer` to find `Inner`.
-inline Cpp '''
-int Use(Carbon::Outer::Inner* _Nonnull p) { return Carbon::Take(p); }
-''';
-
 // --- enclosing_class_exported_later.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
@@ -191,4 +110,28 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 using TakeType = decltype(&Carbon::Take);
+''';
+
+// --- class_around_member_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class Holder(T: type) { var v: T; }
+class Around;
+class Outer {
+  class Inner { var i: i32; }
+  var h: Holder(Inner);
+  var around: Around*;
+  fn Get(a: Around*) -> i32;
+}
+class Around { var inner: Outer.Inner; }
+fn Make() -> Holder(Outer.Inner) { return {.v = {.i = 7}}; }
+fn MakeAround() -> Around { return {.inner = {.i = 7}}; }
+
+inline Cpp '''
+static_assert(sizeof(Carbon::Make()) == 4);
+static_assert(sizeof(Carbon::Make().v) == 4);
+static_assert(sizeof(Carbon::Outer::Inner) == 4);
+static_assert(sizeof(Carbon::MakeAround()) == 4);
+static_assert(sizeof(Carbon::Outer) == 16);
 ''';

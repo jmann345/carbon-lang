@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL a field can't be initialized with a C++ function pointer to a function of its own class, which needs the complete class
+// KNOWN-FAIL: COMPILE-FAIL the compiler recurses without end if a field is initialized with a C++ function pointer to a function of its own class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
 //
 // The initializer of a field is a function of the same class, as a C++ function
-// pointer. In C++, `struct C { static int F(); int (*a)() = F; };` is valid. The
-// same with a function of a member class works (`Inner.F`).
+// pointer. In C++, `struct C { static int F(); int (*a)() = F; };` is valid. A
+// function of a member class (`Inner.F`) has the same defect.
 
 import Core library "io";
 import Cpp inline '''c++

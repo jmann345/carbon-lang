@@ -104,12 +104,7 @@ static auto ExportClassToCppInDeclContext(Context& context,
     record_decl->setAccess(clang::AS_public);
   }
 
-  // Put a member class in the enclosing namespace, like one that is defined
-  // outside of its class: the enclosing class can have no definition yet, and
-  // so no list of members. Name lookup in it asks Carbon.
-  auto* lexical_context = decl_context->getEnclosingNamespaceContext();
-  record_decl->setLexicalDeclContext(lexical_context);
-  lexical_context->addHiddenDecl(record_decl);
+  decl_context->addHiddenDecl(record_decl);
   record_decl->setHasExternalLexicalStorage();
   record_decl->setHasExternalVisibleStorage();
 
@@ -245,8 +240,6 @@ static auto CreateClassTemplateSpecializationDecl(
   class_template_decl->AddSpecialization(
       class_template_specialization_decl,
       /*InsertPos=*/llvm::FoldingSetInsertToken());
-  class_template_specialization_decl->setLexicalDeclContext(
-      class_template_decl->getLexicalDeclContext());
   class_template_specialization_decl->setHasExternalLexicalStorage();
   class_template_specialization_decl->setHasExternalVisibleStorage();
 
@@ -402,8 +395,6 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
-  class_template_decl->setLexicalDeclContext(
-      record_decl->getLexicalDeclContext());
   if (isa<clang::CXXRecordDecl>(decl_context)) {
     SetCppClassMemberAccess(
         context.name_scopes().Get(class_info.parent_scope_id),
@@ -496,6 +487,11 @@ static auto ExportClassSpecificToCpp(
     template_args.push_back(cpp_type);
   }
 
+  // Exporting an argument can complete a class that has a field of this type,
+  // and so have exported it.
+  if (auto* decl = GetExistingExportedClassSpecific(context, class_type)) {
+    return decl;
+  }
   return CreateClassTemplateSpecializationDecl(
       context, class_template_decl, template_args, class_type.class_id,
       class_type.specific_id);
@@ -540,6 +536,13 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   // Create the name scopes in order, starting from the outermost one.
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
+
+    // Completing the enclosing class can have exported this scope, for a field.
+    if (auto* existing_decl_context =
+            GetClangDeclContextForScope(context, name_scope_id)) {
+      decl_context = existing_decl_context;
+      continue;
+    }
 
     auto& name_scope = context.name_scopes().Get(name_scope_id);
     bool cache_scope_decl_context = true;
@@ -622,6 +625,25 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       name_scope.set_clang_decl_context_id(clang_decl_id,
                                            /*is_cpp_scope=*/false);
     }
+
+    // Complete the type here to avoid hitting a clang assert later when
+    // adding methods.
+    if (auto* record_decl =
+            llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+      if (!record_decl->isCompleteDefinition()) {
+        context.ast_context().getExternalSource()->CompleteType(record_decl);
+      }
+    }
+  }
+
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isBeingDefined()) {
+    // We can't use a class as a name scope until it's complete, so we need to
+    // ensure it's complete here.
+    context.clang_sema().RequireCompleteType(
+        GetCppLocation(context, loc_id),
+        context.ast_context().getCanonicalTagType(record_decl),
+        clang::diag::err_incomplete_member_access);
   }
   return decl_context;
 }
@@ -664,6 +686,12 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                            SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
+  }
+  // That completes an enclosing class, which can have a field of this type, and
+  // so have exported it.
+  if (const auto* clang_decl =
+          context.clang_decls().Lookup(class_info.first_decl_id())) {
+    return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
@@ -1190,14 +1218,6 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       context, loc_id, callee.parent_scope_id, scope_specific_id);
   if (!decl_context) {
     return std::nullopt;
-  }
-  // Clang can only add a method to a class that has a definition.
-  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->hasDefinition()) {
-    context.ast_context().getExternalSource()->CompleteType(record_decl);
-    if (!record_decl->hasDefinition()) {
-      return std::nullopt;
-    }
   }
 
   bool export_as_constructor = false;

@@ -891,3 +891,21 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune the exception when an `impl` that the API file declares can be defined
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
+
+### F-057: C++ sees a choice and an adapter as a class with one private member (2026-12-24)
+
+-   Shipping default: every byte of an exported class belongs to a member that
+    C++ copies, passes and destroys as Carbon does, or the class is an error in
+    C++. An adapter has a private member of the type that it adapts. A choice,
+    or an adapter of a type that C++ cannot name, has a private array of bytes,
+    if copying bytes copies the object.
+-   Before, both were classes without data for C++. So every use by value was
+    wrong, and nothing reported it: C++ got another alternative than the one
+    that a Carbon function returned.
+-   No page says what C++ sees of either. `docs/design/classes.md` says that an
+    adapter "has the same data representation as its adapted type", and
+    `docs/design/unions.md` counts a choice with trivially copyable members as
+    trivially copyable. Upstream at `9a5a45307` exports neither.
+-   The member has no name that code can use. C++ cannot read a choice, and
+    cannot get at the adapted object.
+-   Prune when upstream exports choices and adapters: adopt its form.

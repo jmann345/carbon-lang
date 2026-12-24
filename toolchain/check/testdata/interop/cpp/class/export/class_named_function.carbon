@@ -121,6 +121,96 @@ int Get(const Carbon::TakesTuple& tuple, const Carbon::Fields& fields,
 
 class Later { var n: i32; }
 
+// --- not_exported_in_cpp_class.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "classes.h";
+import Cpp inline '''
+// A class that C++ cannot copy or move.
+struct Pinned {
+  Pinned(const Pinned&) = delete;
+  ~Pinned();
+  int n;
+};
+''';
+
+// C++ cannot copy these objects. So when Clang finishes a C++ class with such an
+// object, it already asks how to copy it. That exports none of these functions.
+class Later;
+base class TakesTuple {
+  var pinned: Cpp.Pinned;
+  fn TakesTuple(x: (i32, i32)) -> Self;
+}
+class TakesLater {
+  var pinned: Cpp.Pinned;
+  fn TakesLater(x: Later) -> Self;
+}
+class Generic {
+  var pinned: Cpp.Pinned;
+  fn Generic[T: type](x: T) -> Self;
+}
+class Holder(T: type) {
+  var t: T;
+  fn Holder(x: (T*, i32)) -> Self;
+}
+class Constructible {
+  var pinned: Cpp.Pinned;
+  fn Constructible(n: i32) -> Self;
+}
+
+// Here, only the other field of the C++ class is an object that C++ cannot copy.
+class Copyable {
+  var text: Cpp.Text;
+  fn Copyable(x: (i32, i32)) -> Self;
+}
+
+inline Cpp '''
+template <typename T>
+struct Template {
+  T object;
+};
+struct Member {
+  Carbon::TakesTuple object;
+  int n;
+};
+struct Derived : Carbon::TakesTuple {
+  int n;
+};
+struct Array {
+  Carbon::TakesLater objects[2];
+  int n;
+};
+struct Defaulted {
+  Carbon::Generic object;
+  int n;
+  Defaulted& operator=(const Defaulted&) = default;
+  ~Defaulted() = default;
+};
+struct TwoFields {
+  Carbon::Copyable object;
+  Pinned pinned;
+};
+
+int Get(const Member& member, const Derived& derived, const Array& array,
+        const Defaulted& defaulted, const TwoFields& two_fields,
+        const Template<Carbon::TakesLater>& later,
+        const Template<Carbon::Holder<Carbon::TakesTuple>>& holder) {
+  return member.n + derived.n + array.n + defaulted.n + two_fields.pinned.n +
+         later.object.pinned.n + holder.object.t.pinned.n;
+}
+
+// The function is still exported when C++ constructs an object.
+struct HasConstructible {
+  Carbon::Constructible object;
+  HasConstructible() : object(1) {}
+};
+static_assert(!__is_constructible(HasConstructible, HasConstructible&));
+static_assert(!__is_constructible(HasConstructible, HasConstructible&&));
+''';
+
+class Later { var n: i32; }
+
 // --- fail_not_exported_construct.carbon
 
 library "[[@TEST_NAME]]";

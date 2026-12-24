@@ -118,6 +118,24 @@ static_assert(SameMembers<Carbon::Generic<String>, Twin::Generic<String>>);
 static_assert(SameMembers<Carbon::Generic<Carbon::Nested>,
                           Twin::Generic<Twin::Nested>>);
 static_assert(SameMembers<Carbon::Union, Twin::Union>);
+
+// The same for C++ classes with such an object.
+// TODO: Add a class with a C++ class that has a deleted copy constructor and a
+// template for another one, such as `std::unique_ptr`. The question whether C++
+// can copy `Holder` stops the compiler then, because Clang has not declared the
+// copy constructor of the Carbon class.
+template <typename T> struct Holder { T t; };
+template <typename T> struct Extends : T { T t; };
+static_assert(SameMembers<Holder<Carbon::Scalars>, Holder<Twin::Scalars>>);
+static_assert(
+    SameMembers<Holder<Carbon::WithString>, Holder<Twin::WithString>>);
+static_assert(
+    SameMembers<Holder<Carbon::WithMoveOnly>, Holder<Twin::WithMoveOnly>>);
+static_assert(
+    SameMembers<Holder<Carbon::WithPinned>, Holder<Twin::WithPinned>>);
+static_assert(SameMembers<Extends<Carbon::Base>, Extends<Twin::Base>>);
+static_assert(SameMembers<Holder<Carbon::Generic<MoveOnly>>,
+                          Holder<Twin::Generic<MoveOnly>>>);
 ''';
 
 // --- abstract.carbon

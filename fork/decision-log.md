@@ -891,3 +891,17 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune the exception when an `impl` that the API file declares can be defined
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
+
+### F-060: An assignment moves the new value, and a type can say how (2026-12-24)
+
+-   Shipping default, for `docs/design/assignment.md` and leads issue #686: the
+    right side makes a temporary, the old value is destroyed, and the temporary
+    moves to the left side. `Core.Relocate` moves an object to raw storage and
+    ends its lifetime. The toolchain implements it for each type: by the bytes,
+    or part by part with the move constructor of C++ where there is one.
+-   Assigning to a `T` in a checked generic needs `T: Core.Destroy`.
+-   An object with a C++ part that has neither a usable move nor a usable copy
+    constructor, such as `std::atomic`, cannot be assigned as a whole. Before,
+    the new object was built on top of the living one.
+-   Upstream at `9a5a45307` has only a TODO at this place. Prune when it has a
+    move or relocation interface: adopt its names.

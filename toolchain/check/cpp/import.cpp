@@ -588,7 +588,24 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     return std::nullopt;
   }
 
-  auto* corresponding = CorrespondingDeclFinder(context, file).Find(key.decl);
+  // A class has one destructor, so the class identifies it.
+  // TODO: Support other functions.
+  auto* destructor = dyn_cast<clang::CXXDestructorDecl>(key.decl);
+  auto* corresponding =
+      CorrespondingDeclFinder(context, file)
+          .Find(destructor ? cast<clang::Decl>(destructor->getParent())
+                           : key.decl);
+  if (corresponding && destructor) {
+    auto* class_decl = cast<clang::CXXRecordDecl>(corresponding);
+    auto type = context.ast_context().getCanonicalTagType(class_decl);
+    // An implicit destructor is only declared when Clang looks for it.
+    corresponding = context.clang_sema().isCompleteType(
+                        GetCppLocation(context, loc_id), type)
+                        ? context.clang_sema().LookupDestructor(class_decl)
+                        : nullptr;
+    key.signature_id = context.sem_ir().clang_decl_signatures().Add(
+        file.clang_decl_signatures().Get(key.signature_id));
+  }
   if (!corresponding) {
     // TODO: This needs a proper diagnostic.
     context.TODO(

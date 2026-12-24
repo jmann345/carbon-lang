@@ -537,6 +537,13 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
+    // The scope is added to `decl_context`, and Clang can only add something to
+    // a class that has a definition. An existing class can lack one.
+    if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+        record_decl && !record_decl->hasDefinition()) {
+      context.ast_context().getExternalSource()->CompleteType(record_decl);
+    }
+
     // Completing the enclosing class can have exported this scope, for a field.
     if (auto* existing_decl_context =
             GetClangDeclContextForScope(context, name_scope_id)) {
@@ -624,15 +631,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
           {.key = key, .inst_id = name_scope.inst_id()});
       name_scope.set_clang_decl_context_id(clang_decl_id,
                                            /*is_cpp_scope=*/false);
-    }
-
-    // Complete the type here to avoid hitting a clang assert later when
-    // adding methods.
-    if (auto* record_decl =
-            llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-      if (!record_decl->isCompleteDefinition()) {
-        context.ast_context().getExternalSource()->CompleteType(record_decl);
-      }
     }
   }
 

@@ -59,32 +59,7 @@ fn MakeInnerFromPart() -> OuterFromPart.Inner*;
 // C++ checks the access to `Part` in the member class. For that, Clang reads
 // the base classes of the classes around it.
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ protected_member_of_field.carbon:[[@LINE+25]]:47
-// CHECK:STDERR: ->     │ template <typename T> void Check(T* _Nonnull (*)()) {
-// CHECK:STDERR:        ·                                               ╻╷
-// CHECK:STDERR:        ·                                               ┗━━━┫ warning: pointer is missing
-// CHECK:STDERR:        ·                                               ││  ┃          a nullability type
-// CHECK:STDERR:        ·                                               ││  ┃          specifier
-// CHECK:STDERR:        ·                                               ││  ┃          (_Nonnull,
-// CHECK:STDERR:        ·                                               ││  ┃          _Nullable, or
-// CHECK:STDERR:        ·                                               ││  ┃          _Null_unspecified)
-// CHECK:STDERR:        ·                                               ││  ┃          [CppInteropParseWarning]
-// CHECK:STDERR:        ·                                               ╰─────┤ insert '_Nullable' if the
-// CHECK:STDERR:        ·                                               ││    │ pointer may be null
-// CHECK:STDERR:        ·                                               ││    │ [CppInteropParseNote]
-// CHECK:STDERR:        ·                                               ╰───────┤ insert '_Nonnull' if the
-// CHECK:STDERR:        ·                                                │      │ pointer should never be
-// CHECK:STDERR:        ·                                                │      │ null
-// CHECK:STDERR:        ·                                                │      │ [CppInteropParseNote]
-// CHECK:STDERR:        ·                                                ╰────────┤ insert `_Nullable`
-// CHECK:STDERR:        ·                                                │        │ here
-// CHECK:STDERR:        ·                                                │        │ [CppInteropFixItInsertion]
-// CHECK:STDERR:        ·                                                ╰──────────┤ insert `_Nonnull`
-// CHECK:STDERR:        ·                                                           │ here
-// CHECK:STDERR:        ·                                                           │ [CppInteropFixItInsertion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-template <typename T> void Check(T* _Nonnull (*)()) {
+template <typename T> void Check(T* _Nonnull (* _Nonnull)()) {
   static_assert(!__is_constructible(T));
   static_assert(__is_constructible(T, const T&));
   static_assert(!__is_assignable(T&, const T&));

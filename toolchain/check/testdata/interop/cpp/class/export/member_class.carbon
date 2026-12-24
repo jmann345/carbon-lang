@@ -27,27 +27,7 @@ fn Take(p: Outer.Inner*) -> i32 { return p->i; }
 inline Cpp '''
 template <typename T, typename U> struct Same { static constexpr bool value = false; };
 template <typename T> struct Same<T, T> { static constexpr bool value = true; };
-// CHECK:STDERR:        ╭─┤ enclosing_class_exported_later.carbon:[[@LINE+20]]:36
-// CHECK:STDERR: ->     │ template <typename T> T Param(int (*)(T* _Nonnull));
-// CHECK:STDERR:        ·                                    ╻╷
-// CHECK:STDERR:        ·                                    ┗━━━┫ warning: pointer is missing a
-// CHECK:STDERR:        ·                                    ││  ┃          nullability type specifier
-// CHECK:STDERR:        ·                                    ││  ┃          (_Nonnull, _Nullable, or
-// CHECK:STDERR:        ·                                    ││  ┃          _Null_unspecified)
-// CHECK:STDERR:        ·                                    ││  ┃          [CppInteropParseWarning]
-// CHECK:STDERR:        ·                                    ╰─────┤ insert '_Nullable' if the pointer may
-// CHECK:STDERR:        ·                                    ││    │ be null
-// CHECK:STDERR:        ·                                    ││    │ [CppInteropParseNote]
-// CHECK:STDERR:        ·                                    ╰───────┤ insert '_Nonnull' if the pointer
-// CHECK:STDERR:        ·                                     │      │ should never be null
-// CHECK:STDERR:        ·                                     │      │ [CppInteropParseNote]
-// CHECK:STDERR:        ·                                     ╰────────┤ insert `_Nullable` here
-// CHECK:STDERR:        ·                                     │        │ [CppInteropFixItInsertion]
-// CHECK:STDERR:        ·                                     ╰──────────┤ insert `_Nonnull` here
-// CHECK:STDERR:        ·                                                │ [CppInteropFixItInsertion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-template <typename T> T Param(int (*)(T* _Nonnull));
+template <typename T> T Param(int (* _Nonnull)(T* _Nonnull));
 using Inner = decltype(Param(&Carbon::Take));
 static_assert(sizeof(Inner) == 16);
 static_assert(Same<Inner, Carbon::Outer::Inner>::value);

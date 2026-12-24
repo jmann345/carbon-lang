@@ -108,40 +108,40 @@ auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                      /*is_desugared=*/true);
 }
 
-auto LookupTrivialDestroy(Context& context, SemIR::LocId loc_id,
-                          SemIR::TypeId type_id) -> std::optional<bool> {
+auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id) -> std::optional<bool> {
   auto trivial_destroy_id =
       GetCoreInterfaceId(context, loc_id, CoreIdentifier::TrivialDestroyImpl);
   if (!trivial_destroy_id.has_value()) {
     return std::nullopt;
   }
 
+  // TODO: replace with a no-op implementation when we support closed overload
+  // sets
   auto interface_type_id =
       GetInterfaceType(context, trivial_destroy_id, SemIR::SpecificId::None)
           .AsConstantId();
   auto type_const_id = context.types().GetConstantId(type_id);
   // Impl lookup for a symbolic type succeeds without a final witness, because
-  // only a specific can tell whether the type has trivial destruction.
+  // only a specific can tell whether the type has trivial destruction. So a
+  // symbolic type always gets the call, which is resolved in each specific.
   if (!type_const_id.is_concrete()) {
     return false;
   }
-  auto witnesses =
+  auto impls_trivial_destroy =
       LookupImplWitness(context, loc_id, type_const_id, interface_type_id);
-  return witnesses.has_value() && !witnesses.has_error_value();
+  return impls_trivial_destroy.has_value() &&
+         !impls_trivial_destroy.has_error_value();
 }
 
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
     -> SemIR::InstId {
   auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
-
-  // TODO: replace with a no-op implementation when we support closed overload
-  // sets
-  auto is_trivial = LookupTrivialDestroy(
+  auto is_trivial = HasTrivialDestruction(
       context, loc_id, context.insts().Get(object_id).type_id());
   if (!is_trivial) {
     return SemIR::ErrorInst::InstId;
   }
-  // A symbolic type always gets the call, which is resolved in each specific.
   if (*is_trivial) {
     return SemIR::InstId::None;
   }

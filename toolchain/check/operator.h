@@ -88,14 +88,11 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
                              SemIR::TypeId self_type_id,
                              SemIR::TypeId arg_type_id) -> OperatorImplProbe;
 
-// Looks up whether the destruction of an object of the given type does nothing.
-// Returns false for a symbolic type, and nullopt if a needed part of `Core` is
-// missing, which is diagnosed.
-//
-// Like any impl lookup, this makes a later `impl` that changes the result an
-// error.
-auto LookupTrivialDestroy(Context& context, SemIR::LocId loc_id,
-                          SemIR::TypeId type_id) -> std::optional<bool>;
+// Returns whether the destruction of an object of type `type_id` does nothing.
+// It is not known to be so for a symbolic type. Returns nullopt after
+// diagnosing a prelude without the interface that tells.
+auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id) -> std::optional<bool>;
 
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
 // underlying types in the process.

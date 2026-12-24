@@ -892,7 +892,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                         ? SemIR::LocId(class_info.first_decl_id())
                         : GetCurrentCppLocId();
       context_->inst_block_stack().Push();
-      LookupTrivialDestroy(*context_, loc_id, class_type_id);
+      HasTrivialDestruction(*context_, loc_id, class_type_id);
       context_->inst_block_stack().PopAndDiscard();
     } else {
       class_decl->addDecl(
@@ -964,6 +964,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
            .method_decl = method_decl});
     }
   }
+  ExportTailPaddingToCpp(*context_, class_type, class_decl);
   FinishClassDefinition(class_decl);
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++

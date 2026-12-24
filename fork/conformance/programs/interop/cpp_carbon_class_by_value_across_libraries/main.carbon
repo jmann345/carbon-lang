@@ -10,6 +10,8 @@
 //   56
 //   45
 //   67
+//   383
+//   604
 //
 // C++ functions of a library take and return the library's Carbon classes by
 // value, and C++ in another file calls them. Both files have to agree on how
@@ -35,6 +37,11 @@ import library "shapes";
 inline Cpp '''c++
 int TakePoint(Carbon::Point point);
 Carbon::Point MakePoint(int x);
+int TakeWeight(Carbon::Weight weight, int n);
+Carbon::Weight MakeWeight(int x);
+int CallWithWeight(Carbon::Weight weight, int n) {
+  return TakeWeight(weight, n);
+}
 int TakeNamed(Carbon::Named named);
 Carbon::Named MakeNamed(int n);
 ''';
@@ -50,5 +57,7 @@ fn Run() -> i32 {
   Core.Print(Cpp.TakePoint(Cpp.MakePoint(5)));
   Core.Print(Cpp.TakeNamed(GetNamed()));
   Core.Print(Cpp.TakeNamed(Cpp.MakeNamed(5)));
+  Core.Print(Cpp.TakeWeight({.x = 3.5, .w = 3.0}, 3));
+  Core.Print(Cpp.CallWithWeight(Cpp.MakeWeight(5), 2));
   return 0;
 }

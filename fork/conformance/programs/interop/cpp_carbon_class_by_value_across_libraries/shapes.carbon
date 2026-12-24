@@ -19,6 +19,8 @@ struct Tracked {
 ''';
 
 class Point { var x: i32; var y: i32; }
+// This has padding at the end, in the half that also holds `w`.
+class Weight { var x: f64; var w: f32; }
 class Named {
   var place: Point;
   var tracked: Cpp.Tracked;
@@ -27,6 +29,10 @@ class Named {
 inline Cpp '''c++
 int TakePoint(Carbon::Point point) { return point.x * 10 + point.y; }
 Carbon::Point MakePoint(int x) { return {x, x + 1}; }
+int TakeWeight(Carbon::Weight weight, int n) {
+  return static_cast<int>(weight.x * 100 + weight.w * 10) + n;
+}
+Carbon::Weight MakeWeight(int x) { return {x + 0.5, x + 0.25f}; }
 int TakeNamed(Carbon::Named named) {
   return named.place.y * 10 + named.tracked.Id();
 }
@@ -37,5 +43,7 @@ Carbon::Named MakeNamed(int n) { return {{n, n + 1}, Tracked(n + 2)}; }
 fn Sum() -> i32 {
   var point: Point = {.x = 1, .y = 2};
   var named: Named = {.place = {.x = 1, .y = 2}, .tracked = Cpp.Tracked.Tracked(3)};
-  return point.x + point.y + named.tracked.Id();
+  var weight: Weight = {.x = 1.0, .w = 2.0};
+  return point.x + point.y + named.tracked.Id() +
+         Cpp.TakeWeight(weight, -120);
 }

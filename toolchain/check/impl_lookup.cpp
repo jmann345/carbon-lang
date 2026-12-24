@@ -46,7 +46,7 @@ static auto IsFinalWitness(Context& context, SemIR::InstId inst_id) -> bool {
 }
 
 // Returns IRs which are allowed to define an `impl` involving the arguments.
-// This is limited by the orphan rule.
+// This is limited by the orphan rule, which looks at the same names.
 static auto FindAssociatedImportIRs(
     Context& context, SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface)
@@ -81,100 +81,15 @@ static auto FindAssociatedImportIRs(
     }
   };
 
-  llvm::SmallVector<SemIR::InstId> worklist;
-
-  // Push the contents of an instruction block onto our worklist.
-  auto push_block = [&](SemIR::InstBlockId block_id) {
-    if (block_id.has_value()) {
-      llvm::append_range(worklist, context.inst_blocks().Get(block_id));
-    }
-  };
-
-  // Add the arguments of a specific to the worklist.
-  auto push_args = [&](SemIR::SpecificId specific_id) {
-    if (specific_id.has_value()) {
-      push_block(context.specifics().Get(specific_id).args_id);
-    }
-  };
-
-  worklist.push_back(context.constant_values().GetInstId(query_self_const_id));
-  add_entity(context.interfaces().Get(query_specific_interface.interface_id));
-  push_args(query_specific_interface.specific_id);
-
-  while (!worklist.empty()) {
-    auto inst_id = worklist.pop_back_val();
-
-    // Visit the operands of the constant.
-    auto inst = context.insts().Get(inst_id);
-    for (auto arg : {inst.arg0_and_kind(), inst.arg1_and_kind()}) {
-      CARBON_KIND_SWITCH(arg) {
-        case CARBON_KIND(SemIR::InstId inst_id): {
-          if (inst_id.has_value()) {
-            worklist.push_back(inst_id);
-          }
-          break;
-        }
-        case CARBON_KIND(SemIR::TypeInstId inst_id): {
-          if (inst_id.has_value()) {
-            worklist.push_back(inst_id);
-          }
-          break;
-        }
-        case CARBON_KIND(SemIR::InstBlockId inst_block_id): {
-          push_block(inst_block_id);
-          break;
-        }
-        case CARBON_KIND(SemIR::ClassId class_id): {
-          add_entity(context.classes().Get(class_id));
-          break;
-        }
-        case CARBON_KIND(SemIR::InterfaceId interface_id): {
-          add_entity(context.interfaces().Get(interface_id));
-          break;
-        }
-        case CARBON_KIND(SemIR::DeclaredFacetTypeId declared_facet_type_id): {
-          const auto& declared_facet_type =
-              context.declared_facet_types().Get(declared_facet_type_id);
-          for (const auto& impl : declared_facet_type.extend_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
-          }
-          for (const auto& impl : declared_facet_type.self_impls_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
-          }
-          break;
-        }
-        case CARBON_KIND(SemIR::FunctionId function_id): {
-          add_entity(context.functions().Get(function_id));
-          break;
-        }
-        case CARBON_KIND(SemIR::SpecificId specific_id): {
-          push_args(specific_id);
-          break;
-        }
-        case CARBON_KIND(SemIR::ClangFunctionPointerTypeId _): {
-          // C++ function pointer types aren't actually members of the `Cpp`
-          // package, because they don't have declarations in C++, or even names
-          // as such. However, they need to be associated with `ImportIRId::Cpp`
-          // in order for impl lookup to find their implementations of core
-          // interfaces like `Copy`.
-          //
-          // TODO: we can probably avoid this special case (and many others) by
-          // mapping C++ function pointers to instances of a parameterized
-          // prelude type, which can implement interfaces like `Copy` using
-          // builtins. However, that prelude type will need to take the
-          // parameter and return types as generic parameters, so we can't do
-          // that until we support variadics.
+  VisitNamesInTypeStructure(
+      context, context.constant_values().GetInstId(query_self_const_id),
+      query_specific_interface, [&](const SemIR::EntityWithParamsBase* entity) {
+        if (entity) {
+          add_entity(*entity);
+        } else {
           result.push_back(SemIR::ImportIRId::Cpp);
-          break;
         }
-        default: {
-          break;
-        }
-      }
-    }
-  }
+      });
 
   // Deduplicate.
   llvm::sort(result, [](SemIR::ImportIRId a, SemIR::ImportIRId b) {

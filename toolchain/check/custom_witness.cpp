@@ -1053,10 +1053,8 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id)
   return false;
 }
 
-// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
-// that is declared outside of package `Core`.
-static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
-                               SemIR::ClassType class_type) -> bool {
+auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                        SemIR::ClassType class_type) -> bool {
   // Most classes have no such impl, and need no lookup.
   if (!HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
                          /*outside_core_only=*/true)) {

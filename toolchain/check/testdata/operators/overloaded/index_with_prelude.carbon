@@ -40,6 +40,17 @@ class C {
 
 impl (C, C) as Core.IndexWith(Core.IntLiteral) where .ElementType = C {
   fn At(self, unused subscript: Core.IntLiteral) -> C {
+    // CHECK:STDERR:        ╭─┤ overloaded_builtin.carbon:[[@LINE+11]]:12
+    // CHECK:STDERR:        │ class C {
+    // CHECK:STDERR:        · ────┬────
+    // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `C` has none
+    // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     return self.0;
+    // CHECK:STDERR:        ·            ━━━┳━━
+    // CHECK:STDERR:        ·               ┗━━┫ error: cannot copy value of type `C` [CopyOfUncopyableType]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     return self.0;
   }
 }
@@ -351,8 +362,9 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %IndexWith.facet.b51: %IndexWith.type.3bc = facet_value %tuple.type.748, (%IndexWith.impl_witness.2ab) [concrete]
 // CHECK:STDOUT:   %IndexWith.WithSelf.At.type.0f4: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(Core.IntLiteral, %IndexWith.facet.b51) [concrete]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %empty_tuple.4db: %C = tuple_value () [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %s.patt: %pattern_type.8b4 = value_binding_pattern s [concrete]
+// CHECK:STDOUT:   %empty_tuple.4db: %C = tuple_value () [concrete]
 // CHECK:STDOUT:   %tuple.adf: %tuple.type.748 = tuple_value (%empty_tuple.4db, %empty_tuple.4db) [concrete]
 // CHECK:STDOUT:   %e.patt: %pattern_type.98b = value_binding_pattern e [concrete]
 // CHECK:STDOUT:   %IndirectIndexWith.type.841: type = generic_interface_type @IndirectIndexWith [concrete]
@@ -364,6 +376,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .IndexWith = %Core.IndexWith
 // CHECK:STDOUT:     .IntLiteral = %Core.IntLiteral
+// CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .IndirectIndexWith = %Core.IndirectIndexWith
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
@@ -373,6 +386,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %Core.ElementType.d7a: type = import_ref Core//prelude/operators/index, ElementType, loaded [concrete = %ElementType]
 // CHECK:STDOUT:   %Core.IntLiteral: type = import_ref Core//prelude/types/int_literal, IntLiteral, loaded [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType [concrete] {}
+// CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.IndirectIndexWith: %IndirectIndexWith.type.841 = import_ref Core//prelude/operators/index, IndirectIndexWith, loaded [concrete = constants.%IndirectIndexWith.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -413,18 +427,18 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @tuple.type.as.IndexWith.impl.%.loc8_11.2, @IndexWith, @IndexWith(Core.IntLiteral) [symbolic_self = constants.%.a1a]
-// CHECK:STDOUT:   %.loc14_13.1: type = splice_block %.loc14_13.3 [concrete = constants.%tuple.type.748] {
-// CHECK:STDOUT:     %C.ref.loc14_9: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %C.ref.loc14_12: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %.loc14_13.2: %tuple.type.315 = tuple_literal (%C.ref.loc14_9, %C.ref.loc14_12) [concrete = constants.%tuple.4bf]
-// CHECK:STDOUT:     %.loc14_13.3: type = converted %.loc14_13.2, constants.%tuple.type.748 [concrete = constants.%tuple.type.748]
+// CHECK:STDOUT:   %.loc25_13.1: type = splice_block %.loc25_13.3 [concrete = constants.%tuple.type.748] {
+// CHECK:STDOUT:     %C.ref.loc25_9: type = name_ref C, %C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %C.ref.loc25_12: type = name_ref C, %C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %.loc25_13.2: %tuple.type.315 = tuple_literal (%C.ref.loc25_9, %C.ref.loc25_12) [concrete = constants.%tuple.4bf]
+// CHECK:STDOUT:     %.loc25_13.3: type = converted %.loc25_13.2, constants.%tuple.type.748 [concrete = constants.%tuple.type.748]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %s: %tuple.type.748 = wrapper_binding s, @__global_init.%.loc14_34.2
+// CHECK:STDOUT:   %s: %tuple.type.748 = wrapper_binding s, @__global_init.%.loc25_34.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %s.patt: %pattern_type.8b4 = value_binding_pattern s [concrete = constants.%s.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %C.ref.loc15: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %e: %C = wrapper_binding e, @__global_init.%.loc15_15.5
+// CHECK:STDOUT:   %C.ref.loc26: type = name_ref C, %C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %e: %C = wrapper_binding e, @__global_init.%.loc26_15.5
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %e.patt: %pattern_type.98b = value_binding_pattern e [concrete = constants.%e.patt]
 // CHECK:STDOUT:   }
@@ -480,40 +494,36 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %self.ref: %tuple.type.748 = name_ref self, %self
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:   %tuple.elem0: %C = tuple_access %self.ref, element0
-// CHECK:STDOUT:   %.loc10_18.1: %empty_tuple.type = as_compatible %tuple.elem0
-// CHECK:STDOUT:   %.loc10_18.2: init %empty_tuple.type = tuple_init () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %.loc10_18.3: init %C = as_compatible %.loc10_18.2 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc10_18.4: init %C = converted %tuple.elem0, %.loc10_18.3 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   return %.loc10_18.4
+// CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc14_19: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %C.ref.loc14_24: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %empty_tuple.loc14_19: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %.loc14_21.1: %C = as_compatible %empty_tuple.loc14_19 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc14_21.2: %C = converted %.loc14_19, %.loc14_21.1 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc14_28: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %C.ref.loc14_33: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %empty_tuple.loc14_28: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %.loc14_30.1: %C = as_compatible %empty_tuple.loc14_28 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc14_30.2: %C = converted %.loc14_28, %.loc14_30.1 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc14_34.1: %tuple.type.748 = tuple_literal (%.loc14_21.2, %.loc14_30.2) [concrete = constants.%tuple.adf]
-// CHECK:STDOUT:   %tuple: %tuple.type.748 = tuple_value (%.loc14_21.2, %.loc14_30.2) [concrete = constants.%tuple.adf]
-// CHECK:STDOUT:   %.loc14_34.2: %tuple.type.748 = converted %.loc14_34.1, %tuple [concrete = constants.%tuple.adf]
+// CHECK:STDOUT:   %.loc25_19: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple.af4]
+// CHECK:STDOUT:   %C.ref.loc25_24: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %empty_tuple.loc25_19: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
+// CHECK:STDOUT:   %.loc25_21.1: %C = as_compatible %empty_tuple.loc25_19 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc25_21.2: %C = converted %.loc25_19, %.loc25_21.1 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc25_28: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple.af4]
+// CHECK:STDOUT:   %C.ref.loc25_33: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %empty_tuple.loc25_28: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
+// CHECK:STDOUT:   %.loc25_30.1: %C = as_compatible %empty_tuple.loc25_28 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc25_30.2: %C = converted %.loc25_28, %.loc25_30.1 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc25_34.1: %tuple.type.748 = tuple_literal (%.loc25_21.2, %.loc25_30.2) [concrete = constants.%tuple.adf]
+// CHECK:STDOUT:   %tuple: %tuple.type.748 = tuple_value (%.loc25_21.2, %.loc25_30.2) [concrete = constants.%tuple.adf]
+// CHECK:STDOUT:   %.loc25_34.2: %tuple.type.748 = converted %.loc25_34.1, %tuple [concrete = constants.%tuple.adf]
 // CHECK:STDOUT:   %s.global_ref: %tuple.type.748 = global_ref file.%s
 // CHECK:STDOUT:   %s.ref: %tuple.type.748 = name_ref s, %s.global_ref
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:   %impl.elem1: %.1ab = impl_witness_access constants.%IndexWith.impl_witness.2ab, element1 [concrete = constants.%tuple.type.as.IndexWith.impl.At]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %s.ref, %impl.elem1
 // CHECK:STDOUT:   %tuple.type.as.IndexWith.impl.At.call: init %C = call %bound_method(%s.ref, %int_0)
-// CHECK:STDOUT:   %.loc15_15.1: init %empty_tuple.type = as_compatible %tuple.type.as.IndexWith.impl.At.call
-// CHECK:STDOUT:   %.loc15_15.2: ref %empty_tuple.type = temporary_storage
-// CHECK:STDOUT:   %.loc15_15.3: ref %empty_tuple.type = temporary %.loc15_15.2, %.loc15_15.1
-// CHECK:STDOUT:   %empty_tuple.loc15: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
-// CHECK:STDOUT:   %.loc15_15.4: %C = as_compatible %empty_tuple.loc15 [concrete = constants.%empty_tuple.4db]
-// CHECK:STDOUT:   %.loc15_15.5: %C = converted %tuple.type.as.IndexWith.impl.At.call, %.loc15_15.4 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc26_15.1: init %empty_tuple.type = as_compatible %tuple.type.as.IndexWith.impl.At.call
+// CHECK:STDOUT:   %.loc26_15.2: ref %empty_tuple.type = temporary_storage
+// CHECK:STDOUT:   %.loc26_15.3: ref %empty_tuple.type = temporary %.loc26_15.2, %.loc26_15.1
+// CHECK:STDOUT:   %empty_tuple.loc26: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
+// CHECK:STDOUT:   %.loc26_15.4: %C = as_compatible %empty_tuple.loc26 [concrete = constants.%empty_tuple.4db]
+// CHECK:STDOUT:   %.loc26_15.5: %C = converted %tuple.type.as.IndexWith.impl.At.call, %.loc26_15.4 [concrete = constants.%empty_tuple.4db]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

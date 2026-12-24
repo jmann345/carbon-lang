@@ -39,6 +39,19 @@ class C {
 
 impl C as J where .U = C {
   //@dump-sem-ir-begin
+  // CHECK:STDERR:        ╭─┤ associated_type_in_method_signature.carbon:[[@LINE+13]]:41
+  // CHECK:STDERR:        │ class C {
+  // CHECK:STDERR:        · ───┬─────
+  // CHECK:STDERR:        ·    ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `Self` has none
+  // CHECK:STDERR:        ·       │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F(self, unused u: C) -> C { return self; }
+  // CHECK:STDERR:        ·                                         ┳━━━
+  // CHECK:STDERR:        ·                                         ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·                                            ┃        `Self`
+  // CHECK:STDERR:        ·                                            ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn F(self, unused u: C) -> C { return self; }
   //@dump-sem-ir-end
 }
@@ -386,6 +399,19 @@ class C2 {
 }
 
 impl C2 as J2 where .U2 = C2 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_self_period_associated_type.carbon:[[@LINE+13]]:43
+  // CHECK:STDERR:        │ class C2 {
+  // CHECK:STDERR:        · ───┬──────
+  // CHECK:STDERR:        ·    ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `Self` has none
+  // CHECK:STDERR:        ·       │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F(self, unused z: C2) -> C2 { return self; }
+  // CHECK:STDERR:        ·                                           ┳━━━
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·                                              ┃        `Self`
+  // CHECK:STDERR:        ·                                              ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn F(self, unused z: C2) -> C2 { return self; }
 }
 
@@ -550,7 +576,7 @@ fn F() {
 // CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.510: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.Negate.impl.Op.03e: %Int.as.Negate.impl.Op.type.510 = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Negate.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Negate.impl.Op.03e, @Int.as.Negate.impl.Op(%int_32) [concrete]
-// CHECK:STDOUT:   %.d8c: type = fn_type_with_self_type %J.WithSelf.F.type.72f, %J.facet.088 [concrete]
+// CHECK:STDOUT:   %.d8c4: type = fn_type_with_self_type %J.WithSelf.F.type.72f, %J.facet.088 [concrete]
 // CHECK:STDOUT:   %int_40.f80: Core.IntLiteral = int_value 40 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -567,8 +593,6 @@ fn F() {
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_40.f80, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_40.f9c: %i32 = int_value 40 [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %J.impl_witness.3b5: <witness> = impl_witness @C.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %self.param_patt.303: %pattern_type.98b = value_param_pattern [concrete]
@@ -583,7 +607,6 @@ fn F() {
 // CHECK:STDOUT:   %J.facet.97a: %J.type = facet_value %C, (%J.impl_witness.3b5) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.type.bb4: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.97a) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.f55: %J.WithSelf.F.type.bb4 = struct_value () [concrete]
-// CHECK:STDOUT:   %C.val: %C = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -673,15 +696,15 @@ fn F() {
 // CHECK:STDOUT:     %u.param_patt: %pattern_type.98b = value_param_pattern [concrete = constants.%u.param_patt.162]
 // CHECK:STDOUT:     %u.patt: %pattern_type.98b = wrapper_binding_pattern u, %u.param_patt [concrete = constants.%u.patt.05f]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.98b = out_param_pattern [concrete = constants.%return.param_patt.89a]
-// CHECK:STDOUT:     %return.patt: %pattern_type.98b = return_slot_pattern %return.param_patt, %C.ref.loc29_30 [concrete = constants.%return.patt.e4a]
+// CHECK:STDOUT:     %return.patt: %pattern_type.98b = return_slot_pattern %return.param_patt, %C.ref.loc42_30 [concrete = constants.%return.patt.e4a]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %C.ref.loc29_30: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %.loc29_30: Core.Form = init_form %C.ref.loc29_30 [concrete = constants.%.a44]
+// CHECK:STDOUT:     %C.ref.loc42_30: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %.loc42: Core.Form = init_form %C.ref.loc42_30 [concrete = constants.%.a44]
 // CHECK:STDOUT:     %self.param: %C = value_param call_param0
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, @C.as.J.impl.%C.ref.loc27_6 [concrete = constants.%C]
 // CHECK:STDOUT:     %self: %C = wrapper_binding self, %self.param
 // CHECK:STDOUT:     %u.param: %C = value_param call_param1
-// CHECK:STDOUT:     %C.ref.loc29_24: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %C.ref.loc42_24: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %u: %C = wrapper_binding u, %u.param
 // CHECK:STDOUT:     %return.param: ref %C = out_param call_param2
 // CHECK:STDOUT:     %return: ref %C = return_slot %return.param
@@ -729,7 +752,7 @@ fn F() {
 // CHECK:STDOUT:   %x.ref: %empty_tuple.type = name_ref x, %x
 // CHECK:STDOUT:   %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:   %F.ref: %J.assoc_type = name_ref F, @J.WithSelf.%assoc1 [concrete = constants.%assoc1.8e6]
-// CHECK:STDOUT:   %impl.elem1: %.d8c = impl_witness_access constants.%J.impl_witness.4c1, element1 [concrete = constants.%empty_tuple.type.as.J.impl.F]
+// CHECK:STDOUT:   %impl.elem1: %.d8c4 = impl_witness_access constants.%J.impl_witness.4c1, element1 [concrete = constants.%empty_tuple.type.as.J.impl.F]
 // CHECK:STDOUT:   %bound_method.loc18_11: <bound method> = bound_method %x.ref, %impl.elem1
 // CHECK:STDOUT:   %int_40: Core.IntLiteral = int_value 40 [concrete = constants.%int_40.f80]
 // CHECK:STDOUT:   %impl.elem0: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
@@ -746,11 +769,7 @@ fn F() {
 // CHECK:STDOUT: fn @C.as.J.impl.F(%self.param: %C, %u.param: %C) -> out %return.param: %C {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %self.ref: %C = name_ref self, %self
-// CHECK:STDOUT:   %.loc29_45.1: %empty_struct_type = as_compatible %self.ref
-// CHECK:STDOUT:   %.loc29_45.2: init %empty_struct_type = struct_init () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc29_45.3: init %C = as_compatible %.loc29_45.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc29_45.4: init %C = converted %self.ref, %.loc29_45.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:   return %.loc29_45.4
+// CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J.WithSelf(constants.%Self.76c) {

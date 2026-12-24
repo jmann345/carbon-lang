@@ -89,6 +89,11 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
 // check/class.cpp).
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
 
+// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
+// that is declared outside of package `Core`.
+auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                        SemIR::ClassType class_type) -> bool;
+
 // Returns true if copying the bytes of an object of the given concrete,
 // complete type copies the object, and destroying the object does nothing: the
 // type is trivially copyable as defined in docs/design/unions.md, "Trivially

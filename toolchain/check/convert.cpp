@@ -22,6 +22,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -2461,6 +2462,45 @@ static auto DiagnoseConversionFailureToConstraintValue(
   }
 }
 
+// Returns whether an initialization from `value_id`, whose class adapts the
+// tuple or struct type `foundation_type_id`, copies its elements. Otherwise the
+// class has to say how its objects are copied: an adapter has no `Core.Copy` of
+// its own accord.
+static auto IsAdapterCopiedByElements(Context& context, SemIR::LocId loc_id,
+                                      SemIR::InstId value_id,
+                                      SemIR::TypeId foundation_type_id)
+    -> bool {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(
+      context.insts().Get(value_id).type_id());
+
+  // `t as Adapter`, where `t` is the tuple or struct, copies `t`. There is no
+  // object of the class yet.
+  while (true) {
+    if (auto converted = context.insts().TryGetAs<SemIR::Converted>(value_id)) {
+      value_id = converted->result_id;
+    }
+    auto cast = context.insts().TryGetAs<SemIR::AsCompatible>(value_id);
+    if (!cast) {
+      break;
+    }
+    value_id = cast->source_id;
+    if (context.types().GetUnqualifiedType(
+            context.insts().Get(value_id).type_id()) == foundation_type_id) {
+      return true;
+    }
+  }
+
+  // With `extend adapt`, the lookup of an `impl` goes on to the adapted type.
+  // TODO: Impl lookup should do that itself. It would also hold in a generic,
+  // and for an adapter of another type.
+  return class_type &&
+         !context.name_scopes()
+              .Get(context.classes().Get(class_type->class_id).scope_id)
+              .extended_scopes()
+              .empty() &&
+         !IsCopiedByUserImpl(context, loc_id, *class_type);
+}
+
 static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId value_id,
                                      ConversionTarget target) -> SemIR::InstId {
@@ -2531,9 +2571,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     //
     // If a class adapts a tuple or struct, we convert each of its parts when
     // there's no other conversion going on (the source and target types are the
-    // same). To do so, we have to insert a conversion of the value up to the
-    // foundation and back down, and a conversion of the initializing object if
-    // there is one.
+    // same), unless the class has to say how it is copied. To do so, we have to
+    // insert a conversion of the value up to the foundation and back down, and
+    // a conversion of the initializing object if there is one.
     //
     // Implementation note: We do the conversion through a call to
     // PerformBuiltinConversion() call rather than a Convert() call to avoid
@@ -2544,7 +2584,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
             context.types().GetTransitiveAdaptedType(value_type_id);
         foundation_type_id != value_type_id &&
         context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
-            foundation_type_id)) {
+            foundation_type_id) &&
+        (!target.is_initializer() || SemIR::IsInitializerCategory(value_cat) ||
+         IsAdapterCopiedByElements(context, loc_id, value_id,
+                                   foundation_type_id))) {
       auto foundation_value_id = AddInst<SemIR::AsCompatible>(
           context, loc_id,
           {.type_id = foundation_type_id, .source_id = value_id});
@@ -3020,8 +3063,22 @@ static auto PerformCopy(Context& context, SemIR::LocId loc_id,
       target.diagnose, [&] {
         CARBON_DIAGNOSTIC(CopyOfUncopyableType, Error,
                           "cannot copy value of type {0}", TypeOfInstId);
-        return context.emitter().Build(expr_loc_id, CopyOfUncopyableType,
-                                       expr_id);
+        auto diag =
+            context.emitter().Build(expr_loc_id, CopyOfUncopyableType, expr_id);
+        auto type_id = context.insts().Get(expr_id).type_id();
+        if (auto class_type =
+                context.types().TryGetAs<SemIR::ClassType>(type_id);
+            class_type && context.types().GetAdaptedType(type_id).has_value()) {
+          CARBON_DIAGNOSTIC_LABEL(
+              AdapterWithoutCopy,
+              "an adapter is copied by its own `impl as Core.Copy`, and {0} "
+              "has none",
+              TypeOfInstId);
+          diag.Attach(
+              context.classes().Get(class_type->class_id).latest_decl_id(),
+              AdapterWithoutCopy, expr_id);
+        }
+        return diag;
       });
   return copy_id;
 }

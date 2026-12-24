@@ -27,6 +27,41 @@ class C(T: Z) {
 }
 
 fn Make[T: Z](unused t: T, e: E = {} as E) -> C(T) {
+  // CHECK:STDERR:        ╭─┤ generic_fn_concrete_default.carbon:[[@LINE+35]]:16
+  // CHECK:STDERR:        │ class E { adapt {}; }
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `E` has none
+  // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return {.e = e} as C(T);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: cannot copy value of type `E` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ generic_fn_concrete_default.carbon:[[@LINE-12]]:1
+  // CHECK:STDERR:        │ class E { adapt {}; }
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `E` has none
+  // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ fn Make[T: Z](unused t: T, e: E = {} as E) -> C(T) {
+  // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot copy value of type `E`
+  // CHECK:STDERR:        ·                              ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ generic_fn_concrete_default.carbon:[[@LINE-24]]:1
+  // CHECK:STDERR:        │ class E { adapt {}; }
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `E` has none
+  // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ fn Make[T: Z](unused t: T, e: E = {} as E) -> C(T) {
+  // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot copy value of type `E`
+  // CHECK:STDERR:        ·                              ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return {.e = e} as C(T);
 }
 

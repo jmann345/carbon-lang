@@ -26,6 +26,17 @@ class C(T: Z) {
 
 //@dump-sem-ir-begin
 fn Make(generic T: Z, unused t: T, d: D = {} as D) -> C(T) {
+  // CHECK:STDERR:        ╭─┤ generic_fn_specific_param.carbon:[[@LINE+11]]:16
+  // CHECK:STDERR:        │ class D { adapt {}; }
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `D` has none
+  // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return {.d = d} as C(T);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: cannot copy value of type `D` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return {.d = d} as C(T);
 }
 
@@ -73,7 +84,6 @@ fn G() {
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.1fc: <witness> = require_complete_type %T.as_type.e73 [symbolic]
 // CHECK:STDOUT:   %require_complete.f18: <witness> = require_complete_type %C.18b [symbolic]
-// CHECK:STDOUT:   %C.val.83a: %C.18b = struct_value (%D.val) [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.16f: type = class_type @C, @C(%Z.facet) [concrete]
@@ -87,7 +97,6 @@ fn G() {
 // CHECK:STDOUT:   %return.param_patt.7ff: %pattern_type.fc4 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.3f4: %pattern_type.fc4 = return_slot_pattern %return.param_patt.7ff, %C.16f [concrete]
 // CHECK:STDOUT:   %Make.specific_fn: <specific function> = specific_function %Make, @Make(%Z.facet) [concrete]
-// CHECK:STDOUT:   %C.val.267: %C.16f = struct_value (%D.val) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -109,7 +118,7 @@ fn G() {
 // CHECK:STDOUT:     %C.ref.loc15: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %T.ref.loc15_57: %Z.type = name_ref T, %T.loc15_18.2 [symbolic = %T.loc15_18.1 (constants.%T.b24)]
 // CHECK:STDOUT:     %C.loc15_58.2: type = class_type @C, @C(constants.%T.b24) [symbolic = %C.loc15_58.1 (constants.%C.18b)]
-// CHECK:STDOUT:     %.loc15_58.3: Core.Form = init_form %C.loc15_58.2 [symbolic = %.loc15_58.2 (constants.%.9c1)]
+// CHECK:STDOUT:     %.loc15_58.2: Core.Form = init_form %C.loc15_58.2 [symbolic = %.loc15_58.1 (constants.%.9c1)]
 // CHECK:STDOUT:     %.loc15_20: type = splice_block %Z.ref [concrete = constants.%Z.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
@@ -139,7 +148,7 @@ fn G() {
 // CHECK:STDOUT:   %t.param_patt.loc15_31.2: @Make.%pattern_type.loc15_31 (%pattern_type.318) = value_param_pattern [symbolic = %t.param_patt.loc15_31.2 (constants.%t.param_patt.e14)]
 // CHECK:STDOUT:   %t.patt.loc15_31.2: @Make.%pattern_type.loc15_31 (%pattern_type.318) = wrapper_binding_pattern t, %t.param_patt.loc15_31.2 [symbolic = %t.patt.loc15_31.2 (constants.%t.patt.880)]
 // CHECK:STDOUT:   %C.loc15_58.1: type = class_type @C, @C(%T.loc15_18.1) [symbolic = %C.loc15_58.1 (constants.%C.18b)]
-// CHECK:STDOUT:   %.loc15_58.2: Core.Form = init_form %C.loc15_58.1 [symbolic = %.loc15_58.2 (constants.%.9c1)]
+// CHECK:STDOUT:   %.loc15_58.1: Core.Form = init_form %C.loc15_58.1 [symbolic = %.loc15_58.1 (constants.%.9c1)]
 // CHECK:STDOUT:   %pattern_type.loc15_58: type = pattern_type %C.loc15_58.1 [symbolic = %pattern_type.loc15_58 (constants.%pattern_type.50a)]
 // CHECK:STDOUT:   %return.param_patt.loc15_58.2: @Make.%pattern_type.loc15_58 (%pattern_type.50a) = out_param_pattern [symbolic = %return.param_patt.loc15_58.2 (constants.%return.param_patt.801)]
 // CHECK:STDOUT:   %return.patt.loc15_52.2: @Make.%pattern_type.loc15_58 (%pattern_type.50a) = return_slot_pattern %return.param_patt.loc15_58.2, %C.loc15_58.1 [symbolic = %return.patt.loc15_52.2 (constants.%return.patt.268)]
@@ -147,66 +156,55 @@ fn G() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc15_31: <witness> = require_complete_type %T.as_type.loc15_33.1 [symbolic = %require_complete.loc15_31 (constants.%require_complete.1fc)]
 // CHECK:STDOUT:   %require_complete.loc15_52: <witness> = require_complete_type %C.loc15_58.1 [symbolic = %require_complete.loc15_52 (constants.%require_complete.f18)]
-// CHECK:STDOUT:   %C.val: @Make.%C.loc15_58.1 (%C.18b) = struct_value (constants.%D.val) [symbolic = %C.val (constants.%C.val.83a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @Make.%T.as_type.loc15_33.1 (%T.as_type.e73), %d.param: %D) -> out %return.param: @Make.%C.loc15_58.1 (%C.18b) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %d.ref: %D = name_ref d, %d
-// CHECK:STDOUT:     %.loc16_17.1: %struct_type.d.67c = struct_literal (%d.ref)
-// CHECK:STDOUT:     %C.ref.loc16: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
-// CHECK:STDOUT:     %T.ref.loc16: %Z.type = name_ref T, %T.loc15_18.2 [symbolic = %T.loc15_18.1 (constants.%T.b24)]
-// CHECK:STDOUT:     %C.loc16: type = class_type @C, @C(constants.%T.b24) [symbolic = %C.loc15_58.1 (constants.%C.18b)]
-// CHECK:STDOUT:     %.loc16_17.2: %empty_struct_type = as_compatible %d.ref
-// CHECK:STDOUT:     %.loc15_58.1: ref @Make.%C.loc15_58.1 (%C.18b) = splice_block %return.param {}
-// CHECK:STDOUT:     %.loc16_17.3: ref %D = class_element_access %.loc15_58.1, element0
-// CHECK:STDOUT:     %.loc16_17.4: ref %empty_struct_type = as_compatible %.loc16_17.3
-// CHECK:STDOUT:     %.loc16_17.5: init %empty_struct_type to %.loc16_17.4 = struct_init () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %.loc16_17.6: init %D = as_compatible %.loc16_17.5 [concrete = constants.%D.val]
-// CHECK:STDOUT:     %.loc16_17.7: init %D = converted %d.ref, %.loc16_17.6 [concrete = constants.%D.val]
-// CHECK:STDOUT:     %.loc16_17.8: init %D to %.loc16_17.3 = in_place_init %.loc16_17.7 [concrete = constants.%D.val]
-// CHECK:STDOUT:     %.loc16_17.9: init @Make.%C.loc15_58.1 (%C.18b) to %.loc15_58.1 = class_init (%.loc16_17.8) [symbolic = %C.val (constants.%C.val.83a)]
-// CHECK:STDOUT:     %.loc16_19: init @Make.%C.loc15_58.1 (%C.18b) = converted %.loc16_17.1, %.loc16_17.9 [symbolic = %C.val (constants.%C.val.83a)]
-// CHECK:STDOUT:     return %.loc16_19 to %return.param
+// CHECK:STDOUT:     %.loc27: %struct_type.d.67c = struct_literal (%d.ref)
+// CHECK:STDOUT:     %C.ref.loc27: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
+// CHECK:STDOUT:     %T.ref.loc27: %Z.type = name_ref T, %T.loc15_18.2 [symbolic = %T.loc15_18.1 (constants.%T.b24)]
+// CHECK:STDOUT:     %C.loc27: type = class_type @C, @C(constants.%T.b24) [symbolic = %C.loc15_58.1 (constants.%C.18b)]
+// CHECK:STDOUT:     return <error> to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %E.ref.loc20_22: type = name_ref E, file.%E.decl [concrete = constants.%E]
-// CHECK:STDOUT:   %.loc20_26: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %E.ref.loc20_31: type = name_ref E, file.%E.decl [concrete = constants.%E]
+// CHECK:STDOUT:   %E.ref.loc31_22: type = name_ref E, file.%E.decl [concrete = constants.%E]
+// CHECK:STDOUT:   %.loc31_26: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %E.ref.loc31_31: type = name_ref E, file.%E.decl [concrete = constants.%E]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc20_28.1: %E = as_compatible %empty_struct [concrete = constants.%E.val]
-// CHECK:STDOUT:   %.loc20_28.2: %E = converted %.loc20_26, %.loc20_28.1 [concrete = constants.%E.val]
-// CHECK:STDOUT:   %Z.facet.loc20_32: %Z.type = facet_value %E.ref.loc20_22, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
-// CHECK:STDOUT:   %.loc20_32.1: %Z.type = converted %E.ref.loc20_22, %Z.facet.loc20_32 [concrete = constants.%Z.facet]
+// CHECK:STDOUT:   %.loc31_28.1: %E = as_compatible %empty_struct [concrete = constants.%E.val]
+// CHECK:STDOUT:   %.loc31_28.2: %E = converted %.loc31_26, %.loc31_28.1 [concrete = constants.%E.val]
+// CHECK:STDOUT:   %Z.facet.loc31_32: %Z.type = facet_value %E.ref.loc31_22, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
+// CHECK:STDOUT:   %.loc31_32.1: %Z.type = converted %E.ref.loc31_22, %Z.facet.loc31_32 [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %Make.specific_fn: <specific function> = specific_function %Make.ref, @Make(constants.%Z.facet) [concrete = constants.%Make.specific_fn]
-// CHECK:STDOUT:   %.loc20_32.2: ref %C.16f = temporary_storage
-// CHECK:STDOUT:   %Make.call: init %C.16f to %.loc20_32.2 = call %Make.specific_fn(%.loc20_28.2, @Make.%.loc15_46.2)
-// CHECK:STDOUT:   %.loc20_32.3: ref %C.16f = temporary %.loc20_32.2, %Make.call
-// CHECK:STDOUT:   %.loc20_32.4: %C.16f = acquire_value %.loc20_32.3
-// CHECK:STDOUT:   %.loc20_13.1: type = splice_block %C [concrete = constants.%C.16f] {
+// CHECK:STDOUT:   %.loc31_32.2: ref %C.16f = temporary_storage
+// CHECK:STDOUT:   %Make.call: init %C.16f to %.loc31_32.2 = call %Make.specific_fn(%.loc31_28.2, @Make.%.loc15_46.2)
+// CHECK:STDOUT:   %.loc31_32.3: ref %C.16f = temporary %.loc31_32.2, %Make.call
+// CHECK:STDOUT:   %.loc31_32.4: %C.16f = acquire_value %.loc31_32.3
+// CHECK:STDOUT:   %.loc31_13.1: type = splice_block %C [concrete = constants.%C.16f] {
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
-// CHECK:STDOUT:     %E.ref.loc20_12: type = name_ref E, file.%E.decl [concrete = constants.%E]
-// CHECK:STDOUT:     %Z.facet.loc20_13: %Z.type = facet_value %E.ref.loc20_12, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
-// CHECK:STDOUT:     %.loc20_13.2: %Z.type = converted %E.ref.loc20_12, %Z.facet.loc20_13 [concrete = constants.%Z.facet]
+// CHECK:STDOUT:     %E.ref.loc31_12: type = name_ref E, file.%E.decl [concrete = constants.%E]
+// CHECK:STDOUT:     %Z.facet.loc31_13: %Z.type = facet_value %E.ref.loc31_12, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
+// CHECK:STDOUT:     %.loc31_13.2: %Z.type = converted %E.ref.loc31_12, %Z.facet.loc31_13 [concrete = constants.%Z.facet]
 // CHECK:STDOUT:     %C: type = class_type @C, @C(constants.%Z.facet) [concrete = constants.%C.16f]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %_: %C.16f = wrapper_binding _, %.loc20_32.4
+// CHECK:STDOUT:   %_: %C.16f = wrapper_binding _, %.loc31_32.4
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %_.patt: %pattern_type.fc4 = value_binding_pattern _ [concrete = constants.%_.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_32.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.2(%self.param: ref %D) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_32.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.3(%self.param: ref %struct_type.d.67c) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_32.3(%self.param: ref %struct_type.d.67c) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_32.4(%self.param: ref %C.16f) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_32.4(%self.param: ref %C.16f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Make(constants.%T.b24) {
 // CHECK:STDOUT:   %T.patt.loc15_18.2 => constants.%T.patt.e47
@@ -216,7 +214,7 @@ fn G() {
 // CHECK:STDOUT:   %t.param_patt.loc15_31.2 => constants.%t.param_patt.e14
 // CHECK:STDOUT:   %t.patt.loc15_31.2 => constants.%t.patt.880
 // CHECK:STDOUT:   %C.loc15_58.1 => constants.%C.18b
-// CHECK:STDOUT:   %.loc15_58.2 => constants.%.9c1
+// CHECK:STDOUT:   %.loc15_58.1 => constants.%.9c1
 // CHECK:STDOUT:   %pattern_type.loc15_58 => constants.%pattern_type.50a
 // CHECK:STDOUT:   %return.param_patt.loc15_58.2 => constants.%return.param_patt.801
 // CHECK:STDOUT:   %return.patt.loc15_52.2 => constants.%return.patt.268
@@ -230,7 +228,7 @@ fn G() {
 // CHECK:STDOUT:   %t.param_patt.loc15_31.2 => constants.%t.param_patt.307
 // CHECK:STDOUT:   %t.patt.loc15_31.2 => constants.%t.patt.404
 // CHECK:STDOUT:   %C.loc15_58.1 => constants.%C.16f
-// CHECK:STDOUT:   %.loc15_58.2 => constants.%.7e9
+// CHECK:STDOUT:   %.loc15_58.1 => constants.%.7e9
 // CHECK:STDOUT:   %pattern_type.loc15_58 => constants.%pattern_type.fc4
 // CHECK:STDOUT:   %return.param_patt.loc15_58.2 => constants.%return.param_patt.7ff
 // CHECK:STDOUT:   %return.patt.loc15_52.2 => constants.%return.patt.3f4
@@ -238,6 +236,5 @@ fn G() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc15_31 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc15_52 => constants.%complete_type.e41
-// CHECK:STDOUT:   %C.val => constants.%C.val.267
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

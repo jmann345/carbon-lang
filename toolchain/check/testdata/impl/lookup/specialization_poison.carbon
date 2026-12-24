@@ -22,24 +22,6 @@ impl forall [U: type] U as I where .T = () {
   fn F(unused self) -> () { return (); }
 }
 
-// CHECK:STDERR:        ╭─┤ fail_final_poisoned_concrete_query_in_specific.carbon:[[@LINE+18]]:24
-// CHECK:STDERR:        │ impl forall [U: type] U as I where .T = () {
-// CHECK:STDERR:        · ──────────────────────┬─────────────────────
-// CHECK:STDERR:        ·                       ╰──┤ the use had selected the `impl` here
-// CHECK:STDERR:        ·                          │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn H[W: type](v: W) -> W.(I.T) {
-// CHECK:STDERR:        ·                        ┳━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: found `impl` that would change the result of
-// CHECK:STDERR:        ·                           ┃        an earlier use of `C* as I`
-// CHECK:STDERR:        ·                           ┃        [PoisonedImplLookupConcreteResult]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ impl C* as I where .T = C {
-// CHECK:STDERR:        · ─────────────┬─────────────
-// CHECK:STDERR:        ·              ╰──┤ the use would select the `impl` here but it was not found yet
-// CHECK:STDERR:        ·                 │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn H[W: type](v: W) -> W.(I.T) {
   return v.(I.F)();
 }
@@ -52,6 +34,36 @@ fn G(p: C*) -> () {
 }
 
 impl C* as I where .T = C {
+  // CHECK:STDERR:        ╭─┤ fail_final_poisoned_concrete_query_in_specific.carbon:[[@LINE+30]]:28
+  // CHECK:STDERR:        │ class C { adapt (); }
+  // CHECK:STDERR:        · ────┬────
+  // CHECK:STDERR:        ·     ╰──┤ an adapter is copied by its own `impl as Core.Copy`, and `C` has none
+  // CHECK:STDERR:        ·        │ [AdapterWithoutCopy]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F(self) -> C { return *self; }
+  // CHECK:STDERR:        ·                            ━━┳━━
+  // CHECK:STDERR:        ·                              ┗━━┫ error: cannot copy value of type `C`
+  // CHECK:STDERR:        ·                                 ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_final_poisoned_concrete_query_in_specific.carbon:[[@LINE-24]]:24
+  // CHECK:STDERR:        │ impl forall [U: type] U as I where .T = () {
+  // CHECK:STDERR:        · ──────────────────────┬─────────────────────
+  // CHECK:STDERR:        ·                       ╰──┤ the use had selected the `impl` here
+  // CHECK:STDERR:        ·                          │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │ fn H[W: type](v: W) -> W.(I.T) {
+  // CHECK:STDERR:        ·                        ┳━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: found `impl` that would change the result of
+  // CHECK:STDERR:        ·                           ┃        an earlier use of `C* as I`
+  // CHECK:STDERR:        ·                           ┃        [PoisonedImplLookupConcreteResult]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl C* as I where .T = C {
+  // CHECK:STDERR:        · ─────────────┬─────────────
+  // CHECK:STDERR:        ·              ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·                 │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn F(self) -> C { return *self; }
 }
 

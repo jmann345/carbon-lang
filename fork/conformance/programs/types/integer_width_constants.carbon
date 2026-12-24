@@ -23,11 +23,11 @@
 //
 // As `integer_width_with_padding`, with constants: the bytes of a constant object
 // have the layout of its class, so each integer has the padding that makes its
-// size a multiple of its alignment. The file has `import Cpp` because only then
-// does the compiler use the layout that the target gives a wide integer.
+// size a multiple of its alignment. How many bytes LLVM gives a wide integer
+// depends on the target. There is no `import Cpp` here, because a file with it
+// takes the target from Clang.
 
 import Core library "io";
-import Cpp;
 
 class Widths {
   var a: i24;

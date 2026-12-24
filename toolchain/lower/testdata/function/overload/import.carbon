@@ -81,6 +81,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i32 %x) #0 !dbg !12 {
@@ -121,6 +123,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !30 {
@@ -155,6 +159,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'api_impl.carbon'
 // CHECK:STDOUT: source_filename = "api_impl.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CG:overload0.Main"()
 // CHECK:STDOUT:
@@ -171,6 +177,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'api_impl.impl.carbon'
 // CHECK:STDOUT: source_filename = "api_impl.impl.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CG:overload1.Main"(i1 %b) #0 !dbg !42 {
@@ -234,6 +242,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'extern_two_file_lib.carbon'
 // CHECK:STDOUT: source_filename = "extern_two_file_lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CD:overload0.Main"()
 // CHECK:STDOUT:
@@ -250,6 +260,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'extern_two_file.carbon'
 // CHECK:STDOUT: source_filename = "extern_two_file.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CD:overload1.Main"()
 // CHECK:STDOUT:
@@ -266,6 +278,8 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'extern_two_file.impl.carbon'
 // CHECK:STDOUT: source_filename = "extern_two_file.impl.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CD:overload1.Main"(i1 %b) #0 !dbg !72 {

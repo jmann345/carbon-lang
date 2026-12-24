@@ -164,11 +164,32 @@ static auto AppendPendingObjects(Context& context,
   }
 }
 
+// Returns the evaluated operands of a call or a literal that is not finished,
+// whose arguments or elements are the list at `list_depth`. `callee_id` is the
+// callee of a call, and otherwise `None`. It holds the object of a compound
+// member access that names a method, as in `F().(I.G)(o?)`.
+// TODO: If the access depends on a template parameter, only the specific knows
+// what it names. Then the object is not among the operands, and not destroyed.
+static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
+                            int list_depth)
+    -> llvm::SmallVector<SemIR::InstId> {
+  llvm::SmallVector<SemIR::InstId> operand_ids;
+  if (callee_id.has_value()) {
+    if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+            context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
+      operand_ids.push_back(bound_method->object_id);
+    }
+  }
+  llvm::append_range(
+      operand_ids,
+      context.param_and_arg_refs_stack().PeekBlockContents(list_depth));
+  return operand_ids;
+}
+
 // Describes the early return of the `?` that is being checked. The node stack
 // holds the evaluated operands of an unfinished expression, and a list for the
-// arguments of a call or the elements of a literal. Any other object has been
-// converted, and has a cleanup. TODO: Not so for the object of a compound
-// member access, `F().(I.G)(o?)`, which the callee holds: it is not destroyed.
+// arguments of a call or the elements of a literal. The callee of a call can
+// hold an object too. Any other one has been converted, and has a cleanup.
 //
 // What was evaluated last before the operand of the `?` is one of these
 // instructions too, or the callee of an open call. That tells the temporaries
@@ -200,8 +221,7 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
           case Parse::NodeKind::StructLiteralStart:
           case Parse::NodeKind::TupleLiteralStart:
             open_nodes.push_back(
-                {kind, llvm::to_vector(context.param_and_arg_refs_stack()
-                                           .PeekBlockContents(list_depth++))});
+                {kind, GetOpenOperands(context, inst_id, list_depth++)});
             return true;
           case Parse::NodeKind::IfExprIf:
           case Parse::NodeKind::IfExprThen:

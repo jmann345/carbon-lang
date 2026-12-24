@@ -79,9 +79,10 @@ static auto AddIndirectImportLocs(
     add_imports(steps[last].import_ir->sem_ir, last);
     ++last;
   }
-  if (last == static_cast<int>(steps.size())) {
-    return;
-  }
+  // A file only knows a library without an `import` from the files that it
+  // imports.
+  CARBON_CHECK(last < static_cast<int>(steps.size()),
+               "No imports lead to the file of an imported location");
 
   llvm::SmallVector<Step> path;
   for (int i = last; i >= 0; i = steps[i].previous) {

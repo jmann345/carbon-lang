@@ -103,8 +103,8 @@ and a known-failure program for what stays wrong.
     cache); always keep generous link timeouts in harnesses.
 -   **Parallel conformance runs need private `--out` directories** so
     scoreboards do not clobber each other.
--   **`Fork CI` runs conformance without Clang's assertions.** That toolchain is a
-    `-c opt` build. The devkit and the golden tests have the assertions, and
+-   **`Fork CI` runs conformance without Clang's assertions.** That toolchain is
+    a `-c opt` build. The devkit and the golden tests have the assertions, and
     Carbon's own `CHECK`s are in both. So a crash by an assertion of Clang or
     LLVM is no known failure: the program passes in CI. It can give wrong
     metadata or code silently there, so look at what it gives without the

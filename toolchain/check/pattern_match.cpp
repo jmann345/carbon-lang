@@ -224,6 +224,22 @@ class MatchContext {
   // Adds `entry` to the front of the worklist.
   auto AddWork(WorkItem entry) -> void { stack_.push_back(entry); }
 
+  // Adds the elements of the pattern `entry`, whose scrutinee is not known
+  // because of an error that was diagnosed. In a declaration they are still
+  // visited, so that each `var` pattern among them takes its storage.
+  auto AddWorkAfterError(State state,
+                         llvm::ArrayRef<SemIR::InstId> subpattern_ids,
+                         WorkItem entry) -> void {
+    if (!std::holds_alternative<LocalState*>(state)) {
+      return;
+    }
+    for (auto subpattern_id : llvm::reverse(subpattern_ids)) {
+      AddWork({.pattern_id = subpattern_id,
+               .work = PreWork{.scrutinee_id = SemIR::ErrorInst::InstId},
+               .allow_unmarked_ref = entry.allow_unmarked_ref});
+    }
+  }
+
   // Sets `entry.work` to `PostWork` and adds it to the front of the worklist.
   auto AddAsPostWork(WorkItem entry) -> void {
     entry.work = PostWork{};
@@ -1819,10 +1835,11 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
                             /*is_test_pass=*/false);
     return;
   }
+  auto subpattern_ids = context_.inst_blocks().Get(tuple_pattern.elements_id);
   if (tuple_pattern.type_id == SemIR::ErrorInst::TypeId) {
+    AddWorkAfterError(state, subpattern_ids, entry);
     return;
   }
-  auto subpattern_ids = context_.inst_blocks().Get(tuple_pattern.elements_id);
   if (need_subpattern_results()) {
     results_stack_.PushArray();
     AddAsPostWork(entry);
@@ -1860,6 +1877,7 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
       context_.emitter().Emit(entry.pattern_id,
                               TuplePatternSizeDoesntMatchLiteral,
                               subpattern_ids.size(), subscrutinee_ids.size());
+      AddWorkAfterError(state, subpattern_ids, entry);
       return;
     }
     add_all_subscrutinees(subscrutinee_ids);
@@ -2215,10 +2233,11 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                              /*is_test_pass=*/false);
     return;
   }
+  auto subpattern_ids = context_.inst_blocks().Get(struct_pattern.elements_id);
   if (struct_pattern.type_id == SemIR::ErrorInst::TypeId) {
+    AddWorkAfterError(state, subpattern_ids, entry);
     return;
   }
-  auto subpattern_ids = context_.inst_blocks().Get(struct_pattern.elements_id);
   if (need_subpattern_results()) {
     results_stack_.PushArray();
     AddAsPostWork(entry);
@@ -2253,6 +2272,7 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
       context_, SemIR::LocId(entry.pattern_id), scrutinee_id, expected_type_id);
 
   if (scrutinee_id == SemIR::ErrorInst::InstId) {
+    AddWorkAfterError(state, subpattern_ids, entry);
     return;
   }
 

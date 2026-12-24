@@ -102,8 +102,8 @@ static auto ExportClassToCppInDeclContext(Context& context,
   }
 
   // Put a member class in the enclosing namespace, like one that is defined
-  // outside of its class: the enclosing class can be incomplete, and an
-  // incomplete class has no list of members. Name lookup in it asks Carbon.
+  // outside of its class: the enclosing class can have no definition yet, and
+  // so no list of members. Name lookup in it asks Carbon.
   auto* lexical_context = decl_context->getEnclosingNamespaceContext();
   record_decl->setLexicalDeclContext(lexical_context);
   lexical_context->addHiddenDecl(record_decl);
@@ -242,6 +242,8 @@ static auto CreateClassTemplateSpecializationDecl(
   class_template_decl->AddSpecialization(
       class_template_specialization_decl,
       /*InsertPos=*/llvm::FoldingSetInsertToken());
+  class_template_specialization_decl->setLexicalDeclContext(
+      class_template_decl->getLexicalDeclContext());
   class_template_specialization_decl->setHasExternalLexicalStorage();
   class_template_specialization_decl->setHasExternalVisibleStorage();
 
@@ -397,6 +399,8 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
+  class_template_decl->setLexicalDeclContext(
+      record_decl->getLexicalDeclContext());
   if (isa<clang::CXXRecordDecl>(decl_context)) {
     SetCppClassMemberAccess(
         context.name_scopes().Get(class_info.parent_scope_id),
@@ -1138,14 +1142,14 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   if (!decl_context) {
     return std::nullopt;
   }
-  // Clang can only add a method to a class that has a definition.
+  // Clang can only add a method to a class that has a definition. This does
+  // nothing if the class is being completed, which can need the method.
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isBeingDefined() &&
-      context.clang_sema().RequireCompleteType(
-          GetCppLocation(context, loc_id),
-          context.ast_context().getCanonicalTagType(record_decl),
-          clang::diag::err_incomplete_member_access)) {
-    return std::nullopt;
+      record_decl && !record_decl->isCompleteDefinition()) {
+    context.ast_context().getExternalSource()->CompleteType(record_decl);
+    if (!record_decl->hasDefinition()) {
+      return std::nullopt;
+    }
   }
 
   bool export_as_constructor = false;

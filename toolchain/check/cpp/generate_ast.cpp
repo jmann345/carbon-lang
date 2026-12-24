@@ -212,10 +212,30 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
     return AddImportIRInst(context_->sem_ir(), clang_source_loc);
   }
 
+  // If the Carbon class has a base class that we can map into C++, adds that as
+  // a C++ base class, unless `class_decl` has it already.
+  auto ExportBaseClass(clang::CXXRecordDecl* class_decl,
+                       const SemIR::Class& class_info,
+                       SemIR::ClassType class_type) -> void;
+
+  // Starts the definition of `class_decl` and of each class around it that has
+  // none yet.
+  //
+  // In C++, a member class is defined inside of the enclosing class, which is
+  // being defined then and has its base classes. Clang relies on that: an
+  // access check in the member class reads the base classes of the enclosing
+  // ones. The other members of an enclosing class can be something that C++
+  // cannot have, so they are only exported when that class is completed itself.
+  auto StartDefinition(clang::CXXRecordDecl* class_decl) -> void;
+
   // For LLVM RTTI.
   static char id;
 
   Check::Context* context_;
+
+  // The classes that `CompleteType` works on now. Clang's `isBeingDefined` is
+  // also true for a class whose definition was only started.
+  llvm::SmallPtrSet<const clang::TagDecl*, 4> classes_being_completed_;
 };
 
 char CarbonExternalASTSource::id;
@@ -436,6 +456,13 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
+  // Clang completes a class before it looks into it, except for one that is
+  // being defined. That one can be a class whose definition was only started.
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && record_decl->isBeingDefined()) {
+    CompleteType(record_decl);
+  }
+
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
@@ -650,6 +677,71 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
 }
 
+auto CarbonExternalASTSource::ExportBaseClass(clang::CXXRecordDecl* class_decl,
+                                              const SemIR::Class& class_info,
+                                              SemIR::ClassType class_type)
+    -> void {
+  auto base_type_id =
+      class_info.GetBaseType(context_->sem_ir(), class_type.specific_id);
+  if (!base_type_id.has_value() || class_decl->getNumBases() != 0) {
+    return;
+  }
+  auto base_loc = GetCppLocation(*context_, SemIR::LocId(class_info.base_id));
+  auto base_type = MapToCppType(*context_, base_type_id);
+  if (!base_type.isNull() &&
+      classes_being_completed_.contains(base_type->getAsCXXRecordDecl())) {
+    // A member class can be the base class of the enclosing class. Then this is
+    // done when the enclosing class is completed.
+    return;
+  }
+  if (base_type.isNull() || !base_type->isStructureOrClassType() ||
+      context_->clang_sema().RequireCompleteType(
+          base_loc, base_type, clang::diag::err_incomplete_base_class)) {
+    return;
+  }
+  clang::CXXBaseSpecifier base(
+      base_loc, /*V=*/false, /*BC=*/true, clang::AS_public,
+      context_->ast_context().getTrivialTypeSourceInfo(base_type, base_loc),
+      /*EllipsisLoc=*/clang::SourceLocation());
+  clang::CXXBaseSpecifier* bases[1] = {&base};
+  class_decl->setBases(bases, 1);
+}
+
+auto CarbonExternalASTSource::StartDefinition(clang::CXXRecordDecl* class_decl)
+    -> void {
+  llvm::SmallVector<clang::CXXRecordDecl*> classes;
+  for (auto* record_decl = class_decl;
+       record_decl && !record_decl->hasDefinition();
+       record_decl = dyn_cast<clang::CXXRecordDecl>(record_decl->getParent())) {
+    classes.push_back(record_decl);
+  }
+  for (auto* record_decl : llvm::reverse(classes)) {
+    auto carbon_class_info =
+        SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
+    CARBON_CHECK(carbon_class_info, "Member class of a class of another file");
+    auto class_type = carbon_class_info->second;
+    const auto& class_info = context_->classes().Get(class_type.class_id);
+    record_decl->startDefinition();
+
+    // If the Carbon class is final, mark the C++ class as also being `final`.
+    // Abstract classes are handled when generating the destructor declaration.
+    // A `union` is always `Final` on the Carbon side, but `final` is
+    // meaningless on a C++ union, so the attribute is not added: C++ sees an
+    // ordinary trivial union.
+    if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final &&
+        !class_info.is_union) {
+      // TODO: Find the location of the `final` modifier and use it here.
+      record_decl->addAttr(clang::FinalAttr::Create(
+          context_->ast_context(),
+          GetCppLocation(*context_,
+                         SemIR::LocId(class_info.latest_decl_id()))));
+    }
+    if (record_decl != class_decl) {
+      ExportBaseClass(record_decl, class_info, class_type);
+    }
+  }
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -660,6 +752,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // here too.
     return;
   }
+  if (!classes_being_completed_.insert(class_decl).second) {
+    return;
+  }
+  auto done =
+      llvm::scope_exit([&] { classes_being_completed_.erase(class_decl); });
 
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);
@@ -683,43 +780,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
 
   auto& class_info = context_->classes().Get(class_type.class_id);
-  class_decl->startDefinition();
-  CARBON_CHECK(class_decl->hasDefinition());
-
-  // If the Carbon class is final, mark the C++ class as also being `final`.
-  // Abstract classes are handled when generating the destructor declaration.
-  // A `union` is always `Final` on the Carbon side, but `final` is meaningless
-  // on a C++ union, so the attribute is not added: C++ sees an ordinary trivial
-  // union.
-  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final &&
-      !class_info.is_union) {
-    // TODO: Find the location of the `final` modifier and use it here.
-    class_decl->addAttr(clang::FinalAttr::Create(
-        context_->ast_context(),
-        GetCppLocation(*context_, SemIR::LocId(class_info.definition_id))));
-  }
-
-  // If the Carbon class has a base class that we can map into C++, add that as
-  // a C++ base class.
-  auto base_type_id =
-      class_info.GetBaseType(context_->sem_ir(), class_type.specific_id);
-  if (base_type_id.has_value()) {
-    auto base_loc = GetCppLocation(*context_, SemIR::LocId(class_info.base_id));
-    if (auto base_type = MapToCppType(*context_, base_type_id);
-        !base_type.isNull() && base_type->isStructureOrClassType() &&
-        !context_->clang_sema().RequireCompleteType(
-            base_loc, base_type, clang::diag::err_incomplete_base_class)) {
-      bool is_virtual = false;
-      bool is_base_of_class = true;
-      clang::CXXBaseSpecifier base(
-          base_loc, is_virtual, is_base_of_class, clang::AS_public,
-          context_->ast_context().getTrivialTypeSourceInfo(base_type, base_loc),
-          /*EllipsisLoc=*/clang::SourceLocation());
-      clang::CXXBaseSpecifier* bases[1] = {&base};
-      CARBON_CHECK(class_decl->hasDefinition());
-      class_decl->setBases(bases, 1);
-    }
-  }
+  StartDefinition(class_decl);
+  ExportBaseClass(class_decl, class_info, class_type);
 
   ExportAllFieldsToCpp(*context_,
                        context_->types().GetTypeInstId(class_type_id));

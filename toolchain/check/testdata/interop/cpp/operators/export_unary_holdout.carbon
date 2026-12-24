@@ -165,8 +165,6 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
-// CHECK:STDOUT:   %struct_type.value: type = struct_type {.value: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
 // CHECK:STDOUT:   %Negate.type: type = facet_type <@Negate> [concrete]
 // CHECK:STDOUT:   %.Self.ee3: %Negate.type = symbolic_binding .Self [symbolic_self]
@@ -287,14 +285,6 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_27.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_27.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_27.3(%self.param: ref %struct_type.value) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_27.4(%self.param: ref %Meters) = "no_op";
-// CHECK:STDOUT:
 // CHECK:STDOUT: --- cpp_first_cross_library.carbon = $cpp_first_cross_library
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -303,8 +293,6 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
-// CHECK:STDOUT:   %struct_type.value: type = struct_type {.value: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %n.patt.4be: %pattern_type.8b4 = value_binding_pattern n [concrete]
@@ -366,12 +354,4 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_21.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_21.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_21.3(%self.param: ref %struct_type.value) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_21.4(%self.param: ref %Meters) = "no_op";
 // CHECK:STDOUT:

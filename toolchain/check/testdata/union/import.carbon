@@ -38,6 +38,136 @@ fn Use() -> i32 {
 }
 //@dump-sem-ir-end
 
+// --- copies_scalars.carbon
+library "[[@TEST_NAME]]";
+
+// Copying imports the impls of `Core.Copy` from the prelude into this file.
+fn CopyBoth(n: i32, x: f64) -> f64 {
+  var unused m: i32 = n;
+  var y: f64 = x;
+  return y;
+}
+
+class HasCopy {
+  var n: i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {.n = self.n}; }
+  }
+}
+
+// --- import_after_copy.carbon
+library "[[@TEST_NAME]]";
+
+import library "copies_scalars";
+
+// The prelude's impls in the library above are not the program's own.
+union Scalars {
+  var word: i32;
+  var real: f64;
+}
+
+// --- fail_import_copy_impl.carbon
+library "[[@TEST_NAME]]";
+
+import library "copies_scalars";
+
+union Copied {
+  // CHECK:STDERR:        ╭─┤ fail_import_copy_impl.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var has_copy: HasCopy;
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `has_copy` has type `HasCopy`, which is not
+  // CHECK:STDERR:        ·          ┃        trivially copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var has_copy: HasCopy;
+}
+
+
+// --- generic_class.carbon
+library "[[@TEST_NAME]]";
+
+class Box(T: type) { var t: T; }
+
+// --- destroy_impl_for_specific.carbon
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+
+class File { var n: i32; }
+impl Box(File) as Core.DestroyImpl { fn Op(ref self); }
+
+// --- import_destroy_impl_for_specific.carbon
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+import library "destroy_impl_for_specific";
+
+// The `impl` is for another specific of the class.
+union HasBox {
+  var box: Box(i32);
+  var word: i32;
+}
+
+// --- fail_import_destroy_impl_for_specific.carbon
+// CHECK:STDERR:        ╭─┤ fail_import_destroy_impl_for_specific.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ library "import_destroy_impl_for_specific";
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: library's API previously provided by
+// CHECK:STDERR:        ·    ┃        `import_destroy_impl_for_specific.carbon`
+// CHECK:STDERR:        ·    ┃        [DuplicateLibraryApi]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+import library "destroy_impl_for_specific";
+
+union HasFile {
+  // CHECK:STDERR:        ╭─┤ fail_import_destroy_impl_for_specific.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(File);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(File)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var box: Box(File);
+  var word: i32;
+}
+
+// --- fail_destroy_impl_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+
+// The union never destroys its fields, so they must not need it.
+union HasC {
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_after_union.carbon:[[@LINE+19]]:7
+  // CHECK:STDERR: ->     │   var c: C;
+  // CHECK:STDERR:        ·       ┳━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: found `impl` that would change the result of an earlier use of
+  // CHECK:STDERR:        ·          ┃        `C as DestroyImpl`
+  // CHECK:STDERR:        ·          ┃        [PoisonedImplLookupConcreteResult]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl C as Core.DestroyImpl { fn Op(ref self); }
+  // CHECK:STDERR:        · ──────────────┬─────────────
+  // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
+  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
+  // CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var c: C;
+  var word: i32;
+}
+
+impl C as Core.DestroyImpl { fn Op(ref self); }
+
 // CHECK:STDOUT: --- use.carbon = $use
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

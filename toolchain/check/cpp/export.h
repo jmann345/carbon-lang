@@ -187,8 +187,9 @@ auto ExportConceptCheckToCpp(
 // pass the same shape gate). A qualifying class is exported WITHOUT a
 // destructor, so Clang's implicitly-declared special members stay trivial and
 // `__is_trivially_copyable` computes true. Everything else keeps the
-// thunk-bodied destructor.
-auto IsTriviallyCopyableForExport(Context& context,
+// thunk-bodied destructor. This is a use of the class at `loc_id`: a
+// `Core.DestroyImpl` impl that follows and changes the answer is an error.
+auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool;
 

@@ -55,26 +55,17 @@ auto BuildTrivialSubobjectDestroyWitness(
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
 // Returns true if destroying a value of the given concrete, complete type is
-// trivially a no-op. This is the destroy machinery's own `DestroyFormat`
-// classification (`GetDestroyFormat`, behind `LookupSubobjectDestroyWitness`)
-// extended
-// through composition: that query answers `NonTrivial` for every destroyable
-// aggregate because its synthesized `SubobjectDestroy.Op` is a placeholder, so
-// this
-// walk recurses where it would look up member witnesses and keeps its scalar
-// `Trivial` arm as the base case. C++-owned classes (destroyed by their
-// imported destructor), choice types, classes failing
-// `HasTrivialClassShapeForExport` (at any nesting depth), and classes covered
-// by a user-declared `Core.Destroy` impl — in this file or in any imported
-// IR's impl store, keyed on the class for a class-typed impl self (concrete
-// or a symbolic specific, so the prelude's `Buf(T)` impl covers only `Buf`)
-// and covering every class only for a blanket `impl forall [T] T as Destroy`
-// (see `HasUserDestroyImpl`) — are never trivially destructible. Consumers:
-// the union field rule (`ComputeUnionObjectRepr`, check/class.cpp) and the
-// C++ export triviality predicate
+// trivially a no-op, and the type has a shape that C++ can copy as bytes too.
+// C++-owned classes (destroyed by their imported destructor), choice types and
+// classes failing `HasTrivialClassShapeForExport` never have such a shape, at
+// any nesting depth. For the other types, impl lookup of `Core.TrivialDestroy`
+// decides, as for the destruction of an object in Carbon. This is a use of the
+// type at `loc_id`. Consumers: the union field rule (`ComputeUnionObjectRepr`,
+// check/class.cpp) and the C++ export triviality predicate
 // (`IsTriviallyCopyableForExport`, check/cpp/export.cpp) — the single
 // trivially-copyable predicate.
-auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
+auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id) -> bool;
 
 // Returns true if a value of the given concrete, complete type contains,
 // anywhere in its object representation, a class covered by an `impl` of

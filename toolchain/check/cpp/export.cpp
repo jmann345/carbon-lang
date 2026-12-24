@@ -2522,7 +2522,7 @@ static auto HasAnyAbstractMethods(Context& context,
   return false;
 }
 
-auto IsTriviallyCopyableForExport(Context& context,
+auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool {
   // Generic classes and specifics keep the existing (separately gated)
@@ -2539,7 +2539,7 @@ auto IsTriviallyCopyableForExport(Context& context,
   }
   // The destroy half rides the destroy machinery's own classification (one
   // predicate, not a parallel walk).
-  return IsTriviallyDestructible(context, class_info.self_type_id);
+  return IsTriviallyDestructible(context, loc_id, class_info.self_type_id);
 }
 
 auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,

@@ -669,189 +669,19 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
          interface.name_id.AsIdentifierId().has_value();
 }
 
-// Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
-// declared-destructor interface, which is not a `CoreInterface` kind (the
-// custom witnesses serve `SubobjectDestroy` and `TrivialDestroyImpl`), so
-// unlike `IsCoreInterfaceInFile` there is no per-interface tag to read. The
-// name is compared as a string through the IR's OWN identifier store: a
-// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
-// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
-static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
-                                    SemIR::InterfaceId interface_id) -> bool {
-  if (!interface_id.has_value()) {
-    return false;
-  }
-  const auto& interface = sem_ir.interfaces().Get(interface_id);
-  if (!sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id)) {
-    return false;
-  }
-  auto identifier_id = interface.name_id.AsIdentifierId();
-  return identifier_id.has_value() && sem_ir.identifiers().Get(identifier_id) ==
-                                          CoreIdentifier::DestroyImpl.name();
-}
-
-// Returns true if a user-declared `impl` of `Core.Destroy` covers the given
-// class (`self_const_id` is the class type's constant in this file). This
-// mirrors, read-only, the impl population the destroy lookup's candidate
-// collection draws from (`CollectCandidateImplsForQuery`,
-// check/impl_lookup.cpp): the local impl store PLUS every imported IR's impl
-// store. The collection materializes relevant imported impls with
-// `ImportId` and then matches them through the local store's canonical
-// constants; this scan needs only existence — no witness — so it matches
-// each imported store in place and materializes nothing:
-//   - interface identity across IRs by `IsCoreDestroyImplInFile` above;
-//   - self identity across IRs by canonical defining declaration: two class
-//     types in different IRs denote the same class iff their defining decls
-//     canonicalize to the same (file, inst) pair (`GetCanonicalFileAndInstId`,
-//     sem_ir/import_ir.cpp) — the identity import deduplication itself
-//     verifies (`VerifySameCanonicalImportIRInst`).
-// Divergences from the collection, both in the conservative (non-trivial)
-// direction: ALL import IRs are walked, a superset of its orphan-rule-filtered
-// `FindAssociatedImportIRs` set; and a symbolic impl self that is NOT a class
-// type (a blanket `impl forall [T: type] T as Destroy`, local or imported) is
-// treated as covering without a structure match. A symbolic self that IS a
-// class type — `impl forall [T] MyBox(T) as Destroy`, or the prelude's in-class
-// `impl as Destroy` of `Core.Buf(T)` — is keyed on its class exactly like a
-// concrete self: a specific of another class is never this class, so it does
-// not cover it. Applying the shortcut to EVERY symbolic self would let
-// `Buf(T)`'s impl, which is in every file's import set through the prelude, put
-// every class outside the trivially-destructible set (`i32` included, since it
-// is the class `Int(32)`), breaking the union field rule and the C++ export
-// predicate. Known same-file ordering hole: an impl textually after the class's
-// first clang completion is not yet in the local store when this scan runs,
-// where real lookup would poison and diagnose the use-before-declaration.
-//
-// This is the EXPORT predicate's scan, deliberately broader than the destroy
-// lookup's own yield (`GetDestroyFormatForOneType`, which asks impl lookup for
-// the one `Destroy` impl a class uses): a class covered by any user `Destroy`
-// impl, blanket or class-keyed, declares destruction work and stays out of the
-// trivially-destructible set, so the exported record's triviality is identical
-// across the defining and importing TUs. A class-keyed user impl is selected by
-// destroy lookup and its `Op` runs at scope exit; the synthesized
-// `SubobjectDestroy.Op` of a choice or union holding such a class is still a
-// placeholder (the `is_choice` and `CustomLayoutType` clauses in
-// `MakeSubobjectDestroyOpBody`), which runs no member destructors.
-//
-// With `outside_core_only`, impls declared in package `Core` do not count, as
-// for `HasClassKeyedImpl`.
-static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
-                               const SemIR::Class& class_info,
-                               bool outside_core_only) -> bool {
-  // The local store: impls declared in this file, plus any already
-  // materialized here from imports (whose classes are deduplicated into this
-  // file's class store, so `class_id` identity holds for them too).
-  bool in_core = context.sem_ir().package_id() == PackageNameId::Core;
-  for (auto [_, impl] : context.impls().enumerate()) {
-    if ((outside_core_only && in_core) ||
-        !IsCoreDestroyImplInFile(context.sem_ir(),
-                                 impl.interface.interface_id)) {
-      continue;
-    }
-    if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
-      // Materialized from an import; classified by its defining file below
-      // (the prelude's blanket `no_op` impl is skipped there).
-      continue;
-    }
-    auto impl_self_const_id = context.constant_values().Get(impl.self_id);
-    if (!impl_self_const_id.has_value()) {
-      continue;
-    }
-    if (auto impl_self_class_type = context.insts().TryGetAs<SemIR::ClassType>(
-            context.constant_values().GetInstId(impl_self_const_id))) {
-      // Class-keyed: concrete, or a symbolic specific of the class.
-      if (impl_self_class_type->class_id == class_type.class_id) {
-        return true;
-      }
-      continue;
-    }
-    if (impl_self_const_id.is_symbolic()) {
-      // A blanket impl covers every class, except the prelude's own `impl
-      // forall [T: SubobjectDestroy] T as DestroyImpl`, whose `Op` is a
-      // `no_op`.
-      if (in_core) {
-        continue;
-      }
-      return true;
-    }
-  }
-
-  // The imported stores, matched in place. The queried class's canonical
-  // identity is its defining file and declaration.
-  std::pair<const SemIR::File*, SemIR::InstId> class_canonical = {
-      nullptr, SemIR::InstId::None};
-  if (class_info.first_owning_decl_id.has_value()) {
-    class_canonical = SemIR::GetCanonicalFileAndInstId(
-        &context.sem_ir(), class_info.first_owning_decl_id);
-  }
-  for (const auto& import_ir : context.import_irs().values()) {
-    // Skips the `Local` slot, whose impls are the local store above, and the
-    // slots without a file, such as `Cpp`; C++ code cannot declare a
-    // `Core.Destroy` impl.
-    if (import_ir.sem_ir == nullptr || import_ir.sem_ir == &context.sem_ir()) {
-      continue;
-    }
-    const auto& import_sem_ir = *import_ir.sem_ir;
-    if (outside_core_only &&
-        import_sem_ir.package_id() == PackageNameId::Core) {
-      continue;
-    }
-    for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
-      if (!IsCoreDestroyImplInFile(import_sem_ir,
-                                   impl.interface.interface_id)) {
-        continue;
-      }
-      auto impl_self_const_id =
-          import_sem_ir.constant_values().Get(impl.self_id);
-      if (!impl_self_const_id.has_value()) {
-        continue;
-      }
-      auto self_inst_id =
-          import_sem_ir.constant_values().GetInstId(impl_self_const_id);
-      auto self_class_type =
-          import_sem_ir.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
-      if (!self_class_type) {
-        if (impl_self_const_id.is_symbolic()) {
-          // A blanket impl covers every class, except the prelude's `no_op`
-          // default.
-          if (import_sem_ir.package_id() == PackageNameId::Core) {
-            continue;
-          }
-          return true;
-        }
-        // A concrete non-class self (a tuple, a pointer, ...) is not a class.
-        continue;
-      }
-      if (class_canonical.first == nullptr) {
-        // A class without an owning declaration cannot be named by an
-        // imported impl; only the blanket case above can cover it.
-        continue;
-      }
-      // A class-typed impl self — concrete or a symbolic specific — covers
-      // the class iff its defining declaration canonicalizes to the queried
-      // class's.
-      const auto& impl_class =
-          import_sem_ir.classes().Get(self_class_type->class_id);
-      if (!impl_class.first_owning_decl_id.has_value()) {
-        continue;
-      }
-      if (SemIR::GetCanonicalFileAndInstId(&import_sem_ir,
-                                           impl_class.first_owning_decl_id) ==
-          class_canonical) {
-        return true;
-      }
-    }
-  }
-  return false;
+// Returns true if the given impl of `sem_ir` is declared in package `Core`. Any
+// file can hold impls of the prelude, as imports.
+static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
+    -> bool {
+  return SemIR::GetCanonicalFileAndInstId(&sem_ir, impl.first_decl_id())
+             .first->package_id() == PackageNameId::Core;
 }
 
 // Returns true if a declared `impl` of the given core interface covers the
 // given class: an impl whose self is a `ClassType` of the same class —
 // concrete, or a symbolic specific of it (`impl forall [T] MyBox(T) as Copy`
 // covers a `MyBox(i32)` field; `impl as Destroy` inside `class Buf(T)` covers
-// `Buf(i32)`). Class-keyed, deliberately NOT `HasUserDestroyImpl`'s
-// symbolic-self shortcut: the prelude declares several blanket `Core.Copy`
-// impls (`T*`, `const T`, `Int(N)`, `Optional(T)`, ...), so "any
-// symbolic-self impl in scope" would disqualify every class.
+// `Buf(i32)`).
 //
 // With `outside_core_only`, impls declared in package `Core` do not count —
 // the package of the DECLARING file is the trust boundary of the union field
@@ -860,8 +690,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
 // shapes are bitwise by construction, so only impls declared by the program
 // count as user-provided, bodied or builtin alike. Otherwise the prelude's
 // impls count too, such as the one through which `Core.Buf(T)` frees its
-// block. Walks the same two impl
-// populations as `HasUserDestroyImpl`: the local store, where an impl that
+// block. Walks two impl populations: the local store, where an impl that
 // import materialized here (its first declaration has an import source; its
 // `parent_scope_id` is `None`, so a scope-based test would misclassify it)
 // is skipped because its defining file classifies it in the imported leg; and
@@ -916,14 +745,13 @@ static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
       continue;
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
-    if (outside_core_only &&
-        import_sem_ir.package_id() == PackageNameId::Core) {
-      // The prelude's impls are inside the trust boundary.
-      continue;
-    }
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
                                  core_interface)) {
+        continue;
+      }
+      if (outside_core_only && IsDeclaredInCore(import_sem_ir, impl)) {
+        // The prelude's impls are inside the trust boundary.
         continue;
       }
       auto impl_self_const_id =
@@ -1041,7 +869,24 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
          class_info.inheritance_kind != SemIR::Class::InheritanceKind::Abstract;
 }
 
-auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
+// Returns true if no `impl` makes the destruction of the given concrete type do
+// anything. Impl lookup gives the same answer in every file, and makes an
+// `impl` that follows and changes the answer an error.
+static auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
+                                     SemIR::TypeId type_id) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::TrivialDestroyImpl)
+           .has_value()) {
+    // Without the interfaces of the prelude, there is no such `impl`.
+    return true;
+  }
+  context.inst_block_stack().Push();
+  auto is_trivial = HasTrivialDestruction(context, loc_id, type_id);
+  context.inst_block_stack().PopAndDiscard();
+  return is_trivial.value_or(false);
+}
+
+auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id) -> bool {
   // Iterative worklist (upstream lint forbids recursive call chains,
   // misc-no-recursion). Every type popped must itself be trivially
   // destructible; aggregate arms push their element types. Value types are
@@ -1086,19 +931,10 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         if (!HasTrivialClassShapeForExport(class_info)) {
           return false;
         }
-        auto object_repr_id =
-            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
-        // The `Core.DestroyImpl` impls of `Core.Array` in the prelude only
-        // destroy the elements, so without an impl that the program declares,
-        // an array is as trivially destructible as its elements are.
-        bool is_array = object_repr_id.has_value() &&
-                        context.types().Is<SemIR::ArrayType>(object_repr_id);
-        if (HasUserDestroyImpl(context, class_type, class_info,
-                               /*outside_core_only=*/is_array)) {
-          return false;
-        }
         // Walk into the adapted type or the object representation — the
         // same dispatch `GetClassDestroyFormat` uses for its member walk.
+        auto object_repr_id =
+            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
         if (!object_repr_id.has_value()) {
           object_repr_id = class_info.GetObjectRepr(context.sem_ir(),
                                                     class_type.specific_id);
@@ -1170,7 +1006,7 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         return false;
     }
   }
-  return true;
+  return HasNoDestroyImplWithWork(context, loc_id, type_id);
 }
 
 // Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.

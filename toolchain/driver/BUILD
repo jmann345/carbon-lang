@@ -174,7 +174,6 @@ cc_library(
         "//toolchain/diagnostics:emitter",
         "//toolchain/lower:options",
         "//toolchain/parse",
-        "@llvm-project//clang:basic",
         "@llvm-project//llvm:Core",
         "@llvm-project//llvm:MC",
         "@llvm-project//llvm:Passes",

@@ -66,10 +66,6 @@ Context::Context(
     llvm_module_->setTargetTriple(target_triple);
     llvm_module_->setDataLayout(data_layout);
   }
-  CARBON_CHECK(llvm_module_->getDataLayout() == data_layout,
-               "Clang uses the data layout {0} and not {1}",
-               llvm_module_->getDataLayoutStr(),
-               data_layout.getStringRepresentation());
 }
 
 auto Context::GetFileContext(const SemIR::File* file,

@@ -109,7 +109,7 @@ union HasBox {
   var word: i32;
 }
 
-// --- fail_import_destroy_impl_for_specific.carbon
+// --- fail_field_with_destroy_impl.carbon
 // CHECK:STDERR:        ╭─┤ fail_import_destroy_impl_for_specific.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ library "import_destroy_impl_for_specific";
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

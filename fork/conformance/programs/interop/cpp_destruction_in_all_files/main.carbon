@@ -5,16 +5,19 @@
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   11111000
-//   11111000
-//   11111000
-//   11111000
+//   1111000
+//   1111000
+//   1111000
+//   1111000
 //   24
+//   5
+//   1
 //
 // Whether C++ has to destroy an object of a Carbon class depends on the impls of
 // `Core.DestroyImpl`. Each file of a program has to give the same answer, also if
-// it does not import an `impl` for another class, or if a library that it imports
-// destroys an object.
+// it does not import an `impl` for another class, if it reaches the library with
+// the `impl` only through another one, or if a library that it imports destroys an
+// object.
 
 import Core library "io";
 import library "imports_library";
@@ -37,9 +40,9 @@ int AskInOther();
 int AskWithLibrary();
 int AskInMain() {
   constexpr int answer = NeedDestruction<
-      Carbon::InClass, Carbon::AfterClass, Carbon::HasInClass,
-      Carbon::HasSpecific, Carbon::HasGeneric, Carbon::Scalars,
-      Carbon::HasOtherSpecific, Carbon::HasBox>();
+      Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
+      Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
+      Carbon::HasBox>();
   return answer;
 }
 
@@ -54,4 +57,5 @@ fn Run() {
   Core.Print(Cpp.AskInMain());
   var has_box: HasBox = {.box = {.t = 3}, .n = 4};
   Core.Print(Cpp.MultiplyTwice(has_box));
+  ReadAndDestroy();
 }

@@ -4,6 +4,7 @@
 
 library "other";
 
+import library "impls";
 import library "library";
 import Cpp inline '''c++
 #include <type_traits>
@@ -27,9 +28,9 @@ impl forall [T: type] (File, T) as Core.DestroyImpl {
 inline Cpp '''c++
 int AskInOther() {
   constexpr int answer = NeedDestruction<
-      Carbon::InClass, Carbon::AfterClass, Carbon::HasInClass,
-      Carbon::HasSpecific, Carbon::HasGeneric, Carbon::Scalars,
-      Carbon::HasOtherSpecific, Carbon::HasBox>();
+      Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
+      Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
+      Carbon::HasBox>();
   return answer;
 }
 ''';

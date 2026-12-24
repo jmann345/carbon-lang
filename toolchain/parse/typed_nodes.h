@@ -466,6 +466,17 @@ struct SelfBindingPattern {
   NodeIdOneOf<SelfValueName, RefBindingName> name;
 };
 
+// A `self` binding whose type is omitted and that is inside a `var` pattern,
+// such as `fn F(var self)`. Checking treats this like a `self: Self` binding
+// there.
+struct VarSelfBindingPattern {
+  static constexpr auto Kind = NodeKind::VarSelfBindingPattern.Define(
+      {.category = NodeCategory::Pattern, .child_count = 1});
+
+  Lex::SelfValueIdentifierTokenIndex token;
+  SelfValueNameId name;
+};
+
 // A binding pattern, such as `name: Type`, that is inside a `var` pattern.
 struct VarBindingPattern {
   static constexpr auto Kind = NodeKind::VarBindingPattern.Define(

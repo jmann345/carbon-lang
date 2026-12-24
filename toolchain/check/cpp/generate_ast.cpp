@@ -960,9 +960,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // goes by address too, and a class with a copy constructor in Carbon, a
   // function `fn C(ref other: Self)`, can go in registers.
   //
-  // TODO: So can a class with a `Core.Copy` impl. Asking for it is only right
-  // once an impl that follows the question is an error, or two files could
-  // disagree.
+  // TODO: So can a class with a `Core.Copy` impl. Send it by address once an
+  // impl of `Core.Copy` that follows this question is an error, as one of
+  // `Core.DestroyImpl` is. Until then, the file with the class could say here
+  // that there is no impl, and another file that there is one.
   class_decl->setArgPassingRestrictions(
       IsTriviallyDestructible(*context_, loc_id, class_type_id)
           ? clang::RecordArgPassingKind::CanPassInRegs

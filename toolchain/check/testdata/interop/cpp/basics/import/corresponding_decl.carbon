@@ -22,6 +22,8 @@ struct S {
   struct { int a; } other;
   struct { int b; } unnamed;
 };
+// The definition is not the last declaration.
+struct S;
 enum class EnumClass : short { A = 5 };
 extern "C" {
 // CHECK:STDERR:        ╷ ╭── included from: library.carbon [InCppInclude]
@@ -54,16 +56,12 @@ struct SameAsFunction_ {};
 void SameAsFunction_();
 typedef struct { int x; } Unnamed;
 typedef enum { UnnamedA } UnnamedEnum;
-extern int global;
-int Overloaded(int);
-int Overloaded(long);
 
 template <class T> struct Box {};
 template <class T, int N> struct Array { struct Nested {}; };
 template <auto V> struct Auto {};
 template <bool B> struct Bool {};
 template <EnumClass E> struct Enumerator {};
-template <int S::* M> struct Member {};
 template <const int* P> struct Pointer {};
 template <class... T> struct Pack {};
 template <template <class> class T> struct Template {};
@@ -79,14 +77,11 @@ using BoolArg = Bool<true>;
 using ClassArg = Box<S>;
 using ConstArg = Box<const S>;
 using EnumArg = Enumerator<EnumClass::A>;
-using FunctionArg = Auto<static_cast<int (*)(long)>(&Overloaded)>;
 using ExternC = CStruct;
 using FunctionTypeArg = Box<S*(int, S&)>;
 using IntArg = Array<int, 3>;
-using MemberArg = Member<&S::x>;
 using NullArg = Pointer<nullptr>;
 using PackArg = Pack<int, S*, EnumClass>;
-using PointerArg = Pointer<&global>;
 using PointerTypeArg = Box<S*>;
 using SameAsFunction = struct SameAsFunction_;
 using SpecializationMember = Array<S, 2>::Nested;
@@ -101,14 +96,11 @@ fn GetBoolArg() -> Cpp.BoolArg*;
 fn GetClassArg() -> Cpp.ClassArg*;
 fn GetConstArg() -> Cpp.ConstArg*;
 fn GetEnumArg() -> Cpp.EnumArg*;
-fn GetFunctionArg() -> Cpp.FunctionArg*;
 fn GetExternC() -> Cpp.ExternC*;
 fn GetFunctionTypeArg() -> Cpp.FunctionTypeArg*;
 fn GetIntArg() -> Cpp.IntArg*;
-fn GetMemberArg() -> Cpp.MemberArg*;
 fn GetNullArg() -> Cpp.NullArg*;
 fn GetPackArg() -> Cpp.PackArg*;
-fn GetPointerArg() -> Cpp.PointerArg*;
 fn GetPointerTypeArg() -> Cpp.PointerTypeArg*;
 fn GetSameAsFunction() -> Cpp.SameAsFunction*;
 fn GetSpecializationMember() -> Cpp.SpecializationMember*;
@@ -131,14 +123,11 @@ void TakeBoolArg(Bool<true>* _Nonnull);
 void TakeClassArg(Box<S>* _Nonnull);
 void TakeConstArg(Box<const S>* _Nonnull);
 void TakeEnumArg(Enumerator<EnumClass::A>* _Nonnull);
-void TakeFunctionArg(Auto<static_cast<int (*)(long)>(&Overloaded)>* _Nonnull);
 void TakeExternC(CStruct* _Nonnull);
 void TakeFunctionTypeArg(Box<S*(int, S&)>* _Nonnull);
 void TakeIntArg(Array<int, 3>* _Nonnull);
-void TakeMemberArg(Member<&S::x>* _Nonnull);
 void TakeNullArg(Pointer<nullptr>* _Nonnull);
 void TakePackArg(Pack<int, S*, EnumClass>* _Nonnull);
-void TakePointerArg(Pointer<&global>* _Nonnull);
 void TakePointerTypeArg(Box<S*>* _Nonnull);
 void TakeSameAsFunction(struct SameAsFunction_* _Nonnull);
 void TakeSpecializationMember(Array<S, 2>::Nested* _Nonnull);
@@ -154,14 +143,11 @@ fn Use() {
   Cpp.TakeClassArg(GetClassArg());
   Cpp.TakeConstArg(GetConstArg());
   Cpp.TakeEnumArg(GetEnumArg());
-  Cpp.TakeFunctionArg(GetFunctionArg());
   Cpp.TakeExternC(GetExternC());
   Cpp.TakeFunctionTypeArg(GetFunctionTypeArg());
   Cpp.TakeIntArg(GetIntArg());
-  Cpp.TakeMemberArg(GetMemberArg());
   Cpp.TakeNullArg(GetNullArg());
   Cpp.TakePackArg(GetPackArg());
-  Cpp.TakePointerArg(GetPointerArg());
   Cpp.TakePointerTypeArg(GetPointerTypeArg());
   Cpp.TakeSameAsFunction(GetSameAsFunction());
   Cpp.TakeSpecializationMember(GetSpecializationMember());
@@ -202,7 +188,7 @@ namespace {
 // CHECK:STDERR:        ·        ┳
 // CHECK:STDERR:        · ┏━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ type that is local to a function or file`
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -213,7 +199,7 @@ namespace {
 // CHECK:STDERR:        ·                           ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ type that is local to a function or file`
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -228,7 +214,7 @@ inline auto Function() {
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        · ┏━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `use of imported C++ type that is local to a function or file`
+  // CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -243,7 +229,7 @@ using InFunction = decltype(Function());
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ type that is local to a function or file`
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -311,19 +297,6 @@ namespace N { struct S {}; }
 template <class T> struct Box {};
 struct Arg {};
 // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_missing.carbon [InImport]
-// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+9]]:26
-// CHECK:STDERR: ->     │ template <auto F> struct Auto {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-template <auto F> struct Auto {};
-int Function(int);
-using FunctionArg = Auto<&Function>;
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_missing.carbon [InImport]
 // CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE+9]]:42
 // CHECK:STDERR: ->     │ template <class T> struct Outer { struct Nested {}; };
 // CHECK:STDERR:        ·                                          ┳
@@ -345,7 +318,7 @@ template <class T> struct Outer { struct Nested {}; };
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_template.carbon [InImport]
-// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE-37]]:27
+// CHECK:STDERR:        ├─┤ other_declarations.carbon:[[@LINE-24]]:27
 // CHECK:STDERR: ->     │ template <class T> struct Box {};
 // CHECK:STDERR:        ·                           ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -360,7 +333,6 @@ struct Union {};
 fn InNamespace() -> Cpp.N.S*;
 fn Specialization() -> Cpp.Box(i32)*;
 fn SpecializationForClass() -> Cpp.Box(Cpp.Arg)*;
-fn SpecializationForFunction() -> Cpp.FunctionArg*;
 fn InSpecialization() -> Cpp.Outer(i32).Nested*;
 fn UnionInOtherFile() -> Cpp.Union*;
 
@@ -372,8 +344,6 @@ import library "other_declarations";
 
 inline Cpp '''
 namespace N { inline namespace V1 { struct S {}; } }
-template <auto F> struct Auto {};
-long Function(int);
 template <class T> struct Outer {};
 union Union {};
 ''';
@@ -381,9 +351,8 @@ union Union {};
 alias A = InNamespace;
 alias B = Specialization;
 alias C = SpecializationForClass;
-alias D = SpecializationForFunction;
-alias E = InSpecialization;
-alias F = UnionInOtherFile;
+alias D = InSpecialization;
+alias E = UnionInOtherFile;
 
 // --- fail_todo_other_template.carbon
 library "[[@TEST_NAME]]";
@@ -396,3 +365,37 @@ template <int N> struct Box {};
 ''';
 
 alias B = Specialization;
+
+// --- copyable.h
+
+#pragma once
+
+struct Copyable {
+  // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_impl_by_cpp_function.carbon [InImport]
+  // CHECK:STDERR:        │ ├── included from: impl_by_cpp_function.carbon [InCppInclude]
+  // CHECK:STDERR:        ├─┤ ./copyable.h:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   Copyable(const Copyable&);
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        · ┏━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Copyable(const Copyable&);
+};
+
+// --- impl_by_cpp_function.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "copyable.h";
+
+alias Copy = (Cpp.Copyable as Core.Copy).Op;
+
+// --- fail_todo_use_of_impl_by_cpp_function.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "copyable.h";
+import library "impl_by_cpp_function";
+
+fn Use(c: Cpp.Copyable) -> Cpp.Copyable { return c.(Copy)(); }

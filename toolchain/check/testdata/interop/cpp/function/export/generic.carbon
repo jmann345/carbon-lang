@@ -263,10 +263,10 @@ void G() {
 // CHECK:STDOUT:   %require_complete.f18: <witness> = require_complete_type %C.18b [symbolic]
 // CHECK:STDOUT:   %C.val.3d6: %C.18b = struct_value () [symbolic]
 // CHECK:STDOUT:   %C.fe6: type = class_type @C, @C(%Z.facet) [concrete]
+// CHECK:STDOUT:   %pattern_type.b6d: type = pattern_type %C.fe6 [concrete]
 // CHECK:STDOUT:   %t.param_patt.862: %pattern_type.d8d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.0d1: %pattern_type.d8d = wrapper_binding_pattern t, %t.param_patt.862 [concrete]
 // CHECK:STDOUT:   %.3ff: Core.Form = init_form %C.fe6 [concrete]
-// CHECK:STDOUT:   %pattern_type.b6d: type = pattern_type %C.fe6 [concrete]
 // CHECK:STDOUT:   %return.param_patt.f5f: %pattern_type.b6d = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.c89: %pattern_type.b6d = return_slot_pattern %return.param_patt.f5f, %C.fe6 [concrete]
 // CHECK:STDOUT:   %MakeC.specific_fn: <specific function> = specific_function %MakeC, @MakeC(%Z.facet) [concrete]
@@ -439,6 +439,10 @@ void G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_15.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_15.2(%self.param: ref %C.fe6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeD.cpp_thunk(%_.param: ref %D) [cpp_thunk file.%MakeD.decl] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %MakeD.ref: %MakeD.type = name_ref MakeD, file.%MakeD.decl [concrete = constants.%MakeD]
@@ -446,6 +450,8 @@ void G() {
 // CHECK:STDOUT:   assign %_.param, %MakeD.call
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeC.cpp_thunk(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) [cpp_thunk file.%MakeC.decl, @MakeC(constants.%Z.facet)] {
 // CHECK:STDOUT: !entry:

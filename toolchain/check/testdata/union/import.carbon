@@ -119,11 +119,27 @@ import library "generic_class";
 import library "impls_for_specifics";
 
 union HasFile {
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(File);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(File)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var box: Box(File);
   var word: i32;
 }
 
 union HasPage {
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(Page);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(Page)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var box: Box(Page);
   var word: i32;
 }

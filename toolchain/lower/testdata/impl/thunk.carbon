@@ -70,6 +70,35 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
   return CallGeneric(c, b);
 }
 
+// --- alias_of_virtual_function.carbon
+
+library "[[@TEST_NAME]]";
+
+class A { var a: i32; }
+class B { var b: i32; }
+
+impl A as Core.ImplicitAs(B) {
+  fn Convert(self) -> B { return {.b = self.a}; }
+}
+
+interface I {
+  fn F(self) -> B;
+}
+
+base class V {
+  virtual fn G(self) -> A;
+}
+
+impl V as I {
+  alias F = V.G;
+}
+
+// The thunk is no virtual function: `Test` calls it, and it calls `G` through the
+// vtable.
+fn Test(v: V) -> B {
+  return v.(I.F)();
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'thunk.carbon'
 // CHECK:STDOUT: source_filename = "thunk.carbon"
@@ -288,4 +317,80 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 2, scope: !118, type: !23)
 // CHECK:STDOUT: !125 = !DILocation(line: 18, column: 34, scope: !118)
 // CHECK:STDOUT: !126 = !{!119, !120}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'alias_of_virtual_function.carbon'
+// CHECK:STDOUT: source_filename = "alias_of_virtual_function.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.V.Main to i64), i64 ptrtoint (ptr @"_CV.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !129 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc8_44.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !134
+// CHECK:STDOUT:   %.loc8_44.2 = load i32, ptr %.loc8_44.1.a, align 4, !dbg !134
+// CHECK:STDOUT:   %.loc8_46.2.b = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !135
+// CHECK:STDOUT:   store i32 %.loc8_44.2, ptr %.loc8_46.2.b, align 4, !dbg !135
+// CHECK:STDOUT:   ret void, !dbg !136
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CG.V.Main(ptr sret({ i32 }), ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr sret({ i32 }) %return, ptr %self) #1 !dbg !138 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc20_9.1.temp = alloca { i32 }, align 4, !dbg !141
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_9.1.temp), !dbg !141
+// CHECK:STDOUT:   %V.G.call.vtable = load ptr, ptr %self, align 8, !dbg !141
+// CHECK:STDOUT:   %V.G.call = call ptr @llvm.load.relative.i32(ptr %V.G.call.vtable, i32 0), !dbg !141
+// CHECK:STDOUT:   call void %V.G.call(ptr sret({ i32 }) %.loc20_9.1.temp, ptr %self), !dbg !141
+// CHECK:STDOUT:   call void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %return, ptr %.loc20_9.1.temp), !dbg !141
+// CHECK:STDOUT:   ret void, !dbg !141
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CTest.Main(ptr sret({ i32 }) %return, ptr %v) #0 !dbg !143 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr %return, ptr %v), !dbg !148
+// CHECK:STDOUT:   ret void, !dbg !149
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
+// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #3
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!128}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !23 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !24 = !{!23, !23}
+// CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
+// CHECK:STDOUT: !127 = !DIFile(filename: "alias_of_virtual_function.carbon", directory: "")
+// CHECK:STDOUT: !128 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !127, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !129 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core", scope: null, file: !127, line: 8, type: !25, spFlags: DISPFlagDefinition, unit: !128, retainedNodes: !137)
+// CHECK:STDOUT: !130 = !DILocalVariable(arg: 1, scope: !129, type: !23)
+// CHECK:STDOUT: !134 = !DILocation(line: 8, column: 40, scope: !129)
+// CHECK:STDOUT: !135 = !DILocation(line: 8, column: 34, scope: !129)
+// CHECK:STDOUT: !136 = !DILocation(line: 8, column: 27, scope: !129)
+// CHECK:STDOUT: !137 = !{!130}
+// CHECK:STDOUT: !138 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main", scope: null, file: !127, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !128, retainedNodes: !142)
+// CHECK:STDOUT: !139 = !DILocalVariable(arg: 1, scope: !138, type: !23)
+// CHECK:STDOUT: !141 = !DILocation(line: 20, column: 9, scope: !138)
+// CHECK:STDOUT: !142 = !{!139}
+// CHECK:STDOUT: !143 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !127, line: 25, type: !25, spFlags: DISPFlagDefinition, unit: !128, retainedNodes: !150)
+// CHECK:STDOUT: !144 = !DILocalVariable(arg: 1, scope: !143, type: !23)
+// CHECK:STDOUT: !148 = !DILocation(line: 26, column: 10, scope: !143)
+// CHECK:STDOUT: !149 = !DILocation(line: 26, column: 3, scope: !143)
+// CHECK:STDOUT: !150 = !{!144}
 // CHECK:STDOUT:

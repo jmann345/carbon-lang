@@ -256,8 +256,6 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               .return_type_inst_id = return_type_inst_id,
               .return_form_inst_id = return_form_inst_id,
               .return_pattern_id = return_pattern_id,
-              .virtual_modifier = callee.virtual_modifier,
-              .virtual_index = callee.virtual_index,
               .evaluation_mode = signature.evaluation_mode,
               .self_param_id = self_param_id,
           }});
@@ -597,7 +595,14 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
        .override_self_type_id = override_self_type_id});
 
   // Track that this function is a thunk.
-  context.functions().Get(function_id).SetThunk(thunk_id);
+  auto& function = context.functions().Get(function_id);
+  function.SetThunk(thunk_id);
+  if (override_self_type_id.has_value()) {
+    // The thunk takes the place of the override in the vtable, where it gets
+    // its index. No other thunk is in a vtable, even if its callee is.
+    function.virtual_modifier =
+        context.functions().Get(callee.function_id).virtual_modifier;
+  }
 
   if (defer_definition) {
     // Register the thunk to be defined when we reach the end of the enclosing

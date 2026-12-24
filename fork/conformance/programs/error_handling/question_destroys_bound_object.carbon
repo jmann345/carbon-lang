@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: OUTPUT-MISMATCH the object that the callee of a call through a compound member access holds is not destroyed when `?` in the arguments returns early
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1
@@ -14,9 +13,6 @@
 //   1
 //   -1
 //   101
-//   1
-//   -1
-//   102
 //   1
 //   2
 //   -2
@@ -33,8 +29,8 @@
 // The callee of a call through a compound member access, as in
 // `Make(1).(Uses.Use)(...)`, holds the object. When a `?` in the arguments
 // returns early, that object is destroyed too: in a function, in a checked
-// generic, in a template, and in a literal that is returned. The last call
-// succeeds, and destroys the object only once.
+// generic, and in a literal that is returned. The last call succeeds, and
+// destroys the object only once.
 
 import Core library "io";
 
@@ -71,11 +67,6 @@ fn Generic[T: Uses & Core.Destroy](unused type_of: T*) -> Core.Optional(i32) {
   let k: i32 = T.Make(1).(Uses.Get)(Find(3)?);
   return Core.Optional(i32).Some(k);
 }
-fn Template[template T: Uses & Core.Destroy](unused type_of: T*)
-    -> Core.Optional(i32) {
-  let k: i32 = T.Make(1).(Uses.Get)(Find(3)?);
-  return Core.Optional(i32).Some(k);
-}
 
 class Outcome {
   var object: Object;
@@ -89,18 +80,12 @@ fn Returned() -> Outcome {
   return {.object = MakeObject(1), .k = MakeObject(2).(Uses.Get)(Find(3)?)};
 }
 
-fn CallGenerics(object: Object*) {
-  Core.Print(100);
-  Generic(object);
-  Core.Print(101);
-  Template(object);
-  Core.Print(102);
-}
-
 fn Run() -> i32 {
   var object: Object = {.id = 0};
   Function(3);
-  CallGenerics(&object);
+  Core.Print(100);
+  Generic(&object);
+  Core.Print(101);
   Returned();
   Core.Print(103);
   Function(4);

@@ -43,6 +43,8 @@ fn CallAssignFrom(ref n: i32, small: i16) { AssignFrom(ref n, small); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'assign_builtin_types.carbon'
 // CHECK:STDOUT: source_filename = "assign_builtin_types.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CAssignI32.Main(ptr %a, i32 %b) #0 !dbg !21 {

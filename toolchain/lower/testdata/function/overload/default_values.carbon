@@ -53,6 +53,8 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'omitted_and_supplied.carbon'
 // CHECK:STDOUT: source_filename = "omitted_and_supplied.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CScale:overload0.Main"(i32 %x, i32 %factor) #0 !dbg !14 {
@@ -111,6 +113,8 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_default.carbon'
 // CHECK:STDOUT: source_filename = "class_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.6f4 = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT: @C.val.6e9.loc5_34 = internal constant { i32 } { i32 7 }
@@ -222,6 +226,8 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'template_dependent_default.carbon'
 // CHECK:STDOUT: source_filename = "template_dependent_default.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i32 %x, i32 %y) #0 !dbg !79 {

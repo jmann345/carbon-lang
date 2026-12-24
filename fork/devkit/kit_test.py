@@ -423,70 +423,45 @@ class KitTest(unittest.TestCase):
         self.build()
         self.assertNotEqual(self.exec, first)
 
-    def copies(self) -> tuple[Path, Path]:
-        """Make and build a second checkout with a kit of its own; return the
-        first and the second workspace."""
+    def other_checkout(self) -> Path:
+        """Build the first checkout, go on with a copy of it, and return the
+        first one's workspace."""
         self.call_main("build")
         (first,) = (self.root / "cache/work").iterdir()
         self.repo = shutil.copytree(self.repo, self.root / "other")
-        self.kit = shutil.copytree(self.kit, self.kit.with_name("2"))
         self.call_main("build")
-        second = {*(self.root / "cache/work").iterdir()} - {first}
-        return first, second.pop()
+        return first
 
     def test_builds_of_a_deleted_checkout_are_deleted(self) -> None:
-        first, second = self.copies()
-        self.assertTrue(first.exists() and self.kit.with_name("1").exists())
+        first = self.other_checkout()
+        self.assertTrue(first.exists())
         shutil.rmtree(self.root / "repo")
         self.call_main("build")
-        self.assertFalse(first.exists() or self.kit.with_name("1").exists())
-        self.assertTrue(second.exists() and self.kit.exists())
-
-    def test_unknown_need_keeps_the_kits(self) -> None:
-        first, _ = self.copies()
-        (first / "checkout").unlink()
-        shutil.rmtree(self.root / "repo")
-        self.call_main("build")
-        self.assertTrue(self.kit.with_name("1").exists())
-
-    def test_link_to_a_kit_is_not_followed(self) -> None:
-        place = self.root / "elsewhere/3"
-        shutil.copytree(self.kit, place)
-        (self.root / "cache/kits/3").symlink_to(place)
-        self.call_main("build")
-        self.assertTrue((place / "graph.json").exists())
+        (left,) = (self.root / "cache/work").iterdir()
+        self.assertNotEqual(left, first)
+        self.assertEqual((left / "checkout").read_text(), str(self.repo))
 
     def test_stopped_deletion_is_finished_later(self) -> None:
         def stop(place: Path) -> None:
-            (place / file).unlink()
+            (place / "checkout").unlink()
             raise KeyboardInterrupt
 
-        cache = self.root / "cache"
-        self.copies()
+        first = self.other_checkout()
         shutil.rmtree(self.root / "repo")
-        for file in ("built.json", "graph.json"):
-            with mock.patch.object(shutil, "rmtree", stop):
-                with self.assertRaises(KeyboardInterrupt):
-                    self.call_main("build")
-            # What is left can't be taken for something whole.
-            for whole in [*cache.glob("work/*"), *cache.glob("kits/*")]:
-                if whole.suffix != ".gone":
-                    name = "built" if whole.parent.name == "work" else "graph"
-                    self.assertTrue((whole / f"{name}.json").exists())
-            rest = list(cache.glob("*/*.gone"))
-            self.assertEqual(len(rest), 1)
-            shutil.rmtree(rest[0])
+        with mock.patch.object(shutil, "rmtree", stop):
+            with self.assertRaises(KeyboardInterrupt):
+                self.call_main("build")
+        # What is left can't be taken for something whole.
+        self.assertFalse(first.exists())
+        self.assertEqual(len(list(first.parent.iterdir())), 2)
         self.call_main("build")
-        self.assertEqual([k.name for k in cache.glob("kits/*")], ["2"])
+        self.assertEqual(len(list(first.parent.iterdir())), 1)
 
-    def test_rests_are_deleted(self) -> None:
+    def test_stopped_download_is_deleted(self) -> None:
         cache = self.root / "cache"
         write(cache / "kits/5.part/kit.zip", "")
-        write(cache / "kits/6.gone/llvm/bin/clang", "")
-        write(cache / "work/7.gone/exec/file", "")
         self.call_main("build")
         self.assertEqual([k.name for k in cache.glob("kits/*")], ["1"])
-        self.assertEqual(len(list(cache.glob("work/*"))), 1)
 
     def test_failed_link_is_not_kept(self) -> None:
         self.edit("no-link", "")
@@ -498,8 +473,11 @@ class KitTest(unittest.TestCase):
         self.assertIn("kit toolchain/base/a.cpp", self.binary)
 
     def call_main(self, *args: str) -> int:
+        def fetch(*_: Any) -> Path:
+            return self.kit if self.kit.exists() else sys.exit("No kit")
+
         command = ["kit.py", "--repo", str(self.repo), *args]
-        with mock.patch.object(kit, "fetch", lambda *_: self.kit):
+        with mock.patch.object(kit, "fetch", fetch):
             with mock.patch.object(sys, "argv", command):
                 with contextlib.redirect_stderr(io.StringIO()):
                     return kit.main()
@@ -521,46 +499,59 @@ class KitTest(unittest.TestCase):
             self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
 
     def test_old_compiler_loses_its_path(self) -> None:
-        def path_after(command: str = "test") -> bool:
-            """Return whether a run leaves the path that `build` printed."""
-            with mock.patch.object(
-                kit.Workspace, "test_command", lambda *_: ["true"]
-            ):
-                self.call_main(command)
-            self.assertTrue(binary.exists())
-            return carbon.exists()
-
-        def build() -> tuple[Path, Path]:
+        def build() -> Path:
             printed = io.StringIO()
             with contextlib.redirect_stdout(printed):
                 self.call_main("build")
             path = Path(printed.getvalue().strip())
-            return path, path.resolve()
+            self.assertTrue(path.exists())
+            return path
 
-        carbon, binary = build()
-        self.assertTrue(path_after() and path_after("update"))
-        self.edit("toolchain/check/testdata/one.carbon", "// changed\n")
-        self.assertTrue(path_after())
-        for file in ("toolchain/base/b.cpp", "toolchain/base/a.h"):
-            self.edit(file, "// changed\n")
-            self.assertFalse(path_after())
-            self.assertEqual(build(), (carbon, binary))
-        # The library is not in the binary, but next to it.
-        self.edit("core/io.carbon", "// changed\n")
-        self.assertFalse(path_after())
-        build()
-        self.edit("toolchain/base/b.cpp", "syntax error\n")
+        tests = mock.patch.object(
+            kit.Workspace, "test_command", lambda *_: ["true"]
+        )
+        tests.start()
+        self.addCleanup(tests.stop)
+        path = build()
+        binary = path.resolve()
+        for command in ("test", "update"):
+            self.call_main(command)
+            self.assertFalse(path.exists())
+            # A program that has started with it goes on.
+            self.assertTrue(binary.exists())
+            self.assertEqual(build(), path)
+        # A merge brings another kit, and with it another workspace. The path
+        # goes before the kit is there.
+        merged = self.kit.with_name("2")
+        self.kit = merged
         with self.assertRaises(SystemExit):
-            path_after()
-        self.assertFalse(carbon.exists())
-        # A merge brings another kit, and with it another workspace.
-        self.edit("toolchain/base/b.cpp", "// changed\n")
-        self.assertEqual(build(), (carbon, binary))
-        self.kit = shutil.copytree(self.kit, self.kit.with_name("2"))
-        self.assertTrue(path_after())
-        self.edit("toolchain/base/b.cpp", "// merged\n")
-        self.assertFalse(path_after())
-        self.assertNotEqual(build()[0], carbon)
+            self.call_main("test")
+        self.assertFalse(path.exists())
+        shutil.copytree(merged.with_name("1"), merged)
+        # Another checkout keeps its own.
+        path = build()
+        self.repo = shutil.copytree(self.repo, self.root / "other")
+        self.call_main("test")
+        self.assertTrue(path.exists())
+
+    def test_running_command_needs_no_path(self) -> None:
+        """Another run can start as soon as the compiler is linked."""
+        real = subprocess.run
+        used = []
+
+        def run(command: list[Any], **options: Any) -> Any:
+            if command[-1] != "here":
+                return real(command, **options)
+            kit.withdraw(self.repo)
+            place = command.index("--toolchain") + 1 if "-B" in command else 0
+            used.append(Path(command[place]))
+            self.assertTrue(used[-1].exists())
+            return subprocess.CompletedProcess(command, 0)
+
+        with mock.patch.object(subprocess, "run", run):
+            self.call_main("carbon", "here")
+            self.call_main("conformance", "here")
+        self.assertEqual(len(used), 2)
 
     def test_update_runs_until_nothing_changes(self) -> None:
         one = "toolchain/check/testdata/one.carbon"
@@ -681,6 +672,11 @@ class KitTest(unittest.TestCase):
         write(packed / "differs", f"{large[1:]}y")
         write(packed / "only_here", large)
         (packed / "mode").chmod(0o755)
+        # A link can lead to another file system, so nothing is linked there.
+        shutil.copytree(packed, self.root / "elsewhere/llvm", symlinks=True)
+        (self.root / "cache/kits/3").symlink_to(self.root / "elsewhere")
+        # The kit of this link is gone.
+        (self.root / "cache/kits/12").symlink_to(self.root / "nowhere")
         name = self.fetch([artifact(12, self.commit())], llvm=str(packed))
         new = self.kit.with_name(name) / "llvm"
         shared = [
@@ -714,7 +710,7 @@ class KitTest(unittest.TestCase):
         self.assertEqual(self.fetch([kits[2]]), "13")
         # The kit of a pull request's head, and no other.
         self.assertEqual(self.fetch(kits, head="f" * 40), "13")
-        with self.assertRaisesRegex(SystemExit, "No kit"):
+        with self.assertRaisesRegex(SystemExit, "without `--pr`"):
             self.fetch(kits, head="e" * 40)
         with self.assertRaisesRegex(SystemExit, "No kit"):
             self.fetch(kits[3:])

@@ -25,9 +25,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# The path that `build` prints is there as long as the sources are the same: the
-# first run after a change takes it away, so that a script can't go on with the
-# old compiler. A program that has started with it can.
+# The path that `build` prints is there until the next run for DIR, so that a
+# script can't go on with an old compiler. `test` and `update` don't link
+# `carbon`; each other command puts the path back.
 #
 # What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT: 1.6
 # GB for the first kit, and less for each other one, because equal files are
@@ -115,6 +115,8 @@ def fetch(repo: Path, pull: int | None) -> Path:
                     tar.extractall(part, filter="data")
         (part / "kit.zip").unlink()
         share(part)
+        # A link to a kit that another cache no longer has.
+        place.unlink(missing_ok=True)
         part.rename(place)
     return place
 
@@ -124,7 +126,12 @@ def share(kit: Path) -> None:
 
     Most of a kit is LLVM, which seldom changes. Nothing writes into a kit.
     """
-    others = [k for k in kit.parent.iterdir() if k.is_dir() and k != kit]
+    # A link can lead to another file system.
+    others = [
+        k
+        for k in kit.parent.iterdir()
+        if k.is_dir() and not k.is_symlink() and k != kit
+    ]
     for file in [f for f in kit.rglob("*") if not f.is_symlink()]:
         if not file.is_file() or file.stat().st_size < SHARED_SIZE:
             continue
@@ -141,64 +148,29 @@ def share(kit: Path) -> None:
                 break
 
 
-def workspaces() -> Iterator[tuple[Path, Path, str]]:
-    """Yield each workspace, its checkout, and the name of its kit."""
+def workspaces() -> Iterator[tuple[Path, Path]]:
+    """Yield each workspace and its checkout."""
     for note in CACHE.glob("work/*/checkout"):
-        repo, kit = note.read_text("utf-8").splitlines()
-        yield note.parent, Path(repo), kit
+        yield note.parent, Path(note.read_text("utf-8"))
 
 
-def delete(place: Path) -> None:
-    """Delete a directory; if this is stopped, `prune_workspaces` goes on."""
-    shutil.rmtree(place.rename(place.with_name(f"{place.name}.gone")))
-
-
-def prune_workspaces() -> None:
+def prune() -> None:
     """Delete what was built for checkouts that are gone."""
-    for rest in [*CACHE.glob("*/*.gone"), *CACHE.glob("kits/*.part")]:
+    # What is left of a deletion or of a download that was stopped.
+    for rest in [*CACHE.glob("work/*.gone"), *CACHE.glob("kits/*.part")]:
         shutil.rmtree(rest)
-    for root, repo, _ in list(workspaces()):
+    for root, repo in list(workspaces()):
         if not repo.exists():
-            delete(root)
+            shutil.rmtree(root.rename(root.with_name(f"{root.name}.gone")))
 
 
-def prune_kits(kit: Path) -> None:
-    """Delete the kits that no workspace needs, except for the given one."""
-    needed = {root: name for root, _, name in workspaces()}
-    if any(w.parent not in needed for w in CACHE.glob("work/*/built.json")):
-        # An older version of this made it, and didn't note its kit.
-        return
-    for place in CACHE.glob("kits/*"):
-        # A link is to the kit of another cache.
-        if place.name not in {kit.name, *needed.values()} and (
-            not place.is_symlink()
-        ):
-            delete(place)
+def withdraw(repo: Path) -> None:
+    """Take away the path of each `carbon` that was built for a checkout.
 
-
-def sources(repo: Path) -> str:
-    """Return the hash of the files that `carbon` is made from."""
-    kinds = ["*.cpp", "*.h", "*.def", "core/*"]
-    command = ["git", "ls-files", "-co", "--exclude-standard", "--", *kinds]
-    listed = subprocess.check_output(command, cwd=repo, text=True).split("\n")
-    parts = [
-        f"{file} {hashlib.sha1((repo / file).read_bytes()).hexdigest()}"
-        for file in sorted(set(listed))
-        if "/testdata/" not in file and (repo / file).is_file()
-    ]
-    return hashlib.sha1("\0".join(parts).encode()).hexdigest()
-
-
-def withdraw_old(repo: Path, now: str) -> None:
-    """Take away the path of each `carbon` made from other sources than now.
-
-    The binary stays, for a program that is still running.
+    The binary stays until it is linked again: something may still run it.
     """
-    for root, checkout, _ in workspaces():
-        made_from = root / "made_from"
-        if checkout == repo and (
-            not made_from.exists() or made_from.read_text("utf-8") != now
-        ):
+    for root, checkout in workspaces():
+        if checkout == repo:
             (root / CARBON).unlink(missing_ok=True)
 
 
@@ -234,7 +206,7 @@ class Workspace:
             steps = [s for s in self.graph["steps"] if s["source"]]
             self.built = {s["out"]: s["signature"] for s in steps}
             self.save()
-        self.put(self.root / "checkout", f"{repo}\n{kit.name}\n")
+        self.put(self.root / "checkout", str(repo))
         self.built = json.loads(self.state.read_text("utf-8"))
         self.lay_out()
         old, new = self.graph["inputs"], build_inputs(repo)
@@ -459,12 +431,6 @@ class Workspace:
         if goal == BUSYBOX:
             self.stamp(signature)
 
-    def offer(self, made_from: str) -> str:
-        """Return the path of the compiler, made from sources with this hash."""
-        self.put(self.root / "made_from", made_from)
-        self.link(self.root / CARBON, Path("../lib/carbon/carbon-busybox"))
-        return str(self.root / CARBON)
-
     def stamp(self, signature: str) -> None:
         """Give the installation the digest of its compiler and its library.
 
@@ -511,19 +477,19 @@ def main() -> int:
     with (CACHE / "lock").open("w") as lock:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
-        prune_workspaces()
-        kit = fetch(repo, options.pr)
-        prune_kits(kit)
-        workspace = Workspace(repo, kit, lock.fileno())
-        now = sources(repo)
-        withdraw_old(repo, now)
+        prune()
+        withdraw(repo)
+        workspace = Workspace(repo, fetch(repo, options.pr), lock.fileno())
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)
         if options.command not in ("test", "update"):
             workspace.build(BUSYBOX)
-            carbon = workspace.offer(now)
+            path = workspace.root / CARBON
+            workspace.link(path, Path("../lib/carbon/carbon-busybox"))
+            # Another run can take the path away.
+            carbon = str(path.resolve())
     if options.command == "build":
-        print(carbon)
+        print(path)
         return 0
     if options.command in ("test", "update"):
         flags = {"test": "--gtest_brief=1", "update": "--autoupdate"}

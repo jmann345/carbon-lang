@@ -936,6 +936,110 @@ class E {
   fn Use(self: Self) -> i32 { return self.C(); }
 }
 
+// --- alias_of_cpp_member.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+inline Cpp '''
+struct CppBase {
+  enum Color { Red = 1 };
+  int Get() const;
+  static int Overloaded();
+  static char Overloaded(int);
+  template <typename T> static T FunctionTemplate(T);
+  template <typename T> struct ClassTemplate { static constexpr int Value = sizeof(T); };
+};
+''';
+
+// C++ goes on to the base class, which has what each alias names.
+base class Derived {
+  extend base: Cpp.CppBase;
+  alias Red = Cpp.CppBase.Red;
+  alias Get = Cpp.CppBase.Get;
+  alias Overloaded = Cpp.CppBase.Overloaded;
+  alias FunctionTemplate = Cpp.CppBase.FunctionTemplate;
+  alias ClassTemplate = Cpp.CppBase.ClassTemplate;
+}
+
+inline Cpp '''
+struct CppDerived : Carbon::Derived {
+  int UseGet() const { return Get(); }
+  static_assert(Red == 1);
+};
+static_assert(Carbon::Derived::Red == 1);
+static_assert(sizeof(Carbon::Derived::Overloaded(0)) == 1);
+static_assert(sizeof(Carbon::Derived::FunctionTemplate('a')) == 1);
+static_assert(Carbon::Derived::ClassTemplate<char>::Value == 1);
+
+template <typename T, typename = void> struct HasGet { static constexpr bool value = false; };
+template <typename T> struct HasGet<T, decltype((void)&T::Get)> { static constexpr bool value = true; };
+static_assert(HasGet<Carbon::Derived>::value);
+''';
+
+// --- alias_of_cpp_name_in_library.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+inline Cpp '''
+enum Color { Red = 1 };
+template <typename T> struct ClassTemplate { static constexpr int Value = sizeof(T); };
+''';
+
+alias Red = Cpp.Red;
+alias ClassTemplate = Cpp.ClassTemplate;
+alias Again = ClassTemplate;
+
+inline Cpp '''
+namespace Carbon {
+static_assert(Red == 1);
+static_assert(ClassTemplate<char>::Value == 1);
+template <typename T> struct Again {};
+}
+''';
+
+// --- alias_of_cpp_function.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+inline Cpp '''
+int Function();
+char Overloaded();
+int Overloaded(int);
+template <typename T> T FunctionTemplate(T);
+''';
+
+alias Function = Cpp.Function;
+alias Overloaded = Cpp.Overloaded;
+alias FunctionTemplate = Cpp.FunctionTemplate;
+
+inline Cpp '''
+namespace Carbon {
+int Use() { return Function(); }
+static_assert(sizeof(Overloaded()) == 1);
+static_assert(sizeof(FunctionTemplate('a')) == 1);
+}
+''';
+
+// --- alias_of_field.carbon
+library "[[@TEST_NAME]]";
+
+base class Base {
+  var field: i32;
+}
+base class Derived {
+  extend base: Base;
+  alias field = Base.field;
+}
+
+// --- import_alias_of_field.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+import library "alias_of_field";
+
+inline Cpp '''
+int Use(const Carbon::Derived& d) { return d.field; }
+''';
+
 // --- detect_unsupported.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

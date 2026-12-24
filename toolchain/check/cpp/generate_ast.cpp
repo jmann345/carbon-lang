@@ -6,6 +6,7 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
@@ -57,6 +58,7 @@
 #include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -173,8 +175,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
  private:
-  // The C++ declarations of the members of a Carbon `overload fn` set, in
-  // declaration order: the one name-lookup result that is a list.
+  // The result of a name lookup that finds more than one C++ declaration: the
+  // members of a Carbon `overload fn` set, in declaration order, or what
+  // `MakeUnsupportedDecls` returns.
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
 
   // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
@@ -445,6 +448,34 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
+// Returns whether the name that was found as `inst_id` is an alias, in this
+// file or in another one, of something that C++ has itself: something that C++
+// declares, or a field.
+static auto IsAliasOfEntityInCpp(Context& context, SemIR::InstId inst_id)
+    -> bool {
+  const SemIR::File* file = &context.sem_ir();
+  bool is_alias = false;
+  while (true) {
+    std::tie(file, inst_id) = SemIR::GetCanonicalFileAndInstId(file, inst_id);
+    auto inst = file->insts().Get(inst_id);
+    if (auto alias = inst.TryAs<SemIR::AliasBinding>()) {
+      inst_id = alias->value_id;
+      is_alias = true;
+    } else if (auto name_ref = inst.TryAs<SemIR::NameRef>()) {
+      inst_id = name_ref->value_id;
+    } else {
+      auto import_id = file->insts().GetImportSource(inst_id);
+      return is_alias &&
+             ((import_id.has_value() &&
+               file->import_ir_insts().Get(import_id).ir_id() ==
+                   SemIR::ImportIRId::Cpp) ||
+              file->types().Is<SemIR::CppOverloadSetType>(inst.type_id()) ||
+              file->types().Is<SemIR::CppTemplateNameType>(inst.type_id()) ||
+              inst.Is<SemIR::FieldDecl>());
+    }
+  }
+}
+
 auto CarbonExternalASTSource::MakeUnsupportedDecls(
     clang::DeclContext* decl_context, clang::IdentifierInfo* identifier,
     clang::SourceLocation loc) -> NamedDeclList {
@@ -513,6 +544,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
   auto* identifier = decl_name.getAsIdentifierInfo();
   if (!identifier || !target_inst_id.has_value()) {
+    return false;
+  }
+
+  // TODO: Give C++ what such an alias names. For now, C++ goes on, and finds it
+  // if it has the same name in a base class or an enclosing scope.
+  if (IsAliasOfEntityInCpp(*context_, target_inst_id)) {
     return false;
   }
 

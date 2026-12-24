@@ -916,6 +916,11 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Carbon code that uses the name through a C++ class derived from the Carbon
     class gets the error too, because Carbon asks Clang there. It called the
     member of the base class before.
+-   One exception, until such names are exported: an alias of something that C++
+    has itself, such as a C++ function, template or enumerator, or a field. C++
+    goes on, as before. It finds the same thing if that has the same name in a
+    base class or an enclosing scope, and otherwise can still use something else
+    (`interop/cpp_alias_of_other_cpp_name`, a known failure).
 -   Operators are not names of members in Carbon. They follow F-035.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
     exports these names, or declares something under them.

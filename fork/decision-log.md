@@ -804,9 +804,8 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
     member, but data that C++ doesn't share. One type trait sees it: a class
     without fields over a C++ class with tail padding has no standard layout.
--   Not covered, as before: C++ takes a choice and an adapter for empty classes,
-    and can place a member over them, and in the tail padding of a union with a
-    private field (`interop/cpp_member_over_union_choice_adapter`).
+-   Not covered: C++ takes some adapters for empty classes, and can place a
+    member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We
     allow tail padding reuse for structs and tuple types (and by extension, for
     classes, since they use structs as their object representation), but not for
@@ -892,20 +891,38 @@ deliberations are archived in git history at commit `cb7821735`.
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
 
-### F-057: C++ sees a choice and an adapter as a class with one private member (2026-12-24)
+### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
 
--   Shipping default: every byte of an exported class belongs to a member that
-    C++ copies, passes and destroys as Carbon does, or the class is an error in
-    C++. An adapter has a private member of the type that it adapts. A choice,
-    or an adapter of a type that C++ cannot name, has a private array of bytes,
-    if copying bytes copies the object.
+-   Shipping default: the C++ class of a choice has one private member, an array
+    that covers the whole object. So has that of an adapter whose object can be
+    copied by its bytes and whose destruction does nothing, whatever type it
+    adapts (`ExportObjectBytesToCpp` in `toolchain/check/cpp/export.cpp`). C++
+    copies, passes and returns the bytes of such an object.
 -   Before, both were classes without data for C++. So every use by value was
     wrong, and nothing reported it: C++ got another alternative than the one
     that a Carbon function returned.
--   No page says what C++ sees of either. `docs/design/classes.md` says that an
+-   No page said what C++ sees of either. `docs/design/classes.md` says that an
     adapter "has the same data representation as its adapted type", and
     `docs/design/unions.md` counts a choice with trivially copyable members as
     trivially copyable. Upstream at `9a5a45307` exports neither.
--   The member has no name that code can use. C++ cannot read a choice, and
-    cannot get at the adapted object.
+-   The member has no name that code can use, so C++ cannot read a choice or get
+    at the adapted object. Two type traits change: `std::is_empty` and
+    `std::is_aggregate` are false. C++ also cannot copy an adapter in a constant
+    expression any more, as for each exported class with fields.
+    `std::has_unique_object_representations` stays false, because some of the
+    bytes can be padding. For that, the array has vectors of one byte.
+-   Why bytes, also if the adapted type has a C++ type: a member of that type
+    takes operations away from the adapter that it has today, such as the
+    default constructor if a C++ class has none.
+-   A union has such a member too if it has tail padding, so that C++ places
+    nothing there (F-050). It is public, so that a union without private fields
+    stays an aggregate.
+-   Not covered, in this order:
+    1.  Adapters of types that only C++ copies and destroys, such as
+        `std::string`: a member of the adapted type, after PR 231
+        (`interop/cpp_adapter_of_cpp_string`).
+    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`.
+    3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
+        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy` and
+        `cpp_adapter_of_tuple_with_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.

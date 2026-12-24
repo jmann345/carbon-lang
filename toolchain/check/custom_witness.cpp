@@ -6,7 +6,10 @@
 
 #include <utility>
 
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/Decl.h"
 #include "llvm/ADT/APFloat.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
@@ -958,6 +961,68 @@ static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
   return false;
 }
 
+// If `type_id` is an aggregate that is not a class, adds the types of its parts
+// to `worklist` and returns true.
+static auto AddPartsOfAggregate(Context& context, SemIR::TypeId type_id,
+                                llvm::SmallVectorImpl<SemIR::TypeId>& worklist)
+    -> bool {
+  auto add_type = [&](SemIR::TypeInstId type_inst_id) {
+    worklist.push_back(context.types().GetTypeIdForTypeInstId(type_inst_id));
+  };
+  auto add_fields = [&](SemIR::StructTypeFieldsId fields_id) {
+    for (const auto& field : context.struct_type_fields().Get(fields_id)) {
+      add_type(field.type_inst_id);
+    }
+  };
+  auto inst = context.types().GetAsInst(type_id);
+  CARBON_KIND_SWITCH(inst) {
+    case CARBON_KIND(SemIR::ArrayType array_type): {
+      add_type(array_type.element_type_inst_id);
+      return true;
+    }
+    case CARBON_KIND(SemIR::ConstType const_type): {
+      add_type(const_type.inner_id);
+      return true;
+    }
+    case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
+      add_type(maybe_unformed_type.inner_id);
+      return true;
+    }
+    case CARBON_KIND(SemIR::StructType struct_type): {
+      add_fields(struct_type.fields_id);
+      return true;
+    }
+    case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
+      // The object representation of a native `union`, or a choice payload
+      // region.
+      add_fields(custom_layout_type.fields_id);
+      return true;
+    }
+    case CARBON_KIND(SemIR::TupleType tuple_type): {
+      llvm::append_range(
+          worklist, context.types().GetBlockAsTypeIds(context.inst_blocks().Get(
+                        tuple_type.type_elements_id)));
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+// Returns the type that stores an object of a class: the adapted type, or else
+// the object representation.
+static auto GetAdaptedTypeOrObjectRepr(Context& context,
+                                       SemIR::ClassType class_type)
+    -> SemIR::TypeId {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto adapted_type_id =
+      class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
+  return adapted_type_id.has_value()
+             ? adapted_type_id
+             : class_info.GetObjectRepr(context.sem_ir(),
+                                        class_type.specific_id);
+}
+
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id)
     -> bool {
   // Iterative worklist, mirroring `IsTriviallyDestructible`'s walk through
@@ -966,80 +1031,63 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id)
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
-    auto inst = context.types().GetAsInst(current_id);
-    CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(SemIR::ArrayType array_type): {
-        worklist.push_back(context.types().GetTypeIdForTypeInstId(
-            array_type.element_type_inst_id));
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::ClassType class_type): {
-        if (HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
-                              /*outside_core_only=*/true)) {
-          return true;
-        }
-        const auto& class_info = context.classes().Get(class_type.class_id);
-        auto object_repr_id =
-            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
-        if (!object_repr_id.has_value()) {
-          object_repr_id = class_info.GetObjectRepr(context.sem_ir(),
-                                                    class_type.specific_id);
-        }
-        if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
-          // Not a shape this walk knows; the destructible half rejects it.
-          continue;
-        }
-        worklist.push_back(object_repr_id);
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::ConstType const_type): {
-        worklist.push_back(
-            context.types().GetTypeIdForTypeInstId(const_type.inner_id));
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
-        worklist.push_back(context.types().GetTypeIdForTypeInstId(
-            maybe_unformed_type.inner_id));
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::StructType struct_type): {
-        for (const auto& field :
-             context.struct_type_fields().Get(struct_type.fields_id)) {
-          worklist.push_back(
-              context.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-        for (const auto& field :
-             context.struct_type_fields().Get(custom_layout_type.fields_id)) {
-          worklist.push_back(
-              context.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::TupleType tuple_type): {
-        llvm::ArrayRef<SemIR::InstId> element_inst_ids =
-            context.inst_blocks().Get(tuple_type.type_elements_id);
-        for (auto element_type_id :
-             context.types().GetBlockAsTypeIds(element_inst_ids)) {
-          worklist.push_back(element_type_id);
-        }
-        continue;
-      }
-
-      default:
-        // Scalars, pointers and everything else contain no class.
-        continue;
+    if (AddPartsOfAggregate(context, current_id, worklist)) {
+      continue;
     }
+    auto class_type = context.types().TryGetAs<SemIR::ClassType>(current_id);
+    if (!class_type) {
+      // Scalars, pointers and everything else contain no class.
+      continue;
+    }
+    if (HasClassKeyedImpl(context, *class_type, SemIR::CoreInterface::Copy,
+                          /*outside_core_only=*/true)) {
+      return true;
+    }
+    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
+    if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
+      // Not a shape this walk knows; the destructible half rejects it.
+      continue;
+    }
+    worklist.push_back(object_repr_id);
   }
   return false;
+}
+
+// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
+// that is declared outside of package `Core`.
+static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::ClassType class_type) -> bool {
+  // Most classes have no such impl, and need no lookup.
+  if (!HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
+                         /*outside_core_only=*/true)) {
+    return false;
+  }
+
+  // The impl can be for another specific of the class.
+  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!copy_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id,
+      context.types().GetConstantId(
+          GetClassType(context, class_type.class_id, class_type.specific_id)),
+      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return false;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(
+          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
+  if (!witness) {
+    return false;
+  }
+  auto impl_id = context.insts()
+                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
+                     .impl_id;
+  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
@@ -1057,20 +1105,17 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
     auto inst = context.types().GetAsInst(current_id);
+    // A zero element array is always trivially destructible, matching
+    // `GetArrayDestroyFormat`.
+    if (auto array_type = inst.TryAs<SemIR::ArrayType>();
+        array_type &&
+        context.sem_ir().GetZExtIntValue(array_type->bound_id) == 0) {
+      continue;
+    }
+    if (AddPartsOfAggregate(context, current_id, worklist)) {
+      continue;
+    }
     CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(SemIR::ArrayType array_type): {
-        // A zero element array is always trivially destructible, matching
-        // `GetArrayDestroyFormat`.
-        if (auto int_bound =
-                context.sem_ir().GetZExtIntValue(array_type.bound_id);
-            int_bound && *int_bound == 0) {
-          continue;
-        }
-        worklist.push_back(context.types().GetTypeIdForTypeInstId(
-            array_type.element_type_inst_id));
-        continue;
-      }
-
       case CARBON_KIND(SemIR::ClassType class_type): {
         const auto& class_info = context.classes().Get(class_type.class_id);
         // A C++-owned class is destroyed by its imported C++ destructor
@@ -1117,48 +1162,6 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         continue;
       }
 
-      case CARBON_KIND(SemIR::ConstType const_type): {
-        worklist.push_back(
-            context.types().GetTypeIdForTypeInstId(const_type.inner_id));
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
-        worklist.push_back(context.types().GetTypeIdForTypeInstId(
-            maybe_unformed_type.inner_id));
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::StructType struct_type): {
-        for (const auto& field :
-             context.struct_type_fields().Get(struct_type.fields_id)) {
-          worklist.push_back(
-              context.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-        // The object representation of a native `union` (or a choice payload
-        // region): trivially destructible iff every overlapping field is.
-        for (const auto& field :
-             context.struct_type_fields().Get(custom_layout_type.fields_id)) {
-          worklist.push_back(
-              context.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        }
-        continue;
-      }
-
-      case CARBON_KIND(SemIR::TupleType tuple_type): {
-        llvm::ArrayRef<SemIR::InstId> element_inst_ids =
-            context.inst_blocks().Get(tuple_type.type_elements_id);
-        for (auto element_type_id :
-             context.types().GetBlockAsTypeIds(element_inst_ids)) {
-          worklist.push_back(element_type_id);
-        }
-        continue;
-      }
-
       case SemIR::BoolType::Kind:
       case SemIR::FloatType::Kind:
       case SemIR::IntLiteralType::Kind:
@@ -1175,6 +1178,61 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         // classifies as trivial (`type`, facet types, `FormType`) cannot be
         // object fields of an exported class.
         return false;
+    }
+  }
+  return true;
+}
+
+auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
+                         SemIR::TypeId type_id) -> bool {
+  llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
+  while (!worklist.empty()) {
+    auto current_id = worklist.pop_back_val();
+    if (AddPartsOfAggregate(context, current_id, worklist)) {
+      continue;
+    }
+    auto inst = context.types().GetAsInst(current_id);
+    auto class_type = inst.TryAs<SemIR::ClassType>();
+    if (!class_type) {
+      if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {
+        return false;
+      }
+      continue;
+    }
+
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    const auto& scope = context.name_scopes().Get(class_info.scope_id);
+    if (scope.is_cpp_scope()) {
+      const auto* tag_decl = cast<clang::TagDecl>(
+          context.clang_decls().Get(scope.clang_decl_context_id()).decl());
+      auto& ast_context = context.ast_context();
+      clang::QualType cpp_type = ast_context.getCanonicalTagType(tag_decl);
+      if (!cpp_type.isTriviallyCopyableType(ast_context)) {
+        return false;
+      }
+      continue;
+    }
+
+    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
+    if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
+      return false;
+    }
+    // As in `IsTriviallyDestructible`, the impls of `Core.Array` only destroy
+    // the elements. Most classes have no other impl, and need no lookup. If
+    // there is one, it can be for another specific of the class.
+    bool is_array = context.types().Is<SemIR::ArrayType>(object_repr_id);
+    if (HasUserDestroyImpl(context, *class_type, class_info,
+                           /*outside_core_only=*/is_array) &&
+        HasTrivialDestruction(context, loc_id, current_id) != true) {
+      return false;
+    }
+    if (IsCopiedByUserImpl(context, loc_id, *class_type)) {
+      return false;
+    }
+    // The payload of a choice is copied as bytes and not destroyed, whatever
+    // its type is.
+    if (!class_info.is_choice) {
+      worklist.push_back(object_repr_id);
     }
   }
   return true;

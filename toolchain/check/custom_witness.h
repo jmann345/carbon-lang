@@ -89,6 +89,19 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
 // check/class.cpp).
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
 
+// Returns true if copying the bytes of an object of the given concrete,
+// complete type copies the object, and destroying the object does nothing: the
+// type is trivially copyable as defined in docs/design/unions.md, "Trivially
+// destructible and trivially copyable types".
+//
+// The two predicates above answer more cautiously, and the rules that use them
+// depend on that: this one also accepts choices, trivially copyable C++ types,
+// and classes with a base or with virtual functions, and it knows whether an
+// impl is for another specific of a class. As above, it trusts the `Core.Copy`
+// impls that package `Core` declares.
+auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
+                         SemIR::TypeId type_id) -> bool;
+
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.
 auto GetCoreInterface(Context& context, SemIR::InterfaceId interface_id)

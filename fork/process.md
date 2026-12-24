@@ -67,7 +67,10 @@ write yourself.
 -   **`PASS`:** merge. Its `FIX` findings are done first (tests, comments, text,
     records); one reply says how. Its `MINOR` findings are optional. A defect
     that it names under "Open" gets a known-failure program, there or in the
-    next pull request.
+    next pull request. A repair that leaves a case as it was can land: the
+    description says so, and a known-failure program records it before the
+    merge. If the author repairs the case after all, that change gets a review
+    of its own, also if a record tried it.
 -   **`REVISE`:** the behaviour is wrong, or a test that is needed to know it is
     missing or wrong. Fix the cause in new commits and get a new review. After a
     second `REVISE`, cut the change down to the part that holds and land that,

@@ -25,8 +25,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# After an edit, `test` and `update` remove a `carbon` that `build` linked
-# before it, so that a script with its path can't go on with the old compiler.
+# The path that `build` prints is there as long as the sources are the same: the
+# first run after a change takes it away, so that a script can't go on with the
+# old compiler. A program that has started with it can.
 #
 # What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT: 1.6
 # GB for the first kit, and less for each other one, because equal files are
@@ -47,6 +48,7 @@ import subprocess
 import sys
 import tarfile
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +61,8 @@ TEST_LIST = f"{BIN}/toolchain/testing/file_test_autogen_manifest.cpp"
 # Holds a list of the prelude's files, from which `carbon` builds its runtimes.
 RUNTIMES = f"{BIN}/toolchain/base/runtimes_build_info.h"
 ENV = {"PATH": "/bin:/usr/bin", "PWD": "/proc/self/cwd", "LANG": "C.UTF-8"}
+# In a workspace, the path of the compiler that the user gets.
+CARBON = "toolchain/bin/carbon"
 UPDATE_PASSES = 4
 # Smaller files take little space, and there are many of them.
 SHARED_SIZE = 1 << 16
@@ -137,18 +141,65 @@ def share(kit: Path) -> None:
                 break
 
 
-def prune(kit: Path) -> None:
-    """Delete what was built for checkouts that are gone, and their kits."""
-    used, unused = {kit.name}, set()
+def workspaces() -> Iterator[tuple[Path, Path, str]]:
+    """Yield each workspace, its checkout, and the name of its kit."""
     for note in CACHE.glob("work/*/checkout"):
-        repo, name = note.read_text("utf-8").splitlines()
-        if Path(repo).exists():
-            used.add(name)
-        else:
-            unused.add(name)
-            shutil.rmtree(note.parent)
-    for name in unused - used:
-        shutil.rmtree(CACHE / "kits" / name, ignore_errors=True)
+        repo, kit = note.read_text("utf-8").splitlines()
+        yield note.parent, Path(repo), kit
+
+
+def delete(place: Path) -> None:
+    """Delete a directory; if this is stopped, `prune_workspaces` goes on."""
+    shutil.rmtree(place.rename(place.with_name(f"{place.name}.gone")))
+
+
+def prune_workspaces() -> None:
+    """Delete what was built for checkouts that are gone."""
+    for rest in [*CACHE.glob("*/*.gone"), *CACHE.glob("kits/*.part")]:
+        shutil.rmtree(rest)
+    for root, repo, _ in list(workspaces()):
+        if not repo.exists():
+            delete(root)
+
+
+def prune_kits(kit: Path) -> None:
+    """Delete the kits that no workspace needs, except for the given one."""
+    needed = {root: name for root, _, name in workspaces()}
+    if any(w.parent not in needed for w in CACHE.glob("work/*/built.json")):
+        # An older version of this made it, and didn't note its kit.
+        return
+    for place in CACHE.glob("kits/*"):
+        # A link is to the kit of another cache.
+        if place.name not in {kit.name, *needed.values()} and (
+            not place.is_symlink()
+        ):
+            delete(place)
+
+
+def sources(repo: Path) -> str:
+    """Return the hash of the files that `carbon` is made from."""
+    kinds = ["*.cpp", "*.h", "*.def", "core/*"]
+    command = ["git", "ls-files", "-co", "--exclude-standard", "--", *kinds]
+    listed = subprocess.check_output(command, cwd=repo, text=True).split("\n")
+    parts = [
+        f"{file} {hashlib.sha1((repo / file).read_bytes()).hexdigest()}"
+        for file in sorted(set(listed))
+        if "/testdata/" not in file and (repo / file).is_file()
+    ]
+    return hashlib.sha1("\0".join(parts).encode()).hexdigest()
+
+
+def withdraw_old(repo: Path, now: str) -> None:
+    """Take away the path of each `carbon` made from other sources than now.
+
+    The binary stays, for a program that is still running.
+    """
+    for root, checkout, _ in workspaces():
+        made_from = root / "made_from"
+        if checkout == repo and (
+            not made_from.exists() or made_from.read_text("utf-8") != now
+        ):
+            (root / CARBON).unlink(missing_ok=True)
 
 
 class Workspace:
@@ -200,8 +251,9 @@ class Workspace:
     def put(self, path: Path, text: str) -> None:
         """Write a file of the workspace, never the kit's through a link."""
         if not path.exists() or path.read_text("utf-8") != text:
-            path.unlink(missing_ok=True)
-            path.write_text(text, "utf-8")
+            part = path.with_name(f"{path.name}.part")
+            part.write_text(text, "utf-8")
+            part.replace(path)
 
     def save(self) -> None:
         """Record what is built; this process may be stopped at any time."""
@@ -266,8 +318,6 @@ class Workspace:
                 self.link(main / "toolchain" / entry.name, entry)
         self.link(main / "toolchain/install", install)
         self.link(self.root / "run/carbon", main)
-        carbon = self.root / "toolchain/bin/carbon"
-        self.link(carbon, Path("../lib/carbon/carbon-busybox"))
 
     def steps(self) -> dict[str, Step]:
         """Return the steps for the checkout's files, by output."""
@@ -356,28 +406,15 @@ class Workspace:
                 return error
         return f"{step['source']} changed during the build: try again"
 
-    def signatures(
-        self, steps: dict[str, Step], goal: str
-    ) -> tuple[dict[str, str], str]:
-        """Return the signatures of a binary's objects, and its own."""
-        of = Signatures(self.exec).of
-        link = steps[goal]
-        objects = {o: of(steps[o]) for o in link["objects"] if o in steps}
-        parts = [*link["args"], *objects.values()]
-        return objects, hashlib.sha1("\0".join(parts).encode()).hexdigest()
-
-    def discard_old(self, goal: str) -> None:
-        """Remove a binary that the checkout as it is now wouldn't give."""
-        if self.built.get(goal) != self.signatures(self.steps(), goal)[1]:
-            self.built.pop(goal, None)
-            self.save()
-            (self.exec / goal).unlink(missing_ok=True)
-
     def build(self, goal: str) -> None:
         """Bring a binary up to date with the checkout."""
         steps = self.steps()
-        wanted, signature = self.signatures(steps, goal)
-        stale = [steps[o] for o in wanted if self.built.get(o) != wanted[o]]
+        objects = [steps[o] for o in steps[goal]["objects"] if o in steps]
+        signatures = Signatures(self.exec)
+        wanted = {s["out"]: signatures.of(s) for s in objects}
+        stale = [
+            s for s in objects if self.built.get(s["out"]) != wanted[s["out"]]
+        ]
         failed = 0
         # From here to its record, an output is not what it was.
         for step in stale:
@@ -403,11 +440,14 @@ class Workspace:
             except BaseException:
                 pool.shutdown(cancel_futures=True)
                 raise
+        link = steps[goal]
+        parts = [*link["args"], *(wanted[s["out"]] for s in objects)]
+        signature = hashlib.sha1("\0".join(parts).encode()).hexdigest()
         if not failed and self.built.get(goal) != signature:
             print(f"Linking {goal}", file=sys.stderr)
             self.built.pop(goal, None)
             self.save()
-            error = self.run(steps[goal])
+            error = self.run(link)
             if error:
                 failed += 1
                 print(error, file=sys.stderr)
@@ -418,6 +458,12 @@ class Workspace:
             sys.exit(f"{failed} step(s) failed")
         if goal == BUSYBOX:
             self.stamp(signature)
+
+    def offer(self, made_from: str) -> str:
+        """Return the path of the compiler, made from sources with this hash."""
+        self.put(self.root / "made_from", made_from)
+        self.link(self.root / CARBON, Path("../lib/carbon/carbon-busybox"))
+        return str(self.root / CARBON)
 
     def stamp(self, signature: str) -> None:
         """Give the installation the digest of its compiler and its library.
@@ -465,16 +511,17 @@ def main() -> int:
     with (CACHE / "lock").open("w") as lock:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
+        prune_workspaces()
         kit = fetch(repo, options.pr)
-        prune(kit)
+        prune_kits(kit)
         workspace = Workspace(repo, kit, lock.fileno())
+        now = sources(repo)
+        withdraw_old(repo, now)
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)
-        if options.command in ("test", "update"):
-            workspace.discard_old(BUSYBOX)
-        else:
+        if options.command not in ("test", "update"):
             workspace.build(BUSYBOX)
-    carbon = str(workspace.root / "toolchain/bin/carbon")
+            carbon = workspace.offer(now)
     if options.command == "build":
         print(carbon)
         return 0

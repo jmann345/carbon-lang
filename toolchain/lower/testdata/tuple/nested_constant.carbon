@@ -72,7 +72,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "tuple.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc4_40.5 = internal constant { i32, i32 } { i32 1, i32 2 }
-// CHECK:STDOUT: @tuple.0b5.loc4_40.5 = internal constant <{ ptr, i32 }> <{ ptr @tuple.380.loc4_40.5, i32 3 }>
+// CHECK:STDOUT: @tuple.0b5.loc4_40.5 = internal constant { ptr, i32 } { ptr @tuple.380.loc4_40.5, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main() #0 !dbg !25 {
@@ -104,7 +104,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "pass.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc6_40.5 = internal constant { i32, i32 } { i32 1, i32 2 }
-// CHECK:STDOUT: @tuple.0b5.loc6_40.5 = internal constant <{ ptr, i32 }> <{ ptr @tuple.380.loc6_40.5, i32 3 }>
+// CHECK:STDOUT: @tuple.0b5.loc6_40.5 = internal constant { ptr, i32 } { ptr @tuple.380.loc6_40.5, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTake.Main(ptr %t) #0 !dbg !39 {
@@ -146,7 +146,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "var.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_3 = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @tuple.839.loc4_3 = internal constant <{ ptr, i32 }> <{ ptr @tuple.a84.loc4_3, i32 6 }>
+// CHECK:STDOUT: @tuple.839.loc4_3 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_3, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main() #0 !dbg !52 {
@@ -200,7 +200,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "struct.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @struct.2f4.loc4_76.5 = internal constant { i32, i32 } { i32 1, i32 2 }
-// CHECK:STDOUT: @struct.f6d.loc4_76.5 = internal constant <{ ptr, i32 }> <{ ptr @struct.2f4.loc4_76.5, i32 3 }>
+// CHECK:STDOUT: @struct.f6d.loc4_76.5 = internal constant { ptr, i32 } { ptr @struct.2f4.loc4_76.5, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main() #0 !dbg !63 {
@@ -232,7 +232,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "struct_of_tuple.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_58.5 = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @struct.ba0.loc4_58.5 = internal constant <{ ptr, i32 }> <{ ptr @tuple.a84.loc4_58.5, i32 6 }>
+// CHECK:STDOUT: @struct.ba0.loc4_58.5 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_58.5, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main() #0 !dbg !72 {
@@ -264,7 +264,7 @@ fn Read() -> i32 {
 // CHECK:STDOUT: source_filename = "return.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_21 = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @tuple.839.loc4_21 = internal constant <{ ptr, i32 }> <{ ptr @tuple.a84.loc4_21, i32 6 }>
+// CHECK:STDOUT: @tuple.839.loc4_21 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_21, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ { i32, i32 }, i32 }) %return) #0 !dbg !83 {

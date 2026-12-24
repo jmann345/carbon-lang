@@ -801,6 +801,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
            .method_decl = method_decl});
     }
   }
+  ExportTailPaddingToCpp(*context_, class_type, class_decl);
   class_decl->completeDefinition();
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++

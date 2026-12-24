@@ -64,6 +64,8 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call.carbon'
 // CHECK:STDOUT: source_filename = "call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CGet.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:
@@ -112,6 +114,8 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'inexact_declaration.carbon'
 // CHECK:STDOUT: source_filename = "inexact_declaration.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CGet.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:
@@ -128,6 +132,8 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call_in_generic.carbon'
 // CHECK:STDOUT: source_filename = "call_in_generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CGet.Base.Main(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
@@ -142,6 +148,8 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_inexact_declaration.carbon'
 // CHECK:STDOUT: source_filename = "use_inexact_declaration.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT:

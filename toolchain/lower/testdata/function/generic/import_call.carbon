@@ -199,6 +199,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib_form.carbon'
 // CHECK:STDOUT: source_filename = "lib_form.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -211,6 +213,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_form.carbon'
 // CHECK:STDOUT: source_filename = "use_form.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CGetVal.MySource.Main:Source.Main"(ptr %self) #0 !dbg !32 {
@@ -463,6 +467,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'base_init.carbon'
 // CHECK:STDOUT: source_filename = "base_init.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Big.val.561.loc14_37 = internal constant { i32, i32, i32 } { i32 10, i32 20, i32 30 }
 // CHECK:STDOUT: @Big.val.b90.loc27_39 = internal constant { i32, i32, i32 } { i32 70, i32 80, i32 90 }
@@ -516,6 +522,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib_init.carbon'
 // CHECK:STDOUT: source_filename = "lib_init.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Big.val.loc11_37 = internal constant { i32, i32, i32 } { i32 40, i32 50, i32 60 }
 // CHECK:STDOUT:
@@ -554,6 +562,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_init.carbon'
 // CHECK:STDOUT: source_filename = "use_init.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @const.anon = internal constant { i32, i32, i32 } { i32 40, i32 50, i32 60 }
 // CHECK:STDOUT:

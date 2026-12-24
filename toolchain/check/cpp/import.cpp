@@ -743,7 +743,8 @@ static auto GetDeclContext(Context& context, SemIR::NameScopeId scope_id)
 }
 
 // Returns true if the given Clang declaration is the implicit injected class
-// name within the class.
+// name of the class that the scope belongs to. That of a base class is not: it
+// names the base class.
 static auto IsDeclInjectedClassName(Context& context,
                                     SemIR::NameScopeId scope_id,
                                     SemIR::NameId name_id,
@@ -763,8 +764,10 @@ static auto IsDeclInjectedClassName(Context& context,
   const auto* scope_record_decl = cast<clang::CXXRecordDecl>(clang_decl.decl());
 
   const clang::ASTContext& ast_context = context.ast_context();
-  CARBON_CHECK(ast_context.getCanonicalTagType(scope_record_decl) ==
-               ast_context.getCanonicalTagType(record_decl));
+  if (ast_context.getCanonicalTagType(scope_record_decl) !=
+      ast_context.getCanonicalTagType(record_decl)) {
+    return false;
+  }
 
   auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
   CARBON_CHECK(name_id == context.classes().Get(class_decl.class_id).name_id);

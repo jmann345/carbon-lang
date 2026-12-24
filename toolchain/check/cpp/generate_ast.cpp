@@ -57,6 +57,7 @@
 #include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -173,9 +174,26 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
  private:
-  // The C++ declarations of the members of a Carbon `overload fn` set, in
-  // declaration order: the one name-lookup result that is a list.
+  // The result of a name lookup that finds more than one C++ declaration: the
+  // members of a Carbon `overload fn` set, in declaration order, or what
+  // `MakeUnsupportedDecls` returns.
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
+
+  // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
+  // declarations to it. Returns false if there are none. Sets `result` to what
+  // Carbon found under the name, if it was looked up there.
+  auto ExportDeclsForName(clang::DeclContext* decl_context,
+                          clang::DeclarationName decl_name,
+                          LookupResult& result) -> bool;
+
+  // Returns the declarations of a name that `decl_context` has in Carbon for
+  // something that C++ cannot have. They hide the name in the base classes and
+  // the enclosing scopes from every kind of C++ name lookup, as a supported
+  // declaration does. A use is an error, except where C++ accepts an incomplete
+  // class, as in `struct Derived::Name* p;`.
+  auto MakeUnsupportedDecls(clang::DeclContext* decl_context,
+                            clang::IdentifierInfo* identifier,
+                            clang::SourceLocation loc) -> NamedDeclList;
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
   // currently be represented in C++. A Carbon `overload fn` set maps to the
@@ -240,6 +258,10 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto target_const_id = SemIR::GetConstantValueInSpecific(
       context_->sem_ir(), lookup.specific_id, target_inst_id);
+  if (!target_const_id.is_constant()) {
+    // TODO: Support a `let`.
+    return nullptr;
+  }
   auto target_inst = context_->constant_values().GetInst(target_const_id);
 
   if (target_inst.type_id() == SemIR::TypeType::TypeId) {
@@ -425,6 +447,90 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
+// Given a name in Carbon for which nothing was exported, returns whether it is
+// known to be something that C++ doesn't have. That is so for each name that is
+// declared where it was found, and for an alias of a function, a type or an
+// interface in Carbon.
+//
+// TODO: Export an alias as what it names. An alias of something else can be of
+// a field, or of something that C++ declares, which C++ then finds without it
+// if that has the same name in a base class or an enclosing scope.
+static auto IsKnownMissingInCpp(Context& context, const LookupResult& lookup)
+    -> bool {
+  auto target_inst_id = lookup.scope_result.target_inst_id();
+  auto [file, inst_id] =
+      SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), target_inst_id);
+  if (!file->insts().Is<SemIR::AliasBinding>(inst_id)) {
+    return true;
+  }
+
+  // Look at what the alias names in the specific of its class.
+  auto const_id = SemIR::GetConstantValueInSpecific(
+      context.sem_ir(), lookup.specific_id, target_inst_id);
+  if (!const_id.is_constant()) {
+    return false;
+  }
+  auto inst = context.constant_values().GetInst(const_id);
+  return inst.type_id() == SemIR::TypeType::TypeId ||
+         inst.Is<SemIR::AssociatedEntity>() ||
+         context.types()
+             .IsOneOf<SemIR::FunctionType, SemIR::FunctionTypeWithSelfType,
+                      SemIR::OverloadSetType, SemIR::ParameterizedClassType,
+                      SemIR::GenericInterfaceType,
+                      SemIR::GenericNamedConstraintType>(inst.type_id());
+}
+
+auto CarbonExternalASTSource::MakeUnsupportedDecls(
+    clang::DeclContext* decl_context, clang::IdentifierInfo* identifier,
+    clang::SourceLocation loc) -> NamedDeclList {
+  auto& ast_context = context_->ast_context();
+  auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+
+  // The name of a class is declared in it, as the class. Clang only adds this
+  // declaration to the classes that it parses. Like Clang's, this one is no
+  // redeclaration of the class, which can be a specialization of a template.
+  if (record_decl && record_decl->getIdentifier() == identifier) {
+    auto* injected_class_name =
+        clang::CXXRecordDecl::Create(ast_context, record_decl->getTagKind(),
+                                     record_decl, loc, loc, identifier);
+    injected_class_name->setImplicit();
+    injected_class_name->setAccess(clang::AS_public);
+    return {injected_class_name};
+  }
+
+  // Where only a type or namespace can be meant, such as before a `::` or in a
+  // list of base classes, C++ ignores functions.
+  auto* tag_decl =
+      clang::CXXRecordDecl::Create(ast_context, clang::TagTypeKind::Struct,
+                                   decl_context, loc, loc, identifier);
+
+  // Everywhere else the function hides the type. It takes any arguments, and
+  // needs no object, so that each use is an error that has the reason.
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* type_info = ast_context.getTrivialTypeSourceInfo(type, loc);
+  clang::FunctionDecl* function_decl = nullptr;
+  if (record_decl) {
+    function_decl = clang::CXXMethodDecl::Create(
+        ast_context, record_decl, loc, {identifier, loc}, type, type_info,
+        clang::SC_Static, /*UsesFPIntrin=*/false, /*isInline=*/true,
+        clang::ConstexprSpecKind::Unspecified, loc);
+    tag_decl->setAccess(clang::AS_public);
+    function_decl->setAccess(clang::AS_public);
+  } else {
+    function_decl = clang::FunctionDecl::Create(
+        ast_context, decl_context, loc, loc, identifier, type, type_info,
+        clang::SC_None, /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true);
+  }
+  function_decl->setDeletedAsWritten(
+      true, ast_context.getPredefinedStringLiteralFromCache(
+                "Carbon declares this name for something that is not supported "
+                "in C++"));
+  return {tag_decl, function_decl};
+}
+
 auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
     const clang::DeclContext* const_decl_context,
     clang::DeclarationName decl_name, const clang::DeclContext* /*OriginalDC*/)
@@ -436,6 +542,39 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
+  LookupResult result{
+      .specific_id = SemIR::SpecificId::None,
+      .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
+  };
+  if (ExportDeclsForName(decl_context, decl_name, result)) {
+    return true;
+  }
+  auto* identifier = decl_name.getAsIdentifierInfo();
+  if (!identifier || !result.scope_result.is_found() ||
+      !IsKnownMissingInCpp(*context_, result)) {
+    return false;
+  }
+
+  // Without a declaration, C++ would go on to the base classes and the
+  // enclosing scopes, and use something else that has the same name.
+  auto target_inst_id = result.scope_result.target_inst_id();
+  auto scope_inst_id = GetCarbonOwnedDeclAsLookupContext(decl_context)->inst_id;
+  auto* semantic_decl_context =
+      TryGetSemanticDeclContext(decl_context, scope_inst_id, target_inst_id);
+  if (!semantic_decl_context) {
+    return false;
+  }
+  SetExternalVisibleDeclsForName(
+      decl_context, decl_name,
+      MakeUnsupportedDecls(
+          semantic_decl_context, identifier,
+          GetCppLocation(*context_, SemIR::LocId(target_inst_id))));
+  return true;
+}
+
+auto CarbonExternalASTSource::ExportDeclsForName(
+    clang::DeclContext* decl_context, clang::DeclarationName decl_name,
+    LookupResult& result) -> bool {
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
@@ -550,10 +689,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 
   auto name_id = AddIdentifierName(*context_, identifier->getName());
 
-  LookupResult result{
-      .specific_id = SemIR::SpecificId::None,
-      .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
-  };
   for (auto lookup_scope : lookup_scopes) {
     auto scope_id = lookup_scope.name_scope_id;
     if (!scope_id.has_value()) {
@@ -724,6 +859,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   ExportAllFieldsToCpp(*context_,
                        context_->types().GetTypeInstId(class_type_id));
+  ExportObjectBytesToCpp(*context_, class_type_id, class_decl);
 
   // TODO: support exporting destructors for generic classes.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {

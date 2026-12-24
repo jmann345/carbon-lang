@@ -45,11 +45,19 @@ fn Sum(s: Core.Slice(const i32)) -> i32 {
 inline Cpp '''
 inline int F() {
   int a[2] = {1, 2};
-  // CHECK:STDERR:        ╭─┤ fail_no_span_header.carbon:[[@LINE+7]]:18
+  // CHECK:STDERR:        ╭─┤ fail_no_span_header.carbon:[[@LINE+15]]:18
+  // CHECK:STDERR:        │ fn Sum(s: Core.Slice(const i32)) -> i32 {
+  // CHECK:STDERR:        ·                                         ┬
+  // CHECK:STDERR:        ·                                         ╰──┤ 'Sum' has been explicitly marked
+  // CHECK:STDERR:        ·                                            │ deleted here
+  // CHECK:STDERR:        ·                                            │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Carbon::Sum(a);
-  // CHECK:STDERR:        ·                  ━┳━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: no member named 'Sum' in namespace 'Carbon'
-  // CHECK:STDERR:        ·                      ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                  ┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: attempt to use a deleted function: Carbon declares
+  // CHECK:STDERR:        ·                     ┃        this name for something that is not supported in
+  // CHECK:STDERR:        ·                     ┃        C++
+  // CHECK:STDERR:        ·                     ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Carbon::Sum(a);

@@ -29,11 +29,17 @@ fn Sum(... each n: i32) {
 
 inline Cpp '''
 void CallSum() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_export_variadic.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR:        ╭─┤ fail_todo_export_variadic.carbon:[[@LINE+13]]:11
+  // CHECK:STDERR:        │ fn Sum(... each n: i32) {
+  // CHECK:STDERR:        ·                         ┬
+  // CHECK:STDERR:        ·                         ╰──┤ 'Sum' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                            │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::Sum(1, 2);
-  // CHECK:STDERR:        ·           ━┳━
-  // CHECK:STDERR:        ·            ┗━━┫ error: no member named 'Sum' in namespace 'Carbon'
-  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: attempt to use a deleted function: Carbon declares this
+  // CHECK:STDERR:        ·              ┃        name for something that is not supported in C++
+  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::Sum(1, 2);

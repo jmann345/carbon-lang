@@ -27,7 +27,7 @@ impl Val as HasGet {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+31]]:23
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+38]]:23
 // CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
@@ -35,10 +35,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                          ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+23]]:23
+// CHECK:STDERR:        ╭─┤ fail_interface_before_cpp20.carbon:[[@LINE+30]]:23
+// CHECK:STDERR:        │ interface HasGet {
+// CHECK:STDERR:        ·                  ┬
+// CHECK:STDERR:        ·                  ╰──┤ 'HasGet' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                     │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(Carbon::HasGet<Carbon::Val>);
-// CHECK:STDERR:        ·                       ┳━━━━━
-// CHECK:STDERR:        ·                       ┗━━┫ error: no member named 'HasGet' in namespace 'Carbon'
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                          ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                          ┃        supported in C++
 // CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

@@ -891,6 +891,47 @@ deliberations are archived in git history at commit `cb7821735`.
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
 
+### F-054: A name that C++ cannot have is hidden in C++ (2026-12-23)
+
+-   Shipping default: a Carbon class or namespace can declare a name for
+    something that is not exported to C++, such as an alias of a generic
+    interface or of its function, a `let`, or a method with the name of the
+    class. C++ finds a deleted function under that name, and where only a type
+    or namespace can be meant, such as before a `::`, an undefined struct. So a
+    use of the name is an error, except where C++ accepts an incomplete class,
+    as in `struct Derived::Name* p;`. Before, C++ silently used what it found
+    next: a member of a base class, of another base class of a derived C++
+    class, or a name of an enclosing scope, where Carbon uses what it declares.
+-   This is C++'s own rule, that a declaration hides those of the base classes
+    and of the enclosing scopes. So a private or protected name hides them too,
+    as a private method does, although Carbon code outside of the class goes on
+    to the base class.
+-   Under the name of the class itself, C++ finds the class, as in each class of
+    C++. So a method with that name is not callable, and a derived C++ class can
+    still name the class.
+-   A lookup that is not a use, for example to detect a member, reports nothing
+    new. `d.Base::Get()` still names the member of the base class. A name that
+    Carbon does not declare is unknown as before (`no member named`).
+-   Carbon code that uses the name through a C++ class derived from the Carbon
+    class gets the error too, because Carbon asks Clang there. It called the
+    member of the base class before.
+-   C++ still looks in the namespaces of the arguments of an unqualified call
+    `Name(x)`, because it does so if it finds a function. So C++ code in the
+    `Carbon` namespace can silently call a function `Name` of the namespace of
+    `x`, where a variable or type under that name would stop the lookup (known
+    failure: `interop/cpp_hidden_name_found_by_argument`).
+-   This holds for each name that is declared in the class or namespace, and for
+    an alias of a function, a type or an interface in Carbon. Another alias can
+    be of a field, or of something that C++ declares, such as a function, a
+    template or an enumerator. Until an alias is exported as what it names, C++
+    goes on after it, as before. It finds the same thing if that has the same
+    name in a base class or an enclosing scope, and otherwise can silently use
+    something else (known failures: `interop/cpp_alias_of_other_cpp_name`,
+    `cpp_alias_of_other_field`, `cpp_alias_of_carbon_constant`).
+-   Operators are not names of members in Carbon. They follow F-035.
+-   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
+    exports these names, or declares something under them.
+
 ### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
 
 -   Shipping default: the C++ class of a choice has one private member, an array

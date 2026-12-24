@@ -275,10 +275,12 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
       SemIR::GetCalleeAsFunction(context.sem_ir(), thunk_info.callee_id)
           .function_id);
   const auto& signature = context.functions().Get(thunk_info.signature_id);
-  if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None) {
+  if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None ||
+      signature.evaluation_mode != SemIR::Function::EvaluationMode::None) {
     // TODO: The type can differ here too. But a call to the callee can be
-    // constant, and one to the thunk isn't if it converts the result with a
-    // function that only runs at runtime, such as from `i32` to `i64`.
+    // constant, and the thunk often can't run during compilation: its callee
+    // may be no `eval` function, and the conversion from `i32` to `i64` is
+    // none.
     return false;
   }
   auto form_id =

@@ -459,7 +459,7 @@ auto CorrespondingDeclFinder::TryFindUnnamedTag(Importer& importer,
   // class is the same in every file.
   auto source_tags = GetUnnamedTags(decl->getDeclContext());
   auto target_tags = GetUnnamedTags(parent);
-  auto it = llvm::find(source_tags, decl);
+  auto* it = llvm::find(source_tags, decl);
   if (!isa<clang::RecordDecl>(parent) || it == source_tags.end() ||
       source_tags.size() != target_tags.size()) {
     return nullptr;
@@ -527,7 +527,7 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
        parent->lookup(importer.ImportOrNull(decl->getDeclName()))) {
     if (is_same(candidate) &&
         (!function_decl ||
-         context_->ast_context().hasSameType(
+         clang::ASTContext::hasSameType(
              cast<clang::FunctionDecl>(candidate)->getType(), function_type))) {
       if (result) {
         // Two functions can also differ in nothing but a constraint.

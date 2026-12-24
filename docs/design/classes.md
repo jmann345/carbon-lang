@@ -2254,12 +2254,19 @@ there either, neither in a class that is derived from the Carbon class nor after
 a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
 rules of its ABI.
 
-There are exceptions, which are defects of the toolchain. C++ takes a `choice`
-and a class that adapts another type for empty classes, and can place a member
-over the whole object. It can also place one in the tail padding of a union with
-a private field.
+C++ cannot name what is in a `choice`, nor the object that an adapter has. It
+sees a class with one private member that covers the whole object, and copies,
+passes and stores an object of it by its bytes.
 
-These rules are fork decision [F-050](/fork/decision-log.md).
+There is an exception, which is a defect of the toolchain. C++ takes an adapter
+for an empty class if its object cannot be copied by its bytes, because it or a
+part of it has a destructor or a copy operation. C++ then neither copies nor
+destroys the object, and can place a member over it. If that destructor or copy
+operation is an `impl` for a tuple, struct or array type itself, or an `impl` in
+Carbon for a C++ class, C++ copies the bytes, but does not use the `impl`.
+
+These rules are fork decisions [F-050](/fork/decision-log.md) and
+[F-057](/fork/decision-log.md).
 
 Carbon will need some way for users to specify the memory layout of class types
 beyond simple ordering of fields, such as controlling the packing and alignment

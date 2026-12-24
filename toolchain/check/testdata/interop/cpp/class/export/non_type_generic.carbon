@@ -382,11 +382,19 @@ inline Cpp '''
 inline int UseFirst() {
   Carbon::Buf<2> b;
   b.data[0] = 7;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+34]]:18
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_function_takes_specific.carbon:[[@LINE+42]]:18
+  // CHECK:STDERR:        │ fn First[M: i32](b: Buf(M)*) -> i32 { return b->data[0]; }
+  // CHECK:STDERR:        ·                                     ┬
+  // CHECK:STDERR:        ·                                     ╰──┤ 'First' has been explicitly marked
+  // CHECK:STDERR:        ·                                        │ deleted here
+  // CHECK:STDERR:        ·                                        │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Carbon::First<2>(&b);
-  // CHECK:STDERR:        ·                  ━━┳━━
-  // CHECK:STDERR:        ·                    ┗━━┫ error: no member named 'First' in namespace 'Carbon'
-  // CHECK:STDERR:        ·                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                  ┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: attempt to use a deleted function: Carbon declares
+  // CHECK:STDERR:        ·                     ┃        this name for something that is not supported in
+  // CHECK:STDERR:        ·                     ┃        C++
+  // CHECK:STDERR:        ·                     ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╷ ╭── imported from: fail_other_library_negative_size.carbon [InImport]

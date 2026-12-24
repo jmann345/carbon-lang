@@ -299,6 +299,33 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
                                                .init_id = init_id});
 }
 
+// Returns whether a class of the prelude that `kind` recognizes stands for one
+// character, number or null pointer. Such a class has no destructor.
+static auto IsScalarKind(SemIR::RecognizedTypeInfo::Kind kind) -> bool {
+  // There is no `default`, so that the compiler asks about each new kind.
+  switch (kind) {
+    case SemIR::RecognizedTypeInfo::Numeric:
+    case SemIR::RecognizedTypeInfo::Char:
+    case SemIR::RecognizedTypeInfo::CppLong32:
+    case SemIR::RecognizedTypeInfo::CppLong64:
+    case SemIR::RecognizedTypeInfo::CppULong32:
+    case SemIR::RecognizedTypeInfo::CppULong64:
+    case SemIR::RecognizedTypeInfo::CppLongLong64:
+    case SemIR::RecognizedTypeInfo::CppULongLong64:
+    case SemIR::RecognizedTypeInfo::CppNullptrT:
+      return true;
+    case SemIR::RecognizedTypeInfo::None:
+    case SemIR::RecognizedTypeInfo::CppVoidBase:
+    case SemIR::RecognizedTypeInfo::CppException:
+    case SemIR::RecognizedTypeInfo::Optional:
+    case SemIR::RecognizedTypeInfo::Result:
+    case SemIR::RecognizedTypeInfo::Slice:
+    case SemIR::RecognizedTypeInfo::Str:
+    case SemIR::RecognizedTypeInfo::Array:
+      return false;
+  }
+}
+
 // Returns whether the destruction of an object of type `type_id`, whose
 // initializing representation is not in-place, does something. Such an object
 // needs a temporary, although its value is known without one.
@@ -320,10 +347,9 @@ static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
          context.types().Is<SemIR::FloatType>(adapted_type_id))) {
       return false;
     }
-    auto kind =
-        SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type).kind;
-    if (kind >= SemIR::RecognizedTypeInfo::Char &&
-        kind <= SemIR::RecognizedTypeInfo::CppNullptrT) {
+    if (IsScalarKind(
+            SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type)
+                .kind)) {
       return false;
     }
   } else if (auto tuple_type = context.types().TryGetAs<SemIR::TupleType>(
@@ -2589,6 +2615,11 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         foundation_type_id != value_type_id &&
         context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
             foundation_type_id)) {
+      // Give an object its temporary before it is seen as one of the adapted
+      // type: the destructor that has to run is that of its own type.
+      if (!target.is_initializer()) {
+        value_id = MaterializeIfInitializer(context, loc_id, value_id);
+      }
       auto foundation_value_id = AddInst<SemIR::AsCompatible>(
           context, loc_id,
           {.type_id = foundation_type_id, .source_id = value_id});

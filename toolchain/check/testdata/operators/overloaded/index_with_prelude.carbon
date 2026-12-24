@@ -508,9 +508,9 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %impl.elem1: %.1ab = impl_witness_access constants.%IndexWith.impl_witness.2ab, element1 [concrete = constants.%tuple.type.as.IndexWith.impl.At]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %s.ref, %impl.elem1
 // CHECK:STDOUT:   %tuple.type.as.IndexWith.impl.At.call: init %C = call %bound_method(%s.ref, %int_0)
-// CHECK:STDOUT:   %.loc15_15.1: init %empty_tuple.type = as_compatible %tuple.type.as.IndexWith.impl.At.call
-// CHECK:STDOUT:   %.loc15_15.2: ref %empty_tuple.type = temporary_storage
-// CHECK:STDOUT:   %.loc15_15.3: ref %empty_tuple.type = temporary %.loc15_15.2, %.loc15_15.1
+// CHECK:STDOUT:   %.loc15_15.1: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc15_15.2: ref %C = temporary %.loc15_15.1, %tuple.type.as.IndexWith.impl.At.call
+// CHECK:STDOUT:   %.loc15_15.3: ref %empty_tuple.type = as_compatible %.loc15_15.2
 // CHECK:STDOUT:   %empty_tuple.loc15: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple.af4]
 // CHECK:STDOUT:   %.loc15_15.4: %C = as_compatible %empty_tuple.loc15 [concrete = constants.%empty_tuple.4db]
 // CHECK:STDOUT:   %.loc15_15.5: %C = converted %tuple.type.as.IndexWith.impl.At.call, %.loc15_15.4 [concrete = constants.%empty_tuple.4db]

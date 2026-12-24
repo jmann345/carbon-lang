@@ -63,11 +63,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z9LastInCppPKN6Carbon4Main3BufILi3EEE(ptr noundef %b) #1 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %b, ptr %b.addr, align 8, !tbaa !88
-// CHECK:STDOUT:   %0 = load ptr, ptr %b.addr, align 8, !tbaa !88
+// CHECK:STDOUT:   store ptr %b, ptr %b.addr, align 8, !tbaa !81
+// CHECK:STDOUT:   %0 = load ptr, ptr %b.addr, align 8, !tbaa !81
 // CHECK:STDOUT:   %data = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   %arrayidx = getelementptr inbounds i8, ptr %data, i64 8
-// CHECK:STDOUT:   %1 = load i32, ptr %arrayidx, align 4, !tbaa !91
+// CHECK:STDOUT:   %1 = load i32, ptr %arrayidx, align 4, !tbaa !84
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -112,13 +112,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !69
 // CHECK:STDOUT:   store ptr %self, ptr %1, align 8, !dbg !73
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8, !dbg !71
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.90d0d004c3810aaf(ptr %1), !dbg !69
 // CHECK:STDOUT:   ret ptr %2, !dbg !75
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.90d0d004c3810aaf(ptr %t) #0 !dbg !77 {
-// CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -129,8 +123,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!92, !93, !94, !95, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!97}
+// CHECK:STDOUT: !llvm.module.flags = !{!85, !86, !87, !88, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!90}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -180,21 +174,17 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !73 = !DILocation(line: 192, column: 5, scope: !64)
 // CHECK:STDOUT: !75 = !DILocation(line: 193, column: 5, scope: !64)
 // CHECK:STDOUT: !76 = !{!65}
-// CHECK:STDOUT: !77 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.90d0d004c3810aaf", scope: null, file: !56, line: 32, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !83)
-// CHECK:STDOUT: !78 = !DILocalVariable(arg: 1, scope: !77, type: !9)
-// CHECK:STDOUT: !82 = !DILocation(line: 32, column: 1, scope: !77)
-// CHECK:STDOUT: !83 = !{!78}
-// CHECK:STDOUT: !84 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !85 = !{!"omnipotent char", !84, i64 0}
-// CHECK:STDOUT: !86 = !{!"any pointer", !85, i64 0}
-// CHECK:STDOUT: !87 = !{!"p1 _ZTSN6Carbon4Main3BufILi3EEE", !86, i64 0}
-// CHECK:STDOUT: !88 = !{!87, !87, i64 0}
-// CHECK:STDOUT: !90 = !{!"int", !85, i64 0}
-// CHECK:STDOUT: !91 = !{!90, !90, i64 0}
-// CHECK:STDOUT: !92 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !93 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !94 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !95 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !96 = !{!"__libc_errno", !90, i64 0}
-// CHECK:STDOUT: !97 = !{!96, !90, i64 0}
+// CHECK:STDOUT: !77 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !78 = !{!"omnipotent char", !77, i64 0}
+// CHECK:STDOUT: !79 = !{!"any pointer", !78, i64 0}
+// CHECK:STDOUT: !80 = !{!"p1 _ZTSN6Carbon4Main3BufILi3EEE", !79, i64 0}
+// CHECK:STDOUT: !81 = !{!80, !80, i64 0}
+// CHECK:STDOUT: !83 = !{!"int", !78, i64 0}
+// CHECK:STDOUT: !84 = !{!83, !83, i64 0}
+// CHECK:STDOUT: !85 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !86 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !87 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !88 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !89 = !{!"__libc_errno", !83, i64 0}
+// CHECK:STDOUT: !90 = !{!89, !83, i64 0}
 // CHECK:STDOUT:

@@ -448,6 +448,12 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
   for (auto var : context.full_pattern_stack().PeekUninitializedVars()) {
     llvm::erase(cleanup_storage, var.storage_id);
   }
+  // `return var` gives the object of the `returned var` to the caller. If that
+  // is passed by copy, it has storage of its own here.
+  if (auto returned_var = context.insts().TryGetAsIfValid<SemIR::AnyBinding>(
+          context.scope_stack().GetReturnedVar())) {
+    llvm::erase(cleanup_storage, returned_var->value_id);
+  }
   // An object is destroyed before those that were made before it.
   llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;
   for (auto object : llvm::reverse(early_return.pending)) {

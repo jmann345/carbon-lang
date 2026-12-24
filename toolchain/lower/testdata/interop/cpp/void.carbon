@@ -86,8 +86,8 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !197
-// CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !197
+// CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !183
+// CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !183
 // CHECK:STDOUT:   invoke void @_Z13take_void_ptrPv(ptr noundef %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -154,8 +154,8 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !197
-// CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !197
+// CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !183
+// CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !183
 // CHECK:STDOUT:   invoke void @_Z19take_const_void_ptrPKv(ptr noundef %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -249,7 +249,7 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT:   %1 = call ptr @"_CConvert:thunk:ImplicitAs.cd907db749a48c29.Core:e8f8f92d3d08d149:ImplicitAs.01c4a560c986e7d1.Core.55456748a8a2eb70"(ptr %self), !dbg !99
 // CHECK:STDOUT:   store ptr %1, ptr %temp, align 8, !dbg !99
 // CHECK:STDOUT:   %2 = load ptr, ptr %temp, align 8, !dbg !99
-// CHECK:STDOUT:   %3 = call ptr @_CSome.Optional.Core.e29697e60f8bec16(ptr %2), !dbg !100
+// CHECK:STDOUT:   %3 = call ptr @_CSome.Optional.Core.046132c456ea34d3(ptr %2), !dbg !100
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.617d4db75b2ab24e(ptr %temp), !dbg !99
 // CHECK:STDOUT:   ret ptr %3, !dbg !101
 // CHECK:STDOUT: }
@@ -271,12 +271,6 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CSome.Optional.Core.e29697e60f8bec16(ptr %value) #0 !dbg !134 {
-// CHECK:STDOUT:   %1 = call ptr @"_CSome.e8f8f92d3d08d149:OptionalStorage.Core.8f1054b47505c137"(ptr %value), !dbg !139
-// CHECK:STDOUT:   ret ptr %1, !dbg !140
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.617d4db75b2ab24e(ptr %t) #0 !dbg !142 {
 // CHECK:STDOUT:   ret void, !dbg !147
 // CHECK:STDOUT: }
@@ -288,29 +282,7 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !159
 // CHECK:STDOUT:   store ptr %self, ptr %1, align 8, !dbg !163
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8, !dbg !161
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.469d66b212da2452(ptr %1), !dbg !159
 // CHECK:STDOUT:   ret ptr %2, !dbg !165
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_CSome.e8f8f92d3d08d149:OptionalStorage.Core.8f1054b47505c137"(ptr %self) #0 !dbg !167 {
-// CHECK:STDOUT:   %1 = alloca ptr, align 8, !dbg !172
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !172
-// CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !172
-// CHECK:STDOUT:   store ptr %self, ptr %1, align 8, !dbg !176
-// CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8, !dbg !174
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1b65cd7a70762326(ptr %1), !dbg !172
-// CHECK:STDOUT:   ret ptr %2, !dbg !178
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.469d66b212da2452(ptr %t) #0 !dbg !180 {
-// CHECK:STDOUT:   ret void, !dbg !185
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1b65cd7a70762326(ptr %t) #0 !dbg !187 {
-// CHECK:STDOUT:   ret void, !dbg !192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z13take_void_ptrPv(ptr noundef) #4
@@ -336,9 +308,9 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: declare void @_Z19take_const_void_ptrPKv(ptr noundef) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 7, 6, 5, 4 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 6, 5, 4, 3 }
 // CHECK:STDOUT: uselistorder ptr @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.c99261a66f0df645", { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSome.Optional.Core.046132c456ea34d3, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSome.Optional.Core.046132c456ea34d3, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
@@ -356,8 +328,8 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: attributes #8 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!198, !199, !200, !201, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!204}
+// CHECK:STDOUT: !llvm.module.flags = !{!184, !185, !186, !187, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!190}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -440,11 +412,6 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: !130 = !DILocalVariable(arg: 1, scope: !129, type: !7)
 // CHECK:STDOUT: !132 = !DILocation(line: 40, column: 3, scope: !129)
 // CHECK:STDOUT: !133 = !{!130}
-// CHECK:STDOUT: !134 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Core.e29697e60f8bec16", scope: null, file: !43, line: 34, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !141)
-// CHECK:STDOUT: !135 = !DILocalVariable(arg: 1, scope: !134, type: !7)
-// CHECK:STDOUT: !139 = !DILocation(line: 35, column: 12, scope: !134)
-// CHECK:STDOUT: !140 = !DILocation(line: 35, column: 5, scope: !134)
-// CHECK:STDOUT: !141 = !{!135}
 // CHECK:STDOUT: !142 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.617d4db75b2ab24e", scope: null, file: !120, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !148)
 // CHECK:STDOUT: !143 = !DILocalVariable(arg: 1, scope: !142, type: !7)
 // CHECK:STDOUT: !147 = !DILocation(line: 32, column: 1, scope: !142)
@@ -456,32 +423,17 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: !163 = !DILocation(line: 192, column: 5, scope: !154)
 // CHECK:STDOUT: !165 = !DILocation(line: 193, column: 5, scope: !154)
 // CHECK:STDOUT: !166 = !{!155}
-// CHECK:STDOUT: !167 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e8f8f92d3d08d149:OptionalStorage.Core.8f1054b47505c137", scope: null, file: !43, line: 189, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !179)
-// CHECK:STDOUT: !168 = !DILocalVariable(arg: 1, scope: !167, type: !7)
-// CHECK:STDOUT: !172 = !DILocation(line: 190, column: 14, scope: !167)
-// CHECK:STDOUT: !174 = !DILocation(line: 190, column: 18, scope: !167)
-// CHECK:STDOUT: !176 = !DILocation(line: 192, column: 5, scope: !167)
-// CHECK:STDOUT: !178 = !DILocation(line: 193, column: 5, scope: !167)
-// CHECK:STDOUT: !179 = !{!168}
-// CHECK:STDOUT: !180 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.469d66b212da2452", scope: null, file: !120, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !186)
-// CHECK:STDOUT: !181 = !DILocalVariable(arg: 1, scope: !180, type: !7)
-// CHECK:STDOUT: !185 = !DILocation(line: 32, column: 1, scope: !180)
-// CHECK:STDOUT: !186 = !{!181}
-// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1b65cd7a70762326", scope: null, file: !120, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !193)
-// CHECK:STDOUT: !188 = !DILocalVariable(arg: 1, scope: !187, type: !7)
-// CHECK:STDOUT: !192 = !DILocation(line: 32, column: 1, scope: !187)
-// CHECK:STDOUT: !193 = !{!188}
-// CHECK:STDOUT: !194 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !195 = !{!"omnipotent char", !194, i64 0}
-// CHECK:STDOUT: !196 = !{!"any pointer", !195, i64 0}
-// CHECK:STDOUT: !197 = !{!196, !196, i64 0}
-// CHECK:STDOUT: !198 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !199 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !200 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !201 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !202 = !{!"int", !195, i64 0}
-// CHECK:STDOUT: !203 = !{!"__libc_errno", !202, i64 0}
-// CHECK:STDOUT: !204 = !{!203, !202, i64 0}
+// CHECK:STDOUT: !180 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !181 = !{!"omnipotent char", !180, i64 0}
+// CHECK:STDOUT: !182 = !{!"any pointer", !181, i64 0}
+// CHECK:STDOUT: !183 = !{!182, !182, i64 0}
+// CHECK:STDOUT: !184 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !185 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !186 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !187 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !188 = !{!"int", !181, i64 0}
+// CHECK:STDOUT: !189 = !{!"__libc_errno", !188, i64 0}
+// CHECK:STDOUT: !190 = !{!189, !188, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'receive.carbon'
@@ -494,10 +446,10 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [82 x i8] c"carbon: C++ exception escaped into Carbon through `return_void_ptr`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CReceiveVoidPtr.Main() #0 !dbg !209 {
+// CHECK:STDOUT: define ptr @_CReceiveVoidPtr.Main() #0 !dbg !195 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %return_void_ptr__carbon_thunk.call = call ptr @_Z15return_void_ptrv.carbon_thunk.(), !dbg !212
-// CHECK:STDOUT:   ret ptr %return_void_ptr__carbon_thunk.call, !dbg !213
+// CHECK:STDOUT:   %return_void_ptr__carbon_thunk.call = call ptr @_Z15return_void_ptrv.carbon_thunk.(), !dbg !198
+// CHECK:STDOUT:   ret ptr %return_void_ptr__carbon_thunk.call, !dbg !199
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -542,15 +494,15 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CConvertFromVoidPtr.Main(ptr %p) #0 !dbg !214 {
+// CHECK:STDOUT: define ptr @_CConvertFromVoidPtr.Main(ptr %p) #0 !dbg !200 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret ptr %p, !dbg !220
+// CHECK:STDOUT:   ret ptr %p, !dbg !206
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CConvertFromConstVoidPtr.Main(ptr %p) #0 !dbg !222 {
+// CHECK:STDOUT: define ptr @_CConvertFromConstVoidPtr.Main(ptr %p) #0 !dbg !208 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret ptr %p, !dbg !228
+// CHECK:STDOUT:   ret ptr %p, !dbg !214
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare noundef ptr @_Z15return_void_ptrv() #2
@@ -581,37 +533,37 @@ fn ConvertFromConstVoidPtr(p: const Cpp.void*) -> const i32* {
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!206}
-// CHECK:STDOUT: !llvm.module.flags = !{!198, !199, !200, !201, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!204}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!192}
+// CHECK:STDOUT: !llvm.module.flags = !{!184, !185, !186, !187, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!190}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !7 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !14 = !{!7, !7}
 // CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
-// CHECK:STDOUT: !194 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !195 = !{!"omnipotent char", !194, i64 0}
-// CHECK:STDOUT: !198 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !199 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !200 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !201 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !202 = !{!"int", !195, i64 0}
-// CHECK:STDOUT: !203 = !{!"__libc_errno", !202, i64 0}
-// CHECK:STDOUT: !204 = !{!203, !202, i64 0}
-// CHECK:STDOUT: !205 = !DIFile(filename: "receive.carbon", directory: "")
-// CHECK:STDOUT: !206 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !205, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !207 = !{!7}
-// CHECK:STDOUT: !208 = !DISubroutineType(types: !207)
-// CHECK:STDOUT: !209 = distinct !DISubprogram(name: "ReceiveVoidPtr", linkageName: "_CReceiveVoidPtr.Main", scope: null, file: !205, line: 6, type: !208, spFlags: DISPFlagDefinition, unit: !206)
-// CHECK:STDOUT: !212 = !DILocation(line: 7, column: 10, scope: !209)
-// CHECK:STDOUT: !213 = !DILocation(line: 7, column: 3, scope: !209)
-// CHECK:STDOUT: !214 = distinct !DISubprogram(name: "ConvertFromVoidPtr", linkageName: "_CConvertFromVoidPtr.Main", scope: null, file: !205, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !206, retainedNodes: !221)
-// CHECK:STDOUT: !215 = !DILocalVariable(arg: 1, scope: !214, type: !7)
-// CHECK:STDOUT: !220 = !DILocation(line: 11, column: 3, scope: !214)
-// CHECK:STDOUT: !221 = !{!215}
-// CHECK:STDOUT: !222 = distinct !DISubprogram(name: "ConvertFromConstVoidPtr", linkageName: "_CConvertFromConstVoidPtr.Main", scope: null, file: !205, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !206, retainedNodes: !229)
-// CHECK:STDOUT: !223 = !DILocalVariable(arg: 1, scope: !222, type: !7)
-// CHECK:STDOUT: !228 = !DILocation(line: 15, column: 3, scope: !222)
-// CHECK:STDOUT: !229 = !{!223}
+// CHECK:STDOUT: !180 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !181 = !{!"omnipotent char", !180, i64 0}
+// CHECK:STDOUT: !184 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !185 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !186 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !187 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !188 = !{!"int", !181, i64 0}
+// CHECK:STDOUT: !189 = !{!"__libc_errno", !188, i64 0}
+// CHECK:STDOUT: !190 = !{!189, !188, i64 0}
+// CHECK:STDOUT: !191 = !DIFile(filename: "receive.carbon", directory: "")
+// CHECK:STDOUT: !192 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !191, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !193 = !{!7}
+// CHECK:STDOUT: !194 = !DISubroutineType(types: !193)
+// CHECK:STDOUT: !195 = distinct !DISubprogram(name: "ReceiveVoidPtr", linkageName: "_CReceiveVoidPtr.Main", scope: null, file: !191, line: 6, type: !194, spFlags: DISPFlagDefinition, unit: !192)
+// CHECK:STDOUT: !198 = !DILocation(line: 7, column: 10, scope: !195)
+// CHECK:STDOUT: !199 = !DILocation(line: 7, column: 3, scope: !195)
+// CHECK:STDOUT: !200 = distinct !DISubprogram(name: "ConvertFromVoidPtr", linkageName: "_CConvertFromVoidPtr.Main", scope: null, file: !191, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !192, retainedNodes: !207)
+// CHECK:STDOUT: !201 = !DILocalVariable(arg: 1, scope: !200, type: !7)
+// CHECK:STDOUT: !206 = !DILocation(line: 11, column: 3, scope: !200)
+// CHECK:STDOUT: !207 = !{!201}
+// CHECK:STDOUT: !208 = distinct !DISubprogram(name: "ConvertFromConstVoidPtr", linkageName: "_CConvertFromConstVoidPtr.Main", scope: null, file: !191, line: 14, type: !15, spFlags: DISPFlagDefinition, unit: !192, retainedNodes: !215)
+// CHECK:STDOUT: !209 = !DILocalVariable(arg: 1, scope: !208, type: !7)
+// CHECK:STDOUT: !214 = !DILocation(line: 15, column: 3, scope: !208)
+// CHECK:STDOUT: !215 = !{!209}
 // CHECK:STDOUT:

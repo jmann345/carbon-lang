@@ -2229,16 +2229,52 @@ also complicate how constructors work.
 
 ### Memory layout
 
+The size of each type is a multiple of its alignment, as `sizeof` is in C++. So
+the size is also the distance between two objects of the type in an array, a
+slice, a heap buffer or a C++ array. An `i24` has 4 bytes, and a class includes
+the padding after its last field, its _tail padding_:
+
+```carbon
+class Item {
+  var weight: i64;
+  var id: i32;
+}
+
+class Labeled {
+  var item: Item;
+  var label: i32;
+}
+```
+
+`Item` is aligned to 8 bytes and has 16, the last 4 of which are tail padding.
+Struct and tuple types follow the same rule.
+
+Nothing is placed in the tail padding of an object, so all `sizeof` bytes of it
+can be written. Carbon starts the next field, or the fields of a derived class,
+after the padding: `Labeled.label` is at offset 16 and `Labeled` has 24 bytes.
+In C++, the padding is part of the data of the class, so C++ places no member
+there either, neither in a class that is derived from the Carbon class nor after
+a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
+rules of its ABI.
+
+There are exceptions, which are defects of the toolchain. C++ takes a `choice`
+and a class that adapts another type for empty classes, and can place a member
+over the whole object. It can also place one in the tail padding of a union with
+a private field.
+
+These rules are fork decision [F-050](/fork/decision-log.md).
+
 Carbon will need some way for users to specify the memory layout of class types
 beyond simple ordering of fields, such as controlling the packing and alignment
 for the whole type or individual members. _(Amended 2026-09-27, UN-1 —
-fork/unions/plan.md §8.6: unions are the one place layout is guaranteed today;
-see [unions.md#layout](unions.md#layout).)_
+fork/unions/plan.md §8.6: only the layout of a union is a guarantee; see
+[unions.md#layout](unions.md#layout). That of a class is as above in both
+languages, and can still change.)_
 
 We may allow members of a derived class like to put data members in the final
-padding of its base class prefix. Tail-padding reuse has both advantages and
-disadvantages, so we may have some way for a class to explicitly mark that its
-tail padding is available for use by a derived class,
+padding of its base class prefix. The toolchain does not. Tail-padding reuse has
+both advantages and disadvantages, so we may have some way for a class to
+explicitly mark that its tail padding is available for use by a derived class,
 
 Advantages:
 

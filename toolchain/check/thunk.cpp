@@ -270,6 +270,19 @@ static auto HasDeclaredReturnType(Context& context,
   return context.functions().Get(function_id).return_type_inst_id.has_value();
 }
 
+// Returns the kind of the return form of a function: an initializing
+// expression, a value or a reference. A function without a return type is like
+// one that returns `()`.
+static auto GetReturnFormKind(Context& context, const SemIR::Function& function,
+                              SemIR::SpecificId specific_id)
+    -> SemIR::InstKind {
+  auto form_id = function.GetDeclaredReturnForm(context.sem_ir(), specific_id);
+  if (!form_id.has_value()) {
+    return SemIR::InitForm::Kind;
+  }
+  return context.insts().Get(form_id).kind();
+}
+
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool {
   LoadImportRef(context, thunk_info.callee_id);
@@ -277,6 +290,19 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
       SemIR::GetCalleeAsFunction(context.sem_ir(), thunk_info.callee_id)
           .function_id);
   const auto& signature = context.functions().Get(thunk_info.signature_id);
+  if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None) {
+    // TODO: The type can differ here too. But a call to the callee can be
+    // constant, and one to the thunk isn't if it converts the result with a
+    // function that only runs at runtime, such as from `i32` to `i64`.
+    return false;
+  }
+  if (GetReturnFormKind(context, signature, thunk_info.specific_id) ==
+      SemIR::ValueForm::Kind) {
+    // TODO: The type can differ here too. But a converted result is a new
+    // object, which ends with the call of the thunk, so the thunk can't return
+    // it as a value. The caller would have to convert it.
+    return false;
+  }
   if (!callee.return_type_inst_id.has_value() &&
       signature.GetDeclaredReturnType(context.sem_ir(),
                                       thunk_info.specific_id) ==
@@ -525,6 +551,23 @@ auto BuildThunkDefinition(Context& context,
   context.scope_stack().Pop();
 }
 
+// Returns whether a caller that knows only `signature` gets the result of
+// `callee` right, given that the types are equal: a new object, a value and a
+// reference are returned in different ways.
+static auto HasSameReturnForm(Context& context, const SemIR::Function& callee,
+                              const SemIR::Function& signature,
+                              SemIR::SpecificId signature_specific_id) -> bool {
+  auto callee_kind =
+      GetReturnFormKind(context, callee, SemIR::SpecificId::None);
+  auto signature_kind =
+      GetReturnFormKind(context, signature, signature_specific_id);
+  // TODO: Reject a new object for a `val` result, unless a value of the type is
+  // a copy. A thunk can't help: the object ends with the call.
+  return callee_kind == signature_kind ||
+         (callee_kind == SemIR::InitForm::Kind &&
+          signature_kind == SemIR::ValueForm::Kind);
+}
+
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
@@ -540,7 +583,10 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
       CheckFunctionTypeMatches(
           context, context.functions().Get(callee.function_id),
           context.functions().Get(signature_id), signature_specific_id,
-          /*check_syntax=*/false, /*diagnose=*/false)) {
+          /*check_syntax=*/false, /*diagnose=*/false) &&
+      HasSameReturnForm(context, context.functions().Get(callee.function_id),
+                        context.functions().Get(signature_id),
+                        signature_specific_id)) {
     return callee_id;
   }
 

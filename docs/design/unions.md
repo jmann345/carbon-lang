@@ -496,9 +496,10 @@ not change it:
 
 This is exactly the C and C++ union layout rule, so a Carbon union and a C++
 union with corresponding member types have identical size, alignment, and field
-offsets by construction. Note the contrast with classes, where Carbon reserves
-the right to reorder and pack fields and layout control is
-[future work](classes.md#memory-layout): unions commit to a layout now because
+offsets by construction. Note the contrast with classes, whose
+[memory layout](classes.md#memory-layout) is the same in both languages too, but
+is no guarantee yet, and which have no way to control it: unions commit to a
+layout now because
 the [interop mapping](#c-interoperability) is only sound if both sides agree on
 bytes.
 

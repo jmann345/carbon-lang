@@ -215,7 +215,7 @@ fn Run(n: i32) {
 // CHECK:STDOUT: define i32 @main() #0 !dbg !63 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %o.var = alloca { i32 }, align 4, !dbg !64
-// CHECK:STDOUT:   %_.var = alloca <{ ptr, { i32 } }>, align 8, !dbg !66
+// CHECK:STDOUT:   %_.var = alloca { ptr, { i32 } }, align 8, !dbg !66
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !64
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !66
 // CHECK:STDOUT:   %.loc17_40.2.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !69

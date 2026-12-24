@@ -24,6 +24,16 @@ fn A(n: i64) -> Core.MaybeUnformed(i32*) {
   return Alloc(i32, n);
 }
 
+class Padded {
+  var a: i64;
+  var b: i32;
+}
+
+// Each element takes 16 bytes, the size of the class with its tail padding.
+fn P(n: i64) -> Core.MaybeUnformed(Padded*) {
+  return Alloc(Padded, n);
+}
+
 fn Fr(p: i32*) {
   Free(p);
 }
@@ -46,10 +56,23 @@ fn Fr(p: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CFr.Main(ptr %p) #0 !dbg !22 {
+// CHECK:STDOUT: define ptr @_CP.Main(i64 %n) #0 !dbg !22 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @free(ptr %p), !dbg !26
-// CHECK:STDOUT:   ret void, !dbg !27
+// CHECK:STDOUT:   %Alloc.call.heap.bytes.mul = call { i64, i1 } @llvm.umul.with.overflow.i64(i64 %n, i64 16), !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.bytes = extractvalue { i64, i1 } %Alloc.call.heap.bytes.mul, 0, !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.bytes.overflow = extractvalue { i64, i1 } %Alloc.call.heap.bytes.mul, 1, !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.bytes.is_zero = icmp eq i64 %Alloc.call.heap.bytes, 0, !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.bytes.nonzero = select i1 %Alloc.call.heap.bytes.is_zero, i64 1, i64 %Alloc.call.heap.bytes, !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.block = call ptr @malloc(i64 %Alloc.call.heap.bytes.nonzero), !dbg !28
+// CHECK:STDOUT:   %Alloc.call.heap.result = select i1 %Alloc.call.heap.bytes.overflow, ptr null, ptr %Alloc.call.heap.block, !dbg !28
+// CHECK:STDOUT:   ret ptr %Alloc.call.heap.result, !dbg !29
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CFr.Main(ptr %p) #0 !dbg !31 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @free(ptr %p), !dbg !35
+// CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
@@ -58,6 +81,10 @@ fn Fr(p: i32*) {
 // CHECK:STDOUT: declare ptr @malloc(i64)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @free(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.umul.with.overflow.i64, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @malloc, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
@@ -80,9 +107,14 @@ fn Fr(p: i32*) {
 // CHECK:STDOUT: !19 = !DILocation(line: 24, column: 10, scope: !13)
 // CHECK:STDOUT: !20 = !DILocation(line: 24, column: 3, scope: !13)
 // CHECK:STDOUT: !21 = !{!14}
-// CHECK:STDOUT: !22 = distinct !DISubprogram(name: "Fr", linkageName: "_CFr.Main", scope: null, file: !4, line: 27, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
-// CHECK:STDOUT: !23 = !DILocalVariable(arg: 1, scope: !22, type: !8)
-// CHECK:STDOUT: !26 = !DILocation(line: 28, column: 3, scope: !22)
-// CHECK:STDOUT: !27 = !DILocation(line: 27, column: 1, scope: !22)
-// CHECK:STDOUT: !28 = !{!23}
+// CHECK:STDOUT: !22 = distinct !DISubprogram(name: "P", linkageName: "_CP.Main", scope: null, file: !4, line: 33, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !30)
+// CHECK:STDOUT: !23 = !DILocalVariable(arg: 1, scope: !22, type: !6)
+// CHECK:STDOUT: !28 = !DILocation(line: 34, column: 10, scope: !22)
+// CHECK:STDOUT: !29 = !DILocation(line: 34, column: 3, scope: !22)
+// CHECK:STDOUT: !30 = !{!23}
+// CHECK:STDOUT: !31 = distinct !DISubprogram(name: "Fr", linkageName: "_CFr.Main", scope: null, file: !4, line: 37, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !37)
+// CHECK:STDOUT: !32 = !DILocalVariable(arg: 1, scope: !31, type: !8)
+// CHECK:STDOUT: !35 = !DILocation(line: 38, column: 3, scope: !31)
+// CHECK:STDOUT: !36 = !DILocation(line: 37, column: 1, scope: !31)
+// CHECK:STDOUT: !37 = !{!32}
 // CHECK:STDOUT:

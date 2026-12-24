@@ -22,9 +22,9 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
                 bool defer_definition) -> SemIR::InstId;
 
-// Returns whether a thunk converts the result of its callee to another type. A
-// direct call to such a thunk can't be replaced with a call to its callee,
-// which has the callee's return type.
+// Returns whether a direct call to a thunk has to call the thunk, because it
+// converts the result to another type. Otherwise, a call to the callee of the
+// thunk can replace it.
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool;
 

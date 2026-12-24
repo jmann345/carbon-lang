@@ -112,7 +112,7 @@ void CallThroughZ(Carbon::Z& z) {
 // CHECK:STDOUT: @_ZTSN6Carbon4Main1DE = linkonce_odr dso_local constant [17 x i8] c"N6Carbon4Main1DE\00", comdat, align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define dso_local void @_Z12CallThroughZRN6Carbon4Main1ZE(ptr noundef nonnull align 8 dereferenceable(12) %z) #0 {
+// CHECK:STDOUT: define dso_local void @_Z12CallThroughZRN6Carbon4Main1ZE(ptr noundef nonnull align 8 dereferenceable(16) %z) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %z.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %x = alloca ptr, align 8
@@ -224,7 +224,7 @@ void CallThroughZ(Carbon::Z& z) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon4Main1Z1fEv(ptr noundef nonnull align 8 dereferenceable(12) %this) unnamed_addr #5 align 2 {
+// CHECK:STDOUT: define internal void @_ZN6Carbon4Main1Z1fEv(ptr noundef nonnull align 8 dereferenceable(16) %this) unnamed_addr #5 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !4

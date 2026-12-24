@@ -916,6 +916,11 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Carbon code that uses the name through a C++ class derived from the Carbon
     class gets the error too, because Carbon asks Clang there. It called the
     member of the base class before.
+-   C++ still looks in the namespaces of the arguments of an unqualified call
+    `Name(x)`, because it does so if it finds a function. So C++ code in the
+    `Carbon` namespace can silently call a function `Name` of the namespace of
+    `x`, where a variable or type under that name would stop the lookup (known
+    failure: `interop/cpp_hidden_name_found_by_argument`).
 -   This holds for each name that is declared in the class or namespace, and for
     an alias of a function, a type or an interface in Carbon. Another alias can
     be of a field, or of something that C++ declares, such as a function, a

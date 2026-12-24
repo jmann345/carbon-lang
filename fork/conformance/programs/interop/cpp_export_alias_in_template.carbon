@@ -8,11 +8,13 @@
 // EXPECT-STDOUT:
 //   4
 //   4
+//   0
 //   4
 //   6
 //
 // What an alias names can depend on a template parameter. Where that is
-// something in C++, C++ code finds it, here in the base class.
+// something in C++, C++ code finds it, here in the base class. Where it is
+// something that C++ can't have, C++ doesn't find the member of the base class.
 
 import Core library "io";
 import Cpp;
@@ -24,6 +26,9 @@ struct Shape {
   enum Color { Red = 6 };
 };
 ''';
+
+interface Generic(T: type) { fn Get(self: Self) -> T; }
+class Holder { alias Get = Generic; }
 
 base class Wrap(template T: type) {
   extend base: Cpp.Shape;
@@ -48,15 +53,18 @@ int Call(const T& t) {
   return 0;
 }
 int CallWrap(const Carbon::Wrap<Shape>& w) { return Call(w); }
+int CallMissing(const Carbon::Wrap<Carbon::Holder>& w) { return Call(w); }
 int CallPlain(const Carbon::Plain& p) { return Call(p); }
 int GetRed() { return Carbon::Plain::Red; }
 ''';
 
 fn Run() -> i32 {
   var wrap: Wrap(Cpp.Shape) = {.base = Cpp.Shape.Shape()};
+  var missing: Wrap(Holder) = {.base = Cpp.Shape.Shape()};
   var plain: Plain = {.base = Cpp.Shape.Shape()};
   Core.Print(plain.Get());
   Core.Print(Cpp.CallWrap(wrap));
+  Core.Print(Cpp.CallMissing(missing));
   Core.Print(Cpp.CallPlain(plain));
   Core.Print(Cpp.GetRed());
   return 0;

@@ -455,7 +455,7 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
 // TODO: Export an alias as what it names. An alias of something else can be of
 // a field, or of something that C++ declares, which C++ then finds without it
 // if that has the same name in a base class or an enclosing scope.
-static auto IsUnknownInCpp(Context& context, const LookupResult& lookup)
+static auto IsKnownMissingInCpp(Context& context, const LookupResult& lookup)
     -> bool {
   auto target_inst_id = lookup.scope_result.target_inst_id();
   auto [file, inst_id] =
@@ -551,7 +551,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
   auto* identifier = decl_name.getAsIdentifierInfo();
   if (!identifier || !result.scope_result.is_found() ||
-      !IsUnknownInCpp(*context_, result)) {
+      !IsKnownMissingInCpp(*context_, result)) {
     return false;
   }
 

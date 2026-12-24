@@ -25,7 +25,7 @@
 // have the layout of its class, so each integer has the padding that makes its
 // size a multiple of its alignment. How many bytes LLVM gives a wide integer
 // depends on the target. There is no `import Cpp` here, because a file with it
-// took the target from Clang.
+// takes the target from Clang.
 
 import Core library "io";
 

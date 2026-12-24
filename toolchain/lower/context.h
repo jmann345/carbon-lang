@@ -49,7 +49,8 @@ class Context {
 
   // `llvm_context` and `tree_and_subtrees_getters` must be non-null.
   // `vlog_stream` is optional. `target_triple` and `data_layout` are for a
-  // module that this creates; the module of `code_generator` already has them.
+  // module that this creates. The module of `code_generator` keeps the target
+  // that Clang chose.
   explicit Context(
       llvm::LLVMContext* llvm_context,
       llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,

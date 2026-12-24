@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL in a method that takes `var self`, `self` cannot be changed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

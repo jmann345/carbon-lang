@@ -897,7 +897,9 @@ deliberations are archived in git history at commit `cb7821735`.
     that covers the whole object. So has that of an adapter whose object can be
     copied by its bytes and whose destruction does nothing, whatever type it
     adapts (`ExportObjectBytesToCpp` in `toolchain/check/cpp/export.cpp`). C++
-    copies, passes and returns the bytes of such an object.
+    copies, passes and returns the bytes of such an object. An `impl` of
+    `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type itself,
+    or for a C++ class, is not looked at, so C++ does not use it.
 -   Before, both were classes without data for C++. So every use by value was
     wrong, and nothing reported it: C++ got another alternative than the one
     that a Carbon function returned.
@@ -911,6 +913,10 @@ deliberations are archived in git history at commit `cb7821735`.
     expression any more, as for each exported class with fields.
     `std::has_unique_object_representations` stays false, because some of the
     bytes can be padding. For that, the array has vectors of one byte.
+-   What C++ sees of an adapter depends on `Core.Copy` for the type that it
+    adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
+    completes an adapter of `Box(i32)`; after it, it is an error, as it already
+    was for `Core.DestroyImpl`.
 -   Why bytes, also if the adapted type has a C++ type: a member of that type
     takes operations away from the adapter that it has today, such as the
     default constructor if a C++ class has none.
@@ -921,8 +927,11 @@ deliberations are archived in git history at commit `cb7821735`.
     1.  Adapters of types that only C++ copies and destroys, such as
         `std::string`: a member of the adapted type, after PR 231
         (`interop/cpp_adapter_of_cpp_string`).
-    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`.
+    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
+        (`interop/cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
-        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy` and
-        `cpp_adapter_of_tuple_with_destructor`).
+        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy`,
+        `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_tuple_with_own_destructor` and
+        `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.

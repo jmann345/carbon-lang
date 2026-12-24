@@ -2261,7 +2261,9 @@ passes and stores an object of it by its bytes.
 There is an exception, which is a defect of the toolchain. C++ takes an adapter
 for an empty class if its object cannot be copied by its bytes, because it or a
 part of it has a destructor or a copy operation. C++ then neither copies nor
-destroys the object, and can place a member over it.
+destroys the object, and can place a member over it. If that destructor or copy
+operation is an `impl` for a tuple, struct or array type itself, or an `impl` in
+Carbon for a C++ class, C++ copies the bytes, but does not use the `impl`.
 
 These rules are fork decisions [F-050](/fork/decision-log.md) and
 [F-057](/fork/decision-log.md).

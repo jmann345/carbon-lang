@@ -99,6 +99,10 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
 // and classes with a base or with virtual functions, and it knows whether an
 // impl is for another specific of a class. As above, it trusts the `Core.Copy`
 // impls that package `Core` declares.
+//
+// TODO: This doesn't look at a `Core.DestroyImpl` or `Core.Copy` impl for a
+// tuple, struct or array type itself, or for a C++ class. So the answer is
+// wrong for a type that has one, or a part of which has one.
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId type_id) -> bool;
 

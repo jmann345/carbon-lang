@@ -47,6 +47,8 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'reorder_fields.carbon'
 // CHECK:STDOUT: source_filename = "reorder_fields.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.V.Main to i64), i64 ptrtoint (ptr @"_CV.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:

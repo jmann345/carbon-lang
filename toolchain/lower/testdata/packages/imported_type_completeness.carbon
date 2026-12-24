@@ -161,6 +161,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'require_completion_in_call.carbon'
 // CHECK:STDOUT: source_filename = "require_completion_in_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -173,6 +175,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_without_completion_in_call.carbon'
 // CHECK:STDOUT: source_filename = "use_without_completion_in_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.c84 = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.c84.anon = internal constant {} zeroinitializer
@@ -269,6 +273,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'require_completion_in_vtable.carbon'
 // CHECK:STDOUT: source_filename = "require_completion_in_vtable.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!63}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -281,6 +287,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_without_completion_in_vtable.carbon'
 // CHECK:STDOUT: source_filename = "use_without_completion_in_vtable.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cv.Main = global { ptr } zeroinitializer
 // CHECK:STDOUT: @"_CC.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
@@ -342,6 +350,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'require_completion_in_virtual_call.carbon'
 // CHECK:STDOUT: source_filename = "require_completion_in_virtual_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!91}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -354,6 +364,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_without_completion_in_virtual_call.carbon'
 // CHECK:STDOUT: source_filename = "use_without_completion_in_virtual_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.d1d = internal constant {} zeroinitializer
 // CHECK:STDOUT: @"_CC.Main.$vtable.9522ff908e97e267" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32)]
@@ -467,6 +479,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'require_dependent_completion_in_vtable.carbon'
 // CHECK:STDOUT: source_filename = "require_dependent_completion_in_vtable.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CC.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
 // CHECK:STDOUT: @C.val.loc19_12 = internal constant { ptr } { ptr @"_CC.Main.$vtable.6944efcfbb6a8360" }
@@ -566,6 +580,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_imported_specific_in_vtable.carbon'
 // CHECK:STDOUT: source_filename = "use_imported_specific_in_vtable.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CC.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
 // CHECK:STDOUT: @C.val = internal constant { ptr } { ptr @"_CC.Main.$vtable.6944efcfbb6a8360" }
@@ -674,6 +690,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'vtable_in_specific.carbon'
 // CHECK:STDOUT: source_filename = "vtable_in_specific.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CC.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
 // CHECK:STDOUT: @C.val.03b.loc8_5.1 = internal constant { ptr } { ptr @"_CC.Main.$vtable.6944efcfbb6a8360" }
@@ -803,6 +821,8 @@ fn CallGetE() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_vtable_in_specific.carbon'
 // CHECK:STDOUT: source_filename = "use_vtable_in_specific.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallGetE.Main() #0 !dbg !256 {

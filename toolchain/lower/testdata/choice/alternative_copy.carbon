@@ -100,6 +100,8 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy_rep.carbon'
 // CHECK:STDOUT: source_filename = "copy_rep.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Flag.val.865 = internal constant { i1 } zeroinitializer
 // CHECK:STDOUT: @Flag.val.df6 = internal constant { i1 } { i1 true }
@@ -151,6 +153,8 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'pointer_rep.carbon'
 // CHECK:STDOUT: source_filename = "pointer_rep.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Pair.val.34a = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT: @Pair.val.34a.Copy.WithSelf.Op.call = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
@@ -227,6 +231,8 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'mono_from_generic.carbon'
 // CHECK:STDOUT: source_filename = "mono_from_generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Flag.val.865 = internal constant { i1 } zeroinitializer
 // CHECK:STDOUT: @Flag.val.df6 = internal constant { i1 } { i1 true }

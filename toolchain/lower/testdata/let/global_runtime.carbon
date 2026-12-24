@@ -127,6 +127,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'scalar.carbon'
 // CHECK:STDOUT: source_filename = "scalar.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cx.Main = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
@@ -179,6 +181,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_scalar.carbon'
 // CHECK:STDOUT: source_filename = "import_scalar.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cx.Main = external global i32
 // CHECK:STDOUT:
@@ -212,6 +216,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'reexport.carbon'
 // CHECK:STDOUT: source_filename = "reexport.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!48}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -224,6 +230,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_reexport.carbon'
 // CHECK:STDOUT: source_filename = "import_reexport.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cx.Main = external global i32
 // CHECK:STDOUT:
@@ -257,6 +265,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'tuple_pattern.carbon'
 // CHECK:STDOUT: source_filename = "tuple_pattern.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc4_44 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @_Ca.Main = global i32 0
@@ -330,6 +340,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_tuple_pattern.carbon'
 // CHECK:STDOUT: source_filename = "import_tuple_pattern.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cb.Main = external global i32
 // CHECK:STDOUT:
@@ -363,6 +375,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'empty.carbon'
 // CHECK:STDOUT: source_filename = "empty.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @global_init.loc8_23.1.temp = internal global {} zeroinitializer, align 1
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
@@ -408,6 +422,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let_ref.carbon'
 // CHECK:STDOUT: source_filename = "let_ref.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cv.Main = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
@@ -450,6 +466,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'export_name.carbon'
 // CHECK:STDOUT: source_filename = "export_name.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!108}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -462,6 +480,8 @@ fn UseExportName() -> i32 { return x; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_export_name.carbon'
 // CHECK:STDOUT: source_filename = "import_export_name.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cx.Main = external global i32
 // CHECK:STDOUT:

@@ -378,7 +378,7 @@ static auto IsPlainFunctionType(clang::ASTContext& ast_context,
   if (type->getExceptionSpecType() == clang::EST_BasicNoexcept) {
     info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
   }
-  return ast_context.hasSameType(
+  return clang::ASTContext::hasSameType(
       clang::QualType(type, /*Quals=*/0),
       ast_context.getFunctionType(type->getReturnType(), type->getParamTypes(),
                                   info));
@@ -390,7 +390,8 @@ static auto CanTranslateType(clang::ASTContext& ast_context,
                              clang::QualType type) -> bool {
   llvm::SmallVector<clang::QualType> types = {type};
   while (!types.empty()) {
-    clang::QualType part = ast_context.getCanonicalType(types.pop_back_val());
+    clang::QualType part =
+        clang::ASTContext::getCanonicalType(types.pop_back_val());
     auto quals = part.getQualifiers();
     quals.removeConst();
     quals.removeVolatile();

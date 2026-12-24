@@ -12,11 +12,13 @@
 //   67
 //   383
 //   604
+//   789
 //
 // C++ functions of a library take and return the library's Carbon classes by
 // value, and C++ in another file calls them. Both files have to agree on how
 // C++ passes the classes: a class with only scalar fields in registers, also in
-// the file that imports it, and one that holds a C++ object by address.
+// the file that imports it, and one that holds a C++ object by address. For an
+// adapter, that depends on what it adapts.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -44,6 +46,16 @@ int CallWithWeight(Carbon::Weight weight, int n) {
 }
 int TakeNamed(Carbon::Named named);
 Carbon::Named MakeNamed(int n);
+int TakeFile(Carbon::File file);
+Carbon::File MakeFile(int n);
+int TakePlace(Carbon::Place place);
+Carbon::Place MakePlace(int n);
+int TakeAnswer(Carbon::Answer answer);
+Carbon::Answer MakeAnswer(int n);
+int PassFilePlaceAndAnswer() {
+  return TakeFile(MakeFile(7)) * 100 + TakePlace(MakePlace(8)) * 10 +
+         TakeAnswer(MakeAnswer(9));
+}
 ''';
 
 fn GetPoint() -> Point { return {.x = 3, .y = 4}; }
@@ -59,5 +71,6 @@ fn Run() -> i32 {
   Core.Print(Cpp.TakeNamed(Cpp.MakeNamed(5)));
   Core.Print(Cpp.TakeWeight({.x = 3.5, .w = 3.0}, 3));
   Core.Print(Cpp.CallWithWeight(Cpp.MakeWeight(5), 2));
+  Core.Print(Cpp.PassFilePlaceAndAnswer());
   return 0;
 }

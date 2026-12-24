@@ -449,8 +449,11 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
     llvm::erase(cleanup_storage, var.storage_id);
   }
   // `return var` gives the object of the `returned var` to the caller. If that
-  // is passed by copy, it has storage of its own here. The storage is that of
-  // the whole pattern, which has no other binding.
+  // is passed by copy, it has storage of its own here. All of the storage is
+  // left out, because `return var` returns the whole declared object.
+  //
+  // TODO: The variable cannot be a part of a pattern by the design, but that is
+  // not diagnosed yet.
   if (auto returned_var = context.insts().TryGetAsIfValid<SemIR::AnyBinding>(
           context.scope_stack().GetReturnedVar())) {
     auto storage_id = returned_var->value_id;

@@ -11,9 +11,11 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/return/fail_returned_var_pattern.carbon
 
-// The pattern of a `returned var` has only one binding, the variable that
-// `return var` returns. So the storage of the pattern holds no other object, and
-// `return var` leaves none that the function has to destroy.
+// `return var` returns the whole declared object, so the variable cannot be a
+// part of a pattern. Each of these patterns declares another object too.
+//
+// TODO: Reject a pattern with one binding too, such as `(v: i32,)`, if the
+// declared object is not of the return type.
 
 // --- fail_second_binding.carbon
 
@@ -90,7 +92,8 @@ fn OtherType() -> i32 {
 
 library "[[@TEST_NAME]]";
 
-// If this is supported, `return var` has to destroy the field `b`.
+// This stays an error if the pattern is supported: `{.a: i32, .b: i32}` is not
+// the return type.
 fn OtherFields() -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_todo_other_fields.carbon:[[@LINE+8]]:30
   // CHECK:STDERR: ->     │   returned var {.a = v: i32, _} = {.a = 0, .b = 1};

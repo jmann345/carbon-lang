@@ -5,6 +5,7 @@
 #include "toolchain/check/thunk.h"
 
 #include <utility>
+#include <variant>
 
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
@@ -271,9 +272,14 @@ static auto HasDeclaredReturnType(Context& context,
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool {
   LoadImportRef(context, thunk_info.callee_id);
-  const auto& callee = context.functions().Get(
-      SemIR::GetCalleeAsFunction(context.sem_ir(), thunk_info.callee_id)
-          .function_id);
+  auto thunk_callee = SemIR::GetCallee(context.sem_ir(), thunk_info.callee_id);
+  const auto* callee_function =
+      std::get_if<SemIR::CalleeFunction>(&thunk_callee);
+  if (!callee_function) {
+    // The import of the callee failed, which has been diagnosed.
+    return false;
+  }
+  const auto& callee = context.functions().Get(callee_function->function_id);
   const auto& signature = context.functions().Get(thunk_info.signature_id);
   if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None ||
       signature.evaluation_mode != SemIR::Function::EvaluationMode::None) {

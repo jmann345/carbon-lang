@@ -149,13 +149,20 @@ auto ReadOnlyASTSource::layoutRecordType(
   auto base_offset = clang::CharUnits::Zero();
   CalculateCppSubobjectOffsets(sem_ir_, class_type, field_offsets, base_offset);
 
-  // Fill in the offsets of the tail padding, which has a bit-field for each
-  // byte at the end of the class. See `ExportTailPaddingToCpp`.
+  // Fill in the offsets of the members that are no Carbon fields: a bit-field
+  // for each byte of tail padding at the end of the class, see
+  // `ExportTailPaddingToCpp`, or one member that covers the object, see
+  // `ExportObjectBytesToCpp`.
   llvm::SmallVector<const clang::FieldDecl*> padding_bytes;
   for (const auto* decl : record_decl->noload_decls()) {
-    if (const auto* field_decl = dyn_cast<clang::FieldDecl>(decl);
-        field_decl && field_decl->isUnnamedBitField()) {
+    const auto* field_decl = dyn_cast<clang::FieldDecl>(decl);
+    if (!field_decl) {
+      continue;
+    }
+    if (field_decl->isUnnamedBitField()) {
       padding_bytes.push_back(field_decl);
+    } else {
+      field_offsets.insert({field_decl, 0});
     }
   }
   uint64_t padding_offset =

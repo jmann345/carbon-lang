@@ -804,9 +804,8 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
     member, but data that C++ doesn't share. One type trait sees it: a class
     without fields over a C++ class with tail padding has no standard layout.
--   Not covered, as before: C++ takes a choice and an adapter for empty classes,
-    and can place a member over them, and in the tail padding of a union with a
-    private field (`interop/cpp_member_over_union_choice_adapter`).
+-   Not covered: C++ takes some adapters for empty classes, and can place a
+    member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We
     allow tail padding reuse for structs and tuple types (and by extension, for
     classes, since they use structs as their object representation), but not for
@@ -927,3 +926,89 @@ deliberations are archived in git history at commit `cb7821735`.
     `9a5a45307` stores the pointer only for a variable and a `return`, and none
     for an adapter.
 -   Prune when upstream completes such objects: adopt its rule for generics.
+
+### F-054: A name that C++ cannot have is hidden in C++ (2026-12-23)
+
+-   Shipping default: a Carbon class or namespace can declare a name for
+    something that is not exported to C++, such as an alias of a generic
+    interface or of its function, a `let`, or a method with the name of the
+    class. C++ finds a deleted function under that name, and where only a type
+    or namespace can be meant, such as before a `::`, an undefined struct. So a
+    use of the name is an error, except where C++ accepts an incomplete class,
+    as in `struct Derived::Name* p;`. Before, C++ silently used what it found
+    next: a member of a base class, of another base class of a derived C++
+    class, or a name of an enclosing scope, where Carbon uses what it declares.
+-   This is C++'s own rule, that a declaration hides those of the base classes
+    and of the enclosing scopes. So a private or protected name hides them too,
+    as a private method does, although Carbon code outside of the class goes on
+    to the base class.
+-   Under the name of the class itself, C++ finds the class, as in each class of
+    C++. So a method with that name is not callable, and a derived C++ class can
+    still name the class.
+-   A lookup that is not a use, for example to detect a member, reports nothing
+    new. `d.Base::Get()` still names the member of the base class. A name that
+    Carbon does not declare is unknown as before (`no member named`).
+-   Carbon code that uses the name through a C++ class derived from the Carbon
+    class gets the error too, because Carbon asks Clang there. It called the
+    member of the base class before.
+-   C++ still looks in the namespaces of the arguments of an unqualified call
+    `Name(x)`, because it does so if it finds a function. So C++ code in the
+    `Carbon` namespace can silently call a function `Name` of the namespace of
+    `x`, where a variable or type under that name would stop the lookup (known
+    failure: `interop/cpp_hidden_name_found_by_argument`).
+-   This holds for each name that is declared in the class or namespace, and for
+    an alias of a function, a type or an interface in Carbon. Another alias can
+    be of a field, or of something that C++ declares, such as a function, a
+    template or an enumerator. Until an alias is exported as what it names, C++
+    goes on after it, as before. It finds the same thing if that has the same
+    name in a base class or an enclosing scope, and otherwise can silently use
+    something else (known failures: `interop/cpp_alias_of_other_cpp_name`,
+    `cpp_alias_of_other_field`, `cpp_alias_of_carbon_constant`).
+-   Operators are not names of members in Carbon. They follow F-035.
+-   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
+    exports these names, or declares something under them.
+
+### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
+
+-   Shipping default: the C++ class of a choice has one private member, an array
+    that covers the whole object. So has that of an adapter whose object can be
+    copied by its bytes and whose destruction does nothing, whatever type it
+    adapts (`ExportObjectBytesToCpp` in `toolchain/check/cpp/export.cpp`). C++
+    copies, passes and returns the bytes of such an object. An `impl` of
+    `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type itself,
+    or for a C++ class, is not looked at, so C++ does not use it.
+-   Before, both were classes without data for C++. So every use by value was
+    wrong, and nothing reported it: C++ got another alternative than the one
+    that a Carbon function returned.
+-   No page said what C++ sees of either. `docs/design/classes.md` says that an
+    adapter "has the same data representation as its adapted type", and
+    `docs/design/unions.md` counts a choice with trivially copyable members as
+    trivially copyable. Upstream at `9a5a45307` exports neither.
+-   The member has no name that code can use, so C++ cannot read a choice or get
+    at the adapted object. Two type traits change: `std::is_empty` and
+    `std::is_aggregate` are false. C++ also cannot copy an adapter in a constant
+    expression any more, as for each exported class with fields.
+    `std::has_unique_object_representations` stays false, because some of the
+    bytes can be padding. For that, the array has vectors of one byte.
+-   What C++ sees of an adapter depends on `Core.Copy` for the type that it
+    adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
+    completes an adapter of `Box(i32)`; after it, it is an error, as it already
+    was for `Core.DestroyImpl`.
+-   Why bytes, also if the adapted type has a C++ type: a member of that type
+    takes operations away from the adapter that it has today, such as the
+    default constructor if a C++ class has none.
+-   A union has such a member too if it has tail padding, so that C++ places
+    nothing there (F-050). It is public, so that a union without private fields
+    stays an aggregate.
+-   Not covered, in this order:
+    1.  Adapters of types that only C++ copies and destroys, such as
+        `std::string`: a member of the adapted type, after PR 231
+        (`interop/cpp_adapter_of_cpp_string`).
+    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
+        (`interop/cpp_copies_class_with_own_copy`).
+    3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
+        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy`,
+        `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_tuple_with_own_destructor` and
+        `cpp_adapter_of_cpp_class_with_carbon_destructor`).
+-   Prune when upstream exports choices and adapters: adopt its form.

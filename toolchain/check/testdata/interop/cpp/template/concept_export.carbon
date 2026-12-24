@@ -239,7 +239,7 @@ constraint UsesWrapGets {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+30]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -247,11 +247,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+22]]:24
+// CHECK:STDERR:        │ constraint WrapGets {
+// CHECK:STDERR:        ·                     ┬
+// CHECK:STDERR:        ·                     ╰──┤ 'WrapGets' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::WrapGets<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'WrapGets' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -264,7 +270,7 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::WrapGets<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+31]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+37]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -279,11 +285,17 @@ static_assert(!Carbon::WrapGets<int>);
 // CHECK:STDERR:        ·                                        ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+22]]:24
+// CHECK:STDERR:        │ constraint HasIntN {
+// CHECK:STDERR:        ·                    ┬
+// CHECK:STDERR:        ·                    ╰──┤ 'HasIntN' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasIntN' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -296,7 +308,7 @@ static_assert(!Carbon::WrapGets<int>);
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+39]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+46]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -311,11 +323,18 @@ static_assert(!Carbon::HasIntN<int>);
 // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_unsupported.carbon:[[@LINE+31]]:24
+// CHECK:STDERR:        │ constraint UsesWrapGets {
+// CHECK:STDERR:        ·                         ┬
+// CHECK:STDERR:        ·                         ╰──┤ 'UsesWrapGets' has been explicitly marked deleted
+// CHECK:STDERR:        ·                            │ here
+// CHECK:STDERR:        ·                            │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::UsesWrapGets<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'UsesWrapGets' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -455,7 +474,7 @@ constraint NestedGets {
 constraint NeverDefined;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+30]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -463,11 +482,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+16]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+22]]:24
+// CHECK:STDERR:        │ constraint NestedGets {
+// CHECK:STDERR:        ·                       ┬
+// CHECK:STDERR:        ·                       ╰──┤ 'NestedGets' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::NestedGets<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'NestedGets' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -480,7 +505,7 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::NestedGets<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+39]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+46]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -495,11 +520,18 @@ static_assert(!Carbon::NestedGets<int>);
 // CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+24]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_named_constraint_holdout_unsupported.carbon:[[@LINE+31]]:24
+// CHECK:STDERR:        │ constraint NeverDefined;
+// CHECK:STDERR:        ·                        ┬
+// CHECK:STDERR:        ·                        ╰──┤ 'NeverDefined' has been explicitly marked deleted
+// CHECK:STDERR:        ·                           │ here
+// CHECK:STDERR:        ·                           │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::NeverDefined<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'NeverDefined' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -632,7 +664,7 @@ template constraint HasGetShape {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+32]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+39]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -640,11 +672,18 @@ inline Cpp '''
 // CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+24]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_template_constraint.carbon:[[@LINE+31]]:24
+// CHECK:STDERR:        │ template constraint HasGetShape {
+// CHECK:STDERR:        ·                                 ┬
+// CHECK:STDERR:        ·                                 ╰──┤ 'HasGetShape' has been explicitly marked
+// CHECK:STDERR:        ·                                    │ deleted here
+// CHECK:STDERR:        ·                                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasGetShape<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasGetShape' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -682,7 +721,7 @@ interface HasN {
 alias HasIntN = HasN where .N = i32;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+31]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+37]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -690,11 +729,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                           ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+23]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_constraint.carbon:[[@LINE+29]]:24
+// CHECK:STDERR:        │ alias HasIntN = HasN where .N = i32;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ 'HasIntN' has been explicitly marked deleted here
+// CHECK:STDERR:        ·          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::HasIntN<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'HasIntN' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -820,7 +865,7 @@ class Outer {
 alias InnerAlias = Outer.Inner;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+25]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+31]]:31
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
@@ -828,11 +873,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                  ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+17]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:31
+// CHECK:STDERR:        │   interface Inner {
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ 'Inner' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                      │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::Inner<int>);
-// CHECK:STDERR:        ·                               ┳━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'Inner' in
-// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: attempt to use a deleted function:
+// CHECK:STDERR:        ·                                  ┃        Carbon declares this name for
+// CHECK:STDERR:        ·                                  ┃        something that is not supported in C++
 // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -846,7 +897,7 @@ inline Cpp '''
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::Outer::Inner<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+32]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+38]]:31
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO:
@@ -861,11 +912,17 @@ static_assert(!Carbon::Outer::Inner<int>);
 // CHECK:STDERR:        ·                                            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+17]]:31
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:31
+// CHECK:STDERR:        │   alias InnerInClass = Inner;
+// CHECK:STDERR:        ·         ┬
+// CHECK:STDERR:        ·         ╰──┤ 'InnerInClass' has been explicitly marked deleted here
+// CHECK:STDERR:        ·            │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::Outer::InnerInClass<int>);
-// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                               ┗━━┫ error: no member named 'InnerInClass' in
-// CHECK:STDERR:        ·                                  ┃        'Carbon::Main::Outer'
+// CHECK:STDERR:        ·                               ┳
+// CHECK:STDERR:        ·                               ┗━━┫ error: attempt to use a deleted function:
+// CHECK:STDERR:        ·                                  ┃        Carbon declares this name for
+// CHECK:STDERR:        ·                                  ┃        something that is not supported in C++
 // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -879,7 +936,7 @@ static_assert(!Carbon::Outer::Inner<int>);
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(!Carbon::Outer::InnerInClass<int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+38]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+44]]:24
 // CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
 // CHECK:STDERR:        ·                        ┳
 // CHECK:STDERR:        ·                        ┗━━┫ error: semantics TODO:
@@ -894,11 +951,17 @@ static_assert(!Carbon::Outer::InnerInClass<int>);
 // CHECK:STDERR:        ·                                                   ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+23]]:24
+// CHECK:STDERR:        ╭─┤ fail_todo_interface_in_class.carbon:[[@LINE+29]]:24
+// CHECK:STDERR:        │ alias InnerAlias = Outer.Inner;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ 'InnerAlias' has been explicitly marked deleted here
+// CHECK:STDERR:        ·          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(!Carbon::InnerAlias<int>);
-// CHECK:STDERR:        ·                        ┳━━━━━━━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'InnerAlias' in namespace
-// CHECK:STDERR:        ·                           ┃        'Carbon'
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                           ┃        supported in C++
 // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -1012,15 +1075,22 @@ interface Holds(T: type) {
 alias HoldsInt = Holds(i32);
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+7]]:23
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+14]]:23
+// CHECK:STDERR:        │ interface Holds(T: type) {
+// CHECK:STDERR:        ·                          ┬
+// CHECK:STDERR:        ·                          ╰──┤ 'Holds' has been explicitly marked deleted here
+// CHECK:STDERR:        ·                             │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(Carbon::Holds<int, int>);
-// CHECK:STDERR:        ·                       ━┳━━━
-// CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'Holds' in namespace 'Carbon'
-// CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                          ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                          ┃        supported in C++
+// CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 static_assert(Carbon::Holds<int, int>);
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+39]]:23
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+45]]:23
 // CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        ·                       ┗━━┫ error: semantics TODO:
@@ -1036,11 +1106,17 @@ static_assert(Carbon::Holds<int, int>);
 // CHECK:STDERR:        ·                                   ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+23]]:23
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_interface.carbon:[[@LINE+29]]:23
+// CHECK:STDERR:        │ alias HoldsInt = Holds(i32);
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ 'HoldsInt' has been explicitly marked deleted here
+// CHECK:STDERR:        ·          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ static_assert(Carbon::HoldsInt<int>);
-// CHECK:STDERR:        ·                       ┳━━━━━━━
-// CHECK:STDERR:        ·                       ┗━━┫ error: no member named 'HoldsInt' in namespace
-// CHECK:STDERR:        ·                          ┃        'Carbon'
+// CHECK:STDERR:        ·                       ┳
+// CHECK:STDERR:        ·                       ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                          ┃        declares this name for something that is not
+// CHECK:STDERR:        ·                          ┃        supported in C++
 // CHECK:STDERR:        ·                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

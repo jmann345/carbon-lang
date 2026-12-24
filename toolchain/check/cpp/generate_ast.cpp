@@ -45,6 +45,7 @@
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type_completion.h"
@@ -724,6 +725,13 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   ExportAllFieldsToCpp(*context_,
                        context_->types().GetTypeInstId(class_type_id));
 
+  // From here on, C++ relies on whether the class needs destruction. That is a
+  // use at the C++ code, or at the class if no C++ is being parsed.
+  auto& parser = context_->cpp_context()->parser();
+  auto loc_id = parser.getCurToken().is(clang::tok::eof)
+                    ? SemIR::LocId(class_info.first_decl_id())
+                    : GetCurrentCppLocId();
+
   // TODO: support exporting destructors for generic classes.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
     // A class that is trivially copyable for export gets NO destructor
@@ -731,12 +739,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    // The answer is a use at the C++ code, or at the class if no C++ is being
-    // parsed.
-    auto& parser = context_->cpp_context()->parser();
-    auto loc_id = parser.getCurToken().is(clang::tok::eof)
-                      ? SemIR::LocId(class_info.first_decl_id())
-                      : GetCurrentCppLocId();
     if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
                                       class_type)) {
       class_decl->addDecl(
@@ -810,6 +812,21 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
   class_decl->completeDefinition();
+
+  // C++ passes and returns an object in registers, or as bytes on the stack,
+  // only if that can't matter to it: it consists of scalars and pointers, and
+  // nothing destroys it. Any other object goes by address, which is always
+  // right, because both sides of a call ask the same question here.
+  //
+  // This is not the whole rule of the C++ ABI, which also asks what the copy
+  // and move constructors do. They are not declared yet, and declaring them can
+  // need any member of any class. So a class whose C++ field is trivial to copy
+  // goes by address too, and a class with a copy constructor in Carbon, a
+  // function `fn C(ref other: Self)`, can go in registers.
+  class_decl->setArgPassingRestrictions(
+      IsTriviallyDestructible(*context_, loc_id, class_type_id)
+          ? clang::RecordArgPassingKind::CanPassInRegs
+          : clang::RecordArgPassingKind::CannotPassInRegs);
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++
   // through the slot Clang numbered, so the two must agree. Computing Clang's

@@ -51,7 +51,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc14_37.6.array.index = getelementptr inbounds i8, ptr %.loc14_38.2.data, i64 4, !dbg !17
 // CHECK:STDOUT:   %.loc14_37.9.array.index = getelementptr inbounds i8, ptr %.loc14_38.2.data, i64 8, !dbg !17
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %b.var, ptr align 4 @Buf.val.loc14_3, i64 12, i1 false), !dbg !15
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call = call ptr @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.080dbd71ec8b2b8b"(ptr %b.var), !dbg !20
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call = call ptr @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.5fd684242f4beb1d"(ptr %b.var), !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_24.2.temp), !dbg !20
 // CHECK:STDOUT:   store ptr %U.as_type.as.ImplicitAs.impl.Convert.call, ptr %.loc15_24.2.temp, align 8, !dbg !20
 // CHECK:STDOUT:   %.loc15_24.4 = load ptr, ptr %.loc15_24.2.temp, align 8, !dbg !20
@@ -78,13 +78,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.080dbd71ec8b2b8b"(ptr %self) #0 !dbg !29 {
-// CHECK:STDOUT:   %1 = call ptr @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.5552f66eeef967e0"(ptr %self), !dbg !34
+// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.5fd684242f4beb1d"(ptr %self) #0 !dbg !29 {
+// CHECK:STDOUT:   %1 = call ptr @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.fa6fccaef8c5ee6d"(ptr %self), !dbg !34
 // CHECK:STDOUT:   ret ptr %1, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.5552f66eeef967e0"(ptr %self) #0 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.fa6fccaef8c5ee6d"(ptr %self) #0 !dbg !37 {
 // CHECK:STDOUT:   %temp = alloca ptr, align 8, !dbg !42
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !42
 // CHECK:STDOUT:   store ptr %self, ptr %temp, align 8, !dbg !42
@@ -150,12 +150,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !23 = !DILocation(line: 15, column: 10, scope: !12)
 // CHECK:STDOUT: !24 = !DILocation(line: 15, column: 3, scope: !12)
 // CHECK:STDOUT: !28 = !DIFile(filename: "{{.*}}/prelude/types/optional.carbon", directory: "")
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.080dbd71ec8b2b8b", scope: null, file: !28, line: 128, type: !22, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.5fd684242f4beb1d", scope: null, file: !28, line: 128, type: !22, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !9)
 // CHECK:STDOUT: !34 = !DILocation(line: 129, column: 12, scope: !29)
 // CHECK:STDOUT: !35 = !DILocation(line: 129, column: 5, scope: !29)
 // CHECK:STDOUT: !36 = !{!30}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.5552f66eeef967e0", scope: null, file: !28, line: 110, type: !22, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !47)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.fa6fccaef8c5ee6d", scope: null, file: !28, line: 110, type: !22, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !47)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !9)
 // CHECK:STDOUT: !42 = !DILocation(line: 111, column: 29, scope: !37)
 // CHECK:STDOUT: !43 = !DILocation(line: 111, column: 12, scope: !37)

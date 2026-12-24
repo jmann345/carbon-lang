@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Unions (un-discriminated) + C++ union mapping
-// KNOWN-FAIL: COMPILE-FAIL an `impl` of `Core.Copy` for one specific of a generic class keeps the others out of a `union`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

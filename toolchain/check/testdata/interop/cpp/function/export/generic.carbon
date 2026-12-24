@@ -119,10 +119,17 @@ void CallEnclosingF() {
   // is to test a generic function within an enclosing generic scope.
   //
   Carbon::EnclosingB b;
-  // CHECK:STDERR:        ╭─┤ fail_todo_enclosing_generic.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR:        ╭─┤ fail_todo_enclosing_generic.carbon:[[@LINE+14]]:5
+  // CHECK:STDERR:        │   fn MemberF[U: type](x: T, y: U);
+  // CHECK:STDERR:        ·                                  ┬
+  // CHECK:STDERR:        ·                                  ╰──┤ 'MemberF' has been explicitly marked
+  // CHECK:STDERR:        ·                                     │ deleted here
+  // CHECK:STDERR:        ·                                     │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   b.MemberF(1, 2);
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'MemberF' in 'Carbon::Main::EnclosingA<int>'
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: attempt to use a deleted function: Carbon declares this name for
+  // CHECK:STDERR:        ·        ┃        something that is not supported in C++
   // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -198,10 +205,16 @@ class A {
 
 inline Cpp '''
 void G() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+7]]:14
+  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+13]]:14
+  // CHECK:STDERR:        │   fn F[U: type](unused x: U) {}
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ 'F' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::A::F(1);
   // CHECK:STDERR:        ·              ┳
-  // CHECK:STDERR:        ·              ┗━━┫ error: no member named 'F' in 'Carbon::Main::A'
+  // CHECK:STDERR:        ·              ┗━━┫ error: attempt to use a deleted function: Carbon declares this
+  // CHECK:STDERR:        ·                 ┃        name for something that is not supported in C++
   // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -426,6 +439,10 @@ void G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_15.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_15.2(%self.param: ref %C.fe6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeD.cpp_thunk(%_.param: ref %D) [cpp_thunk file.%MakeD.decl] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %MakeD.ref: %MakeD.type = name_ref MakeD, file.%MakeD.decl [concrete = constants.%MakeD]
@@ -433,6 +450,8 @@ void G() {
 // CHECK:STDOUT:   assign %_.param, %MakeD.call
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeC.cpp_thunk(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) [cpp_thunk file.%MakeC.decl, @MakeC(constants.%Z.facet)] {
 // CHECK:STDOUT: !entry:

@@ -4,6 +4,8 @@
 
 library "imports_library";
 
+import Core library "io";
+// This is the only way to the impls.
 import library "library";
 import Cpp inline '''c++
 #include <type_traits>
@@ -19,9 +21,15 @@ constexpr int NeedDestruction() {
 inline Cpp '''c++
 int AskWithLibrary() {
   constexpr int answer = NeedDestruction<
-      Carbon::InClass, Carbon::AfterClass, Carbon::HasInClass,
-      Carbon::HasSpecific, Carbon::HasGeneric, Carbon::Scalars,
-      Carbon::HasOtherSpecific, Carbon::HasBox>();
+      Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
+      Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
+      Carbon::HasBox>();
   return answer;
 }
+int Get(const Carbon::HasGeneric& has_generic) { return has_generic.n; }
 ''';
+
+fn ReadAndDestroy() {
+  var has_generic: HasGeneric = MakeHasGeneric(5);
+  Core.Print(Cpp.Get(has_generic));
+}

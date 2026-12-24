@@ -70,6 +70,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'tuple.carbon'
 // CHECK:STDOUT: source_filename = "tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc4_40.5 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @tuple.0b5.loc4_40.5 = internal constant { ptr, i32 } { ptr @tuple.380.loc4_40.5, i32 3 }
@@ -102,6 +104,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'pass.carbon'
 // CHECK:STDOUT: source_filename = "pass.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc6_40.5 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @tuple.0b5.loc6_40.5 = internal constant { ptr, i32 } { ptr @tuple.380.loc6_40.5, i32 3 }
@@ -144,6 +148,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var.carbon'
 // CHECK:STDOUT: source_filename = "var.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_3 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT: @tuple.839.loc4_3 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_3, i32 6 }
@@ -198,6 +204,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'struct.carbon'
 // CHECK:STDOUT: source_filename = "struct.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @struct.2f4.loc4_76.5 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT: @struct.f6d.loc4_76.5 = internal constant { ptr, i32 } { ptr @struct.2f4.loc4_76.5, i32 3 }
@@ -230,6 +238,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'struct_of_tuple.carbon'
 // CHECK:STDOUT: source_filename = "struct_of_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_58.5 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT: @struct.ba0.loc4_58.5 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_58.5, i32 6 }
@@ -262,6 +272,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'return.carbon'
 // CHECK:STDOUT: source_filename = "return.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.a84.loc4_21 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT: @tuple.839.loc4_21 = internal constant { ptr, i32 } { ptr @tuple.a84.loc4_21, i32 6 }
@@ -306,6 +318,8 @@ fn Read() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'one_element.carbon'
 // CHECK:STDOUT: source_filename = "one_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.380.loc4_3 = internal constant { i32, i32 } { i32 1, i32 2 }
 // CHECK:STDOUT:

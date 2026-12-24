@@ -707,7 +707,8 @@ static auto CheckCompleteUnionType(
         context.types().GetTypeIdForTypeInstId(field.type_inst_id);
     if (!IsTriviallyDestructible(context, SemIR::LocId(field_decls[i]),
                                  field_type_id) ||
-        HasNonTrivialUserCopyImpl(context, field_type_id)) {
+        HasNonTrivialUserCopyImpl(context, SemIR::LocId(field_decls[i]),
+                                  field_type_id)) {
       CARBON_DIAGNOSTIC(UnionFieldNotTriviallyCopyable, Error,
                         "union field `{0}` has type {1}, which is not "
                         "trivially copyable and destructible",

@@ -66,6 +66,8 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'def.carbon'
 // CHECK:STDOUT: source_filename = "def.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ctotal.Main = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
@@ -128,6 +130,8 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_one.carbon'
 // CHECK:STDOUT: source_filename = "import_one.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ctotal.Main = external global i32
 // CHECK:STDOUT:
@@ -173,6 +177,8 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_two.carbon'
 // CHECK:STDOUT: source_filename = "import_two.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ctotal.Main = external global i32
 // CHECK:STDOUT:
@@ -208,6 +214,8 @@ fn UseHidden() -> i32 { return hidden; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'private.carbon'
 // CHECK:STDOUT: source_filename = "private.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Chidden.Main.2aed4add8ec7a817 = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]

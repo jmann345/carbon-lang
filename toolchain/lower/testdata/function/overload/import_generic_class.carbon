@@ -45,6 +45,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -57,11 +59,13 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !12 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %b.var = alloca <{ i64, i32, [4 x i8] }>, align 8, !dbg !15
+// CHECK:STDOUT:   %b.var = alloca { i64, i32 }, align 8, !dbg !15
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !15
 // CHECK:STDOUT:   call void @_CMake.Box.Main.e35051056dd95430(ptr %b.var, i32 1, i64 0), !dbg !16
 // CHECK:STDOUT:   call void @"_CAdd:overload0.Box.Main.e35051056dd95430"(ptr %b.var, i32 1), !dbg !21
@@ -74,7 +78,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.e35051056dd95430(ptr sret(<{ i64, i32, [4 x i8] }>) %return, i32 %x, i64 %t) #0 !dbg !31 {
+// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.e35051056dd95430(ptr sret({ i64, i32 }) %return, i32 %x, i64 %t) #0 !dbg !31 {
 // CHECK:STDOUT:   %tag = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !40
 // CHECK:STDOUT:   store i64 %t, ptr %tag, align 8, !dbg !40
 // CHECK:STDOUT:   %total = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !40

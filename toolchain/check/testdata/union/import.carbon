@@ -89,7 +89,7 @@ library "[[@TEST_NAME]]";
 
 class Box(T: type) { var t: T; }
 
-// --- destroy_impl_for_specific.carbon
+// --- impls_for_specifics.carbon
 library "[[@TEST_NAME]]";
 
 import library "generic_class";
@@ -97,34 +97,29 @@ import library "generic_class";
 class File { var n: i32; }
 impl Box(File) as Core.DestroyImpl { fn Op(ref self); }
 
-// --- import_destroy_impl_for_specific.carbon
+class Page { var n: i32; }
+impl Box(Page) as Core.Copy { fn Op(self) -> Self; }
+
+// --- import_impls_for_specifics.carbon
 library "[[@TEST_NAME]]";
 
 import library "generic_class";
-import library "destroy_impl_for_specific";
+import library "impls_for_specifics";
 
-// The `impl` is for another specific of the class.
+// The impls are for other specifics of the class.
 union HasBox {
   var box: Box(i32);
   var word: i32;
 }
 
-// --- fail_import_destroy_impl_for_specific.carbon
-// CHECK:STDERR:        ╭─┤ fail_import_destroy_impl_for_specific.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ library "import_destroy_impl_for_specific";
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: library's API previously provided by
-// CHECK:STDERR:        ·    ┃        `import_destroy_impl_for_specific.carbon`
-// CHECK:STDERR:        ·    ┃        [DuplicateLibraryApi]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
+// --- fail_fields_with_impls.carbon
 library "[[@TEST_NAME]]";
 
 import library "generic_class";
-import library "destroy_impl_for_specific";
+import library "impls_for_specifics";
 
 union HasFile {
-  // CHECK:STDERR:        ╭─┤ fail_import_destroy_impl_for_specific.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   var box: Box(File);
   // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
   // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(File)`, which is not trivially
@@ -133,6 +128,19 @@ union HasFile {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var box: Box(File);
+  var word: i32;
+}
+
+union HasPage {
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(Page);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(Page)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var box: Box(Page);
   var word: i32;
 }
 

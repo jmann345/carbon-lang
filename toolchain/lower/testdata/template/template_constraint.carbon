@@ -418,6 +418,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call_method.carbon'
 // CHECK:STDOUT: source_filename = "call_method.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @StructuralOnly.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @StructuralOnly.val.loc14_28.4 = internal constant {} zeroinitializer
@@ -484,6 +486,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'compound_nongeneric.carbon'
 // CHECK:STDOUT: source_filename = "compound_nongeneric.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc15_15.4 = internal constant {} zeroinitializer
@@ -538,6 +542,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_member_alias.carbon'
 // CHECK:STDOUT: source_filename = "impl_member_alias.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc26_15.4 = internal constant {} zeroinitializer
@@ -592,6 +598,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'requirement_through_type_as_value.carbon'
 // CHECK:STDOUT: source_filename = "requirement_through_type_as_value.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc21_15.4 = internal constant {} zeroinitializer
@@ -673,6 +681,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'requirement_through_template_instantiation.carbon'
 // CHECK:STDOUT: source_filename = "requirement_through_template_instantiation.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.6f2.9ed = internal constant { {}, {} } zeroinitializer
 // CHECK:STDOUT: @tuple.0d9.loc31_38.5 = internal constant { {}, i32 } { {} zeroinitializer, i32 1 }
@@ -821,6 +831,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'requirement_typeof.carbon'
 // CHECK:STDOUT: source_filename = "requirement_typeof.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.21e.loc41_3.1 = internal constant [0 x {}] zeroinitializer
 // CHECK:STDOUT:
@@ -949,6 +961,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'requirement_typeof_object.carbon'
 // CHECK:STDOUT: source_filename = "requirement_typeof_object.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CM.59ea7ce8a2779236:Z.Main"(ptr %self) #0 !dbg !246 {
@@ -1129,6 +1143,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'require_self_argument.carbon'
 // CHECK:STDOUT: source_filename = "require_self_argument.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT: @C.val.loc41_21.7 = internal constant { i32 } { i32 1 }
@@ -1256,6 +1272,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'overload_probe_require.carbon'
 // CHECK:STDOUT: source_filename = "overload_probe_require.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 3 }
 // CHECK:STDOUT: @D.val = internal constant { i32 } { i32 3 }
@@ -1407,6 +1425,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'checked_caller.carbon'
 // CHECK:STDOUT: source_filename = "checked_caller.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 7 }
 // CHECK:STDOUT: @C.val.loc18_21.7 = internal constant { i32 } { i32 7 }

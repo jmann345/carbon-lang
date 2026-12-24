@@ -55,17 +55,12 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Inner { var n: i32; }
-class Adapter { adapt Inner; }
-class Outer { var adapter: Adapter; }
-
-inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_field.carbon:[[@LINE+20]]:31
-// CHECK:STDERR: ->     │ int Take(Carbon::Outer outer) { return 0; }
-// CHECK:STDERR:        ·                               ┳
-// CHECK:STDERR:        ·                               ┗━━┫ error: found `impl` that would change the
-// CHECK:STDERR:        ·                                  ┃        result of an earlier use of
-// CHECK:STDERR:        ·                                  ┃        `Inner as DestroyImpl`
-// CHECK:STDERR:        ·                                  ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ╭─┤ fail_field.carbon:[[@LINE+19]]:1
+// CHECK:STDERR: ->     │ class Adapter { adapt Inner; }
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: found `impl` that would change the result of an earlier use of
+// CHECK:STDERR:        ·    ┃        `Inner as DestroyImpl`
+// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupConcreteResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl Inner as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDERR:        · ──────────────┬─────────────────
@@ -79,6 +74,10 @@ inline Cpp '''
 // CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+class Adapter { adapt Inner; }
+class Outer { var adapter: Adapter; }
+
+inline Cpp '''
 int Take(Carbon::Outer outer) { return 0; }
 ''';
 

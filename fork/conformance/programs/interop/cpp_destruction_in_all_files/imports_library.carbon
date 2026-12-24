@@ -5,26 +5,16 @@
 library "imports_library";
 
 import Core library "io";
-// This is the only way to the impls.
+// This is the only way to the impls. The file only uses one class that has a field
+// from there, see `code_org/impl_for_specific_of_indirect_import`.
 import library "library";
 import Cpp inline '''c++
 #include <type_traits>
-// One digit for each class, 1 if C++ has to destroy its objects.
-template <typename... Classes>
-constexpr int NeedDestruction() {
-  int digits = 0;
-  ((digits = digits * 10 + !std::is_trivially_destructible_v<Classes>), ...);
-  return digits;
-}
 ''';
 
 inline Cpp '''c++
 int AskWithLibrary() {
-  constexpr int answer = NeedDestruction<
-      Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
-      Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
-      Carbon::HasBox>();
-  return answer;
+  return !std::is_trivially_destructible_v<Carbon::HasGeneric>;
 }
 int Get(const Carbon::HasGeneric& has_generic) { return has_generic.n; }
 ''';

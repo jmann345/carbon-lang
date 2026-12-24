@@ -42,6 +42,7 @@
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -363,6 +364,15 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
                                               /*RequiresClause=*/nullptr);
 }
 
+static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
+                                    SemIR::NameId member_name_id,
+                                    clang::Decl* member) -> void {
+  auto entry_id = class_scope.Lookup(member_name_id);
+  CARBON_CHECK(entry_id.has_value());
+  const auto& entry = class_scope.GetEntry(*entry_id);
+  member->setAccess(MapToCppAccess(entry.result.access_kind()));
+}
+
 static auto ExportParameterizedClassToCppInDeclContext(
     Context& context, clang::DeclContext* decl_context, SemIR::ClassId class_id,
     bool diagnose) -> clang::ClassTemplateDecl* {
@@ -387,6 +397,11 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
+  if (isa<clang::CXXRecordDecl>(decl_context)) {
+    SetCppClassMemberAccess(
+        context.name_scopes().Get(class_info.parent_scope_id),
+        class_info.name_id, class_template_decl);
+  }
 
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       cast<clang::Decl>(class_template_decl));
@@ -474,9 +489,26 @@ static auto ExportClassSpecificToCpp(
     template_args.push_back(cpp_type);
   }
 
+  // Exporting an argument can complete a class that has a field of this type,
+  // and so have exported it.
+  if (auto* decl = GetExistingExportedClassSpecific(context, class_type)) {
+    return decl;
+  }
   return CreateClassTemplateSpecializationDecl(
       context, class_template_decl, template_args, class_type.class_id,
       class_type.specific_id);
+}
+
+// Returns whether an imported scope is that of the current package. A library
+// that the file only imports through others has a scope of its own for it. A
+// namespace can have the same name as the package.
+static auto IsCurrentPackage(Context& context,
+                             const SemIR::NameScope& name_scope) -> bool {
+  return name_scope.name_id() ==
+             context.name_scopes().Get(SemIR::NameScopeId::Package).name_id() &&
+         SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
+                                          name_scope.inst_id())
+                 .second == SemIR::Namespace::PackageInstId;
 }
 
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
@@ -502,6 +534,11 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     name_scope_ids_to_create.push_back(name_scope_id);
     const auto& name_scope = context.name_scopes().Get(name_scope_id);
     if (name_scope.is_imported_package()) {
+      if (IsCurrentPackage(context, name_scope)) {
+        name_scope_ids_to_create.pop_back();
+        name_scope_id = SemIR::NameScopeId::Package;
+        continue;
+      }
       // Imported packages are exported as sub-namespaces of `::Carbon`, not of
       // the current package's sub-namespace.
       decl_context = context.cpp_context()->domain().carbon_namespace();
@@ -518,6 +555,20 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   // Create the name scopes in order, starting from the outermost one.
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
+
+    // The scope is added to `decl_context`, and Clang can only add something to
+    // a class that has a definition. An existing class can lack one.
+    if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+        record_decl && !record_decl->hasDefinition()) {
+      context.ast_context().getExternalSource()->CompleteType(record_decl);
+    }
+
+    // Completing the enclosing class can have exported this scope, for a field.
+    if (auto* existing_decl_context =
+            GetClangDeclContextForScope(context, name_scope_id)) {
+      decl_context = existing_decl_context;
+      continue;
+    }
 
     auto& name_scope = context.name_scopes().Get(name_scope_id);
     bool cache_scope_decl_context = true;
@@ -554,7 +605,12 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // Require a specific so that the specialized class can be used for the
       // decl context. The unspecialized template class is only a declaration,
       // not a definition, and can't be used as a decl context.
-      CARBON_CHECK(scope_specific_id.has_value());
+      if (!scope_specific_id.has_value()) {
+        if (diagnose) {
+          context.TODO(loc_id, "interop with class nested in generic class");
+        }
+        return nullptr;
+      }
 
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
@@ -594,15 +650,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
           {.key = key, .inst_id = name_scope.inst_id()});
       name_scope.set_clang_decl_context_id(clang_decl_id,
                                            /*is_cpp_scope=*/false);
-    }
-
-    // Complete the type here to avoid hitting a clang assert later when
-    // adding methods.
-    if (auto* record_decl =
-            llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-      if (!record_decl->isCompleteDefinition()) {
-        context.ast_context().getExternalSource()->CompleteType(record_decl);
-      }
     }
   }
 
@@ -656,6 +703,12 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                            SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
+  }
+  // That completes an enclosing class, which can have a field of this type, and
+  // so have exported it.
+  if (const auto* clang_decl =
+          context.clang_decls().Lookup(class_info.first_decl_id())) {
+    return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
@@ -798,15 +851,6 @@ auto ExportClassSpecializationToCpp(
                                         specific_id);
 
   return true;
-}
-
-static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
-                                    SemIR::NameId member_name_id,
-                                    clang::Decl* member) -> void {
-  auto entry_id = class_scope.Lookup(member_name_id);
-  CARBON_CHECK(entry_id.has_value());
-  const auto& entry = class_scope.GetEntry(*entry_id);
-  member->setAccess(MapToCppAccess(entry.result.access_kind()));
 }
 
 // Creates a `clang::FieldDecl` for a Carbon class field. Returns

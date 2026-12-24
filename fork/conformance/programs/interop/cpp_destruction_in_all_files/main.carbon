@@ -6,7 +6,7 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1111000
-//   1111000
+//   1
 //   1111000
 //   1111000
 //   24
@@ -20,6 +20,7 @@
 // object.
 
 import Core library "io";
+import library "impls";
 import library "imports_library";
 import library "library";
 import library "other";

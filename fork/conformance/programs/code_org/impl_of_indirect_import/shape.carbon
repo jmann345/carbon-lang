@@ -8,11 +8,9 @@ import library "owner";
 
 class Shape {
   var owner: Owner(i32);
-  var cell: Cell(Mark);
   var sides: i32;
 }
 
 fn Make(sides: i32) -> Shape {
-  return {
-      .owner = {.value = 0}, .cell = {.value = {.number = 0}}, .sides = sides};
+  return {.owner = {.value = 0}, .sides = sides};
 }

@@ -6,7 +6,6 @@
 
 #include <memory>
 #include <string>
-#include <tuple>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
@@ -181,11 +180,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
 
   // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
-  // declarations to it. Returns false if there are none. Sets `target_inst_id`
-  // if Carbon has something under the name.
+  // declarations to it. Returns false if there are none. Sets `result` to what
+  // Carbon found under the name, if it was looked up there.
   auto ExportDeclsForName(clang::DeclContext* decl_context,
                           clang::DeclarationName decl_name,
-                          SemIR::InstId& target_inst_id) -> bool;
+                          LookupResult& result) -> bool;
 
   // Returns the declarations of a name that `decl_context` has in Carbon for
   // something that C++ cannot have. They hide the name in the base classes and
@@ -448,32 +447,37 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
   }
 }
 
-// Returns whether the name that was found as `inst_id` is an alias, in this
-// file or in another one, of something that C++ has itself: something that C++
-// declares, or a field.
-static auto IsAliasOfEntityInCpp(Context& context, SemIR::InstId inst_id)
+// Given a name in Carbon for which nothing was exported, returns whether it is
+// known to be something that C++ doesn't have. That is so for each name that is
+// declared where it was found, and for an alias of a function, a type or an
+// interface in Carbon.
+//
+// TODO: Export an alias as what it names. An alias of something else can be of
+// a field, or of something that C++ declares, which C++ then finds without it
+// if that has the same name in a base class or an enclosing scope.
+static auto IsUnknownInCpp(Context& context, const LookupResult& lookup)
     -> bool {
-  const SemIR::File* file = &context.sem_ir();
-  bool is_alias = false;
-  while (true) {
-    std::tie(file, inst_id) = SemIR::GetCanonicalFileAndInstId(file, inst_id);
-    auto inst = file->insts().Get(inst_id);
-    if (auto alias = inst.TryAs<SemIR::AliasBinding>()) {
-      inst_id = alias->value_id;
-      is_alias = true;
-    } else if (auto name_ref = inst.TryAs<SemIR::NameRef>()) {
-      inst_id = name_ref->value_id;
-    } else {
-      auto import_id = file->insts().GetImportSource(inst_id);
-      return is_alias &&
-             ((import_id.has_value() &&
-               file->import_ir_insts().Get(import_id).ir_id() ==
-                   SemIR::ImportIRId::Cpp) ||
-              file->types().Is<SemIR::CppOverloadSetType>(inst.type_id()) ||
-              file->types().Is<SemIR::CppTemplateNameType>(inst.type_id()) ||
-              inst.Is<SemIR::FieldDecl>());
-    }
+  auto target_inst_id = lookup.scope_result.target_inst_id();
+  auto [file, inst_id] =
+      SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), target_inst_id);
+  if (!file->insts().Is<SemIR::AliasBinding>(inst_id)) {
+    return true;
   }
+
+  // Look at what the alias names in the specific of its class.
+  auto const_id = SemIR::GetConstantValueInSpecific(
+      context.sem_ir(), lookup.specific_id, target_inst_id);
+  if (!const_id.is_constant()) {
+    return false;
+  }
+  auto inst = context.constant_values().GetInst(const_id);
+  return inst.type_id() == SemIR::TypeType::TypeId ||
+         inst.Is<SemIR::AssociatedEntity>() ||
+         context.types()
+             .IsOneOf<SemIR::FunctionType, SemIR::FunctionTypeWithSelfType,
+                      SemIR::OverloadSetType, SemIR::ParameterizedClassType,
+                      SemIR::GenericInterfaceType,
+                      SemIR::GenericNamedConstraintType>(inst.type_id());
 }
 
 auto CarbonExternalASTSource::MakeUnsupportedDecls(
@@ -538,24 +542,22 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
-  auto target_inst_id = SemIR::InstId::None;
-  if (ExportDeclsForName(decl_context, decl_name, target_inst_id)) {
+  LookupResult result{
+      .specific_id = SemIR::SpecificId::None,
+      .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
+  };
+  if (ExportDeclsForName(decl_context, decl_name, result)) {
     return true;
   }
   auto* identifier = decl_name.getAsIdentifierInfo();
-  if (!identifier || !target_inst_id.has_value()) {
+  if (!identifier || !result.scope_result.is_found() ||
+      !IsUnknownInCpp(*context_, result)) {
     return false;
   }
 
-  // TODO: Give C++ what such an alias names. For now, C++ goes on, and finds it
-  // if it has the same name in a base class or an enclosing scope.
-  if (IsAliasOfEntityInCpp(*context_, target_inst_id)) {
-    return false;
-  }
-
-  // Carbon finds something here that C++ cannot have. Without a declaration,
-  // C++ would go on to the base classes and the enclosing scopes, and use
-  // something else that has the same name.
+  // Without a declaration, C++ would go on to the base classes and the
+  // enclosing scopes, and use something else that has the same name.
+  auto target_inst_id = result.scope_result.target_inst_id();
   auto scope_inst_id = GetCarbonOwnedDeclAsLookupContext(decl_context)->inst_id;
   auto* semantic_decl_context =
       TryGetSemanticDeclContext(decl_context, scope_inst_id, target_inst_id);
@@ -572,7 +574,7 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 
 auto CarbonExternalASTSource::ExportDeclsForName(
     clang::DeclContext* decl_context, clang::DeclarationName decl_name,
-    SemIR::InstId& target_inst_id) -> bool {
+    LookupResult& result) -> bool {
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
@@ -687,10 +689,6 @@ auto CarbonExternalASTSource::ExportDeclsForName(
 
   auto name_id = AddIdentifierName(*context_, identifier->getName());
 
-  LookupResult result{
-      .specific_id = SemIR::SpecificId::None,
-      .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
-  };
   for (auto lookup_scope : lookup_scopes) {
     auto scope_id = lookup_scope.name_scope_id;
     if (!scope_id.has_value()) {
@@ -714,7 +712,6 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     ForgetNegativeLookup(primary_context, decl_name);
     return false;
   }
-  target_inst_id = result.scope_result.target_inst_id();
 
   // Map the found Carbon entity to a Clang NamedDecl.
   CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,

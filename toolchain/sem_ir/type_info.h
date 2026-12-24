@@ -149,9 +149,8 @@ class ObjectSize : public Printable<ObjectSize> {
 // The layout of an object representation.
 struct ObjectLayout {
   // The size of the object representation. This may be zero for empty types.
-  // This is not guaranteed to be a multiple of `alignment`, so explicit tail
-  // padding may be required if objects using this layout are stored in an
-  // array.
+  // This is a multiple of `alignment`, as `sizeof` is in C++, so it is also the
+  // distance between two elements of an array.
   ObjectSize size = ObjectSize::Zero();
 
   // The alignment of the object representation. This will be a power of 2 for a
@@ -162,7 +161,9 @@ struct ObjectLayout {
 
   // The part of `size`, at its end, that is tail padding of a C++ class. C++
   // can place a member of a derived class there, so a copy of the object must
-  // not write to it. A layout that Carbon computes adds no tail padding.
+  // not write to it. This is zero for a type of Carbon, unless it consists of
+  // an empty C++ class: C++ takes the padding of a Carbon class for data (see
+  // `ExportTailPaddingToCpp`).
   ObjectSize tail_padding = ObjectSize::Zero();
 
   // Whether the object representation holds a C++ object that is not trivially
@@ -180,13 +181,10 @@ struct ObjectLayout {
   // element to itself `count` times in general.
   static auto ForArray(ObjectLayout element_layout, int64_t count)
       -> ObjectLayout {
-    return {.size = element_layout.ArrayStride() * count,
+    return {.size = element_layout.size * count,
             .alignment = element_layout.alignment,
             .has_nontrivial_move = element_layout.has_nontrivial_move};
   }
-
-  // Returns the stride of an array with this element type.
-  auto ArrayStride() const -> ObjectSize { return size.AlignedTo(alignment); }
 
   // Returns the offset that a field with the given layout would have if
   // appended to this struct.
@@ -196,7 +194,8 @@ struct ObjectLayout {
   }
 
   // Updates this aggregate layout by concatenating naturally-aligned space for
-  // the given field layout, which is required to be valid.
+  // the given field layout, which is required to be valid. Call
+  // `AddTailPadding` after the last field.
   auto AppendField(ObjectLayout field) -> void {
     size = FieldOffset(field) + field.size;
     alignment = std::max(alignment, field.alignment);
@@ -218,6 +217,18 @@ struct ObjectLayout {
       } else {
         *this = ObjectLayout();
       }
+    }
+  }
+
+  // Completes this aggregate layout after its last field, if it is valid. The
+  // size becomes a multiple of the alignment, and nothing can be placed in the
+  // padding, also not in that of the last field, unless the object is empty.
+  auto AddTailPadding() -> void {
+    if (has_value()) {
+      if (tail_padding != size) {
+        tail_padding = ObjectSize::Zero();
+      }
+      size = size.AlignedTo(alignment);
     }
   }
 

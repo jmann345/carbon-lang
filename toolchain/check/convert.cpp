@@ -406,8 +406,10 @@ static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
   } else {
     return false;
   }
-  return !IsInIfExprArm(context, loc_id) &&
-         !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
+  // Most types have no destructor. Ask for that first: looking for an `if`
+  // reads the rest of the statement.
+  return !HasTrivialDestruction(context, loc_id, type_id).value_or(true) &&
+         !IsInIfExprArm(context, loc_id);
 }
 
 // Discards the initializer `init_id`. If `init_id` intrinsically writes to

@@ -54,6 +54,8 @@ fn CallOptionalPointer(m: Core.MaybeUnformed(Core.Optional(i32*)))
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'concrete.carbon'
 // CHECK:STDOUT: source_filename = "concrete.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:
@@ -133,6 +135,8 @@ fn CallOptionalPointer(m: Core.MaybeUnformed(Core.Optional(i32*)))
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic.carbon'
 // CHECK:STDOUT: source_filename = "generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:

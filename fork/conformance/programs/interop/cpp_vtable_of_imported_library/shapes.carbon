@@ -1,0 +1,21 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+library "shapes";
+
+import Cpp inline '''c++
+#include <string>
+
+// The position of a macro's expansion is behind that of all included sources.
+#define POLYGON(Name, N)                      \
+  struct Name {                               \
+    virtual int Sides() const { return N; }   \
+    virtual ~Name() {}                        \
+  }
+POLYGON(Square, 4);
+''';
+
+fn SidesOf(square: Cpp.Square*) -> i32 { return square->Sides(); }
+
+fn Twice[T: Core.Copy](t: T) -> (T, T) { return (t, t); }

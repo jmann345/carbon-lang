@@ -4,6 +4,7 @@
 
 #include "toolchain/check/cpp/export.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "clang/AST/APValue.h"
@@ -930,11 +931,73 @@ auto ExportAllFieldsToCpp(Context& context,
   }
 }
 
+auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
+                            clang::CXXRecordDecl* class_decl) -> void {
+  auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto get_size = [&](SemIR::TypeId type_id) -> int64_t {
+    return context.types()
+        .GetCompleteTypeInfo(type_id)
+        .object_layout.size.bytes();
+  };
+
+  int64_t size = get_size(class_type_id);
+  int64_t covered_size = 0;
+  if (class_info.is_union) {
+    for (const auto& field : class_info.GetStructTypeFields(
+             context.sem_ir(), class_type.specific_id)) {
+      covered_size = std::max(
+          covered_size,
+          get_size(context.types().GetTypeIdForTypeInstId(field.type_inst_id)));
+    }
+  } else if (class_info.adapt_id.has_value()) {
+    // TODO: Export the object of the other adapters, once C++ copies and
+    // destroys a Carbon object as Carbon does. Until then, C++ takes them for
+    // empty classes.
+    context.inst_block_stack().Push();
+    bool is_trivially_copyable = IsTriviallyCopyable(
+        context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
+    context.inst_block_stack().PopAndDiscard();
+    if (!is_trivially_copyable) {
+      return;
+    }
+  } else if (!class_info.is_choice) {
+    return;
+  }
+  if (covered_size == size) {
+    return;
+  }
+
+  // The name is not an identifier, so no code can use the member. C++ must not
+  // take any bit for padding, which it can clear, nor assume that equal objects
+  // have equal bytes. For an array of `unsigned char`, the type trait
+  // `std::has_unique_object_representations` is true, but not for one of
+  // vectors.
+  auto& ast_context = context.ast_context();
+  auto loc = class_decl->getLocation();
+  auto* name = context.clang_sema().getPreprocessor().getIdentifierInfo(
+      "<object bytes>");
+  auto byte_type = ast_context.getVectorType(ast_context.UnsignedCharTy, 1,
+                                             clang::VectorKind::Generic);
+  auto* field_decl = clang::FieldDecl::Create(
+      ast_context, class_decl, /*StartLoc=*/loc, /*IdLoc=*/loc, name,
+      ast_context.getConstantArrayType(byte_type, llvm::APInt(64, size),
+                                       /*SizeExpr=*/nullptr,
+                                       clang::ArraySizeModifier::Normal,
+                                       /*IndexTypeQuals=*/0),
+      /*TInfo=*/nullptr, /*BW=*/nullptr, /*Mutable=*/true, clang::ICIS_NoInit);
+  // A union without private fields stays an aggregate.
+  field_decl->setAccess(class_info.is_union ? clang::AS_public
+                                            : clang::AS_private);
+  class_decl->addHiddenDecl(field_decl);
+}
+
 auto ExportTailPaddingToCpp(Context& context,
                             const SemIR::ClassType& class_type,
                             clang::CXXRecordDecl* class_decl) -> void {
   const auto& class_info = context.classes().Get(class_type.class_id);
-  if (class_info.is_union || class_decl->isEmpty()) {
+  if (class_info.is_union || class_info.is_choice ||
+      class_info.adapt_id.has_value() || class_decl->isEmpty()) {
     return;
   }
 

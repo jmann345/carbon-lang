@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ places a member over the bytes of a choice or an adapter, and in the tail padding of a union with a private field, and Carbon overwrites it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   42
@@ -11,8 +10,8 @@
 //   42
 //
 // An assignment writes all bytes of an object, so nothing else can be there
-// ("Memory layout" in docs/design/classes.md). C++ takes the choice and the
-// adapter for empty classes.
+// ("Memory layout" in docs/design/classes.md). C++ sees a class that covers all
+// bytes of the choice and of the adapter.
 
 import Core library "io";
 import Cpp;

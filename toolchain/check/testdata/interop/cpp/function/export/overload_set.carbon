@@ -222,7 +222,7 @@ class Holder(T: type) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_alias_set_of_another_class.carbon:[[@LINE+17]]:44
+// CHECK:STDERR:        ╭─┤ fail_todo_alias_set_of_another_class.carbon:[[@LINE+25]]:44
 // CHECK:STDERR: ->     │ inline void Drive() { Carbon::Holder<int>::Alias(1); }
 // CHECK:STDERR:        ·                                            ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -231,12 +231,20 @@ inline Cpp '''
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_alias_set_of_another_class.carbon:[[@LINE+8]]:44
+// CHECK:STDERR:        ╭─┤ fail_todo_alias_set_of_another_class.carbon:[[@LINE+16]]:44
+// CHECK:STDERR:        │   alias Alias = Box(bool).Make;
+// CHECK:STDERR:        ·         ┬
+// CHECK:STDERR:        ·         ╰──┤ 'Alias' has been explicitly marked deleted here
+// CHECK:STDERR:        ·            │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline void Drive() { Carbon::Holder<int>::Alias(1); }
-// CHECK:STDERR:        ·                                            ━━┳━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: no member named 'Alias' in 'Carbon::Main::Holder<int>'
-// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ·                                            ┳
+// CHECK:STDERR:        ·                                            ┗━━┫ error: attempt to use a deleted
+// CHECK:STDERR:        ·                                               ┃        function: Carbon declares
+// CHECK:STDERR:        ·                                               ┃        this name for something
+// CHECK:STDERR:        ·                                               ┃        that is not supported in
+// CHECK:STDERR:        ·                                               ┃        C++
+// CHECK:STDERR:        ·                                               ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline void Drive() { Carbon::Holder<int>::Alias(1); }

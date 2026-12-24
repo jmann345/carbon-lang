@@ -454,10 +454,10 @@ struct LetBindingPattern {
   AnyExprId type;
 };
 
-// A `self` binding whose type is omitted, such as `fn F(self)` or
-// `fn F(ref self)`. The type is implicitly `Self`; checking treats this exactly
-// like a `self: Self` binding. There is no type node, so the whole binding
-// sits on the one `self` token.
+// A `self` binding whose type is omitted and that isn't inside a `var` pattern,
+// such as `fn F(self)` or `fn F(ref self)`. The type is implicitly `Self`;
+// checking treats this exactly like a `self: Self` binding. There is no type
+// node, so the whole binding sits on the one `self` token.
 struct SelfBindingPattern {
   static constexpr auto Kind = NodeKind::SelfBindingPattern.Define(
       {.category = NodeCategory::Pattern, .child_count = 1});

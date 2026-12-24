@@ -86,13 +86,47 @@ import Cpp;
 
 inline Cpp '''c++
 extern int cpp_num;
+extern thread_local int cpp_thread_num;
 ''';
 
 let ref const_cpp_num: const i32 = Cpp.cpp_num;
+let ref const_cpp_thread_num: const i32 = Cpp.cpp_thread_num;
+
+// A view of a variable that C++ declares is that variable for C++ code.
+inline Cpp '''c++
+static_assert(__is_same(decltype(Carbon::const_cpp_num), int));
+static_assert(&Carbon::const_cpp_num == &cpp_num);
+
+int* GetAddress() { return &Carbon::const_cpp_thread_num; }
+''';
+
+// --- fail_adapter_view_of_cpp_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
 
 inline Cpp '''c++
-static_assert(__is_same(decltype((Carbon::const_cpp_num)), const int&));
-static_assert(&Carbon::const_cpp_num == &cpp_num);
+extern int& cpp_reference;
+''';
+
+class Pointer {
+  adapt i32*;
+  fn Get(self) -> i32 { return *(self as i32*); }
+}
+
+let ref pointer: const Pointer = Cpp.cpp_reference as const Pointer;
+
+inline Cpp '''c++
+// CHECK:STDERR:        ╭─┤ fail_adapter_view_of_cpp_reference.carbon:[[@LINE+8]]:35
+// CHECK:STDERR: ->     │ int Get() { return Carbon::pointer.Get(); }
+// CHECK:STDERR:        ·                    ━━━━━━━━━━━━━━╸╻╺━━
+// CHECK:STDERR:        ·                                   ┗━━┫ error: member reference base type 'int'
+// CHECK:STDERR:        ·                                      ┃        is not a structure or union
+// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int Get() { return Carbon::pointer.Get(); }
 ''';
 
 // --- fail_write_const_view.carbon

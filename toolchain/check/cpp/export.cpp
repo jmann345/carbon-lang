@@ -2621,6 +2621,30 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   return cpp_destructor_decl;
 }
 
+// Returns the entity name of the variable with the given pattern.
+static auto GetVarEntityName(Context& context, SemIR::InstId pattern_id)
+    -> const SemIR::EntityName& {
+  LoadImportRef(context, pattern_id);
+  return context.entity_names().Get(
+      GetFirstBindingNameFromPatternId(context.sem_ir(), pattern_id));
+}
+
+// Returns whether the variable with the given pattern is declared in C++, in
+// this file or in one that it imports. The name of such a variable is in the
+// scope of `Cpp` or in one inside of it.
+static auto IsVarDeclaredInCpp(Context& context, SemIR::InstId pattern_id)
+    -> bool {
+  auto scope_id = GetVarEntityName(context, pattern_id).parent_scope_id;
+  while (scope_id.has_value()) {
+    const auto& scope = context.name_scopes().Get(scope_id);
+    if (scope.is_cpp_scope()) {
+      return true;
+    }
+    scope_id = scope.parent_scope_id();
+  }
+  return false;
+}
+
 // Returns the type of the variable with the given pattern.
 static auto GetVarTypeId(Context& context, SemIR::InstId pattern_id)
     -> SemIR::TypeId {
@@ -2629,16 +2653,31 @@ static auto GetVarTypeId(Context& context, SemIR::InstId pattern_id)
       context.sem_ir(), context.insts().Get(pattern_id).type_id());
 }
 
-// Creates the C++ declaration of the variable that C++ code first uses as
-// `inst_id`, and adds it to `clang_decls()`. Returns nullptr if an error was
-// diagnosed.
+// Returns the type that the C++ declaration of a Carbon variable gets if C++
+// code first uses a view of it with the type `view_type_id`.
+static auto GetExportedVarTypeId(Context& context, SemIR::InstId pattern_id,
+                                 SemIR::TypeId view_type_id) -> SemIR::TypeId {
+  auto type_id = GetVarTypeId(context, pattern_id);
+  auto unqualified_type_id = context.types().GetUnqualifiedType(view_type_id);
+  if (unqualified_type_id == context.types().GetUnqualifiedType(type_id)) {
+    return type_id;
+  }
+  // This is a view with another class, such as an adapter. A reference to a
+  // declaration with that class can be a constant, but one that casts can't. So
+  // C++ code that only uses the view can have its address in a constant
+  // expression.
+  return context.types().Is<SemIR::ConstType>(type_id) ? view_type_id
+                                                       : unqualified_type_id;
+}
+
+// Creates a C++ declaration with the type `type_id` for the variable that C++
+// code first uses as `inst_id`, and adds it to `clang_decls()`. Returns nullptr
+// if an error was diagnosed.
 static auto CreateCppVarDecl(Context& context, SemIR::InstId inst_id,
-                             SemIR::VarStorage var_storage) -> clang::VarDecl* {
+                             SemIR::VarStorage var_storage,
+                             SemIR::TypeId type_id) -> clang::VarDecl* {
   // Look up the entity name and check the scope.
-  LoadImportRef(context, var_storage.pattern_id);
-  auto entity_name_id = GetFirstBindingNameFromPatternId(
-      context.sem_ir(), var_storage.pattern_id);
-  const auto& entity_name = context.entity_names().Get(entity_name_id);
+  const auto& entity_name = GetVarEntityName(context, var_storage.pattern_id);
   const auto& name_scope =
       context.name_scopes().Get(entity_name.parent_scope_id);
   auto scope_inst = context.insts().Get(name_scope.inst_id());
@@ -2653,19 +2692,6 @@ static auto CreateCppVarDecl(Context& context, SemIR::InstId inst_id,
     return nullptr;
   }
 
-  // The declaration has the type of the variable, and not the one of a view
-  // that C++ code happens to use first. The exception is a view with another
-  // class, such as an adapter: a reference to a declaration with that class can
-  // be a constant, but one that casts can't. C++ code that only uses the view
-  // can have its address in a constant expression then.
-  auto type_id = GetVarTypeId(context, var_storage.pattern_id);
-  auto unqualified_type_id =
-      context.types().GetUnqualifiedType(var_storage.type_id);
-  if (unqualified_type_id != context.types().GetUnqualifiedType(type_id)) {
-    type_id = context.types().Is<SemIR::ConstType>(type_id)
-                  ? var_storage.type_id
-                  : unqualified_type_id;
-  }
   // `inst_id` can be a name for the variable. Its constant value is the
   // `VarStorage`.
   auto const_id = context.constant_values().Get(inst_id);
@@ -2709,10 +2735,11 @@ static auto CreateCppVarDecl(Context& context, SemIR::InstId inst_id,
   return var_decl;
 }
 
-// Creates a C++ reference to `var_decl` for a view of the variable with another
-// type, as the declaration of the name that C++ code looks up. If the view only
-// adds `const`, the reference is `constexpr`, so C++ code can use its address
-// in a constant expression.
+// Creates a C++ reference to `var_decl`, which is a variable that Carbon
+// declares, for a view of it with another type. The reference is the
+// declaration of the name that C++ code looks up. If the view only adds
+// `const`, the reference is `constexpr`, so C++ code can use its address in a
+// constant expression.
 //
 // Clang asks for the name while it parses an expression. A Sema action would
 // change the state of that expression, such as its pending cleanups, so this
@@ -2759,18 +2786,30 @@ static auto CreateCppVarView(Context& context, SemIR::LocId loc_id,
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage, const CppLookupName& name)
     -> clang::VarDecl* {
+  // The rules for views are for variables that Carbon declares. If C++ declares
+  // the variable, C++ code gets that variable for each view of it.
+  bool is_cpp_var = IsVarDeclaredInCpp(context, var_storage.pattern_id);
+
   // Check if the variable was already exported. Note that the `pattern_id` is
   // used as the key rather than the `InstId` for the `VarStorage`: a view of
   // the variable with another type has a `VarStorage` of its own.
-  if (!context.clang_decls().Lookup(var_storage.pattern_id) &&
-      !CreateCppVarDecl(context, inst_id, var_storage)) {
-    return nullptr;
+  if (!context.clang_decls().Lookup(var_storage.pattern_id)) {
+    // The declaration has the type of the variable, and not the one of a view
+    // that C++ code happens to use first.
+    auto type_id = is_cpp_var
+                       ? var_storage.type_id
+                       : GetExportedVarTypeId(context, var_storage.pattern_id,
+                                              var_storage.type_id);
+    if (!CreateCppVarDecl(context, inst_id, var_storage, type_id)) {
+      return nullptr;
+    }
   }
   const auto* clang_decl = context.clang_decls().Lookup(var_storage.pattern_id);
   auto* var_decl = cast<clang::VarDecl>(clang_decl->decl());
   auto type_id = context.insts().Get(clang_decl->var_storage_inst_id).type_id();
-  if (var_storage.type_id == type_id &&
-      var_storage.type_id == GetVarTypeId(context, var_storage.pattern_id)) {
+  if (is_cpp_var ||
+      (var_storage.type_id == type_id &&
+       var_storage.type_id == GetVarTypeId(context, var_storage.pattern_id))) {
     return var_decl;
   }
   return CreateCppVarView(

@@ -212,10 +212,11 @@ struct CppLookupName {
 
 // Export a Carbon variable into C++.
 //
-// The variable has one C++ declaration, with the type of the variable. `name`
-// can be a view of the variable with another type, such as
+// A variable that Carbon declares has one C++ declaration, with the type of the
+// variable. `name` can be a view of it with another type, such as
 // `let ref view: const i32 = num;`. Then the result is a C++ reference with
-// that name, which refers to the declaration of the variable.
+// that name, which refers to the declaration of the variable. A variable that
+// C++ declares is itself for C++ code, also through a view.
 //
 // Returns nullptr if the variable could not be exported and an error was
 // diagnosed.

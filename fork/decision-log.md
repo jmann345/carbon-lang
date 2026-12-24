@@ -903,6 +903,10 @@ deliberations are archived in git history at commit `cb7821735`.
     expression.
 -   A view with the same type is the variable itself, so its `decltype` is
     `int`.
+-   This is for variables that Carbon declares. A view of a variable that C++
+    declares, such as `let ref view: const i32 = Cpp.num;`, is the C++ variable
+    itself for C++ code, with the type that C++ gave it. A static reference
+    would be wrong for a `thread_local` one.
 -   The design says nothing about it. `docs/design/values.md` calls a reference
     binding a durable reference expression to an object.
 -   The reference is declared where C++ code finds the name of the view, with

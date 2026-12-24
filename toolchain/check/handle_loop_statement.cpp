@@ -162,11 +162,8 @@ auto HandleParseNode(Context& context, Parse::WhileStatementId node_id)
 
 auto HandleParseNode(Context& context, Parse::ForHeaderStartId node_id)
     -> bool {
-  // Create a scope that will eventually hold the range and cursor of the for
-  // loop.
-  context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
-
-  // Create a scope for any variables introduced in the pattern.
+  // Create a scope for the range and the cursor of the loop, and for any
+  // variables introduced in the pattern.
   context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
 
   // Begin an implicit let declaration context for the pattern.
@@ -187,10 +184,15 @@ auto HandleParseNode(Context& context, Parse::ForInId node_id) -> bool {
   context.decl_introducer_state_stack().Pop<Lex::TokenKind::Let>();
   context.full_pattern_stack().StartPatternInitializer();
 
-  // Create a temporary scope to hold the range expression and the cursor. This
-  // comes before the pattern in control flow order, but we'll reorder temporary
-  // destruction later.
-  context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
+  // What the pattern makes, such as a variable, or a temporary in the type of a
+  // binding, is made again in each pass that has an element. So there is
+  // nothing to destroy yet, neither during the evaluation of the range nor
+  // where the range ends. Keep the cleanups until the pattern is matched.
+  auto depth = context.scope_stack().ambient_cleanup_scope_depth();
+  context.node_stack().Push(
+      node_id,
+      context.inst_blocks().Add(context.scope_stack().GetCleanupsSince(depth)));
+  context.scope_stack().DiscardCleanupsSince(depth);
   return true;
 }
 
@@ -207,6 +209,7 @@ static auto CallOptionalAccessor(Context& context, Parse::NodeId node_id,
 
 auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
   auto range_id = context.node_stack().PopExpr();
+  auto pattern_cleanups_id = context.node_stack().Pop<Parse::NodeKind::ForIn>();
   auto pattern_id = context.node_stack().PopPattern();
   auto start_node_id =
       context.node_stack().PopForSoloNodeId<Parse::NodeKind::ForHeaderStart>();
@@ -243,13 +246,8 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
       {.lhs_id = init_result.storage_id, .rhs_id = init_result.init_id});
   cursor_var_id = init_result.storage_id;
 
-  // Now we're finished with the loop initialization, merge the scope containing
-  // the range expression into its grandparent scope. The parent scope currently
-  // contains the loop variables, whereas the current scope contains the range,
-  // and that's backwards from a control flow and destruction order perspective.
-  // We created the grandparent scope for this purpose when handling the
-  // ForHeaderStart node.
-  context.scope_stack().MergeTopScopeIntoGrandparentAndPop();
+  // The range and the cursor live until the end of the loop.
+  context.scope_stack().DeferCleanups();
 
   // Start emitting the loop header block.
   auto loop_header_id = StartLoopHeader(context, start_node_id);
@@ -271,8 +269,7 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
   // that.
   element_id = ConvertToValueOrRefExpr(context, element_id);
 
-  // Temporaries in the optional and loop variables live for the duration of the
-  // loop body.
+  // The optional element lives for the duration of the loop body.
   context.scope_stack().DeferCleanups();
 
   // Branch to the loop body if the optional element has a value.
@@ -290,15 +287,17 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
       CallOptionalAccessor(context, node_id, element_id, CoreIdentifier::Get);
   LocalPatternMatch(context, node_id, pattern_id, element_value_id);
   context.full_pattern_stack().PopFullPattern();
+
+  // Now this pass has made everything that the pattern makes. It destroys that
+  // at its end, before the element that the pattern was matched with.
+  for (auto cleanup_id : context.inst_blocks().Get(pattern_cleanups_id)) {
+    context.scope_stack().PushCleanupFor(cleanup_id);
+  }
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::ForStatementId node_id) -> bool {
   FinishLoopBody(context, node_id);
-
-  // Pop the scope that the range and cursor live in.
-  AddAndDiscardScopeCleanups(context);
-  context.scope_stack().Pop(/*check_unused=*/true);
   return true;
 }
 

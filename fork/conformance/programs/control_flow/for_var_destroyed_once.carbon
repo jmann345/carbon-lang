@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: loops incl. range-based and C/C++ loop equivalents
-// KNOWN-FAIL: OUTPUT-MISMATCH the variable of a `for` with a `var` pattern is destroyed when the loop ends, although the last pass did not initialize it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

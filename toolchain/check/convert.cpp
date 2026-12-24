@@ -3710,28 +3710,15 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
           /*diagnose=*/true)) {
     return SemIR::ErrorInst::InstId;
   }
-  auto inst_id = SemIR::InstId(action.inst_id);
-  std::optional<SemIR::BoundMethod> bound_method;
-  if (action.conversion_kind == ConversionTarget::Kind::ValueOrRef) {
-    // A method is bound to its object without a conversion, so it can hold an
-    // initializing expression. That is what is converted then, as in a call.
-    bound_method = SemIR::TryGetCalleeAsBoundMethod(context.sem_ir(), inst_id,
-                                                    SemIR::SpecificId::None);
-    if (bound_method) {
-      inst_id = bound_method->object_id;
-    }
-  }
   PendingBlock target_block(&context);
-  ConversionTarget target = {.kind = action.conversion_kind,
-                             .type_id = context.insts().Get(inst_id).type_id(),
-                             .storage_access_block = &target_block};
+  ConversionTarget target = {
+      .kind = action.conversion_kind,
+      .type_id = context.insts().Get(action.inst_id).type_id(),
+      .storage_access_block = &target_block};
 
-  auto expr_id = PerformCategoryConversion(context, loc_id, inst_id, target);
+  auto expr_id =
+      PerformCategoryConversion(context, loc_id, action.inst_id, target);
   target_block.InsertHere();
-  if (bound_method && expr_id != SemIR::ErrorInst::InstId) {
-    bound_method->object_id = expr_id;
-    return AddInst(context, loc_id, *bound_method);
-  }
   return expr_id;
 }
 

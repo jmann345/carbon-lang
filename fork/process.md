@@ -29,14 +29,16 @@ write yourself.
     approach and not the text: ask again only when the approach changes.
 4.  **Write it and test it.** `fork/devkit/kit.py` runs the golden tests and the
     conformance suite. Then test the property and not your examples, before the
-    first review. Say in one sentence what is true afterwards, list the forms,
-    positions and conversions that the code can meet (from the enums, the
-    callers and Clang's own rules, not from memory), and generate a program for
-    each combination, with the result that the design gives. Run them with the
-    compiler of `trunk` too: **nothing that `trunk` gets right becomes an error,
-    a crash or another value.** Include other value representations, generics
-    and templates with two specifics, two files, C++ on both sides and
-    `--optimize=speed`. The description says what was enumerated.
+    first review. Say in one sentence what is true afterwards, list the axes
+    along which the input can vary (from the enums, the callers and Clang's own
+    rules, not from memory), and generate a program for each combination, with
+    the result that the design gives. Run them with the compiler of `trunk` too:
+    **nothing that `trunk` gets right becomes an error, a crash or another
+    value, and nothing that it rejects becomes a silent wrong value.** Include
+    other value representations, generics and templates with two specifics, two
+    files, C++ on both sides and `--optimize=speed`. The description names the
+    axes. The generated programs stay out of the pull request, except those that
+    show a boundary or a defect.
 5.  **Open it for review.** The description says why the change exists and what
     is true afterwards. Mark a draft ready after its push has reached GitHub:
     a draft runs no jobs.

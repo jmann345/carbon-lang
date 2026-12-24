@@ -9,6 +9,7 @@
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/DeclContextInternals.h"
+#include "llvm/ADT/SmallVector.h"
 
 namespace Carbon::SemIR {
 
@@ -138,16 +139,31 @@ auto ReadOnlyASTSource::layoutRecordType(
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  // Set the overall size and alignment. We round up the size to an integer
-  // number of bytes in order to avoid surprising Clang too much.
+  // Set the overall size and alignment.
   auto layout =
       sem_ir_.types().GetCompleteTypeInfo(class_type_id).object_layout;
-  size = layout.size.bytes() * 8;
+  size = layout.size.bits();
   alignment = layout.alignment.bits();
 
   // Fill in `field_offsets`.
   auto base_offset = clang::CharUnits::Zero();
   CalculateCppSubobjectOffsets(sem_ir_, class_type, field_offsets, base_offset);
+
+  // Fill in the offsets of the tail padding, which has a bit-field for each
+  // byte at the end of the class. See `ExportTailPaddingToCpp`.
+  llvm::SmallVector<const clang::FieldDecl*> padding_bytes;
+  for (const auto* decl : record_decl->noload_decls()) {
+    if (const auto* field_decl = dyn_cast<clang::FieldDecl>(decl);
+        field_decl && field_decl->isUnnamedBitField()) {
+      padding_bytes.push_back(field_decl);
+    }
+  }
+  uint64_t padding_offset =
+      size - ObjectSize::Bytes(padding_bytes.size()).bits();
+  for (const auto* field_decl : padding_bytes) {
+    field_offsets.insert({field_decl, padding_offset});
+    padding_offset += ObjectSize::Bytes(1).bits();
+  }
 
   // Add offset for base class, if any.
   if (const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(record_decl);

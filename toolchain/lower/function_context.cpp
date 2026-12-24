@@ -574,6 +574,23 @@ auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
   return result;
 }
 
+auto FunctionContext::IsInitPartOf(SemIR::InstId init_id,
+                                   SemIR::InstId object_id) -> bool {
+  auto [storage_ir, storage_id] = SemIR::FindStorageArgForInitializerInSpecific(
+      sem_ir(), init_id, specific_sem_ir(), specific_id_);
+  bool result = false;
+  if (storage_id.has_value()) {
+    CARBON_CHECK(storage_ir == &sem_ir());
+    // Parts of an object are at constant offsets. In a specific of a template,
+    // `object_id` can be an initializer, which might have no value.
+    auto* object = GetValue(object_id, /*require_value=*/false);
+    result = object && GetValue(storage_id)->stripInBoundsConstantOffsets() ==
+                           object->stripInBoundsConstantOffsets();
+  }
+  AddIntToCurrentFingerprint(result);
+  return result;
+}
+
 // Given a type used for an LLVM value, return the type that we use to store
 // that value in memory. This is the same type unless the type is a
 // non-multiple-of-8 integer type, which we explicitly widen to a multiple of 8

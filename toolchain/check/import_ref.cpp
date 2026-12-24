@@ -6376,7 +6376,11 @@ auto ImportImplsFromApiFile(Context& context) -> void {
     return;
   }
 
-  for (auto [impl_id, _] : import_ir.sem_ir->impls().enumerate()) {
+  for (auto [impl_id, impl] : import_ir.sem_ir->impls().enumerate()) {
+    // An impl without an interface has an error. Nothing can redeclare it.
+    if (!impl.interface.interface_id.has_value()) {
+      continue;
+    }
     // Resolve the imported impl to a local impl ID.
     ImportId(context, import_ir_id, impl_id);
   }

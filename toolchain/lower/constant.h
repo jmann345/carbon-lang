@@ -6,6 +6,9 @@
 #define CARBON_TOOLCHAIN_LOWER_CONSTANT_H_
 
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/IR/Constant.h"
+#include "llvm/IR/DerivedTypes.h"
 #include "toolchain/base/fixed_size_value_store.h"
 #include "toolchain/lower/file_context.h"
 
@@ -17,6 +20,12 @@ namespace Carbon::Lower {
 // values.
 auto LowerConstants(FileContext& file_context,
                     FileContext::LoweredConstantStore& constants) -> void;
+
+// Given the constant values of the fields of `struct_type`, adds zeros for its
+// tail padding if the type has that as one more element.
+auto AddTailPaddingConstant(llvm::StructType* struct_type,
+                            llvm::SmallVectorImpl<llvm::Constant*>& elements)
+    -> void;
 
 }  // namespace Carbon::Lower
 

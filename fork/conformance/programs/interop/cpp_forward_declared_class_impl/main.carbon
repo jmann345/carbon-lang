@@ -21,6 +21,6 @@ import library "shape";
 
 fn Run() -> i32 {
   Core.Print(AskInLibrary());
-  Core.Print(Ask(GetShape()));
+  Core.Print(Cpp.Shape.(Name.Get)());
   return 0;
 }

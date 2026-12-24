@@ -11,70 +11,92 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/basics/import/corresponding_decl_template_args.carbon
 
-// Template arguments that are values, in a type in another library's interface.
-// Only what is known to be translated right is. The use of another one is an
-// error, even if this file has a declaration of the type.
+// Types and template arguments that a type in another library's interface can
+// have. Only what is known to be translated right is. The use of another one is
+// an error, even if this file has a declaration of the type.
 
 // --- types.h
 
 #pragma once
 
-struct Base { int in_base; };
-struct S : Base {
-  int x;
-  int Overloaded(int) const;
-  template <class T> int Overloaded(T) const;
-};
-int Overloaded(int);
-template <class T> int Overloaded(T);
-extern S global;
+struct S { int x; int M(int) const; };
+enum class E { A, B };
+template <class T> struct Table { static inline T values[] = {1, 2, 4}; };
+int Function(int);
+extern int global;
 extern int array[3];
-
-struct WithMemberPointer { int S::* _Nullable member; int i; };
-struct WithoutActiveMember {
-  union U { int a; float b; constexpr U() {} } u;
-  int i = 4;
-};
 struct WithArray { int numbers[4]; };
 
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_function_template.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+75]]:26
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+64]]:26
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+53]]:26
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+42]]:26
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+31]]:26
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
+// CHECK:STDERR:        ·                          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
 // CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+20]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
 // CHECK:STDERR:        ·                          ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ specialization of a function or variable template`
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_function_template.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
 // CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+9]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ specialization of a function or variable template`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-template <auto V> struct Holder {};
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+64]]:30
-// CHECK:STDERR: ->     │ template <int S::* V> struct MemberHolder {};
-// CHECK:STDERR:        ·                              ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE-14]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
+// CHECK:STDERR: ->     │ template <auto V> struct Value {};
 // CHECK:STDERR:        ·                          ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
@@ -82,55 +104,11 @@ template <auto V> struct Holder {};
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE-25]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE-36]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE-47]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE-58]]:26
-// CHECK:STDERR: ->     │ template <auto V> struct Holder {};
-// CHECK:STDERR:        ·                          ┳
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-template <int S::* V> struct MemberHolder {};
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
-// CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
+template <auto V> struct Value {};
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_values.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_values.carbon [InCppInclude]
 // CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+9]]:27
-// CHECK:STDERR: ->     │ template <class T> struct TypeHolder {};
+// CHECK:STDERR: ->     │ template <auto& V> struct Reference {};
 // CHECK:STDERR:        ·                           ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
@@ -138,72 +116,318 @@ template <int S::* V> struct MemberHolder {};
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-template <class T> struct TypeHolder {};
-using PlainFunction = Holder<static_cast<int (*)(int)>(&Overloaded)>;
-using PlainMethod = Holder<static_cast<int (S::*)(int) const>(&S::Overloaded)>;
-using TemplateFunction = Holder<&Overloaded<int>>;
-using TemplateMethod = Holder<&S::Overloaded<int>>;
-using MemberOfBase = MemberHolder<static_cast<int S::*>(&Base::in_base)>;
-using NullMember = Holder<WithMemberPointer{nullptr, 3}>;
-using NoActiveMember = Holder<WithoutActiveMember{}>;
-using Array = Holder<WithArray{{1, 2}}>;
-using Element = Holder<&array[2]>;
-using Float = Holder<1.5f>;
-using HalfFloatType = TypeHolder<_Float16*>;
+template <auto& V> struct Reference {};
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+141]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+130]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+119]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+108]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+97]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_function_attributes.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: function_attributes.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+86]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+75]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+64]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+53]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+42]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+31]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+20]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_use_of_other_types.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: other_types.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+9]]:27
+// CHECK:STDERR: ->     │ template <class T> struct Type {};
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+template <class T> struct Type {};
+template <template <class> class T> struct Template {};
 
-// --- library.carbon
+// --- translated.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "types.h";
+inline Cpp '''
+using ValueArgs = Type<void(Value<3>, Value<E::B>, Value<true>, Value<nullptr>,
+                         Value<static_cast<int S::*>(nullptr)>,
+                         Template<Table>)>;
+using FunctionArg = Type<int (*)(const S&, S&&, volatile E*, ...) noexcept>;
+using MethodArg = Type<S (S::*)(int*) const volatile&&>;
+using ArrayArg = Type<const int (&)[3][4]>;
+using UnknownBoundArg = Type<S* (*)[]>;
+''';
 
-fn GetPlainFunction() -> Cpp.PlainFunction*;
-fn GetPlainMethod() -> Cpp.PlainMethod*;
+fn GetValueArgs() -> Cpp.ValueArgs*;
+fn GetFunctionArg() -> Cpp.FunctionArg*;
+fn GetMethodArg() -> Cpp.MethodArg*;
+fn GetArrayArg() -> Cpp.ArrayArg*;
+fn GetUnknownBoundArg() -> Cpp.UnknownBoundArg*;
 
-fn GetTemplateFunction() -> Cpp.TemplateFunction*;
-fn GetTemplateMethod() -> Cpp.TemplateMethod*;
-fn GetMemberOfBase() -> Cpp.MemberOfBase*;
-fn GetNullMember() -> Cpp.NullMember*;
-fn GetNoActiveMember() -> Cpp.NoActiveMember*;
-fn GetArray() -> Cpp.Array*;
-fn GetElement() -> Cpp.Element*;
-fn GetFloat() -> Cpp.Float*;
-fn GetHalfFloatType() -> Cpp.HalfFloatType*;
-
-// --- use_of_library.carbon
-
-library "[[@TEST_NAME]]";
-
-import Cpp library "types.h";
-import library "library";
-
-fn PlainFunction() -> Cpp.PlainFunction* { return GetPlainFunction(); }
-fn PlainMethod() -> Cpp.PlainMethod* { return GetPlainMethod(); }
-
-// --- fail_todo_function_template.carbon
+// --- use_of_translated.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "types.h";
-import library "library";
+import library "translated";
 
-// `Overloaded(int)` has the same name and type.
-alias A = GetTemplateFunction;
-alias B = GetTemplateMethod;
+inline Cpp '''
+using V = Type<void(Value<3>, Value<E::B>, Value<true>, Value<nullptr>,
+                    Value<static_cast<int S::*>(nullptr)>,
+                    Template<Table>)>;
+using F = Type<int (*)(const S&, S&&, volatile E*, ...) noexcept>;
+using M = Type<S (S::*)(int*) const volatile&&>;
+using A = Type<const int (&)[3][4]>;
+using U = Type<S* (*)[]>;
+void TakeValueArgs(const V&);
+void TakeFunctionArg(const F&);
+void TakeMethodArg(const M&);
+void TakeArrayArg(const A&);
+void TakeUnknownBoundArg(const U&);
+''';
 
-// --- fail_todo_other_values.carbon
+fn Use() {
+  Cpp.TakeValueArgs(*GetValueArgs());
+  Cpp.TakeFunctionArg(*GetFunctionArg());
+  Cpp.TakeMethodArg(*GetMethodArg());
+  Cpp.TakeArrayArg(*GetArrayArg());
+  Cpp.TakeUnknownBoundArg(*GetUnknownBoundArg());
+}
+
+// --- other_values.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "types.h";
-import library "library";
+inline Cpp '''
+using FunctionValue = Value<&Function>;
+using MethodValue = Value<&S::M>;
+using FieldValue = Value<&S::x>;
+using PointerValue = Value<&global>;
+using ElementValue = Value<&array[2]>;
+using ClassValue = Value<WithArray{{1, 2}}>;
+using FloatValue = Value<1.5f>;
+// In a file that only has the header, the type of `values` is still `int[]`.
+using TableValue = Reference<Table<int>::values>;
+''';
 
-alias A = GetMemberOfBase;
-alias B = GetNullMember;
-alias C = GetNoActiveMember;
-alias D = GetArray;
+fn GetFunction() -> Cpp.FunctionValue*;
+fn GetMethod() -> Cpp.MethodValue*;
+fn GetField() -> Cpp.FieldValue*;
+fn GetPointer() -> Cpp.PointerValue*;
+fn GetElement() -> Cpp.ElementValue*;
+fn GetClass() -> Cpp.ClassValue*;
+fn GetFloat() -> Cpp.FloatValue*;
+fn GetTable() -> Cpp.TableValue*;
+
+// --- fail_todo_use_of_other_values.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+import library "other_values";
+
+alias A = GetFunction;
+alias B = GetMethod;
+alias C = GetField;
+alias D = GetPointer;
 alias E = GetElement;
-alias F = GetFloat;
+alias F = GetClass;
+alias G = GetFloat;
+alias H = GetTable;
 
-// Clang's importer takes `__fp16` for `_Float16`. The mangled name shows it.
-alias G = GetHalfFloatType;
+// --- function_attributes.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+// Clang's importer drops the first four, and the mangled name has none of them.
+inline Cpp '''
+using NonBlocking = Type<void (*)(int) [[clang::nonblocking]]>;
+using NonAllocating = Type<S (*(*)(int))(void (*)() [[clang::nonallocating]])>;
+using CfiUnchecked = Type<void (__attribute__((cfi_unchecked_callee)) *)(int)>;
+using ObjectSize =
+    Type<void (*)(void* const __attribute__((pass_object_size(0))))>;
+using NoReturn = Type<void (__attribute__((noreturn)) *)(int)>;
+using CallingConvention = Type<void (__attribute__((ms_abi)) *)(int)>;
+''';
+
+fn GetNonBlocking() -> Cpp.NonBlocking*;
+fn GetNonAllocating() -> Cpp.NonAllocating*;
+fn GetCfiUnchecked() -> Cpp.CfiUnchecked*;
+fn GetObjectSize() -> Cpp.ObjectSize*;
+fn GetNoReturn() -> Cpp.NoReturn*;
+fn GetCallingConvention() -> Cpp.CallingConvention*;
+
+// --- fail_todo_use_of_function_attributes.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+import library "function_attributes";
+
+alias A = GetNonBlocking;
+alias B = GetNonAllocating;
+alias C = GetCfiUnchecked;
+alias D = GetObjectSize;
+alias E = GetNoReturn;
+alias F = GetCallingConvention;
+
+// --- other_types.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+inline Cpp '''
+using Vector = Type<int __attribute__((vector_size(16)))>;
+using Atomic = Type<_Atomic(int)*>;
+using BitInt = Type<_BitInt(7)>;
+using Complex = Type<_Complex float>;
+using Restrict = Type<int* __restrict*>;
+using AddressSpace = Type<int __attribute__((address_space(1)))*>;
+// Clang's importer takes `__fp16` for this. The mangled name shows it.
+using HalfFloat = Type<_Float16*>;
+''';
+
+fn GetVector() -> Cpp.Vector*;
+fn GetAtomic() -> Cpp.Atomic*;
+fn GetBitInt() -> Cpp.BitInt*;
+fn GetComplex() -> Cpp.Complex*;
+fn GetRestrict() -> Cpp.Restrict*;
+fn GetAddressSpace() -> Cpp.AddressSpace*;
+fn GetHalfFloat() -> Cpp.HalfFloat*;
+
+// --- fail_todo_use_of_other_types.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+import library "other_types";
+
+alias A = GetVector;
+alias B = GetAtomic;
+alias C = GetBitInt;
+alias D = GetComplex;
+alias E = GetRestrict;
+alias F = GetAddressSpace;
+alias G = GetHalfFloat;

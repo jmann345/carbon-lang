@@ -2,6 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include "llvm/ADT/SmallVectorExtras.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
@@ -176,6 +177,31 @@ auto HandleParseNode(Context& context, Parse::ForHeaderStartId node_id)
   return true;
 }
 
+// Returns the storage of the `var` patterns of the loop, which was added with
+// the pattern. Each pass of the loop initializes it again.
+static auto GetLoopVars(Context& context) -> llvm::SmallVector<SemIR::InstId> {
+  return llvm::map_to_vector(
+      context.full_pattern_stack().PeekUninitializedVars(),
+      [](FullPatternStack::VarInfo var) { return var.storage_id; });
+}
+
+// Removes the cleanups of the variables of the loop. They are added back where
+// a pass initializes the variables, so there are none for the evaluation of the
+// range, nor where the range ends. What else the pattern has made, such as a
+// temporary in the type of a binding, is made once, and keeps its cleanup.
+static auto RemoveLoopVarCleanups(Context& context) -> void {
+  auto depth = context.scope_stack().ambient_cleanup_scope_depth();
+  llvm::SmallVector<SemIR::InstId> cleanup_ids(
+      context.scope_stack().GetCleanupsSince(depth));
+  context.scope_stack().DiscardCleanupsSince(depth);
+  auto var_ids = GetLoopVars(context);
+  for (auto cleanup_id : cleanup_ids) {
+    if (!llvm::is_contained(var_ids, cleanup_id)) {
+      context.scope_stack().PushCleanupFor(cleanup_id);
+    }
+  }
+}
+
 auto HandleParseNode(Context& context, Parse::ForInId node_id) -> bool {
   EndExprRegionForPattern(context, context.node_stack());
   auto pattern_block_id = context.pattern_block_stack().Pop();
@@ -183,28 +209,8 @@ auto HandleParseNode(Context& context, Parse::ForInId node_id) -> bool {
                                   {.pattern_block_id = pattern_block_id});
   context.decl_introducer_state_stack().Pop<Lex::TokenKind::Let>();
   context.full_pattern_stack().StartPatternInitializer();
+  RemoveLoopVarCleanups(context);
   return true;
-}
-
-// Removes the cleanups of the variables in the pattern of a `for` from the
-// current scope, and returns the variables. Their storage was added with the
-// pattern, but each pass of the loop initializes them again, and nothing does
-// so before the first pass or when the range ends.
-static auto TakeLoopVarCleanups(Context& context)
-    -> llvm::SmallVector<SemIR::InstId> {
-  auto depth = context.scope_stack().ambient_cleanup_scope_depth();
-  llvm::SmallVector<SemIR::InstId> cleanup_ids(
-      context.scope_stack().GetCleanupsSince(depth));
-  context.scope_stack().DiscardCleanupsSince(depth);
-  llvm::SmallVector<SemIR::InstId> var_ids;
-  for (auto cleanup_id : cleanup_ids) {
-    if (context.insts().Is<SemIR::VarStorage>(cleanup_id)) {
-      var_ids.push_back(cleanup_id);
-    } else {
-      context.scope_stack().PushCleanupFor(cleanup_id);
-    }
-  }
-  return var_ids;
 }
 
 // For a value or reference of type `Optional(T)`, call the given accessor.
@@ -223,7 +229,6 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
   auto pattern_id = context.node_stack().PopPattern();
   auto start_node_id =
       context.node_stack().PopForSoloNodeId<Parse::NodeKind::ForHeaderStart>();
-  auto var_ids = TakeLoopVarCleanups(context);
 
   // Convert the range expression to a value or reference so that we can use it
   // multiple times.
@@ -296,6 +301,7 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
   // Initialize the pattern from `<element>.Get()`.
   auto element_value_id =
       CallOptionalAccessor(context, node_id, element_id, CoreIdentifier::Get);
+  auto var_ids = GetLoopVars(context);
   LocalPatternMatch(context, node_id, pattern_id, element_value_id);
   context.full_pattern_stack().PopFullPattern();
 

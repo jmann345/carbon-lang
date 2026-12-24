@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL in a template, the compiler crashes on a dependent object that is converted by `as` to its own class, if that adapts a tuple or a struct
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

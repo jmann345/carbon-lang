@@ -549,6 +549,7 @@ auto FunctionTypeInfoBuilder::Abort() -> FunctionTypeInfo {
   param_types_.clear();
   param_di_types_.clear();
   return_type_ = llvm::Type::getVoidTy(context_->llvm_context());
+  sret_type_ = nullptr;
   return_kind_ = ReturnKind::None;
   param_di_types_.push_back(nullptr);
   entry_point_result_type_id_ = SemIR::TypeId::None;

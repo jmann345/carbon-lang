@@ -45,26 +45,26 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN4BaseC2Ev = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTVN6Carbon4Main1CIiEE = comdat any
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTV4Base = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTIN6Carbon4Main1CIiEE = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTSN6Carbon4Main1CIiEE = comdat any
+// CHECK:STDOUT: $_ZTVN6Carbon4Main1CIiEE = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTI4Base = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTS4Base = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_ZTVN6Carbon4Main1CIiEE = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1CIiEE, ptr @_ZN4Base1fEv] }, comdat, align 8
+// CHECK:STDOUT: $_ZTIN6Carbon4Main1CIiEE = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTSN6Carbon4Main1CIiEE = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: @_ZTV4Base = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI4Base, ptr @_ZN4Base1fEv] }, comdat, align 8
-// CHECK:STDOUT: @_ZTIN6Carbon4Main1CIiEE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main1CIiEE, ptr @_ZTI4Base }, comdat, align 8
-// CHECK:STDOUT: @_ZTVN10__cxxabiv120__si_class_type_infoE = external global [0 x ptr]
-// CHECK:STDOUT: @_ZTSN6Carbon4Main1CIiEE = linkonce_odr dso_local constant [20 x i8] c"N6Carbon4Main1CIiEE\00", comdat, align 1
+// CHECK:STDOUT: @_ZTVN6Carbon4Main1CIiEE = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1CIiEE, ptr @_ZN4Base1fEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTI4Base = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS4Base }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
 // CHECK:STDOUT: @_ZTS4Base = linkonce_odr dso_local constant [6 x i8] c"4Base\00", comdat, align 1
+// CHECK:STDOUT: @_ZTIN6Carbon4Main1CIiEE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main1CIiEE, ptr @_ZTI4Base }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN10__cxxabiv120__si_class_type_infoE = external global [0 x ptr]
+// CHECK:STDOUT: @_ZTSN6Carbon4Main1CIiEE = linkonce_odr dso_local constant [20 x i8] c"N6Carbon4Main1CIiEE\00", comdat, align 1
 // CHECK:STDOUT: @.str = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `Base::f`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable

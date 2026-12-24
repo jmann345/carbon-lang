@@ -177,6 +177,15 @@ class FileContext {
   auto llvm_module() -> llvm::Module& { return context().llvm_module(); }
   auto sem_ir() const -> const SemIR::File& { return *sem_ir_; }
   auto cpp_file() -> const SemIR::CppFile* { return sem_ir().cpp_file(); }
+
+  // Returns whether the code generator of the context is the one of this file.
+  // It can only declare what is in the C++ AST of its own file.
+  auto OwnsCppCodeGenerator() -> bool {
+    auto* code_generator = context().cpp_code_generator();
+    return code_generator && cpp_file() &&
+           cpp_file()->code_generator() == code_generator;
+  }
+
   auto inst_namer() -> const SemIR::InstNamer* { return inst_namer_; }
   auto mangler() -> SemIR::Mangler& { return mangler_; }
   auto global_variables() -> const Map<SemIR::InstId, llvm::GlobalVariable*>& {

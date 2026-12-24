@@ -81,11 +81,19 @@ class Outer(T: type) {
 fn Take(p: Outer(i32).Inner*) -> i32 { return p->value; }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_member_of_generic_class.carbon:[[@LINE+8]]:36
+// CHECK:STDERR:        ╭─┤ fail_todo_member_of_generic_class.carbon:[[@LINE+16]]:36
+// CHECK:STDERR:        │ fn Take(p: Outer(i32).Inner*) -> i32 { return p->value; }
+// CHECK:STDERR:        ·                                      ┬
+// CHECK:STDERR:        ·                                      ╰──┤ 'Take' has been explicitly marked
+// CHECK:STDERR:        ·                                         │ deleted here
+// CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ using TakeType = decltype(&Carbon::Take);
-// CHECK:STDERR:        ·                                    ┳━━━
-// CHECK:STDERR:        ·                                    ┗━━┫ error: no member named 'Take' in
-// CHECK:STDERR:        ·                                       ┃        namespace 'Carbon'
+// CHECK:STDERR:        ·                                    ┳
+// CHECK:STDERR:        ·                                    ┗━━┫ error: attempt to use a deleted
+// CHECK:STDERR:        ·                                       ┃        function: Carbon declares this
+// CHECK:STDERR:        ·                                       ┃        name for something that is not
+// CHECK:STDERR:        ·                                       ┃        supported in C++
 // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

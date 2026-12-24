@@ -137,8 +137,8 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr %a, ptr %b, ptr %x) #0 !dbg !20 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc41_18.3.temp = alloca <{ i32, i1 }>, align 4, !dbg !30
-// CHECK:STDOUT:   %.loc42_18.3.temp = alloca <{ i32, i1 }>, align 4, !dbg !36
+// CHECK:STDOUT:   %.loc41_18.3.temp = alloca { i32, i1 }, align 4, !dbg !30
+// CHECK:STDOUT:   %.loc42_18.3.temp = alloca { i32, i1 }, align 4, !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc41_18.3.temp), !dbg !30
 // CHECK:STDOUT:   call void @_CAssign.Main.247259b7662f341b(ptr %.loc41_18.3.temp, ptr %a, ptr %x), !dbg !30
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.8deed51d386ebc63(ptr %.loc41_18.3.temp), !dbg !30
@@ -159,7 +159,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.247259b7662f341b(ptr sret(<{ i32, i1 }>) %return, ptr %holder, ptr %x) #0 !dbg !43 {
+// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.247259b7662f341b(ptr sret({ i32, i1 }) %return, ptr %holder, ptr %x) #0 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc35_10.1.assign.temp = alloca { { i32 }, i32 }, align 4, !dbg !50
 // CHECK:STDOUT:   %.loc35_39.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !53
@@ -207,7 +207,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.77847bc9bca5cead(ptr sret(<{ i32, i1 }>) %return, ptr %holder, ptr %x) #0 !dbg !67 {
+// CHECK:STDOUT: define linkonce_odr void @_CAssign.Main.77847bc9bca5cead(ptr sret({ i32, i1 }) %return, ptr %holder, ptr %x) #0 !dbg !67 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc35_39.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !77
 // CHECK:STDOUT:   %.loc35_40.2.object = getelementptr inbounds nuw i8, ptr %holder, i64 0, !dbg !75
@@ -272,7 +272,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Optional.3408cc1fbc238388.Core:Try.Core.8158bc0594af34b0"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !110 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Optional.3408cc1fbc238388.Core:Try.Core.8158bc0594af34b0"(ptr sret({ i32, i1 }) %return) #0 !dbg !110 {
 // CHECK:STDOUT:   call void @_CNone.Optional.Core.acbc23d5bebaa1a2(ptr %return), !dbg !114
 // CHECK:STDOUT:   ret void, !dbg !115
 // CHECK:STDOUT: }
@@ -287,7 +287,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.acbc23d5bebaa1a2(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !123 {
+// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.acbc23d5bebaa1a2(ptr sret({ i32, i1 }) %return) #0 !dbg !123 {
 // CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.e73fe3d5e3da6b68"(ptr %return), !dbg !126
 // CHECK:STDOUT:   ret void, !dbg !127
 // CHECK:STDOUT: }
@@ -369,7 +369,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.e73fe3d5e3da6b68"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !184 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.e73fe3d5e3da6b68"(ptr sret({ i32, i1 }) %return) #0 !dbg !184 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !191
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !191
 // CHECK:STDOUT:   ret void, !dbg !192

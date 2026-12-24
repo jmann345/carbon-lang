@@ -444,6 +444,11 @@ auto TypeCompleter::ProcessStep() -> bool {
 
     case Phase::BuildInfo: {
       auto info = BuildInfo(type_id, inst);
+      const auto& layout = info.object_layout;
+      CARBON_CHECK(!layout.has_value() ||
+                       layout.size == layout.size.AlignedTo(layout.alignment),
+                   "Size {0} of {1} is not a multiple of its alignment {2}",
+                   layout.size, inst, layout.alignment);
       context_->types().SetComplete(type_id, info);
       CARBON_CHECK(old_work_list_size == work_list_.size(),
                    "BuildInfo should not change work items");
@@ -675,6 +680,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     // Accumulate layout.
     layout.TryAppendField(field_info.object_layout);
   }
+  layout.AddTailPadding();
 
   auto value_rep =
       same_as_object_rep
@@ -736,6 +742,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     // Accumulate layout.
     layout.TryAppendField(element_info.object_layout);
   }
+  layout.AddTailPadding();
 
   auto value_rep = same_as_object_rep
                        ? type_id
@@ -796,6 +803,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
             context_->types().GetTypeInstId(element_info.value_repr.type_id));
         layout.TryAppendField(element_info.object_layout);
       }
+      layout.AddTailPadding();
     }
     auto value_rep_id = type_id;
     if (arity && !same_as_object_rep) {
@@ -872,11 +880,11 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     -> SemIR::CompleteTypeInfo {
   SemIR::ObjectLayout layout;
   if (auto bit_width = context_->sem_ir().GetZExtIntValue(inst.bit_width_id)) {
-    auto size = SemIR::ObjectSize::Bits(*bit_width);
     // TODO: The upper bound for alignment here should be target-specific.
     auto align = SemIR::ObjectSize::Bits(
         std::clamp<int64_t>(llvm::PowerOf2Ceil(*bit_width), 8, 256));
-    layout = {.size = size, .alignment = align};
+    layout = {.size = SemIR::ObjectSize::Bits(*bit_width).AlignedTo(align),
+              .alignment = align};
   }
   return {.value_repr = MakeCopyValueRepr(type_id), .object_layout = layout};
 }
@@ -886,12 +894,12 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     -> SemIR::CompleteTypeInfo {
   SemIR::ObjectLayout layout;
   if (auto bit_width = context_->sem_ir().GetZExtIntValue(inst.bit_width_id)) {
-    auto size = SemIR::ObjectSize::Bits(*bit_width);
     // TODO: Pick a suitable alignment here. For some targets, we may want to
     // use 32-bit alignment for f64 (and f80). For now we round up to a power
     // of 2.
     auto align = SemIR::ObjectSize::Bits(llvm::PowerOf2Ceil(*bit_width));
-    layout = {.size = size, .alignment = align};
+    layout = {.size = SemIR::ObjectSize::Bits(*bit_width).AlignedTo(align),
+              .alignment = align};
   }
   return {.value_repr = MakeCopyValueRepr(type_id), .object_layout = layout};
 }

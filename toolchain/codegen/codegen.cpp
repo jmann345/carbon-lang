@@ -27,6 +27,9 @@ auto CodeGen::EmitObject(llvm::raw_pwrite_stream& out) -> bool {
 
 auto CodeGen::EmitCode(llvm::raw_pwrite_stream& out,
                        llvm::CodeGenFileType file_type) -> bool {
+  // TODO: This can change the data layout of a module that Clang created, after
+  // it was lowered. Clang reads some spellings of a target, such as
+  // `arm64-darwin`, in another way than the target machine.
   module_->setDataLayout(target_machine_->createDataLayout());
 
   // Using the legacy PM to generate the assembly since the new PM

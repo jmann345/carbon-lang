@@ -39,6 +39,8 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'mixed_payload_alternatives.carbon'
 // CHECK:STDOUT: source_filename = "mixed_payload_alternatives.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @MaybeInt.val.fa7 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT: @_Cmissing.Main = constant ptr @MaybeInt.val.fa7.missing

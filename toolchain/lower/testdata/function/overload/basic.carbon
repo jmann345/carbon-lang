@@ -142,6 +142,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'two_members.carbon'
 // CHECK:STDOUT: source_filename = "two_members.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CDescribe:overload0.Main"(i32 %n) #0 !dbg !14 {
@@ -197,6 +199,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'first_match_order.carbon'
 // CHECK:STDOUT: source_filename = "first_match_order.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CPick:overload0.Main"(i64 %x) #0 !dbg !39 {
@@ -276,6 +280,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'arity_dispatch.carbon'
 // CHECK:STDOUT: source_filename = "arity_dispatch.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CSum:overload0.Main"(i32 %a) #0 !dbg !86 {
@@ -333,6 +339,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'method_set.carbon'
 // CHECK:STDOUT: source_filename = "method_set.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Acc.val.loc13_3 = internal constant { i32 } zeroinitializer
 // CHECK:STDOUT:
@@ -426,6 +434,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'alias_of_set.carbon'
 // CHECK:STDOUT: source_filename = "alias_of_set.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CTwice:overload0.Main"(i32 %x) #0 !dbg !150 {
@@ -491,6 +501,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'local_set.carbon'
 // CHECK:STDOUT: source_filename = "local_set.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_COuter.Main() #0 !dbg !176 {
@@ -543,6 +555,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'init_arg.carbon'
 // CHECK:STDOUT: source_filename = "init_arg.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.loc11_30 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT:
@@ -622,6 +636,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'destroy_arg.carbon'
 // CHECK:STDOUT: source_filename = "destroy_arg.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val.loc11_34 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT:
@@ -726,6 +742,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'literal_range.carbon'
 // CHECK:STDOUT: source_filename = "literal_range.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CN:overload0.Main"(i8 %x) #0 !dbg !276 {
@@ -804,6 +822,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call_from_generic_body.carbon'
 // CHECK:STDOUT: source_filename = "call_from_generic_body.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CP:overload0.Main"(i32 %x) #0 !dbg !313 {

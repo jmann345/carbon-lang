@@ -163,6 +163,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'make_tuple.carbon'
 // CHECK:STDOUT: source_filename = "make_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.c3e.loc8_22.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
 // CHECK:STDOUT:
@@ -219,6 +221,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'let.carbon'
 // CHECK:STDOUT: source_filename = "let.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %self) #0 !dbg !64 {
@@ -303,6 +307,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl.carbon'
 // CHECK:STDOUT: source_filename = "impl.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %self) #0 !dbg !102 {
@@ -413,6 +419,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'one_tuple.carbon'
 // CHECK:STDOUT: source_filename = "one_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.129.loc8_22.5 = internal constant { i64 } { i64 5 }
 // CHECK:STDOUT:
@@ -466,6 +474,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'self_return.carbon'
 // CHECK:STDOUT: source_filename = "self_return.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i64, i64, i64, i64 }) %return, ptr %t) #0 !dbg !175 {
@@ -519,6 +529,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_body.carbon'
 // CHECK:STDOUT: source_filename = "impl_body.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !203 {
@@ -581,6 +593,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_lib.carbon'
 // CHECK:STDOUT: source_filename = "impl_lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!226}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -593,6 +607,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'impl_use.carbon'
 // CHECK:STDOUT: source_filename = "impl_use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !229 {

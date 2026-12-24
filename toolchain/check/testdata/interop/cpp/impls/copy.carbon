@@ -216,6 +216,24 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
   //@dump-sem-ir-end
 }
 
+// --- copy_first_in_generic.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+// The first function that copies the class is generic. The witness and its thunk
+// are not, and both functions use the same ones.
+//@dump-sem-ir-begin
+fn First[T: type](unused x: T, c: Cpp.Copyable) {
+  var unused a: Cpp.Copyable = c;
+}
+
+fn Second(c: Cpp.Copyable) {
+  var unused b: Cpp.Copyable = c;
+}
+//@dump-sem-ir-end
+
 // CHECK:STDOUT: --- copy_copyable.carbon = $copy_copyable
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -369,5 +387,178 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
 // CHECK:STDOUT:   %bound_method.loc20_10.2: <bound method> = bound_method %p.ref, %specific_fn
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.call: init %ptr.3b0 = call %bound_method.loc20_10.2(%p.ref)
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- copy_first_in_generic.carbon = $copy_first_in_generic
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
+// CHECK:STDOUT:   %x.param_patt: %pattern_type.51d = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt: %pattern_type.51d = wrapper_binding_pattern x, %x.param_patt [symbolic]
+// CHECK:STDOUT:   %Copyable: type = class_type @Copyable [concrete]
+// CHECK:STDOUT:   %pattern_type.71f: type = pattern_type %Copyable [concrete]
+// CHECK:STDOUT:   %c.param_patt: %pattern_type.71f = value_param_pattern [concrete]
+// CHECK:STDOUT:   %c.patt: %pattern_type.71f = wrapper_binding_pattern c, %c.param_patt [concrete]
+// CHECK:STDOUT:   %First.type: type = fn_type @First [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %First: %First.type = struct_value () [concrete]
+// CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67d [symbolic]
+// CHECK:STDOUT:   %a.patt: %pattern_type.71f = ref_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.var_patt: %pattern_type.71f = var_pattern %a.patt [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copyable.Copyable.type: type = fn_type @Copyable.Copyable [concrete]
+// CHECK:STDOUT:   %Copyable.Copyable: %Copyable.Copyable.type = struct_value () [concrete]
+// CHECK:STDOUT:   %const.d6a: type = const_type %Copyable [concrete]
+// CHECK:STDOUT:   %ptr.f70: type = ptr_type %const.d6a [concrete]
+// CHECK:STDOUT:   %ptr.6cb: type = ptr_type %Copyable [concrete]
+// CHECK:STDOUT:   %Copyable__carbon_thunk.type: type = fn_type @Copyable__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Copyable__carbon_thunk: %Copyable__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Copyable.Op.type: type = fn_type @Copyable.Op [concrete]
+// CHECK:STDOUT:   %Copyable.Op: %Copyable.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d0d: <witness> = custom_witness (%Copyable.Op), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.489: %Copy.type = facet_value %Copyable, (%custom_witness.d0d) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ff: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.489) [concrete]
+// CHECK:STDOUT:   %.9a8: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2ff, %Copy.facet.489 [concrete]
+// CHECK:STDOUT:   %Second.type: type = fn_type @Second [concrete]
+// CHECK:STDOUT:   %Second: %Second.type = struct_value () [concrete]
+// CHECK:STDOUT:   %b.patt: %pattern_type.71f = ref_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.var_patt: %pattern_type.71f = var_pattern %b.patt [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .Copyable = %Copyable.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Copyable.decl: type = class_decl @Copyable [concrete = constants.%Copyable] {} {}
+// CHECK:STDOUT:   %Copyable.Copyable.decl: %Copyable.Copyable.type = fn_decl @Copyable.Copyable [concrete = constants.%Copyable.Copyable] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Copyable__carbon_thunk.decl: %Copyable__carbon_thunk.type = fn_decl @Copyable__carbon_thunk [concrete = constants.%Copyable__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %First.decl: %First.type = fn_decl @First [concrete = constants.%First] {
+// CHECK:STDOUT:     %T.patt.loc9_11.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_11.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %x.param_patt.loc9_27.1: @First.%pattern_type (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc9_27.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:     %x.patt.loc9_27.1: @First.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc9_27.1 [symbolic = %x.patt.loc9_27.2 (constants.%x.patt)]
+// CHECK:STDOUT:     %c.param_patt: %pattern_type.71f = value_param_pattern [concrete = constants.%c.param_patt]
+// CHECK:STDOUT:     %c.patt: %pattern_type.71f = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %.loc9_13.1: type = splice_block %.loc9_13.2 [concrete = type] {
+// CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
+// CHECK:STDOUT:       %.loc9_13.2: type = type_literal type [concrete = type]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %T.loc9_11.2: type = symbolic_binding T, 0 [symbolic = %T.loc9_11.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %x.param: @First.%T.loc9_11.1 (%T.67d) = value_param call_param0
+// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc9_11.2 [symbolic = %T.loc9_11.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %x: @First.%T.loc9_11.1 (%T.67d) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %c.param: %Copyable = value_param call_param1
+// CHECK:STDOUT:     %.loc9_38: type = splice_block %Copyable.ref.loc9 [concrete = constants.%Copyable] {
+// CHECK:STDOUT:       %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:       %Copyable.ref.loc9: type = name_ref Copyable, imports.%Copyable.decl [concrete = constants.%Copyable]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %c: %Copyable = wrapper_binding c, %c.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Second.decl: %Second.type = fn_decl @Second [concrete = constants.%Second] {
+// CHECK:STDOUT:     %c.param_patt: %pattern_type.71f = value_param_pattern [concrete = constants.%c.param_patt]
+// CHECK:STDOUT:     %c.patt: %pattern_type.71f = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %c.param: %Copyable = value_param call_param0
+// CHECK:STDOUT:     %.loc13: type = splice_block %Copyable.ref.loc13 [concrete = constants.%Copyable] {
+// CHECK:STDOUT:       %Cpp.ref.loc13: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:       %Copyable.ref.loc13: type = name_ref Copyable, imports.%Copyable.decl [concrete = constants.%Copyable]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %c: %Copyable = wrapper_binding c, %c.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic fn @First(%T.loc9_11.2: type) {
+// CHECK:STDOUT:   %T.patt.loc9_11.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_11.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:   %T.loc9_11.1: type = symbolic_binding T, 0 [symbolic = %T.loc9_11.1 (constants.%T.67d)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc9_11.1 [symbolic = %pattern_type (constants.%pattern_type.51d)]
+// CHECK:STDOUT:   %x.param_patt.loc9_27.2: @First.%pattern_type (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc9_27.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:   %x.patt.loc9_27.2: @First.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc9_27.2 [symbolic = %x.patt.loc9_27.2 (constants.%x.patt)]
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc9_11.1 [symbolic = %require_complete (constants.%require_complete.944)]
+// CHECK:STDOUT:
+// CHECK:STDOUT:   fn(%x.param: @First.%T.loc9_11.1 (%T.67d), %c.param: %Copyable) {
+// CHECK:STDOUT:   !entry:
+// CHECK:STDOUT:     %a.var: ref %Copyable = var_storage %a.var_patt
+// CHECK:STDOUT:     %c.ref: %Copyable = name_ref c, %c
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %impl.elem0: %.9a8 = impl_witness_access constants.%custom_witness.d0d, element0 [concrete = constants.%Copyable.Op]
+// CHECK:STDOUT:     %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
+// CHECK:STDOUT:     %.loc10_32.1: ref %Copyable = temporary_storage
+// CHECK:STDOUT:     %Op.ref: %Copyable.Copyable.type = name_ref Op, imports.%Copyable.Copyable.decl [concrete = constants.%Copyable.Copyable]
+// CHECK:STDOUT:     %.loc10_3: ref %Copyable = splice_block %a.var {}
+// CHECK:STDOUT:     %.loc10_32.2: ref %Copyable = value_as_ref %c.ref
+// CHECK:STDOUT:     %addr.loc10_32.1: %ptr.6cb = addr_of %.loc10_32.2
+// CHECK:STDOUT:     %.loc10_32.3: %ptr.f70 = as_compatible %addr.loc10_32.1
+// CHECK:STDOUT:     %.loc10_32.4: %ptr.f70 = converted %addr.loc10_32.1, %.loc10_32.3
+// CHECK:STDOUT:     %addr.loc10_32.2: %ptr.6cb = addr_of %.loc10_3
+// CHECK:STDOUT:     %Copyable__carbon_thunk.call: init %empty_tuple.type = call imports.%Copyable__carbon_thunk.decl(%.loc10_32.4, %addr.loc10_32.2)
+// CHECK:STDOUT:     %.loc10_32.5: init %Copyable to %.loc10_3 = mark_in_place_init %Copyable__carbon_thunk.call
+// CHECK:STDOUT:     assign %a.var, %.loc10_32.5
+// CHECK:STDOUT:     %.loc10_20: type = splice_block %Copyable.ref.loc10 [concrete = constants.%Copyable] {
+// CHECK:STDOUT:       %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:       %Copyable.ref.loc10: type = name_ref Copyable, imports.%Copyable.decl [concrete = constants.%Copyable]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %a: ref %Copyable = wrapper_binding a, %a.var
+// CHECK:STDOUT:     name_binding_decl {
+// CHECK:STDOUT:       %a.patt: %pattern_type.71f = ref_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:       %a.var_patt: %pattern_type.71f = var_pattern %a.patt [concrete = constants.%a.var_patt]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     return
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Second(%c.param: %Copyable) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %b.var: ref %Copyable = var_storage %b.var_patt
+// CHECK:STDOUT:   %c.ref: %Copyable = name_ref c, %c
+// CHECK:STDOUT:   %impl.elem0: %.9a8 = impl_witness_access constants.%custom_witness.d0d, element0 [concrete = constants.%Copyable.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
+// CHECK:STDOUT:   %.loc14_32.1: ref %Copyable = temporary_storage
+// CHECK:STDOUT:   %Op.ref: %Copyable.Copyable.type = name_ref Op, imports.%Copyable.Copyable.decl [concrete = constants.%Copyable.Copyable]
+// CHECK:STDOUT:   %.loc14_3: ref %Copyable = splice_block %b.var {}
+// CHECK:STDOUT:   %.loc14_32.2: ref %Copyable = value_as_ref %c.ref
+// CHECK:STDOUT:   %addr.loc14_32.1: %ptr.6cb = addr_of %.loc14_32.2
+// CHECK:STDOUT:   %.loc14_32.3: %ptr.f70 = as_compatible %addr.loc14_32.1
+// CHECK:STDOUT:   %.loc14_32.4: %ptr.f70 = converted %addr.loc14_32.1, %.loc14_32.3
+// CHECK:STDOUT:   %addr.loc14_32.2: %ptr.6cb = addr_of %.loc14_3
+// CHECK:STDOUT:   %Copyable__carbon_thunk.call: init %empty_tuple.type = call imports.%Copyable__carbon_thunk.decl(%.loc14_32.4, %addr.loc14_32.2)
+// CHECK:STDOUT:   %.loc14_32.5: init %Copyable to %.loc14_3 = mark_in_place_init %Copyable__carbon_thunk.call
+// CHECK:STDOUT:   assign %b.var, %.loc14_32.5
+// CHECK:STDOUT:   %.loc14_20: type = splice_block %Copyable.ref.loc14 [concrete = constants.%Copyable] {
+// CHECK:STDOUT:     %Cpp.ref.loc14: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Copyable.ref.loc14: type = name_ref Copyable, imports.%Copyable.decl [concrete = constants.%Copyable]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %b: ref %Copyable = wrapper_binding b, %b.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %b.patt: %pattern_type.71f = ref_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:     %b.var_patt: %pattern_type.71f = var_pattern %b.patt [concrete = constants.%b.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @First(constants.%T.67d) {
+// CHECK:STDOUT:   %T.patt.loc9_11.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.loc9_11.1 => constants.%T.67d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
+// CHECK:STDOUT:   %x.param_patt.loc9_27.2 => constants.%x.param_patt
+// CHECK:STDOUT:   %x.patt.loc9_27.2 => constants.%x.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

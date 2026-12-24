@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: C++ interop — importing C++ templates, instantiating on Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on a copy of a C++ object if a checked generic in the file copies one too
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

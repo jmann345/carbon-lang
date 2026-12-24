@@ -196,12 +196,36 @@ static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
       });
 }
 
+// Returns whether a thunk depends on a generic. If the callee and the signature
+// are concrete, the thunk is too, also if a use in a generic is the first that
+// needs it: the toolchain builds the witness for a C++ class once, and every
+// use in the file gets the same thunk.
+static auto ThunkDependsOnGeneric(Context& context, SemIR::InstId callee_id,
+                                  SemIR::SpecificId signature_specific_id)
+    -> bool {
+  if (!context.types()
+           .GetConstantId(context.insts().Get(callee_id).type_id())
+           .is_concrete()) {
+    return true;
+  }
+  if (!signature_specific_id.has_value()) {
+    return false;
+  }
+  auto args = context.inst_blocks().Get(
+      context.specifics().Get(signature_specific_id).args_id);
+  return !llvm::all_of(args, [&](SemIR::InstId arg_id) {
+    return context.constant_values().Get(arg_id).is_concrete();
+  });
+}
+
 static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
                               SemIR::FunctionId signature_id,
                               SemIR::SpecificId signature_specific_id,
-                              SemIR::FunctionId callee_id)
+                              SemIR::FunctionId callee_id, bool build_generic)
     -> std::pair<SemIR::FunctionId, SemIR::InstId> {
-  StartGenericDecl(context);
+  if (build_generic) {
+    StartGenericDecl(context);
+  }
 
   const auto& signature = context.functions().Get(signature_id);
 
@@ -230,7 +254,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
   // Create the `FunctionDecl` instruction.
   auto& callee = context.functions().Get(callee_id);
   auto [decl_id, function_id] = MakeFunctionDecl(
-      context, loc_id, decl_block_id, /*build_generic=*/true,
+      context, loc_id, decl_block_id, build_generic,
       /*is_definition=*/true,
       SemIR::Function{
           {
@@ -592,9 +616,10 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   // that would fail. Diagnostics emitted while building the thunk aren't
   // meaningful to users, because they point to errors in code that the user
   // didn't write (and doesn't have a correct location).
-  auto [function_id, thunk_inst_id] =
-      CloneFunctionDecl(context, SemIR::LocId(callee_id), signature_id,
-                        signature_specific_id, callee.function_id);
+  auto [function_id, thunk_inst_id] = CloneFunctionDecl(
+      context, SemIR::LocId(callee_id), signature_id, signature_specific_id,
+      callee.function_id,
+      ThunkDependsOnGeneric(context, callee_id, signature_specific_id));
 
   auto thunk_id = context.sem_ir().thunks().Add(
       {.callee_id = callee_id,

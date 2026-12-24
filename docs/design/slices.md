@@ -178,10 +178,13 @@ constant-evaluated) and each a "specialized construct" in the sense of
 
 | Builtin           | Declaration                                                           | Lowering                                                            |
 | ----------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `"pointer.offset"` | `fn PointerOffset[T: type](p: T*, n: i64) -> T*`                     | `getelementptr inbounds T, p, n`                                    |
+| `"pointer.offset"` | `fn PointerOffset[T: type](p: T*, n: i64) -> T*`                     | `getelementptr inbounds E, p, n`                                    |
 | `"fail_stop"`     | `fn FailStop(message: str)`                                           | `write(2, message, size)` then `abort()`, declared `noreturn`       |
-| `"heap.allocate"` | `fn HeapAllocate(generic T: type, count: i64) -> MaybeUnformed(T*)`  | `malloc(count * sizeof(T))`, never a zero-byte request; null on failure |
+| `"heap.allocate"` | `fn HeapAllocate(generic T: type, count: i64) -> MaybeUnformed(T*)`  | `malloc(count * sizeof(E))`, never a zero-byte request; null on failure |
 | `"heap.free"`     | `fn HeapFree[T: type](p: T*)`                                         | `free(p)`                                                           |
+
+`E` is the LLVM type of an element of `array(T, N)`, which has the
+[object size](classes.md#memory-layout) of `T`.
 
 A builtin body `= "name"` is accepted in any file, exactly as for the existing
 `"pointer.unsafe_convert"`, so these add no new surface class; users get no `+`
@@ -402,9 +405,10 @@ which it is removed:
 -   **Over-aligned element types** (alignment above `max_align_t`) are not
     supported: `malloc` guarantees 16 bytes.
 -   **A byte count that overflows fails-stop.** `Make(size, fill)` computes
-    `size * sizeof(T)` with overflow detection (`llvm.umul.with.overflow`); a
-    count whose byte size does not fit in 64 bits takes the failed-allocation
-    path ("heap allocation failed") rather than allocating a wrapped size.
+    `size` times the object size of `T` with overflow detection
+    (`llvm.umul.with.overflow`); a count whose byte size does not fit in 64 bits
+    takes the failed-allocation path ("heap allocation failed") rather than
+    allocating a wrapped size.
 -   **`var b: Core.Buf(i32);` is an error.** Removed when destroy becomes
     unformed-state-aware.
 -   **`Buf.Resize`/`Push` do not exist.** The design's "mutable size" names the

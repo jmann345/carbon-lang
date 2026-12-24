@@ -108,14 +108,12 @@ auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                      /*is_desugared=*/true);
 }
 
-auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
-    -> SemIR::InstId {
-  auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
-
+auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id) -> std::optional<bool> {
   auto trivial_destroy_id =
       GetCoreInterfaceId(context, loc_id, CoreIdentifier::TrivialDestroyImpl);
   if (!trivial_destroy_id.has_value()) {
-    return SemIR::ErrorInst::InstId;
+    return std::nullopt;
   }
 
   // TODO: replace with a no-op implementation when we support closed overload
@@ -123,19 +121,29 @@ auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
   auto interface_type_id =
       GetInterfaceType(context, trivial_destroy_id, SemIR::SpecificId::None)
           .AsConstantId();
-  auto type_const_id =
-      context.types().GetConstantId(context.insts().Get(object_id).type_id());
+  auto type_const_id = context.types().GetConstantId(type_id);
   // Impl lookup for a symbolic type succeeds without a final witness, because
   // only a specific can tell whether the type has trivial destruction. So a
   // symbolic type always gets the call, which is resolved in each specific.
-  if (type_const_id.is_concrete()) {
-    auto impls_trivial_destroy =
-        LookupImplWitness(context, loc_id, type_const_id, interface_type_id);
+  if (!type_const_id.is_concrete()) {
+    return false;
+  }
+  auto impls_trivial_destroy =
+      LookupImplWitness(context, loc_id, type_const_id, interface_type_id);
+  return impls_trivial_destroy.has_value() &&
+         !impls_trivial_destroy.has_error_value();
+}
 
-    if (impls_trivial_destroy.has_value() &&
-        !impls_trivial_destroy.has_error_value()) {
-      return SemIR::InstId::None;
-    }
+auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
+    -> SemIR::InstId {
+  auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
+  auto is_trivial = HasTrivialDestruction(
+      context, loc_id, context.insts().Get(object_id).type_id());
+  if (!is_trivial) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (*is_trivial) {
+    return SemIR::InstId::None;
   }
 
   return PerformCall(

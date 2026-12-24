@@ -47,11 +47,8 @@
 // In a template, both paths of `?` on an operand that depends on a parameter
 // destroy each object once and in the order of other code: the operand's
 // result, the variables in scope, and the error that is converted for the
-// return type, which only the failure path makes. Two cases are wrong here as in
-// other code and have programs of their own: an object that the same expression
-// made before the `?` (error_handling/question_destroys_made_objects.carbon),
-// and a variable whose initializer holds the `?`
-// (error_handling/question_destroys_uninitialized_part.carbon).
+// return type, which only the failure path makes. For the objects of an
+// unfinished expression, see templates_question_destroys_pending.carbon.
 
 import Core library "io";
 

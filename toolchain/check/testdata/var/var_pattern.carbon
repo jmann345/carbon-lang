@@ -818,9 +818,8 @@ fn Call() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
-// CHECK:STDOUT:   %self.param_patt.303: %pattern_type = value_param_pattern [concrete]
-// CHECK:STDOUT:   %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt.303 [concrete]
-// CHECK:STDOUT:   %self.param_patt.32c: %pattern_type = var_param_pattern %self.patt [concrete]
+// CHECK:STDOUT:   %self.patt: %pattern_type = ref_binding_pattern self [concrete]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type = var_param_pattern %self.patt [concrete]
 // CHECK:STDOUT:   %C.F.type: type = fn_type @C.F [concrete]
 // CHECK:STDOUT:   %C.F: %C.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
@@ -845,14 +844,12 @@ fn Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
 // CHECK:STDOUT:   %C.F.decl: %C.F.type = fn_decl @C.F [concrete = constants.%C.F] {
-// CHECK:STDOUT:     %self.param_patt.loc5_12: %pattern_type = value_param_pattern [concrete = constants.%self.param_patt.303]
-// CHECK:STDOUT:     %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt.loc5_12 [concrete = constants.%self.patt]
-// CHECK:STDOUT:     %self.param_patt.loc5_8: %pattern_type = var_param_pattern %self.patt [concrete = constants.%self.param_patt.32c]
+// CHECK:STDOUT:     %self.patt: %pattern_type = ref_binding_pattern self [concrete = constants.%self.patt]
+// CHECK:STDOUT:     %self.param_patt: %pattern_type = var_param_pattern %self.patt [concrete = constants.%self.param_patt]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param.loc5_8: ref %C = ref_param call_param0
-// CHECK:STDOUT:     %self.param.loc5_12: %C = value_param call_param1
+// CHECK:STDOUT:     %self.param: ref %C = ref_param call_param0
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%C [concrete = constants.%C]
-// CHECK:STDOUT:     %self: %C = wrapper_binding self, %self.param.loc5_12
+// CHECK:STDOUT:     %self: ref %C = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
@@ -862,7 +859,7 @@ fn Call() {
 // CHECK:STDOUT:   .F = %C.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @C.F(%self.param.loc5_8: ref %C, %self.param.loc5_12: %C);
+// CHECK:STDOUT: fn @C.F(%self.param: ref %C);
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_match.carbon = $nested_match
 // CHECK:STDOUT:

@@ -876,8 +876,9 @@ auto HandleParseNode(Context& context,
       Parse::NodeKind::BindingPatternTypeStart);
 }
 
-auto HandleParseNode(Context& context, Parse::SelfBindingPatternId node_id)
-    -> bool {
+// Handles a `self` binding with an omitted type as `node_kind`.
+static auto HandleSelfBindingPattern(Context& context, Parse::NodeId node_id,
+                                     Parse::NodeKind node_kind) -> bool {
   // A `self` binding with an omitted type behaves like `self: Self`. There is
   // no type expression in the parse tree, so synthesize a reference to `Self`
   // into the current subpattern region and feed it in as the binding's type.
@@ -886,8 +887,20 @@ auto HandleParseNode(Context& context, Parse::SelfBindingPatternId node_id)
   auto self_type_inst_id = BuildNameRef(
       context, node_id, SemIR::NameId::SelfType,
       self_type.scope_result.target_inst_id(), self_type.specific_id);
-  return HandleAnyBindingPattern(
-      context, node_id, Parse::NodeKind::LetBindingPattern, self_type_inst_id);
+  return HandleAnyBindingPattern(context, node_id, node_kind,
+                                 self_type_inst_id);
+}
+
+auto HandleParseNode(Context& context, Parse::SelfBindingPatternId node_id)
+    -> bool {
+  return HandleSelfBindingPattern(context, node_id,
+                                  Parse::NodeKind::LetBindingPattern);
+}
+
+auto HandleParseNode(Context& context, Parse::VarSelfBindingPatternId node_id)
+    -> bool {
+  return HandleSelfBindingPattern(context, node_id,
+                                  Parse::NodeKind::VarBindingPattern);
 }
 
 auto HandleParseNode(Context& context, Parse::VarBindingPatternId node_id)

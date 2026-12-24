@@ -190,12 +190,14 @@ auto HandleBindingPattern(Context& context) -> void {
     if (self_token && !template_token && !generic_token && !runtime_token) {
       // A `self` binding may omit its type; checking supplies the implicit
       // `Self` type. There is no type node, so this produces a
-      // `SelfBindingPattern` rather than a `LetBindingPattern`.
+      // `SelfBindingPattern` rather than a `LetBindingPattern`, or a
+      // `VarSelfBindingPattern` rather than a `VarBindingPattern`.
       if (ref_token) {
         context.AddNode(NodeKind::RefBindingName, *ref_token, state.has_error);
       }
-      context.AddNode(NodeKind::SelfBindingPattern, *self_token,
-                      state.has_error);
+      context.AddNode(state.in_var_pattern ? NodeKind::VarSelfBindingPattern
+                                           : NodeKind::SelfBindingPattern,
+                      *self_token, state.has_error);
       if (state.has_error) {
         context.ReturnErrorOnState();
       }

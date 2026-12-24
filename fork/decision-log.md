@@ -932,19 +932,22 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
     exports these names, or declares something under them.
 
-### F-055: A C++ class that only a library declares can be named, and nothing is known about it (2026-12-23)
+### F-055: A C++ class that only a library declares can be passed along, and nothing is known about it (2026-12-24)
 
--   Shipping default: a file can get a C++ class, union or enumeration through
-    another library and have no C++ declaration of it. It can name such a type,
-    in a pointer or as an argument of a generic, and pass values of those types
-    along. Each question about the class itself is an error, where it is asked:
-    its size, members, bases, and what it implements by C++'s rules. The answer
-    is never "no".
+-   Shipping default: a file can get a C++ class or union through another
+    library and have no C++ declaration of it. Its Carbon code can pass pointers
+    to the class along, and use it as an argument of a generic. Each question
+    about the class is an error, where it is asked: its size, members, bases,
+    and what it implements by C++'s rules. The answer is never "no".
+-   C++ code of the file never gets a pointer to such a class: it could choose
+    another function or template than with the library's header.
+-   These stay an error where they are imported: an enumeration, a class in a
+    class, an unnamed class with a typedef name, and a specialization of a
+    template, also one that only mentions the class, such as `Box<S>`.
 -   This is a limitation of files that have a C++ AST each, and no rule of the
     language. What is accepted means the same as with `--share-cpp-ast`, and
     everything else is an error.
--   Before, the import of any entity that names such a type was the error, also
-    if the file doesn't use the type.
+-   Before, the import of any entity that names such a type was the error.
 -   Prune when files share one C++ AST by default: upstream plans that for
     `--share-cpp-ast`.
 

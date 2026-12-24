@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on each call of a method that takes `var self`, also if the method only reads it
+// KNOWN-FAIL: OUTPUT-MISMATCH a call of a method that takes `var self` by its simple name, as in `Make(3).Get()`, copies a temporary object instead of using it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3
@@ -14,9 +14,11 @@
 //   1001
 //   -4
 //
-// A method that takes `var self` has an object of its own: the temporary that
-// it is called on, or a copy of a variable (docs/design/values.md: a `var`
-// pattern creates storage). It is destroyed at the end of the statement.
+// A method that takes `var self` has an object of its own (docs/design/values.md:
+// a `var` pattern creates storage). In `x.Get()`, `self` is "initialized by `x`"
+// (docs/design/expressions/member_access.md). So a temporary object becomes the
+// one of the method without a copy, and a variable is copied. The object of the
+// method is destroyed at the end of the statement.
 
 import Core library "io";
 

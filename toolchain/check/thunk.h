@@ -8,6 +8,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/deferred_definition_worklist.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/thunk.h"
 
 namespace Carbon::Check {
 
@@ -20,6 +21,12 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
                 bool defer_definition) -> SemIR::InstId;
+
+// Returns whether a direct call to a thunk has to call the thunk, because it
+// converts the result to another type. Otherwise, a call to the callee of the
+// thunk can replace it.
+auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
+    -> bool;
 
 // Builds a call to a function that forwards a call argument list `call_arg_ids`
 // built for `function_id` to a call to `callee_id`, for use when building a

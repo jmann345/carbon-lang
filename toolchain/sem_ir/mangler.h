@@ -84,7 +84,7 @@ class Mangler {
   // Generates a mangled name using Clang mangling for imported C++ functions.
   auto MangleCppClang(const clang::NamedDecl* decl) -> std::string;
 
-  auto sem_ir() const -> const SemIR::File& { return sem_ir_; }
+  auto sem_ir() const -> const SemIR::File& { return *sem_ir_; }
 
   auto names() const -> SemIR::NameStoreWrapper { return sem_ir().names(); }
 
@@ -112,7 +112,7 @@ class Mangler {
         fingerprinter_);
   }
 
-  const SemIR::File& sem_ir_;
+  const SemIR::File* sem_ir_;
   std::variant<HashInstFingerprinter, StringInstFingerprinter> fingerprinter_;
 };
 

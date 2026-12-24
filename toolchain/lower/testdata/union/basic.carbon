@@ -134,6 +134,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'unformed_local.carbon'
 // CHECK:STDOUT: source_filename = "unformed_local.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUnformedLocal.Main() #0 !dbg !10 {
@@ -172,6 +174,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'designated_init.carbon'
 // CHECK:STDOUT: source_filename = "designated_init.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.loc10_45.3 = internal constant [4 x i8] c"\01\02\03\04"
 // CHECK:STDOUT:
@@ -235,6 +239,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy.carbon'
 // CHECK:STDOUT: source_filename = "copy.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCopy.Main(ptr %v) #0 !dbg !38 {
@@ -288,6 +294,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'user_copy_impl_shadowed.carbon'
 // CHECK:STDOUT: source_filename = "user_copy_impl_shadowed.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Shadowed.Main:Copy.Core"(ptr sret([4 x i8]) %return, ptr %self) #0 !dbg !55 {
@@ -346,6 +354,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'optional_pointer_field.carbon'
 // CHECK:STDOUT: source_filename = "optional_pointer_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CCopyOptPtr.Main(ptr %p) #0 !dbg !79 {
@@ -389,6 +399,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'method.carbon'
 // CHECK:STDOUT: source_filename = "method.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CLowHalf.IntOrBytes.Main(ptr %self) #0 !dbg !94 {
@@ -464,6 +476,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'by_pointer.carbon'
 // CHECK:STDOUT: source_filename = "by_pointer.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CRead.Main(ptr %u) #0 !dbg !127 {
@@ -510,6 +524,8 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'file_scope_union.carbon'
 // CHECK:STDOUT: source_filename = "file_scope_union.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cg.Main = global [4 x i8] zeroinitializer
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]

@@ -25,6 +25,8 @@ fn TestAssignPointer(ref a: i32*, b: i32*) { AssignPointer(ref a, b); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'primitive_assign.carbon'
 // CHECK:STDOUT: source_filename = "primitive_assign.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTestAssignInt.Main(ptr %a, i32 %b) #0 !dbg !42 {

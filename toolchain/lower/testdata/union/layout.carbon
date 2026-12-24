@@ -47,6 +47,8 @@ fn UseOdd() -> i16 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'wide.carbon'
 // CHECK:STDOUT: source_filename = "wide.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUseWide.Main() #0 !dbg !10 {
@@ -88,6 +90,8 @@ fn UseOdd() -> i16 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'odd.carbon'
 // CHECK:STDOUT: source_filename = "odd.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i16 @_CUseOdd.Main() #0 !dbg !25 {

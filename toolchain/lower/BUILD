@@ -15,7 +15,9 @@ cc_library(
     name = "options",
     hdrs = ["options.h"],
     deps = [
+        "@llvm-project//llvm:Core",
         "@llvm-project//llvm:Support",
+        "@llvm-project//llvm:TargetParser",
     ],
 )
 

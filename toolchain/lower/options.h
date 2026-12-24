@@ -5,7 +5,9 @@
 #ifndef CARBON_TOOLCHAIN_LOWER_OPTIONS_H_
 #define CARBON_TOOLCHAIN_LOWER_OPTIONS_H_
 
+#include "llvm/IR/DataLayout.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/TargetParser/Triple.h"
 
 namespace Carbon::Lower {
 
@@ -43,6 +45,12 @@ struct LowerToLLVMOptions {
 
   // Whether to generate names for LLVM instructions.
   bool generate_inst_names = false;
+
+  // The target of the module, and its data layout. Lowering asks the data
+  // layout for the size of a type, so it has to be the one that code generation
+  // uses.
+  llvm::Triple target_triple;
+  llvm::DataLayout data_layout;
 };
 
 }  // namespace Carbon::Lower

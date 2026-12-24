@@ -70,7 +70,7 @@ void WriteImportedNum() { Carbon::num = 1; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cnum.Main = global i32 0, align 4
 // CHECK:STDOUT: @_Clength.Main = global %"class.Carbon::Main::Distance" zeroinitializer, align 4
-// CHECK:STDOUT: @_ZL6length = internal constant ptr @_Clength.Main, align 8
+// CHECK:STDOUT: @_ZN6Carbon4MainL6lengthE = internal constant ptr @_Clength.Main, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
@@ -107,7 +107,7 @@ void WriteImportedNum() { Carbon::num = 1; }
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define dso_local noundef ptr @_Z9GetLengthv() #1 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %0 = load ptr, ptr @_ZL6length, align 8, !tbaa !7, !nonnull !9, !align !10
+// CHECK:STDOUT:   %0 = load ptr, ptr @_ZN6Carbon4MainL6lengthE, align 8, !tbaa !7, !nonnull !9, !align !10
 // CHECK:STDOUT:   ret ptr %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

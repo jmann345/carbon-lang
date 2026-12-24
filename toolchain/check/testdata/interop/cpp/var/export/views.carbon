@@ -24,6 +24,8 @@ class Distance {
 
 class Limits {
   static var top: i32 = 5;
+  let ref read_only_top: const i32 = top;
+  private let ref hidden_top: const i32 = top;
 }
 
 var num: i32 = 1;
@@ -56,8 +58,24 @@ static_assert(__is_same(decltype((Carbon::Limits::top)), int&));
 static_assert(__is_same(decltype((Carbon::const_top)), const int&));
 static_assert(&Carbon::const_top == &Carbon::Limits::top);
 
+static_assert(
+    __is_same(decltype((Carbon::Limits::read_only_top)), const int&));
+static_assert(&Carbon::Limits::read_only_top == &Carbon::Limits::top);
+
 static_assert(__is_same(decltype((Carbon::distance)), Carbon::Distance&));
 static_assert(__is_same(decltype((Carbon::length)), Carbon::Length&));
+''';
+
+// --- using.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+import library "variables";
+
+inline Cpp '''c++
+using Carbon::const_num;
+static_assert(&const_num == &Carbon::num);
 ''';
 
 // --- cpp_variable.carbon
@@ -87,19 +105,45 @@ import library "variables";
 inline Cpp '''c++
 void Write() {
   Carbon::num = 1;
-  // CHECK:STDERR:        ╭─┤ fail_write_const_view.carbon:[[@LINE+13]]:21
+  // CHECK:STDERR:        ╭─┤ fail_write_const_view.carbon:[[@LINE+14]]:21
   // CHECK:STDERR: ->     │   Carbon::const_num = 1;
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━ ┳
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot assign to variable 'num' with
+  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot assign to variable 'const_num' with
   // CHECK:STDERR:        ·                        ┃        const-qualified type 'const int &'
   // CHECK:STDERR:        ·                        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ variables.carbon
   // CHECK:STDERR:        │ let ref const_num: const i32 = num;
   // CHECK:STDERR:        ·                  ┬
-  // CHECK:STDERR:        ·                  ╰──┤ variable 'num' declared const here [CppInteropParseNote]
+  // CHECK:STDERR:        ·                  ╰──┤ variable 'const_num' declared const here
+  // CHECK:STDERR:        ·                     │ [CppInteropParseNote]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::const_num = 1;
 }
+''';
+
+// --- fail_private_view.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+import library "variables";
+
+inline Cpp '''c++
+// CHECK:STDERR:        ╭─┤ fail_private_view.carbon:[[@LINE+14]]:37
+// CHECK:STDERR: ->     │ int Read() { return Carbon::Limits::hidden_top; }
+// CHECK:STDERR:        ·                                     ┳
+// CHECK:STDERR:        ·                                     ┗━━┫ error: 'hidden_top' is a private member
+// CHECK:STDERR:        ·                                        ┃        of 'Carbon::Main::Limits'
+// CHECK:STDERR:        ·                                        ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ variables.carbon
+// CHECK:STDERR:        │   private let ref hidden_top: const i32 = top;
+// CHECK:STDERR:        ·                             ┬
+// CHECK:STDERR:        ·                             ╰──┤ implicitly declared private here
+// CHECK:STDERR:        ·                                │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+int Read() { return Carbon::Limits::hidden_top; }
 ''';

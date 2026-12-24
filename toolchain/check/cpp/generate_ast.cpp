@@ -312,7 +312,18 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
                               lookup.specific_id);
     }
     case CARBON_KIND(SemIR::VarStorage var_storage): {
-      return ExportVarToCpp(*context_, target_inst_id, var_storage);
+      auto* semantic_decl_context = TryGetSemanticDeclContext(
+          decl_context, scope_inst_id, target_inst_id);
+      if (!semantic_decl_context) {
+        return nullptr;
+      }
+      return ExportVarToCpp(
+          *context_, target_inst_id, var_storage,
+          {.decl_context = semantic_decl_context,
+           .identifier = identifier,
+           .access = isa<clang::CXXRecordDecl>(decl_context)
+                         ? MapToCppAccess(lookup.scope_result.access_kind())
+                         : clang::AS_none});
     }
     case CARBON_KIND(SemIR::OverloadSetValue set_value): {
       // Every member of a Carbon `overload fn` set is exported as its own C++

@@ -7,6 +7,7 @@
 
 #include "clang/AST/Decl.h"
 #include "clang/Basic/OperatorKinds.h"
+#include "clang/Basic/Specifiers.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
@@ -200,12 +201,27 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;
 
+// The name with which C++ code looks up a Carbon entity.
+struct CppLookupName {
+  // The scope that C++ code finds the name in.
+  clang::DeclContext* decl_context;
+  clang::IdentifierInfo* identifier = nullptr;
+  // The access of a class member, and `AS_none` for a namespace member.
+  clang::AccessSpecifier access = clang::AS_none;
+};
+
 // Export a Carbon variable into C++.
 //
-// Returns nullptr if the variable could not be exported an an error was
+// The variable has one C++ declaration, with the type of the variable. `name`
+// can be a view of the variable with another type, such as
+// `let ref view: const i32 = num;`. Then the result is a C++ reference with
+// that name, which refers to the declaration of the variable.
+//
+// Returns nullptr if the variable could not be exported and an error was
 // diagnosed.
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
-                    SemIR::VarStorage var_storage) -> clang::VarDecl*;
+                    SemIR::VarStorage var_storage, const CppLookupName& name)
+    -> clang::VarDecl*;
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
 // as C++ member operator methods on `record_decl`.

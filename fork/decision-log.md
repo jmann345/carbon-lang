@@ -905,10 +905,14 @@ deliberations are archived in git history at commit `cb7821735`.
     `int`.
 -   The design says nothing about it. `docs/design/values.md` calls a reference
     binding a durable reference expression to an object.
--   One exception: if C++ code names a view with an adapter of the class first,
-    the declaration has the class of the view, and the variable is the
-    reference. So a program that only names the view can use its address as a
-    template argument, which C++ does not allow for a cast.
+-   The reference is declared where C++ code finds the name of the view, with
+    that name and its access.
+-   One exception for the type of the declaration: if C++ code names a view with
+    another class first, such as an adapter, the declaration has that class. The
+    view is a constant reference to it then, and a cast can't be one, so C++
+    code that only uses the view can have its address as a template argument.
+    The variable is the reference that casts, and `decltype` of its name is a
+    reference.
 -   Rejected: a declaration for each type with the same symbol. For Clang they
     are two objects, so it takes their addresses for different in a constant
     expression. Rejected, too: two declarations of one variable, which C++ does

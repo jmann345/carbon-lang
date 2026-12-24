@@ -266,21 +266,12 @@ and report what fails:
     commands. This is the part of the review that finds the most, so spend your
     time here. Quote the program, the command and the output.
     -   Decide what the design requires before you run it, and cite the
-        specification. When the output differs, run it on `trunk` too. Results
-        have this order, from good to bad:
-        1.  right, which includes a correct error;
-        2.  a wrong error;
-        3.  the compiler stops;
-        4.  a silent wrong result: another value, a crash at run time, or a
-            program accepted that must be rejected. In this group, an object
-            that is destroyed twice is worse than one that is never destroyed.
-    -   A program that the change moves down in this order is a `BLOCKER`, also
-        when `trunk` was wrong before. So is a program of the kind that the
-        change was made for, if it stays wrong: the change does not do its job.
-    -   Any other program that stays wrong is a `FIX` if the change claims to
-        repair it: the author corrects the claim and adds a known-failure
-        program before the merge. If the change claims nothing about it, name it
-        under "Open".
+        specification. When the output differs, run it on `trunk` too: a wrong
+        result that the change causes is a `BLOCKER`; one that `trunk` has as
+        well is named under "Open". If the change claims to repair that one, it
+        is a `FIX`: the author corrects the claim and adds a known-failure
+        program. But if the program with which the description shows the defect
+        stays wrong, also with other names and values, that is a `BLOCKER`.
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
     -   A change of the compiler or the library gets no `PASS` without a
@@ -307,13 +298,12 @@ and report what fails:
 
 A finding has one of three levels:
 
--   `BLOCKER`: the change makes the behaviour of the compiler, the library or
-    the harness wrong, or worse than on `trunk` (C4 says how to tell), or a test
-    is wrong or missing whose result you cannot tell without it. So is a rule
-    that lets a defect through, and a bullet set to `DONE` that does not meet
-    rulebook R3, and a finding that must be repaired before the merge by a
-    change of compiler or library code beyond a name, a comment or a leftover.
-    The change needs another review after it.
+-   `BLOCKER`: the behaviour of the compiler, the library or the harness is
+    wrong, or a test is wrong or missing whose result you cannot tell without
+    it. So is a rule that lets a defect through, and a bullet set to `DONE` that
+    does not meet rulebook R3, and a finding that must be repaired before the
+    merge by a change of compiler or library code beyond a name, a comment or a
+    leftover. The change needs another review after it.
 -   `FIX`: it must be done before the merge and you need not see it again: a
     test to add whose result you have already observed, a comment or a document
     that says something false, a name, a leftover.

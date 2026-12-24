@@ -33,12 +33,12 @@ write yourself.
     along which the input can vary (from the enums, the callers and Clang's own
     rules, not from memory), and generate a program for each combination, with
     the result that the design gives. Run them with the compiler of `trunk` too:
-    results have an order, from right (a correct error included) to a wrong
-    error, to a compiler that stops, to a silent wrong result, and **the change
-    moves no program down in it.** Include other value representations, generics
-    and templates with two specifics, two files, C++ on both sides and
-    `--optimize=speed`. The description names the axes. The generated programs
-    stay out of the pull request, except those that show a boundary or a defect.
+    **nothing that `trunk` gets right becomes an error, a crash or another
+    value, and nothing that it rejects becomes a silent wrong value.** Include
+    other value representations, generics and templates with two specifics, two
+    files, C++ on both sides and `--optimize=speed`. The description names the
+    axes. The generated programs stay out of the pull request, except those that
+    show a boundary or a defect.
 5.  **Open it for review.** The description says why the change exists and what
     is true afterwards. Mark a draft ready after its push has reached GitHub:
     a draft runs no jobs.
@@ -65,17 +65,15 @@ write yourself.
 ## What a review allows
 
 -   **`PASS`:** merge. Its `FIX` findings are done first (tests, comments, text,
-    records); one reply says how. Its `MINOR` findings are optional. A repair
-    that leaves a case as it was can land: the description says so, and a
-    known-failure program records it before the merge. If the author repairs the
-    case in the compiler or the library after all, that change gets a review of
-    its own, also if a record tried it. A defect that the record names under
-    "Open" gets its known-failure program there or in the next pull request.
--   **`REVISE`:** the change makes the behaviour wrong or worse, or does not do
-    its job, or a test that is needed to know it is missing or wrong. Fix the
-    cause in new commits and get a new review. After a second `REVISE`, cut the
-    change down to the part that holds and land that, or close it and start
-    again. Do not patch a third time.
+    records); one reply says how. Its `MINOR` findings are optional. A defect
+    that it names under "Open" gets a known-failure program, there or in the
+    next pull request. A repair that leaves a case as it was can land: the
+    description says so, and a known-failure program records it before the
+    merge.
+-   **`REVISE`:** the behaviour is wrong, or a test that is needed to know it is
+    missing or wrong. Fix the cause in new commits and get a new review. After a
+    second `REVISE`, cut the change down to the part that holds and land that,
+    or close it and start again. Do not patch a third time.
 -   **`SPLIT_INTO_PREREQUISITES` and `REDESIGN_FROM_SCRATCH`:** the diff does
     not merge. Land the prerequisites first, or change the approach.
 -   The latest record counts, and a new one needs a change. A `PASS` still holds

@@ -14,6 +14,8 @@ class Foo {
   fn Baz(self) -> i32 { return self.x; }
 
   fn Modify(ref self) { self->x = 1; }
+  fn Consume(var self) {}
+  fn ConsumeWithType(var self: Self) {}
 }
 
 // CHECK:STDOUT: - filename: fn_definitions.carbon
@@ -66,6 +68,26 @@ class Foo {
 // CHECK:STDOUT:   │ │ │   ├─IntLiteral '1'
 // CHECK:STDOUT:   │ │ │ ╭─InfixOperatorEqual '='
 // CHECK:STDOUT:   │ │ ├─ExprStatement ';'
+// CHECK:STDOUT:   │ ├─FunctionDefinition '}'
+// CHECK:STDOUT:   │ │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │ │   ├─IdentifierNameMaybeBeforeSignature 'Consume'
+// CHECK:STDOUT:   │ │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │ │   │ │   ╭─SelfValueName 'self'
+// CHECK:STDOUT:   │ │   │ │ ╭─VarSelfBindingPattern 'self'
+// CHECK:STDOUT:   │ │   │ ├─VariablePattern 'var'
+// CHECK:STDOUT:   │ │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ ├─FunctionDefinition '}'
+// CHECK:STDOUT:   │ │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │ │   ├─IdentifierNameMaybeBeforeSignature 'ConsumeWithType'
+// CHECK:STDOUT:   │ │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │ │   │ │   ╭─SelfValueName 'self'
+// CHECK:STDOUT:   │ │   │ │   ├─BindingPatternTypeStart ':'
+// CHECK:STDOUT:   │ │   │ │   ├─SelfTypeNameExpr 'Self'
+// CHECK:STDOUT:   │ │   │ │ ╭─VarBindingPattern ':'
+// CHECK:STDOUT:   │ │   │ ├─VariablePattern 'var'
+// CHECK:STDOUT:   │ │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ │ ╭─FunctionDefinitionStart '{'
 // CHECK:STDOUT:   │ ├─FunctionDefinition '}'
 // CHECK:STDOUT:   ├─ClassDefinition '}'
 // CHECK:STDOUT:   ├─FileEnd ''

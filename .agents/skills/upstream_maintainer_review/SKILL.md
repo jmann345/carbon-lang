@@ -268,10 +268,11 @@ and report what fails:
     -   Decide what the design requires before you run it, and cite the
         specification. When the output differs, run it on `trunk` too: a wrong
         result that the change causes is a `BLOCKER`; one that `trunk` has as
-        well is named under "Open". If the change claims to repair that one, it
-        is a `FIX`: the author corrects the claim and adds a known-failure
-        program. But if the program with which the description shows the defect
-        stays wrong, also with other names and values, that is a `BLOCKER`.
+        well is named under "Open". If `trunk` gives the same wrong result and
+        the change claims to repair it, it is a `FIX`: the author corrects the
+        claim and adds a known-failure program. But if the program with which
+        the description shows the defect, or the same program with other names
+        and values, stays wrong, that is a `BLOCKER`.
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
     -   A change of the compiler or the library gets no `PASS` without a

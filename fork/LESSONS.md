@@ -79,6 +79,10 @@ Nearly all of the blockers have one of three shapes:
     while it completed a class itself, and Clang made the same lookup on its
     own. Ask for the state that decides, in one place.
 
+A generated program that fails on `trunk` and on the head proves nothing until
+you have read its error. In PR 238, 48 of 124 never compiled because of a slip
+in the generator, and these were all the programs of one axis.
+
 An error that is new needs the most care: it rejects what somebody else wrote.
 If the check can't be sure, keep the answer of `trunk` (PR 243), with a `TODO`
 and a known-failure program for what stays wrong.

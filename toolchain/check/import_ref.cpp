@@ -5155,17 +5155,6 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   const auto& name_scope =
       resolver.import_name_scopes().Get(inst.name_scope_id);
-  if (resolver.import_name_scopes().IsPackage(inst.name_scope_id) &&
-      GetLocalNameId(resolver, name_scope.name_id()) ==
-          resolver.local_name_scopes()
-              .Get(SemIR::NameScopeId::Package)
-              .name_id()) {
-    // This is the current package, in a library that is only imported through
-    // others. The package of a library that is imported directly is known here.
-    return ResolveResult::Done(
-        resolver.local_constant_values().Get(SemIR::Namespace::PackageInstId));
-  }
-
   // A package from a different file becomes a child of the package here, as it
   // would be if it were imported.
   auto parent_scope_id =

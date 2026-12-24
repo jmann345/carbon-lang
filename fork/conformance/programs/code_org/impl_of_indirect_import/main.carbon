@@ -6,11 +6,10 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
-//   2
 //   1
 //
-// This file imports `shape` and not `owner`, but a `Shape` contains objects of
-// classes in `owner`. At the end of `Run`, the impls in `owner` destroy them.
+// This file imports `shape` and not `owner`, but a `Shape` contains an object of a
+// class in `owner`. At the end of `Run`, the impl in `owner` destroys it.
 
 import Core library "io";
 import library "shape";

@@ -690,6 +690,14 @@ static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
                                           CoreIdentifier::DestroyImpl.name();
 }
 
+// Returns true if the given impl of `sem_ir` is declared in package `Core`. Any
+// file can hold impls of the prelude, as imports.
+static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
+    -> bool {
+  return SemIR::GetCanonicalFileAndInstId(&sem_ir, impl.first_decl_id())
+             .first->package_id() == PackageNameId::Core;
+}
+
 // Returns true if a user-declared `impl` of `Core.Destroy` covers the given
 // class (`self_const_id` is the class type's constant in this file). This
 // mirrors, read-only, the impl population the destroy lookup's candidate
@@ -791,13 +799,13 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
       continue;
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
-    if (outside_core_only &&
-        import_sem_ir.package_id() == PackageNameId::Core) {
-      continue;
-    }
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreDestroyImplInFile(import_sem_ir,
                                    impl.interface.interface_id)) {
+        continue;
+      }
+      bool impl_in_core = IsDeclaredInCore(import_sem_ir, impl);
+      if (outside_core_only && impl_in_core) {
         continue;
       }
       auto impl_self_const_id =
@@ -813,7 +821,7 @@ static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
         if (impl_self_const_id.is_symbolic()) {
           // A blanket impl covers every class, except the prelude's `no_op`
           // default.
-          if (import_sem_ir.package_id() == PackageNameId::Core) {
+          if (impl_in_core) {
             continue;
           }
           return true;
@@ -916,14 +924,13 @@ static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
       continue;
     }
     const auto& import_sem_ir = *import_ir.sem_ir;
-    if (outside_core_only &&
-        import_sem_ir.package_id() == PackageNameId::Core) {
-      // The prelude's impls are inside the trust boundary.
-      continue;
-    }
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
                                  core_interface)) {
+        continue;
+      }
+      if (outside_core_only && IsDeclaredInCore(import_sem_ir, impl)) {
+        // The prelude's impls are inside the trust boundary.
         continue;
       }
       auto impl_self_const_id =

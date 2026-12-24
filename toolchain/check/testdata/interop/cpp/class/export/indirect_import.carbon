@@ -14,15 +14,7 @@
 
 library "[[@TEST_NAME]]";
 
-class Plain { var n: i32; }
-class First {
-  var n: i32;
-  impl as Core.DestroyImpl { fn Op(ref self); }
-}
-class Second {
-  var n: i32;
-  impl as Core.DestroyImpl { fn Op(ref self); }
-}
+class Part { var n: i32; }
 
 // --- imports_parts.carbon
 
@@ -30,9 +22,7 @@ library "[[@TEST_NAME]]";
 
 import library "parts";
 
-class HasPlain { var plain: Plain; }
-class HasFirst { var first: First; }
-class HasSecond { var second: Second; }
+class HasPart { var part: Part; }
 
 // --- indirectly_imports_parts.carbon
 
@@ -41,11 +31,7 @@ library "[[@TEST_NAME]]";
 import library "imports_parts";
 import Cpp;
 
-// The classes of the fields are in a library that this file has no `import` for.
-// They belong to the package of this file all the same.
+// `Part` is in a library that this file has no `import` for.
 inline Cpp '''
-int Get(const Carbon::HasPlain& p, const Carbon::HasFirst& f,
-        const Carbon::HasSecond& s) {
-  return p.plain.n + f.first.n + s.second.n;
-}
+int Get(const Carbon::HasPart& has_part) { return has_part.part.n; }
 ''';

@@ -49,7 +49,7 @@ class C(T1: type, T2: type) {
 
 inline Cpp '''
 void F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_in_multi_param_class.carbon:[[@LINE+17]]:24
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_in_multi_param_class.carbon:[[@LINE+22]]:24
   // CHECK:STDERR: ->     │   Carbon::C<int, int>::M(42);
   // CHECK:STDERR:        ·                        ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
@@ -58,11 +58,16 @@ void F() {
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_in_multi_param_class.carbon:[[@LINE+8]]:24
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_in_multi_param_class.carbon:[[@LINE+13]]:24
+  // CHECK:STDERR:        │   alias M = Free;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ 'M' has been explicitly marked deleted here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<int, int>::M(42);
   // CHECK:STDERR:        ·                        ┳
-  // CHECK:STDERR:        ·                        ┗━━┫ error: no member named 'M' in 'Carbon::Main::C<int,
-  // CHECK:STDERR:        ·                           ┃        int>'
+  // CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+  // CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+  // CHECK:STDERR:        ·                           ┃        supported in C++
   // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -84,7 +89,7 @@ class C(T: type) {
 
 inline Cpp '''
 void F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_same_arity.carbon:[[@LINE+16]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_same_arity.carbon:[[@LINE+22]]:19
   // CHECK:STDERR: ->     │   Carbon::C<int>::M(42);
   // CHECK:STDERR:        ·                   ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━┛
@@ -93,10 +98,16 @@ void F() {
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_same_arity.carbon:[[@LINE+7]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_same_arity.carbon:[[@LINE+13]]:19
+  // CHECK:STDERR:        │   alias M = Free;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ 'M' has been explicitly marked deleted here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<int>::M(42);
   // CHECK:STDERR:        ·                   ┳
-  // CHECK:STDERR:        ·                   ┗━━┫ error: no member named 'M' in 'Carbon::Main::C<int>'
+  // CHECK:STDERR:        ·                   ┗━━┫ error: attempt to use a deleted function: Carbon declares
+  // CHECK:STDERR:        ·                      ┃        this name for something that is not supported in
+  // CHECK:STDERR:        ·                      ┃        C++
   // CHECK:STDERR:        ·                      ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -121,7 +132,7 @@ class C(T: type) {
 inline Cpp '''
 void F() {
   Carbon::A a;
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_larger_arity.carbon:[[@LINE+16]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_larger_arity.carbon:[[@LINE+22]]:19
   // CHECK:STDERR: ->     │   Carbon::C<int>::M(a, 2);
   // CHECK:STDERR:        ·                   ┳
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━┛
@@ -130,10 +141,16 @@ void F() {
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_larger_arity.carbon:[[@LINE+7]]:19
+  // CHECK:STDERR:        ╭─┤ fail_todo_alias_generic_fn_larger_arity.carbon:[[@LINE+13]]:19
+  // CHECK:STDERR:        │   alias M = Free2;
+  // CHECK:STDERR:        ·         ┬
+  // CHECK:STDERR:        ·         ╰──┤ 'M' has been explicitly marked deleted here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<int>::M(a, 2);
   // CHECK:STDERR:        ·                   ┳
-  // CHECK:STDERR:        ·                   ┗━━┫ error: no member named 'M' in 'Carbon::Main::C<int>'
+  // CHECK:STDERR:        ·                   ┗━━┫ error: attempt to use a deleted function: Carbon declares
+  // CHECK:STDERR:        ·                      ┃        this name for something that is not supported in
+  // CHECK:STDERR:        ·                      ┃        C++
   // CHECK:STDERR:        ·                      ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

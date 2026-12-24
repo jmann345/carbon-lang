@@ -310,6 +310,52 @@ fn Call(a: A, b: B) {
   //@dump-sem-ir-end
 }
 
+// --- reference_for_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+class A {
+  impl as Core.Copy {
+    fn Op(self) -> Self;
+  }
+}
+
+interface I {
+  fn F(p: A*) -> A;
+}
+
+// The witness has a thunk that copies the object. The two functions return their
+// results in different ways, although the types agree.
+//@dump-sem-ir-begin
+impl () as I {
+  fn F(p: A*) -> ref A { return *p; }
+}
+//@dump-sem-ir-end
+
+// --- fail_new_object_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {
+  fn F() -> ref ();
+}
+
+impl () as I {
+  // CHECK:STDERR:        ╭─┤ fail_new_object_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │   fn F() -> ref ();
+  // CHECK:STDERR:        ·   ────────┬────────
+  // CHECK:STDERR:        ·           ╰──┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·              │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F() -> ();
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot bind durable reference to non-reference value of type `()`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailureNonRefToRef]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F() -> ();
+}
+
 // --- fail_return_empty_tuple_mismatch.carbon
 
 library "[[@TEST_NAME]]";
@@ -1244,6 +1290,101 @@ impl () as I({}) {
 // CHECK:STDOUT:   %.loc29_19.4: %A = acquire_value %.loc29_19.3
 // CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.call: init %empty_tuple.type = call %NoResult.ref.loc29_20(%.loc29_19.4)
 // CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- reference_for_new_object.carbon = $reference_for_new_object
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %A: type = class_type @A [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.0b5: <witness> = impl_witness @A.as.Copy.impl.%Copy.impl_witness_table [concrete]
+// CHECK:STDOUT:   %pattern_type.9ef: type = pattern_type %A [concrete]
+// CHECK:STDOUT:   %A.as.Copy.impl.Op.type: type = fn_type @A.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %A.as.Copy.impl.Op: %A.as.Copy.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %A, (%Copy.impl_witness.0b5) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.59a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
+// CHECK:STDOUT:   %ptr.d43: type = ptr_type %A [concrete]
+// CHECK:STDOUT:   %pattern_type.8a5: type = pattern_type %ptr.d43 [concrete]
+// CHECK:STDOUT:   %p.param_patt: %pattern_type.8a5 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %p.patt: %pattern_type.8a5 = wrapper_binding_pattern p, %p.param_patt [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %.2ef: <witness> = impl_self_witness %empty_tuple.type, @I [symbolic_self]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @empty_tuple.type.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %.fb8: Core.Form = ref_form %A [concrete]
+// CHECK:STDOUT:   %.ea7: %pattern_type.9ef = ref_return_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.c99: %pattern_type.9ef = return_slot_pattern %.ea7, %A [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.type.48cdab.1: type = fn_type @empty_tuple.type.as.I.impl.F.loc18_24.1 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.bd5be1.1: %empty_tuple.type.as.I.impl.F.type.48cdab.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet: %I.type = facet_value %empty_tuple.type, (%I.impl_witness) [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.type.48cdab.2: type = fn_type @empty_tuple.type.as.I.impl.F.loc18_24.2 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.bd5be1.2: %empty_tuple.type.as.I.impl.F.type.48cdab.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %.09a: type = fn_type_with_self_type %Copy.WithSelf.Op.type.59a, %Copy.facet [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   impl_decl @empty_tuple.type.as.I.impl [concrete] {} {
+// CHECK:STDOUT:     %.loc17_7.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:     %.loc17_7.2: type = converted %.loc17_7.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
+// CHECK:STDOUT:     %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness @empty_tuple.type.as.I.impl.%.loc17_7.2, @I [symbolic_self = constants.%.2ef]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: impl @empty_tuple.type.as.I.impl: %.loc17_7.2 as %I.ref {
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.decl.loc18_24.1: %empty_tuple.type.as.I.impl.F.type.48cdab.1 = fn_decl @empty_tuple.type.as.I.impl.F.loc18_24.1 [concrete = constants.%empty_tuple.type.as.I.impl.F.bd5be1.1] {
+// CHECK:STDOUT:     %p.param_patt: %pattern_type.8a5 = value_param_pattern [concrete = constants.%p.param_patt]
+// CHECK:STDOUT:     %p.patt: %pattern_type.8a5 = wrapper_binding_pattern p, %p.param_patt [concrete = constants.%p.patt]
+// CHECK:STDOUT:     %.loc18_18.1: %pattern_type.9ef = ref_return_pattern [concrete = constants.%.ea7]
+// CHECK:STDOUT:     %return.patt: %pattern_type.9ef = return_slot_pattern %.loc18_18.1, %.loc18_18.3 [concrete = constants.%return.patt.c99]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %A.ref.loc18_22: type = name_ref A, file.%A.decl [concrete = constants.%A]
+// CHECK:STDOUT:     %.loc18_18.2: Core.Form = ref_form %A.ref.loc18_22 [concrete = constants.%.fb8]
+// CHECK:STDOUT:     %.loc18_18.3: type = type_component_of %.loc18_18.2 [concrete = constants.%A]
+// CHECK:STDOUT:     %p.param: %ptr.d43 = value_param call_param0
+// CHECK:STDOUT:     %.loc18_12: type = splice_block %ptr [concrete = constants.%ptr.d43] {
+// CHECK:STDOUT:       %A.ref.loc18_11: type = name_ref A, file.%A.decl [concrete = constants.%A]
+// CHECK:STDOUT:       %ptr: type = ptr_type %A.ref.loc18_11 [concrete = constants.%ptr.d43]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %p: %ptr.d43 = wrapper_binding p, %p.param
+// CHECK:STDOUT:     %.loc18_18.4: ref %A = ref_return
+// CHECK:STDOUT:     %return: ref %A = return_slot %.loc18_18.4
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.decl.loc18_24.2: %empty_tuple.type.as.I.impl.F.type.48cdab.2 = fn_decl @empty_tuple.type.as.I.impl.F.loc18_24.2 [concrete = constants.%empty_tuple.type.as.I.impl.F.bd5be1.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%empty_tuple.type.as.I.impl.F.decl.loc18_24.2), @empty_tuple.type.as.I.impl [concrete]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness]
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .A = <poisoned>
+// CHECK:STDOUT:   .F = %empty_tuple.type.as.I.impl.F.decl.loc18_24.1
+// CHECK:STDOUT:   extend %I.ref
+// CHECK:STDOUT:   witness = %I.impl_witness
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @empty_tuple.type.as.I.impl.F.loc18_24.1(%p.param: %ptr.d43) -> ref %A {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %p.ref: %ptr.d43 = name_ref p, %p
+// CHECK:STDOUT:   %.loc18_33: ref %A = deref %p.ref
+// CHECK:STDOUT:   return %.loc18_33
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @empty_tuple.type.as.I.impl.F.loc18_24.2(%p.param: %ptr.d43) -> out %return.param: %A [thunk @empty_tuple.type.as.I.impl.%empty_tuple.type.as.I.impl.F.decl.loc18_24.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet)] {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %F.ref: %empty_tuple.type.as.I.impl.F.type.48cdab.1 = name_ref F, @empty_tuple.type.as.I.impl.%empty_tuple.type.as.I.impl.F.decl.loc18_24.1 [concrete = constants.%empty_tuple.type.as.I.impl.F.bd5be1.1]
+// CHECK:STDOUT:   %empty_tuple.type.as.I.impl.F.call: ref %A = call %F.ref(%p.param)
+// CHECK:STDOUT:   %.loc18: %A = acquire_value %empty_tuple.type.as.I.impl.F.call
+// CHECK:STDOUT:   %impl.elem0: %.09a = impl_witness_access constants.%Copy.impl_witness.0b5, element0 [concrete = constants.%A.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc18, %impl.elem0
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %A.as.Copy.impl.Op.call: init %A to %.3 = call %bound_method(%.loc18)
+// CHECK:STDOUT:   return %A.as.Copy.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_function.carbon = $generic_function

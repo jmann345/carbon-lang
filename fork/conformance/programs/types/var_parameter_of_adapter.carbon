@@ -22,6 +22,9 @@ import Core library "io";
 
 class Pair {
   adapt (i32, i32);
+  impl as Core.Copy {
+    fn Op(self) -> Self { return (self as (i32, i32)) as Self; }
+  }
   fn Sum(self) -> i32 {
     let pair: (i32, i32) = self as (i32, i32);
     return pair.0 + pair.1;

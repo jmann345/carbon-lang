@@ -411,6 +411,26 @@ class KitTest(unittest.TestCase):
         self.build()
         self.assertNotEqual(self.exec, first)
 
+    def test_builds_of_a_deleted_checkout_are_deleted(self) -> None:
+        self.build()
+        first = self.exec.parent
+        home, other = self.repo, self.root / "other"
+        shutil.copytree(home, other)
+        second = shutil.copytree(self.kit, self.kit.with_name("2"))
+        self.repo, self.kit = other, second
+        self.build()
+        self.assertNotEqual(self.exec.parent, first)
+        kit.prune(self.kit)
+        self.assertTrue(self.exec.exists() and first.exists())
+        shutil.rmtree(other)
+        kit.prune(self.kit.with_name("1"))
+        self.assertFalse(self.exec.parent.exists() or second.exists())
+        # The kit in use stays, whoever used it before.
+        shutil.rmtree(home)
+        kit.prune(self.kit.with_name("1"))
+        self.assertFalse(first.exists())
+        self.assertTrue((second.with_name("1") / "graph.json").exists())
+
     def test_failed_link_is_not_kept(self) -> None:
         self.edit("no-link", "")
         for _ in range(2):
@@ -442,6 +462,20 @@ class KitTest(unittest.TestCase):
             self.make_test_binary(f'echo "$@" > {note}\nexit 3\n')
             self.assertEqual(self.call_main(command), 3)
             self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
+
+    def test_tests_leave_no_old_compiler(self) -> None:
+        self.build()
+        carbon = self.exec / pack.BUSYBOX
+        self.make_test_binary("exit 0\n")
+        self.assertEqual(self.call_main("test"), 0)
+        # Nothing has changed, so it is not old.
+        self.assertTrue(carbon.exists())
+        self.edit("toolchain/base/b.cpp", "// changed\n")
+        self.make_test_binary("exit 0\n")
+        self.assertEqual(self.call_main("test"), 0)
+        self.assertFalse(carbon.exists())
+        self.assertEqual(self.build(), ([], ""))
+        self.assertIn("// changed", self.binary)
 
     def test_update_runs_until_nothing_changes(self) -> None:
         one = "toolchain/check/testdata/one.carbon"
@@ -547,6 +581,30 @@ class KitTest(unittest.TestCase):
                 place = kit.fetch(self.repo, pull)
         self.assertTrue((place / "graph.json").exists())
         return place.name
+
+    def test_kits_share_equal_files(self) -> None:
+        large = "x" * kit.SHARED_SIZE
+        new = self.root / "cache/kits/2.part"
+        for place, text in ((self.kit, large), (new, large)):
+            write(place / "llvm/equal", text)
+            write(place / "llvm/mode", text)
+            write(place / "llvm/small", "x")
+            write(place / "llvm/differs", f"{text}{place.name}")
+            (place / "llvm/link").symlink_to("equal")
+        write(new / "llvm/only_here", large)
+        (new / "llvm/mode").chmod(0o755)
+        # The new kit is next to the others already.
+        shutil.copy(self.kit / "graph.json", new)
+        kit.share(new)
+        shared = [
+            file.name
+            for file in sorted((new / "llvm").iterdir())
+            if not file.is_symlink() and file.stat().st_nlink > 1
+        ]
+        self.assertEqual(shared, ["equal"])
+        self.assertEqual((new / "llvm/equal").read_text(), large)
+        self.assertTrue((new / "llvm/differs").read_text().endswith("2.part"))
+        self.assertTrue((new / "llvm/link").is_symlink())
 
     def test_fetch_chooses(self) -> None:
         def artifact(number: int, sha: str, **more: Any) -> dict[str, Any]:

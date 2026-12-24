@@ -827,6 +827,10 @@ deliberations are archived in git history at commit `cb7821735`.
     exception, such a class could have no destructor of its own. It is
     incomplete in other files, so they can't copy, pass or destroy an object of
     it.
+-   Two `impl`s have no accepted form until then, neither in the API file nor in
+    the impl file: for an interface that the API file only declares, and with a
+    function that takes or returns such a class by value, such as a conversion
+    to it.
 -   What stays open: another file that looks up an `impl` for the incomplete
     class can find another one, for example a blanket `impl` of the API file
     (`code_org/impl_of_class_defined_in_impl_file`).

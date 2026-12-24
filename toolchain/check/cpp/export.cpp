@@ -2876,10 +2876,16 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                         record_decl, /*export_as_constructor=*/false);
     target.operator_kind = op_kind;
     // C++ does not see an impl whose operand or result type has no C++ type.
+    auto has_cpp_type = [&](SemIR::TypeId type_id) {
+      auto type = MapToCppType(context, type_id);
+      return !type.isNull() &&
+             !DiagnoseHiddenCppType(
+                 context, SemIR::LocId(callee_fn.first_decl_id()), type);
+    };
     if ((target.return_type_id.has_value() &&
-         MapToCppType(context, target.return_type_id).isNull()) ||
-        llvm::any_of(target.explicit_params, [&](const auto& param) {
-          return MapToCppType(context, param.type_id).isNull();
+         !has_cpp_type(target.return_type_id)) ||
+        !llvm::all_of(target.explicit_params, [&](const auto& param) {
+          return has_cpp_type(param.type_id);
         })) {
       continue;
     }

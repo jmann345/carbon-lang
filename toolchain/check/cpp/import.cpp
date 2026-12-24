@@ -617,15 +617,15 @@ auto CorrespondingDeclFinder::DeclareHidden(Importer& importer,
       tag_decl ? tag_decl->getTypedefNameForAnonDecl() : nullptr;
   auto name = importer.ImportOrNull(typedef_decl ? typedef_decl->getDeclName()
                                                  : decl->getDeclName());
-  auto* parent_class = dyn_cast<clang::RecordDecl>(parent);
   auto* scope = dyn_cast<clang::DeclContext>(decl);
   if (auto* template_decl = dyn_cast<clang::ClassTemplateDecl>(decl)) {
     scope = template_decl->getTemplatedDecl();
   }
   // TODO: Find the Carbon class for one that was exported to C++.
-  if (!can_declare_ || name.isEmpty() || !scope ||
-      (scope->isRecord() && scope->hasExternalVisibleStorage()) ||
-      (parent_class && parent_class->isCompleteDefinition())) {
+  // A class in a class can't be declared before its parent is defined: Clang
+  // would take a later declaration of it for another class.
+  if (!can_declare_ || name.isEmpty() || !scope || parent->isRecord() ||
+      (scope->isRecord() && scope->hasExternalVisibleStorage())) {
     return nullptr;
   }
   for (auto* other : parent->lookup(name)) {
@@ -661,15 +661,11 @@ auto CorrespondingDeclFinder::DeclareHidden(Importer& importer,
   if (!result) {
     return nullptr;
   }
-  result->setLexicalDeclContext(parent->getEnclosingNamespaceContext());
-  if (parent_class) {
-    result->setAccess(decl->getAccess());
-  }
   result->setObjectOfFriendDecl();
   for (const auto* attr : decl->specific_attrs<clang::AbiTagAttr>()) {
     result->addAttr(attr->clone(ast_context));
   }
-  parent->makeDeclVisibleInContext(result);
+  parent->addDecl(result);
   return result;
 }
 
@@ -1119,9 +1115,11 @@ static auto ImportTagDecl(Context& context, clang::TagDecl* clang_decl)
   auto import_ir_inst_id =
       AddImportIRInst(context.sem_ir(), clang_decl->getLocation());
 
+  const auto* typedef_decl = clang_decl->getTypedefNameForAnonDecl();
   auto [class_id, class_inst_id] = BuildClassDecl(
       context, import_ir_inst_id, GetParentNameScopeId(context, clang_decl),
-      AddIdentifierName(context, clang_decl->getName()));
+      AddIdentifierName(context, typedef_decl ? typedef_decl->getName()
+                                              : clang_decl->getName()));
 
   // TODO: The caller does the same lookup. Avoid doing it twice.
   auto key = SemIR::ClangDeclKey(clang_decl);

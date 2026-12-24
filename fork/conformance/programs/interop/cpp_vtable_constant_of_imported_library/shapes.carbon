@@ -5,15 +5,10 @@
 library "shapes";
 
 import Cpp inline '''c++
-#include <string>
-
-// The position of a macro's expansion is behind that of all included sources.
-#define POLYGON(Name, N)                      \
-  struct Name {                               \
-    virtual int Sides() const { return N; }   \
-    virtual ~Name() {}                        \
-  }
-POLYGON(Square, 4);
+struct Square {
+  virtual int Sides() const { return 4; }
+  virtual ~Square() {}
+};
 ''';
 
 class Tile {

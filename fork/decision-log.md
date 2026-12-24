@@ -891,3 +891,26 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune the exception when an `impl` that the API file declares can be defined
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
+
+### F-058: A view of a Carbon variable with another type is a C++ reference (2026-12-24)
+
+-   Shipping default: C++ has one declaration for a variable of a Carbon file,
+    with the type of the variable, whichever name C++ code meets first. A view
+    with another type, such as `let ref view: const i32 = num;`, is a C++
+    reference to it, as with `const int& view = num;` (`ExportVarToCpp` in
+    `toolchain/check/cpp/export.cpp`). So `decltype(Carbon::view)` is
+    `const int&`, and `&Carbon::view == &Carbon::num` is true in a constant
+    expression.
+-   A view with the same type is the variable itself, so its `decltype` is
+    `int`.
+-   The design says nothing about it. `docs/design/values.md` calls a reference
+    binding a durable reference expression to an object.
+-   One exception: if C++ code names a view with an adapter of the class first,
+    the declaration has the class of the view, and the variable is the
+    reference. So a program that only names the view can use its address as a
+    template argument, which C++ does not allow for a cast.
+-   Rejected: a declaration for each type with the same symbol. For Clang they
+    are two objects, so it takes their addresses for different in a constant
+    expression. Rejected, too: two declarations of one variable, which C++ does
+    not allow with two types.
+-   Prune when upstream says what C++ sees of a Carbon variable.

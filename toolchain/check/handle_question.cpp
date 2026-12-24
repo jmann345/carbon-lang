@@ -168,8 +168,8 @@ static auto AppendPendingObjects(Context& context,
 // whose arguments or elements are the list at `list_depth`. `callee_id` is the
 // callee of a call, and otherwise `None`. It holds the object of a compound
 // member access that names a method, as in `F().(I.G)(o?)`.
-// TODO: In a template, only the specific knows what such an access names, so
-// the object is not among the operands, and is not destroyed.
+// TODO: If the access depends on a template parameter, only the specific knows
+// what it names. Then the object is not among the operands, and not destroyed.
 static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
                             int list_depth)
     -> llvm::SmallVector<SemIR::InstId> {

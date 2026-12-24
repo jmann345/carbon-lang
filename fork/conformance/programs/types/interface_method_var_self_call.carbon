@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on each call of a method of an interface that takes `var self`
+// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on each call of a method that takes `var self`, here of an interface
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

@@ -230,11 +230,19 @@ fn MakeView(x: i32) -> Core.CppCompat.StdOptional(i32) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_export_sum_type.carbon:[[@LINE+8]]:28
+// CHECK:STDERR:        ╭─┤ fail_todo_export_sum_type.carbon:[[@LINE+16]]:28
+// CHECK:STDERR:        │ fn MakeView(x: i32) -> Core.CppCompat.StdOptional(i32) {
+// CHECK:STDERR:        ·                                                        ┬
+// CHECK:STDERR:        ·                                                        ╰──┤ 'MakeView' has been
+// CHECK:STDERR:        ·                                                           │ explicitly marked
+// CHECK:STDERR:        ·                                                           │ deleted here
+// CHECK:STDERR:        ·                                                           │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int Use() { Carbon::MakeView(3); return 1; }
-// CHECK:STDERR:        ·                            ┳━━━━━━━
-// CHECK:STDERR:        ·                            ┗━━┫ error: no member named 'MakeView' in namespace
-// CHECK:STDERR:        ·                               ┃        'Carbon'
+// CHECK:STDERR:        ·                            ┳
+// CHECK:STDERR:        ·                            ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                               ┃        declares this name for something that is
+// CHECK:STDERR:        ·                               ┃        not supported in C++
 // CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

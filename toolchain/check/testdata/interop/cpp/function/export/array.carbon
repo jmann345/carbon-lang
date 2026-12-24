@@ -62,29 +62,20 @@ fn FArrayVarParam(var a: array(i32, 5)) -> i32 { return a[2]; }
 inline Cpp '''
 int GArrayVarParam() {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_array_var_param.carbon:[[@LINE+25]]:10
-  // CHECK:STDERR:        │ int GArrayVarParam() {
-  // CHECK:STDERR:        ·     ┬
-  // CHECK:STDERR:        ·     ╰──┤ 'GArrayVarParam' declared here [CppInteropParseNote]
+  // CHECK:STDERR:        ╭─┤ fail_todo_array_var_param.carbon:[[@LINE+16]]:18
+  // CHECK:STDERR:        │ fn FArrayVarParam(var a: array(i32, 5)) -> i32 { return a[2]; }
+  // CHECK:STDERR:        ·                                                ┬
+  // CHECK:STDERR:        ·                                                ╰──┤ 'FArrayVarParam' has been
+  // CHECK:STDERR:        ·                                                   │ explicitly marked deleted
+  // CHECK:STDERR:        ·                                                   │ here
+  // CHECK:STDERR:        ·                                                   │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return Carbon::FArrayVarParam({1, 2, 3, 4, 5});
-  // CHECK:STDERR:        ·          ┳───────━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: no member named 'FArrayVarParam' in namespace 'Carbon'; did
-  // CHECK:STDERR:        ·          │  ┃        you mean 'GArrayVarParam'?
-  // CHECK:STDERR:        ·          │  ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ·          ╰────┤ replace with `GArrayVarParam` [CppInteropFixItReplacement]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_array_var_param.carbon:[[@LINE+12]]:33
-  // CHECK:STDERR:        │ int GArrayVarParam() {
-  // CHECK:STDERR:        ·     ┬
-  // CHECK:STDERR:        ·     ╰──┤ 'GArrayVarParam' declared here [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Carbon::FArrayVarParam({1, 2, 3, 4, 5});
-  // CHECK:STDERR:        ·                  ━━━━━━━━━━━━━━ ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                 ┗━━┫ error: too many arguments to function call,
-  // CHECK:STDERR:        ·                                    ┃        expected 0, have 1
-  // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·                  ┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: attempt to use a deleted function: Carbon declares
+  // CHECK:STDERR:        ·                     ┃        this name for something that is not supported in
+  // CHECK:STDERR:        ·                     ┃        C++
+  // CHECK:STDERR:        ·                     ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Carbon::FArrayVarParam({1, 2, 3, 4, 5});
@@ -114,27 +105,22 @@ fn FArrayReturn() -> array(i32, 5) {
 
 inline Cpp '''
 int GArrayReturn() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_array_return.carbon:[[@LINE+13]]:16
-  // CHECK:STDERR:        │ int GArrayReturn() {
-  // CHECK:STDERR:        ·     ┬
-  // CHECK:STDERR:        ·     ╰──┤ 'GArrayReturn' declared here [CppInteropParseNote]
+  // CHECK:STDERR:        ╭─┤ fail_todo_array_return.carbon:[[@LINE+15]]:24
+  // CHECK:STDERR:        │ fn FArrayReturn() -> array(i32, 5) {
+  // CHECK:STDERR:        ·                                    ┬
+  // CHECK:STDERR:        ·                                    ╰──┤ 'FArrayReturn' has been explicitly
+  // CHECK:STDERR:        ·                                       │ marked deleted here
+  // CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   auto &&arr = Carbon::FArrayReturn();
-  // CHECK:STDERR:        ·                ┳───────━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: no member named 'FArrayReturn' in namespace 'Carbon';
-  // CHECK:STDERR:        ·                │  ┃        did you mean 'GArrayReturn'?
-  // CHECK:STDERR:        ·                │  ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ·                ╰────┤ replace with `GArrayReturn` [CppInteropFixItReplacement]
+  // CHECK:STDERR:        ·                        ┳
+  // CHECK:STDERR:        ·                        ┗━━┫ error: attempt to use a deleted function: Carbon
+  // CHECK:STDERR:        ·                           ┃        declares this name for something that is not
+  // CHECK:STDERR:        ·                           ┃        supported in C++
+  // CHECK:STDERR:        ·                           ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto &&arr = Carbon::FArrayReturn();
-  // CHECK:STDERR:        ╭─┤ fail_todo_array_return.carbon:[[@LINE+7]]:13
-  // CHECK:STDERR: ->     │   return arr[0];
-  // CHECK:STDERR:        ·          ━━╸╻╺
-  // CHECK:STDERR:        ·             ┗━━┫ error: subscripted value is not an array, pointer, or vector
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return arr[0];
 }
 ''';

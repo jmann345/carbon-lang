@@ -815,9 +815,10 @@ deliberations are archived in git history at commit `cb7821735`.
     interface or of its function, a `let`, or a method with the name of the
     class. C++ finds a deleted function under that name, and where only a type
     or namespace can be meant, such as before a `::`, an undefined struct. So a
-    use of the name is an error. Before, C++ silently used what it found next: a
-    member of a base class, of another base class of a derived C++ class, or a
-    name of an enclosing scope, where Carbon uses what it declares.
+    use of the name is an error, except where C++ accepts an incomplete class,
+    as in `struct Derived::Name* p;`. Before, C++ silently used what it found
+    next: a member of a base class, of another base class of a derived C++
+    class, or a name of an enclosing scope, where Carbon uses what it declares.
 -   This is C++'s own rule, that a declaration hides those of the base classes
     and of the enclosing scopes. So a private or protected name hides them too,
     as a private method does, although Carbon code outside of the class goes on

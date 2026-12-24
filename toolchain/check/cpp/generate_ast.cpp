@@ -187,7 +187,8 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   // Returns the declarations of a name that `decl_context` has in Carbon for
   // something that C++ cannot have. They hide the name in the base classes and
   // the enclosing scopes from every kind of C++ name lookup, as a supported
-  // declaration does, and they cannot be used.
+  // declaration does. A use is an error, except where C++ accepts an incomplete
+  // class, as in `struct Derived::Name* p;`.
   auto MakeUnsupportedDecls(clang::DeclContext* decl_context,
                             clang::IdentifierInfo* identifier,
                             clang::SourceLocation loc) -> NamedDeclList;
@@ -451,11 +452,12 @@ auto CarbonExternalASTSource::MakeUnsupportedDecls(
   auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
 
   // The name of a class is declared in it, as the class. Clang only adds this
-  // declaration to the classes that it parses.
+  // declaration to the classes that it parses. Like Clang's, this one is no
+  // redeclaration of the class, which can be a specialization of a template.
   if (record_decl && record_decl->getIdentifier() == identifier) {
-    auto* injected_class_name = clang::CXXRecordDecl::Create(
-        ast_context, record_decl->getTagKind(), record_decl, loc, loc,
-        identifier, record_decl);
+    auto* injected_class_name =
+        clang::CXXRecordDecl::Create(ast_context, record_decl->getTagKind(),
+                                     record_decl, loc, loc, identifier);
     injected_class_name->setImplicit();
     injected_class_name->setAccess(clang::AS_public);
     return {injected_class_name};

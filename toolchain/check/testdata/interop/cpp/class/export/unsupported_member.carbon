@@ -834,6 +834,108 @@ struct D : Carbon::C {
 };
 ''';
 
+// --- name_of_generic_class_in_derived_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class C(T: type) {
+  var n: i32;
+  fn Make(n: i32) -> Self { return {.n = n}; }
+  fn C(self: Self) -> i32 { return self.n; }
+}
+
+// The name is that of the template, too. The specializations can still be named
+// after the name was looked up in them.
+inline Cpp '''
+template <typename T> struct D : Carbon::C<T> {
+  // CHECK:STDERR:        ╭─┤ name_of_generic_class_in_derived_class.carbon:[[@LINE+37]]:39
+  // CHECK:STDERR: ->     │   using Base = typename Carbon::C<T>::C;
+  // CHECK:STDERR:        ·                                       ┳
+  // CHECK:STDERR:        ·                                       ┗━━┫ warning: ISO C++ specifies that
+  // CHECK:STDERR:        ·                                          ┃          qualified reference to 'C'
+  // CHECK:STDERR:        ·                                          ┃          is a constructor name rather
+  // CHECK:STDERR:        ·                                          ┃          than a type in this context,
+  // CHECK:STDERR:        ·                                          ┃          despite preceding 'typename'
+  // CHECK:STDERR:        ·                                          ┃          keyword
+  // CHECK:STDERR:        ·                                          ┃          [CppInteropParseWarning]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ..., Carbon::C<long>* q) { return D<int>(1).n + D<long>(2).n + p->n + q->n; }
+  // CHECK:STDERR:        ·                                   ┬
+  // CHECK:STDERR:        ·                                   ╰──┤ in instantiation of template class
+  // CHECK:STDERR:        ·                                      │ 'D<int>' requested here
+  // CHECK:STDERR:        ·                                      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ name_of_generic_class_in_derived_class.carbon:[[@LINE+19]]:39
+  // CHECK:STDERR: ->     │   using Base = typename Carbon::C<T>::C;
+  // CHECK:STDERR:        ·                                       ┳
+  // CHECK:STDERR:        ·                                       ┗━━┫ warning: ISO C++ specifies that
+  // CHECK:STDERR:        ·                                          ┃          qualified reference to 'C'
+  // CHECK:STDERR:        ·                                          ┃          is a constructor name rather
+  // CHECK:STDERR:        ·                                          ┃          than a type in this context,
+  // CHECK:STDERR:        ·                                          ┃          despite preceding 'typename'
+  // CHECK:STDERR:        ·                                          ┃          keyword
+  // CHECK:STDERR:        ·                                          ┃          [CppInteropParseWarning]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ ..., Carbon::C<long>* q) { return D<int>(1).n + D<long>(2).n + p->n + q->n; }
+  // CHECK:STDERR:        ·                                                 ┬
+  // CHECK:STDERR:        ·                                                 ╰──┤ in instantiation of
+  // CHECK:STDERR:        ·                                                    │ template class 'D<long>'
+  // CHECK:STDERR:        ·                                                    │ requested here
+  // CHECK:STDERR:        ·                                                    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  using Base = typename Carbon::C<T>::C;
+  D(int n) : Base(Base::Make(n)) {}
+};
+struct E : Carbon::C<int> {
+  E(int n) : C(C::Make(n)) {}
+  C<int>* AsC() { return this; }
+  C<long>* other = nullptr;
+};
+template <typename T, typename = void> struct HasC { static constexpr bool value = false; };
+template <typename T> struct HasC<T, decltype((void)&T::C)> { static constexpr bool value = true; };
+static_assert(!HasC<Carbon::C<int>>::value);
+static_assert(!HasC<Carbon::C<long>>::value);
+int Use(Carbon::C<int>* p, Carbon::C<long>* q) { return D<int>(1).n + D<long>(2).n + p->n + q->n; }
+''';
+
+// --- fail_todo_name_of_class_through_cpp_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+base class C {
+  var n: i32;
+  fn C(self: Self) -> i32 { return self.n; }
+}
+
+inline Cpp '''
+struct D : Carbon::C {};
+''';
+
+// CHECK:STDERR:        ╭─┤ fail_todo_name_of_class_through_cpp_class.carbon:[[@LINE+8]]:34
+// CHECK:STDERR: ->     │ fn Use(d: Cpp.D) -> i32 { return d.C(); }
+// CHECK:STDERR:        ·                                  ┳━━━━
+// CHECK:STDERR:        ·                                  ┗━━┫ error: value of type `type` is not
+// CHECK:STDERR:        ·                                     ┃        callable
+// CHECK:STDERR:        ·                                     ┃        [CallToNonCallable]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Use(d: Cpp.D) -> i32 { return d.C(); }
+
+class E {
+  extend base: Cpp.D;
+  // CHECK:STDERR:        ╭─┤ fail_todo_name_of_class_through_cpp_class.carbon:[[@LINE+8]]:38
+  // CHECK:STDERR: ->     │   fn Use(self: Self) -> i32 { return self.C(); }
+  // CHECK:STDERR:        ·                                      ┳━━━━━━━
+  // CHECK:STDERR:        ·                                      ┗━━┫ error: value of type `type` is not
+  // CHECK:STDERR:        ·                                         ┃        callable
+  // CHECK:STDERR:        ·                                         ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Use(self: Self) -> i32 { return self.C(); }
+}
+
 // --- detect_unsupported.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

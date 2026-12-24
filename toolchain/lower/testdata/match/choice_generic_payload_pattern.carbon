@@ -92,6 +92,8 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'two_sizes_destructure.carbon'
 // CHECK:STDOUT: source_filename = "two_sizes_destructure.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Pair.val.352 = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT: @Pair.val.34a = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
@@ -289,6 +291,8 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'symbolic.carbon'
 // CHECK:STDOUT: source_filename = "symbolic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @P.val.37c = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT:

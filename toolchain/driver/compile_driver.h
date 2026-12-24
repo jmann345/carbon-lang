@@ -57,7 +57,7 @@ class CompilationUnit {
   auto PostCheck() -> void;
 
   // Lower SemIR to LLVM IR.
-  auto RunLower() -> void;
+  auto RunLower(const clang::CompilerInvocation& clang_invocation) -> void;
 
   // Runs the optimization pipeline.
   auto RunOptimize(const clang::CompilerInvocation& clang_invocation) -> void;

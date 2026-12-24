@@ -6,6 +6,7 @@
 
 #include <optional>
 
+#include "llvm/IR/DataLayout.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
@@ -512,6 +513,20 @@ auto CompileOptions::ValidateTarget(Diagnostics::NoLocEmitter& emitter)
                       std::string);
     emitter.Emit(CompileTargetInvalid, target_error);
     return ErrorBuilder() << "Invalid LLVM target: " << target_error;
+  }
+
+  // TODO: Support other pointer sizes. See `File::GetPointerLayout`.
+  llvm::Triple triple(llvm::Triple::normalize(codegen_options->target));
+  llvm::DataLayout data_layout(triple.computeDataLayout());
+  if (int pointer_width = data_layout.getPointerSizeInBits();
+      pointer_width != 64) {
+    CARBON_DIAGNOSTIC(CompileTargetPointerWidth, Error,
+                      "target `{0}` has {1}-bit pointers, but only targets "
+                      "with 64-bit pointers are supported",
+                      std::string, int);
+    emitter.Emit(CompileTargetPointerWidth, codegen_options->target.str(),
+                 pointer_width);
+    return ErrorBuilder() << "Unsupported pointer width: " << pointer_width;
   }
 
   return target;

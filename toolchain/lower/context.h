@@ -9,6 +9,8 @@
 #include <optional>
 #include <utility>
 
+#include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DIBuilder.h"
 #include "llvm/IR/LLVMContext.h"
@@ -72,6 +74,26 @@ class Context {
   auto AddPendingSpecificFunctionDefinition(
       PendingSpecificFunctionDefinition pending) -> void {
     specific_function_definitions_.push_back(pending);
+  }
+
+  // Records that `function` was declared without its exact type.
+  auto AddInexactFunction(llvm::Function* function) -> void {
+    inexact_functions_.insert(function);
+  }
+
+  // Returns whether `function` was declared without its exact type, and not
+  // replaced since then.
+  auto IsInexactFunction(llvm::Function* function) const -> bool {
+    return inexact_functions_.contains(function);
+  }
+
+  // Replaces `inexact`, a function that was declared without its exact type, by
+  // `exact` once everything is lowered. Until then, a `FunctionInfo` can still
+  // refer to `inexact`.
+  auto ReplaceInexactFunction(llvm::Function* inexact, llvm::Function* exact)
+      -> void {
+    inexact_functions_.erase(inexact);
+    replaced_functions_.push_back({inexact, exact});
   }
 
   // Sets the function that initializes the file's global variables.
@@ -204,6 +226,14 @@ class Context {
 
   // The function that initializes the file's global variables, if any.
   llvm::Function* global_init_ = nullptr;
+
+  // The functions that were declared without their exact type.
+  llvm::SmallPtrSet<llvm::Function*, 8> inexact_functions_;
+
+  // Functions that were declared without their exact type, and the declarations
+  // with the exact type that replace them at the end.
+  llvm::SmallVector<std::pair<llvm::Function*, llvm::Function*>>
+      replaced_functions_;
 
   // The `FileContext`s for each IR that is involved in this lowering action.
   using FileContextStore =

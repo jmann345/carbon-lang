@@ -456,10 +456,9 @@ auto FileContext::GetOrCreateFunctionInfo(
     FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
     SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
-  // TODO: If the existing declaration is inexact, and we now have a fallback,
-  // we should try again.
+  // If that didn't know all types, the fallback can know them.
   auto& result = GetFunctionInfo(function_id, specific_id);
-  if (!result) {
+  if (!result || (result->inexact && fallback_file)) {
     result = BuildFunctionDecl(function_id, specific_id, fallback_file,
                                fallback_function_id, fallback_specific_id);
   }
@@ -626,7 +625,15 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
 
   std::string mangled_name = mangler_.Mangle(function_id, specific_id);
-  if (auto* existing = llvm_module().getFunction(mangled_name)) {
+  auto* existing = llvm_module().getFunction(mangled_name);
+  // A declaration without the exact type, which this one replaces.
+  llvm::Function* inexact = nullptr;
+  if (existing && !function_type_info.inexact &&
+      context().IsInexactFunction(existing)) {
+    inexact = std::exchange(existing, nullptr);
+    inexact->setName("");
+  }
+  if (existing) {
     // We might have already lowered this function while lowering a different
     // file. That's OK, but a specific must still get a type fingerprint in
     // this file's coalescer: its id can be recorded as a callee of bodies
@@ -639,8 +646,6 @@ auto FileContext::GetOrCreateLLVMFunction(
       coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
                                        function_type_info.sret_type);
     }
-    // TODO: If the prior function was inexact and the new one is not, we should
-    // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
@@ -677,6 +682,12 @@ auto FileContext::GetOrCreateLLVMFunction(
         llvm_context(), function_type_info.sret_type));
   }
 
+  if (function_type_info.inexact) {
+    context().AddInexactFunction(llvm_function);
+  }
+  if (inexact) {
+    context().ReplaceInexactFunction(inexact, llvm_function);
+  }
   return llvm_function;
 }
 

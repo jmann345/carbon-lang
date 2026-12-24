@@ -132,6 +132,11 @@ static auto AddGlobalInit(llvm::Module& llvm_module, llvm::Function& init)
 auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   LowerPendingDefinitions();
 
+  for (auto [inexact, exact] : replaced_functions_) {
+    inexact->replaceAllUsesWith(exact);
+    inexact->eraseFromParent();
+  }
+
   for (auto& file_context : file_contexts_.values()) {
     if (file_context) {
       file_context->Finalize();

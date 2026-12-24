@@ -64,7 +64,9 @@ class ConstantContext {
 
   // Gets a callable's function. Returns nullptr for a builtin.
   auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
-    return file_context_->GetFunction(function_id);
+    return file_context_
+        ->GetOrCreateFunctionInfo(function_id, SemIR::SpecificId::None)
+        ->llvm_function;
   }
 
   // Returns the address of the value constant `const_id`, as function lowering

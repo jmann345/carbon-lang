@@ -1,0 +1,22 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
+// EXPECT-EXIT: 0
+// EXPECT-STDOUT:
+//   5
+//   3
+//
+// This file has no C++, and it uses a generic function of a library that has. The
+// generic function doesn't use C++.
+
+import Core library "io";
+import library "counter";
+
+fn Run() -> i32 {
+  Core.Print(CountTo(5));
+  let t: (i32, i32) = Twice(3 as i32);
+  Core.Print(t.1);
+  return 0;
+}

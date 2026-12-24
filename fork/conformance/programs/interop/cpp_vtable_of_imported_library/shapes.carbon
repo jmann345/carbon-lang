@@ -18,4 +18,9 @@ POLYGON(Square, 4);
 
 fn SidesOf(square: Cpp.Square*) -> i32 { return square->Sides(); }
 
+fn SidesOfLocal() -> i32 {
+  var square: Cpp.Square = Cpp.Square.Square();
+  return SidesOf(&square);
+}
+
 fn Twice[T: Core.Copy](t: T) -> (T, T) { return (t, t); }

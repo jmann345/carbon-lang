@@ -24,6 +24,9 @@
 //   5
 //   100
 //   -5
+//   6
+//   100
+//   -6
 //
 // The object of a `returned var` is the one that `return var` gives to the caller
 // (docs/design/control_flow/return.md), so it is not destroyed in the function,
@@ -91,7 +94,11 @@ fn BesideOthers(n: i32) -> Owner {
 fn MakeTuple(n: i32) -> (Owner,) {
   returned var owners: (Owner,) = (New(n),);
   return var;
+}fn InPattern(n: i32) -> Owner {
+  returned var {.owner = owner: Owner} = {.owner = New(n)};
+  return var;
 }
+
 fn Run() -> i32 {
   if (true) {
     var unused owner: Owner = Make(1);
@@ -111,6 +118,10 @@ fn Run() -> i32 {
   }
   if (true) {
     var unused owners: (Owner,) = MakeTuple(5);
+    Core.Print(100);
+  }
+  if (true) {
+    var unused owner: Owner = InPattern(6);
     Core.Print(100);
   }
   return 0;

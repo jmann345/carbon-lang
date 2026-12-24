@@ -298,7 +298,8 @@ class FileContext {
                        SemIR::SpecificId specific_id) -> llvm::Constant*;
 
   // Builds the definition of a vtable with Carbon's layout, given the
-  // declaration that `BuildVtableDecl` returned for it.
+  // declaration that `BuildVtableDecl` returned for it. The vtable of an
+  // abstract class stays a declaration.
   auto BuildVtableDefinition(const SemIR::Vtable& vtable,
                              SemIR::SpecificId specific_id,
                              llvm::GlobalVariable* llvm_vtable) -> void;

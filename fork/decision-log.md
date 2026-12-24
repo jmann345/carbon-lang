@@ -976,3 +976,34 @@ deliberations are archived in git history at commit `cb7821735`.
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
+
+### F-058: A view of a Carbon variable with another type is a C++ reference (2026-12-24)
+
+-   Shipping default: C++ has one declaration for a variable of a Carbon file,
+    with the type of the variable, whichever name C++ code meets first. A view
+    with another type, such as `let ref view: const i32 = num;`, is a C++
+    reference to it, as with `const int& view = num;` (`ExportVarToCpp` in
+    `toolchain/check/cpp/export.cpp`). So `decltype(Carbon::view)` is
+    `const int&`, and `&Carbon::view == &Carbon::num` is true in a constant
+    expression.
+-   A view with the same type is the variable itself, so its `decltype` is
+    `int`.
+-   This is for variables that Carbon declares. A view of a variable that C++
+    declares, such as `let ref view: const i32 = Cpp.num;`, is the C++ variable
+    itself for C++ code, with the type that C++ gave it. A static reference
+    would be wrong for a `thread_local` one.
+-   The design says nothing about it. `docs/design/values.md` calls a reference
+    binding a durable reference expression to an object.
+-   The reference is declared where C++ code finds the name of the view, with
+    that name and its access.
+-   One exception for the type of the declaration: if C++ code names a view with
+    another class first, such as an adapter, the declaration has that class. The
+    view is a constant reference to it then, and a cast can't be one, so C++
+    code that only uses the view can have its address as a template argument.
+    The variable is the reference that casts, and `decltype` of its name is a
+    reference.
+-   Rejected: a declaration for each type with the same symbol. For Clang they
+    are two objects, so it takes their addresses for different in a constant
+    expression. Rejected, too: two declarations of one variable, which C++ does
+    not allow with two types.
+-   Prune when upstream says what C++ sees of a Carbon variable.

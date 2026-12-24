@@ -177,13 +177,18 @@ static auto CheckForCppContextForIndirectImport(Context& context,
   return true;
 }
 
-// Returns whether `decl` is from `DeclareMissingCppClass`, and this file has
-// not declared the class since.
+// Returns whether `decl` declares a class that `DeclareMissingCppClass` has
+// declared first, and that this file has not defined since. A later `struct S;`
+// in this file says nothing about the class that the library has.
 static auto IsMissingCppClass(const clang::Decl* decl) -> bool {
   const auto* class_decl = dyn_cast_or_null<clang::CXXRecordDecl>(decl);
-  return class_decl && class_decl->getLocation().isInvalid() &&
-         class_decl->getFriendObjectKind() == clang::Decl::FOK_Undeclared &&
-         class_decl->getMostRecentDecl() == class_decl;
+  if (!class_decl) {
+    return false;
+  }
+  const auto* first_decl = class_decl->getCanonicalDecl();
+  return first_decl->getLocation().isInvalid() &&
+         first_decl->getFriendObjectKind() == clang::Decl::FOK_Undeclared &&
+         !class_decl->hasDefinition();
 }
 
 auto DiagnoseMissingCppClass(Context& context, SemIR::LocId loc_id,
@@ -637,11 +642,20 @@ static auto DeclareMissingCppClass(Context& context, const SemIR::File& file,
       }
       break;
     }
+    if (!found && parent->isTranslationUnit() && name->isStr("std")) {
+      // Clang keeps this namespace, for example for `std::initializer_list`.
+      found = context.clang_sema().getOrCreateStdNamespace();
+    }
     if (!found) {
       found = clang::NamespaceDecl::Create(
           ast_context, parent, cast<clang::NamespaceDecl>(next)->isInline(),
           clang::SourceLocation(), clang::SourceLocation(), name,
           /*PrevDecl=*/nullptr, /*Nested=*/false);
+      // C++ code that names the namespace would miss what the library declares
+      // in it. A declaration of the namespace in this file has no such
+      // attribute.
+      found->addAttr(clang::UnavailableAttr::CreateImplicit(
+          ast_context, "only another library declares this namespace"));
       parent->addDecl(found);
     }
     parent = cast<clang::NamespaceDecl>(found);

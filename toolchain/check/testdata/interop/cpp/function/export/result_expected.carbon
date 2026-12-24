@@ -169,11 +169,19 @@ fn F(n: i32) -> Core.Result(i32, i32) {
 }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_no_header.carbon:[[@LINE+8]]:35
+// CHECK:STDERR:        ╭─┤ fail_no_header.carbon:[[@LINE+16]]:35
+// CHECK:STDERR:        │ fn F(n: i32) -> Core.Result(i32, i32) {
+// CHECK:STDERR:        ·                                       ┬
+// CHECK:STDERR:        ·                                       ╰──┤ 'F' has been explicitly marked
+// CHECK:STDERR:        ·                                          │ deleted here
+// CHECK:STDERR:        ·                                          │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int Use() { return Carbon::F(1).has_value() ? 0 : 1; }
 // CHECK:STDERR:        ·                                   ┳
-// CHECK:STDERR:        ·                                   ┗━━┫ error: no member named 'F' in namespace
-// CHECK:STDERR:        ·                                      ┃        'Carbon'
+// CHECK:STDERR:        ·                                   ┗━━┫ error: attempt to use a deleted function:
+// CHECK:STDERR:        ·                                      ┃        Carbon declares this name for
+// CHECK:STDERR:        ·                                      ┃        something that is not supported in
+// CHECK:STDERR:        ·                                      ┃        C++
 // CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

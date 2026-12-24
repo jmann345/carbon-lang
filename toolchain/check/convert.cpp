@@ -4051,14 +4051,10 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
   }
   // An adapter of a tuple or a struct is initialized as an object of that type.
   // The caller wants the storage of the adapter.
-  while (storage_arg_id.has_value() &&
-         context.insts().Get(storage_arg_id).type_id() != type_id) {
-    auto adapted =
-        context.insts().TryGetAs<SemIR::AsCompatible>(storage_arg_id);
-    if (!adapted) {
-      break;
-    }
-    storage_arg_id = adapted->source_id;
+  if (storage_arg_id.has_value() &&
+      context.insts().Get(storage_arg_id).type_id() != type_id) {
+    storage_arg_id =
+        context.insts().GetAs<SemIR::AsCompatible>(storage_arg_id).source_id;
   }
   return {
       .storage_id = storage_arg_id.has_value() ? storage_arg_id : storage_id,

@@ -976,3 +976,23 @@ deliberations are archived in git history at commit `cb7821735`.
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
+
+### F-061: An adapter of a tuple is copied by its own `Core.Copy` (2026-12-24)
+
+-   Shipping default: an object of a class is copied by the `Core.Copy` of that
+    class. An adapter has none of its own accord, whatever it adapts
+    ([Extending adapter](/docs/design/generics/details.md#extending-adapter)).
+    An adapter of a tuple or a struct was copied element by element, without a
+    word to the class: its `Core.Copy` was ignored, and an object with a
+    destructor was destroyed twice. A copy without a `Core.Copy` is an error
+    now, as for an adapter of any other type.
+-   `t as Adapter`, where `t` is the tuple or the struct, still copies the
+    elements of `t`. There is no object of the class yet, and a `Core.Copy` can
+    be written with it.
+-   `extend adapt` of a tuple or a struct is still copied element by element if
+    the class has no `Core.Copy`. By the design it has that of the tuple.
+-   Not chosen: `t as Adapter` copies `t` for each type. An adapter can give a
+    class the `Core.Copy` that the class itself has not, and `t as Adapter` uses
+    it.
+-   Upstream at `9a5a45307` copies element by element, and has a TODO: "Decide
+    whether an adapter for a copyable type is copyable." Prune when it decides.

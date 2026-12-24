@@ -13,6 +13,7 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/ASTImporter.h"
+#include "clang/AST/Mangle.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/UnresolvedSet.h"
 #include "clang/AST/VTableBuilder.h"
@@ -185,11 +186,13 @@ namespace {
 // declarations that are still needed. An attempt that needs one more puts it on
 // the stack, and is repeated once that one is found.
 //
+// This only finds what is known to be the same. A declaration or an argument of
+// a kind that is not listed here is not found, and its use is an error.
+//
 // TODO: Remove this once we support importing C++ ASTs for cross file imports.
 class CorrespondingDeclFinder {
  public:
-  explicit CorrespondingDeclFinder(Context& context, SemIR::LocId loc_id)
-      : context_(&context), loc_(GetCppLocation(context, loc_id)) {}
+  explicit CorrespondingDeclFinder(Context& context) : context_(&context) {}
 
   // Returns the declaration that corresponds to `decl`, or nullptr if none was
   // found.
@@ -201,9 +204,9 @@ class CorrespondingDeclFinder {
  private:
   using DeclMap = llvm::SmallDenseMap<clang::Decl*, clang::Decl*>;
 
-  // Translates types and template arguments. Clang knows how to do that for all
-  // of their kinds, but it adds the declarations that they name to the target
-  // AST. Here nothing is added: those declarations have to be found already.
+  // Translates types and template arguments. Clang does that, but it adds the
+  // declarations that they name to the target AST. Here nothing is added: those
+  // declarations have to be found already.
   //
   // This is used for one attempt only, because Clang remembers which
   // declarations could not be imported.
@@ -235,7 +238,7 @@ class CorrespondingDeclFinder {
       }
     }
 
-    // The same for a template argument, which is not a pack.
+    // The same for a template argument that is not a pack.
     auto ImportArgOrNull(const clang::TemplateArgument& arg)
         -> clang::TemplateArgument;
 
@@ -264,7 +267,6 @@ class CorrespondingDeclFinder {
                          clang::DeclContext* parent) -> clang::TagDecl*;
 
   Context* context_;
-  clang::SourceLocation loc_;
   llvm::StringLiteral error_ = "";
 };
 }  // namespace
@@ -361,23 +363,16 @@ auto CorrespondingDeclFinder::Importer::ImportArgOrNull(
                  ? clang::TemplateArgument()
                  : clang::TemplateArgument(cast<clang::ValueDecl>(decl), type);
     }
-    case clang::TemplateArgument::StructuralValue: {
-      auto type = import_type(arg.getStructuralValueType());
-      auto value = ImportOrNull<clang::APValue>(arg.getAsStructuralValue());
-      return type.isNull() || value.isAbsent()
-                 ? clang::TemplateArgument()
-                 : clang::TemplateArgument(getToContext(), type, value);
-    }
     case clang::TemplateArgument::Template: {
       auto name = ImportOrNull(arg.getAsTemplate());
       return name.isNull() ? clang::TemplateArgument()
                            : clang::TemplateArgument(name);
     }
-    case clang::TemplateArgument::Null:
-    case clang::TemplateArgument::TemplateExpansion:
-    case clang::TemplateArgument::Expression:
-    case clang::TemplateArgument::Pack:
-      CARBON_FATAL("Unexpected argument of a class template specialization");
+    default:
+      // TODO: Support the other values that C++20 has: objects of class types,
+      // pointers into objects, and floating-point numbers. Clang's importer
+      // crashes on some of them, and makes other values of some.
+      return clang::TemplateArgument();
   }
 }
 
@@ -391,7 +386,9 @@ auto CorrespondingDeclFinder::TryFindSpecialization(
   // Go on after an argument that isn't found, so that the next attempt has the
   // declarations for all of them.
   bool found_all = target_template;
-  clang::TemplateArgumentListInfo arg_list(loc_, loc_);
+  auto loc =
+      found_all ? target_template->getLocation() : clang::SourceLocation();
+  clang::TemplateArgumentListInfo arg_list(loc, loc);
   auto add_args = [&](llvm::ArrayRef<clang::TemplateArgument> args) {
     for (const auto& arg : args) {
       auto target_arg = importer.ImportArgOrNull(arg);
@@ -399,7 +396,7 @@ auto CorrespondingDeclFinder::TryFindSpecialization(
         found_all = false;
       } else {
         arg_list.addArgument(sema.getTrivialTemplateArgumentLoc(
-            target_arg, /*NTTPType=*/clang::QualType(), loc_));
+            target_arg, /*NTTPType=*/clang::QualType(), loc));
       }
     }
   };
@@ -417,7 +414,7 @@ auto CorrespondingDeclFinder::TryFindSpecialization(
   clang::Sema::SFINAETrap trap(sema);
   auto type = sema.CheckTemplateIdType(
       clang::ElaboratedTypeKeyword::None, clang::TemplateName(target_template),
-      loc_, arg_list, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
+      loc, arg_list, /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
   return type.isNull() ? nullptr : type->getAsCXXRecordDecl();
 }
 
@@ -467,6 +464,30 @@ auto CorrespondingDeclFinder::TryFindUnnamedTag(Importer& importer,
   return target_tags[it - source_tags.begin()];
 }
 
+// Returns whether another declaration with the scope, the name, the kind and,
+// for a function, the type of `decl` declares the same.
+static auto CanFindByName(const clang::NamedDecl* decl) -> bool {
+  if (const auto* function_decl = dyn_cast<clang::FunctionDecl>(decl)) {
+    // `F<int>` can have all of these in common with a function `F`.
+    return !function_decl->isFunctionTemplateSpecialization();
+  }
+  switch (decl->getKind()) {
+    case clang::Decl::Namespace:
+    case clang::Decl::CXXRecord:
+    case clang::Decl::Enum:
+    case clang::Decl::EnumConstant:
+    case clang::Decl::Typedef:
+    case clang::Decl::TypeAlias:
+    case clang::Decl::ClassTemplate:
+    case clang::Decl::TypeAliasTemplate:
+    case clang::Decl::Var:
+    case clang::Decl::Field:
+      return true;
+    default:
+      return false;
+  }
+}
+
 auto CorrespondingDeclFinder::TryFind(Importer& importer,
                                       clang::NamedDecl* decl) -> clang::Decl* {
   if (IsLocalToFunctionOrFile(decl)) {
@@ -475,20 +496,10 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   if (auto* spec = dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
     return TryFindSpecialization(importer, spec);
   }
-  if (auto* object = dyn_cast<clang::TemplateParamObjectDecl>(decl)) {
-    // The value of a template argument that has a class type.
-    auto type = importer.ImportOrNull(object->getType().getCanonicalType());
-    auto value = importer.ImportOrNull<clang::APValue>(object->getValue());
-    return type.isNull() || value.isAbsent()
-               ? nullptr
-               : context_->ast_context().getTemplateParamObjectDecl(type,
-                                                                    value);
-  }
-
   // A declaration in `extern "C" {}` is a member of the scope around it.
   auto* parent = dyn_cast_or_null<clang::DeclContext>(importer.ImportOrNull(
       cast<clang::Decl>(decl->getDeclContext()->getRedeclContext())));
-  if (!parent) {
+  if (!parent || parent->isFunctionOrMethod() || !CanFindByName(decl)) {
     return nullptr;
   }
   if (auto* record = dyn_cast<clang::CXXRecordDecl>(parent)) {
@@ -539,6 +550,26 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   return result;
 }
 
+// Returns whether a type that was found has the mangled name of the type in the
+// other file. C++ identifies types by it, so this notices a declaration that is
+// not the same, for whatever reason.
+static auto HaveSameMangledName(Context& context, const SemIR::File& file,
+                                const clang::Decl* source,
+                                const clang::Decl* target) -> bool {
+  if (!isa<clang::TagDecl>(source)) {
+    return true;
+  }
+  RawStringOstream source_name;
+  file.cpp_file()->mangle_context().mangleCanonicalTypeName(
+      source->getASTContext().getCanonicalTagType(cast<clang::TagDecl>(source)),
+      source_name);
+  RawStringOstream target_name;
+  context.sem_ir().cpp_file()->mangle_context().mangleCanonicalTypeName(
+      target->getASTContext().getCanonicalTagType(cast<clang::TagDecl>(target)),
+      target_name);
+  return source_name.TakeStr() == target_name.TakeStr();
+}
+
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    const SemIR::File& file,
                                    SemIR::ClangDeclId clang_decl_id)
@@ -564,9 +595,10 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     return std::nullopt;
   }
 
-  CorrespondingDeclFinder finder(context, loc_id);
+  CorrespondingDeclFinder finder(context);
   auto* corresponding = finder.Find(key.decl);
-  if (!corresponding) {
+  if (!corresponding ||
+      !HaveSameMangledName(context, file, key.decl, corresponding)) {
     // TODO: This needs a proper diagnostic.
     context.TODO(loc_id, finder.error().str());
     return std::nullopt;

@@ -189,9 +189,10 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
     -> void;
 
 // Adds a return instruction, along with cleanups for all live variables or
-// temporaries in the current function. If no instruction is passed, it
-// defaults to `SemIR::Return{}`. Returns the return instruction. For an
-// `early_return`, this leaves out what is destroyed before the result is made.
+// temporaries in the current function, except for the variable that `return
+// var` returns. If no instruction is passed, it defaults to `SemIR::Return{}`.
+// Returns the return instruction. For an `early_return`, this leaves out what
+// is destroyed before the result is made.
 auto AddReturnInstWithCleanups(Context& context,
                                SemIR::LocIdAndInst loc_id_and_inst,
                                const EarlyReturn& early_return = {})

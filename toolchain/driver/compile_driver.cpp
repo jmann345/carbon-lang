@@ -186,8 +186,11 @@ auto CompilationUnit::PostCheck() -> void {
   }
 }
 
-auto CompilationUnit::RunLower() -> void {
+auto CompilationUnit::RunLower(
+    const clang::CompilerInvocation& clang_invocation) -> void {
   CARBON_CHECK(is_lowered(), "Should not lower this compilation unit");
+
+  MakeTargetMachine(clang_invocation);
 
   LogCall("Lower::LowerToLLVM", "lower", [&] {
     Lower::LowerToLLVMOptions options;
@@ -199,6 +202,8 @@ auto CompilationUnit::RunLower() -> void {
     options.mangle_string_fingerprint = options_->mangle_string_fingerprint;
     // Only generate inst names if the llvm IR needs to be human-readable.
     options.generate_inst_names = options_->dump_llvm_ir;
+    options.target_triple = target_machine_->getTargetTriple();
+    options.data_layout = target_machine_->createDataLayout();
     module_ = Lower::LowerToLLVM(*llvm_context_, driver_env_->fs,
                                  cache_->tree_and_subtrees_getters(), *sem_ir_,
                                  total_ir_count_, get_inst_namer(), options);
@@ -207,30 +212,11 @@ auto CompilationUnit::RunLower() -> void {
 
 auto CompilationUnit::MakeTargetMachine(
     const clang::CompilerInvocation& clang_invocation) -> void {
-  CARBON_CHECK(module_, "Must call RunLower first");
   CARBON_CHECK(!target_machine_, "Should not call this multiple times");
 
-  // Set the target on the module.
-  // TODO: We should do this earlier. Lower should be passed the target triple
-  // so it can create the module with this already set.
   llvm::Triple target_triple(options_->codegen_options->target);
-  module_->setTargetTriple(target_triple);
-
   const auto& clang_target_opts = clang_invocation.getTargetOpts();
   std::string features_str = llvm::join(clang_target_opts.Features, ",");
-
-  // LLVM's TargetMachine does not have a module-level TuneCPU setting; instead,
-  // target backends read the `"tune-cpu"` function attribute. Ignore Clang's
-  // implicit `"generic"` default on x86 unless `--target-cpu-tune` was set.
-  if (!clang_target_opts.TuneCPU.empty() &&
-      (!options_->codegen_options->target_cpu_tune.empty() ||
-       clang_target_opts.TuneCPU != "generic")) {
-    for (llvm::Function& fn : *module_) {
-      if (!fn.isDeclaration() && !fn.hasFnAttribute("tune-cpu")) {
-        fn.addFnAttr("tune-cpu", clang_target_opts.TuneCPU);
-      }
-    }
-  }
 
   const auto& codegen_opts = clang_invocation.getCodeGenOpts();
 
@@ -258,7 +244,22 @@ auto CompilationUnit::RunOptimize(
   // pipeline rather than building one of our own, or factoring out enough of
   // Clang's pipeline builder that we can reuse and further customize it.
 
-  MakeTargetMachine(clang_invocation);
+  // A module that Clang created has Clang's spelling of the target.
+  module_->setTargetTriple(target_machine_->getTargetTriple());
+
+  // LLVM's TargetMachine does not have a module-level TuneCPU setting; instead,
+  // target backends read the `"tune-cpu"` function attribute. Ignore Clang's
+  // implicit `"generic"` default on x86 unless `--target-cpu-tune` was set.
+  const auto& clang_target_opts = clang_invocation.getTargetOpts();
+  if (!clang_target_opts.TuneCPU.empty() &&
+      (!options_->codegen_options->target_cpu_tune.empty() ||
+       clang_target_opts.TuneCPU != "generic")) {
+    for (llvm::Function& fn : *module_) {
+      if (!fn.isDeclaration() && !fn.hasFnAttribute("tune-cpu")) {
+        fn.addFnAttr("tune-cpu", clang_target_opts.TuneCPU);
+      }
+    }
+  }
 
   // TODO: There's no way to set these automatically from an
   // llvm::OptimizationLevel. Add such a mechanism to LLVM and use it from
@@ -674,7 +675,7 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
       continue;
     }
 
-    unit->RunLower();
+    unit->RunLower(*clang_invocation_);
 
     if (options_->phase != CompileOptions::Phase::Lower) {
       unit->RunOptimize(*clang_invocation_);

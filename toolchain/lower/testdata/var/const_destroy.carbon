@@ -87,6 +87,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'types.carbon'
 // CHECK:STDOUT: source_filename = "types.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -101,6 +103,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'const_class.carbon'
 // CHECK:STDOUT: source_filename = "const_class.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret({}))
 // CHECK:STDOUT:
@@ -176,6 +180,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'const_class_with_field.carbon'
 // CHECK:STDOUT: source_filename = "const_class_with_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Outer.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -327,6 +333,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'nontrivial_const_generic.carbon'
 // CHECK:STDOUT: source_filename = "nontrivial_const_generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !105 {
@@ -405,6 +413,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'trivial_const_generic.carbon'
 // CHECK:STDOUT: source_filename = "trivial_const_generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !142 {

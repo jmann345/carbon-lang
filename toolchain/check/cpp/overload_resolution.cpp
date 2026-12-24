@@ -164,7 +164,7 @@ static auto IsMoveEquivalentToCopy(clang::QualType type) {
   // An exported Carbon class is defined on demand by the external AST source,
   // and an xvalue argument of its type completes nothing in overload
   // resolution, so complete it before reading its special members.
-  if (!record_decl->isCompleteDefinition() &&
+  if (!record_decl->hasDefinition() &&
       record_decl->hasExternalLexicalStorage()) {
     record_decl->getASTContext().getExternalSource()->CompleteType(record_decl);
   }

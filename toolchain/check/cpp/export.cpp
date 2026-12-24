@@ -1191,10 +1191,9 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   if (!decl_context) {
     return std::nullopt;
   }
-  // Clang can only add a method to a class that has a definition. This does
-  // nothing if the class is being completed, which can need the method.
+  // Clang can only add a method to a class that has a definition.
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isCompleteDefinition()) {
+      record_decl && !record_decl->hasDefinition()) {
     context.ast_context().getExternalSource()->CompleteType(record_decl);
     if (!record_decl->hasDefinition()) {
       return std::nullopt;

@@ -27,25 +27,38 @@ class Outer {
   }
 }
 
-fn Make(i: i32) -> Outer.Inner { return {.i = i}; }
+fn Find() -> Outer.Inner*;
 fn Take(p: Outer.Inner*) -> i32 { return p->i; }
 fn TakeDeep(p: Outer.Inner.Deep*) -> i32 { return p->d; }
 
+// C++ only names the member classes here, and doesn't look into them.
 inline Cpp '''
-int Use() {
-  auto inner = Carbon::Make(1);
-  auto copy = inner;
-  copy.i = 2;
-  return Carbon::Take(&copy) + inner.Get() + decltype(inner)::Three();
-}
+int Use() { return Carbon::Take(Carbon::Find()); }
 using TakeDeep = decltype(&Carbon::TakeDeep);
-using TakeThree = int (*)();
 ''';
 
-// Nor does C++ need it for a function of the member class.
-fn UseThree() {
-  let unused three: Cpp.TakeThree = Outer.Inner.Three;
+// --- fail_member_class_by_value.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+// A tuple has no C++ type, so C++ cannot have `Outer`.
+class Outer {
+  // CHECK:STDERR:        ╭─┤ fail_member_class_by_value.carbon:[[@LINE+7]]:7
+  // CHECK:STDERR: ->     │   var pair: (i32, i32);
+  // CHECK:STDERR:        ·       ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: semantics TODO: `failed to map Carbon type to C++`
+  // CHECK:STDERR:        ·                  ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var pair: (i32, i32);
+  class Inner { var i: i32; }
 }
+fn Make(i: i32) -> Outer.Inner { return {.i = i}; }
+
+// C++ defines `Outer` before `Inner`.
+inline Cpp '''
+int Use() { return Carbon::Make(1).i; }
+''';
 
 // --- fail_use_of_enclosing_class.carbon
 library "[[@TEST_NAME]]";

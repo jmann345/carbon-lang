@@ -10,9 +10,8 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/member_class_definition.carbon
 
-// In C++, a member class is defined inside of the enclosing class. So the
-// enclosing class of a Carbon class that C++ uses gets a definition too, with its
-// base class, and the rest when C++ uses it itself.
+// In C++, a member class is defined in the enclosing class, or after it. So the
+// enclosing class of a Carbon class is completed first.
 
 // --- protected_member_of_field.carbon
 
@@ -44,21 +43,9 @@ class Outer {
   }
 }
 
-// A tuple has no C++ type, so C++ cannot have this class.
-class OuterWithTuple {
-  var pair: (i32, i32);
-  class Inner {
-    var part: Cpp.Part;
-  }
-  class Box(T: type) {
-    var value: T;
-  }
-}
-
 // Even here, a member class can't use a protected member for its field.
 class OuterFromPart {
   extend base: Cpp.Part;
-  var pair: (i32, i32);
   class Inner {
     var part: Cpp.Part;
   }
@@ -67,8 +54,6 @@ class OuterFromPart {
 fn MakeInner() -> Outer.Inner*;
 fn MakeBox() -> Outer.Box(Cpp.Part)*;
 fn MakeDeep() -> Outer.Middle.Deep*;
-fn MakeInnerWithTuple() -> OuterWithTuple.Inner*;
-fn MakeBoxWithTuple() -> OuterWithTuple.Box(Cpp.Part)*;
 fn MakeInnerFromPart() -> OuterFromPart.Inner*;
 
 // C++ checks the access to `Part` in the member class. For that, Clang reads
@@ -108,8 +93,6 @@ void CheckAll() {
   Check(&Carbon::MakeInner);
   Check(&Carbon::MakeBox);
   Check(&Carbon::MakeDeep);
-  Check(&Carbon::MakeInnerWithTuple);
-  Check(&Carbon::MakeBoxWithTuple);
   Check(&Carbon::MakeInnerFromPart);
 }
 ''';
@@ -157,12 +140,59 @@ base class Outer {
 }
 fn Make() -> Outer.Inner { return {.i = 1}; }
 
-// The definition of `Outer` is started for `Inner`, and completed by the first
-// use that needs it.
+// The first use completes `Outer`, and then `Inner`.
 inline Cpp '''
 int UseInner() { return Carbon::Make().i; }
 int UseThree() { return Carbon::Outer::Three(); }
 struct Derived : Carbon::Outer { long Get() const override { return a + 1; } };
 static_assert(sizeof(Carbon::Outer) == 16);
 static_assert(__is_polymorphic(Carbon::Outer));
+''';
+
+// --- member_class_as_base_class.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Tag { explicit Tag(int value); Tag(const Tag&); };
+''';
+
+base class Outer {
+  base class Root {
+    var r: i32;
+  }
+  base class Middle {
+    extend base: Root;
+    var tag: Cpp.Tag;
+  }
+  extend base: Middle;
+}
+fn MakeRoot() -> Outer.Root { return {.r = 1}; }
+
+inline Cpp '''
+int UseRoot() { return Carbon::MakeRoot().r; }
+static_assert(__is_base_of(Carbon::Outer::Root, Carbon::Outer::Middle));
+static_assert(__is_base_of(Carbon::Outer::Middle, Carbon::Outer));
+''';
+
+// --- assignment_of_enclosing_class.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Outer {
+  var a: i32;
+  class Inner {
+    var i: i32;
+  }
+}
+fn Make() -> Outer.Inner { return {.i = 1}; }
+
+inline Cpp '''
+int UseInner() { return Carbon::Make().i; }
+using CopyAssignment = Carbon::Outer& (Carbon::Outer::*)(const Carbon::Outer&);
+using MoveAssignment = Carbon::Outer& (Carbon::Outer::*)(Carbon::Outer&&);
+auto copy_assignment = static_cast<CopyAssignment>(&Carbon::Outer::operator=);
+auto move_assignment = static_cast<MoveAssignment>(&Carbon::Outer::operator=);
 ''';

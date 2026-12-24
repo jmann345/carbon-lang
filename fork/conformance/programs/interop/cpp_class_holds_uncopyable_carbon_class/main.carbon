@@ -10,23 +10,17 @@
 //   21
 //   1
 //
-// C++ classes hold and extend a Carbon class that C++ cannot copy, because it has
-// a `std::mutex`. The Carbon class has a function with its name that C++ cannot
-// call. That is no error, because C++ constructs and copies no such object.
+// C++ classes hold and extend a Carbon class of a library that C++ cannot copy,
+// because it has a `std::mutex`. The Carbon class has a function with its name
+// that C++ cannot call. That is no error, because C++ constructs and copies no
+// such object.
 
 import Core library "io";
+import library "library";
 import Cpp inline '''c++
 #include <mutex>
 #include <type_traits>
-inline std::mutex MakeMutex() { return std::mutex(); }
 ''';
-
-class Limits;
-base class Queue {
-  var lock: Cpp.std.mutex;
-  var length: i32;
-  fn Queue(limits: Limits) -> Self;
-}
 
 inline Cpp '''c++
 struct Service {
@@ -55,13 +49,8 @@ int AsService(Carbon::Queue& queue) {
 }
 ''';
 
-class Limits { var maximum: i32; }
-fn Queue.Queue(limits: Limits) -> Self {
-  return {.lock = Cpp.MakeMutex(), .length = limits.maximum};
-}
-
 fn Run() {
-  var queue: Queue = Queue.Queue({.maximum = 4});
+  var queue: Queue = MakeQueue(4);
   Core.Print(Cpp.Length(queue));
   Core.Print(Cpp.AsService(ref queue));
   Core.Print(Cpp.Add(ref queue, 17));

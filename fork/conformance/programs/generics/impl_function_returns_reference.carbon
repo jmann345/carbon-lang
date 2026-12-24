@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: OUTPUT-MISMATCH a checked generic reads a pointer as an object if the function of an impl returns `ref` and the interface declares a new object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   107

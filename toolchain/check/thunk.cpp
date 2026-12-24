@@ -570,6 +570,36 @@ auto BuildThunkDefinition(Context& context,
   context.scope_stack().Pop();
 }
 
+// Returns the kind of the return form of a function: an initializing
+// expression, a value or a reference. A function without a return type is like
+// one that returns `()`.
+static auto GetReturnFormKind(Context& context, const SemIR::Function& function,
+                              SemIR::SpecificId specific_id)
+    -> SemIR::InstKind {
+  auto form_id = function.GetDeclaredReturnForm(context.sem_ir(), specific_id);
+  if (!form_id.has_value()) {
+    return SemIR::InitForm::Kind;
+  }
+  return context.insts().Get(form_id).kind();
+}
+
+// Returns whether a caller that knows only `signature` gets the result of
+// `callee` right, given that the types are equal: a new object, a value and a
+// reference are returned in different ways.
+static auto HasSameReturnForm(Context& context, const SemIR::Function& callee,
+                              const SemIR::Function& signature,
+                              SemIR::SpecificId signature_specific_id) -> bool {
+  auto callee_kind =
+      GetReturnFormKind(context, callee, SemIR::SpecificId::None);
+  auto signature_kind =
+      GetReturnFormKind(context, signature, signature_specific_id);
+  // TODO: Reject a new object for a `val` result, unless a value of the type is
+  // a copy. A thunk can't help: the object ends with the call.
+  return callee_kind == signature_kind ||
+         (callee_kind == SemIR::InitForm::Kind &&
+          signature_kind == SemIR::ValueForm::Kind);
+}
+
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
@@ -585,7 +615,10 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
       CheckFunctionTypeMatches(
           context, context.functions().Get(callee.function_id),
           context.functions().Get(signature_id), signature_specific_id,
-          /*check_syntax=*/false, /*diagnose=*/false)) {
+          /*check_syntax=*/false, /*diagnose=*/false) &&
+      HasSameReturnForm(context, context.functions().Get(callee.function_id),
+                        context.functions().Get(signature_id),
+                        signature_specific_id)) {
     return callee_id;
   }
 

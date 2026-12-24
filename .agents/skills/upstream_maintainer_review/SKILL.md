@@ -266,9 +266,15 @@ and report what fails:
     commands. This is the part of the review that finds the most, so spend your
     time here. Quote the program, the command and the output.
     -   Decide what the design requires before you run it, and cite the
-        specification. When the output differs, run it on `trunk` too: a wrong
-        result that the change causes, or that it claims to fix, is a `BLOCKER`;
-        one that `trunk` has as well is named under "Open".
+        specification. When the output differs, run it on `trunk` too. What the
+        change makes worse is a `BLOCKER`: an error, a crash or another value
+        for something that `trunk` gets right, or a silent wrong value for
+        something that `trunk` rejects. What is as wrong as on `trunk`, or less
+        wrong, is none. If the change claims to repair it, it is a `FIX`: the
+        author repairs it, or corrects the claim and adds a known-failure
+        program. If it is the case that the change was made for, the change does
+        not do its job, and that is a `BLOCKER`. Everything else that `trunk`
+        has as well is named under "Open".
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
     -   A change of the compiler or the library gets no `PASS` without a
@@ -295,12 +301,13 @@ and report what fails:
 
 A finding has one of three levels:
 
--   `BLOCKER`: the behaviour of the compiler, the library or the harness is
-    wrong, or a test is wrong or missing whose result you cannot tell without
-    it. So is a rule that lets a defect through, and a bullet set to `DONE` that
-    does not meet rulebook R3, and a finding that must be repaired before the
-    merge by a change of compiler or library code beyond a name, a comment or a
-    leftover. The change needs another review after it.
+-   `BLOCKER`: the change makes the behaviour of the compiler, the library or
+    the harness wrong, or worse than on `trunk` (C4 says how to tell), or a test
+    is wrong or missing whose result you cannot tell without it. So is a rule
+    that lets a defect through, and a bullet set to `DONE` that does not meet
+    rulebook R3, and a finding that must be repaired before the merge by a
+    change of compiler or library code beyond a name, a comment or a leftover.
+    The change needs another review after it.
 -   `FIX`: it must be done before the merge and you need not see it again: a
     test to add whose result you have already observed, a comment or a document
     that says something false, a name, a leftover.

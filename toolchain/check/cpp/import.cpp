@@ -872,9 +872,12 @@ static auto ImportTagDecl(Context& context, clang::TagDecl* clang_decl)
   auto import_ir_inst_id =
       AddImportIRInst(context.sem_ir(), clang_decl->getLocation());
 
+  // An unnamed class or enumeration can have a typedef name instead.
+  const auto* typedef_decl = clang_decl->getTypedefNameForAnonDecl();
   auto [class_id, class_inst_id] = BuildClassDecl(
       context, import_ir_inst_id, GetParentNameScopeId(context, clang_decl),
-      AddIdentifierName(context, clang_decl->getName()));
+      AddIdentifierName(context, typedef_decl ? typedef_decl->getName()
+                                              : clang_decl->getName()));
 
   // TODO: The caller does the same lookup. Avoid doing it twice.
   auto key = SemIR::ClangDeclKey(clang_decl);

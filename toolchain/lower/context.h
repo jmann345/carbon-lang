@@ -48,12 +48,15 @@ class Context {
   };
 
   // `llvm_context` and `tree_and_subtrees_getters` must be non-null.
-  // `vlog_stream` is optional.
+  // `vlog_stream` is optional. `target_triple` and `data_layout` are for a
+  // module that this creates. The module of `code_generator` keeps the target
+  // that Clang chose.
   explicit Context(
       llvm::LLVMContext* llvm_context,
       llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,
       const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
       clang::CodeGenerator* code_generator, llvm::StringRef module_name,
+      const llvm::Triple& target_triple, const llvm::DataLayout& data_layout,
       int total_ir_count, Lower::OptimizationLevel opt_level,
       bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream);
 

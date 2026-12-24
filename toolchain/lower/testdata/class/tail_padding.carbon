@@ -60,8 +60,10 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'fields.carbon'
 // CHECK:STDOUT: source_filename = "fields.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Padded.val.loc23_28.2 = internal constant <{ i64, i32, [4 x i8] }> <{ i64 1, i32 2, [4 x i8] zeroinitializer }>
+// CHECK:STDOUT: @Padded.val.loc23_28.2 = internal constant { i64, i32 } { i64 1, i32 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CNextOfOuter.Main(ptr %p) #0 !dbg !13 {
@@ -82,7 +84,7 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CAssign.Main(ptr %p) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc23_28.1.assign.temp = alloca <{ i64, i32, [4 x i8] }>, align 8, !dbg !33
+// CHECK:STDOUT:   %.loc23_28.1.assign.temp = alloca { i64, i32 }, align 8, !dbg !33
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.1.assign.temp), !dbg !33
 // CHECK:STDOUT:   %.loc23_45.3.a = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 0, !dbg !34
 // CHECK:STDOUT:   %.loc23_45.6.b = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 8, !dbg !34
@@ -136,13 +138,15 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'constant.carbon'
 // CHECK:STDOUT: source_filename = "constant.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @array.loc10_6.2 = internal constant [2 x <{ i64, i32, [4 x i8] }>] [<{ i64, i32, [4 x i8] }> <{ i64 1, i32 2, [4 x i8] zeroinitializer }>, <{ i64, i32, [4 x i8] }> <{ i64 3, i32 4, [4 x i8] zeroinitializer }>]
+// CHECK:STDOUT: @array.loc10_6.2 = internal constant [2 x { i64, i32 }] [{ i64, i32 } { i64 1, i32 2 }, { i64, i32 } { i64 3, i32 4 }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeArray.Main(ptr %p) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_6.1.assign.temp = alloca [2 x <{ i64, i32, [4 x i8] }>], align 8, !dbg !43
+// CHECK:STDOUT:   %.loc10_6.1.assign.temp = alloca [2 x { i64, i32 }], align 8, !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_6.1.assign.temp), !dbg !43
 // CHECK:STDOUT:   %.loc10_43.2.array.index = getelementptr inbounds i8, ptr %.loc10_6.1.assign.temp, i64 0, !dbg !44
 // CHECK:STDOUT:   %.loc10_24.3.a = getelementptr inbounds nuw i8, ptr %.loc10_43.2.array.index, i64 0, !dbg !45
@@ -189,25 +193,27 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'one_field.carbon'
 // CHECK:STDOUT: source_filename = "one_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define <{ i264, [28 x i8] }> @_CMakeStruct.Main(i264 %n) #0 !dbg !58 {
+// CHECK:STDOUT: define <{ i264, [16 x i8] }> @_CMakeStruct.Main(i264 %n) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_72.2.struct.init = insertvalue <{ i264, [28 x i8] }> poison, i264 %n, 0, !dbg !64
-// CHECK:STDOUT:   ret <{ i264, [28 x i8] }> %.loc5_72.2.struct.init, !dbg !65
+// CHECK:STDOUT:   %.loc5_72.2.struct.init = insertvalue <{ i264, [16 x i8] }> poison, i264 %n, 0, !dbg !64
+// CHECK:STDOUT:   ret <{ i264, [16 x i8] }> %.loc5_72.2.struct.init, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i264 @_CGet.Main(<{ i264, [28 x i8] }> %s) #0 !dbg !67 {
+// CHECK:STDOUT: define i264 @_CGet.Main(<{ i264, [16 x i8] }> %s) #0 !dbg !67 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6_59.a = extractvalue <{ i264, [28 x i8] }> %s, 0, !dbg !72
+// CHECK:STDOUT:   %.loc6_59.a = extractvalue <{ i264, [16 x i8] }> %s, 0, !dbg !72
 // CHECK:STDOUT:   ret i264 %.loc6_59.a, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define <{ i264, [28 x i8] }> @_CMakeConstant.Main() #0 !dbg !75 {
+// CHECK:STDOUT: define <{ i264, [16 x i8] }> @_CMakeConstant.Main() #0 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret <{ i264, [28 x i8] }> <{ i264 5, [28 x i8] zeroinitializer }>, !dbg !78
+// CHECK:STDOUT:   ret <{ i264, [16 x i8] }> <{ i264 5, [16 x i8] zeroinitializer }>, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

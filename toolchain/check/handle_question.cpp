@@ -135,8 +135,9 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 }
 
 // Appends to `pending` the objects that `operand_ids` have made: the operands
-// that are initializing expressions, or can be in a specific, and such elements
-// of literals. Leaves out an object whose destruction does nothing.
+// that are initializing expressions, or can be in a specific, such elements of
+// literals, and such an object that a method is bound to. Leaves out an object
+// whose destruction does nothing.
 static auto AppendPendingObjects(Context& context,
                                  llvm::ArrayRef<SemIR::InstId> operand_ids,
                                  SemIR::InstId lhs_id,
@@ -152,6 +153,11 @@ static auto AppendPendingObjects(Context& context,
           llvm::reverse(context.inst_blocks().Get(literal->elements_id)));
       continue;
     }
+    if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+            context.sem_ir(), inst_id, SemIR::SpecificId::None)) {
+      worklist.push_back(bound_method->object_id);
+      continue;
+    }
     auto category = SemIR::GetExprCategory(context.sem_ir(), inst_id);
     if (category == SemIR::ExprCategory::Dependent ||
         (SemIR::IsInitializerCategory(category) &&
@@ -162,21 +168,6 @@ static auto AppendPendingObjects(Context& context,
       pending.push_back({.init_id = inst_id, .lhs_id = lhs_id});
     }
   }
-}
-
-// Returns the object that the callee of an open call is bound to, or `None`. A
-// compound member access, as in `Make().(Interface.Method)(x?)`, does not
-// convert the object, unlike `Make().Method(x?)`.
-static auto GetBoundObject(Context& context, SemIR::InstId callee_id)
-    -> SemIR::InstId {
-  if (auto splice = context.insts().TryGetAs<SemIR::SpliceInst>(callee_id)) {
-    auto access = context.insts().TryGetAs<SemIR::CompoundMemberAccessAction>(
-        splice->inst_id);
-    return access ? SemIR::InstId(access->base_id) : SemIR::InstId::None;
-  }
-  auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
-      context.sem_ir(), callee_id, SemIR::SpecificId::None);
-  return bound_method ? bound_method->object_id : SemIR::InstId::None;
 }
 
 // Describes the early return of the `?` that is being checked. An expression
@@ -216,11 +207,9 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
       case Parse::NodeKind::StructLiteralStart:
       case Parse::NodeKind::TupleLiteralStart: {
         auto& node = open_nodes.emplace_back(OpenNode{.kind = kind});
-        if (kind == Parse::NodeKind::CallExprStart) {
-          if (auto object_id = GetBoundObject(context, inst_id);
-              object_id.has_value()) {
-            node.operand_ids.push_back(object_id);
-          }
+        // The callee of a call can hold an object too.
+        if (inst_id.has_value()) {
+          node.operand_ids.push_back(inst_id);
         }
         llvm::append_range(
             node.operand_ids,

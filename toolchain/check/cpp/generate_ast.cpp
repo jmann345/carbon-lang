@@ -867,7 +867,14 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
+    // The answer is a use at the C++ code, or at the class if no C++ is being
+    // parsed.
+    auto& parser = context_->cpp_context()->parser();
+    auto loc_id = parser.getCurToken().is(clang::tok::eof)
+                      ? SemIR::LocId(class_info.first_decl_id())
+                      : GetCurrentCppLocId();
+    if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
+                                      class_type)) {
       class_decl->addDecl(
           ExportDestructorToCpp(*context_, class_info, class_decl));
     }

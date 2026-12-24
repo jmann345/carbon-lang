@@ -217,29 +217,6 @@ auto ScopeStack::PopTo(ScopeIndex index, bool check_unused) -> void {
                PeekIndex());
 }
 
-auto ScopeStack::MergeTopScopeIntoGrandparentAndPop() -> void {
-  CARBON_CHECK(scope_stack_.size() >= 3);
-  auto& grandparent = scope_stack_[scope_stack_.size() - 3];
-  auto& parent = scope_stack_[scope_stack_.size() - 2];
-  auto& current = scope_stack_[scope_stack_.size() - 1];
-
-  CARBON_CHECK(current.num_names == 0);
-  CARBON_CHECK(grandparent.cleanup_scope_kind != CleanupScopeKind::None &&
-               parent.cleanup_scope_kind == CleanupScopeKind::Owned &&
-               current.cleanup_scope_kind == CleanupScopeKind::Owned);
-
-  // NOLINTNEXTLINE(readability-qualified-auto)
-  auto new_mid =
-      std::rotate(destroy_id_stack_.begin() + parent.cleanup_scope_depth.index,
-                  destroy_id_stack_.begin() + current.cleanup_scope_depth.index,
-                  destroy_id_stack_.end());
-  parent.cleanup_scope_depth =
-      CleanupScopeDepth(new_mid - destroy_id_stack_.begin());
-  current.cleanup_scope_depth = CleanupScopeDepth(destroy_id_stack_.size());
-
-  Pop();
-}
-
 auto ScopeStack::MarkUsed(SemIR::NameId name_id, SemIR::LocId loc_id,
                           bool is_reachable) -> void {
   auto& lexical_results = lexical_lookup_.Get(name_id);

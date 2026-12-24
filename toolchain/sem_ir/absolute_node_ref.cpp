@@ -4,29 +4,18 @@
 
 #include "toolchain/sem_ir/absolute_node_ref.h"
 
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 
 namespace Carbon::SemIR {
 
-// Follows an imported instruction location to find the sequence of import
-// locations and the ultimately imported location.
-static auto FollowImportRef(
-    llvm::SmallVector<AbsoluteNodeRef>& absolute_node_refs,
-    const File*& cursor_ir, InstId& cursor_inst_id,
-    ImportIRInstId import_ir_inst_id) -> bool {
-  auto import_ir_inst = cursor_ir->import_ir_insts().Get(import_ir_inst_id);
-  if (import_ir_inst.ir_id() == ImportIRId::Cpp) {
-    absolute_node_refs.push_back(
-        AbsoluteNodeRef(cursor_ir, import_ir_inst.clang_source_loc_id()));
-    return true;
-  }
-
-  const auto& import_ir = cursor_ir->import_irs().Get(import_ir_inst.ir_id());
-  CARBON_CHECK(import_ir.decl_id.has_value(),
-               "If we get `None` locations here, we may need to more "
-               "thoroughly track ImportDecls.");
-
-  auto import_loc_id = cursor_ir->insts().GetCanonicalLocId(import_ir.decl_id);
+// Adds the location of the `import` for `import_ir`, which is one of the
+// imports of `file`.
+static auto AddImportLoc(llvm::SmallVector<AbsoluteNodeRef>& absolute_node_refs,
+                         const File* file, const ImportIR& import_ir) -> void {
+  auto import_loc_id = file->insts().GetCanonicalLocId(import_ir.decl_id);
   switch (import_loc_id.kind()) {
     case LocId::Kind::None:
       break;
@@ -35,9 +24,9 @@ static auto FollowImportRef(
       // For implicit imports, we need to unravel the location a little
       // further.
       auto implicit_import_ir_inst =
-          cursor_ir->import_ir_insts().Get(import_loc_id.import_ir_inst_id());
+          file->import_ir_insts().Get(import_loc_id.import_ir_inst_id());
       const auto& implicit_ir =
-          cursor_ir->import_irs().Get(implicit_import_ir_inst.ir_id());
+          file->import_irs().Get(implicit_import_ir_inst.ir_id());
       auto implicit_loc_id = implicit_ir.sem_ir->insts().GetCanonicalLocId(
           implicit_import_ir_inst.inst_id());
       CARBON_CHECK(implicit_loc_id.kind() == LocId::Kind::NodeId,
@@ -53,9 +42,74 @@ static auto FollowImportRef(
     case LocId::Kind::NodeId: {
       // For imports in the current file, the location is simple.
       absolute_node_refs.push_back(
-          AbsoluteNodeRef(cursor_ir, import_loc_id.node_id()));
+          AbsoluteNodeRef(file, import_loc_id.node_id()));
       break;
     }
+  }
+}
+
+// Adds the locations of the `import`s through which `file` reaches `target`, a
+// file that it doesn't import itself. There is one in each file on the shortest
+// way, starting with `file`.
+static auto AddIndirectImportLocs(
+    llvm::SmallVector<AbsoluteNodeRef>& absolute_node_refs, const File* file,
+    const File* target) -> void {
+  struct Step {
+    const File* file;
+    const ImportIR* import_ir;
+    // The index of the step that leads to `file`, or -1 for the first one.
+    int previous;
+  };
+  llvm::SmallVector<Step> steps;
+  llvm::SmallPtrSet<const File*, 16> seen = {file};
+  auto add_imports = [&](const File* from, int previous) {
+    for (const auto& import_ir : from->import_irs().values()) {
+      if (import_ir.decl_id.has_value() && import_ir.sem_ir &&
+          seen.insert(import_ir.sem_ir).second) {
+        steps.push_back(
+            {.file = from, .import_ir = &import_ir, .previous = previous});
+      }
+    }
+  };
+
+  add_imports(file, -1);
+  int last = 0;
+  while (last < static_cast<int>(steps.size()) &&
+         steps[last].import_ir->sem_ir != target) {
+    add_imports(steps[last].import_ir->sem_ir, last);
+    ++last;
+  }
+  if (last == static_cast<int>(steps.size())) {
+    return;
+  }
+
+  llvm::SmallVector<Step> path;
+  for (int i = last; i >= 0; i = steps[i].previous) {
+    path.push_back(steps[i]);
+  }
+  for (const auto& step : llvm::reverse(path)) {
+    AddImportLoc(absolute_node_refs, step.file, *step.import_ir);
+  }
+}
+
+// Follows an imported instruction location to find the sequence of import
+// locations and the ultimately imported location.
+static auto FollowImportRef(
+    llvm::SmallVector<AbsoluteNodeRef>& absolute_node_refs,
+    const File*& cursor_ir, InstId& cursor_inst_id,
+    ImportIRInstId import_ir_inst_id) -> bool {
+  auto import_ir_inst = cursor_ir->import_ir_insts().Get(import_ir_inst_id);
+  if (import_ir_inst.ir_id() == ImportIRId::Cpp) {
+    absolute_node_refs.push_back(
+        AbsoluteNodeRef(cursor_ir, import_ir_inst.clang_source_loc_id()));
+    return true;
+  }
+
+  const auto& import_ir = cursor_ir->import_irs().Get(import_ir_inst.ir_id());
+  if (import_ir.decl_id.has_value()) {
+    AddImportLoc(absolute_node_refs, cursor_ir, import_ir);
+  } else {
+    AddIndirectImportLocs(absolute_node_refs, cursor_ir, import_ir.sem_ir);
   }
 
   cursor_ir = import_ir.sem_ir;

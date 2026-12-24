@@ -58,6 +58,35 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
     -   If a workaround requires a multi-paragraph explanation for why
         surprising code is safe, simplify or fix the root cause instead.
 
+## What the Reviews Find
+
+24 of the 40 Code Reviews of the pull requests 215 to 252 ended in `REVISE`.
+Nearly all of the blockers have one of three shapes:
+
+1.  **An axis that nobody varied.** It is not the number of programs: PR 245 ran
+    1,370 of them, with 44 kinds of declarations in Carbon, and PR 249 ran 360.
+    But 245 always used the name in the same few ways in C++, and no class in
+    249 had a field with a protected constructor. The reviewer varied that. So
+    list the axes first, from what the code can meet: what is declared, how it
+    is used, where from, what its parts are, what the other language does with
+    it. PR 252, the successor of 245, took the kinds of C++ name lookup as its
+    axis, and 103 uses find what both reviews of 245 had found.
+2.  **Two pieces of code that have to agree.** The orphan check and impl lookup
+    (PR 243), a filter in front of the importer and the importer (PR 220), the
+    key of a variable and its identity (PR 238). Let them share one function. A
+    function that predicts what another part will do is a defect.
+3.  **A flag for who asks, where the question is what for.** PR 231 set a flag
+    while it completed a class itself, and Clang made the same lookup on its
+    own. Ask for the state that decides, in one place.
+
+A generated program that fails on `trunk` and on the head proves nothing until
+you have read its error. In PR 238, 48 of 124 never compiled because of a slip
+in the generator, and these were all the programs of one axis.
+
+An error that is new needs the most care: it rejects what somebody else wrote.
+If the check can't be sure, keep the answer of `trunk` (PR 243), with a `TODO`
+and a known-failure program for what stays wrong.
+
 ## Toolchain & Harness Gotchas
 
 -   **`Core.PrintStr` does not link under `compile` + `link`.** Its body lives

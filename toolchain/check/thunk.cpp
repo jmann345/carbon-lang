@@ -13,6 +13,7 @@
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/deferred_definition_worklist.h"
 #include "toolchain/check/diagnostic_helpers.h"
+#include "toolchain/check/eval.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/import_ref.h"
@@ -281,12 +282,12 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
   }
   const auto& callee = context.functions().Get(callee_function->function_id);
   const auto& signature = context.functions().Get(thunk_info.signature_id);
-  if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None ||
-      signature.evaluation_mode != SemIR::Function::EvaluationMode::None) {
+  if (IsEvaluatedDuringCompilation(context.sem_ir(), callee) ||
+      IsEvaluatedDuringCompilation(context.sem_ir(), signature)) {
     // TODO: The type can differ here too. But a call to the callee can be
     // constant, and the thunk often can't run during compilation: its callee
-    // may be no `eval` function, and the conversion from `i32` to `i64` is
-    // none.
+    // may be a function that only runs at runtime, and so is the conversion
+    // from `i32` to `i64`.
     return false;
   }
   auto form_id =

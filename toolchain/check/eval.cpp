@@ -3145,6 +3145,13 @@ static auto ReplaceCallArgsFieldWithConstantValue(
   return IsConstantOrError(*phase);
 }
 
+auto IsEvaluatedDuringCompilation(const SemIR::File& sem_ir,
+                                  const SemIR::Function& function) -> bool {
+  return function.evaluation_mode != SemIR::Function::EvaluationMode::None ||
+         function.GetBuiltinFunctionKind(sem_ir) !=
+             SemIR::BuiltinFunctionKind::None;
+}
+
 // Makes a constant for a call instruction.
 static auto MakeConstantForCall(EvalContext& eval_context,
                                 SemIR::InstId source_inst_id,
@@ -3197,10 +3204,8 @@ static auto MakeConstantForCall(EvalContext& eval_context,
       builtin_kind =
           local_function->GetBuiltinFunctionKind(eval_context.local_ir());
       evaluation_mode = local_function->evaluation_mode;
-      // Calls to builtins and to `eval` or `musteval` functions might be
-      // constant.
-      if (builtin_kind == SemIR::BuiltinFunctionKind::None &&
-          evaluation_mode == SemIR::Function::EvaluationMode::None) {
+      if (!IsEvaluatedDuringCompilation(eval_context.local_ir(),
+                                        *local_function)) {
         return SemIR::ConstantId::NotConstant;
       }
     } else {

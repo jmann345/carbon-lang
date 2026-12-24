@@ -47,6 +47,8 @@ fn GenericI32(p: i32*, q: i32*) -> bool { return Same(p, q); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic.carbon'
 // CHECK:STDOUT: source_filename = "generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -59,6 +61,8 @@ fn GenericI32(p: i32*, q: i32*) -> bool { return Same(p, q); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'owner.carbon'
 // CHECK:STDOUT: source_filename = "owner.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @"_CEqual.6b633cf020343e69:EqWith.476714daeda86b05.Core"(ptr %self, ptr %other) #0 !dbg !12 {
@@ -112,6 +116,8 @@ fn GenericI32(p: i32*, q: i32*) -> bool { return Same(p, q); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CGenericC.Main(ptr %p, ptr %q) #0 !dbg !36 {

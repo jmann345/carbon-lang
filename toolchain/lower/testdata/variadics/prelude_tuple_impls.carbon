@@ -74,6 +74,8 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy_op.carbon'
 // CHECK:STDOUT: source_filename = "copy_op.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i32, i32, i32, i32 }) %return, ptr %t) #0 !dbg !10 {
@@ -130,6 +132,8 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'eq.carbon'
 // CHECK:STDOUT: source_filename = "eq.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !37 {
@@ -207,6 +211,8 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic_elements.carbon'
 // CHECK:STDOUT: source_filename = "generic_elements.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !74 {
@@ -496,6 +502,8 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy_class_element.carbon'
 // CHECK:STDOUT: source_filename = "copy_class_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CSink.Main(i32)
 // CHECK:STDOUT:
@@ -567,6 +575,8 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'eq_wider_facet.carbon'
 // CHECK:STDOUT: source_filename = "eq_wider_facet.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !233 {

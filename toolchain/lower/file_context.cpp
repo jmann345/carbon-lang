@@ -1298,6 +1298,13 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                         SemIR::SpecificId specific_id,
                                         llvm::GlobalVariable* llvm_vtable)
     -> void {
+  // No object has the vtable of an abstract class, and nothing defines the
+  // functions that it would hold for the `abstract fn`s.
+  const auto& class_info = sem_ir().classes().Get(vtable.class_id);
+  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Abstract) {
+    return;
+  }
+
   llvm_vtable->setLinkage(GetVtableLinkage(vtable));
 
   auto* i32_type = llvm::IntegerType::getInt32Ty(llvm_context());

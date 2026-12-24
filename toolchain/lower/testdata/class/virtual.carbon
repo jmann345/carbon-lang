@@ -212,6 +212,29 @@ fn Use() {
   p->F({});
 }
 
+// --- abstract_base.carbon
+
+library "[[@TEST_NAME]]";
+
+// No object has the vtable of an abstract class, so it is not defined.
+abstract class AbstractBase {
+  abstract fn Fn(self);
+  virtual fn Other(self);
+}
+
+class Final {
+  extend base: AbstractBase;
+  override fn Fn(unused self) { }
+}
+
+fn Make() -> Final {
+  return {.base = {}};
+}
+
+fn Use(p: AbstractBase*) {
+  p->Fn();
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'classes.carbon'
 // CHECK:STDOUT: source_filename = "classes.carbon"
@@ -983,4 +1006,93 @@ fn Use() {
 // CHECK:STDOUT: !230 = !DILocation(line: 25, column: 3, scope: !221)
 // CHECK:STDOUT: !231 = !DILocation(line: 25, column: 8, scope: !221)
 // CHECK:STDOUT: !232 = !DILocation(line: 22, column: 1, scope: !221)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'abstract_base.carbon'
+// CHECK:STDOUT: source_filename = "abstract_base.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @"_CAbstractBase.Main.$vtable" = external unnamed_addr constant [2 x i32]
+// CHECK:STDOUT: @"_CFinal.Main.$vtable" = unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CFn:thunk:AbstractBase.Main:Final.Main" to i64), i64 ptrtoint (ptr @"_CFinal.Main.$vtable" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_COther.AbstractBase.Main to i64), i64 ptrtoint (ptr @"_CFinal.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @Final.val.loc16_21.5 = internal constant { { ptr } } zeroinitializer
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CFn.AbstractBase.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_COther.AbstractBase.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CFn.Final.Main(ptr %self) #0 !dbg !235 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !238
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CFn:thunk:AbstractBase.Main:Final.Main"(ptr %self) #1 !dbg !240 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CFn.Final.Main(ptr %self), !dbg !243
+// CHECK:STDOUT:   ret void, !dbg !243
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CMake.Main(ptr sret({ { ptr } }) %return) #0 !dbg !245 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16_21.2.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !248
+// CHECK:STDOUT:   %.loc16_20.2.vptr = getelementptr inbounds nuw i8, ptr %.loc16_21.2.base, i64 0, !dbg !249
+// CHECK:STDOUT:   %.loc16_21.6.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !248
+// CHECK:STDOUT:   %.loc16_21.7.vptr = getelementptr inbounds nuw i8, ptr %.loc16_21.6.base, i64 0, !dbg !248
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Final.val.loc16_21.5, i64 8, i1 false), !dbg !248
+// CHECK:STDOUT:   store ptr @"_CFinal.Main.$vtable", ptr %.loc16_21.7.vptr, align 8, !dbg !248
+// CHECK:STDOUT:   ret void, !dbg !250
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CUse.Main(ptr %p) #0 !dbg !251 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %AbstractBase.Fn.call.vtable = load ptr, ptr %p, align 8, !dbg !254
+// CHECK:STDOUT:   %AbstractBase.Fn.call = call ptr @llvm.load.relative.i32(ptr %AbstractBase.Fn.call.vtable, i32 0), !dbg !254
+// CHECK:STDOUT:   call void %AbstractBase.Fn.call(ptr %p), !dbg !254
+// CHECK:STDOUT:   ret void, !dbg !255
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
+// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #3
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!234}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !22 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !23 = !{null, !22}
+// CHECK:STDOUT: !24 = !DISubroutineType(types: !23)
+// CHECK:STDOUT: !65 = !{!22}
+// CHECK:STDOUT: !66 = !DISubroutineType(types: !65)
+// CHECK:STDOUT: !233 = !DIFile(filename: "abstract_base.carbon", directory: "")
+// CHECK:STDOUT: !234 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !233, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !235 = distinct !DISubprogram(name: "Fn", linkageName: "_CFn.Final.Main", scope: null, file: !233, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !234, retainedNodes: !239)
+// CHECK:STDOUT: !236 = !DILocalVariable(arg: 1, scope: !235, type: !22)
+// CHECK:STDOUT: !238 = !DILocation(line: 12, column: 3, scope: !235)
+// CHECK:STDOUT: !239 = !{!236}
+// CHECK:STDOUT: !240 = distinct !DISubprogram(name: "Fn", linkageName: "_CFn:thunk:AbstractBase.Main:Final.Main", scope: null, file: !233, line: 12, type: !24, spFlags: DISPFlagDefinition, unit: !234, retainedNodes: !244)
+// CHECK:STDOUT: !241 = !DILocalVariable(arg: 1, scope: !240, type: !22)
+// CHECK:STDOUT: !243 = !DILocation(line: 12, column: 3, scope: !240)
+// CHECK:STDOUT: !244 = !{!241}
+// CHECK:STDOUT: !245 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main", scope: null, file: !233, line: 15, type: !66, spFlags: DISPFlagDefinition, unit: !234)
+// CHECK:STDOUT: !248 = !DILocation(line: 16, column: 10, scope: !245)
+// CHECK:STDOUT: !249 = !DILocation(line: 16, column: 19, scope: !245)
+// CHECK:STDOUT: !250 = !DILocation(line: 16, column: 3, scope: !245)
+// CHECK:STDOUT: !251 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !233, line: 19, type: !24, spFlags: DISPFlagDefinition, unit: !234, retainedNodes: !256)
+// CHECK:STDOUT: !252 = !DILocalVariable(arg: 1, scope: !251, type: !22)
+// CHECK:STDOUT: !254 = !DILocation(line: 20, column: 3, scope: !251)
+// CHECK:STDOUT: !255 = !DILocation(line: 19, column: 1, scope: !251)
+// CHECK:STDOUT: !256 = !{!252}
 // CHECK:STDOUT:

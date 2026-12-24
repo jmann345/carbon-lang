@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Classes: Interop / C++ interop — accessing Carbon classes from C++
+// CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
@@ -34,7 +34,7 @@ class B {
   }
   var p: Middle*;
 }
-fn MakeB(i: i32) -> B.Middle.Deep.Deepest { return {.i = i}; }
+fn MakeFromB(i: i32) -> B.Middle.Deep.Deepest { return {.i = i}; }
 
 base class C {
   class Middle {
@@ -42,7 +42,7 @@ base class C {
   }
   virtual fn F(unused self: Self, unused m: Middle*) -> i32 { return 0; }
 }
-fn MakeC(i: i32) -> C.Middle.Deep.Deepest { return {.i = i}; }
+fn MakeFromC(i: i32) -> C.Middle.Deep.Deepest { return {.i = i}; }
 
 class D {
   class Middle {
@@ -50,14 +50,14 @@ class D {
   }
   var p: Middle*;
 }
-fn MakeD(i: i32) -> D.Middle.Deep.Deepest { return {.i = i}; }
+fn MakeFromD(i: i32) -> D.Middle.Deep.Deepest { return {.i = i}; }
 
 inline Cpp '''c++
-int UseB() { return Carbon::MakeB(7).i; }
-int UseC() { return Carbon::MakeC(8).i; }
+int UseB() { return Carbon::MakeFromB(7).i; }
+int UseC() { return Carbon::MakeFromC(8).i; }
 // Here C++ uses the outermost class first.
 static_assert(sizeof(Carbon::D) == sizeof(void*));
-int UseD() { return Carbon::MakeD(9).i; }
+int UseD() { return Carbon::MakeFromD(9).i; }
 ''';
 
 fn Run() -> i32 {

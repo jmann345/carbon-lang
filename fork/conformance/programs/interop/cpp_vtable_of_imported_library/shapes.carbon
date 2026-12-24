@@ -7,7 +7,9 @@ library "shapes";
 import Cpp inline '''c++
 #include <string>
 
-// The position of a macro's expansion is behind that of all included sources.
+// The position of a macro's expansion is behind that of all included sources. So
+// it does not exist in the sources of the other file, which Clang checks in a
+// build with assertions.
 #define POLYGON(Name, N)                      \
   struct Name {                               \
     virtual int Sides() const { return N; }   \

@@ -87,7 +87,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !29
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !44
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.C.Main"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %this1) #4
@@ -108,22 +108,47 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT:   ret void, !dbg !19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #3 !dbg !21 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.67cec17de39a1956:core.SubobjectDestroy.Core"(ptr %self) #4 !dbg !21 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %self), !dbg !23
+// CHECK:STDOUT:   %.1.d = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !23
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %.1.d), !dbg !23
 // CHECK:STDOUT:   ret void, !dbg !23
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.08d9e38b928ba575:core.SubobjectDestroy.Core"(ptr %self) #4 !dbg !25 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.1.d = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !27
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %.1.d), !dbg !27
+// CHECK:STDOUT:   ret void, !dbg !27
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #3 !dbg !29 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %self), !dbg !31
+// CHECK:STDOUT:   ret void, !dbg !31
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %t) #4 !dbg !33 {
+// CHECK:STDOUT:   call void @"_COp.D.Main:DestroyImpl.Core"(ptr %t), !dbg !36
+// CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !33
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !48
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.D.Main"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ba6567d6c659b121, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -132,11 +157,12 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: attributes #4 = { nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!13}
-// CHECK:STDOUT: !llvm.module.flags = !{!34, !35, !36, !37, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!40}
+// CHECK:STDOUT: !llvm.module.flags = !{!49, !50, !51, !52, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!55}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !4 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !12 = !DIFile(filename: "field.carbon", directory: "")
 // CHECK:STDOUT: !13 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !12, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !14 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
@@ -146,24 +172,37 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: !18 = !DILocalVariable(arg: 1, scope: !17, type: !14)
 // CHECK:STDOUT: !19 = !DILocation(line: 5, column: 1, scope: !17)
 // CHECK:STDOUT: !20 = !{!18}
-// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.C.Main", scope: null, file: !12, line: 11, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !24)
+// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "Op", linkageName: "_COp.67cec17de39a1956:core.SubobjectDestroy.Core", scope: null, file: !12, line: 21, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !24)
 // CHECK:STDOUT: !22 = !DILocalVariable(arg: 1, scope: !21, type: !14)
-// CHECK:STDOUT: !23 = !DILocation(line: 11, column: 1, scope: !21)
+// CHECK:STDOUT: !23 = !DILocation(line: 21, column: 23, scope: !21)
 // CHECK:STDOUT: !24 = !{!22}
-// CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{!"any pointer", !26, i64 0}
-// CHECK:STDOUT: !28 = !{!"p1 _ZTSN6Carbon4Main1CE", !27, i64 0}
-// CHECK:STDOUT: !29 = !{!28, !28, i64 0}
-// CHECK:STDOUT: !32 = !{!"p1 _ZTSN6Carbon4Main1DE", !27, i64 0}
-// CHECK:STDOUT: !33 = !{!32, !32, i64 0}
-// CHECK:STDOUT: !34 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !35 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !36 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !37 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !38 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !39 = !{!"__libc_errno", !38, i64 0}
-// CHECK:STDOUT: !40 = !{!39, !38, i64 0}
+// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "Op", linkageName: "_COp.08d9e38b928ba575:core.SubobjectDestroy.Core", scope: null, file: !12, line: 21, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !28)
+// CHECK:STDOUT: !26 = !DILocalVariable(arg: 1, scope: !25, type: !14)
+// CHECK:STDOUT: !27 = !DILocation(line: 21, column: 23, scope: !25)
+// CHECK:STDOUT: !28 = !{!26}
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.C.Main", scope: null, file: !12, line: 11, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !32)
+// CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !14)
+// CHECK:STDOUT: !31 = !DILocation(line: 11, column: 1, scope: !29)
+// CHECK:STDOUT: !32 = !{!30}
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ba6567d6c659b121", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !39)
+// CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !14)
+// CHECK:STDOUT: !36 = !DILocation(line: 29, column: 5, scope: !33)
+// CHECK:STDOUT: !38 = !DILocation(line: 28, column: 1, scope: !33)
+// CHECK:STDOUT: !39 = !{!34}
+// CHECK:STDOUT: !40 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !41 = !{!"omnipotent char", !40, i64 0}
+// CHECK:STDOUT: !42 = !{!"any pointer", !41, i64 0}
+// CHECK:STDOUT: !43 = !{!"p1 _ZTSN6Carbon4Main1CE", !42, i64 0}
+// CHECK:STDOUT: !44 = !{!43, !43, i64 0}
+// CHECK:STDOUT: !47 = !{!"p1 _ZTSN6Carbon4Main1DE", !42, i64 0}
+// CHECK:STDOUT: !48 = !{!47, !47, i64 0}
+// CHECK:STDOUT: !49 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !50 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !51 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !52 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !53 = !{!"int", !41, i64 0}
+// CHECK:STDOUT: !54 = !{!"__libc_errno", !53, i64 0}
+// CHECK:STDOUT: !55 = !{!54, !53, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'base.carbon'
@@ -194,7 +233,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !29
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !44
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.C.Main"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 dereferenceable(1) %this1) #4
@@ -209,24 +248,24 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: declare void @"_COp.C.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.B.Main"(ptr %self) #3 !dbg !43 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.B.Main"(ptr %self) #3 !dbg !58 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.B.Main:DestroyImpl.Core"(ptr %self), !dbg !45
-// CHECK:STDOUT:   ret void, !dbg !45
+// CHECK:STDOUT:   call void @"_COp.B.Main:DestroyImpl.Core"(ptr %self), !dbg !60
+// CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #3 !dbg !47 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #3 !dbg !62 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %self), !dbg !49
-// CHECK:STDOUT:   ret void, !dbg !49
+// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %self), !dbg !64
+// CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 dereferenceable(1) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !53
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !68
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.B.Main"(ptr noundef nonnull align 1 dereferenceable(1) %this1)
 // CHECK:STDOUT:   ret void
@@ -238,37 +277,37 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: attributes #3 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #4 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!42}
-// CHECK:STDOUT: !llvm.module.flags = !{!34, !35, !36, !37, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!40}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!57}
+// CHECK:STDOUT: !llvm.module.flags = !{!49, !50, !51, !52, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!55}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !14 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !15 = !{null, !14}
 // CHECK:STDOUT: !16 = !DISubroutineType(types: !15)
-// CHECK:STDOUT: !25 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !26 = !{!"omnipotent char", !25, i64 0}
-// CHECK:STDOUT: !27 = !{!"any pointer", !26, i64 0}
-// CHECK:STDOUT: !28 = !{!"p1 _ZTSN6Carbon4Main1CE", !27, i64 0}
-// CHECK:STDOUT: !29 = !{!28, !28, i64 0}
-// CHECK:STDOUT: !34 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !35 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !36 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !37 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !38 = !{!"int", !26, i64 0}
-// CHECK:STDOUT: !39 = !{!"__libc_errno", !38, i64 0}
-// CHECK:STDOUT: !40 = !{!39, !38, i64 0}
-// CHECK:STDOUT: !41 = !DIFile(filename: "base.carbon", directory: "")
-// CHECK:STDOUT: !42 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !41, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.B.Main", scope: null, file: !41, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !46)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !14)
-// CHECK:STDOUT: !45 = !DILocation(line: 5, column: 1, scope: !43)
-// CHECK:STDOUT: !46 = !{!44}
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.C.Main", scope: null, file: !41, line: 11, type: !16, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !50)
-// CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !14)
-// CHECK:STDOUT: !49 = !DILocation(line: 11, column: 1, scope: !47)
-// CHECK:STDOUT: !50 = !{!48}
-// CHECK:STDOUT: !52 = !{!"p1 _ZTSN6Carbon4Main1BE", !27, i64 0}
-// CHECK:STDOUT: !53 = !{!52, !52, i64 0}
+// CHECK:STDOUT: !40 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !41 = !{!"omnipotent char", !40, i64 0}
+// CHECK:STDOUT: !42 = !{!"any pointer", !41, i64 0}
+// CHECK:STDOUT: !43 = !{!"p1 _ZTSN6Carbon4Main1CE", !42, i64 0}
+// CHECK:STDOUT: !44 = !{!43, !43, i64 0}
+// CHECK:STDOUT: !49 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !50 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !51 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !52 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !53 = !{!"int", !41, i64 0}
+// CHECK:STDOUT: !54 = !{!"__libc_errno", !53, i64 0}
+// CHECK:STDOUT: !55 = !{!54, !53, i64 0}
+// CHECK:STDOUT: !56 = !DIFile(filename: "base.carbon", directory: "")
+// CHECK:STDOUT: !57 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !56, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.B.Main", scope: null, file: !56, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !57, retainedNodes: !61)
+// CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !14)
+// CHECK:STDOUT: !60 = !DILocation(line: 5, column: 1, scope: !58)
+// CHECK:STDOUT: !61 = !{!59}
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.C.Main", scope: null, file: !56, line: 11, type: !16, spFlags: DISPFlagDefinition, unit: !57, retainedNodes: !65)
+// CHECK:STDOUT: !63 = !DILocalVariable(arg: 1, scope: !62, type: !14)
+// CHECK:STDOUT: !64 = !DILocation(line: 11, column: 1, scope: !62)
+// CHECK:STDOUT: !65 = !{!63}
+// CHECK:STDOUT: !67 = !{!"p1 _ZTSN6Carbon4Main1BE", !42, i64 0}
+// CHECK:STDOUT: !68 = !{!67, !67, i64 0}
 // CHECK:STDOUT:

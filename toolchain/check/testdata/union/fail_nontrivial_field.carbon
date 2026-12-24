@@ -84,12 +84,9 @@ union U {
   var w: i32;
 }
 
-// --- todo_fail_tuple_destroy_impl_field.carbon
+// --- fail_tuple_destroy_impl_field.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: This should be an error, as for an array type above. Only impls for
-// classes are looked for, so a destructor that the program declares for a tuple
-// or struct type is ignored here.
 class C { var n: i32; }
 
 impl (C, C) as Core.DestroyImpl {
@@ -97,6 +94,14 @@ impl (C, C) as Core.DestroyImpl {
 }
 
 union U {
+  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_impl_field.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var t: (C, C);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `t` has type `(C, C)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var t: (C, C);
   var w: i32;
 }

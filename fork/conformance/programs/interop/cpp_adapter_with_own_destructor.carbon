@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ takes an adapter with a destructor of its own for an empty class, so it doesn't get the bytes of the object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

@@ -502,6 +502,14 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     name_scope_ids_to_create.push_back(name_scope_id);
     const auto& name_scope = context.name_scopes().Get(name_scope_id);
     if (name_scope.is_imported_package()) {
+      if (name_scope.name_id() ==
+          context.name_scopes().Get(SemIR::NameScopeId::Package).name_id()) {
+        // This is the current package, in a library that the file only imports
+        // through others.
+        name_scope_ids_to_create.pop_back();
+        name_scope_id = SemIR::NameScopeId::Package;
+        continue;
+      }
       // Imported packages are exported as sub-namespaces of `::Carbon`, not of
       // the current package's sub-namespace.
       decl_context = context.cpp_context()->domain().carbon_namespace();

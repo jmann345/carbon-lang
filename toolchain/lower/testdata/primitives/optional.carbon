@@ -60,12 +60,14 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'convert.carbon'
 // CHECK:STDOUT: source_filename = "convert.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CConvert.Main(ptr sret(<{ i32, i1 }>) %return, ptr %o) #0 !dbg !14 {
+// CHECK:STDOUT: define void @_CConvert.Main(ptr sret({ i32, i1 }) %return, ptr %o) #0 !dbg !14 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Optional.HasValue.call = call i1 @_CHasValue.Optional.Core.41e6e6139ccc9470(ptr %o), !dbg !19
 // CHECK:STDOUT:   br i1 %Optional.HasValue.call, label %if.then, label %if.else, !dbg !20
@@ -84,14 +86,14 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CAddOrRemoveConst.Main(i32 %a, i32 %b) #0 !dbg !31 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var.loc11 = alloca <{ i32, i1 }>, align 4, !dbg !36
-// CHECK:STDOUT:   %_.var.loc12 = alloca <{ i32, i1 }>, align 4, !dbg !39
-// CHECK:STDOUT:   %_.var.loc13 = alloca <{ i32, i1 }>, align 4, !dbg !42
-// CHECK:STDOUT:   %_.var.loc14 = alloca <{ i32, i1 }>, align 4, !dbg !45
-// CHECK:STDOUT:   %_.var.loc15 = alloca <{ i32, i1 }>, align 4, !dbg !48
-// CHECK:STDOUT:   %_.var.loc16 = alloca <{ i32, i1 }>, align 4, !dbg !51
-// CHECK:STDOUT:   %_.var.loc17 = alloca <{ i32, i1 }>, align 4, !dbg !54
-// CHECK:STDOUT:   %_.var.loc18 = alloca <{ i32, i1 }>, align 4, !dbg !57
+// CHECK:STDOUT:   %_.var.loc11 = alloca { i32, i1 }, align 4, !dbg !36
+// CHECK:STDOUT:   %_.var.loc12 = alloca { i32, i1 }, align 4, !dbg !39
+// CHECK:STDOUT:   %_.var.loc13 = alloca { i32, i1 }, align 4, !dbg !42
+// CHECK:STDOUT:   %_.var.loc14 = alloca { i32, i1 }, align 4, !dbg !45
+// CHECK:STDOUT:   %_.var.loc15 = alloca { i32, i1 }, align 4, !dbg !48
+// CHECK:STDOUT:   %_.var.loc16 = alloca { i32, i1 }, align 4, !dbg !51
+// CHECK:STDOUT:   %_.var.loc17 = alloca { i32, i1 }, align 4, !dbg !54
+// CHECK:STDOUT:   %_.var.loc18 = alloca { i32, i1 }, align 4, !dbg !57
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc11), !dbg !36
 // CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.8feab84f85a6dbf1"(ptr %_.var.loc11, i32 %a), !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc12), !dbg !39
@@ -173,13 +175,13 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.8feab84f85a6dbf1"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !105 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.8feab84f85a6dbf1"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !105 {
 // CHECK:STDOUT:   call void @"_CConvert.18ea3aa7dd80301d:OptionalAs.e5acd2d275bc1675.Core.d0e2d3ee500af9e6"(ptr %return, i32 %self), !dbg !110
 // CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.d0e2d3ee500af9e6(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !113 {
+// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.d0e2d3ee500af9e6(ptr sret({ i32, i1 }) %return) #0 !dbg !113 {
 // CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr %return), !dbg !116
 // CHECK:STDOUT:   ret void, !dbg !117
 // CHECK:STDOUT: }
@@ -188,43 +190,43 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.99c5159c4c22aad9"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !119 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.99c5159c4c22aad9"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !119 {
 // CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.8feab84f85a6dbf1"(ptr %return, i32 %self), !dbg !124
 // CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !127 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !127 {
 // CHECK:STDOUT:   call void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66"(ptr %return, i32 %self), !dbg !132
 // CHECK:STDOUT:   ret void, !dbg !133
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !135 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !135 {
 // CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr %return, i32 %self), !dbg !140
 // CHECK:STDOUT:   ret void, !dbg !141
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.99c5159c4c22aad9"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !143 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.99c5159c4c22aad9"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !143 {
 // CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.8feab84f85a6dbf1"(ptr %return, i32 %self), !dbg !149
 // CHECK:STDOUT:   ret void, !dbg !150
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.094171784c3464e3"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !152 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.094171784c3464e3"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !152 {
 // CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.99c5159c4c22aad9"(ptr %return, i32 %self), !dbg !158
 // CHECK:STDOUT:   ret void, !dbg !159
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.486dd042fab7a183"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !161 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.486dd042fab7a183"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !161 {
 // CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr %return, i32 %self), !dbg !167
 // CHECK:STDOUT:   ret void, !dbg !168
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.c8b9a3433ffb875a"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !170 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.c8b9a3433ffb875a"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !170 {
 // CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr %return, i32 %self), !dbg !176
 // CHECK:STDOUT:   ret void, !dbg !177
 // CHECK:STDOUT: }
@@ -285,20 +287,20 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.18ea3aa7dd80301d:OptionalAs.e5acd2d275bc1675.Core.d0e2d3ee500af9e6"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !240 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.18ea3aa7dd80301d:OptionalAs.e5acd2d275bc1675.Core.d0e2d3ee500af9e6"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !240 {
 // CHECK:STDOUT:   call void @_CSome.Optional.Core.d0e2d3ee500af9e6(ptr %return, i32 %self), !dbg !246
 // CHECK:STDOUT:   ret void, !dbg !247
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !249 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr sret({ i32, i1 }) %return) #0 !dbg !249 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !256
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !256
 // CHECK:STDOUT:   ret void, !dbg !257
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !258 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !258 {
 // CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !263
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !263
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.2f2e47b9370d6524"(i32 %self), !dbg !263
@@ -347,7 +349,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.d0e2d3ee500af9e6(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !307 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.d0e2d3ee500af9e6(ptr sret({ i32, i1 }) %return, i32 %value) #0 !dbg !307 {
 // CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr %return, i32 %value), !dbg !312
 // CHECK:STDOUT:   ret void, !dbg !313
 // CHECK:STDOUT: }
@@ -359,7 +361,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.8b5a014ea0a9ed6d(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !325 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.8b5a014ea0a9ed6d(ptr sret({ i32, i1 }) %return, i32 %value) #0 !dbg !325 {
 // CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2"(ptr %return, i32 %value), !dbg !330
 // CHECK:STDOUT:   ret void, !dbg !331
 // CHECK:STDOUT: }
@@ -375,7 +377,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !347 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !347 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !356
 // CHECK:STDOUT:   store i32 %self, ptr %value, align 4, !dbg !356
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !358
@@ -390,7 +392,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !371 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !371 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !380
 // CHECK:STDOUT:   %1 = call i32 @"_COp.52b08fd2ad6c3e09:Copy.Core.c1e78edb0fdb70ce"(i32 %self), !dbg !381
 // CHECK:STDOUT:   store i32 %1, ptr %value, align 4, !dbg !380
@@ -681,6 +683,8 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy.carbon'
 // CHECK:STDOUT: source_filename = "copy.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:
@@ -802,6 +806,8 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'copy_pointer.carbon'
 // CHECK:STDOUT: source_filename = "copy_pointer.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:

@@ -49,6 +49,8 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'destroy.carbon'
 // CHECK:STDOUT: source_filename = "destroy.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:
@@ -71,7 +73,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CHold.Main(ptr %t) #0 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %o.var = alloca <{ { i32 }, i1 }>, align 4, !dbg !29
+// CHECK:STDOUT:   %o.var = alloca { { i32 }, i1 }, align 4, !dbg !29
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !29
 // CHECK:STDOUT:   call void @_CSome.Optional.Core.892672be7f5e0f92(ptr %o.var, ptr %t), !dbg !31
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.207182539b05abbd(ptr %o.var), !dbg !29
@@ -129,7 +131,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.892672be7f5e0f92(ptr sret(<{ { i32 }, i1 }>) %return, ptr %value) #0 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.892672be7f5e0f92(ptr sret({ { i32 }, i1 }) %return, ptr %value) #0 !dbg !68 {
 // CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.26d1d7aad5a917e2"(ptr %return, ptr %value), !dbg !73
 // CHECK:STDOUT:   ret void, !dbg !74
 // CHECK:STDOUT: }
@@ -160,7 +162,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.26d1d7aad5a917e2"(ptr sret(<{ { i32 }, i1 }>) %return, ptr %self) #0 !dbg !106 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.26d1d7aad5a917e2"(ptr sret({ { i32 }, i1 }) %return, ptr %self) #0 !dbg !106 {
 // CHECK:STDOUT:   %assign.temp = alloca { i32 }, align 4, !dbg !115
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !115
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !115
@@ -337,6 +339,8 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'get.carbon'
 // CHECK:STDOUT: source_filename = "get.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }

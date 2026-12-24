@@ -177,17 +177,14 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-// Adds cleanups for variables added after `depth`. Delayed actions among them
-// are destroyed by `DestroyTemporariesAction`s, given `value_type_inst_id` and
-// located at `loc_id` if it has a value.
-static auto AddCleanups(
-    Context& context, ScopeStack::CleanupScopeDepth depth,
+// Adds cleanups for `cleanup_ids`, which are in the order in which they were
+// registered. Delayed actions among them are destroyed by
+// `DestroyTemporariesAction`s, given `value_type_inst_id` and located at
+// `loc_id` if it has a value.
+static auto AddCleanupsFor(
+    Context& context, llvm::ArrayRef<SemIR::InstId> cleanup_ids,
     SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
     SemIR::LocId loc_id = SemIR::LocId::None) -> void {
-  // Adding a `DestroyTemporariesAction` changes the instructions of the file,
-  // so the cleanups are copied first.
-  llvm::SmallVector<SemIR::InstId> cleanup_ids(
-      context.scope_stack().GetCleanupsSince(depth));
   // The delayed actions met since the last instruction destroyed, in the order
   // in which their temporaries are destroyed. One `DestroyTemporariesAction`
   // destroys the temporaries of a run of actions.
@@ -210,6 +207,58 @@ static auto AddCleanups(
   if (!action_ids.empty()) {
     AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
                                 loc_id);
+  }
+}
+
+// Adds cleanups for variables added after `depth`; see `AddCleanupsFor`.
+static auto AddCleanups(
+    Context& context, ScopeStack::CleanupScopeDepth depth,
+    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
+    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+  // Adding a `DestroyTemporariesAction` changes the instructions of the file,
+  // so the cleanups are copied first.
+  llvm::SmallVector<SemIR::InstId> cleanup_ids(
+      context.scope_stack().GetCleanupsSince(depth));
+  AddCleanupsFor(context, cleanup_ids, value_type_inst_id, loc_id);
+}
+
+// Adds instructions that destroy the given object. `node_id` is the location of
+// the early return.
+static auto DestroyPendingObject(Context& context, Parse::NodeId node_id,
+                                 PendingObject object) -> void {
+  auto done_block_id = SemIR::InstBlockId::None;
+  if (object.lhs_id.has_value()) {
+    auto is_part_id = AddInst<SemIR::InitIsPartOf>(
+        context, node_id,
+        {.type_id = GetSingletonType(context, SemIR::BoolType::TypeInstId),
+         .init_id = object.init_id,
+         .object_id = object.lhs_id});
+    done_block_id = AddDominatedBlockAndBranchIf(context, node_id, is_part_id);
+    auto destroy_block_id = AddDominatedBlockAndBranch(context, node_id);
+    context.inst_block_stack().Pop();
+    context.inst_block_stack().Push(destroy_block_id);
+    context.region_stack().AddToRegion(destroy_block_id, node_id);
+  }
+
+  // Make a temporary for the object, which registers a cleanup, and destroy it.
+  // Unlike `ConvertToValueOrRefExpr`, this makes one for a type that is passed
+  // by copy.
+  auto depth = context.scope_stack().cleanup_scope_depth();
+  HandleAction<SemIR::ConvertToCategoryAction>(
+      context, SemIR::LocId(object.init_id),
+      context.types().GetTypeInstId(
+          context.insts().Get(object.init_id).type_id()),
+      {.type_id = SemIR::InstType::TypeId,
+       .inst_id = object.init_id,
+       .conversion_kind = SemIR::ConversionTargetKind::ValueOrRef});
+  AddCleanups(context, depth);
+  context.scope_stack().DiscardCleanupsSince(depth);
+
+  if (done_block_id.has_value()) {
+    AddInst<SemIR::Branch>(context, node_id, {.target_id = done_block_id});
+    context.inst_block_stack().Pop();
+    context.inst_block_stack().Push(done_block_id);
+    context.region_stack().AddToRegion(done_block_id, node_id);
   }
 }
 
@@ -381,10 +430,49 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
   AddInst<SemIR::Branch>(context, loc_id, {.target_id = target_id});
 }
 
+auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
+                            const EarlyReturn& early_return, bool before_result)
+    -> void {
+  auto is_excluded = [&](SemIR::InstId inst_id) {
+    int32_t index = context.insts().GetRawIndex(inst_id);
+    return before_result != (index >= early_return.first_part_index &&
+                             index <= early_return.last_index);
+  };
+
+  llvm::SmallVector<SemIR::InstId> cleanup_storage(
+      context.scope_stack().GetCleanupsSince(
+          context.scope_stack().function_cleanup_scope_depth()));
+  llvm::erase_if(cleanup_storage, is_excluded);
+  // A variable whose initializer holds the early return is not complete. Those
+  // of its parts that are initialized are pending objects.
+  for (auto var : context.full_pattern_stack().PeekUninitializedVars()) {
+    llvm::erase(cleanup_storage, var.storage_id);
+  }
+  // An object is destroyed before those that were made before it.
+  llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;
+  for (auto object : llvm::reverse(early_return.pending)) {
+    if (is_excluded(object.init_id)) {
+      continue;
+    }
+    size_t num_before = cleanup_ids.size();
+    while (num_before > 0 &&
+           context.insts().GetRawIndex(cleanup_ids[num_before - 1]) >
+               context.insts().GetRawIndex(object.init_id)) {
+      --num_before;
+    }
+    AddCleanupsFor(context, cleanup_ids.drop_front(num_before));
+    cleanup_ids = cleanup_ids.take_front(num_before);
+    DestroyPendingObject(context, loc_id.node_id(), object);
+  }
+  AddCleanupsFor(context, cleanup_ids);
+}
+
 auto AddReturnInstWithCleanups(Context& context,
-                               SemIR::LocIdAndInst loc_id_and_inst)
+                               SemIR::LocIdAndInst loc_id_and_inst,
+                               const EarlyReturn& early_return)
     -> SemIR::InstId {
-  AddCleanups(context, context.scope_stack().function_cleanup_scope_depth());
+  AddEarlyReturnCleanups(context, loc_id_and_inst.loc_id, early_return,
+                         /*before_result=*/false);
   return AddInst(context, loc_id_and_inst);
 }
 

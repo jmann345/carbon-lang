@@ -146,6 +146,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'default_interfaces.carbon'
 // CHECK:STDOUT: source_filename = "default_interfaces.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CHello.Main() #0 !dbg !18 {
@@ -170,6 +172,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'final_interfaces.carbon'
 // CHECK:STDOUT: source_filename = "final_interfaces.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -182,6 +186,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'default_function.carbon'
 // CHECK:STDOUT: source_filename = "default_function.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !24 {
@@ -229,6 +235,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'default_method.carbon'
 // CHECK:STDOUT: source_filename = "default_method.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer
@@ -306,6 +314,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'default_function_overridden.carbon'
 // CHECK:STDOUT: source_filename = "default_function_overridden.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc9_23.4 = internal constant {} zeroinitializer
@@ -381,6 +391,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'default_method_overridden.carbon'
 // CHECK:STDOUT: source_filename = "default_method_overridden.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc14_15.4 = internal constant {} zeroinitializer
@@ -460,6 +472,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'final_function.carbon'
 // CHECK:STDOUT: source_filename = "final_function.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !108 {
@@ -503,6 +517,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'final_method.carbon'
 // CHECK:STDOUT: source_filename = "final_method.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
 // CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer

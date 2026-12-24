@@ -115,6 +115,8 @@ fn Call() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'first.carbon'
 // CHECK:STDOUT: source_filename = "first.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.3e0.loc15_16.3 = internal constant [3 x i1] [i1 false, i1 true, i1 false]
 // CHECK:STDOUT:
@@ -213,6 +215,8 @@ fn Call() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'min.carbon'
 // CHECK:STDOUT: source_filename = "min.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.9c2.loc14_17.5 = internal constant [2 x i64] [i64 1, i64 2]
 // CHECK:STDOUT:
@@ -306,9 +310,11 @@ fn Call() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'padded_element.carbon'
 // CHECK:STDOUT: source_filename = "padded_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @struct.efc.loc16_26.7 = internal constant <{ i64, i1 }> <{ i64 1, i1 true }>
-// CHECK:STDOUT: @struct.3a2.loc16_26.7 = internal constant <{ i64, i1 }> <{ i64 2, i1 false }>
+// CHECK:STDOUT: @struct.efc.loc16_26.7 = internal constant { i64, i1 } { i64 1, i1 true }
+// CHECK:STDOUT: @struct.3a2.loc16_26.7 = internal constant { i64, i1 } { i64 2, i1 false }
 // CHECK:STDOUT: @.131.loc16_26.7 = internal constant [2 x ptr] [ptr @struct.efc.loc16_26.7, ptr @struct.3a2.loc16_26.7]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CConsume.Main(i64)
@@ -421,9 +427,11 @@ fn Call() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'aggregate_constants.carbon'
 // CHECK:STDOUT: source_filename = "aggregate_constants.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.0c8.loc26_27.6 = internal constant { i64, i64 } { i64 1, i64 2 }
-// CHECK:STDOUT: @struct.loc26_27.6 = internal constant <{ i64, i1 }> <{ i64 3, i1 true }>
+// CHECK:STDOUT: @struct.loc26_27.6 = internal constant { i64, i1 } { i64 3, i1 true }
 // CHECK:STDOUT: @.e66.loc26_27.6 = internal constant { ptr, ptr } { ptr @tuple.0c8.loc26_27.6, ptr @struct.loc26_27.6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CConsume.Main(i64)
@@ -536,6 +544,8 @@ fn Call() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'and_condition.carbon'
 // CHECK:STDOUT: source_filename = "and_condition.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.9c2.loc16_8.5 = internal constant [2 x i64] [i64 1, i64 2]
 // CHECK:STDOUT:

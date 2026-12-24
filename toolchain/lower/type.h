@@ -102,6 +102,12 @@ struct LoweredTypes {
 // Builds the `llvm::Type` and `llvm::DIType` for the given instruction.
 auto BuildType(FileContext& context, SemIR::InstId inst_id) -> LoweredTypes;
 
+// Builds the type of an element in an array of `element_type_id`, which must be
+// complete. This is the lowered type, with explicit tail padding if LLVM gives
+// it less than its object size, which is the distance between two elements.
+auto BuildArrayElementType(FileContext& context, SemIR::TypeId element_type_id)
+    -> llvm::Type*;
+
 }  // namespace Carbon::Lower
 
 #endif  // CARBON_TOOLCHAIN_LOWER_TYPE_H_

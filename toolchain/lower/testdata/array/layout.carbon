@@ -16,9 +16,9 @@ library "[[@TEST_NAME]]";
 fn Check(p: i32*);
 
 fn Test() {
-  // We insert tail padding after each element (including the last) to keep the
-  // array elements properly aligned and to ensure that a past-the-end address
-  // points within the overall object.
+  // Each element has tail padding (including the last), which keeps the array
+  // elements properly aligned and ensures that a past-the-end address points
+  // within the overall object.
   var v: array({.a: ()*, .b: i32}, 3);
   Check(&v[0].b);
   Check(&v[1].b);
@@ -33,13 +33,15 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'element_tail_padding.carbon'
 // CHECK:STDOUT: source_filename = "element_tail_padding.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCheck.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %v.var = alloca [3 x <{ <{ ptr, i32 }>, [4 x i8] }>], align 8, !dbg !31
+// CHECK:STDOUT:   %v.var = alloca [3 x { ptr, i32 }], align 8, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %v.var), !dbg !31
 // CHECK:STDOUT:   %.loc10_13.array.index = getelementptr inbounds i8, ptr %v.var, i64 0, !dbg !33
 // CHECK:STDOUT:   %.loc10_14.b = getelementptr inbounds nuw i8, ptr %.loc10_13.array.index, i64 8, !dbg !33
@@ -81,9 +83,11 @@ var c: array(Core.Int(257), 5) = (1, 2, 3, 4, 5);
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'constant_with_padding.carbon'
 // CHECK:STDOUT: source_filename = "constant_with_padding.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Cc.Main = global [5 x <{ i257, [28 x i8] }>] zeroinitializer
-// CHECK:STDOUT: @array.loc3_1 = internal constant [5 x <{ i257, [28 x i8] }>] [<{ i257, [28 x i8] }> <{ i257 1, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 2, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 3, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 4, [28 x i8] zeroinitializer }>, <{ i257, [28 x i8] }> <{ i257 5, [28 x i8] zeroinitializer }>]
+// CHECK:STDOUT: @_Cc.Main = global [5 x <{ i257, [16 x i8] }>] zeroinitializer
+// CHECK:STDOUT: @array.loc3_1 = internal constant [5 x <{ i257, [16 x i8] }>] [<{ i257, [16 x i8] }> <{ i257 1, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 2, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 3, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 4, [16 x i8] zeroinitializer }>, <{ i257, [16 x i8] }> <{ i257 5, [16 x i8] zeroinitializer }>]
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind

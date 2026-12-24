@@ -119,6 +119,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'plib.carbon'
 // CHECK:STDOUT: source_filename = "plib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @P.val.859 = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT: @_Cgc.Main = constant ptr @P.val.859.gc
@@ -243,6 +245,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'imported_global.carbon'
 // CHECK:STDOUT: source_filename = "imported_global.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @P.val.859 = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT: @const = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
@@ -292,6 +296,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'imported_global_constant.carbon'
 // CHECK:STDOUT: source_filename = "imported_global_constant.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @P.val.859 = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT:
@@ -327,6 +333,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'pt.carbon'
 // CHECK:STDOUT: source_filename = "pt.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Pt.val.loc9_46 = internal constant { i32, i32 } { i32 30, i32 40 }
 // CHECK:STDOUT: @_Corigin.Main = constant ptr @global_init.loc12_25.1.temp
@@ -395,6 +403,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'import_pt.carbon'
 // CHECK:STDOUT: source_filename = "import_pt.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Corigin.Main = external global ptr
 // CHECK:STDOUT:
@@ -430,6 +440,8 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'pair.carbon'
 // CHECK:STDOUT: source_filename = "pair.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @tuple.30c.loc4_46 = internal constant { i32, i32 } { i32 50, i32 60 }
 // CHECK:STDOUT: @global_init.loc8_30.1.temp = internal global { i32, i32 } zeroinitializer, align 4

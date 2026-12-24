@@ -28,6 +28,8 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'range_param_called_array.carbon'
 // CHECK:STDOUT: source_filename = "range_param_called_array.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
@@ -51,7 +53,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %s.var = alloca i32, align 4, !dbg !30
 // CHECK:STDOUT:   %var = alloca i32, align 4, !dbg !34
-// CHECK:STDOUT:   %.0a9.temp = alloca <{ i32, i1 }>, align 4, !dbg !34
+// CHECK:STDOUT:   %.0a9.temp = alloca { i32, i1 }, align 4, !dbg !34
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !30
 // CHECK:STDOUT:   store i32 0, ptr %s.var, align 4, !dbg !30
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %var), !dbg !34
@@ -95,7 +97,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr sret(<{ i32, i1 }>) %return, ptr %self, ptr %cursor) #0 !dbg !64 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNext.Array.f8cad377ed2ce8f7.Core:Iterate.Core.e95ea704d71d0356"(ptr sret({ i32, i1 }) %return, ptr %self, ptr %cursor) #0 !dbg !64 {
 // CHECK:STDOUT:   %1 = load i32, ptr %cursor, align 4, !dbg !71
 // CHECK:STDOUT:   %2 = icmp slt i32 %1, 3, !dbg !71
 // CHECK:STDOUT:   br i1 %2, label %3, label %8, !dbg !72
@@ -174,13 +176,13 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.69bf692e233ad60b(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !146 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.69bf692e233ad60b(ptr sret({ i32, i1 }) %return, i32 %value) #0 !dbg !146 {
 // CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %return, i32 %value), !dbg !151
 // CHECK:STDOUT:   ret void, !dbg !152
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.69bf692e233ad60b(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !154 {
+// CHECK:STDOUT: define linkonce_odr void @_CNone.Optional.Core.69bf692e233ad60b(ptr sret({ i32, i1 }) %return) #0 !dbg !154 {
 // CHECK:STDOUT:   call void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr %return), !dbg !157
 // CHECK:STDOUT:   ret void, !dbg !158
 // CHECK:STDOUT: }
@@ -215,7 +217,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !183 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret({ i32, i1 }) %return, i32 %self) #0 !dbg !183 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !192
 // CHECK:STDOUT:   store i32 %self, ptr %value, align 4, !dbg !192
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !194
@@ -224,7 +226,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret(<{ i32, i1 }>) %return) #0 !dbg !197 {
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.e84c9080b8e55e9f:OptionalStorage.Core.f9b27ffdc70382a9"(ptr sret({ i32, i1 }) %return) #0 !dbg !197 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !204
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !204
 // CHECK:STDOUT:   ret void, !dbg !205

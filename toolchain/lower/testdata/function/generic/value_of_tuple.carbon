@@ -35,6 +35,8 @@ fn Call(p: (C, i32)*, one: (C,)*, nested: ((C, i32), C)*,
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'value_of_tuple.carbon'
 // CHECK:STDOUT: source_filename = "value_of_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr %p, ptr %one, ptr %nested, ptr %scalars) #0 !dbg !10 {
@@ -49,7 +51,7 @@ fn Call(p: (C, i32)*, one: (C,)*, nested: ((C, i32), C)*,
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CValue.Main.cceffefb5dabfce7(ptr %p) #0 !dbg !31 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc24_7.2.value = alloca <{ ptr, i32 }>, align 8, !dbg !35
+// CHECK:STDOUT:   %.loc24_7.2.value = alloca { ptr, i32 }, align 8, !dbg !35
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_7.2.value), !dbg !35
 // CHECK:STDOUT:   %.loc24_7.2 = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !35
 // CHECK:STDOUT:   %.loc24_7.21 = getelementptr inbounds nuw i8, ptr %.loc24_7.2.value, i64 0, !dbg !35
@@ -79,7 +81,7 @@ fn Call(p: (C, i32)*, one: (C,)*, nested: ((C, i32), C)*,
 // CHECK:STDOUT: define linkonce_odr void @_CValue.Main.eec9effa5718522a(ptr %p) #0 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc24_7.2.value = alloca { ptr, ptr }, align 8, !dbg !51
-// CHECK:STDOUT:   %.loc24_7.2.value2 = alloca <{ ptr, i32 }>, align 8, !dbg !51
+// CHECK:STDOUT:   %.loc24_7.2.value2 = alloca { ptr, i32 }, align 8, !dbg !51
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_7.2.value), !dbg !51
 // CHECK:STDOUT:   %.loc24_7.2 = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !51
 // CHECK:STDOUT:   %.loc24_7.21 = getelementptr inbounds nuw i8, ptr %.loc24_7.2.value, i64 0, !dbg !51

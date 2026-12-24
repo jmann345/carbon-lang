@@ -4,13 +4,17 @@
 
 #include "toolchain/check/cpp/export.h"
 
+#include <algorithm>
 #include <optional>
 
+#include "clang/AST/APValue.h"
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/Expr.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/Sequence.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -359,6 +363,15 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
                                               /*RequiresClause=*/nullptr);
 }
 
+static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
+                                    SemIR::NameId member_name_id,
+                                    clang::Decl* member) -> void {
+  auto entry_id = class_scope.Lookup(member_name_id);
+  CARBON_CHECK(entry_id.has_value());
+  const auto& entry = class_scope.GetEntry(*entry_id);
+  member->setAccess(MapToCppAccess(entry.result.access_kind()));
+}
+
 static auto ExportParameterizedClassToCppInDeclContext(
     Context& context, clang::DeclContext* decl_context, SemIR::ClassId class_id,
     bool diagnose) -> clang::ClassTemplateDecl* {
@@ -383,6 +396,11 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
+  if (isa<clang::CXXRecordDecl>(decl_context)) {
+    SetCppClassMemberAccess(
+        context.name_scopes().Get(class_info.parent_scope_id),
+        class_info.name_id, class_template_decl);
+  }
 
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       cast<clang::Decl>(class_template_decl));
@@ -470,6 +488,11 @@ static auto ExportClassSpecificToCpp(
     template_args.push_back(cpp_type);
   }
 
+  // Exporting an argument can complete a class that has a field of this type,
+  // and so have exported it.
+  if (auto* decl = GetExistingExportedClassSpecific(context, class_type)) {
+    return decl;
+  }
   return CreateClassTemplateSpecializationDecl(
       context, class_template_decl, template_args, class_type.class_id,
       class_type.specific_id);
@@ -515,6 +538,20 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
+    // The scope is added to `decl_context`, and Clang can only add something to
+    // a class that has a definition. An existing class can lack one.
+    if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+        record_decl && !record_decl->hasDefinition()) {
+      context.ast_context().getExternalSource()->CompleteType(record_decl);
+    }
+
+    // Completing the enclosing class can have exported this scope, for a field.
+    if (auto* existing_decl_context =
+            GetClangDeclContextForScope(context, name_scope_id)) {
+      decl_context = existing_decl_context;
+      continue;
+    }
+
     auto& name_scope = context.name_scopes().Get(name_scope_id);
     bool cache_scope_decl_context = true;
 
@@ -550,7 +587,12 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // Require a specific so that the specialized class can be used for the
       // decl context. The unspecialized template class is only a declaration,
       // not a definition, and can't be used as a decl context.
-      CARBON_CHECK(scope_specific_id.has_value());
+      if (!scope_specific_id.has_value()) {
+        if (diagnose) {
+          context.TODO(loc_id, "interop with class nested in generic class");
+        }
+        return nullptr;
+      }
 
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
@@ -590,15 +632,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
           {.key = key, .inst_id = name_scope.inst_id()});
       name_scope.set_clang_decl_context_id(clang_decl_id,
                                            /*is_cpp_scope=*/false);
-    }
-
-    // Complete the type here to avoid hitting a clang assert later when
-    // adding methods.
-    if (auto* record_decl =
-            llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
-      if (!record_decl->isCompleteDefinition()) {
-        context.ast_context().getExternalSource()->CompleteType(record_decl);
-      }
     }
   }
 
@@ -652,6 +685,12 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                            SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
+  }
+  // That completes an enclosing class, which can have a field of this type, and
+  // so have exported it.
+  if (const auto* clang_decl =
+          context.clang_decls().Lookup(class_info.first_decl_id())) {
+    return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
@@ -796,15 +835,6 @@ auto ExportClassSpecializationToCpp(
   return true;
 }
 
-static auto SetCppClassMemberAccess(const SemIR::NameScope& class_scope,
-                                    SemIR::NameId member_name_id,
-                                    clang::Decl* member) -> void {
-  auto entry_id = class_scope.Lookup(member_name_id);
-  CARBON_CHECK(entry_id.has_value());
-  const auto& entry = class_scope.GetEntry(*entry_id);
-  member->setAccess(MapToCppAccess(entry.result.access_kind()));
-}
-
 // Creates a `clang::FieldDecl` for a Carbon class field. Returns
 // nullptr if an error occurs.
 static auto CreateCppFieldDecl(Context& context,
@@ -924,6 +954,114 @@ auto ExportAllFieldsToCpp(Context& context,
     context.clang_decls().Add({.key = key,
                                .inst_id = class_field->inst_id,
                                .specific_id = class_type.specific_id});
+  }
+}
+
+auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
+                            clang::CXXRecordDecl* class_decl) -> void {
+  auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto get_size = [&](SemIR::TypeId type_id) -> int64_t {
+    return context.types()
+        .GetCompleteTypeInfo(type_id)
+        .object_layout.size.bytes();
+  };
+
+  int64_t size = get_size(class_type_id);
+  int64_t covered_size = 0;
+  if (class_info.is_union) {
+    for (const auto& field : class_info.GetStructTypeFields(
+             context.sem_ir(), class_type.specific_id)) {
+      covered_size = std::max(
+          covered_size,
+          get_size(context.types().GetTypeIdForTypeInstId(field.type_inst_id)));
+    }
+  } else if (class_info.adapt_id.has_value()) {
+    // TODO: Export the object of the other adapters, once C++ copies and
+    // destroys a Carbon object as Carbon does. Until then, C++ takes them for
+    // empty classes.
+    context.inst_block_stack().Push();
+    bool is_trivially_copyable = IsTriviallyCopyable(
+        context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
+    context.inst_block_stack().PopAndDiscard();
+    if (!is_trivially_copyable) {
+      return;
+    }
+  } else if (!class_info.is_choice) {
+    return;
+  }
+  if (covered_size == size) {
+    return;
+  }
+
+  // The name is not an identifier, so no code can use the member. C++ must not
+  // take any bit for padding, which it can clear, nor assume that equal objects
+  // have equal bytes. For an array of `unsigned char`, the type trait
+  // `std::has_unique_object_representations` is true, but not for one of
+  // vectors.
+  auto& ast_context = context.ast_context();
+  auto loc = class_decl->getLocation();
+  auto* name = context.clang_sema().getPreprocessor().getIdentifierInfo(
+      "<object bytes>");
+  auto byte_type = ast_context.getVectorType(ast_context.UnsignedCharTy, 1,
+                                             clang::VectorKind::Generic);
+  auto* field_decl = clang::FieldDecl::Create(
+      ast_context, class_decl, /*StartLoc=*/loc, /*IdLoc=*/loc, name,
+      ast_context.getConstantArrayType(byte_type, llvm::APInt(64, size),
+                                       /*SizeExpr=*/nullptr,
+                                       clang::ArraySizeModifier::Normal,
+                                       /*IndexTypeQuals=*/0),
+      /*TInfo=*/nullptr, /*BW=*/nullptr, /*Mutable=*/true, clang::ICIS_NoInit);
+  // A union without private fields stays an aggregate.
+  field_decl->setAccess(class_info.is_union ? clang::AS_public
+                                            : clang::AS_private);
+  class_decl->addHiddenDecl(field_decl);
+}
+
+auto ExportTailPaddingToCpp(Context& context,
+                            const SemIR::ClassType& class_type,
+                            clang::CXXRecordDecl* class_decl) -> void {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (class_info.is_union || class_info.is_choice ||
+      class_info.adapt_id.has_value() || class_decl->isEmpty()) {
+    return;
+  }
+
+  // Find where the data of the class ends. The tail padding of a C++ base class
+  // is padding of this class too if no field follows, but the one of a field is
+  // not, because C++ doesn't place anything there.
+  auto layout = SemIR::ObjectLayout::Empty();
+  int64_t data_size = 0;
+  for (const auto& struct_field : class_info.GetStructTypeFields(
+           context.sem_ir(), class_type.specific_id)) {
+    layout.AppendField(
+        context.types()
+            .GetCompleteTypeInfo(context.types().GetTypeIdForTypeInstId(
+                struct_field.type_inst_id))
+            .object_layout);
+    data_size = layout.size.bytes();
+    if (struct_field.name_id == SemIR::NameId::Base) {
+      data_size -= layout.tail_padding.bytes();
+    }
+  }
+  layout.AddTailPadding();
+
+  // Use a bit-field for each byte. A wider one would have to be aligned.
+  auto& ast_context = context.ast_context();
+  auto loc = class_decl->getLocation();
+  for (auto _ : llvm::seq(data_size, layout.size.bytes())) {
+    llvm::APSInt width = ast_context.MakeIntValue(8, ast_context.IntTy);
+    auto* width_expr = clang::ConstantExpr::Create(
+        ast_context,
+        clang::IntegerLiteral::Create(ast_context, width, ast_context.IntTy,
+                                      loc),
+        clang::APValue(width));
+    auto* bit_field = clang::FieldDecl::Create(
+        ast_context, class_decl, /*StartLoc=*/loc, /*IdLoc=*/loc,
+        /*Id=*/nullptr, ast_context.UnsignedCharTy, /*TInfo=*/nullptr,
+        width_expr, /*Mutable=*/false, clang::ICIS_NoInit);
+    bit_field->setAccess(clang::AS_public);
+    class_decl->addHiddenDecl(bit_field);
   }
 }
 

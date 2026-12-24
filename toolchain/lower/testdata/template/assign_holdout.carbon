@@ -431,7 +431,7 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: define void @_CUseConcrete.Main(ptr %h) #0 !dbg !79 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc32_21.1.temp = alloca [1 x i8], align 1, !dbg !83
-// CHECK:STDOUT:   %tuple = alloca <{ ptr, i32 }>, align 8, !dbg !84
+// CHECK:STDOUT:   %tuple = alloca { ptr, i32 }, align 8, !dbg !84
 // CHECK:STDOUT:   %.loc32_4.w = getelementptr inbounds nuw i8, ptr %h, i64 4, !dbg !82
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_21.1.temp), !dbg !83
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.loc32_21.1.temp), !dbg !83
@@ -452,7 +452,7 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: define linkonce_odr void @_CSetW.Main.1c08f05df8896765(ptr %t) #0 !dbg !87 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !91
-// CHECK:STDOUT:   %tuple.915 = alloca <{ ptr, i32 }>, align 8, !dbg !92
+// CHECK:STDOUT:   %tuple.915 = alloca { ptr, i32 }, align 8, !dbg !92
 // CHECK:STDOUT:   %.db7.w = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !90
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.126.temp), !dbg !91
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.126.temp), !dbg !91
@@ -569,6 +569,8 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'non_dependent_struct_literal_two_specifics.carbon'
 // CHECK:STDOUT: source_filename = "non_dependent_struct_literal_two_specifics.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Part.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !111 {

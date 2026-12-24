@@ -16,6 +16,7 @@
 #include "llvm/IR/Module.h"
 #include "toolchain/lower/file_context.h"
 #include "toolchain/lower/specific_coalescer.h"
+#include "toolchain/lower/type.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -231,6 +232,16 @@ class FunctionContext {
     return llvm_type;
   }
 
+  // Returns the type of an element in an array of the given type, whose size is
+  // the distance between two elements. See `BuildArrayElementType`. This adds
+  // the type to the fingerprint.
+  auto GetArrayElementType(TypeInFile type) -> llvm::Type* {
+    auto* llvm_type =
+        BuildArrayElementType(GetFileContext(type.file), type.type_id);
+    AddTypeToCurrentFingerprint(llvm_type);
+    return llvm_type;
+  }
+
   // Returns the alignment of the given type_id. This adds the alignment to the
   // fingerprint.
   auto GetAlignment(TypeInFile type) -> llvm::Align {
@@ -259,6 +270,11 @@ class FunctionContext {
   // rather than the left operand of the assignment. This adds the result to the
   // fingerprint.
   auto IsAssignedThroughTemporary(TypeInFile type) -> bool;
+
+  // Returns whether the storage argument of the initializer `init_id` is within
+  // the object that `object_id` refers to. This adds the result to the
+  // fingerprint.
+  auto IsInitPartOf(SemIR::InstId init_id, SemIR::InstId object_id) -> bool;
 
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() -> llvm::Value* {

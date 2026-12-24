@@ -549,6 +549,7 @@ auto FunctionTypeInfoBuilder::Abort() -> FunctionTypeInfo {
   param_types_.clear();
   param_di_types_.clear();
   return_type_ = llvm::Type::getVoidTy(context_->llvm_context());
+  sret_type_ = nullptr;
   return_kind_ = ReturnKind::None;
   param_di_types_.push_back(nullptr);
   entry_point_result_type_id_ = SemIR::TypeId::None;
@@ -615,6 +616,21 @@ static auto BuildTailPaddedType(llvm::Type* subtype, int64_t padding_bytes)
                                /*isPacked=*/true);
 }
 
+auto BuildArrayElementType(FileContext& context, SemIR::TypeId element_type_id)
+    -> llvm::Type* {
+  auto* element_type = context.GetType(element_type_id);
+  CARBON_CHECK(element_type->isSized(), "Array element type {0} is incomplete",
+               context.sem_ir().types().GetAsInst(element_type_id));
+  auto size = context.sem_ir()
+                  .types()
+                  .GetCompleteTypeInfo(element_type_id)
+                  .object_layout.size;
+  auto llvm_size = SemIR::ObjectSize::Bytes(
+      context.llvm_module().getDataLayout().getTypeAllocSize(element_type));
+  CARBON_CHECK(llvm_size <= size, "Array element type too large");
+  return BuildTailPaddedType(element_type, size.bytes() - llvm_size.bytes());
+}
+
 // BuildTypeForInst is used to construct types for FileContext::BuildType below.
 // Implementations return the LLVM type for the instruction. This first overload
 // is the fallback handler for non-type instructions.
@@ -637,24 +653,10 @@ static auto BuildTypeForInst(FileContext& context, SemIR::ArrayType inst)
     -> LoweredTypes {
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
       inst.element_type_inst_id);
-  auto stride = context.sem_ir()
-                    .types()
-                    .GetCompleteTypeInfo(elem_type_id)
-                    .object_layout.ArrayStride();
-
-  auto* elem_type = context.GetType(elem_type_id);
-  auto elem_size = SemIR::ObjectSize::Bytes(
-      context.llvm_module().getDataLayout().getTypeAllocSize(elem_type));
-
-  if (elem_size != stride) {
-    CARBON_CHECK(elem_size < stride, "Array element type too large");
-    elem_type = BuildTailPaddedType(context.GetType(elem_type_id),
-                                    stride.bytes() - elem_size.bytes());
-  }
-
-  return {llvm::ArrayType::get(
-              elem_type, *context.sem_ir().GetZExtIntValue(inst.bound_id)),
-          nullptr};
+  return {
+      llvm::ArrayType::get(BuildArrayElementType(context, elem_type_id),
+                           *context.sem_ir().GetZExtIntValue(inst.bound_id)),
+      nullptr};
 }
 
 static auto BuildTypeForInst(FileContext& context, SemIR::BoolType /*inst*/)
@@ -747,7 +749,7 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PointerType /*inst*/)
 }
 
 static auto BuildStructType(FileContext& context,
-                            llvm::MutableArrayRef<llvm::Type*> subtypes,
+                            llvm::ArrayRef<llvm::Type*> subtypes,
                             llvm::ArrayRef<SemIR::ObjectLayout> layouts)
     -> LoweredTypes;
 
@@ -771,25 +773,13 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
     }
     return BuildStructType(context, subtypes, layouts);
   }
-  // A pack of one type is laid out as an array of it, each element at the array
-  // stride of its type, as `BuildTypeForInst` for an `ArrayType` lays out its
-  // elements and `ObjectLayout::ForArray` computes the pack's size.
+  // A pack of one type is laid out as an array of it.
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
       context.sem_ir().constant_values().GetConstantTypeInstId(
           SemIR::TypeInstId::UnsafeMake(inst.element_id)));
-  auto stride = context.sem_ir()
-                    .types()
-                    .GetCompleteTypeInfo(elem_type_id)
-                    .object_layout.ArrayStride();
-  auto* elem_type = context.GetType(elem_type_id);
-  auto elem_size = SemIR::ObjectSize::Bytes(
-      context.llvm_module().getDataLayout().getTypeAllocSize(elem_type));
-  if (elem_size != stride) {
-    CARBON_CHECK(elem_size < stride, "Pack element type too large");
-    elem_type =
-        BuildTailPaddedType(elem_type, stride.bytes() - elem_size.bytes());
-  }
-  return {llvm::ArrayType::get(elem_type, *arity), nullptr};
+  return {llvm::ArrayType::get(BuildArrayElementType(context, elem_type_id),
+                               *arity),
+          nullptr};
 }
 
 static auto BuildTypeForInst(FileContext& /*context*/,
@@ -798,12 +788,14 @@ static auto BuildTypeForInst(FileContext& /*context*/,
 }
 
 // Builds an LLVM packed struct type whose layout matches the Carbon layout for
-// an aggregate with the given field types and field layouts.
+// an aggregate with the given field types and field layouts. If it needs tail
+// padding, that is one more element after the fields.
 static auto BuildPackedStructType(FileContext& context,
-                                  llvm::MutableArrayRef<llvm::Type*> subtypes,
+                                  llvm::ArrayRef<llvm::Type*> field_types,
                                   llvm::ArrayRef<SemIR::ObjectLayout> layouts)
     -> llvm::StructType* {
   const auto& data_layout = context.llvm_module().getDataLayout();
+  llvm::SmallVector<llvm::Type*> subtypes(field_types);
   auto struct_layout = SemIR::ObjectLayout::Empty();
   auto size_so_far = SemIR::ObjectSize::Zero();
 
@@ -817,15 +809,23 @@ static auto BuildPackedStructType(FileContext& context,
       CARBON_CHECK(previous_type, "Padding before first field?");
       CARBON_CHECK(offset > size_so_far, "Extraneous padding after field {0}",
                    **previous_type);
-      int64_t padding_bytes = offset.bytes() - struct_layout.size.bytes();
-      *previous_type = BuildTailPaddedType(*previous_type, padding_bytes);
-      size_so_far += SemIR::ObjectSize::Bytes(padding_bytes);
-      CARBON_CHECK(offset == size_so_far, "Field at non-byte offset");
+      *previous_type = BuildTailPaddedType(
+          *previous_type, offset.bytes() - size_so_far.bytes());
+      size_so_far = offset;
     }
 
     size_so_far += SemIR::ObjectSize::Bytes(data_layout.getTypeAllocSize(type));
     struct_layout.AppendField(layout);
     previous_type = &type;
+  }
+
+  struct_layout.AddTailPadding();
+  CARBON_CHECK(struct_layout.size >= size_so_far,
+               "Extraneous padding after last field");
+  if (int64_t padding_bytes =
+          struct_layout.size.bytes() - size_so_far.bytes()) {
+    subtypes.push_back(llvm::ArrayType::get(
+        llvm::Type::getInt8Ty(context.llvm_context()), padding_bytes));
   }
   return llvm::StructType::get(context.llvm_context(), subtypes,
                                /*isPacked=*/true);
@@ -845,6 +845,7 @@ static auto StructLayoutMatches(llvm::ArrayRef<SemIR::ObjectLayout> layouts,
     }
     struct_layout.AppendField(layout);
   }
+  struct_layout.AddTailPadding();
 
   // Treat the LLVM layout as being acceptable if it's the right byte size and
   // does not require more alignment than the Carbon type. We could ignore the
@@ -859,7 +860,7 @@ static auto StructLayoutMatches(llvm::ArrayRef<SemIR::ObjectLayout> layouts,
 // Builds an LLVM struct type whose layout matches the Carbon layout for an
 // aggregate with the given field types and field layouts.
 static auto BuildStructType(FileContext& context,
-                            llvm::MutableArrayRef<llvm::Type*> subtypes,
+                            llvm::ArrayRef<llvm::Type*> subtypes,
                             llvm::ArrayRef<SemIR::ObjectLayout> layouts)
     -> LoweredTypes {
   // Opportunistically try building an llvm StructType from the subtypes. If it
@@ -972,11 +973,13 @@ auto BuildType(FileContext& context, SemIR::InstId inst_id) -> LoweredTypes {
             .object_layout;
     CARBON_CHECK(expected_layout.has_value());
     auto size =
-        SemIR::ObjectSize::Bits(layout.getTypeSizeInBits(result.llvm_ir_type));
-    // Round up to byte granularity for this check, since LLVM doesn't support
-    // non-byte-sized packed structs.
+        SemIR::ObjectSize::Bytes(layout.getTypeAllocSize(result.llvm_ir_type));
+    // LLVM aligns a large integer to less than Carbon does, so its size can be
+    // less too. An aggregate that holds one has explicit padding.
+    bool can_be_smaller = result.llvm_ir_type->isSingleValueType();
     CARBON_CHECK(
-        size.bytes() == expected_layout.size.bytes(),
+        can_be_smaller ? size <= expected_layout.size
+                       : size == expected_layout.size,
         "Lowered type {0} for {1} has unexpected size {2}, expected {3}",
         *result.llvm_ir_type, context.sem_ir().insts().Get(inst_id), size,
         expected_layout.size);

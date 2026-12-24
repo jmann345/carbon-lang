@@ -98,6 +98,28 @@ auto ExportClassSpecializationToCpp(
 auto ExportAllFieldsToCpp(Context& context,
                           SemIR::TypeInstId class_type_inst_id) -> void;
 
+// Adds the padding at the end of a Carbon class to its C++ class, after all
+// members, as unnamed bit-fields. In C++, that is no member, so initialization
+// doesn't see it, but it is data, so no member of another class is placed
+// there. So all `sizeof` bytes of an object belong to it, and either language
+// can write them. The type traits don't see it either, with one exception: a
+// class without fields over a C++ class with tail padding has no standard
+// layout.
+//
+// A class that is empty in C++ stays empty. The bytes of a union, a choice and
+// an adapter are exported by `ExportObjectBytesToCpp`.
+auto ExportTailPaddingToCpp(Context& context,
+                            const SemIR::ClassType& class_type,
+                            clang::CXXRecordDecl* class_decl) -> void;
+
+// Adds a private member that covers the whole object to the C++ class of a
+// choice, and of an adapter whose objects can be copied as bytes. Neither has
+// Carbon fields that C++ can see, and Clang doesn't copy or pass the bytes of a
+// class without members. A union gets such a member if its fields don't cover
+// its tail padding, which C++ could otherwise use for something else.
+auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
+                            clang::CXXRecordDecl* class_decl) -> void;
+
 // Exports a Carbon class field into C++.
 //
 // If the field has already been exported, returns the existing C++

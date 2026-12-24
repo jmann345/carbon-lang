@@ -2,6 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <algorithm>
 #include <optional>
 
 #include "toolchain/check/action.h"
@@ -22,6 +23,7 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/parse/typed_nodes.h"
 #include "toolchain/sem_ir/class.h"
+#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -130,6 +132,141 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
        .tuple_id = tuple_id,
        .index = SemIR::ElementIndex(0)});
   return ConvertToValueExpr(context, element_id);
+}
+
+// Appends to `pending` the objects that `operand_ids` have made: the operands
+// that are initializing expressions, or can be in a specific, and such elements
+// of literals. Leaves out an object whose destruction does nothing.
+static auto AppendPendingObjects(Context& context,
+                                 llvm::ArrayRef<SemIR::InstId> operand_ids,
+                                 SemIR::InstId lhs_id,
+                                 llvm::SmallVectorImpl<PendingObject>& pending)
+    -> void {
+  llvm::SmallVector<SemIR::InstId> worklist(llvm::reverse(operand_ids));
+  while (!worklist.empty()) {
+    auto inst_id = worklist.pop_back_val();
+    if (auto literal =
+            context.insts().TryGetAs<SemIR::AnyCompoundLiteral>(inst_id)) {
+      llvm::append_range(
+          worklist,
+          llvm::reverse(context.inst_blocks().Get(literal->elements_id)));
+      continue;
+    }
+    auto category = SemIR::GetExprCategory(context.sem_ir(), inst_id);
+    if (category == SemIR::ExprCategory::Dependent ||
+        (SemIR::IsInitializerCategory(category) &&
+         !HasTrivialDestruction(context,
+                                context.insts().GetLocIdForDesugaring(inst_id),
+                                context.insts().Get(inst_id).type_id())
+              .value_or(true))) {
+      pending.push_back({.init_id = inst_id, .lhs_id = lhs_id});
+    }
+  }
+}
+
+// Returns the evaluated operands of a call or a literal that is not finished,
+// whose arguments or elements are the list at `list_depth`. `callee_id` is the
+// callee of a call, and otherwise `None`. It holds the object of a compound
+// member access that names a method, as in `F().(I.G)(o?)`.
+// TODO: If the access depends on a template parameter, only the specific knows
+// what it names. Then the object is not among the operands, and not destroyed.
+static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
+                            int list_depth)
+    -> llvm::SmallVector<SemIR::InstId> {
+  llvm::SmallVector<SemIR::InstId> operand_ids;
+  if (callee_id.has_value()) {
+    if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+            context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
+      operand_ids.push_back(bound_method->object_id);
+    }
+  }
+  llvm::append_range(
+      operand_ids,
+      context.param_and_arg_refs_stack().PeekBlockContents(list_depth));
+  return operand_ids;
+}
+
+// Describes the early return of the `?` that is being checked. The node stack
+// holds the evaluated operands of an unfinished expression, and a list for the
+// arguments of a call or the elements of a literal. The callee of a call can
+// hold an object too. Any other one has been converted, and has a cleanup.
+//
+// What was evaluated last before the operand of the `?` is one of these
+// instructions too, or the callee of an open call. That tells the temporaries
+// of the operand itself, which come later, from the others. They have to
+// outlive the call of `FromBreak`, because the payload of `Break` can refer to
+// them. The operand cannot name a temporary of an expression around it.
+static auto GetEarlyReturn(Context& context) -> EarlyReturn {
+  EarlyReturn early_return;
+  auto set_last = [&](SemIR::InstId inst_id) {
+    if (inst_id.has_value()) {
+      early_return.last_index = std::max(early_return.last_index,
+                                         context.insts().GetRawIndex(inst_id));
+    }
+  };
+
+  // An open call or literal with its operands, or the operand of an operator.
+  struct OpenNode {
+    Parse::NodeKind kind;
+    llvm::SmallVector<SemIR::InstId> operand_ids;
+  };
+  llvm::SmallVector<OpenNode> open_nodes;
+  int list_depth = 0;
+  bool in_return = false;
+  context.node_stack().VisitFromTop(
+      [&](Parse::NodeKind kind, SemIR::InstId inst_id) {
+        set_last(inst_id);
+        switch (kind) {
+          case Parse::NodeKind::CallExprStart:
+          case Parse::NodeKind::StructLiteralStart:
+          case Parse::NodeKind::TupleLiteralStart:
+            open_nodes.push_back(
+                {kind, GetOpenOperands(context, inst_id, list_depth++)});
+            return true;
+          case Parse::NodeKind::IfExprIf:
+          case Parse::NodeKind::IfExprThen:
+          case Parse::NodeKind::ShortCircuitOperandAnd:
+          case Parse::NodeKind::ShortCircuitOperandOr:
+            // What these hold is a value, or was evaluated on another path.
+            open_nodes.push_back({kind, {}});
+            return true;
+          default:
+            if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
+              open_nodes.push_back({kind, {inst_id}});
+              return true;
+            }
+            in_return = kind == Parse::NodeKind::ReturnStatementStart;
+            // Within an expression, there are only names of fields besides.
+            return kind.category().HasAnyOf(Parse::NodeCategory::MemberName);
+        }
+      });
+
+  // From the outermost node in. The elements of a literal are initialized where
+  // the literal is, and so are those of the literals in it.
+  auto lhs_id = SemIR::InstId::None;
+  for (const auto& [kind, operand_ids] : llvm::reverse(open_nodes)) {
+    if (kind != Parse::NodeKind::StructLiteralStart &&
+        kind != Parse::NodeKind::TupleLiteralStart) {
+      in_return = false;
+      lhs_id = SemIR::InstId::None;
+    }
+    AppendPendingObjects(context, operand_ids, lhs_id, early_return.pending);
+    if (in_return && !early_return.pending.empty()) {
+      early_return.first_part_index =
+          context.insts().GetRawIndex(early_return.pending.front().init_id);
+    }
+    llvm::for_each(operand_ids, set_last);
+    // Only a durable reference can be assigned to.
+    if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
+      auto category =
+          SemIR::GetExprCategory(context.sem_ir(), operand_ids.front());
+      if (category == SemIR::ExprCategory::DurableRef ||
+          category == SemIR::ExprCategory::Dependent) {
+        lhs_id = operand_ids.front();
+      }
+    }
+  }
+  return early_return;
 }
 
 // Diagnoses the enclosing-context requirements of `?` before any inst is
@@ -402,22 +539,22 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
   // retained, and `BuildReturnWithExpr` still terminates the block on that
   // path. The argument conversion in `PerformCall` is the `ImplicitAs` error
   // conversion; `BuildReturnWithExpr` forwards the initializing call result
-  // into the return slot and discharges every enclosing cleanup
-  // (`AddReturnInstWithCleanups`) — the continue path discharges the same set
-  // at statement end, and the paths are exclusive. The temporaries of the break
-  // block itself, such as the converted error, exist only on this path, so the
-  // block has a cleanup scope of its own.
-  //
-  // TODO: The cleanups are those of the variables in scope and of the objects
-  // that have been converted. So an object that the enclosing expression has
-  // made and not converted yet, such as an earlier argument in
-  // `F(MakeClass(), expr?)`, is not destroyed, and a variable whose initializer
-  // holds the `?` is destroyed as a whole, also those of its parts that are not
-  // initialized.
+  // into the return slot and destroys every object of the function that exists
+  // (`AddReturnInstWithCleanups`). That includes each `PendingObject` of the
+  // expressions around the `?`, such as an earlier argument in `F(MakeClass(),
+  // expr?)`, but not a variable whose initializer holds the `?`. The
+  // temporaries of the break block itself, such as the converted error, exist
+  // only on this path, so the block has a cleanup scope of its own.
+  auto early_return = GetEarlyReturn(context);
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(break_block_id);
   context.region_stack().AddToRegion(break_block_id, node_id);
   BeginConditionalExprOperand(context);
+  // A C++ exception that is thrown in place of the `?` destroys the temporaries
+  // of its operand before the finished parts of a returned literal. Here they
+  // are destroyed after the call of `FromBreak`; see `GetEarlyReturn`.
+  AddEarlyReturnCleanups(context, SemIR::LocId(node_id), early_return,
+                         /*before_result=*/true);
   {
     auto break_value_id = HandleAction<SemIR::ChoicePayloadAction>(
         context, node_id, SemIR::TypeInstId::None,
@@ -455,7 +592,8 @@ auto HandleParseNode(Context& context, Parse::PostfixOperatorQuestionId node_id)
           PerformCall(context, SemIR::LocId(node_id), bound_from_break_id,
                       {break_value_id}, /*is_desugared=*/true);
     }
-    BuildReturnWithExpr(context, SemIR::LocId(node_id), return_value_id);
+    BuildReturnWithExpr(context, SemIR::LocId(node_id), return_value_id,
+                        early_return);
   }
   EndReturningExprOperand(context);
 

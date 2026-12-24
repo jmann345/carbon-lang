@@ -431,12 +431,14 @@ auto FileContext::GetElementwiseConstantValueRepr(SemIR::InstId const_inst_id,
       }
       elements.push_back(element);
     }
-    llvm::Constant* value =
-        isa<llvm::StructType>(aggregate.llvm_type)
-            ? llvm::ConstantStruct::get(
-                  cast<llvm::StructType>(aggregate.llvm_type), elements)
-            : llvm::ConstantArray::get(
-                  cast<llvm::ArrayType>(aggregate.llvm_type), elements);
+    llvm::Constant* value;
+    if (auto* struct_type = dyn_cast<llvm::StructType>(aggregate.llvm_type)) {
+      AddTailPaddingConstant(struct_type, elements);
+      value = llvm::ConstantStruct::get(struct_type, elements);
+    } else {
+      value = llvm::ConstantArray::get(
+          cast<llvm::ArrayType>(aggregate.llvm_type), elements);
+    }
     llvm::Value* result =
         aggregate.value_rep.kind == SemIR::ValueRepr::Pointer
             ? GetOrCreateConstantGlobal(inst_id, aggregate.value_rep, value,
@@ -669,9 +671,7 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
   if (function_type_info.sret_type != nullptr) {
     CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters: a parameter type was "
-                 "not complete when the function type was built",
-                 mangled_name);
+                 "Return slot for {0} without parameters", mangled_name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));

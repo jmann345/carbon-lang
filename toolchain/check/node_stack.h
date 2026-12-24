@@ -8,6 +8,8 @@
 #include <array>
 
 #include "common/vlog.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/parse/node_kind.h"
@@ -340,6 +342,21 @@ class NodeStack {
   // a special case before calling this function.
   auto PeekPattern() const -> SemIR::InstId;
 
+  // Calls `visit` for the entries from the top of the stack down, until it
+  // returns false. The instruction is `None` if the entry holds no `InstId`.
+  auto VisitFromTop(
+      llvm::function_ref<auto(Parse::NodeKind, SemIR::InstId)->bool> visit)
+      const -> void {
+    for (const auto& entry : llvm::reverse(stack_)) {
+      auto kind = parse_tree_->node_kind(entry.node_id);
+      if (!visit(kind, NodeKindToIdKind(kind) == Id::KindFor<SemIR::InstId>()
+                           ? entry.id.As<SemIR::InstId>()
+                           : SemIR::InstId::None)) {
+        return;
+      }
+    }
+  }
+
   // Prints the stack for a stack dump.
   auto PrintForStackDump(int indent, llvm::raw_ostream& output) const -> void;
 
@@ -431,6 +448,7 @@ class NodeStack {
       case Parse::NodeKind::WhereAssignmentIntroducer:
         return Id::KindFor<SemIR::InstId>();
       case Parse::NodeKind::ExplicitParamList:
+      case Parse::NodeKind::ForIn:
       case Parse::NodeKind::IfCondition:
       case Parse::NodeKind::IfExprIf:
       case Parse::NodeKind::ImplicitParamList:
@@ -530,7 +548,6 @@ class NodeStack {
       case Parse::NodeKind::FileEnd:
       case Parse::NodeKind::FileStart:
       case Parse::NodeKind::ForHeader:
-      case Parse::NodeKind::ForIn:
       case Parse::NodeKind::Forall:
       case Parse::NodeKind::FormLiteralKeyword:
       case Parse::NodeKind::FormLiteralOpenParen:

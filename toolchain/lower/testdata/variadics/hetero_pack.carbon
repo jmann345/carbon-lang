@@ -163,6 +163,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'call.carbon'
 // CHECK:STDOUT: source_filename = "call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.0e2.loc25_11.7 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -271,6 +273,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'layout.carbon'
 // CHECK:STDOUT: source_filename = "layout.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.b0d.loc14_18.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
 // CHECK:STDOUT:
@@ -382,6 +386,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'forward.carbon'
 // CHECK:STDOUT: source_filename = "forward.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CGet.A.Main:Code.Main"(ptr %self) #0 !dbg !140 {
@@ -494,6 +500,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CGet.A.Main:Code.Main"(ptr %self) #0 !dbg !182 {
@@ -534,6 +542,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.b0d.loc7_18.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
 // CHECK:STDOUT:
@@ -690,6 +700,8 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic_caller.carbon'
 // CHECK:STDOUT: source_filename = "generic_caller.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CGet.A.Main:Code.Main"(ptr %self) #0 !dbg !262 {

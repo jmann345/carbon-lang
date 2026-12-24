@@ -1,0 +1,149 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
+// EXPECT-EXIT: 0
+//
+// When `?` returns early in the middle of an expression, it destroys the objects
+// that the expression has made so far, each once and in the reverse order, as a
+// C++ exception that is thrown at that place does
+// (docs/design/error_handling.md, "Semantics and desugaring"). The C++ version
+// throws where this one returns early. Each object prints its number when it is
+// made and the negative number when it is destroyed.
+
+import Core library "io";
+
+class Object {
+  var id: i32;
+  impl as Core.DestroyImpl { fn Op(ref self) { Core.Print(-self.id); } }
+  fn Get(self, k: i32) -> i32 { return k; }
+}
+impl Object as Core.AddWith(i32) where .Result = i32 {
+  fn Op(unused self, k: i32) -> i32 { return k; }
+}
+fn Make(id: i32) -> Object {
+  Core.Print(id);
+  return {.id = id};
+}
+
+fn Find(id: i32) -> Core.Optional(i32) {
+  if (id > 3) { return Core.Optional(i32).Some(id); }
+  return Core.Optional(i32).None();
+}
+
+fn Use(unused a: Object, unused b: Object, k: i32) -> i32 { return k; }
+fn UseVar(var unused a: Object, k: i32) -> i32 { return k; }
+
+class Inner {
+  var object: Object;
+  var k: i32;
+}
+class Record {
+  var first: Object;
+  var inner: Inner;
+  var last: Object;
+}
+base class Base {
+  var object: Object;
+}
+class Derived {
+  extend base: Base;
+  var k: i32;
+}
+
+fn Arguments(id: i32) -> Core.Optional(i32) {
+  Use(Make(1), Make(2), Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn NestedCalls(id: i32) -> Core.Optional(i32) {
+  Use(Make(1), Make(2), UseVar(Make(3), Find(id)?));
+  return Core.Optional(i32).None();
+}
+fn Operand(id: i32) -> Core.Optional(i32) {
+  Make(1) + Make(2).Get(Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn Variable(id: i32) -> Core.Optional(i32) {
+  var unused a: Object = Make(1);
+  var unused b: Object = Make(Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn Fields(id: i32) -> Core.Optional(i32) {
+  var unused record: Record = {.first = Make(1),
+                               .inner = {.object = Make(2), .k = Find(id)?},
+                               .last = Make(3)};
+  return Core.Optional(i32).None();
+}
+fn BasePart(id: i32) -> Core.Optional(i32) {
+  var unused derived: Derived = {.base = {.object = Make(1)}, .k = Find(id)?};
+  return Core.Optional(i32).None();
+}
+fn Elements(id: i32) -> Core.Optional(i32) {
+  var unused objects: array(Object, 2) = (Make(1), Make(Find(id)?));
+  return Core.Optional(i32).None();
+}
+fn Arm(id: i32) -> Core.Optional(i32) {
+  Use(Make(1), Make(2), if id < 9 then UseVar(Make(3), Find(id)?) else 0);
+  return Core.Optional(i32).None();
+}
+fn Assigned(id: i32) -> Core.Optional(i32) {
+  var inner: Inner = {.object = Make(1), .k = 0};
+  inner = {.object = Make(2), .k = Find(id)?};
+  return Core.Optional(i32).Some(inner.k);
+}
+
+// The parts of an unfinished result are destroyed before the result of the
+// early return takes their place, and so is what was made after them.
+class Outcome {
+  var object: Object;
+  var k: i32;
+}
+impl Outcome as Core.Try where .ContinueType = i32 and .BreakType = () {
+  fn Branch(self) -> Core.ControlFlow(i32, ());
+  fn FromBreak(unused b: ()) -> Self { return {.object = Make(9), .k = 0}; }
+}
+fn Result(id: i32) -> Outcome { return {.object = Make(1), .k = Find(id)?}; }
+fn CallInResult(id: i32) -> Outcome {
+  return {.object = Make(1), .k = Use(Make(2), Make(3), Find(id)?)};
+}
+fn MethodInResult(id: i32) -> Outcome {
+  return {.object = Make(1), .k = Make(2).Get(Find(id)?)};
+}
+
+// Calls the functions that destroy in the order of C++ without a failure too.
+fn Common(id: i32) {
+  Core.Print(100);
+  Arguments(id);
+  Core.Print(101);
+  Variable(id);
+  Core.Print(102);
+  Fields(id);
+  Core.Print(103);
+  BasePart(id);
+  Core.Print(104);
+  Elements(id);
+  Core.Print(105);
+  Arm(id);
+  Core.Print(106);
+  Result(id);
+  Core.Print(107);
+  CallInResult(id);
+  Core.Print(108);
+  MethodInResult(id);
+}
+
+fn Run() -> i32 {
+  Common(5);
+  Common(2);
+  // Without a failure, the temporaries of nested calls are destroyed in another
+  // order than in C++, and an assignment does not destroy the old value yet
+  // (types/class_assign_destroys_old_value.carbon).
+  Core.Print(109);
+  NestedCalls(2);
+  Core.Print(110);
+  Operand(2);
+  Core.Print(111);
+  Assigned(2);
+  return 0;
+}

@@ -117,8 +117,8 @@ fn Call(h: Holder, k: Holder) -> i64 {
 // --- padded_element.carbon
 library "[[@TEST_NAME]]";
 
-// W-368: a pack of an element whose LLVM type, a packed struct of 5 bytes, is
-// smaller than its array stride, 8 bytes, is laid out at the stride.
+// W-368: a pack of an element with tail padding is laid out as an array of it is,
+// with 8 bytes for each element.
 fn Add(a: i32, b: i32) -> i32 = "int.sadd";
 
 fn Make(a: i32) -> {.a: i32, .b: bool} { return {.a = a, .b = true}; }
@@ -156,6 +156,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'sum.carbon'
 // CHECK:STDOUT: source_filename = "sum.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.879.loc16_22.5 = internal constant [3 x i64] [i64 1, i64 2, i64 3]
 // CHECK:STDOUT: @.f15.loc16_36.3 = internal constant [0 x i64] zeroinitializer
@@ -318,6 +320,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic_element.carbon'
 // CHECK:STDOUT: source_filename = "generic_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.7dd.loc10_11.3 = internal constant [2 x i1] [i1 true, i1 false]
 // CHECK:STDOUT: @.669.loc11_13.5 = internal constant [1 x i32] [i32 1]
@@ -413,6 +417,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_element.carbon'
 // CHECK:STDOUT: source_filename = "class_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CGet.Main(ptr %c) #0 !dbg !151 {
@@ -503,6 +509,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'arg_order.carbon'
 // CHECK:STDOUT: source_filename = "arg_order.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.c4b.loc14_16.5 = internal constant [2 x i64] [i64 2, i64 3]
 // CHECK:STDOUT:
@@ -586,6 +594,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'forward_converted_field.carbon'
 // CHECK:STDOUT: source_filename = "forward_converted_field.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @"_CConvert.Wrap.Main:ImplicitAs.91c23f20d9f8e694.Core"(ptr %self) #0 !dbg !226 {
@@ -711,9 +721,11 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'padded_element.carbon'
 // CHECK:STDOUT: source_filename = "padded_element.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMake.Main(ptr sret(<{ i32, i1 }>) %return, i32 %a) #0 !dbg !275 {
+// CHECK:STDOUT: define void @_CMake.Main(ptr sret({ i32, i1 }) %return, i32 %a) #0 !dbg !275 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_67.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !281
 // CHECK:STDOUT:   store i32 %a, ptr %.loc7_67.2.a, align 4, !dbg !281
@@ -725,12 +737,12 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCall.Main() #0 !dbg !284 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_21.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !287
-// CHECK:STDOUT:   %.loc16_30.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !288
-// CHECK:STDOUT:   %.loc16_39.1.temp = alloca <{ i32, i1 }>, align 4, !dbg !289
-// CHECK:STDOUT:   %struct.loc16_21 = alloca <{ i32, i1 }>, align 4, !dbg !287
-// CHECK:STDOUT:   %struct.loc16_30 = alloca <{ i32, i1 }>, align 4, !dbg !288
-// CHECK:STDOUT:   %struct.loc16_39 = alloca <{ i32, i1 }>, align 4, !dbg !289
+// CHECK:STDOUT:   %.loc16_21.1.temp = alloca { i32, i1 }, align 4, !dbg !287
+// CHECK:STDOUT:   %.loc16_30.1.temp = alloca { i32, i1 }, align 4, !dbg !288
+// CHECK:STDOUT:   %.loc16_39.1.temp = alloca { i32, i1 }, align 4, !dbg !289
+// CHECK:STDOUT:   %struct.loc16_21 = alloca { i32, i1 }, align 4, !dbg !287
+// CHECK:STDOUT:   %struct.loc16_30 = alloca { i32, i1 }, align 4, !dbg !288
+// CHECK:STDOUT:   %struct.loc16_39 = alloca { i32, i1 }, align 4, !dbg !289
 // CHECK:STDOUT:   %.loc16_21.9.pack = alloca [3 x ptr], align 8, !dbg !287
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_21.1.temp), !dbg !287
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc16_21.1.temp, i32 1), !dbg !287
@@ -862,6 +874,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!310}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -874,6 +888,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use.carbon'
 // CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.9c2.loc6_18.5 = internal constant [2 x i64] [i64 1, i64 2]
 // CHECK:STDOUT: @.470.loc6_29.5 = internal constant [3 x i64] [i64 3, i64 4, i64 5]

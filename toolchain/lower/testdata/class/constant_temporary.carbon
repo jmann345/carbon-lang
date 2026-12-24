@@ -136,6 +136,8 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'method_and_destructor.carbon'
 // CHECK:STDOUT: source_filename = "method_and_destructor.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 5 }
 // CHECK:STDOUT: @C.val.loc14_13.1 = internal constant { i32 } { i32 5 }
@@ -197,6 +199,8 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'parts.carbon'
 // CHECK:STDOUT: source_filename = "parts.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Derived.val = internal constant { { i32 }, { i32, { i32 } } } { { i32 } { i32 1 }, { i32, { i32 } } { i32 2, { i32 } { i32 3 } } }
 // CHECK:STDOUT: @Derived.val.loc15_43.1 = internal constant { { i32 }, { i32, { i32 } } } { { i32 } { i32 1 }, { i32, { i32 } } { i32 2, { i32 } { i32 3 } } }
@@ -254,9 +258,11 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'address.carbon'
 // CHECK:STDOUT: source_filename = "address.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 5 }
-// CHECK:STDOUT: @Holder.val = internal constant <{ ptr, i32 }> <{ ptr @C.val, i32 1 }>
+// CHECK:STDOUT: @Holder.val = internal constant { ptr, i32 } { ptr @C.val, i32 1 }
 // CHECK:STDOUT: @C.val.loc18_28.1 = internal constant { i32 } { i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -290,7 +296,7 @@ fn TakeAddress() {
 // CHECK:STDOUT: define void @_CHoldAddress.Main() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_28.3.temp = alloca { i32 }, align 4
-// CHECK:STDOUT:   %.loc23_53.2.temp = alloca <{ ptr, i32 }>, align 8
+// CHECK:STDOUT:   %.loc23_53.2.temp = alloca { ptr, i32 }, align 8
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.3.temp)
 // CHECK:STDOUT:   %.loc23_28.4.n = getelementptr inbounds nuw i8, ptr %.loc23_28.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc23_28.3.temp, ptr align 4 @C.val.loc18_28.1, i64 4, i1 false)
@@ -320,6 +326,8 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic.carbon'
 // CHECK:STDOUT: source_filename = "generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.881 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT: @C.val.e59 = internal constant { i32 } { i32 2 }
@@ -374,6 +382,8 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'compile_time_parameter.carbon'
 // CHECK:STDOUT: source_filename = "compile_time_parameter.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 5 }
 // CHECK:STDOUT: @C.val.loc13_18.1 = internal constant { i32 } { i32 5 }
@@ -415,6 +425,8 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'musteval.carbon'
 // CHECK:STDOUT: source_filename = "musteval.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val = internal constant { i32 } { i32 6 }
 // CHECK:STDOUT: @C.val.loc14_18.1 = internal constant { i32 } { i32 6 }

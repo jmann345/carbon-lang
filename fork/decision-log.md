@@ -935,12 +935,14 @@ deliberations are archived in git history at commit `cb7821735`.
 ### F-055: A C++ class that only a library declares can be passed along, and nothing is known about it (2026-12-24)
 
 -   Shipping default: a file can get a C++ class or union through another
-    library and have no C++ declaration of it. Its Carbon code can pass pointers
+    library and have no C++ definition of it. Its Carbon code can pass pointers
     to the class along, and use it as an argument of a generic. Each question
     about the class is an error, where it is asked: its size, members, bases,
-    and what it implements by C++'s rules. The answer is never "no".
+    and what it implements by C++'s rules. The answer is never "no". Only a
+    definition in the file ends this, and not a declaration such as `struct S;`.
 -   C++ code of the file never gets a pointer to such a class: it could choose
-    another function or template than with the library's header.
+    another function or template than with the library's header. For the same
+    reason, it can't use a namespace that only the library declares.
 -   These stay an error where they are imported: an enumeration, a class in a
     class, an unnamed class with a typedef name, and a specialization of a
     template, also one that only mentions the class, such as `Box<S>`.

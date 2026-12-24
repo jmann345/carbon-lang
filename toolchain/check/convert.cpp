@@ -326,9 +326,50 @@ static auto IsScalarKind(SemIR::RecognizedTypeInfo::Kind kind) -> bool {
   }
 }
 
+// Returns whether `loc_id` is in an arm of an `if` expression, within the
+// innermost statement around it. For a deferred action, that is where the
+// expression is written in the template.
+//
+// The temporaries of an arm are destroyed at the end of the arm
+// (`EndConditionalExprOperand`), but the value of the arm is used after that,
+// and can be a handle to what the destructor releases.
+static auto IsInIfExprArm(Context& context, SemIR::LocId loc_id) -> bool {
+  loc_id = context.insts().GetCanonicalLocId(loc_id);
+  if (loc_id.kind() != SemIR::LocId::Kind::NodeId) {
+    return false;
+  }
+  const auto& tree = context.parse_tree();
+  const auto& subtrees = context.parse_tree_and_subtrees();
+  bool in_condition = false;
+  // The nodes around `loc_id` come after it, from the innermost one out.
+  for (auto node_id :
+       llvm::make_range(Parse::Tree::PostorderIterator(loc_id.node_id()),
+                        tree.postorder().end())) {
+    if ((*subtrees.postorder(node_id).begin()).index > loc_id.node_id().index) {
+      continue;
+    }
+    auto kind = tree.node_kind(node_id);
+    if (kind == Parse::NodeKind::IfExprIf) {
+      in_condition = true;
+    } else if (kind == Parse::NodeKind::IfExprThen ||
+               kind == Parse::NodeKind::IfExprElse) {
+      if (!in_condition) {
+        return true;
+      }
+      in_condition = false;
+    } else if (kind.category().HasAnyOf(Parse::NodeCategory::Statement |
+                                        Parse::NodeCategory::Decl)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 // Returns whether the destruction of an object of type `type_id`, whose
 // initializing representation is not in-place, does something. Such an object
 // needs a temporary, although its value is known without one.
+// TODO: An object that is made in an arm of an `if` expression gets none, and
+// is not destroyed.
 static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId type_id) -> bool {
   // Avoid an `impl` lookup for the most common types. The prelude uses them
@@ -365,7 +406,8 @@ static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
   } else {
     return false;
   }
-  return !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
+  return !IsInIfExprArm(context, loc_id) &&
+         !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
 }
 
 // Discards the initializer `init_id`. If `init_id` intrinsically writes to
@@ -2617,8 +2659,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
             foundation_type_id)) {
       // Give an object its temporary before it is seen as one of the adapted
       // type: the destructor that has to run is that of its own type.
-      if (!target.is_initializer()) {
-        value_id = MaterializeIfInitializer(context, loc_id, value_id);
+      // TODO: Do that in an arm of an `if` expression too.
+      if (!target.is_initializer() && SemIR::IsInitializerCategory(value_cat) &&
+          !IsInIfExprArm(context, loc_id)) {
+        value_id = MaterializeTemporary(context, loc_id, value_id);
       }
       auto foundation_value_id = AddInst<SemIR::AsCompatible>(
           context, loc_id,

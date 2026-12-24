@@ -119,11 +119,18 @@ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
 inline Cpp '''
 int CallFill() {
   int a[2] = {0, 0};
-  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_array_param.carbon:[[@LINE+7]]:11
+  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_array_param.carbon:[[@LINE+14]]:11
+  // CHECK:STDERR:        │ fn Fill[N: i32](p: array(i32, N)*) { (*p)[0] = N; }
+  // CHECK:STDERR:        ·                                    ┬
+  // CHECK:STDERR:        ·                                    ╰──┤ 'Fill' has been explicitly marked
+  // CHECK:STDERR:        ·                                       │ deleted here
+  // CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::Fill<2>(&a);
-  // CHECK:STDERR:        ·           ━━┳━
-  // CHECK:STDERR:        ·             ┗━━┫ error: no member named 'Fill' in namespace 'Carbon'
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: attempt to use a deleted function: Carbon declares this
+  // CHECK:STDERR:        ·              ┃        name for something that is not supported in C++
+  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::Fill<2>(&a);
@@ -163,11 +170,18 @@ import Cpp;
 fn Letter[unused C: char]() {}
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+15]]:29
+// CHECK:STDERR:        ╭─┤ fail_todo_char_param.carbon:[[@LINE+22]]:29
+// CHECK:STDERR:        │ fn Letter[unused C: char]() {}
+// CHECK:STDERR:        ·                             ┬
+// CHECK:STDERR:        ·                             ╰──┤ 'Letter' has been explicitly marked deleted
+// CHECK:STDERR:        ·                                │ here
+// CHECK:STDERR:        ·                                │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ void CallLetter() { Carbon::Letter<'a'>(); }
-// CHECK:STDERR:        ·                             ┳━━━━━
-// CHECK:STDERR:        ·                             ┗━━┫ error: no member named 'Letter' in namespace
-// CHECK:STDERR:        ·                                ┃        'Carbon'
+// CHECK:STDERR:        ·                             ┳
+// CHECK:STDERR:        ·                             ┗━━┫ error: attempt to use a deleted function:
+// CHECK:STDERR:        ·                                ┃        Carbon declares this name for something
+// CHECK:STDERR:        ·                                ┃        that is not supported in C++
 // CHECK:STDERR:        ·                                ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -202,11 +216,18 @@ enum Color { Red, Green };
 fn Paint[unused C: Cpp.Color]() {}
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_todo_enum_param.carbon:[[@LINE+15]]:28
+// CHECK:STDERR:        ╭─┤ fail_todo_enum_param.carbon:[[@LINE+22]]:28
+// CHECK:STDERR:        │ fn Paint[unused C: Cpp.Color]() {}
+// CHECK:STDERR:        ·                                 ┬
+// CHECK:STDERR:        ·                                 ╰──┤ 'Paint' has been explicitly marked deleted
+// CHECK:STDERR:        ·                                    │ here
+// CHECK:STDERR:        ·                                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ void CallPaint() { Carbon::Paint<Green>(); }
-// CHECK:STDERR:        ·                            ┳━━━━
-// CHECK:STDERR:        ·                            ┗━━┫ error: no member named 'Paint' in namespace
-// CHECK:STDERR:        ·                               ┃        'Carbon'
+// CHECK:STDERR:        ·                            ┳
+// CHECK:STDERR:        ·                            ┗━━┫ error: attempt to use a deleted function: Carbon
+// CHECK:STDERR:        ·                               ┃        declares this name for something that is
+// CHECK:STDERR:        ·                               ┃        not supported in C++
 // CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

@@ -62,11 +62,11 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN9DtorAfterD2Ev = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZN8OnlyDtorD0Ev = comdat any
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main1AD2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main1AD0Ev = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZN8OnlyDtorD0Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN9DtorAfterD0Ev = comdat any
 // CHECK:STDOUT:
@@ -76,21 +76,21 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN8OnlyDtorC2Ev = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTV8OnlyDtor = comdat any
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTVN6Carbon4Main1AE = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTV8OnlyDtor = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTV9DtorAfter = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTVN6Carbon4Main1BE = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTI8OnlyDtor = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTS8OnlyDtor = comdat any
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTIN6Carbon4Main1AE = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTSN6Carbon4Main1AE = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTI8OnlyDtor = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTS8OnlyDtor = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTI9DtorAfter = comdat any
 // CHECK:STDOUT:
@@ -100,16 +100,16 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTSN6Carbon4Main1BE = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_ZTV8OnlyDtor = linkonce_odr dso_local constant { [4 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTI8OnlyDtor, ptr @_ZN8OnlyDtorD2Ev, ptr @_ZN8OnlyDtorD0Ev] }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN6Carbon4Main1AE = linkonce_odr dso_local constant { [5 x ptr] } { [5 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1AE, ptr @_ZN6Carbon4Main1AD2Ev, ptr @_ZN6Carbon4Main1AD0Ev, ptr @_ZNK6Carbon4Main1A3GetEv] }, comdat, align 8
+// CHECK:STDOUT: @_ZTV8OnlyDtor = linkonce_odr dso_local constant { [4 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTI8OnlyDtor, ptr @_ZN8OnlyDtorD2Ev, ptr @_ZN8OnlyDtorD0Ev] }, comdat, align 8
 // CHECK:STDOUT: @_ZTV9DtorAfter = linkonce_odr dso_local constant { [5 x ptr] } { [5 x ptr] [ptr null, ptr @_ZTI9DtorAfter, ptr @_ZN9DtorAfter1fEv, ptr @_ZN9DtorAfterD2Ev, ptr @_ZN9DtorAfterD0Ev] }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN6Carbon4Main1BE = linkonce_odr dso_local constant { [6 x ptr] } { [6 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1BE, ptr @_ZN6Carbon4Main1B1fEv, ptr @_ZN6Carbon4Main1BD2Ev, ptr @_ZN6Carbon4Main1BD0Ev, ptr @_ZNK6Carbon4Main1B3GetEv] }, comdat, align 8
-// CHECK:STDOUT: @_ZTI8OnlyDtor = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS8OnlyDtor }, comdat, align 8
-// CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
-// CHECK:STDOUT: @_ZTS8OnlyDtor = linkonce_odr dso_local constant [10 x i8] c"8OnlyDtor\00", comdat, align 1
 // CHECK:STDOUT: @_ZTIN6Carbon4Main1AE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main1AE, ptr @_ZTI8OnlyDtor }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN10__cxxabiv120__si_class_type_infoE = external global [0 x ptr]
 // CHECK:STDOUT: @_ZTSN6Carbon4Main1AE = linkonce_odr dso_local constant [17 x i8] c"N6Carbon4Main1AE\00", comdat, align 1
+// CHECK:STDOUT: @_ZTI8OnlyDtor = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS8OnlyDtor }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
+// CHECK:STDOUT: @_ZTS8OnlyDtor = linkonce_odr dso_local constant [10 x i8] c"8OnlyDtor\00", comdat, align 1
 // CHECK:STDOUT: @_ZTI9DtorAfter = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS9DtorAfter }, comdat, align 8
 // CHECK:STDOUT: @_ZTS9DtorAfter = linkonce_odr dso_local constant [11 x i8] c"9DtorAfter\00", comdat, align 1
 // CHECK:STDOUT: @_ZTIN6Carbon4Main1BE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main1BE, ptr @_ZTI9DtorAfter }, comdat, align 8
@@ -301,17 +301,6 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !143
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN8OnlyDtorD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
-// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
-// CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
@@ -345,6 +334,17 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT:   call void @"_CGet:cpp_thunk.A.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN8OnlyDtorD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !149
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   call void @_ZN8OnlyDtorD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
+// CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #8
+// CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
@@ -419,7 +419,7 @@ fn MakeA() -> i32 {
 // CHECK:STDOUT: declare void @_ZdlPvm(ptr allocptr noundef, i64 noundef) #7
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_ZN8OnlyDtorD2Ev, { 3, 2, 0, 1 }
+// CHECK:STDOUT: uselistorder ptr @_ZN8OnlyDtorD2Ev, { 2, 3, 0, 1 }
 // CHECK:STDOUT: uselistorder ptr @_ZN9DtorAfterD2Ev, { 3, 2, 0, 1 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c505962405882750, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.dba9213510715471, { 1, 0 }

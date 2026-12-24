@@ -315,35 +315,35 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Animal5soundEv = comdat any
 // CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTVN6Carbon4Main5PuppyE = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTV6Animal = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTVN6Carbon4Main3DogE = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTVN6Carbon4Main5PuppyE = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTI6Animal = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTS6Animal = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTIN6Carbon4Main3DogE = comdat any
-// CHECK:STDOUT:
-// CHECK:STDOUT: $_ZTSN6Carbon4Main3DogE = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTIN6Carbon4Main5PuppyE = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTSN6Carbon4Main5PuppyE = comdat any
 // CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTIN6Carbon4Main3DogE = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTSN6Carbon4Main3DogE = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTI6Animal = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_ZTS6Animal = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: @_ZTVN6Carbon4Main5PuppyE = linkonce_odr dso_local constant { [4 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main5PuppyE, ptr @_ZN6Carbon4Main5Puppy5soundEv, ptr @_ZNK6Carbon4Main5Puppy4LegsEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTV6Animal = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI6Animal, ptr @_ZN6Animal5soundEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN6Carbon4Main3DogE = linkonce_odr dso_local constant { [4 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main3DogE, ptr @_ZN6Carbon4Main3Dog5soundEv, ptr @_ZNK6Carbon4Main3Dog4LegsEv] }, comdat, align 8
-// CHECK:STDOUT: @_ZTVN6Carbon4Main5PuppyE = linkonce_odr dso_local constant { [4 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main5PuppyE, ptr @_ZN6Carbon4Main5Puppy5soundEv, ptr @_ZNK6Carbon4Main5Puppy4LegsEv] }, comdat, align 8
+// CHECK:STDOUT: @_ZTIN6Carbon4Main5PuppyE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main5PuppyE, ptr @_ZTIN6Carbon4Main3DogE }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN10__cxxabiv120__si_class_type_infoE = external global [0 x ptr]
+// CHECK:STDOUT: @_ZTSN6Carbon4Main5PuppyE = linkonce_odr dso_local constant [21 x i8] c"N6Carbon4Main5PuppyE\00", comdat, align 1
+// CHECK:STDOUT: @_ZTIN6Carbon4Main3DogE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main3DogE, ptr @_ZTI6Animal }, comdat, align 8
+// CHECK:STDOUT: @_ZTSN6Carbon4Main3DogE = linkonce_odr dso_local constant [19 x i8] c"N6Carbon4Main3DogE\00", comdat, align 1
 // CHECK:STDOUT: @_ZTI6Animal = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS6Animal }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
 // CHECK:STDOUT: @_ZTS6Animal = linkonce_odr dso_local constant [8 x i8] c"6Animal\00", comdat, align 1
-// CHECK:STDOUT: @_ZTIN6Carbon4Main3DogE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main3DogE, ptr @_ZTI6Animal }, comdat, align 8
-// CHECK:STDOUT: @_ZTVN10__cxxabiv120__si_class_type_infoE = external global [0 x ptr]
-// CHECK:STDOUT: @_ZTSN6Carbon4Main3DogE = linkonce_odr dso_local constant [19 x i8] c"N6Carbon4Main3DogE\00", comdat, align 1
-// CHECK:STDOUT: @_ZTIN6Carbon4Main5PuppyE = linkonce_odr dso_local constant { ptr, ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), ptr @_ZTSN6Carbon4Main5PuppyE, ptr @_ZTIN6Carbon4Main3DogE }, comdat, align 8
-// CHECK:STDOUT: @_ZTSN6Carbon4Main5PuppyE = linkonce_odr dso_local constant [21 x i8] c"N6Carbon4Main5PuppyE\00", comdat, align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN6Animal5soundEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #0 comdat align 2 {
@@ -459,6 +459,30 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4Main5Puppy5soundEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #5 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !183
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   call void @"_Csound:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main5Puppy4LegsEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #5 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !183
+// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
+// CHECK:STDOUT:   call void @"_CLegs:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4Main3Dog5soundEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #5 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
@@ -482,29 +506,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4Main5Puppy5soundEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #5 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca i32, align 4
-// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !183
-// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_Csound:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %0
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main5Puppy4LegsEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #5 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca i32, align 4
-// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !183
-// CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CLegs:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %0
-// CHECK:STDOUT: }
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 16), { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nounwind }

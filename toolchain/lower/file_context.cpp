@@ -97,7 +97,9 @@ auto FileContext::PrepareToLower() -> void {
   }
 
   // Lower vtable declarations. The vtables that aren't owned by the file that
-  // defines the class are built when they are used.
+  // defines the class are built when they are used, and so are those of the C++
+  // classes of another file: Clang can only build those that are in the AST of
+  // the file that is lowered.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
     if (vtable.carbon_native_vtable &&
         GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
@@ -115,6 +117,10 @@ auto FileContext::LowerDefinitions() -> void {
   // it defines. Clang defines the vtables with the C++ layout.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
     const auto& class_info = sem_ir().classes().Get(vtable.class_id);
+    if (!vtable.carbon_native_vtable &&
+        GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
+      GetVtable(id, SemIR::SpecificId::None);
+    }
     if (vtable.carbon_native_vtable &&
         GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage &&
         !sem_ir()

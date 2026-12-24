@@ -14,11 +14,11 @@
 //   1001
 //   -4
 //
-// A method that takes `var self` has an object of its own: the temporary that
-// it is called on, or a copy of a variable (docs/design/values.md: a `var`
-// pattern creates storage). It is destroyed at the end of the statement. `self`
-// is "initialized by `x`" in `x.Get()` (docs/design/expressions/member_access.md),
-// and an initializing expression initializes an object without a copy.
+// A method that takes `var self` has an object of its own (docs/design/values.md:
+// a `var` pattern creates storage). In `x.Get()`, `self` is "initialized by `x`"
+// (docs/design/expressions/member_access.md). So a temporary object becomes the
+// one of the method without a copy, and a variable is copied. The object of the
+// method is destroyed at the end of the statement.
 
 import Core library "io";
 

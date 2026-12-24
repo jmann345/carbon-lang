@@ -192,7 +192,8 @@ namespace {
 // TODO: Remove this once we support importing C++ ASTs for cross file imports.
 class CorrespondingDeclFinder {
  public:
-  explicit CorrespondingDeclFinder(Context& context) : context_(&context) {}
+  explicit CorrespondingDeclFinder(Context& context, const SemIR::File& file)
+      : context_(&context), file_(&file) {}
 
   // Returns the declaration that corresponds to `decl`, or nullptr if none was
   // found.
@@ -267,6 +268,7 @@ class CorrespondingDeclFinder {
                          clang::DeclContext* parent) -> clang::TagDecl*;
 
   Context* context_;
+  const SemIR::File* file_;
   llvm::StringLiteral error_ = "";
 };
 }  // namespace
@@ -296,6 +298,18 @@ static auto GetMissingDeclError(const clang::Decl* decl)
            "template";
   }
   return "use of imported C++ declaration with no corresponding local import";
+}
+
+// Returns the mangled name of the type that `decl` declares in the C++ AST of
+// `file`, or an empty string if it is no type.
+static auto GetMangledTypeName(const SemIR::File& file, const clang::Decl* decl)
+    -> std::string {
+  RawStringOstream name;
+  if (const auto* tag_decl = dyn_cast<clang::TagDecl>(decl)) {
+    file.cpp_file()->mangle_context().mangleCanonicalTypeName(
+        decl->getASTContext().getCanonicalTagType(tag_decl), name);
+  }
+  return name.TakeStr();
 }
 
 auto CorrespondingDeclFinder::Find(clang::Decl* decl) -> clang::Decl* {
@@ -332,7 +346,16 @@ auto CorrespondingDeclFinder::Find(clang::Decl* decl) -> clang::Decl* {
     }
     llvm::append_range(stack, importer.missing());
   }
-  return found.lookup(decl);
+
+  // C++ identifies a type by its mangled name. So this notices a type that is
+  // not the same, for whatever reason.
+  auto* result = found.lookup(decl);
+  if (GetMangledTypeName(*file_, decl) !=
+      GetMangledTypeName(context_->sem_ir(), result)) {
+    error_ = GetMissingDeclError(decl);
+    return nullptr;
+  }
+  return result;
 }
 
 auto CorrespondingDeclFinder::Importer::ImportArgOrNull(
@@ -550,26 +573,6 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   return result;
 }
 
-// Returns whether a type that was found has the mangled name of the type in the
-// other file. C++ identifies types by it, so this notices a declaration that is
-// not the same, for whatever reason.
-static auto HaveSameMangledName(Context& context, const SemIR::File& file,
-                                const clang::Decl* source,
-                                const clang::Decl* target) -> bool {
-  if (!isa<clang::TagDecl>(source)) {
-    return true;
-  }
-  RawStringOstream source_name;
-  file.cpp_file()->mangle_context().mangleCanonicalTypeName(
-      source->getASTContext().getCanonicalTagType(cast<clang::TagDecl>(source)),
-      source_name);
-  RawStringOstream target_name;
-  context.sem_ir().cpp_file()->mangle_context().mangleCanonicalTypeName(
-      target->getASTContext().getCanonicalTagType(cast<clang::TagDecl>(target)),
-      target_name);
-  return source_name.TakeStr() == target_name.TakeStr();
-}
-
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    const SemIR::File& file,
                                    SemIR::ClangDeclId clang_decl_id)
@@ -595,10 +598,9 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     return std::nullopt;
   }
 
-  CorrespondingDeclFinder finder(context);
+  CorrespondingDeclFinder finder(context, file);
   auto* corresponding = finder.Find(key.decl);
-  if (!corresponding ||
-      !HaveSameMangledName(context, file, key.decl, corresponding)) {
+  if (!corresponding) {
     // TODO: This needs a proper diagnostic.
     context.TODO(loc_id, finder.error().str());
     return std::nullopt;

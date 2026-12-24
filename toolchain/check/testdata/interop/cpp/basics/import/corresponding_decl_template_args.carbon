@@ -129,10 +129,13 @@ template <auto V> struct Holder {};
 template <int S::* V> struct MemberHolder {};
 // CHECK:STDERR:        ╷ ╭── imported from: fail_todo_other_values.carbon [InImport]
 // CHECK:STDERR:        │ ├── included from: library.carbon [InCppInclude]
-// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+6]]:27
+// CHECK:STDERR:        ├─┤ ./types.h:[[@LINE+9]]:27
 // CHECK:STDERR: ->     │ template <class T> struct TypeHolder {};
 // CHECK:STDERR:        ·                           ┳
-// CHECK:STDERR:        ·                           ┗━━┫ error: semantics TODO: `` [SemanticsTodo]
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 template <class T> struct TypeHolder {};

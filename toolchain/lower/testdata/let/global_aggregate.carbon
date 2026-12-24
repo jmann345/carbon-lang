@@ -132,7 +132,7 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: @_Cone.Main = constant { ptr } { ptr @global_init.loc14_25.1.temp }
 // CHECK:STDOUT: @global_init.loc11_23.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
 // CHECK:STDOUT: @global_init.loc12_30.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
-// CHECK:STDOUT: @global_init.tuple.loc12 = internal global <{ ptr, i32 }> zeroinitializer, align 8
+// CHECK:STDOUT: @global_init.tuple.loc12 = internal global { ptr, i32 } zeroinitializer, align 8
 // CHECK:STDOUT: @global_init.loc14_25.1.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
@@ -274,7 +274,7 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cnested.Main = constant ptr @global_init.tuple.loc7_51
 // CHECK:STDOUT: @global_init.tuple.loc7_47 = internal global { i32, i32 } zeroinitializer, align 4
-// CHECK:STDOUT: @global_init.tuple.loc7_51 = internal global <{ ptr, i32 }> zeroinitializer, align 8
+// CHECK:STDOUT: @global_init.tuple.loc7_51 = internal global { ptr, i32 } zeroinitializer, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CMakeInt.Main()
@@ -334,7 +334,7 @@ fn ReadB() -> i32 { return b.first; }
 // CHECK:STDOUT: @C.val = internal constant <{ <{ i32, [4 x i8] }>, i64 }> <{ <{ i32, [4 x i8] }> <{ i32 4, [4 x i8] zeroinitializer }>, i64 5 }>
 // CHECK:STDOUT: @_Cnested.Main = constant ptr @tuple.0b5.nested
 // CHECK:STDOUT: @tuple.380.nested = internal constant { i32, i32 } { i32 1, i32 2 }
-// CHECK:STDOUT: @tuple.0b5.nested = internal constant <{ ptr, i32 }> <{ ptr @tuple.380.nested, i32 3 }>
+// CHECK:STDOUT: @tuple.0b5.nested = internal constant { ptr, i32 } { ptr @tuple.380.nested, i32 3 }
 // CHECK:STDOUT: @_Cone.Main = constant { ptr } { ptr @C.val.one }
 // CHECK:STDOUT: @C.val.one = internal constant <{ <{ i32, [4 x i8] }>, i64 }> <{ <{ i32, [4 x i8] }> <{ i32 4, [4 x i8] zeroinitializer }>, i64 5 }>
 // CHECK:STDOUT: @global_init.loc11_38.3.temp = internal global <{ <{ i32, [4 x i8] }>, i64 }> zeroinitializer, align 8

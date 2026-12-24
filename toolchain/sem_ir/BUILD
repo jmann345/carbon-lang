@@ -493,5 +493,6 @@ cc_library(
         "//toolchain/sem_ir:file",
         "@llvm-project//clang:ast",
         "@llvm-project//clang:sema",
+        "@llvm-project//llvm:Support",
     ],
 )

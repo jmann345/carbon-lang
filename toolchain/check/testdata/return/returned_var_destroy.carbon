@@ -23,6 +23,19 @@ fn G[T: Core.Copy](x: T, b: bool) -> T {
   return x;
 }
 
+// --- ordinary_var_unreachable_end.carbon
+library "[[@TEST_NAME]]";
+
+// The same holds for any variable: the end of the scope of `c` can't be
+// reached, so `c` is never destroyed and `T` needs no `Core.Destroy`.
+fn Forever[T: Core.Copy](x: T, b: bool) -> T {
+  if (b) {
+    var unused c: T = x;
+    while (true) {}
+  }
+  return x;
+}
+
 // --- fail_left_without_return_var.carbon
 library "[[@TEST_NAME]]";
 

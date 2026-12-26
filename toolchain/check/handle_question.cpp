@@ -167,9 +167,12 @@ static auto AppendPendingObjects(Context& context,
 // Returns the evaluated operands of a call or a literal that is not finished,
 // whose arguments or elements are the list at `list_depth`. `callee_id` is the
 // callee of a call, and otherwise `None`. It holds the object of a compound
-// member access that names a method, as in `F().(I.G)(o?)`.
-// TODO: If the access depends on a template parameter, only the specific knows
-// what it names. Then the object is not among the operands, and not destroyed.
+// member access that names a method, as in `F().(I.G)(o?)`. If the callee
+// depends on a template parameter, only the specific knows whether it holds
+// such an object, so the callee itself is an operand. Converting it to a value
+// or reference in the specific materializes the object of a bound method
+// (`MaterializeBoundMethodObject`), and does nothing to any other callee whose
+// temporaries already have cleanups.
 static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
                             int list_depth)
     -> llvm::SmallVector<SemIR::InstId> {
@@ -178,6 +181,9 @@ static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
     if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
             context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
       operand_ids.push_back(bound_method->object_id);
+    } else if (SemIR::GetExprCategory(context.sem_ir(), callee_id) ==
+               SemIR::ExprCategory::Dependent) {
+      operand_ids.push_back(callee_id);
     }
   }
   llvm::append_range(

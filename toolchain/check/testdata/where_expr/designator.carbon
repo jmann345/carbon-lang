@@ -50,14 +50,11 @@ library "[[@TEST_NAME]]";
 
 fn Foo() -> () {
   var unused x: ();
-  // CHECK:STDERR:        ╭─┤ fail_designator_matches_var.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_designator_matches_var.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return .x;
   // CHECK:STDERR:        ·          ━┳
-  // CHECK:STDERR:        ·           ┗━━┫ error: name `.Self` not found [NameNotFound]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_designator_matches_var.carbon
-  // CHECK:STDERR:        · ╰──┤ designator may only be used when `.Self` is in scope
-  // CHECK:STDERR:        ·    │ [NoPeriodSelfForDesignator]
+  // CHECK:STDERR:        ·           ┗━━┫ error: type `type` does not support qualified expressions
+  // CHECK:STDERR:        ·              ┃        [QualifiedExprUnsupported]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return .x;
@@ -68,14 +65,11 @@ fn Foo() -> () {
 library "[[@TEST_NAME]]";
 
 fn Bar() -> () {
-  // CHECK:STDERR:        ╭─┤ fail_unknown_designator.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        ╭─┤ fail_unknown_designator.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return .undef;
   // CHECK:STDERR:        ·          ━━━┳━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: name `.Self` not found [NameNotFound]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_unknown_designator.carbon
-  // CHECK:STDERR:        · ╰──┤ designator may only be used when `.Self` is in scope
-  // CHECK:STDERR:        ·    │ [NoPeriodSelfForDesignator]
+  // CHECK:STDERR:        ·             ┗━━┫ error: type `type` does not support qualified expressions
+  // CHECK:STDERR:        ·                ┃        [QualifiedExprUnsupported]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return .undef;

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when an `if` expression with a constant condition chooses a type that depends on a generic parameter, as the type of a variable
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

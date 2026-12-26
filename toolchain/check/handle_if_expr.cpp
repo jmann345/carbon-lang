@@ -100,8 +100,10 @@ auto HandleParseNode(Context& context, Parse::IfExprElseId node_id) -> bool {
   // `ConversionNeedsCompleteTarget`), and a facet type formed with `&` is not
   // completed when it is formed. But the result is passed from each arm to the
   // resumption block, which lowering does in the type's value representation,
-  // so complete the type where it can be. The `Self` of an interface can't be
-  // completed inside the interface's definition; lowering never sees that.
+  // so complete the type where it can be. A facet type that names an interface
+  // that is not defined yet, such as the interface's own `Self` inside its
+  // definition, can't be completed here and is left incomplete. Lowering still
+  // can't represent such a result if nothing completes the type later.
   if (context.types().Is<SemIR::FacetType>(result_type_id) &&
       TryToCompleteType(context, result_type_id, else_node) &&
       result_type_id.is_symbolic()) {

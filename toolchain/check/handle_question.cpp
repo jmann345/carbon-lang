@@ -171,7 +171,8 @@ static auto AppendPendingObjects(Context& context,
 // depends on a template parameter, only the specific knows whether it holds
 // such an object, so the callee itself is an operand. Converting it to a value
 // or reference in the specific materializes the object of a bound method
-// (`MaterializeBoundMethodObject`), and does nothing to any other callee whose
+// (`MaterializeBoundMethodObject`), or the callee itself if it is an
+// initializing expression, and makes nothing for any other callee, whose
 // temporaries already have cleanups.
 static auto GetOpenOperands(Context& context, SemIR::InstId callee_id,
                             int list_depth)

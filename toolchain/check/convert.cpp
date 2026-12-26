@@ -3047,8 +3047,9 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
 
 // If `expr_id` is a bound method whose object is an initializing expression,
 // or a literal with initializing elements, returns a bound method of the same
-// function on a temporary holding that object, or on the literal's value. Otherwise returns `expr_id`. In a template instantiation, the bound
-// method is the result of a `SpliceBlock`, which still computes the object.
+// function on a temporary holding that object, or on the literal's value.
+// Otherwise returns `expr_id`. In a template instantiation, the bound method is
+// the result of a `SpliceBlock`, which still computes the object.
 static auto MaterializeBoundMethodObject(Context& context,
                                          SemIR::InstId expr_id)
     -> SemIR::InstId {

@@ -3045,6 +3045,27 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
   return SemIR::InstId::None;
 }
 
+// If `expr_id` is a bound method whose object is an initializing expression,
+// returns a bound method of the same function on a temporary holding that
+// object. Otherwise returns `expr_id`.
+static auto MaterializeBoundMethodObject(Context& context,
+                                         SemIR::InstId expr_id)
+    -> SemIR::InstId {
+  auto bound_method = context.insts().TryGetAs<SemIR::BoundMethod>(expr_id);
+  if (!bound_method ||
+      !SemIR::IsInitializerCategory(
+          SemIR::GetExprCategory(context.sem_ir(), bound_method->object_id))) {
+    return expr_id;
+  }
+  auto object_id = MaterializeTemporary(
+      context, SemIR::LocId(bound_method->object_id), bound_method->object_id);
+  return AddInst<SemIR::BoundMethod>(
+      context, SemIR::LocId(expr_id),
+      {.type_id = bound_method->type_id,
+       .object_id = object_id,
+       .function_decl_id = bound_method->function_decl_id});
+}
+
 // Returns the Core interface name to use for a given kind of conversion.
 static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
     -> CoreIdentifier {
@@ -3814,6 +3835,12 @@ static auto ConversionNeedsCompleteTarget(Context& context,
 
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId {
+  // A bound method's object can be an initializing expression, which only a
+  // call consumes (see `PerformMemberAccess`). Any other use of the bound
+  // method, such as discarding it or putting it in a tuple, materializes the
+  // object, so that it is initialized and destroyed.
+  expr_id = MaterializeBoundMethodObject(context, expr_id);
+
   auto& sem_ir = context.sem_ir();
   auto orig_expr_id = expr_id;
 

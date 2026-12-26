@@ -38,6 +38,20 @@ fn NotCalled() {
   Make().Get;
 }
 
+// A parenthesized callee and a compound member access are not copied either.
+fn Parenthesized() -> i32 {
+  return (Make().Get)();
+}
+
+fn Compound() -> i32 {
+  return Make().(C.Get)();
+}
+
+// A compound member access that is not called: the temporary is destroyed.
+fn CompoundNotCalled() {
+  Make().(C.Get);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_self_temporary.carbon'
 // CHECK:STDOUT: source_filename = "var_self_temporary.carbon"
@@ -94,18 +108,50 @@ fn NotCalled() {
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CParenthesized.Main() #0 !dbg !47 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !50
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !50
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %self.var), !dbg !51
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !52
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !50
+// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !53
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCompound.Main() #0 !dbg !54 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !57
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !57
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %self.var), !dbg !58
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !58
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !57
+// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !59
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CCompoundNotCalled.Main() #0 !dbg !60 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc52_8.1.temp = alloca { i32 }, align 4, !dbg !61
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc52_8.1.temp), !dbg !61
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc52_8.1.temp), !dbg !61
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.loc52_8.1.temp), !dbg !61
+// CHECK:STDOUT:   ret void, !dbg !62
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !48 {
-// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !51
-// CHECK:STDOUT:   ret void, !dbg !53
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !64 {
+// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !67
+// CHECK:STDOUT:   ret void, !dbg !69
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 6, 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -145,10 +191,22 @@ fn NotCalled() {
 // CHECK:STDOUT: !44 = distinct !DISubprogram(name: "NotCalled", linkageName: "_CNotCalled.Main", scope: null, file: !4, line: 37, type: !19, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !45 = !DILocation(line: 38, column: 3, scope: !44)
 // CHECK:STDOUT: !46 = !DILocation(line: 37, column: 1, scope: !44)
-// CHECK:STDOUT: !47 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !47, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !54)
-// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !7)
-// CHECK:STDOUT: !51 = !DILocation(line: 33, column: 5, scope: !48)
-// CHECK:STDOUT: !53 = !DILocation(line: 32, column: 1, scope: !48)
-// CHECK:STDOUT: !54 = !{!49}
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Parenthesized", linkageName: "_CParenthesized.Main", scope: null, file: !4, line: 42, type: !17, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !50 = !DILocation(line: 20, column: 10, scope: !47)
+// CHECK:STDOUT: !51 = !DILocation(line: 43, column: 11, scope: !47)
+// CHECK:STDOUT: !52 = !DILocation(line: 43, column: 10, scope: !47)
+// CHECK:STDOUT: !53 = !DILocation(line: 43, column: 3, scope: !47)
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Compound", linkageName: "_CCompound.Main", scope: null, file: !4, line: 46, type: !17, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !57 = !DILocation(line: 20, column: 10, scope: !54)
+// CHECK:STDOUT: !58 = !DILocation(line: 47, column: 10, scope: !54)
+// CHECK:STDOUT: !59 = !DILocation(line: 47, column: 3, scope: !54)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "CompoundNotCalled", linkageName: "_CCompoundNotCalled.Main", scope: null, file: !4, line: 51, type: !19, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !61 = !DILocation(line: 52, column: 3, scope: !60)
+// CHECK:STDOUT: !62 = !DILocation(line: 51, column: 1, scope: !60)
+// CHECK:STDOUT: !63 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !63, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
+// CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !7)
+// CHECK:STDOUT: !67 = !DILocation(line: 33, column: 5, scope: !64)
+// CHECK:STDOUT: !69 = !DILocation(line: 32, column: 1, scope: !64)
+// CHECK:STDOUT: !70 = !{!65}
 // CHECK:STDOUT:

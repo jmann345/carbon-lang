@@ -12,11 +12,23 @@
 //   2
 //   -2
 //   1001
+//   3
+//   -3
+//   1002
+//   4
+//   4
+//   -4
+//   5
+//   5
+//   -5
+//   1003
 //
 // A temporary object is destroyed once at the end of its statement
 // (docs/design/values.md), also when a method that takes `var self` is named
-// on it and not called. When the method is called, the temporary is its
-// `self` (docs/design/expressions/member_access.md) and is not copied.
+// on it and not called, with a simple or a compound member access. When the
+// method is called, the temporary is its `self`
+// (docs/design/expressions/member_access.md) and is not copied, however the
+// callee is written.
 
 import Core library "io";
 
@@ -34,5 +46,10 @@ fn Run() -> i32 {
   Core.Print(1000);
   Core.Print(Make(2).Get());
   Core.Print(1001);
+  Make(3).(Object.Get);
+  Core.Print(1002);
+  Core.Print((Make(4).Get)());
+  Core.Print(Make(5).(Object.Get)());
+  Core.Print(1003);
   return 0;
 }

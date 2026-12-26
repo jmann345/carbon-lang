@@ -411,9 +411,10 @@ auto AttachDependentConstantToCurrentGeneric(Context& context,
   if (context.generic_region_stack().Empty()) {
     return;
   }
-  // The instruction is already listed if its type is symbolic.
-  if (!llvm::is_contained(context.generic_region_stack().PeekDependentInsts(),
-                          inst_id)) {
+  // The instruction is already listed, last, if its type is symbolic: callers
+  // set its constant value right after adding it.
+  auto dependent_insts = context.generic_region_stack().PeekDependentInsts();
+  if (dependent_insts.empty() || dependent_insts.back() != inst_id) {
     context.generic_region_stack().AddDependentInst(inst_id);
   }
   context.constant_values().Set(

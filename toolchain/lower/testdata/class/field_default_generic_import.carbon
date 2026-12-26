@@ -12,7 +12,7 @@
 
 // Literals that leave out fields of generic classes from another library. A
 // default that depends on a parameter of the class has that parameter's value
-// in each specific.
+// in each specific, also when the class is formed in a checked generic.
 
 // --- lib.carbon
 
@@ -56,6 +56,16 @@ fn MakeTemplate(n: i32) -> Tpl(7) {
   return {.a = Id(n)};
 }
 
+// The class is formed with a symbolic argument in a checked generic of this
+// file, so the default is evaluated in each specific of `MakeGeneric`.
+fn MakeGeneric(generic M: i32) -> Box(M) {
+  return {.a = 2};
+}
+
+fn UseGeneric() -> Box(5) {
+  return MakeGeneric(5);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
@@ -76,7 +86,8 @@ fn MakeTemplate(n: i32) -> Tpl(7) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Box.val.loc7_18 = internal constant { i32, i32 } { i32 2, i32 9 }
+// CHECK:STDOUT: @Box.val.e50.loc7_18 = internal constant { i32, i32 } { i32 2, i32 9 }
+// CHECK:STDOUT: @Box.val.b88.loc25_18 = internal constant { i32, i32 } { i32 2, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CId.Main(i32 %n) #0 !dbg !48 {
@@ -89,7 +100,7 @@ fn MakeTemplate(n: i32) -> Tpl(7) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_17.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !59
 // CHECK:STDOUT:   %.loc7_17.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !59
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Box.val.loc7_18, i64 8, i1 false), !dbg !60
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Box.val.e50.loc7_18, i64 8, i1 false), !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -127,8 +138,24 @@ fn MakeTemplate(n: i32) -> Tpl(7) {
 // CHECK:STDOUT:   ret void, !dbg !88
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CUseGeneric.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !90 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CMakeGeneric.Main.e94d8a4357cacfc4(ptr %return), !dbg !93
+// CHECK:STDOUT:   ret void, !dbg !94
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CMakeGeneric.Main.e94d8a4357cacfc4(ptr sret({ i32, i32 }) %return) #0 !dbg !95 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc25_17.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !98
+// CHECK:STDOUT:   %.loc25_17.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !98
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Box.val.b88.loc25_18, i64 8, i1 false), !dbg !99
+// CHECK:STDOUT:   ret void, !dbg !99
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -174,4 +201,10 @@ fn MakeTemplate(n: i32) -> Tpl(7) {
 // CHECK:STDOUT: !87 = !DILocation(line: 19, column: 10, scope: !80)
 // CHECK:STDOUT: !88 = !DILocation(line: 19, column: 3, scope: !80)
 // CHECK:STDOUT: !89 = !{!81}
+// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "UseGeneric", linkageName: "_CUseGeneric.Main", scope: null, file: !37, line: 28, type: !43, spFlags: DISPFlagDefinition, unit: !38)
+// CHECK:STDOUT: !93 = !DILocation(line: 29, column: 10, scope: !90)
+// CHECK:STDOUT: !94 = !DILocation(line: 29, column: 3, scope: !90)
+// CHECK:STDOUT: !95 = distinct !DISubprogram(name: "MakeGeneric", linkageName: "_CMakeGeneric.Main.e94d8a4357cacfc4", scope: null, file: !37, line: 24, type: !43, spFlags: DISPFlagDefinition, unit: !38)
+// CHECK:STDOUT: !98 = !DILocation(line: 25, column: 10, scope: !95)
+// CHECK:STDOUT: !99 = !DILocation(line: 25, column: 3, scope: !95)
 // CHECK:STDOUT:

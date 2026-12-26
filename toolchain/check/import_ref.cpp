@@ -3223,9 +3223,26 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   // generic class, so keep its constant attached to that generic: refer to it
   // through a loaded import_ref rather than through the canonical constant
   // instruction, whose constant value is unattached and so is the same in
-  // every specific.
-  auto initializer_info =
-      GetLocalImportRefInfo(resolver, import_field.initializer_id);
+  // every specific. A default that is not a constant, such as a function
+  // call, has no constant to import; only its type is imported, and a literal
+  // that leaves the field out diagnoses it as it would in the class's own
+  // file.
+  auto initializer_info = LoadedImportRefInfo::None;
+  if (import_field.initializer_id.has_value()) {
+    if (resolver.import_constant_values()
+            .GetAttached(import_field.initializer_id)
+            .is_constant()) {
+      initializer_info =
+          GetLocalImportRefInfo(resolver, import_field.initializer_id);
+    } else {
+      initializer_info = {
+          .local_type_const_id = GetLocalConstantId(
+              resolver, resolver.import_insts().GetAttachedType(
+                            import_field.initializer_id)),
+          .import_inst_id = import_field.initializer_id,
+          .local_const_id = SemIR::ConstantId::NotConstant};
+    }
+  }
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }

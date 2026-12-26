@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on a literal that leaves out a field whose default depends on a parameter of a generic class of another library
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

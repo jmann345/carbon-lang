@@ -3219,8 +3219,13 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto const_id = GetLocalConstantId(resolver, inst.type_id);
   const auto& import_field = resolver.import_ir().fields().Get(inst.field_id);
-  auto initializer_id =
-      GetLocalConstantInstId(resolver, import_field.initializer_id);
+  // The default initializer is evaluated in each specific of an enclosing
+  // generic class, so keep its constant attached to that generic: refer to it
+  // through a loaded import_ref rather than through the canonical constant
+  // instruction, whose constant value is unattached and so is the same in
+  // every specific.
+  auto initializer_info =
+      GetLocalImportRefInfo(resolver, import_field.initializer_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3230,7 +3235,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto field_id = resolver.local_ir().fields().Add(
       {.index = import_field.index,
        .name_id = GetLocalNameId(resolver, import_field.name_id),
-       .initializer_id = initializer_id});
+       .initializer_id = AddLoadedImportRef(resolver, initializer_info)});
   return ResolveResult::Unique<SemIR::FieldDecl>(
       resolver, import_inst_id,
       {

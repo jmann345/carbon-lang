@@ -5,6 +5,7 @@
 #include "toolchain/check/thunk.h"
 
 #include <utility>
+#include <variant>
 
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
@@ -14,6 +15,7 @@
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/operator.h"
@@ -255,8 +257,6 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               .return_type_inst_id = return_type_inst_id,
               .return_form_inst_id = return_form_inst_id,
               .return_pattern_id = return_pattern_id,
-              .virtual_modifier = callee.virtual_modifier,
-              .virtual_index = callee.virtual_index,
               .evaluation_mode = signature.evaluation_mode,
               .self_param_id = self_param_id,
           }});
@@ -267,6 +267,46 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
 static auto HasDeclaredReturnType(Context& context,
                                   SemIR::FunctionId function_id) -> bool {
   return context.functions().Get(function_id).return_type_inst_id.has_value();
+}
+
+auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
+    -> bool {
+  LoadImportRef(context, thunk_info.callee_id);
+  auto thunk_callee = SemIR::GetCallee(context.sem_ir(), thunk_info.callee_id);
+  const auto* callee_function =
+      std::get_if<SemIR::CalleeFunction>(&thunk_callee);
+  if (!callee_function) {
+    // The import of the callee failed, which has been diagnosed.
+    return false;
+  }
+  const auto& callee = context.functions().Get(callee_function->function_id);
+  const auto& signature = context.functions().Get(thunk_info.signature_id);
+  if (callee.evaluation_mode != SemIR::Function::EvaluationMode::None ||
+      signature.evaluation_mode != SemIR::Function::EvaluationMode::None) {
+    // TODO: The type can differ here too. But a call to the callee can be
+    // constant, and the thunk often can't run during compilation: its callee
+    // may be no `eval` function, and the conversion from `i32` to `i64` is
+    // none.
+    return false;
+  }
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), thunk_info.specific_id);
+  if (form_id.has_value() && context.insts().Is<SemIR::ValueForm>(form_id)) {
+    // TODO: The type can differ here too. But a converted result is a new
+    // object, which ends with the call of the thunk, so the thunk can't return
+    // it as a value. The caller would have to convert it.
+    return false;
+  }
+  if (!callee.return_type_inst_id.has_value() &&
+      signature.GetDeclaredReturnType(context.sem_ir(),
+                                      thunk_info.specific_id) ==
+          GetTupleType(context, {})) {
+    // The callee returns `()` without saying so.
+    return false;
+  }
+  return !CheckFunctionReturnTypeMatches(context, callee, signature,
+                                         thunk_info.specific_id,
+                                         /*diagnose=*/false);
 }
 
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
@@ -563,7 +603,14 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
        .override_self_type_id = override_self_type_id});
 
   // Track that this function is a thunk.
-  context.functions().Get(function_id).SetThunk(thunk_id);
+  auto& function = context.functions().Get(function_id);
+  function.SetThunk(thunk_id);
+  if (override_self_type_id.has_value()) {
+    // The thunk takes the place of the override in the vtable, where it gets
+    // its index. No other thunk is in a vtable, even if its callee is.
+    function.virtual_modifier =
+        context.functions().Get(callee.function_id).virtual_modifier;
+  }
 
   if (defer_definition) {
     // Register the thunk to be defined when we reach the end of the enclosing

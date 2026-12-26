@@ -398,8 +398,8 @@ fn Use() {
 // CHECK:STDOUT: define void @_CMakeIntermediate.Main(ptr sret({ ptr, {} }) %return) #0 !dbg !82 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMakePartialIntermediate.Main(ptr %return), !dbg !85
-// CHECK:STDOUT:   %.loc19_34.1.vptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
-// CHECK:STDOUT:   store ptr @"_CIntermediate.Classes.$vtable", ptr %.loc19_34.1.vptr, align 8, !dbg !85
+// CHECK:STDOUT:   %.loc19_34.2.vptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
+// CHECK:STDOUT:   store ptr @"_CIntermediate.Classes.$vtable", ptr %.loc19_34.2.vptr, align 8, !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

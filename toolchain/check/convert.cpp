@@ -3046,9 +3046,10 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
 }
 
 // If `expr_id` is a bound method whose object is an initializing expression,
-// returns a bound method of the same function on a temporary holding that
-// object. Otherwise returns `expr_id`. In a template instantiation, the bound
-// method is the result of a `SpliceBlock`, which still computes the object.
+// or a literal with initializing elements, returns a bound method of the same
+// function on a temporary holding that object, or on the literal's value.
+// Otherwise returns `expr_id`. In a template instantiation, the bound method is
+// the result of a `SpliceBlock`, which still computes the object.
 static auto MaterializeBoundMethodObject(Context& context,
                                          SemIR::InstId expr_id)
     -> SemIR::InstId {
@@ -3059,12 +3060,22 @@ static auto MaterializeBoundMethodObject(Context& context,
   }
   auto bound_method =
       context.insts().TryGetAs<SemIR::BoundMethod>(bound_method_id);
-  if (!bound_method || !SemIR::IsInitializerCategory(SemIR::GetExprCategory(
-                           context.sem_ir(), bound_method->object_id))) {
+  if (!bound_method) {
     return expr_id;
   }
-  auto object_id = MaterializeTemporary(
-      context, SemIR::LocId(bound_method->object_id), bound_method->object_id);
+  auto category =
+      SemIR::GetExprCategory(context.sem_ir(), bound_method->object_id);
+  auto object_id = SemIR::InstId::None;
+  if (SemIR::IsInitializerCategory(category)) {
+    object_id =
+        MaterializeTemporary(context, SemIR::LocId(bound_method->object_id),
+                             bound_method->object_id);
+  } else if (category == SemIR::ExprCategory::Mixed) {
+    // A literal with initializing elements, as in `(F(), G()).(I.M)`.
+    object_id = ConvertToValueOrRefExpr(context, bound_method->object_id);
+  } else {
+    return expr_id;
+  }
   return AddInst<SemIR::BoundMethod>(
       context, SemIR::LocId(expr_id),
       {.type_id = bound_method->type_id,

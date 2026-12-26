@@ -787,8 +787,12 @@ static auto GetConstantBlockValueIgnoringIndexRange(
   llvm::SmallVector<SemIR::InstId> local_const_insts;
   for (auto source_inst_id : source_insts) {
     auto local_const_inst_id = SemIR::InstId::None;
-    if (static_cast<int>(local_const_insts.size()) < ignored_range.first ||
-        static_cast<int>(local_const_insts.size()) >= ignored_range.second) {
+    // An element that is already `None` stays `None`, such as the return slot
+    // argument in the constant of a call to an `eval fn` that another file
+    // imports.
+    if (source_inst_id.has_value() &&
+        (static_cast<int>(local_const_insts.size()) < ignored_range.first ||
+         static_cast<int>(local_const_insts.size()) >= ignored_range.second)) {
       local_const_inst_id =
           GetConstantValue(eval_context, source_inst_id, phase);
       if (!local_const_inst_id.has_value()) {

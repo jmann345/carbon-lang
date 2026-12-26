@@ -4187,6 +4187,18 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
       specific.SetHasError(region);
     }
     result_id = context.constant_values().GetInstId(const_id);
+    // Lowering the specific can need a constant value in the representation
+    // of its type. When the generic is imported, the type may be one that this
+    // file never names, such as a class of the generic's library that a
+    // generic function makes an object of, so it is not complete here yet.
+    if (const_id.is_concrete()) {
+      auto type_id = context.insts().Get(result_id).type_id();
+      if (type_id.has_value() && type_id.is_concrete() &&
+          !context.types().IsComplete(type_id) &&
+          !context.types().Is<SemIR::PatternType>(type_id)) {
+        TryToCompleteType(context, type_id, loc_id);
+      }
+    }
   }
 
   CARBON_CHECK(

@@ -498,7 +498,12 @@ static auto BuildAlternativeConstructor(
       //    choice payload rule guarantees every admissible specific's element
       //    types are trivially copyable (enforced per specific at
       //    monomorphization, `EvalConstantInst` for `CustomLayoutType`), so a
-      //    store of each parameter's value representation IS the copy.
+      //    byte copy of each parameter IS the copy: a store of its value
+      //    representation for a scalar, or, for a choice without payloads,
+      //    whose value representation is a pointer and whose initializer is in
+      //    place, a copy of the bytes it points to
+      //    (`FunctionContext::InitializeStorage` copies a value parameter into
+      //    in-place storage).
       //
       // The steps are sequenced by the `UpdateInit` built below — the
       // protocol `ConvertPartialInitializerToNonPartial` uses to store a vptr
@@ -518,9 +523,10 @@ static auto BuildAlternativeConstructor(
       //
       // - The `TupleInit` over the parameter VALUES, targeting the field, is
       //   the `UpdateInit`'s update operand and precedes it in the block. For
-      //   an in-place-representation specific (multi-element payloads) it
-      //   lowers to nothing; for a by-copy-representation specific
-      //   (single-element payloads are passed by value) the `UpdateInit`'s
+      //   an in-place-representation specific (multi-element payloads, and a
+      //   single element that is itself in place, such as a choice without
+      //   payloads) it lowers to nothing; for a by-copy-representation
+      //   specific (a single scalar element) the `UpdateInit`'s
       //   own lowering copies the tuple value into the field immediately
       //   after the covering copy.
       // - The per-element `InPlaceInit` raw stores are spliced in AFTER the

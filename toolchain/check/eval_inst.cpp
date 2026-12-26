@@ -340,6 +340,11 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
         if (!class_info.is_complete() || class_info.adapt_id.has_value()) {
           continue;
         }
+        // A payload-free choice is admitted, and completing it reaches no
+        // other type.
+        if (IsPayloadFreeChoice(context, unqual_type_id)) {
+          continue;
+        }
         // A defined non-adapter class is never a scalar.
         diagnose_not_trivial(element_type_id);
         return ConstantEvalResult::Error;

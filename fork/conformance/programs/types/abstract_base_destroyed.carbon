@@ -13,7 +13,7 @@
 // An object of a class that extends an abstract class is destroyed like any
 // other derived object: first the derived class's fields, in reverse order, then
 // the base subobject, whose `Core.DestroyImpl` runs before its own fields are
-// destroyed (docs/design/classes.md, "Destructors").
+// destroyed (docs/design/values.md, "Core.SubobjectDestroy").
 
 import Core library "io";
 

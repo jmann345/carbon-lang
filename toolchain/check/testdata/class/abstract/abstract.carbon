@@ -278,6 +278,34 @@ fn Kill(ref a: Abstract) {
   Core.SelfDestruct(ref a);
 }
 
+// --- derived_beside_unrelated_destroy_impl.carbon
+library "[[@TEST_NAME]]";
+
+// A blanket `Core.DestroyImpl` for other types doesn't give an abstract class
+// a `DestroyImpl`, so a class that extends it is destroyed without one.
+
+class Tag {}
+
+impl forall [T: type] (T, Tag) as Core.DestroyImpl {
+  fn Op(unused ref self) {}
+}
+
+abstract class Shape {
+  var v: {};
+}
+
+class Square {
+  extend base: Shape;
+}
+
+fn Make() -> Square;
+
+fn Use() {
+  //@dump-sem-ir-begin
+  Make();
+  //@dump-sem-ir-end
+}
+
 // --- fail_call_abstract_return.carbon
 library "[[@TEST_NAME]]";
 
@@ -1299,6 +1327,36 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %.loc44: %Abstract = ref_tag %a.ref
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- derived_beside_unrelated_destroy_impl.carbon = $derived_beside_unrelated_destroy_impl
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %Shape: type = class_type @Shape [concrete]
+// CHECK:STDOUT:   %struct_type.v.d7e: type = struct_type {.v: %empty_struct_type} [concrete]
+// CHECK:STDOUT:   %Square: type = class_type @Square [concrete]
+// CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
+// CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.53f: type = partial_type %Shape [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Use() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
+// CHECK:STDOUT:   %.loc24_8.1: ref %Square = temporary_storage
+// CHECK:STDOUT:   %Make.call: init %Square to %.loc24_8.1 = call %Make.ref()
+// CHECK:STDOUT:   %.loc24_8.2: ref %Square = temporary %.loc24_8.1, %Make.call
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.2(%self.param: ref %struct_type.v.d7e) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.3(%self.param: ref %.53f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.4(%self.param: ref %Square) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_call_abstract_return.carbon = $fail_call_abstract_return
 // CHECK:STDOUT:

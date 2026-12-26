@@ -227,13 +227,13 @@ auto GetOrAddVarStorage(Context& context, SemIR::InstId var_pattern_id,
       // of its cleanups.
       auto pattern = context.insts().GetWithLocId(var_pattern_id);
       auto ref_id = AddInst(
-          context, SemIR::LocIdAndInst::RuntimeVerified(
-                       context.sem_ir(), pattern.loc_id,
-                       SemIR::NameRef{
-                           .type_id =
-                               context.insts().Get(return_param_id).type_id(),
-                           .name_id = SemIR::NameId::ReturnSlot,
-                           .value_id = return_param_id}));
+          context,
+          SemIR::LocIdAndInst::RuntimeVerified(
+              context.sem_ir(), pattern.loc_id,
+              SemIR::NameRef{
+                  .type_id = context.insts().Get(return_param_id).type_id(),
+                  .name_id = SemIR::NameId::ReturnSlot,
+                  .value_id = return_param_id}));
       MaybeAddCleanupForInst(context, ref_id);
       return return_param_id;
     }

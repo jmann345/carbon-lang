@@ -23,22 +23,22 @@ class Noisy {
   var n: i32;
   impl as Core.DestroyImpl { fn Op(ref self) { Core.Print(self.n); } }
 }
-base class B { var nb: Noisy; }
+base class B { var b_noisy: Noisy; }
 impl B as Core.DestroyImpl { fn Op(unused ref self) { Core.Print(-2); } }
 abstract class C {
   extend base: B;
-  var nc: Noisy;
+  var c_noisy: Noisy;
   abstract fn F(self: Self) -> i32;
 }
 impl C as Core.DestroyImpl { fn Op(unused ref self) { Core.Print(-3); } }
 class D {
   extend base: C;
-  var nd: Noisy;
+  var d_noisy: Noisy;
   override fn F(unused self: Self) -> i32 { return 7; }
 }
 fn Run() -> i32 {
-  var d: D = {.base = {.base = {.nb = {.n = 1}}, .nc = {.n = 2}},
-              .nd = {.n = 3}};
+  var d: D = {.base = {.base = {.b_noisy = {.n = 1}}, .c_noisy = {.n = 2}},
+              .d_noisy = {.n = 3}};
   Core.Print(d.F());
   return 0;
 }

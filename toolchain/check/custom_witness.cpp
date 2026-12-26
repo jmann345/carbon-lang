@@ -1430,8 +1430,9 @@ static auto DestroyBaseAsPartial(Context& context, SemIR::LocId loc_id,
 // (`abstract_base_type_id`), or when it has the type `partial Base`. A C++ base
 // is destroyed by C++. Otherwise returns `None`, and the base is destroyed by
 // `SelfDestruct[Base]`, which runs the same impls.
-static auto GetBaseDestroyedAsPartial(Context& context, SemIR::InstId base_id,
-                                      SemIR::TypeId abstract_base_type_id)
+static auto TryGetBaseDestroyedAsPartial(Context& context,
+                                         SemIR::InstId base_id,
+                                         SemIR::TypeId abstract_base_type_id)
     -> SemIR::TypeId {
   if (abstract_base_type_id.has_value()) {
     return abstract_base_type_id;
@@ -1456,8 +1457,8 @@ static auto GetBaseDestroyedAsPartial(Context& context, SemIR::InstId base_id,
 
 // Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. The
 // `.base` field is destroyed by `DestroyBaseAsPartial` where
-// `GetBaseDestroyedAsPartial` says so; `abstract_base_type_id` is the type of
-// an abstract base.
+// `TryGetBaseDestroyedAsPartial` says so. `abstract_base_type_id` is the type
+// of an abstract base.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
@@ -1467,8 +1468,8 @@ static auto DestroyStructFields(
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
     if (struct_fields[i].name_id == SemIR::NameId::Base) {
-      if (auto base_type_id = GetBaseDestroyedAsPartial(context, member_id,
-                                                        abstract_base_type_id);
+      if (auto base_type_id = TryGetBaseDestroyedAsPartial(
+              context, member_id, abstract_base_type_id);
           base_type_id.has_value()) {
         DestroyBaseAsPartial(context, loc_id, member_id, base_type_id);
         continue;

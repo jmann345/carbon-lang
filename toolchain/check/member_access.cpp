@@ -654,6 +654,21 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
       lookup_in_type_of_base, required, access_info, /*diagnose=*/true);
 }
 
+// Returns whether `loc_id` is the location of a simple member access
+// expression, `x.F`, that is the callee of a call, `x.F(...)`. In the
+// postorder parse tree, a call's `CallExprStart` follows its callee.
+static auto IsCalleeOfCall(Context& context, SemIR::LocId loc_id) -> bool {
+  if (loc_id.kind() != SemIR::LocId::Kind::NodeId || loc_id.is_desugared()) {
+    return false;
+  }
+  auto node_id = loc_id.node_id();
+  const auto& tree = context.parse_tree();
+  return tree.node_kind(node_id) == Parse::NodeKind::MemberAccessExpr &&
+         node_id.index + 1 < tree.size() &&
+         tree.node_kind(Parse::NodeId(node_id.index + 1)) ==
+             Parse::NodeKind::CallExprStart;
+}
+
 // Returns whether `member_id` is an unbound instance method whose `self`
 // parameter is a `var` pattern, as in `fn F(var self)`.
 static auto TakesVarSelf(Context& context, SemIR::InstId member_id) -> bool {
@@ -962,11 +977,14 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
         /*lookup_in_type_of_base=*/true, required, /*rewrite_target=*/false);
 
     // `self` is "initialized by `x`" (docs/design/expressions/member_access.md),
-    // so a method that takes `var self` gets an initializing base expression
-    // as its object, without a temporary that it would copy. Anything else
-    // uses a value or a reference, so materialize a temporary for the base
-    // expression if necessary.
-    if (!TakesVarSelf(context, member_id)) {
+    // so a method that takes `var self`, called right away, gets an
+    // initializing base expression as its object, without a temporary that it
+    // would copy. The call consumes the initializer. Anything else, including
+    // such a method that is named but not called, as in `Make().Get;`, uses a
+    // value or a reference, so materialize a temporary for the base
+    // expression if necessary; the temporary is destroyed as usual.
+    if (!IsCalleeOfCall(context, loc_id) ||
+        !TakesVarSelf(context, member_id)) {
       base_id = ConvertToValueOrRefExpr(context, base_id);
     }
 

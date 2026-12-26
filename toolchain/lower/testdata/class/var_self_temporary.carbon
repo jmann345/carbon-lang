@@ -33,6 +33,11 @@ fn FromVariable() -> i32 {
   return c.Get();
 }
 
+// Named but not called: the temporary is destroyed.
+fn NotCalled() {
+  Make().Get;
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_self_temporary.carbon'
 // CHECK:STDOUT: source_filename = "var_self_temporary.carbon"
@@ -40,11 +45,11 @@ fn FromVariable() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !18 {
+// CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !20 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc20_40.1.id = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !24
-// CHECK:STDOUT:   %.loc20_40.2 = load i32, ptr %.loc20_40.1.id, align 4, !dbg !24
-// CHECK:STDOUT:   ret i32 %.loc20_40.2, !dbg !25
+// CHECK:STDOUT:   %.loc20_40.1.id = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !26
+// CHECK:STDOUT:   %.loc20_40.2 = load i32, ptr %.loc20_40.1.id, align 4, !dbg !26
+// CHECK:STDOUT:   ret i32 %.loc20_40.2, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.C.Main:Copy.Core"(ptr sret({ i32 }), ptr)
@@ -54,43 +59,53 @@ fn FromVariable() -> i32 {
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({ i32 }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CFromTemporary.Main() #0 !dbg !27 {
+// CHECK:STDOUT: define i32 @_CFromTemporary.Main() #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !30
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !30
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %self.var), !dbg !31
-// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !31
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !30
-// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !32
+// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !32
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !32
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %self.var), !dbg !33
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !33
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !32
+// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CFromVariable.Main() #0 !dbg !33 {
+// CHECK:STDOUT: define i32 @_CFromVariable.Main() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca { i32 }, align 4, !dbg !36
-// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !40
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !36
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %c.var), !dbg !37
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !40
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %self.var, ptr %c.var), !dbg !39
-// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !39
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !40
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %c.var), !dbg !36
-// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !41
+// CHECK:STDOUT:   %c.var = alloca { i32 }, align 4, !dbg !38
+// CHECK:STDOUT:   %self.var = alloca { i32 }, align 4, !dbg !42
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !38
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %c.var), !dbg !39
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %self.var), !dbg !42
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %self.var, ptr %c.var), !dbg !41
+// CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %self.var), !dbg !41
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %self.var), !dbg !42
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %c.var), !dbg !38
+// CHECK:STDOUT:   ret i32 %C.Get.call, !dbg !43
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CNotCalled.Main() #0 !dbg !44 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc38_8.1.temp = alloca { i32 }, align 4, !dbg !45
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc38_8.1.temp), !dbg !45
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc38_8.1.temp), !dbg !45
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.loc38_8.1.temp), !dbg !45
+// CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !43 {
-// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !46
-// CHECK:STDOUT:   ret void, !dbg !48
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !48 {
+// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !51
+// CHECK:STDOUT:   ret void, !dbg !53
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -110,25 +125,30 @@ fn FromVariable() -> i32 {
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
 // CHECK:STDOUT: !16 = !{!6}
 // CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !26)
-// CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !7)
-// CHECK:STDOUT: !24 = !DILocation(line: 20, column: 36, scope: !18)
-// CHECK:STDOUT: !25 = !DILocation(line: 20, column: 29, scope: !18)
-// CHECK:STDOUT: !26 = !{!19}
-// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "FromTemporary", linkageName: "_CFromTemporary.Main", scope: null, file: !4, line: 27, type: !17, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !30 = !DILocation(line: 20, column: 10, scope: !27)
-// CHECK:STDOUT: !31 = !DILocation(line: 28, column: 10, scope: !27)
-// CHECK:STDOUT: !32 = !DILocation(line: 28, column: 3, scope: !27)
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "FromVariable", linkageName: "_CFromVariable.Main", scope: null, file: !4, line: 31, type: !17, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !36 = !DILocation(line: 32, column: 3, scope: !33)
-// CHECK:STDOUT: !37 = !DILocation(line: 32, column: 14, scope: !33)
-// CHECK:STDOUT: !39 = !DILocation(line: 33, column: 10, scope: !33)
-// CHECK:STDOUT: !40 = !DILocation(line: 20, column: 10, scope: !33)
-// CHECK:STDOUT: !41 = !DILocation(line: 33, column: 3, scope: !33)
-// CHECK:STDOUT: !42 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !42, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !7)
-// CHECK:STDOUT: !46 = !DILocation(line: 33, column: 5, scope: !43)
-// CHECK:STDOUT: !48 = !DILocation(line: 32, column: 1, scope: !43)
-// CHECK:STDOUT: !49 = !{!44}
+// CHECK:STDOUT: !18 = !{null}
+// CHECK:STDOUT: !19 = !DISubroutineType(types: !18)
+// CHECK:STDOUT: !20 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.C.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
+// CHECK:STDOUT: !21 = !DILocalVariable(arg: 1, scope: !20, type: !7)
+// CHECK:STDOUT: !26 = !DILocation(line: 20, column: 36, scope: !20)
+// CHECK:STDOUT: !27 = !DILocation(line: 20, column: 29, scope: !20)
+// CHECK:STDOUT: !28 = !{!21}
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "FromTemporary", linkageName: "_CFromTemporary.Main", scope: null, file: !4, line: 27, type: !17, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !32 = !DILocation(line: 20, column: 10, scope: !29)
+// CHECK:STDOUT: !33 = !DILocation(line: 28, column: 10, scope: !29)
+// CHECK:STDOUT: !34 = !DILocation(line: 28, column: 3, scope: !29)
+// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "FromVariable", linkageName: "_CFromVariable.Main", scope: null, file: !4, line: 31, type: !17, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !38 = !DILocation(line: 32, column: 3, scope: !35)
+// CHECK:STDOUT: !39 = !DILocation(line: 32, column: 14, scope: !35)
+// CHECK:STDOUT: !41 = !DILocation(line: 33, column: 10, scope: !35)
+// CHECK:STDOUT: !42 = !DILocation(line: 20, column: 10, scope: !35)
+// CHECK:STDOUT: !43 = !DILocation(line: 33, column: 3, scope: !35)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "NotCalled", linkageName: "_CNotCalled.Main", scope: null, file: !4, line: 37, type: !19, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !45 = !DILocation(line: 38, column: 3, scope: !44)
+// CHECK:STDOUT: !46 = !DILocation(line: 37, column: 1, scope: !44)
+// CHECK:STDOUT: !47 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !47, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !54)
+// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !7)
+// CHECK:STDOUT: !51 = !DILocation(line: 33, column: 5, scope: !48)
+// CHECK:STDOUT: !53 = !DILocation(line: 32, column: 1, scope: !48)
+// CHECK:STDOUT: !54 = !{!49}
 // CHECK:STDOUT:

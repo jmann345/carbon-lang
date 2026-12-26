@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a generic function that has an `impl` for a class declared in it is called
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

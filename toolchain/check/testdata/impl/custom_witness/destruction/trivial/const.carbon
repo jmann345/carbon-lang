@@ -444,10 +444,8 @@ fn Test() {
   Class as Core.TrivialDestroy;
 }
 
-// --- fail_todo_trivial_const_abstract_class.carbon
+// --- fail_trivial_const_abstract_class.carbon
 library "[[@TEST_NAME]]";
-
-// TODO: Support destroying classes that derive from abstract types.
 
 abstract class TrivialAbstract {}
 
@@ -456,37 +454,14 @@ fn Make() -> Const;
 
 fn Test() {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Const as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Const as Core.SubobjectDestroy;
   //@dump-sem-ir-end
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   Const as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `Const` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Const as Core.Destroy;
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Const as Core.TrivialDestroy;
 
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+30]]:17
+  // CHECK:STDERR:        ╭─┤ fail_trivial_const_abstract_class.carbon:[[@LINE+30]]:17
   // CHECK:STDERR:        │ abstract class TrivialAbstract {}
   // CHECK:STDERR:        · ────────────────┬───────────────
   // CHECK:STDERR:        ·                 ╰──┤ uses class that was declared abstract here
@@ -499,7 +474,7 @@ fn Test() {
   // CHECK:STDERR:        ·                    ┃        [AbstractTypeInVarPattern]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+17]]:25
+  // CHECK:STDERR:        ╭─┤ fail_trivial_const_abstract_class.carbon:[[@LINE+17]]:25
   // CHECK:STDERR:        │ abstract class TrivialAbstract {}
   // CHECK:STDERR:        · ────────────────┬───────────────
   // CHECK:STDERR:        ·                 ╰──┤ uses class that was declared abstract here
@@ -1226,19 +1201,24 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_9.3(%self.param: ref %const.6cc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_trivial_const_abstract_class.carbon = $fail_todo_trivial_const_abstract_class
+// CHECK:STDOUT: --- fail_trivial_const_abstract_class.carbon = $fail_trivial_const_abstract_class
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %TrivialAbstract: type = class_type @TrivialAbstract [concrete]
-// CHECK:STDOUT:   %const: type = const_type %TrivialAbstract [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %const.1b0: type = const_type %TrivialAbstract [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %TrivialDestroy.type: type = facet_type <@TrivialDestroy> [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc10_9.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.3: %SubobjectDestroy.WithSelf.Op.type.6870fd.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.b80ef6.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.3), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.464: %SubobjectDestroy.type = facet_value %const.1b0, (%custom_witness.b80ef6.3) [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -1264,15 +1244,17 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Const.ref.loc20: type = name_ref Const, file.%Const [concrete = constants.%const]
-// CHECK:STDOUT:   %Core.ref.loc20: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:   %Const.ref.loc10: type = name_ref Const, file.%Const [concrete = constants.%const.1b0]
+// CHECK:STDOUT:   %Core.ref.loc10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %Const.ref.loc10, (constants.%custom_witness.b80ef6.3) [concrete = constants.%SubobjectDestroy.facet.464]
+// CHECK:STDOUT:   %.loc10: %SubobjectDestroy.type = converted %Const.ref.loc10, %SubobjectDestroy.facet [concrete = constants.%SubobjectDestroy.facet.464]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %x.var: ref <error> = var_storage %x.var_patt [concrete = <error>]
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init <error> = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, <error>
-// CHECK:STDOUT:   %Const.ref.loc72: type = name_ref Const, file.%Const [concrete = constants.%const]
+// CHECK:STDOUT:   %Const.ref.loc47: type = name_ref Const, file.%Const [concrete = constants.%const.1b0]
 // CHECK:STDOUT:   %x: <error> = wrapper_binding x, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: <error> = ref_binding_pattern x [concrete = <error>]
@@ -1280,4 +1262,10 @@ fn Test() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_9.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_9.2(%self.param: ref %TrivialAbstract) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_9.3(%self.param: ref %const.1b0) = "no_op";
 // CHECK:STDOUT:

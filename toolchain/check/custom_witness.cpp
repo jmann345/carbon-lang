@@ -394,8 +394,7 @@ static auto GetTupleDestroyFormat(Context& context, SemIR::LocId loc_id,
 //   -   `std::nullopt`, if a toolchain error occurs (e.g. failed to look up
 //       `Core.SubobjectDestroy`);
 //   -   Otherwise, `DestroyFormat::NoDestroy`, in the following cases:
-//       -   The class is abstract and non-partial; or
-//       -   the class is a C++ type; or
+//       -   The class is a C++ type; or
 //       -   any of the class's subobjects cannot be destroyed;
 //   -   Otherwise, `DestroyFormat::NonTrivial`, if the class is a `choice` and
 //       `query_is_symbolic`;
@@ -408,17 +407,16 @@ static auto GetTupleDestroyFormat(Context& context, SemIR::LocId loc_id,
 // `query_self_const_id.is_symbolic()` that `LookupSubobjectDestroyWitness`
 // branches on to defer building the witness, passed down from
 // `GetDestroyFormat` so that both decisions use one predicate.
+//
+// An abstract class is destroyed like any other class. No complete object of
+// an abstract type can be formed (a `var` or a temporary of an abstract type is
+// diagnosed where it is formed), so what this destroys is the base subobject
+// of an object of a derived class.
 static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
                                   SemIR::ClassType class_type,
-                                  const SemIR::CompleteTypeInfo& complete_info,
                                   DestroyFormatWitnessContext& witness_context,
-                                  bool is_partial, bool query_is_symbolic)
+                                  bool query_is_symbolic)
     -> std::optional<DestroyFormat> {
-  // Abstract classes can't be destroyed.
-  if (!is_partial && complete_info.IsAbstract()) {
-    return DestroyFormat::NoDestroy;
-  }
-
   auto class_info = context.classes().Get(class_type.class_id);
 
   // `LookupCppImpl` handles C++ types.
@@ -587,10 +585,8 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
       return GetArrayDestroyFormat(context, loc_id, array_type, *witness_prep);
     }
     case CARBON_KIND(SemIR::ClassType class_type): {
-      return GetClassDestroyFormat(
-          context, loc_id, class_type,
-          context.types().GetCompleteTypeInfo(type_id), *witness_prep,
-          /*is_partial=*/false, query_self_const_id.is_symbolic());
+      return GetClassDestroyFormat(context, loc_id, class_type, *witness_prep,
+                                   query_self_const_id.is_symbolic());
     }
     case CARBON_KIND(SemIR::ConstType const_type): {
       return witness_prep->GetDestroyFormatForOneType(context, loc_id,
@@ -601,14 +597,11 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
           context, loc_id, maybe_unformed_type.inner_id);
     }
     case CARBON_KIND(SemIR::PartialType partial_type): {
-      // In contrast with something like `const`, need to treat the inner
-      // class differently based on the `partial` modifier.
+      // A `partial` class has the subobjects of the class itself.
       auto class_type =
           context.insts().GetAs<SemIR::ClassType>(partial_type.inner_id);
-      return GetClassDestroyFormat(
-          context, loc_id, class_type,
-          context.types().GetCompleteTypeInfo(type_id), *witness_prep,
-          /*is_partial=*/true, query_self_const_id.is_symbolic());
+      return GetClassDestroyFormat(context, loc_id, class_type, *witness_prep,
+                                   query_self_const_id.is_symbolic());
     }
     case CARBON_KIND(SemIR::StructType struct_type): {
       return GetStructDestroyFormat(

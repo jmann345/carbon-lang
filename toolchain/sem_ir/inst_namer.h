@@ -248,7 +248,12 @@ class InstNamer {
 
   // Finds and adds a suitable block label for the given SemIR instruction that
   // represents some kind of branch.
-  auto AddBlockLabel(ScopeId scope_id, LocId loc_id, AnyBranch branch) -> void;
+  auto AddBlockLabel(ScopeId scope_id, InstId branch_inst_id, AnyBranch branch)
+      -> void;
+
+  // Returns whether the instruction just before `inst_id` is a `BranchIf` from
+  // `node_id`.
+  auto FollowsBranchIfFrom(Parse::NodeId node_id, InstId inst_id) const -> bool;
 
   // Adds a scope and instructions to walk. Avoids recursion while allowing
   // the loop to below add more instructions during iteration. The new

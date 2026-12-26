@@ -513,7 +513,15 @@ struct BranchNames {
         return {{.prefix = "while", .branch = "cond"}};
 
       case Parse::NodeKind::WhileCondition:
-        return {{.prefix = "while", .branch_if = "body", .branch = "done"}};
+        return {{.prefix = "while",
+                 .branch_if = "body",
+                 .branch = "done",
+                 .lone_branch = "body"}};
+
+      case Parse::NodeKind::BreakStatementStart:
+        // Only names the exit of a `while (true)` loop, which no other branch
+        // reaches before its first `break`.
+        return {{.prefix = "while", .branch = "done"}};
 
       default:
         return std::nullopt;
@@ -542,19 +550,42 @@ struct BranchNames {
   llvm::StringLiteral branch_if = "";
   llvm::StringLiteral branch = "";
   llvm::StringLiteral branch_with_arg = "";
+
+  // For labeling a `Branch` that is not right after a `BranchIf` from the same
+  // node, as in a `while (true)` loop, which branches straight to its body.
+  llvm::StringLiteral lone_branch = "";
 };
+
+auto InstNamer::FollowsBranchIfFrom(Parse::NodeId node_id, InstId inst_id) const
+    -> bool {
+  auto index = sem_ir_->insts().GetRawIndex(inst_id);
+  if (index == 0) {
+    return false;
+  }
+  InstId prev_id(sem_ir_->insts().GetIdTag().Apply(index - 1).index);
+  if (!sem_ir_->insts().Is<BranchIf>(prev_id)) {
+    return false;
+  }
+  auto prev_loc_id = sem_ir_->insts().GetCanonicalLocId(prev_id);
+  return prev_loc_id.node_id() == node_id;
+}
 
 // Finds and adds a suitable block label for the given SemIR instruction that
 // represents some kind of branch.
-auto InstNamer::AddBlockLabel(ScopeId scope_id, LocId loc_id, AnyBranch branch)
-    -> void {
+auto InstNamer::AddBlockLabel(ScopeId scope_id, InstId branch_inst_id,
+                              AnyBranch branch) -> void {
   std::string label;
+  auto loc_id = sem_ir_->insts().GetCanonicalLocId(branch_inst_id);
 
-  loc_id = sem_ir_->insts().GetCanonicalLocId(loc_id);
   if (loc_id.node_id().has_value()) {
     if (auto names = BranchNames::For(
             sem_ir_->parse_tree().node_kind(loc_id.node_id()))) {
-      if (auto suffix = names->GetSuffix(branch.kind); !suffix.empty()) {
+      auto suffix = names->GetSuffix(branch.kind);
+      if (branch.kind == Branch::Kind && !names->lone_branch.empty() &&
+          !FollowsBranchIfFrom(loc_id.node_id(), branch_inst_id)) {
+        suffix = names->lone_branch;
+      }
+      if (!suffix.empty()) {
         label = llvm::formatv("{0}.{1}", names->prefix, suffix);
       } else {
         label =
@@ -1067,7 +1098,7 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND_ANY(AnyBranch, branch): {
-      inst_namer_->AddBlockLabel(scope_id_, LocId(inst_id_), branch);
+      inst_namer_->AddBlockLabel(scope_id_, inst_id_, branch);
       return;
     }
     case CARBON_KIND(Call inst): {

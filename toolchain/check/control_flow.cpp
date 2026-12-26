@@ -10,6 +10,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
@@ -125,6 +126,11 @@ auto SetBlockArgResultBeforeConstantUse(Context& context,
                    context.insts().Get(select_id),
                    context.constant_values().GetInstId(const_id));
     context.constant_values().Set(select_id, const_id);
+    // `AddInst` attached the result before it had a constant value, so attach
+    // a symbolic one now, as `AddInst` does, for each specific to evaluate.
+    if (context.constant_values().DependsOnGenericParameter(const_id)) {
+      AttachDependentConstantToCurrentGeneric(context, select_id);
+    }
   }
 }
 

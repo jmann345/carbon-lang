@@ -53,6 +53,11 @@ struct DependentInst {
 auto AttachDependentInstToCurrentGeneric(Context& context,
                                          DependentInst dependent_inst) -> void;
 
+// Attaches the symbolic constant value that was set on `inst_id` after the
+// instruction was added, so that each specific evaluates it.
+auto AttachDependentConstantToCurrentGeneric(Context& context,
+                                             SemIR::InstId inst_id) -> void;
+
 // Given an instruction that might have a generic constant value, returns an
 // instruction that has the corresponding specific constant value in the current
 // generic, if any. This is typically not necessary except when manually adding

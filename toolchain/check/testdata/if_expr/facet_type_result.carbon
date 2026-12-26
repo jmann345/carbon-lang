@@ -116,7 +116,7 @@ fn G[X: type, U: J(X) & I](unused x: X*, p: U*) -> U* {
 // CHECK:STDOUT:     br !if.expr.result(%U.ref.loc8_31)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.result:
-// CHECK:STDOUT:     %.loc8_11: @G.%facet_type (%facet_type.fa6) = block_arg !if.expr.result [symbolic = constants.%U.133]
+// CHECK:STDOUT:     %.loc8_11: @G.%facet_type (%facet_type.fa6) = block_arg !if.expr.result [symbolic = %U.loc6_16.1 (constants.%U.133)]
 // CHECK:STDOUT:     %as_type: type = facet_access_type %.loc8_11 [symbolic = %U.as_type.loc6_46.1 (constants.%U.as_type.0c7)]
 // CHECK:STDOUT:     %.loc8_33: type = converted %.loc8_11, %as_type [symbolic = %U.as_type.loc6_46.1 (constants.%U.as_type.0c7)]
 // CHECK:STDOUT:     %ptr.loc8: type = ptr_type %.loc8_33 [symbolic = %ptr.loc6_46.1 (constants.%ptr.dea)]

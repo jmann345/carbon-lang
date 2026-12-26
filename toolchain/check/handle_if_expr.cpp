@@ -7,6 +7,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/literal.h"
+#include "toolchain/check/type_completion.h"
 
 namespace Carbon::Check {
 
@@ -93,6 +94,23 @@ auto HandleParseNode(Context& context, Parse::IfExprElseId node_id) -> bool {
       ConvertToValueOfType(context, else_node, else_value_id, result_type_id);
   if (!EndConditionalExprOperand(context, else_node, else_value_id)) {
     return false;
+  }
+
+  // A facet type can be used without being complete (see
+  // `ConversionNeedsCompleteTarget`), and a facet type formed with `&` is not
+  // completed when it is formed. But the result is passed from each arm to the
+  // resumption block, which lowering does in the type's value representation,
+  // so complete the type where it can be. The `Self` of an interface can't be
+  // completed inside the interface's definition; lowering never sees that.
+  if (context.types().Is<SemIR::FacetType>(result_type_id) &&
+      TryToCompleteType(context, result_type_id, else_node) &&
+      result_type_id.is_symbolic()) {
+    // In a generic, the type must also be complete in each specific. The type
+    // was just completed, so this has nothing to diagnose.
+    RequireCompleteType(context, result_type_id, else_node,
+                        []() -> DiagnosticBuilder {
+                          CARBON_FATAL("Facet type completed above");
+                        });
   }
 
   // Create a resumption block and branches to it.

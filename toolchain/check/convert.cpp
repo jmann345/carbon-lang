@@ -1576,6 +1576,23 @@ static auto ConvertStructToStructOrClass(
           target.diagnose);
     } else {
       init_id = get_default(dest_field.name_id);
+      if (init_id.has_value() && init_id != SemIR::ErrorInst::InstId &&
+          target.is_initializer() && target.storage_id.has_value()) {
+        // The default is the constant value of the field's initializer.
+        // Initialize the field's storage from it, as the vptr is above, so that
+        // the class's initializer has an initializer for each field even when
+        // another field is not constant.
+        auto dest_field_type_id =
+            context.types().GetTypeIdForTypeInstId(dest_field_type_inst_id);
+        target.storage_access_block->InsertHere();
+        auto dest_id = MakeElementAccessInst<TargetAccessInstT>(
+            context, value_loc_id, target.storage_id, dest_field_type_id,
+            context, dest_field_index);
+        init_id = AddInst<SemIR::InPlaceInit>(context, value_loc_id,
+                                              {.type_id = dest_field_type_id,
+                                               .src_id = init_id,
+                                               .dest_id = dest_id});
+      }
     }
 
     if (init_id == SemIR::ErrorInst::InstId) {

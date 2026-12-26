@@ -422,11 +422,18 @@ auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id)
 
   auto return_param_id = GetReturnedVarParam(context, function);
 
+  // The other variables of the function are destroyed first, because the
+  // caller sees what their destructors do to the object, also when it is
+  // passed by copy and so read here (docs/design/values.md, "Declared
+  // `returned` variable").
+  AddEarlyReturnCleanups(context, SemIR::LocId(node_id), EarlyReturn{},
+                         /*before_result=*/false);
+
   // Convert to a value expression in case the return logic needs a value, and
   // to indicate that this was a `return var`, not a reference return.
   returned_var_id = ConvertToValueExpr(context, returned_var_id);
 
-  AddReturnInstWithCleanups(
+  AddInst<SemIR::ReturnExpr>(
       context, node_id,
       {.expr_id = returned_var_id, .dest_id = return_param_id});
 }

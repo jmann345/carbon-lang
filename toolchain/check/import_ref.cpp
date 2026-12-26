@@ -3235,12 +3235,11 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       initializer_info =
           GetLocalImportRefInfo(resolver, import_field.initializer_id);
     } else {
-      initializer_info = {
-          .local_type_const_id = GetLocalConstantId(
-              resolver, resolver.import_insts().GetAttachedType(
-                            import_field.initializer_id)),
-          .import_inst_id = import_field.initializer_id,
-          .local_const_id = SemIR::ConstantId::NotConstant};
+      initializer_info = {.local_type_const_id = GetLocalConstantId(
+                              resolver, resolver.import_insts().GetAttachedType(
+                                            import_field.initializer_id)),
+                          .import_inst_id = import_field.initializer_id,
+                          .local_const_id = SemIR::ConstantId::NotConstant};
     }
   }
   if (resolver.HasNewWork()) {

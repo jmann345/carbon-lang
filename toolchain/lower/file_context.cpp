@@ -18,7 +18,9 @@
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "toolchain/base/kind_switch.h"
@@ -1295,6 +1297,24 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
   return llvm_vtable;
 }
 
+auto FileContext::GetAbstractFunctionStub() -> llvm::Function* {
+  constexpr llvm::StringLiteral Name = "_C$abstract_function";
+  if (auto* existing = llvm_module().getFunction(Name)) {
+    return existing;
+  }
+  auto* stub = llvm::Function::Create(
+      llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                              /*isVarArg=*/false),
+      llvm::GlobalValue::InternalLinkage, Name, llvm_module());
+  stub->addFnAttr(llvm::Attribute::NoReturn);
+  stub->addFnAttr(llvm::Attribute::NoUnwind);
+  llvm::IRBuilder<> builder(
+      llvm::BasicBlock::Create(llvm_context(), "entry", stub));
+  builder.CreateIntrinsic(llvm::Intrinsic::trap, {});
+  builder.CreateUnreachable();
+  return stub;
+}
+
 auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                         SemIR::SpecificId specific_id,
                                         llvm::GlobalVariable* llvm_vtable)
@@ -1328,10 +1348,14 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
         definition_fn_id = definition_ir_fn_id;
       }
     }
-    auto* llvm_function =
-        GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
-                                definition_fn_id)
-            ->llvm_function;
+    // An abstract function has no definition to point to.
+    llvm::Function* llvm_function =
+        sem_ir().functions().Get(fn_id).virtual_modifier ==
+                SemIR::Function::VirtualModifier::Abstract
+            ? GetAbstractFunctionStub()
+            : GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
+                                      definition_fn_id)
+                  ->llvm_function;
 
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(
         llvm::ConstantExpr::getSub(

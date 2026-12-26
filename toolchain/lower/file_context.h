@@ -297,6 +297,11 @@ class FileContext {
   auto BuildVtableDecl(const SemIR::Vtable& vtable,
                        SemIR::SpecificId specific_id) -> llvm::Constant*;
 
+  // Returns the function that the vtable slot of an abstract function points
+  // to. It traps: nothing calls it, because no object of an abstract class can
+  // be formed, and an object of a derived class has the derived vtable.
+  auto GetAbstractFunctionStub() -> llvm::Function*;
+
   // Builds the definition of a vtable with Carbon's layout, given the
   // declaration that `BuildVtableDecl` returned for it.
   auto BuildVtableDefinition(const SemIR::Vtable& vtable,

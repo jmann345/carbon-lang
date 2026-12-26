@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on each call of a function of a generic class that is defined outside of the class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

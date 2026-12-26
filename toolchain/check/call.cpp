@@ -477,7 +477,8 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
 
   // A `self` in the implicit parameter list was diagnosed where the function
   // is declared. Such a parameter can be neither deduced nor passed, so the
-  // call has no arguments to give it.
+  // call has no arguments to give it. The call is not checked further, so a
+  // wrong number of arguments gets no diagnostic of its own.
   if (FindSelfPattern(context, function.implicit_param_patterns_id)
           .has_value()) {
     return SemIR::ErrorInst::InstId;

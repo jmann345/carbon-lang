@@ -153,8 +153,8 @@ fn F(c: Class, p: Class*) {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %.loc38_8.1: ref %Class = temporary_storage
 // CHECK:STDOUT:   %Make.call: init %Class to %.loc38_8.1 = call %Make.ref()
-// CHECK:STDOUT:   %.loc38_8.2: ref %Class = temporary %.loc38_8.1, %Make.call
 // CHECK:STDOUT:   %F.ref.loc38: %Class.F.type = name_ref F, @Class.%Class.F.decl [concrete = constants.%Class.F]
+// CHECK:STDOUT:   %.loc38_8.2: ref %Class = temporary %.loc38_8.1, %Make.call
 // CHECK:STDOUT:   %Class.F.bound.loc38: <bound method> = bound_method %.loc38_8.2, %F.ref.loc38
 // CHECK:STDOUT:   %Class.F.call.loc38: init %empty_tuple.type = call %Class.F.bound.loc38(%.loc38_8.2)
 // CHECK:STDOUT:   return

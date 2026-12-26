@@ -80,8 +80,8 @@ fn F() {
 // CHECK:STDOUT:   %.loc11_23.2: ref %A = temporary_storage
 // CHECK:STDOUT:   %.loc11_23.3: init %A to %.loc11_23.2 = class_init () [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc11_25.1: init %A = converted %.loc11_23.1, %.loc11_23.3 [concrete = constants.%A.val]
-// CHECK:STDOUT:   %.loc11_25.2: ref %A = temporary %.loc11_23.2, %.loc11_25.1 [concrete = constants.%.367]
 // CHECK:STDOUT:   %Clone.ref: %A.Clone.type = name_ref Clone, @A.%A.Clone.decl [concrete = constants.%A.Clone]
+// CHECK:STDOUT:   %.loc11_25.2: ref %A = temporary %.loc11_23.2, %.loc11_25.1 [concrete = constants.%.367]
 // CHECK:STDOUT:   %.loc11_37.1: ref %A = temporary_storage
 // CHECK:STDOUT:   %A.Clone.call: init %A to %.loc11_37.1 = call %Clone.ref()
 // CHECK:STDOUT:   %.loc11_37.2: ref %A = temporary %.loc11_37.1, %A.Clone.call

@@ -53,8 +53,8 @@ fn F() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %.loc14_15.1: ref %A = temporary_storage
 // CHECK:STDOUT:   %Make.call: init %A to %.loc14_15.1 = call %Make.ref()
-// CHECK:STDOUT:   %.loc14_15.2: ref %A = temporary %.loc14_15.1, %Make.call
 // CHECK:STDOUT:   %F.ref: %A.F.type = name_ref F, @A.%A.F.decl [concrete = constants.%A.F]
+// CHECK:STDOUT:   %.loc14_15.2: ref %A = temporary %.loc14_15.1, %Make.call
 // CHECK:STDOUT:   %A.F.call: init bool = call %F.ref()
 // CHECK:STDOUT:   %.loc14_20.1: bool = value_of_initializer %A.F.call
 // CHECK:STDOUT:   %.loc14_20.2: bool = converted %A.F.call, %.loc14_20.1

@@ -220,6 +220,10 @@ auto GetOrAddVarStorage(Context& context, SemIR::InstId var_pattern_id,
     if (auto return_param_id =
             GetReturnedVarParam(context, GetCurrentFunctionForReturn(context));
         return_param_id.has_value()) {
+      // The object is the result only if a `return var` returns it. If control
+      // leaves the scope of the variable another way, it is destroyed like
+      // any other variable. `return var` leaves it out of its cleanups.
+      MaybeAddCleanupForInst(context, return_param_id);
       return return_param_id;
     }
   }

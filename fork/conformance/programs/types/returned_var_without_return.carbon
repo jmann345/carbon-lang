@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH a `returned var` is not destroyed when its scope ends without a `return var`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   -2

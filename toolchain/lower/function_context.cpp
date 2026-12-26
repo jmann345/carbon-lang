@@ -510,10 +510,17 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
     case SemIR::InitRepr::None:
       break;
     case SemIR::InitRepr::InPlace:
-      if (is_constant) {
+      if (is_constant || IsValueParamSource(source_id)) {
         // When initializing from a constant, emission of the source doesn't
         // initialize the destination. Copy the constant value instead.
         // TODO: If the type is small, emit a store rather than a memcpy.
+        //
+        // A value parameter initializes nothing either. A choice's
+        // constructor initializes a payload from its parameter so
+        // (handle_choice.cpp), and a payload's type is trivially copyable, so
+        // its bytes are the copy. For a symbolic payload type the constructor
+        // is checked once for every specific, also those where the type is in
+        // place, such as a choice without payloads.
         CopyValue(type, source_id, dest_id);
       }
       break;
@@ -530,6 +537,12 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
       CARBON_FATAL("Lowering aggregate initialization of dependent type {0}",
                    type.file->types().GetAsInst(type.type_id));
   }
+}
+
+auto FunctionContext::IsValueParamSource(SemIR::InstId source_id) -> bool {
+  bool result = sem_ir().insts().Is<SemIR::ValueParam>(source_id);
+  AddIntToCurrentFingerprint(result);
+  return result;
 }
 
 auto FunctionContext::InitializeStorage(SemIR::InstId init_id) -> void {

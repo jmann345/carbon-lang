@@ -345,12 +345,12 @@ class FunctionContext {
   // initialization was performed in-place, and otherwise performs a store or a
   // copy. No instructions are emitted for a constant `source_id`, so its value
   // is always stored or copied.
+  auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
+                         SemIR::InstId source_id) -> void;
+
   // Returns whether `source_id` is a value parameter, so that initializing
   // storage in place from it has to copy it.
   auto IsValueParamSource(SemIR::InstId source_id) -> bool;
-
-  auto InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
-                         SemIR::InstId source_id) -> void;
 
   // Emits the instructions necessary to perform the initialization described by
   // `init_id` in-place in its storage.

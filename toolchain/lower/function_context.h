@@ -32,7 +32,7 @@ class FunctionContext {
       FileContext& file_context, llvm::Function* function,
       FileContext& specific_file_context,
       SemIR::FunctionId specific_sem_ir_function_id,
-      SemIR::SpecificId specific_id,
+      SemIR::SpecificId specific_id, SemIR::GenericId generic_id,
       SpecificCoalescer::SpecificFunctionFingerprint* function_fingerprint,
       llvm::DISubprogram* di_subprogram, llvm::raw_ostream* vlog_stream);
 
@@ -160,6 +160,10 @@ class FunctionContext {
   auto GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
       -> llvm::PHINode*;
 
+  // Returns whether the instruction is a symbolic constant of a generic other
+  // than the one of the function being lowered.
+  auto IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool;
+
   // Returns whether the given instruction is treated as a constant in this
   // function: no instructions are emitted for it, and `GetValue` returns the
   // lowered constant. For template-dependent instructions this requires looking
@@ -168,10 +172,6 @@ class FunctionContext {
   // not treated as a constant, even if it has a constant value, unless this
   // function doesn't make the object: a compile-time parameter, a call to a
   // `musteval` function, and an instruction of a kind that isn't lowered.
-  // Returns whether the instruction is a symbolic constant of a generic other
-  // than the one of this function's specific.
-  auto IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool;
-
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.
@@ -516,6 +516,9 @@ class FunctionContext {
 
   // The specific id, if the function is a specific.
   SemIR::SpecificId specific_id_;
+
+  // The generic of the function being lowered, in `sem_ir()`, if any.
+  SemIR::GenericId generic_id_;
 
   // Builder for creating code in this function. The insertion point is held at
   // the location of the current SemIR instruction.

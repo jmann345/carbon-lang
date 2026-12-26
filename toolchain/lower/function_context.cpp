@@ -23,7 +23,7 @@ FunctionContext::FunctionContext(
     FileContext& file_context, llvm::Function* function,
     FileContext& specific_file_context,
     SemIR::FunctionId specific_sem_ir_function_id,
-    SemIR::SpecificId specific_id,
+    SemIR::SpecificId specific_id, SemIR::GenericId generic_id,
     SpecificCoalescer::SpecificFunctionFingerprint* function_fingerprint,
     llvm::DISubprogram* di_subprogram, llvm::raw_ostream* vlog_stream)
     : file_context_(&file_context),
@@ -31,6 +31,7 @@ FunctionContext::FunctionContext(
       specific_file_context_(&specific_file_context),
       specific_sem_ir_function_id_(specific_sem_ir_function_id),
       specific_id_(specific_id),
+      generic_id_(generic_id),
       builder_(file_context.llvm_module(), llvm::ConstantFolder(),
                Inserter(file_context.inst_namer())),
       di_subprogram_(di_subprogram),
@@ -289,7 +290,7 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 }
 
 auto FunctionContext::IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool {
-  if (!specific_id_.has_value() || &specific_sem_ir() != &sem_ir()) {
+  if (!specific_id_.has_value()) {
     return false;
   }
   auto const_id = sem_ir().constant_values().GetAttached(inst_id);
@@ -298,8 +299,7 @@ auto FunctionContext::IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool {
   }
   auto generic_id =
       sem_ir().constant_values().GetSymbolicConstant(const_id).generic_id;
-  return generic_id.has_value() &&
-         generic_id != sem_ir().specifics().Get(specific_id_).generic_id;
+  return generic_id.has_value() && generic_id != generic_id_;
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {

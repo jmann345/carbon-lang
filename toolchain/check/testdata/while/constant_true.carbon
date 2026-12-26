@@ -117,6 +117,31 @@ fn BreakMissingReturn() -> bool {
 // CHECK:STDERR:
 }
 
+// --- fail_break_under_if_false.carbon
+library "[[@TEST_NAME]]";
+
+fn Cond() -> bool;
+
+// `if` does not look at its condition, so a `break` under `if (false)` makes
+// the exit reachable.
+fn BreakUnderIfFalse() -> bool {
+  while (true) {
+    if (false) {
+      break;
+    }
+    if (Cond()) {
+      return true;
+    }
+  }
+// CHECK:STDERR:        ╭─┤ fail_break_under_if_false.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ }
+// CHECK:STDERR:        · ┳
+// CHECK:STDERR:        · ┗━━┫ error: missing `return` at end of function with declared return type
+// CHECK:STDERR:        ·    ┃        [MissingReturnStatement]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+}
+
 // --- fail_false_missing_return.carbon
 library "[[@TEST_NAME]]";
 

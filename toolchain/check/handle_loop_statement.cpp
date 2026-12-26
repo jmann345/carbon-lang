@@ -39,15 +39,17 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
   return loop_header_id;
 }
 
-// Returns whether `cond_value_id`, a `bool` value, is the constant `true`.
+// Returns whether `cond_value_id`, a `bool` value, is a template constant equal
+// to `true`. A symbolic constant is not one: the blocks of a generic are the
+// same for all of its specifics.
 static auto IsConstantTrue(Context& context, SemIR::InstId cond_value_id)
     -> bool {
   auto const_id = context.constant_values().Get(cond_value_id);
   if (!const_id.is_concrete()) {
     return false;
   }
-  auto literal = context.insts().TryGetAs<SemIR::BoolLiteral>(
-      context.constant_values().GetInstId(const_id));
+  auto literal =
+      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
   return literal && literal->value == SemIR::BoolValue::True;
 }
 
@@ -337,8 +339,9 @@ auto HandleParseNode(Context& context, Parse::BreakStatementStartId node_id)
     auto& blocks = stack.back();
     if (blocks.break_target == SemIR::InstBlockId::Unreachable &&
         context.inst_block_stack().is_current_block_reachable()) {
-      // The loop condition is the constant `true`, and this is the first
-      // `break` that reaches the loop exit.
+      // Only a loop with no reachable exit yet has an unreachable
+      // `break_target` here, because a `break` in an unreachable loop is
+      // unreachable too. Make the exit for this first reachable `break`.
       blocks.break_target = context.inst_blocks().AddPlaceholder();
     }
     AddBranchWithCleanups(context, node_id, blocks.break_target,

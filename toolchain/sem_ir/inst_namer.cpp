@@ -194,7 +194,9 @@ InstNamer::InstNamer(const File* sem_ir, int total_ir_count)
       if (inst_stack_.empty()) {
         auto [scope_id, block_id] = inst_block_stack_.pop_back_val();
         if (block_id != SemIR::InstBlockId::Empty) {
-          PushBlockInsts(scope_id, sem_ir_->inst_blocks().Get(block_id));
+          auto inst_ids = sem_ir_->inst_blocks().Get(block_id);
+          NoteBranchesAfterBranchIf(inst_ids);
+          PushBlockInsts(scope_id, inst_ids);
         }
       }
       while (!inst_stack_.empty()) {
@@ -551,23 +553,25 @@ struct BranchNames {
   llvm::StringLiteral branch = "";
   llvm::StringLiteral branch_with_arg = "";
 
-  // For labeling a `Branch` that is not right after a `BranchIf` from the same
-  // node, as in a `while (true)` loop, which branches straight to its body.
+  // For labeling a `Branch` that does not follow a `BranchIf` from the same
+  // node in its block, as in a `while (true)` loop, which branches straight to
+  // its body.
   llvm::StringLiteral lone_branch = "";
 };
 
-auto InstNamer::FollowsBranchIfFrom(Parse::NodeId node_id, InstId inst_id) const
-    -> bool {
-  auto index = sem_ir_->insts().GetRawIndex(inst_id);
-  if (index == 0) {
-    return false;
+auto InstNamer::NoteBranchesAfterBranchIf(llvm::ArrayRef<InstId> inst_ids)
+    -> void {
+  if (inst_ids.empty()) {
+    return;
   }
-  InstId prev_id(sem_ir_->insts().GetIdTag().Apply(index - 1).index);
-  if (!sem_ir_->insts().Is<BranchIf>(prev_id)) {
-    return false;
+  for (auto [prev_id, inst_id] : llvm::zip(inst_ids, inst_ids.drop_front())) {
+    if (sem_ir_->insts().Is<Branch>(inst_id) &&
+        sem_ir_->insts().Is<BranchIf>(prev_id) &&
+        sem_ir_->insts().GetCanonicalLocId(prev_id).node_id() ==
+            sem_ir_->insts().GetCanonicalLocId(inst_id).node_id()) {
+      branches_after_branch_if_.Insert(inst_id);
+    }
   }
-  auto prev_loc_id = sem_ir_->insts().GetCanonicalLocId(prev_id);
-  return prev_loc_id.node_id() == node_id;
 }
 
 // Finds and adds a suitable block label for the given SemIR instruction that
@@ -582,7 +586,7 @@ auto InstNamer::AddBlockLabel(ScopeId scope_id, InstId branch_inst_id,
             sem_ir_->parse_tree().node_kind(loc_id.node_id()))) {
       auto suffix = names->GetSuffix(branch.kind);
       if (branch.kind == Branch::Kind && !names->lone_branch.empty() &&
-          !FollowsBranchIfFrom(loc_id.node_id(), branch_inst_id)) {
+          !branches_after_branch_if_.Contains(branch_inst_id)) {
         suffix = names->lone_branch;
       }
       if (!suffix.empty()) {

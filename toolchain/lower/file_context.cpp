@@ -72,6 +72,17 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
+// Returns whether Clang declares `function`, because it is a C++ function or a
+// thunk for one.
+static auto IsCppFunction(const SemIR::File& sem_ir,
+                          const SemIR::Function& function) -> bool {
+  const auto* clang_decl =
+      sem_ir.clang_decls().Lookup(function.first_decl_id());
+  return clang_decl && (clang_decl->is_imported ||
+                        function.special_function_kind ==
+                            SemIR::Function::SpecialFunctionKind::CppThunk);
+}
+
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
@@ -93,13 +104,18 @@ auto FileContext::PrepareToLower() -> void {
       // musteval functions are never lowered.
       continue;
     }
+    if (!OwnsCppCodeGenerator() && IsCppFunction(sem_ir(), function)) {
+      // This is declared when it is called.
+      continue;
+    }
     functions_.Set(id, BuildFunctionDecl(id));
   }
 
   // Lower vtable declarations. The vtables that aren't owned by the file that
   // defines the class are built when they are used.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    if (GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
+    if ((OwnsCppCodeGenerator() || vtable.carbon_native_vtable) &&
+        GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
       vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
   }
@@ -203,8 +219,7 @@ auto FileContext::Finalize() -> void {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (cpp_file() &&
-      cpp_file()->code_generator() == context().cpp_code_generator()) {
+  if (OwnsCppCodeGenerator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
     cpp_file()->code_generator()->HandleTranslationUnit(

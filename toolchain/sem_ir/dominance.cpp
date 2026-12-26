@@ -250,6 +250,9 @@ class DominanceVerifier {
   auto Verify() -> ErrorOr<Success>;
 
  private:
+  // Returns the constant value of `inst_id` in the specific being verified.
+  auto GetConstantValue(InstId inst_id) const -> ConstantId;
+
   // Verifies every block, walking the dominator tree from the entry block.
   auto VerifyBlocks() -> ErrorOr<Success>;
 
@@ -649,8 +652,7 @@ auto DominanceVerifier::VerifyAndRecordInst(InstId root_inst_id,
     // A non-constant `SpecificInst` evaluates to the value of the instruction
     // that its `AbsoluteInstId` operand names.
     if (auto specific_inst = inst.TryAs<SpecificInst>()) {
-      if (!GetConstantValueInSpecific(file_, specific_id_, inst_id)
-               .is_constant()) {
+      if (!GetConstantValue(inst_id).is_constant()) {
         CARBON_RETURN_IF_ERROR(
             VerifyOperand(inst_id, specific_inst->inst_id, block_index));
       }
@@ -715,8 +717,7 @@ auto DominanceVerifier::VerifyOperand(InstId user_id, InstId operand_id,
     return Success();
   }
   // A constant isn't evaluated in the function body, so can be used anywhere.
-  if (GetConstantValueInSpecific(file_, specific_id_, operand_id)
-          .is_constant()) {
+  if (GetConstantValue(operand_id).is_constant()) {
     return Success();
   }
   if (evaluated_.Contains(operand_id)) {
@@ -766,9 +767,25 @@ auto DominanceVerifier::RecordEvaluatedBlock(InstBlockId block_id) -> void {
   }
 }
 
+auto DominanceVerifier::GetConstantValue(InstId inst_id) const
+    -> ConstantId {
+  // A function of a class declared in a generic function, or the declaration
+  // of a member defined outside of its generic class, can name a constant of
+  // the enclosing generic. Such a constant has no value in the function's own
+  // specific, but it is a constant either way.
+  auto const_id = file_.constant_values().GetAttached(inst_id);
+  if (const_id.is_symbolic()) {
+    auto generic_id =
+        file_.constant_values().GetSymbolicConstant(const_id).generic_id;
+    if (generic_id.has_value() && generic_id != function_.generic_id) {
+      return file_.constant_values().Get(inst_id);
+    }
+  }
+  return GetConstantValueInSpecific(file_, specific_id_, inst_id);
+}
+
 auto DominanceVerifier::GetSplicedInstId(SpliceInst splice) const -> InstId {
-  ConstantId const_id =
-      GetConstantValueInSpecific(file_, specific_id_, splice.inst_id);
+  ConstantId const_id = GetConstantValue(splice.inst_id);
   if (!const_id.is_constant()) {
     return InstId::None;
   }

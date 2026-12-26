@@ -253,7 +253,8 @@ class InstNamer {
       -> void;
 
   // Records each `Branch` in the block that follows a `BranchIf` from the same
-  // node, as the second half of a two-way branch.
+  // node, as the second half of a two-way branch, where the node has a label
+  // for a lone branch.
   auto NoteBranchesAfterBranchIf(llvm::ArrayRef<InstId> inst_ids) -> void;
 
   // Adds a scope and instructions to walk. Avoids recursion while allowing

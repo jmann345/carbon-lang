@@ -65,6 +65,27 @@ fn Break() -> bool {
 }
 //@dump-sem-ir-end
 
+// --- irrefutable_while_let.carbon
+library "[[@TEST_NAME]]";
+
+fn Cond() -> bool;
+
+// The test of a pattern that always matches is the constant `true`.
+fn IrrefutableWhileLet() -> bool {
+  // CHECK:STDERR:        ╭─┤ irrefutable_while_let.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   while (let b: bool = Cond()) {
+  // CHECK:STDERR:        ·          ━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ warning: pattern always matches, so this binding cannot fail
+  // CHECK:STDERR:        ·              ┃          [IrrefutablePatternAlwaysMatches]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  while (let b: bool = Cond()) {
+    if (b) {
+      return true;
+    }
+  }
+}
+
 // --- nested.carbon
 library "[[@TEST_NAME]]";
 

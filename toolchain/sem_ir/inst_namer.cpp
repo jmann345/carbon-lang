@@ -521,8 +521,9 @@ struct BranchNames {
                  .lone_branch = "body"}};
 
       case Parse::NodeKind::BreakStatementStart:
-        // Only names the exit of a `while (true)` loop, which no other branch
-        // reaches before its first `break`.
+        // Only names the exit of a `while (true)` loop. Every other loop's exit
+        // is labeled first, by the branch from its header, because the namer
+        // reaches the header before the body.
         return {{.prefix = "while", .branch = "done"}};
 
       default:
@@ -565,10 +566,18 @@ auto InstNamer::NoteBranchesAfterBranchIf(llvm::ArrayRef<InstId> inst_ids)
     return;
   }
   for (auto [prev_id, inst_id] : llvm::zip(inst_ids, inst_ids.drop_front())) {
-    if (sem_ir_->insts().Is<Branch>(inst_id) &&
-        sem_ir_->insts().Is<BranchIf>(prev_id) &&
-        sem_ir_->insts().GetCanonicalLocId(prev_id).node_id() ==
-            sem_ir_->insts().GetCanonicalLocId(inst_id).node_id()) {
+    if (!sem_ir_->insts().Is<Branch>(inst_id) ||
+        !sem_ir_->insts().Is<BranchIf>(prev_id)) {
+      continue;
+    }
+    auto node_id = sem_ir_->insts().GetCanonicalLocId(inst_id).node_id();
+    if (!node_id.has_value() ||
+        sem_ir_->insts().GetCanonicalLocId(prev_id).node_id() != node_id) {
+      continue;
+    }
+    // Only a node with a label for a lone branch reads the set.
+    auto names = BranchNames::For(sem_ir_->parse_tree().node_kind(node_id));
+    if (names && !names->lone_branch.empty()) {
       branches_after_branch_if_.Insert(inst_id);
     }
   }

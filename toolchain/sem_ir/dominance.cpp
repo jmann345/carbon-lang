@@ -767,8 +767,7 @@ auto DominanceVerifier::RecordEvaluatedBlock(InstBlockId block_id) -> void {
   }
 }
 
-auto DominanceVerifier::GetConstantValue(InstId inst_id) const
-    -> ConstantId {
+auto DominanceVerifier::GetConstantValue(InstId inst_id) const -> ConstantId {
   // A function of a class declared in a generic function, or the declaration
   // of a member defined outside of its generic class, can name a constant of
   // the enclosing generic. Such a constant has no value in the function's own

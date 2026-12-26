@@ -220,6 +220,21 @@ auto GetOrAddVarStorage(Context& context, SemIR::InstId var_pattern_id,
     if (auto return_param_id =
             GetReturnedVarParam(context, GetCurrentFunctionForReturn(context));
         return_param_id.has_value()) {
+      // The object is the result only if a `return var` returns it. If control
+      // leaves the scope of the variable another way, it is destroyed like
+      // any other variable. The cleanup names the return slot at the
+      // declaration, so that it is located there. `return var` leaves it out
+      // of its cleanups.
+      auto pattern = context.insts().GetWithLocId(var_pattern_id);
+      auto ref_id = AddInst(
+          context,
+          SemIR::LocIdAndInst::RuntimeVerified(
+              context.sem_ir(), pattern.loc_id,
+              SemIR::NameRef{
+                  .type_id = context.insts().Get(return_param_id).type_id(),
+                  .name_id = SemIR::NameId::ReturnSlot,
+                  .value_id = return_param_id}));
+      MaybeAddCleanupForInst(context, ref_id);
       return return_param_id;
     }
   }

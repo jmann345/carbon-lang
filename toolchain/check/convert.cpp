@@ -3984,6 +3984,57 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return splice_inst_id;
   }
 
+  // A conversion from `U` to `const T` that uses the prelude's
+  // `impl forall [T: type, U: ImplicitAs(T)] U as ImplicitAs(const T)`, whose
+  // `Convert` calls `U`'s `ImplicitAs(T)`, does that here: it converts to `T`
+  // through `U as ImplicitAs(T)` and then adds `const`. This keeps a
+  // conversion that only the compiler can evaluate, such as one from an
+  // integer literal, at the caller, where its operand is still a constant. An
+  // `as` or `unsafe as` conversion gets there through the prelude's blanket
+  // impls of `As(U)` from `ImplicitAs(U)` and of `UnsafeAs(U)` from `As(U)`.
+  // This is done only for a `T` that is passed by copy, where the value and the
+  // initializer are the same, so the impl's result is no different.
+  if (auto const_type =
+          context.types().TryGetAs<SemIR::ConstType>(target.type_id)) {
+    auto inner_type_id =
+        context.types().GetTypeIdForTypeInstId(const_type->inner_id);
+    auto value_type_id = context.insts().Get(expr_id).type_id();
+    auto uses_blanket = [&](CoreIdentifier interface_name) {
+      return IsOperatorImplCoreBlanket(context, loc_id, interface_name,
+                                       value_type_id, target.type_id);
+    };
+    // The impl lookups below can diagnose an incomplete source type, which the
+    // conversion after them would then diagnose again.
+    if (value_type_id != inner_type_id && value_type_id != target.type_id &&
+        context.types().IsComplete(value_type_id) &&
+        context.types().IsComplete(inner_type_id) &&
+        SemIR::ValueRepr::ForType(sem_ir, inner_type_id).kind ==
+            SemIR::ValueRepr::Copy &&
+        (target.kind != ConversionTarget::Kind::ExplicitUnsafeAs ||
+         uses_blanket(CoreIdentifier::UnsafeAs)) &&
+        (!target.is_explicit_as() || uses_blanket(CoreIdentifier::As)) &&
+        uses_blanket(CoreIdentifier::ImplicitAs)) {
+      auto inner_id = PerformUserDefinedConversion(
+          context, loc_id, expr_id,
+          {.kind = target.is_initializer()
+                       ? ConversionTarget::Kind::Initializing
+                       : ConversionTarget::Kind::Value,
+           .type_id = inner_type_id,
+           .diagnose = target.diagnose});
+      if (inner_id == SemIR::ErrorInst::InstId) {
+        return inner_id;
+      }
+      auto result_id = Convert(context, loc_id, inner_id, target);
+      if (result_id == SemIR::ErrorInst::InstId) {
+        return result_id;
+      }
+      return AddInst<SemIR::Converted>(context, loc_id,
+                                       {.type_id = target.type_id,
+                                        .original_id = orig_expr_id,
+                                        .result_id = result_id});
+    }
+  }
+
   // If this is not a builtin conversion, try an `ImplicitAs` conversion.
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   expr_id = CheckRefBindingConversion(context, loc_id, original_inner_expr_id,

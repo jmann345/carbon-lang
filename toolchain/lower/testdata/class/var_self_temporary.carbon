@@ -52,11 +52,24 @@ fn CompoundNotCalled() {
   Make().(C.Get);
 }
 
+// In a template, not called: the dependent temporary is destroyed.
+fn MakeT(template T: type) -> T { return {.id = 1}; }
+
+fn TemplateNotCalled(template T: Core.Destroy) {
+  MakeT(T).Get;
+}
+
+fn UseTemplate() {
+  TemplateNotCalled(C);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_self_temporary.carbon'
 // CHECK:STDOUT: source_filename = "var_self_temporary.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @C.val.loc56_51.1 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !20 {
@@ -140,18 +153,46 @@ fn CompoundNotCalled() {
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CUseTemplate.Main() #0 !dbg !63 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CTemplateNotCalled.Main.ac643b3a15d2eb86(), !dbg !64
+// CHECK:STDOUT:   ret void, !dbg !65
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !64 {
-// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !67
-// CHECK:STDOUT:   ret void, !dbg !69
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !67 {
+// CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !70
+// CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CTemplateNotCalled.Main.ac643b3a15d2eb86() #0 !dbg !74 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.29d.temp = alloca { i32 }, align 4, !dbg !75
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d.temp), !dbg !75
+// CHECK:STDOUT:   call void @_CMakeT.Main.9522ff908e97e267(ptr %.29d.temp), !dbg !75
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %.29d.temp), !dbg !75
+// CHECK:STDOUT:   ret void, !dbg !76
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CMakeT.Main.9522ff908e97e267(ptr sret({ i32 }) %return) #0 !dbg !77 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.e07.id = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !80
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.loc56_51.1, i64 4, i1 false), !dbg !81
+// CHECK:STDOUT:   ret void, !dbg !81
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 6, 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 6, 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 7, 6, 5, 4, 3, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ac643b3a15d2eb86, { 0, 7, 6, 5, 4, 3, 2, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -169,6 +210,8 @@ fn CompoundNotCalled() {
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
 // CHECK:STDOUT: !12 = !{null, !7}
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
+// CHECK:STDOUT: !14 = !{!7}
+// CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
 // CHECK:STDOUT: !16 = !{!6}
 // CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
 // CHECK:STDOUT: !18 = !{null}
@@ -203,10 +246,19 @@ fn CompoundNotCalled() {
 // CHECK:STDOUT: !60 = distinct !DISubprogram(name: "CompoundNotCalled", linkageName: "_CCompoundNotCalled.Main", scope: null, file: !4, line: 51, type: !19, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !61 = !DILocation(line: 52, column: 3, scope: !60)
 // CHECK:STDOUT: !62 = !DILocation(line: 51, column: 1, scope: !60)
-// CHECK:STDOUT: !63 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !63, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
-// CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !7)
-// CHECK:STDOUT: !67 = !DILocation(line: 33, column: 5, scope: !64)
-// CHECK:STDOUT: !69 = !DILocation(line: 32, column: 1, scope: !64)
-// CHECK:STDOUT: !70 = !{!65}
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "UseTemplate", linkageName: "_CUseTemplate.Main", scope: null, file: !4, line: 62, type: !19, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !64 = !DILocation(line: 63, column: 3, scope: !63)
+// CHECK:STDOUT: !65 = !DILocation(line: 62, column: 1, scope: !63)
+// CHECK:STDOUT: !66 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !66, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !7)
+// CHECK:STDOUT: !70 = !DILocation(line: 33, column: 5, scope: !67)
+// CHECK:STDOUT: !72 = !DILocation(line: 32, column: 1, scope: !67)
+// CHECK:STDOUT: !73 = !{!68}
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "TemplateNotCalled", linkageName: "_CTemplateNotCalled.Main.ac643b3a15d2eb86", scope: null, file: !4, line: 58, type: !19, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !75 = !DILocation(line: 59, column: 3, scope: !74)
+// CHECK:STDOUT: !76 = !DILocation(line: 58, column: 1, scope: !74)
+// CHECK:STDOUT: !77 = distinct !DISubprogram(name: "MakeT", linkageName: "_CMakeT.Main.9522ff908e97e267", scope: null, file: !4, line: 56, type: !15, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !80 = !DILocation(line: 56, column: 42, scope: !77)
+// CHECK:STDOUT: !81 = !DILocation(line: 56, column: 35, scope: !77)
 // CHECK:STDOUT:

@@ -3047,14 +3047,20 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
 
 // If `expr_id` is a bound method whose object is an initializing expression,
 // returns a bound method of the same function on a temporary holding that
-// object. Otherwise returns `expr_id`.
+// object. Otherwise returns `expr_id`. In a template instantiation, the bound
+// method is the result of a `SpliceBlock`, which still computes the object.
 static auto MaterializeBoundMethodObject(Context& context,
                                          SemIR::InstId expr_id)
     -> SemIR::InstId {
-  auto bound_method = context.insts().TryGetAs<SemIR::BoundMethod>(expr_id);
-  if (!bound_method ||
-      !SemIR::IsInitializerCategory(
-          SemIR::GetExprCategory(context.sem_ir(), bound_method->object_id))) {
+  auto bound_method_id = expr_id;
+  while (auto splice_block =
+             context.insts().TryGetAs<SemIR::SpliceBlock>(bound_method_id)) {
+    bound_method_id = splice_block->result_id;
+  }
+  auto bound_method =
+      context.insts().TryGetAs<SemIR::BoundMethod>(bound_method_id);
+  if (!bound_method || !SemIR::IsInitializerCategory(SemIR::GetExprCategory(
+                           context.sem_ir(), bound_method->object_id))) {
     return expr_id;
   }
   auto object_id = MaterializeTemporary(
@@ -3713,8 +3719,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                                  target_bundle.target_type_inst_id),
                              .storage_access_block = &target_block};
 
-  auto expr_id =
-      PerformBuiltinConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   expr_id = CheckRefBindingConversion(context, loc_id, action.inst_id, expr_id,
                                       target);
@@ -3737,8 +3743,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       .type_id = context.insts().Get(action.inst_id).type_id(),
       .storage_access_block = &target_block};
 
-  auto expr_id =
-      PerformCategoryConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;
 }
@@ -3754,8 +3760,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                              .type_id = context.types().GetTypeIdForTypeInstId(
                                  action.target_type_inst_id)};
 
-  auto expr_id =
-      PerformBuiltinConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   return PerformCategoryConversion(context, loc_id, expr_id, target);
 }
@@ -3838,7 +3844,8 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // A bound method's object can be an initializing expression, which only a
   // call consumes (see `PerformMemberAccess`). Any other use of the bound
   // method, such as discarding it or putting it in a tuple, materializes the
-  // object, so that it is initialized and destroyed.
+  // object, so that it is initialized and destroyed. The conversion actions
+  // that replay this in a template instantiation do the same.
   expr_id = MaterializeBoundMethodObject(context, expr_id);
 
   auto& sem_ir = context.sem_ir();

@@ -961,13 +961,13 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
         context, loc_id, base_id, name_id, lookup_const_id, lookup_scopes,
         /*lookup_in_type_of_base=*/true, required, /*rewrite_target=*/false);
 
-    // `self` is "initialized by `x`" (docs/design/expressions/member_access.md),
-    // so a method that takes `var self` gets an initializing base expression
-    // as its object, without a temporary that it would copy, as a compound
-    // member access does. A call consumes the initializer; any other use of
-    // the bound method materializes it (`Convert`). Anything else uses a value
-    // or a reference, so materialize a temporary for the base expression if
-    // necessary.
+    // `self` is "initialized by `x`" (see member_access.md in
+    // docs/design/expressions), so a method that takes `var self` gets an
+    // initializing base expression as its object, without a temporary that it
+    // would copy, as a compound member access does. A call consumes the
+    // initializer; any other use of the bound method materializes it
+    // (`Convert`). Anything else uses a value or a reference, so materialize a
+    // temporary for the base expression if necessary.
     if (!TakesVarSelf(context, member_id)) {
       base_id = ConvertToValueOrRefExpr(context, base_id);
     }

@@ -22,13 +22,21 @@
 //   5
 //   -5
 //   1003
+//   6
+//   -6
+//   7
+//   -7
+//   8
+//   8
+//   -8
+//   1004
 //
 // A temporary object is destroyed once at the end of its statement
 // (docs/design/values.md), also when a method that takes `var self` is named
 // on it and not called, with a simple or a compound member access. When the
 // method is called, the temporary is its `self`
 // (docs/design/expressions/member_access.md) and is not copied, however the
-// callee is written.
+// callee is written. The same holds in a template, on a dependent temporary.
 
 import Core library "io";
 
@@ -41,6 +49,14 @@ class Object {
 
 fn Make(id: i32) -> Object { Core.Print(id); return {.id = id}; }
 
+fn MakeT(template T: type, id: i32) -> T { Core.Print(id); return {.id = id}; }
+
+fn InTemplate(template T: Core.Destroy) {
+  MakeT(T, 6).Get;
+  (MakeT(T, 7).Get, 5);
+  Core.Print(MakeT(T, 8).Get());
+}
+
 fn Run() -> i32 {
   Make(1).Get;
   Core.Print(1000);
@@ -51,5 +67,7 @@ fn Run() -> i32 {
   Core.Print((Make(4).Get)());
   Core.Print(Make(5).(Object.Get)());
   Core.Print(1003);
+  InTemplate(Object);
+  Core.Print(1004);
   return 0;
 }

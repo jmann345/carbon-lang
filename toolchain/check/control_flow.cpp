@@ -10,6 +10,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
@@ -114,6 +115,14 @@ auto SetBlockArgResultBeforeConstantUse(Context& context,
                      cond_const_id)) {
     const_id = context.constant_values().Get(
         literal.value().value.ToBool() ? if_true : if_false);
+    // The constant value of a splice in a template stands for the value of the
+    // spliced instruction in each specific, which can be a runtime value, as
+    // for the call in `true and F(x)`. The result is then not a constant: it
+    // is the value that the branch to the result block passes.
+    if (const_id.is_symbolic() &&
+        context.constant_values().InstIs<SemIR::SpliceInst>(const_id)) {
+      const_id = SemIR::ConstantId::NotConstant;
+    }
   } else {
     CARBON_CHECK(cond_const_id == SemIR::ErrorInst::ConstantId,
                  "Unexpected constant branch condition.");
@@ -125,6 +134,11 @@ auto SetBlockArgResultBeforeConstantUse(Context& context,
                    context.insts().Get(select_id),
                    context.constant_values().GetInstId(const_id));
     context.constant_values().Set(select_id, const_id);
+    // `AddInst` attached the result before it had a constant value, so attach
+    // a symbolic one now, as `AddInst` does, for each specific to evaluate.
+    if (context.constant_values().DependsOnGenericParameter(const_id)) {
+      AttachDependentConstantToCurrentGeneric(context, select_id);
+    }
   }
 }
 

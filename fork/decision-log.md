@@ -976,3 +976,48 @@ deliberations are archived in git history at commit `cb7821735`.
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
+
+### F-062: A `while` loop whose condition is a template constant `true` exits only by `break` (2026-12-26)
+
+-   Shipping default: when the condition of a `while` loop is a template
+    constant equal to `true` (`docs/design/README.md`, "Expression phases": a
+    value "available during type checking"), the loop branches straight to its
+    body, and its exit block is made by the first reachable `break` that targets
+    it (`BranchAndStartLoopBody` and the `break` handler in
+    `toolchain/check/handle_loop_statement.cpp`). With no such `break`, the code
+    after the loop is unreachable, so a function that ends in the loop needs no
+    `return` after it. `true`, `not false` and `true and true` are such
+    conditions, and so is the test of a `while (let ...)` whose pattern always
+    matches, which already warns.
+-   Not such a condition, on purpose: a symbolic constant, a `template`
+    parameter included, because a generic's blocks are checked once at its
+    definition and are the same for all of its specifics (proposal 538 keeps
+    the checking of a definition independent of its specifics); a `let` of
+    `true`; a call. These keep the exit, as before. `if` does not look at its
+    condition, so a `break` under `if (false)` still makes the exit.
+-   Before, the exit was always reachable, so `while (true) { ... return n; }`
+    at the end of a function was "missing `return`".
+-   Why: `docs/design/control_flow/return.md`, "Overview", requires a `return`
+    only where "execution will reach the end of the function body", and
+    `while (true)` is the design's own idiom for a loop that does not end:
+    `docs/design/control_flow/loops.md` writes `for` with it, and so does
+    `PrintFirstN` in `docs/design/README.md`. C and C++ compilers, Java (a
+    "constant expression with value true") and Rust's `loop` treat it the same
+    way.
+-   The closest rule points the other way: for `match`,
+    `docs/design/pattern_matching.md` makes "no attempt ... to determine the
+    value of any guards", so a guard counts as possibly false when the
+    statement decides exhaustiveness, and with it whether the code after the
+    `match` is reachable. A loop condition differs in two ways. The rule here
+    evaluates nothing: it reads the phase and value that checking already gave
+    the condition, where a guard's value would have to be worked out. And a
+    guard of a template constant is not an idiom that the design uses, while
+    `while (true)` is. If upstream applies the guard rule to loops, prune this
+    entry.
+-   Upstream at `9a5a45307` has the same code as `trunk` before this, and no
+    test, comment or proposal that asks for the exit to stay reachable.
+-   The labels of the formatted SemIR follow the blocks: a `Branch` from the
+    condition that does not follow a `BranchIf` from it in its block is
+    `while.body`, and an exit made by a `break` is `while.done`
+    (`BranchNames` in `toolchain/sem_ir/inst_namer.cpp`).
+-   Prune when upstream decides it: adopt its rule and its tests.

@@ -39,6 +39,20 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
   return loop_header_id;
 }
 
+// Returns whether `cond_value_id`, a `bool` value, is a template constant equal
+// to `true`. A symbolic constant is not one: the blocks of a generic are the
+// same for all of its specifics.
+static auto IsConstantTrue(Context& context, SemIR::InstId cond_value_id)
+    -> bool {
+  auto const_id = context.constant_values().Get(cond_value_id);
+  if (!const_id.is_concrete()) {
+    return false;
+  }
+  auto literal =
+      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
+  return literal && literal->value == SemIR::BoolValue::True;
+}
+
 // Starts emitting the loop body for a `while`-like looping construct. Converts
 // `cond_value_id` to bool and branches to the loop body if it is `true` and to
 // the loop exit if it is `false`.
@@ -51,10 +65,18 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
   // Destroy any temporaries created computing the loop condition.
   AddAndDiscardTemporaryCleanups(context);
 
-  // Branch to either the loop body or the loop exit block.
-  auto loop_body_id =
-      AddDominatedBlockAndBranchIf(context, node_id, cond_value_id);
-  auto loop_exit_id = AddDominatedBlockAndBranch(context, node_id);
+  // Branch to either the loop body or the loop exit block. When the condition
+  // is the constant `true`, the loop only exits through a `break`, so the exit
+  // block is made by the first `break` that reaches it.
+  SemIR::InstBlockId loop_body_id = SemIR::InstBlockId::None;
+  SemIR::InstBlockId loop_exit_id = SemIR::InstBlockId::Unreachable;
+  if (IsConstantTrue(context, cond_value_id)) {
+    loop_body_id = AddDominatedBlockAndBranch(context, node_id);
+  } else {
+    loop_body_id =
+        AddDominatedBlockAndBranchIf(context, node_id, cond_value_id);
+    loop_exit_id = AddDominatedBlockAndBranch(context, node_id);
+  }
   context.inst_block_stack().Pop();
 
   // Start emitting the loop body.
@@ -314,8 +336,16 @@ auto HandleParseNode(Context& context, Parse::BreakStatementStartId node_id)
                       "`break` can only be used in a loop");
     context.emitter().Emit(node_id, BreakOutsideLoop);
   } else {
-    AddBranchWithCleanups(context, node_id, stack.back().break_target,
-                          stack.back().break_depth);
+    auto& blocks = stack.back();
+    if (blocks.break_target == SemIR::InstBlockId::Unreachable &&
+        context.inst_block_stack().is_current_block_reachable()) {
+      // Only a loop with no reachable exit yet has an unreachable
+      // `break_target` here, because a `break` in an unreachable loop is
+      // unreachable too. Make the exit for this first reachable `break`.
+      blocks.break_target = context.inst_blocks().AddPlaceholder();
+    }
+    AddBranchWithCleanups(context, node_id, blocks.break_target,
+                          blocks.break_depth);
   }
 
   context.inst_block_stack().Pop();

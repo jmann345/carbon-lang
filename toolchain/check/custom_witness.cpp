@@ -418,8 +418,8 @@ static auto GetAbstractBaseType(Context& context,
   return base_type_id;
 }
 
-static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                       SemIR::TypeId base_type_id) -> bool;
+static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId base_type_id) -> bool;
 
 // Determines the destroy format for a class type.
 //
@@ -524,7 +524,7 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
       if (field.name_id == SemIR::NameId::Base) {
         field_type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
             context, base_type_id, SemIR::TypeQualifiers::Partial));
-        if (AbstractBaseHasDestroyImpl(context, loc_id, base_type_id)) {
+        if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
           result = std::max(result, DestroyFormat::NonTrivial);
         }
       }
@@ -1155,21 +1155,29 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
-// Returns whether the abstract base class `base_type_id` has a
-// `Core.DestroyImpl` of its own, for this specific: an impl that impl lookup
-// finds for it and that isn't the prelude's. An abstract class doesn't
-// satisfy the prelude's blanket `no_op` impl, which requires
-// `Core.SubobjectDestroy`, so without such an impl it has no `DestroyImpl` to
-// call.
-static auto FindAbstractBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                        SemIR::InterfaceId destroy_impl_id,
-                                        SemIR::TypeId base_type_id) -> bool {
+// What impl lookup finds for `Base as Core.DestroyImpl`.
+enum class BaseDestroyImpl : uint8_t {
+  // An impl declared outside `Core`: the base class's own.
+  Own,
+  // The prelude's blanket `no_op` impl.
+  Core,
+  // No impl. An abstract class doesn't satisfy the prelude's blanket impl,
+  // which requires `Core.SubobjectDestroy`.
+  None,
+};
+
+static auto LookupBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::InterfaceId destroy_impl_id,
+                                  SemIR::TypeId base_type_id)
+    -> BaseDestroyImpl {
   auto base_class_type = context.types().GetAs<SemIR::ClassType>(base_type_id);
-  // Most classes have no such impl, and need no lookup.
-  if (!HasUserDestroyImpl(context, base_class_type,
-                          context.classes().Get(base_class_type.class_id),
+  const auto& base_class_info = context.classes().Get(base_class_type.class_id);
+  bool is_abstract = base_class_info.inheritance_kind ==
+                     SemIR::Class::InheritanceKind::Abstract;
+  // Most classes have no impl of their own, and need no lookup.
+  if (!HasUserDestroyImpl(context, base_class_type, base_class_info,
                           /*outside_core_only=*/false)) {
-    return false;
+    return is_abstract ? BaseDestroyImpl::None : BaseDestroyImpl::Core;
   }
   auto witnesses_id = LookupImplWitness(
       context, loc_id, context.types().GetConstantId(base_type_id),
@@ -1177,37 +1185,42 @@ static auto FindAbstractBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
           .AsConstantId(),
       /*diagnose=*/false);
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return false;
+    return BaseDestroyImpl::None;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
       context.constant_values().GetConstantInstId(
           context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
   if (!witness) {
-    return false;
+    return BaseDestroyImpl::Core;
   }
   auto impl_id = context.insts()
                      .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
                      .impl_id;
-  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+  return IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id))
+             ? BaseDestroyImpl::Core
+             : BaseDestroyImpl::Own;
 }
 
-// As `FindAbstractBaseDestroyImpl`. When the answer is no for a concrete base,
-// the query is also poisoned as one that found no impl, so that an `impl`
-// declared later in the file that would be found is diagnosed at the end of
-// the file (docs/design/generics/details.md, "Declaring implementations": an
-// `impl` that matches a query must be declared before the query).
-static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                       SemIR::TypeId base_type_id) -> bool {
+// Returns whether the base class `base_type_id` has a `Core.DestroyImpl` of its
+// own for this specific: an impl that impl lookup finds for it and that isn't
+// the prelude's. When a concrete query finds no impl at all, as for an abstract
+// class without one, the query is also poisoned as one that found no impl, so
+// that an `impl` declared later in the file that would be found is diagnosed
+// at the end of the file (docs/design/generics/details.md, "Declaring
+// implementations": an `impl` that matches a query must be declared before the
+// query). A query that finds the prelude's impl was poisoned by the lookup that
+// found it, or by the lookup of the base's destroy format.
+static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId base_type_id) -> bool {
   auto destroy_impl_id =
       GetCoreInterfaceId(context, loc_id, CoreIdentifier::DestroyImpl);
   if (!destroy_impl_id.has_value()) {
     return false;
   }
-  if (FindAbstractBaseDestroyImpl(context, loc_id, destroy_impl_id,
-                                  base_type_id)) {
-    return true;
-  }
-  if (context.types().GetConstantId(base_type_id).is_concrete()) {
+  auto found =
+      LookupBaseDestroyImpl(context, loc_id, destroy_impl_id, base_type_id);
+  if (found == BaseDestroyImpl::None &&
+      context.types().GetConstantId(base_type_id).is_concrete()) {
     SemIR::LookupImplWitness query = {
         .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
         .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
@@ -1226,7 +1239,7 @@ static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
                           .witness_id = SemIR::ConstantId::None});
     }
   }
-  return false;
+  return found == BaseDestroyImpl::Own;
 }
 
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
@@ -1377,17 +1390,20 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
   return true;
 }
 
-// Destroys `base_id`, the subobject of an abstract base class: runs the base
-// class's own `Core.DestroyImpl`, if it has one, then destroys the subobject as
-// `partial Base`, which implements `Core.SubobjectDestroy` though the abstract
-// class does not.
+// Destroys `base_id`, a base subobject, as `partial Base`
+// (docs/design/values.md, "Core.SubobjectDestroy"): runs the base class's own
+// `Core.DestroyImpl`, if it has one, then `SelfDestruct` on the subobject as
+// `partial Base`. The prelude can't yet pass `DestroyImpl` from `partial T` to
+// `T`, which docs/design/values.md, "Core.Destroy", describes, so the base's
+// own impl is called here. `partial Base` implements `Core.SubobjectDestroy`
+// even where an abstract `Base` does not.
 //
-// `base_id` has the type `partial Base` when the object being destroyed is
-// itself a `partial` class, so it is viewed as each of `Base` and
+// `base_id` has the type `Base`, or `partial Base` when the object being
+// destroyed is itself `partial`, so it is viewed as each of `Base` and
 // `partial Base` in turn.
-static auto DestroyAbstractBase(Context& context, SemIR::LocId loc_id,
-                                SemIR::InstId base_id,
-                                SemIR::TypeId base_type_id) -> void {
+static auto DestroyBaseAsPartial(Context& context, SemIR::LocId loc_id,
+                                 SemIR::InstId base_id,
+                                 SemIR::TypeId base_type_id) -> void {
   auto view_as = [&](SemIR::TypeId type_id) {
     if (context.insts().Get(base_id).type_id() == type_id) {
       return base_id;
@@ -1395,7 +1411,7 @@ static auto DestroyAbstractBase(Context& context, SemIR::LocId loc_id,
     return AddInst<SemIR::AsCompatible>(
         context, loc_id, {.type_id = type_id, .source_id = base_id});
   };
-  if (AbstractBaseHasDestroyImpl(context, loc_id, base_type_id)) {
+  if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
     DiscardExpr(context, BuildUnaryOperator(
                              context, loc_id,
                              {.interface_name = CoreIdentifier::DestroyImpl},
@@ -1409,9 +1425,39 @@ static auto DestroyAbstractBase(Context& context, SemIR::LocId loc_id,
   }
 }
 
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. When
-// `abstract_base_type_id` is set, the `.base` field is destroyed by
-// `DestroyAbstractBase`.
+// Returns the Carbon class type of the base subobject `base_id` if it is to be
+// destroyed by `DestroyBaseAsPartial`: when its class is abstract
+// (`abstract_base_type_id`), or when it has the type `partial Base`. A C++ base
+// is destroyed by C++. Otherwise returns `None`, and the base is destroyed by
+// `SelfDestruct[Base]`, which runs the same impls.
+static auto GetBaseDestroyedAsPartial(Context& context, SemIR::InstId base_id,
+                                      SemIR::TypeId abstract_base_type_id)
+    -> SemIR::TypeId {
+  if (abstract_base_type_id.has_value()) {
+    return abstract_base_type_id;
+  }
+  auto partial_type = context.types().TryGetAs<SemIR::PartialType>(
+      context.insts().Get(base_id).type_id());
+  if (!partial_type) {
+    return SemIR::TypeId::None;
+  }
+  auto base_type_id =
+      context.types().GetTypeIdForTypeInstId(partial_type->inner_id);
+  auto base_class_type =
+      context.types().TryGetAs<SemIR::ClassType>(base_type_id);
+  if (!base_class_type ||
+      context.name_scopes()
+          .Get(context.classes().Get(base_class_type->class_id).scope_id)
+          .is_cpp_scope()) {
+    return SemIR::TypeId::None;
+  }
+  return base_type_id;
+}
+
+// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. The
+// `.base` field is destroyed by `DestroyBaseAsPartial` where
+// `GetBaseDestroyedAsPartial` says so; `abstract_base_type_id` is the type of
+// an abstract base.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
@@ -1420,10 +1466,13 @@ static auto DestroyStructFields(
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
-    if (abstract_base_type_id.has_value() &&
-        struct_fields[i].name_id == SemIR::NameId::Base) {
-      DestroyAbstractBase(context, loc_id, member_id, abstract_base_type_id);
-      continue;
+    if (struct_fields[i].name_id == SemIR::NameId::Base) {
+      if (auto base_type_id = GetBaseDestroyedAsPartial(context, member_id,
+                                                        abstract_base_type_id);
+          base_type_id.has_value()) {
+        DestroyBaseAsPartial(context, loc_id, member_id, base_type_id);
+        continue;
+      }
     }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {

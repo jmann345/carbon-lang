@@ -627,6 +627,7 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
         EvalImplLookupMode::RecheckPoisonedLookup);
     if (!found_witness_id.has_value()) {
       // The query found no impl, and still finds none.
+      CARBON_CHECK(!poison.witness_id.has_value());
       continue;
     }
     if (found_witness_id == SemIR::ErrorInst::ConstantId) {

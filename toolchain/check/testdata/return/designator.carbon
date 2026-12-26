@@ -51,6 +51,16 @@ class Box(T: type) {
 fn F(generic T: type) -> Box(T) { return .Empty(); }
 //@dump-sem-ir-end
 
+// --- parenthesized.carbon
+library "[[@TEST_NAME]]";
+
+choice Shape { Dot }
+
+// As for `return Shape.Dot`, parentheses don't change what the member is.
+//@dump-sem-ir-begin
+fn F() -> Shape { return (.Dot); }
+//@dump-sem-ir-end
+
 // --- fail_not_first.carbon
 library "[[@TEST_NAME]]";
 
@@ -340,5 +350,52 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.569
 // CHECK:STDOUT:   %return.param_patt.loc8_31.2 => constants.%return.param_patt
 // CHECK:STDOUT:   %return.patt.loc8_23.2 => constants.%return.patt
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- parenthesized.carbon = $parenthesized
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Shape: type = class_type @Shape [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %Shape.val: %Shape = struct_value (%empty_tuple) [concrete]
+// CHECK:STDOUT:   %.521: Core.Form = init_form %Shape [concrete]
+// CHECK:STDOUT:   %pattern_type.6e5: type = pattern_type %Shape [concrete]
+// CHECK:STDOUT:   %return.param_patt.14c: %pattern_type.6e5 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.634: %pattern_type.6e5 = return_slot_pattern %return.param_patt.14c, %Shape [concrete]
+// CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.f01: %Copy.type = facet_value %Shape, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c49: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f01) [concrete]
+// CHECK:STDOUT:   %.d56: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c49, %Copy.facet.f01 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Shape.val, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.6e5 = out_param_pattern [concrete = constants.%return.param_patt.14c]
+// CHECK:STDOUT:     %return.patt: %pattern_type.6e5 = return_slot_pattern %return.param_patt, %Shape.ref [concrete = constants.%return.patt.634]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %Shape.ref: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
+// CHECK:STDOUT:     %.loc7_11.2: Core.Form = init_form %Shape.ref [concrete = constants.%.521]
+// CHECK:STDOUT:     %return.param: ref %Shape = out_param call_param0
+// CHECK:STDOUT:     %return: ref %Shape = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F() -> out %return.param: %Shape {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Dot.ref: %Shape = name_ref Dot, @Shape.%Dot [concrete = constants.%Shape.val]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %impl.elem0: %.d56 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %Dot.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
+// CHECK:STDOUT:   %.loc7_11.1: ref %Shape = splice_block %return.param {}
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shape to %.loc7_11.1 = call %bound_method(%Dot.ref) [concrete = constants.%Shape.val]
+// CHECK:STDOUT:   return %Copy.WithSelf.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

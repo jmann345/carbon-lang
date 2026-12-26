@@ -189,9 +189,13 @@ auto HandleParseNode(Context& context,
 
 // Returns the declared return type of the enclosing function if the designator
 // being checked starts the expression of a `return` statement, as in
-// `return .Failure(e);`, and `None` otherwise. A deduced return type is not
-// known yet. The designator follows the `return` directly in postorder only
-// when it is the first operand of the returned expression.
+// `return .Failure(e);`, and `None` otherwise: "interpreted as if the
+// function's return type appeared immediately prior to the `.` character"
+// (proposals/p000157-design-direction-for-sum-types.md). A deduced return type
+// is not known yet. The designator is checked right after the `return` when it
+// is the first operand of the returned expression, which includes
+// `return (.Dot);` and `return -.X;`: like `return T.Dot`, these read the
+// member of the return type `T`.
 static auto GetDesignatorReturnType(Context& context) -> SemIR::TypeId {
   if (context.node_stack().PeekNodeKind() !=
           Parse::NodeKind::ReturnStatementStart ||
@@ -201,8 +205,7 @@ static auto GetDesignatorReturnType(Context& context) -> SemIR::TypeId {
   const auto& function = GetCurrentFunctionForReturn(context);
   if (!function.return_type_inst_id.has_value() ||
       function.deduced_return_kind !=
-          SemIR::Function::DeducedReturnKind::None ||
-      function.has_pending_deduced_return_type()) {
+          SemIR::Function::DeducedReturnKind::None) {
     return SemIR::TypeId::None;
   }
   return context.types().GetTypeIdForTypeInstId(function.return_type_inst_id);
@@ -220,8 +223,8 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
   } else if (auto return_type_id = GetDesignatorReturnType(context);
              return_type_id.has_value()) {
     // `return .Member...;` names a member of the declared return type, which
-    // is the type known from context (docs/design/error_handling.md,
-    // "Constructing results").
+    // is the type known from context (proposals/p000157, and
+    // docs/design/error_handling.md, "Constructing results").
     auto member_id = PerformMemberAccess(
         context, node_id, context.types().GetTypeInstId(return_type_id),
         name_id);

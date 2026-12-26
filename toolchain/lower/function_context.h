@@ -168,6 +168,10 @@ class FunctionContext {
   // not treated as a constant, even if it has a constant value, unless this
   // function doesn't make the object: a compile-time parameter, a call to a
   // `musteval` function, and an instruction of a kind that isn't lowered.
+  // Returns whether the instruction is a symbolic constant of a generic other
+  // than the one of this function's specific.
+  auto IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool;
+
   auto IsConstant(SemIR::InstId) -> bool;
 
   // Returns a value for the given instruction.

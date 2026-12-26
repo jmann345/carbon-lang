@@ -227,6 +227,15 @@ static auto LowerStorageInConstantSplice(FunctionContext& context,
 // in `requires`-style overloads.
 // NOLINTNEXTLINE(misc-no-recursion)
 auto FunctionContext::LowerInst(SemIR::InstId inst_id) -> void {
+  // The declaration block of a member's definition outside of its generic
+  // class repeats the parameters of the class, as in `fn C(T: type).F()`.
+  // Those instructions are constants of the class's generic, not of the
+  // function's, so they have no value in this function's specific and are
+  // never used at run time.
+  if (IsConstantOfOtherGeneric(inst_id)) {
+    return;
+  }
+
   // Skip over constants. `FileContext::GetConstant` lowers them as needed.
   if (IsConstant(inst_id)) {
     LowerStorageInConstantSplice(*this, inst_id);
@@ -277,6 +286,20 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
                                     NumReservedPredecessors);
   phi->insertInto(block, block->begin());
   return phi;
+}
+
+auto FunctionContext::IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool {
+  if (!specific_id_.has_value() || &specific_sem_ir() != &sem_ir()) {
+    return false;
+  }
+  auto const_id = sem_ir().constant_values().GetAttached(inst_id);
+  if (!const_id.is_symbolic()) {
+    return false;
+  }
+  auto generic_id =
+      sem_ir().constant_values().GetSymbolicConstant(const_id).generic_id;
+  return generic_id.has_value() &&
+         generic_id != sem_ir().specifics().Get(specific_id_).generic_id;
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {

@@ -68,7 +68,7 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
         case Function::DeducedReturnKind::Ref:
           return ExprCategory::DurableRef;
         case Function::DeducedReturnKind::Value:
-          return ExprCategory::Value;
+          return value_category;
       }
 
       auto return_form_id =
@@ -85,7 +85,7 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
         case CARBON_KIND(RefForm _):
           return ExprCategory::DurableRef;
         case CARBON_KIND(ValueForm _):
-          return ExprCategory::Value;
+          return value_category;
         case CARBON_KIND(ErrorInst _):
           return ExprCategory::Error;
         default:

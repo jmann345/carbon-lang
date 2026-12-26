@@ -1353,8 +1353,8 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
         sem_ir().functions().Get(fn_id).virtual_modifier ==
                 SemIR::Function::VirtualModifier::Abstract
             ? GetAbstractFunctionStub()
-            : GetOrCreateFunctionInfo(fn_id, fn_specific_id,
-                                      definition_context, definition_fn_id)
+            : GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
+                                      definition_fn_id)
                   ->llvm_function;
 
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(

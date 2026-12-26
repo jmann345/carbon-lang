@@ -561,6 +561,7 @@ fn B() {
 // CHECK:STDOUT:   %.ec3: <witness> = impl_self_witness %C, @I, @I(%empty_struct_type, %empty_tuple.type) [symbolic_self]
 // CHECK:STDOUT:   %I.impl_witness.337: <witness> = impl_witness @C.as.I.impl.%I.impl_witness_table, @C.as.I.impl(%empty_struct_type) [concrete]
 // CHECK:STDOUT:   %I.facet.a24: %I.type.bf9 = facet_value %C, (%I.impl_witness.337) [concrete]
+// CHECK:STDOUT:   %Self.cba: %I.type.bf9 = symbolic_binding Self, 2 [symbolic]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %t.param_patt.5f9: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.429: %pattern_type.98b = wrapper_binding_pattern t, %t.param_patt.5f9 [concrete]
@@ -782,6 +783,10 @@ fn B() {
 // CHECK:STDOUT:   %V.loc3_14.1 => constants.%empty_struct_type
 // CHECK:STDOUT:   %W.patt.loc3_23.2 => constants.%W.patt
 // CHECK:STDOUT:   %W.loc3_23.1 => constants.%empty_tuple.type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %I.type => constants.%I.type.bf9
+// CHECK:STDOUT:   %Self.loc3_31.2 => constants.%Self.cba
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @A(constants.%T.502) {
@@ -811,6 +816,10 @@ fn B() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @I.WithSelf(constants.%empty_struct_type, constants.%empty_tuple.type, constants.%Self.aef) {
+// CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_mismatch_impl_constraint_with_fixed_specific.carbon = $fail_mismatch_impl_constraint_with_fixed_specific

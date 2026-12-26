@@ -2540,8 +2540,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     // extraneous `converted` semir instructions on the adapted types, and as a
     // shortcut to doing the explicit calls to walk the parts of the
     // tuple/struct which happens inside PerformBuiltinConversion().
+    //
+    // In a template, the category can depend on a parameter, as for `n as C`
+    // that calls the `impl` of a class. Then the specific does this, because
+    // the parts are found in another way for each category.
     if (auto foundation_type_id =
             context.types().GetTransitiveAdaptedType(value_type_id);
+        value_cat != SemIR::ExprCategory::Dependent &&
         foundation_type_id != value_type_id &&
         context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
             foundation_type_id)) {

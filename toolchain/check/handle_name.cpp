@@ -10,6 +10,7 @@
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pointer_dereference.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/lex/token_kind.h"
 #include "toolchain/sem_ir/ids.h"
@@ -186,6 +187,27 @@ auto HandleParseNode(Context& context,
   return ApplyNameQualifier(context);
 }
 
+// Returns the declared return type of the enclosing function if the designator
+// being checked starts the expression of a `return` statement, as in
+// `return .Failure(e);`, and `None` otherwise. A deduced return type is not
+// known yet. The designator follows the `return` directly in postorder only
+// when it is the first operand of the returned expression.
+static auto GetDesignatorReturnType(Context& context) -> SemIR::TypeId {
+  if (context.node_stack().PeekNodeKind() !=
+          Parse::NodeKind::ReturnStatementStart ||
+      !context.scope_stack().IsInFunctionScope()) {
+    return SemIR::TypeId::None;
+  }
+  const auto& function = GetCurrentFunctionForReturn(context);
+  if (!function.return_type_inst_id.has_value() ||
+      function.deduced_return_kind !=
+          SemIR::Function::DeducedReturnKind::None ||
+      function.has_pending_deduced_return_type()) {
+    return SemIR::TypeId::None;
+  }
+  return context.types().GetTypeIdForTypeInstId(function.return_type_inst_id);
+}
+
 auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
     -> bool {
   SemIR::NameId name_id = context.node_stack().PopName();
@@ -195,6 +217,15 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
     SemIR::InstId period_self_id =
         HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);
     context.node_stack().Push(node_id, period_self_id);
+  } else if (auto return_type_id = GetDesignatorReturnType(context);
+             return_type_id.has_value()) {
+    // `return .Member...;` names a member of the declared return type, which
+    // is the type known from context (docs/design/error_handling.md,
+    // "Constructing results").
+    auto member_id = PerformMemberAccess(
+        context, node_id, context.types().GetTypeInstId(return_type_id),
+        name_id);
+    context.node_stack().Push(node_id, member_id);
   } else {
     // Otherwise this is `.Member`, so look up `.Self` and then `Member` in
     // `.Self`.

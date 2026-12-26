@@ -3984,6 +3984,36 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return splice_inst_id;
   }
 
+  // A conversion to `const T` from a type other than `T` converts to `T` and
+  // then adds `const`, as the prelude's `impl` of `ImplicitAs(const T)` does.
+  // Doing so here keeps a conversion that only the compiler can evaluate, such
+  // as one from an integer literal, at the caller, where its operand is still a
+  // constant. This is done only for a `T` that is passed by copy, where the
+  // value and the initializer are the same.
+  if (auto const_type =
+          context.types().TryGetAs<SemIR::ConstType>(target.type_id)) {
+    auto inner_type_id =
+        context.types().GetTypeIdForTypeInstId(const_type->inner_id);
+    auto value_type_id = context.insts().Get(expr_id).type_id();
+    if (value_type_id != inner_type_id && value_type_id != target.type_id &&
+        context.types().IsComplete(inner_type_id) &&
+        SemIR::ValueRepr::ForType(sem_ir, inner_type_id).kind ==
+            SemIR::ValueRepr::Copy) {
+      // Try it without a diagnostic; if `T` can't be reached, the `impl`
+      // lookup below reports the conversion to `const T` as written.
+      auto inner_kind = target.is_explicit_as() ? target.kind
+                        : target.is_initializer()
+                            ? ConversionTarget::Kind::Initializing
+                            : ConversionTarget::Kind::Value;
+      auto inner_id = Convert(
+          context, loc_id, expr_id,
+          {.kind = inner_kind, .type_id = inner_type_id, .diagnose = false});
+      if (inner_id != SemIR::ErrorInst::InstId) {
+        return Convert(context, loc_id, inner_id, target);
+      }
+    }
+  }
+
   // If this is not a builtin conversion, try an `ImplicitAs` conversion.
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   expr_id = CheckRefBindingConversion(context, loc_id, original_inner_expr_id,

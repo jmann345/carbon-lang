@@ -278,8 +278,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %addr: %ptr.0a2 = addr_of %.loc35_27.1
 // CHECK:STDOUT:   %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   %.loc35_27.2: init %C to %.loc35_27.1 = mark_in_place_init %Make__carbon_thunk.call
-// CHECK:STDOUT:   %.loc35_27.3: ref %C = temporary %.loc35_27.1, %.loc35_27.2
 // CHECK:STDOUT:   %Get.ref: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = constants.%C.Get.cpp_overload_set.value]
+// CHECK:STDOUT:   %.loc35_27.3: ref %C = temporary %.loc35_27.1, %.loc35_27.2
 // CHECK:STDOUT:   %bound_method.loc35_28: <bound method> = bound_method %.loc35_27.3, %Get.ref
 // CHECK:STDOUT:   %.loc35_27.4: %C = acquire_value %.loc35_27.3
 // CHECK:STDOUT:   %Get__carbon_thunk.call: init %i32 = call imports.%Get__carbon_thunk.decl(%.loc35_27.4)

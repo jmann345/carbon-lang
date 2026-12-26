@@ -344,8 +344,8 @@ fn Call(x: Core.Optional(i32)) {
 // CHECK:STDOUT:   %.loc16_21.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc16_21 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc16_21.2: %i32 = converted %int_2, %.loc16_21.1 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %Make.call.loc16_22: init %Object to %.loc16_22.1 = call %Make.ref.loc16_16(%.loc16_21.2)
-// CHECK:STDOUT:   %.loc16_22.2: ref %Object = temporary %.loc16_22.1, %Make.call.loc16_22
 // CHECK:STDOUT:   %Id.ref: %Object.Id.type = name_ref Id, @Object.%Object.Id.decl [concrete = constants.%Object.Id]
+// CHECK:STDOUT:   %.loc16_22.2: ref %Object = temporary %.loc16_22.1, %Make.call.loc16_22
 // CHECK:STDOUT:   %Object.Id.bound: <bound method> = bound_method %.loc16_22.2, %Id.ref
 // CHECK:STDOUT:   %.loc16_22.3: %Object = acquire_value %.loc16_22.2
 // CHECK:STDOUT:   %Object.Id.call: init %i32 = call %Object.Id.bound(%.loc16_22.3)

@@ -709,9 +709,9 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:   %.loc6_24.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_24 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc6_24.2: %i64 = converted %int_3, %.loc6_24.1 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %Slice.Subslice.call: init %Slice.865 to %.loc6_25.1 = call %bound_method.loc6_25(%s.ref, %.loc6_21.2, %.loc6_24.2)
-// CHECK:STDOUT:   %.loc6_25.2: ref %Slice.865 = temporary %.loc6_25.1, %Slice.Subslice.call
 // CHECK:STDOUT:   %.loc6_26: %Slice.Size.type.0d1 = specific_constant imports.%Core.import_ref.e21f, @Slice(constants.%facet_value) [concrete = constants.%Slice.Size.02c]
 // CHECK:STDOUT:   %Size.ref: %Slice.Size.type.0d1 = name_ref Size, %.loc6_26 [concrete = constants.%Slice.Size.02c]
+// CHECK:STDOUT:   %.loc6_25.2: ref %Slice.865 = temporary %.loc6_25.1, %Slice.Subslice.call
 // CHECK:STDOUT:   %Slice.Size.bound: <bound method> = bound_method %.loc6_25.2, %Size.ref
 // CHECK:STDOUT:   %Slice.Size.specific_fn: <specific function> = specific_function %Size.ref, @Slice.Size(constants.%facet_value) [concrete = constants.%Slice.Size.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_32: <bound method> = bound_method %.loc6_25.2, %Slice.Size.specific_fn

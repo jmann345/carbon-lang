@@ -192,8 +192,8 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, imports.%Main.F [concrete = constants.%F]
 // CHECK:STDOUT:   %.loc10_12.1: ref %X = temporary_storage
 // CHECK:STDOUT:   %F.call: init %X to %.loc10_12.1 = call %F.ref()
-// CHECK:STDOUT:   %.loc10_12.2: ref %X = temporary %.loc10_12.1, %F.call
 // CHECK:STDOUT:   %x.ref: %X.elem = name_ref x, @X.%field_decl [concrete = @X.%field_decl]
+// CHECK:STDOUT:   %.loc10_12.2: ref %X = temporary %.loc10_12.1, %F.call
 // CHECK:STDOUT:   %.loc10_13.1: ref %i32 = class_element_access %.loc10_12.2, element0
 // CHECK:STDOUT:   %.loc10_13.2: %i32 = acquire_value %.loc10_13.1
 // CHECK:STDOUT:   %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
@@ -209,8 +209,8 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, imports.%Main.F [concrete = constants.%F]
 // CHECK:STDOUT:   %.loc16_12.1: ref %X = temporary_storage
 // CHECK:STDOUT:   %F.call: init %X to %.loc16_12.1 = call %F.ref()
-// CHECK:STDOUT:   %.loc16_12.2: ref %X = temporary %.loc16_12.1, %F.call
 // CHECK:STDOUT:   %g.ref: %X.g.cpp_overload_set.type = name_ref g, imports.%X.g.cpp_overload_set.value [concrete = constants.%X.g.cpp_overload_set.value]
+// CHECK:STDOUT:   %.loc16_12.2: ref %X = temporary %.loc16_12.1, %F.call
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc16_12.2, %g.ref
 // CHECK:STDOUT:   %.loc16_12.3: %X = acquire_value %.loc16_12.2
 // CHECK:STDOUT:   %g__carbon_thunk.call: init %i32 = call imports.%g__carbon_thunk.decl(%.loc16_12.3)
@@ -394,8 +394,8 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %G.ref: %G.type = name_ref G, imports.%Main.G [concrete = constants.%G]
 // CHECK:STDOUT:   %.loc9_12.1: ref %Y.90c = temporary_storage
 // CHECK:STDOUT:   %G.call: init %Y.90c to %.loc9_12.1 = call %G.ref()
-// CHECK:STDOUT:   %.loc9_12.2: ref %Y.90c = temporary %.loc9_12.1, %G.call
 // CHECK:STDOUT:   %y.ref: %Y.elem.9cb = name_ref y, @Y.1.%field_decl [concrete = @Y.1.%field_decl]
+// CHECK:STDOUT:   %.loc9_12.2: ref %Y.90c = temporary %.loc9_12.1, %G.call
 // CHECK:STDOUT:   %.loc9_13.1: ref %i32 = class_element_access %.loc9_12.2, element0
 // CHECK:STDOUT:   %.loc9_13.2: %i32 = acquire_value %.loc9_13.1
 // CHECK:STDOUT:   %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
@@ -411,8 +411,8 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %H.ref: %H.type = name_ref H, imports.%Main.H [concrete = constants.%H]
 // CHECK:STDOUT:   %.loc15_12.1: ref %Y.e8d = temporary_storage
 // CHECK:STDOUT:   %H.call: init %Y.e8d to %.loc15_12.1 = call %H.ref()
-// CHECK:STDOUT:   %.loc15_12.2: ref %Y.e8d = temporary %.loc15_12.1, %H.call
 // CHECK:STDOUT:   %y.ref: %Y.elem.9a6 = name_ref y, @Y.2.%field_decl [concrete = @Y.2.%field_decl]
+// CHECK:STDOUT:   %.loc15_12.2: ref %Y.e8d = temporary %.loc15_12.1, %H.call
 // CHECK:STDOUT:   %.loc15_13.1: ref %Z = class_element_access %.loc15_12.2, element0
 // CHECK:STDOUT:   %.loc15_13.2: %Z = acquire_value %.loc15_13.1
 // CHECK:STDOUT:   <elided>

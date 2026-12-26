@@ -1204,8 +1204,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.29d69a.2.temp = alloca { i32 }, align 4, !dbg !380
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d69a.2.temp), !dbg !380
 // CHECK:STDOUT:   call void @"_CDo.C.Main:Conv.9522ff908e97e267.Main"(ptr %.29d69a.2.temp, ptr %x), !dbg !380
-// CHECK:STDOUT:   %C.V.call.79f = call i32 @_CV.C.Main(ptr %.29d69a.2.temp), !dbg !380
-// CHECK:STDOUT:   ret i32 %C.V.call.79f, !dbg !381
+// CHECK:STDOUT:   %C.V.call.be4 = call i32 @_CV.C.Main(ptr %.29d69a.2.temp), !dbg !380
+// CHECK:STDOUT:   ret i32 %C.V.call.be4, !dbg !381
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -1214,8 +1214,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.29d69a.1.temp = alloca { i32 }, align 4, !dbg !388
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d69a.1.temp), !dbg !388
 // CHECK:STDOUT:   call void @_CGet.C.Main(ptr %.29d69a.1.temp, ptr %x), !dbg !388
-// CHECK:STDOUT:   %C.V.call.cd1 = call i32 @_CV.C.Main(ptr %.29d69a.1.temp), !dbg !388
-// CHECK:STDOUT:   ret i32 %C.V.call.cd1, !dbg !389
+// CHECK:STDOUT:   %C.V.call.2ee = call i32 @_CV.C.Main(ptr %.29d69a.1.temp), !dbg !388
+// CHECK:STDOUT:   ret i32 %C.V.call.2ee, !dbg !389
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

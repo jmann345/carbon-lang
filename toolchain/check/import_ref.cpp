@@ -3219,8 +3219,29 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto const_id = GetLocalConstantId(resolver, inst.type_id);
   const auto& import_field = resolver.import_ir().fields().Get(inst.field_id);
-  auto initializer_id =
-      GetLocalConstantInstId(resolver, import_field.initializer_id);
+  // The default initializer is evaluated in each specific of an enclosing
+  // generic class, so keep its constant attached to that generic: refer to it
+  // through a loaded import_ref rather than through the canonical constant
+  // instruction, whose constant value is unattached and so is the same in
+  // every specific. A default that is not a constant, such as a function
+  // call, has no constant to import; only its type is imported, and a literal
+  // that leaves the field out diagnoses it as it would in the class's own
+  // file.
+  auto initializer_info = LoadedImportRefInfo::None;
+  if (import_field.initializer_id.has_value()) {
+    if (resolver.import_constant_values()
+            .GetAttached(import_field.initializer_id)
+            .is_constant()) {
+      initializer_info =
+          GetLocalImportRefInfo(resolver, import_field.initializer_id);
+    } else {
+      initializer_info = {.local_type_const_id = GetLocalConstantId(
+                              resolver, resolver.import_insts().GetAttachedType(
+                                            import_field.initializer_id)),
+                          .import_inst_id = import_field.initializer_id,
+                          .local_const_id = SemIR::ConstantId::NotConstant};
+    }
+  }
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3230,7 +3251,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto field_id = resolver.local_ir().fields().Add(
       {.index = import_field.index,
        .name_id = GetLocalNameId(resolver, import_field.name_id),
-       .initializer_id = initializer_id});
+       .initializer_id = AddLoadedImportRef(resolver, initializer_info)});
   return ResolveResult::Unique<SemIR::FieldDecl>(
       resolver, import_inst_id,
       {

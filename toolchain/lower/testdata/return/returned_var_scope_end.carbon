@@ -42,7 +42,7 @@ fn Make() -> C {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.881.loc31_14 = internal constant { i32 } { i32 1 }
+// CHECK:STDOUT: @C.val.881.loc31_14.1 = internal constant { i32 } { i32 1 }
 // CHECK:STDOUT: @C.val.e59.loc36_18 = internal constant { i32 } { i32 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -60,8 +60,8 @@ fn Make() -> C {
 // CHECK:STDOUT:   br i1 %Cond.call.loc30, label %if.then.loc30, label %if.else.loc30, !dbg !21
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then.loc30:                                    ; preds = %entry
-// CHECK:STDOUT:   %.loc31_32.3.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !22
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.881.loc31_14, i64 4, i1 false), !dbg !23
+// CHECK:STDOUT:   %.loc31_32.3.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !23
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.881.loc31_14.1, i64 4, i1 false), !dbg !22
 // CHECK:STDOUT:   %Cond.call.loc32 = call i1 @_CCond.Main(), !dbg !26
 // CHECK:STDOUT:   br i1 %Cond.call.loc32, label %if.then.loc32, label %if.else.loc32, !dbg !27
 // CHECK:STDOUT:
@@ -69,7 +69,7 @@ fn Make() -> C {
 // CHECK:STDOUT:   ret void, !dbg !28
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else.loc32:                                    ; preds = %if.then.loc30
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %return), !dbg !18
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %return), !dbg !22
 // CHECK:STDOUT:   br label %if.else.loc30, !dbg !29
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else.loc30:                                    ; preds = %if.else.loc32, %entry
@@ -110,11 +110,10 @@ fn Make() -> C {
 // CHECK:STDOUT: !15 = !DILocation(line: 22, column: 30, scope: !12)
 // CHECK:STDOUT: !16 = !{!13}
 // CHECK:STDOUT: !17 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main", scope: null, file: !4, line: 29, type: !11, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !18 = !DILocation(line: 29, column: 14, scope: !17)
 // CHECK:STDOUT: !20 = !DILocation(line: 30, column: 7, scope: !17)
 // CHECK:STDOUT: !21 = !DILocation(line: 30, column: 6, scope: !17)
-// CHECK:STDOUT: !22 = !DILocation(line: 31, column: 25, scope: !17)
-// CHECK:STDOUT: !23 = !DILocation(line: 31, column: 14, scope: !17)
+// CHECK:STDOUT: !22 = !DILocation(line: 31, column: 14, scope: !17)
+// CHECK:STDOUT: !23 = !DILocation(line: 31, column: 25, scope: !17)
 // CHECK:STDOUT: !26 = !DILocation(line: 32, column: 9, scope: !17)
 // CHECK:STDOUT: !27 = !DILocation(line: 32, column: 8, scope: !17)
 // CHECK:STDOUT: !28 = !DILocation(line: 33, column: 7, scope: !17)

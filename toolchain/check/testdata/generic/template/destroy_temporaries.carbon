@@ -467,7 +467,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc18_17.3 [template]
 // CHECK:STDOUT:   %.ac3: bool = splice_inst @Template.%.loc18_18.3 [template]
 // CHECK:STDOUT:   %.9a6: %empty_tuple.type = splice_inst @Template.%.loc18_18.5 [template]
-// CHECK:STDOUT:   %.dca: %empty_tuple.type = splice_inst @Template.%.loc18_18.7 [template]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
@@ -551,11 +550,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %SelfDestruct.call.967324.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.b7f728.3(%.d6b)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ea2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3927df.2: init %empty_tuple.type = splice_block %SelfDestruct.call.967324.1 {
 // CHECK:STDOUT:       %Destroy.facet.b6d48a.2: %Destroy.type = facet_value %C, (%custom_witness.fe1, %DestroyImpl.impl_witness.906) [concrete = %Destroy.facet.b6d48a.1]
 // CHECK:STDOUT:       %.42f643.1: %Destroy.type = converted %C, %Destroy.facet.b6d48a.2 [concrete = %Destroy.facet.b6d48a.1]
@@ -610,8 +605,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc18_18.4: bool = splice_inst %.loc18_18.3 [template = %.loc18_18.4 (constants.%.ac3)]
 // CHECK:STDOUT:   %.loc18_18.5: <instruction> = destroy_temporaries_action (%.loc18_18.3, %.loc18_17.3, %Ok, %.loc16_21.8, %.loc16_21.5, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc18_18.6: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.9a6)]
-// CHECK:STDOUT:   %.loc18_18.7: <instruction> = destroy_temporaries_action (%.loc18_18.3, %.loc18_17.3, %Ok), invalid [template]
-// CHECK:STDOUT:   %.loc18_18.8: %empty_tuple.type = splice_inst %.loc18_18.7 [template = %.loc18_18.8 (constants.%.dca)]
 // CHECK:STDOUT:   %.loc16_21.10: <instruction> = destroy_temporaries_action (%.loc16_21.8, %.loc16_21.5, %Make), invalid [template]
 // CHECK:STDOUT:   %.loc16_21.11: %empty_tuple.type = splice_inst %.loc16_21.10 [template = %.loc16_21.11 (constants.%.1a1)]
 // CHECK:STDOUT:
@@ -687,9 +680,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc18_18.4 => <not constant>
 // CHECK:STDOUT:   %.loc18_18.5 => constants.%inst.splice_block.426619.6
 // CHECK:STDOUT:   %.loc18_18.6 => <not constant>
-// CHECK:STDOUT:   %.loc18_18.7 => constants.%inst.splice_block.426619.7
-// CHECK:STDOUT:   %.loc18_18.8 => constants.%empty_tuple
-// CHECK:STDOUT:   %.loc16_21.10 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc16_21.10 => constants.%inst.splice_block.426619.7
 // CHECK:STDOUT:   %.loc16_21.11 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

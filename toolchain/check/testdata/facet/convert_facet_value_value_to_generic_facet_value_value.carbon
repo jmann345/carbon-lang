@@ -142,6 +142,7 @@ fn F() {
 // CHECK:STDOUT:   %.a7f: <witness> = impl_self_witness %Goat, @Eats, @Eats(%Grass) [symbolic_self]
 // CHECK:STDOUT:   %Eats.impl_witness.34c: <witness> = impl_witness @T.as_type.as.Eats.impl.%Eats.impl_witness_table, @T.as_type.as.Eats.impl(%Animal.facet, %Edible.facet) [concrete]
 // CHECK:STDOUT:   %Eats.facet.aa5: %Eats.type.0da = facet_value %Goat, (%Eats.impl_witness.34c) [concrete]
+// CHECK:STDOUT:   %Self.2f2: %Eats.type.0da = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.9ca: type = pattern_type %Eats.type.0da [concrete]
 // CHECK:STDOUT:   %T.patt.beb: %pattern_type.9ca = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %e.param_patt.b2f: %pattern_type.283 = value_param_pattern [concrete]
@@ -648,6 +649,10 @@ fn F() {
 // CHECK:STDOUT: specific @Eats(constants.%Grass) {
 // CHECK:STDOUT:   %Food.patt.loc21_20.2 => constants.%Food.patt.a4c
 // CHECK:STDOUT:   %Food.loc21_20.1 => constants.%Grass
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %Eats.type => constants.%Eats.type.0da
+// CHECK:STDOUT:   %Self.loc21_28.2 => constants.%Self.2f2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @T.as_type.as.Eats.impl(constants.%Animal.facet, constants.%Edible.facet) {
@@ -660,6 +665,10 @@ fn F() {
 // CHECK:STDOUT:   %Eats.type.loc26_47.2 => constants.%Eats.type.0da
 // CHECK:STDOUT:   %.loc26_49 => constants.%.a7f
 // CHECK:STDOUT:   %Eats.impl_witness.loc26_49.2 => constants.%Eats.impl_witness.34c
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Eats.WithSelf(constants.%Grass, constants.%Self.336) {
+// CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Feed(constants.%Edible.facet, constants.%Eats.facet.aa5) {

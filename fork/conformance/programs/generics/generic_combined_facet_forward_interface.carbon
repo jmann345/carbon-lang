@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when an `if` expression's result has a facet type formed with `&` that names an interface defined only after the `if` expression
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   14

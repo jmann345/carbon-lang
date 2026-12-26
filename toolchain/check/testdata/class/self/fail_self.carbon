@@ -58,6 +58,37 @@ class Class {
   fn J[ref self]();
 }
 
+// --- fail_call_self_implicit_list.carbon
+library "[[@TEST_NAME]]";
+
+// A call of a function whose `self` is in the implicit parameter list gets no
+// diagnostic beyond the one on its declaration, also where it returns a class
+// in place. `n.(N.Op)` also gets the one for a compound member access that
+// names no instance member.
+class N {
+  var v: {};
+  // CHECK:STDERR:        ╭─┤ fail_call_self_implicit_list.carbon:[[@LINE+7]]:9
+  // CHECK:STDERR: ->     │   fn Op[self: Self](o: {}) -> N;
+  // CHECK:STDERR:        ·         ━━━━━┳━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: `self` must be declared in the explicit parameter list
+  // CHECK:STDERR:        ·                 ┃        [SelfInImplicitParamList]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Op[self: Self](o: {}) -> N;
+}
+
+fn F() -> N { return N.Op({}); }
+// CHECK:STDERR:        ╭─┤ fail_call_self_implicit_list.carbon:[[@LINE+9]]:26
+// CHECK:STDERR: ->     │ fn G(n: N) -> N { return n.(N.Op)({}); }
+// CHECK:STDERR:        ·                          ┳━━━━━━━
+// CHECK:STDERR:        ·                          ┗━━┫ error: member name of type `<type of Op>` in
+// CHECK:STDERR:        ·                             ┃        compound member access is not an instance
+// CHECK:STDERR:        ·                             ┃        member or an interface member
+// CHECK:STDERR:        ·                             ┃        [CompoundMemberAccessDoesNotUseBase]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn G(n: N) -> N { return n.(N.Op)({}); }
+
 // --- fail_self_outside_class.carbon
 library "[[@TEST_NAME]]";
 

@@ -1161,18 +1161,14 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
 // satisfy the prelude's blanket `no_op` impl, which requires
 // `Core.SubobjectDestroy`, so without such an impl it has no `DestroyImpl` to
 // call.
-static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                       SemIR::TypeId base_type_id) -> bool {
+static auto FindAbstractBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                        SemIR::InterfaceId destroy_impl_id,
+                                        SemIR::TypeId base_type_id) -> bool {
   auto base_class_type = context.types().GetAs<SemIR::ClassType>(base_type_id);
   // Most classes have no such impl, and need no lookup.
   if (!HasUserDestroyImpl(context, base_class_type,
                           context.classes().Get(base_class_type.class_id),
                           /*outside_core_only=*/false)) {
-    return false;
-  }
-  auto destroy_impl_id =
-      GetCoreInterfaceId(context, loc_id, CoreIdentifier::DestroyImpl);
-  if (!destroy_impl_id.has_value()) {
     return false;
   }
   auto witnesses_id = LookupImplWitness(
@@ -1193,6 +1189,44 @@ static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
                      .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
                      .impl_id;
   return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+}
+
+// As `FindAbstractBaseDestroyImpl`. When the answer is no for a concrete base,
+// the query is also poisoned as one that found no impl, so that an `impl`
+// declared later in the file that would be found is diagnosed at the end of
+// the file (docs/design/generics/details.md, "Declaring implementations": an
+// `impl` that matches a query must be declared before the query).
+static auto AbstractBaseHasDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                       SemIR::TypeId base_type_id) -> bool {
+  auto destroy_impl_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::DestroyImpl);
+  if (!destroy_impl_id.has_value()) {
+    return false;
+  }
+  if (FindAbstractBaseDestroyImpl(context, loc_id, destroy_impl_id,
+                                  base_type_id)) {
+    return true;
+  }
+  if (context.types().GetConstantId(base_type_id).is_concrete()) {
+    SemIR::LookupImplWitness query = {
+        .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+        .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
+        .query_specific_interface_id = context.specific_interfaces().Add(
+            {.interface_id = destroy_impl_id,
+             .specific_id = SemIR::SpecificId::None})};
+    auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+    if (llvm::none_of(poisoned, [&](const auto& poison) {
+          return !poison.witness_id.has_value() &&
+                 poison.query.query_self_inst_id == query.query_self_inst_id &&
+                 poison.query.query_specific_interface_id ==
+                     query.query_specific_interface_id;
+        })) {
+      poisoned.push_back({.loc_id = loc_id,
+                          .query = query,
+                          .witness_id = SemIR::ConstantId::None});
+    }
+  }
+  return false;
 }
 
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {

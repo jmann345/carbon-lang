@@ -306,6 +306,44 @@ fn Use() {
   //@dump-sem-ir-end
 }
 
+// --- fail_destroy_impl_after_use.carbon
+library "[[@TEST_NAME]]";
+
+// Destroying a `Square` looks up `Shape as Core.DestroyImpl` and finds nothing.
+// The `impl` declared afterwards would be found, so it is diagnosed
+// (docs/design/generics/details.md, "Declaring implementations").
+
+abstract class Shape {
+  var v: {};
+}
+
+class Square {
+  extend base: Shape;
+}
+
+fn Make() -> Square;
+
+fn Use() {
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_after_use.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   Make();
+  // CHECK:STDERR:        ·   ┳━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: found `impl` that would change the result of an earlier use of
+  // CHECK:STDERR:        ·      ┃        `Shape as DestroyImpl`, which found no `impl`
+  // CHECK:STDERR:        ·      ┃        [PoisonedImplLookupEmptyResult]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl Shape as Core.DestroyImpl {
+  // CHECK:STDERR:        · ──────────────┬─────────────────
+  // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·                  │ [PoisonedImplLookupEmptyResultNoteBadImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Make();
+}
+
+impl Shape as Core.DestroyImpl {
+  fn Op(unused ref self) {}
+}
+
 // --- fail_call_abstract_return.carbon
 library "[[@TEST_NAME]]";
 
@@ -1357,6 +1395,151 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.3(%self.param: ref %.53f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_8.4(%self.param: ref %Square) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_destroy_impl_after_use.carbon = $fail_destroy_impl_after_use
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Shape: type = class_type @Shape [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
+// CHECK:STDOUT:   %Shape.elem: type = unbound_element_type %Shape, %empty_struct_type [concrete]
+// CHECK:STDOUT:   %struct_type.v.d7e: type = struct_type {.v: %empty_struct_type} [concrete]
+// CHECK:STDOUT:   %complete_type.9de: <witness> = complete_type_witness %struct_type.v.d7e [concrete]
+// CHECK:STDOUT:   %Square: type = class_type @Square [concrete]
+// CHECK:STDOUT:   %Square.elem: type = unbound_element_type %Square, %Shape [concrete]
+// CHECK:STDOUT:   %struct_type.base.175: type = struct_type {.base: %Shape} [concrete]
+// CHECK:STDOUT:   %complete_type.1e3: <witness> = complete_type_witness %struct_type.base.175 [concrete]
+// CHECK:STDOUT:   %.ccf: Core.Form = init_form %Square [concrete]
+// CHECK:STDOUT:   %pattern_type.1f6: type = pattern_type %Square [concrete]
+// CHECK:STDOUT:   %return.param_patt: %pattern_type.1f6 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt: %pattern_type.1f6 = return_slot_pattern %return.param_patt, %Square [concrete]
+// CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
+// CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Use.type: type = fn_type @Use [concrete]
+// CHECK:STDOUT:   %Use: %Use.type = struct_value () [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %.53f: type = partial_type %Shape [concrete]
+// CHECK:STDOUT:   %.39e: <witness> = impl_self_witness %Shape, @DestroyImpl [symbolic_self]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.87e: <witness> = impl_witness @Shape.as.DestroyImpl.impl.%DestroyImpl.impl_witness_table [concrete]
+// CHECK:STDOUT:   %pattern_type.6e5: type = pattern_type %Shape [concrete]
+// CHECK:STDOUT:   %self.param_patt.d7a: %pattern_type.6e5 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt.756: %pattern_type.6e5 = wrapper_binding_pattern self, %self.param_patt.d7a [concrete]
+// CHECK:STDOUT:   %Shape.as.DestroyImpl.impl.Op.type: type = fn_type @Shape.as.DestroyImpl.impl.Op [concrete]
+// CHECK:STDOUT:   %Shape.as.DestroyImpl.impl.Op: %Shape.as.DestroyImpl.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
+// CHECK:STDOUT:     .Core = imports.%Core
+// CHECK:STDOUT:     .Shape = %Shape.decl
+// CHECK:STDOUT:     .Square = %Square.decl
+// CHECK:STDOUT:     .Make = %Make.decl
+// CHECK:STDOUT:     .Use = %Use.decl
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import = import Core
+// CHECK:STDOUT:   %Shape.decl: type = class_decl @Shape [concrete = constants.%Shape] {} {}
+// CHECK:STDOUT:   %Square.decl: type = class_decl @Square [concrete = constants.%Square] {} {}
+// CHECK:STDOUT:   %Make.decl: %Make.type = fn_decl @Make [concrete = constants.%Make] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.1f6 = out_param_pattern [concrete = constants.%return.param_patt]
+// CHECK:STDOUT:     %return.patt: %pattern_type.1f6 = return_slot_pattern %return.param_patt, %Square.ref [concrete = constants.%return.patt]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %Square.ref: type = name_ref Square, file.%Square.decl [concrete = constants.%Square]
+// CHECK:STDOUT:     %.loc15: Core.Form = init_form %Square.ref [concrete = constants.%.ccf]
+// CHECK:STDOUT:     %return.param: ref %Square = out_param call_param0
+// CHECK:STDOUT:     %return: ref %Square = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Use.decl: %Use.type = fn_decl @Use [concrete = constants.%Use] {} {}
+// CHECK:STDOUT:   impl_decl @Shape.as.DestroyImpl.impl [concrete] {} {
+// CHECK:STDOUT:     %Shape.ref: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
+// CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %DestroyImpl.ref: type = name_ref DestroyImpl, imports.%Core.DestroyImpl [concrete = constants.%DestroyImpl.type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @Shape.as.DestroyImpl.impl.%Shape.ref, @DestroyImpl [symbolic_self = constants.%.39e]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: impl @Shape.as.DestroyImpl.impl: %Shape.ref as %DestroyImpl.ref {
+// CHECK:STDOUT:   %Shape.as.DestroyImpl.impl.Op.decl: %Shape.as.DestroyImpl.impl.Op.type = fn_decl @Shape.as.DestroyImpl.impl.Op [concrete = constants.%Shape.as.DestroyImpl.impl.Op] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.6e5 = ref_param_pattern [concrete = constants.%self.param_patt.d7a]
+// CHECK:STDOUT:     %self.patt: %pattern_type.6e5 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.756]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %Shape = ref_param call_param0
+// CHECK:STDOUT:     %Self.ref: type = name_ref Self, @Shape.as.DestroyImpl.impl.%Shape.ref [concrete = constants.%Shape]
+// CHECK:STDOUT:     %self: ref %Shape = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table = impl_witness_table (%Shape.as.DestroyImpl.impl.Op.decl), @Shape.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness: <witness> = impl_witness %DestroyImpl.impl_witness_table [concrete = constants.%DestroyImpl.impl_witness.87e]
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Op = %Shape.as.DestroyImpl.impl.Op.decl
+// CHECK:STDOUT:   extend %DestroyImpl.ref
+// CHECK:STDOUT:   witness = %DestroyImpl.impl_witness
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @Shape {
+// CHECK:STDOUT:   %field_decl: %Shape.elem = field_decl v, element0, %.loc8_11.2 [concrete] in {
+// CHECK:STDOUT:     %.loc8_11.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:     %.loc8_11.2: type = converted %.loc8_11.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.v.d7e [concrete = constants.%complete_type.9de]
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%Shape
+// CHECK:STDOUT:   .v = %field_decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @Square {
+// CHECK:STDOUT:   %Shape.ref: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
+// CHECK:STDOUT:   %.loc12: %Square.elem = base_decl %Shape.ref, element0 [concrete]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.175 [concrete = constants.%complete_type.1e3]
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%Square
+// CHECK:STDOUT:   .Shape = <poisoned>
+// CHECK:STDOUT:   .base = %.loc12
+// CHECK:STDOUT:   extend %Shape.ref
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Make() -> out %return.param: %Square;
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Use() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
+// CHECK:STDOUT:   %.loc31_8.1: ref %Square = temporary_storage
+// CHECK:STDOUT:   %Make.call: init %Square to %.loc31_8.1 = call %Make.ref()
+// CHECK:STDOUT:   %.loc31_8.2: ref %Square = temporary %.loc31_8.1, %Make.call
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_8.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_8.2(%self.param: ref %struct_type.v.d7e) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_8.3(%self.param: ref %.53f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_8.4(%self.param: ref %Square) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Shape.as.DestroyImpl.impl.Op(%self.param: ref %Shape) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_call_abstract_return.carbon = $fail_call_abstract_return
 // CHECK:STDOUT:

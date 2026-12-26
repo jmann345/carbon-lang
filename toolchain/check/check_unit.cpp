@@ -625,7 +625,10 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
     auto found_witness_id = EvalLookupSingleFinalWitness(
         context_, poison.loc_id, poison.query, SemIR::InstId::None,
         EvalImplLookupMode::RecheckPoisonedLookup);
-    CARBON_CHECK(found_witness_id.has_value());
+    if (!found_witness_id.has_value()) {
+      // The query found no impl, and still finds none.
+      continue;
+    }
     if (found_witness_id == SemIR::ErrorInst::ConstantId) {
       // Errors may have been diagnosed with the impl used in the poisoned query
       // in the meantime (such as a missing definition).
@@ -652,6 +655,29 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
       // We can get the `Impl` from the resulting witness here, which is the
       // `Impl` that conflicts with the previous poison query.
       auto bad_impl_id = witness_to_impl_id(found_witness_id);
+      if (!poison.witness_id.has_value()) {
+        // The query found no impl, and an `impl` declared since would be
+        // found. A witness that no `impl` provides, such as a custom witness
+        // for a type completed since, isn't such a declaration.
+        if (bad_impl_id.has_value()) {
+          CARBON_DIAGNOSTIC(
+              PoisonedImplLookupEmptyResult, Error,
+              "found `impl` that would change the result of an earlier "
+              "use of `{0} as {1}`, which found no `impl`",
+              InstIdAsRawType, SpecificInterfaceIdAsRawType);
+          CARBON_DIAGNOSTIC_LABEL(
+              PoisonedImplLookupEmptyResultNoteBadImpl,
+              "the use would select the `impl` here but it was not found yet");
+          emitter_
+              .Build(poison.loc_id, PoisonedImplLookupEmptyResult,
+                     poison.query.query_self_inst_id,
+                     poison.query.query_specific_interface_id)
+              .Attach(context_.impls().Get(bad_impl_id).first_decl_id(),
+                      PoisonedImplLookupEmptyResultNoteBadImpl)
+              .Emit();
+        }
+        continue;
+      }
       auto prev_impl_id = witness_to_impl_id(poison.witness_id);
       CARBON_CHECK(prev_impl_id.has_value(),
                    "previous implementation should always have a value");

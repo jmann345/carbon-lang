@@ -136,6 +136,41 @@ fn F() {
   let s: const {.a: i32} = {.a = 3};
 }
 
+
+// --- fail_incomplete_source.carbon
+library "[[@TEST_NAME]]";
+
+// The incomplete source type is diagnosed once.
+class Inc;
+fn F(p: Inc*) {
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_source.carbon:[[@LINE+25]]:22
+  // CHECK:STDERR:        │ class Inc;
+  // CHECK:STDERR:        ·       ─┬─
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   let x: const i32 = *p;
+  // CHECK:STDERR:        ·                      ━┳
+  // CHECK:STDERR:        ·                       ┗━━┫ error: built-in conversion from incomplete type `Inc`
+  // CHECK:STDERR:        ·                          ┃        [IncompleteTypeInBuiltinConversion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_source.carbon:[[@LINE+14]]:22
+  // CHECK:STDERR: ->     │   let x: const i32 = *p;
+  // CHECK:STDERR:        ·                      ┳━
+  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                         ┃        `Inc` to `const i32`
+  // CHECK:STDERR:        ·                         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_source.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   let x: const i32 = *p;
+  // CHECK:STDERR:        ·       ━━━━━━┳━━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ warning: binding `x` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let x: const i32 = *p;
+}
+
 // CHECK:STDOUT: --- literal.carbon = $literal
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -179,11 +214,12 @@ fn F() {
 // CHECK:STDOUT:   %.loc5_22.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_10.6a3]
 // CHECK:STDOUT:   %.loc5_22.2: %const.003 = as_compatible %.loc5_22.1 [concrete = constants.%int_10.609]
 // CHECK:STDOUT:   %.loc5_22.3: %const.003 = converted %.loc5_22.1, %.loc5_22.2 [concrete = constants.%int_10.609]
+// CHECK:STDOUT:   %.loc5_22.4: %const.003 = converted %int_10, %.loc5_22.3 [concrete = constants.%int_10.609]
 // CHECK:STDOUT:   %.loc5_10: type = splice_block %const.loc5 [concrete = constants.%const.003] {
 // CHECK:STDOUT:     %i32.loc5: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %const.loc5: type = const_type %i32.loc5 [concrete = constants.%const.003]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %a: %const.003 = wrapper_binding a, %.loc5_22.3
+// CHECK:STDOUT:   %a: %const.003 = wrapper_binding a, %.loc5_22.4
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.a76 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:   }

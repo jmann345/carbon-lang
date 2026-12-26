@@ -4003,7 +4003,10 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
       return IsOperatorImplCoreBlanket(context, loc_id, interface_name,
                                        value_type_id, target.type_id);
     };
+    // The impl lookups below can diagnose an incomplete source type, which the
+    // conversion after them would then diagnose again.
     if (value_type_id != inner_type_id && value_type_id != target.type_id &&
+        context.types().IsComplete(value_type_id) &&
         context.types().IsComplete(inner_type_id) &&
         SemIR::ValueRepr::ForType(sem_ir, inner_type_id).kind ==
             SemIR::ValueRepr::Copy &&
@@ -4021,7 +4024,14 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
       if (inner_id == SemIR::ErrorInst::InstId) {
         return inner_id;
       }
-      return Convert(context, loc_id, inner_id, target);
+      auto result_id = Convert(context, loc_id, inner_id, target);
+      if (result_id == SemIR::ErrorInst::InstId) {
+        return result_id;
+      }
+      return AddInst<SemIR::Converted>(context, loc_id,
+                                       {.type_id = target.type_id,
+                                        .original_id = orig_expr_id,
+                                        .result_id = result_id});
     }
   }
 

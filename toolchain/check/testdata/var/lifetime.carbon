@@ -104,8 +104,8 @@ fn F() {
 // CHECK:STDOUT:   %.loc16_23.2: ref %A = temporary_storage
 // CHECK:STDOUT:   %.loc16_23.3: init %A to %.loc16_23.2 = class_init () [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc16_25.1: init %A = converted %.loc16_23.1, %.loc16_23.3 [concrete = constants.%A.val]
-// CHECK:STDOUT:   %.loc16_25.2: ref %A = temporary %.loc16_23.2, %.loc16_25.1 [concrete = constants.%.367]
 // CHECK:STDOUT:   %Clone.ref: %A.Clone.type = name_ref Clone, @A.%A.Clone.decl [concrete = constants.%A.Clone]
+// CHECK:STDOUT:   %.loc16_25.2: ref %A = temporary %.loc16_23.2, %.loc16_25.1 [concrete = constants.%.367]
 // CHECK:STDOUT:   %.loc16_3: ref %A = splice_block %b.var {}
 // CHECK:STDOUT:   %A.Clone.call: init %A to %.loc16_3 = call %Clone.ref()
 // CHECK:STDOUT:   assign %b.var, %A.Clone.call

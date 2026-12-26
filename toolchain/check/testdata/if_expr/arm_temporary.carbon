@@ -203,8 +203,8 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %.loc20_25.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_25 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc20_25.2: %i32 = converted %int_1, %.loc20_25.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %Make.call.loc20_26: init %C to %.loc20_26.1 = call %Make.ref.loc20_20(%.loc20_25.2)
-// CHECK:STDOUT:   %.loc20_26.2: ref %C = temporary %.loc20_26.1, %Make.call.loc20_26
 // CHECK:STDOUT:   %x.ref.loc20_27: %C.elem = name_ref x, @C.%field_decl [concrete = @C.%field_decl]
+// CHECK:STDOUT:   %.loc20_26.2: ref %C = temporary %.loc20_26.1, %Make.call.loc20_26
 // CHECK:STDOUT:   %.loc20_27.1: ref %i32 = class_element_access %.loc20_26.2, element0
 // CHECK:STDOUT:   %.loc20_27.2: %i32 = acquire_value %.loc20_27.1
 // CHECK:STDOUT:   %Destroy.facet.loc20_26.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.505, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet]
@@ -227,8 +227,8 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %.loc20_40.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_40 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc20_40.2: %i32 = converted %int_2, %.loc20_40.1 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %Make.call.loc20_41: init %C to %.loc20_41.1 = call %Make.ref.loc20_35(%.loc20_40.2)
-// CHECK:STDOUT:   %.loc20_41.2: ref %C = temporary %.loc20_41.1, %Make.call.loc20_41
 // CHECK:STDOUT:   %x.ref.loc20_42: %C.elem = name_ref x, @C.%field_decl [concrete = @C.%field_decl]
+// CHECK:STDOUT:   %.loc20_41.2: ref %C = temporary %.loc20_41.1, %Make.call.loc20_41
 // CHECK:STDOUT:   %.loc20_42.1: ref %i32 = class_element_access %.loc20_41.2, element0
 // CHECK:STDOUT:   %.loc20_42.2: %i32 = acquire_value %.loc20_42.1
 // CHECK:STDOUT:   %Destroy.facet.loc20_41.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.505, constants.%custom_witness.b80ef6.4) [concrete = constants.%Destroy.facet]
@@ -415,8 +415,8 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:     %.loc21_32.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc21_32 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %.loc21_32.2: %i32 = converted %int_1, %.loc21_32.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %Make.call: init %C to %.loc21_33.1 = call %Make.ref(%.loc21_32.2)
-// CHECK:STDOUT:     %.loc21_33.2: ref %C = temporary %.loc21_33.1, %Make.call
 // CHECK:STDOUT:     %x.ref: %C.elem.a32 = name_ref x, @C.%field_decl.loc5 [concrete = @C.%field_decl.loc5]
+// CHECK:STDOUT:     %.loc21_33.2: ref %C = temporary %.loc21_33.1, %Make.call
 // CHECK:STDOUT:     %.loc21_34.1: ref %i32 = class_element_access %.loc21_33.2, element0
 // CHECK:STDOUT:     %.loc21_34.2: %i32 = acquire_value %.loc21_34.1
 // CHECK:STDOUT:     br !if.expr.result(%.loc21_34.2)
@@ -479,8 +479,8 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:     %.loc26_28.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:     %.loc26_28.2: %i32 = converted %int_2, %.loc26_28.1 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:     %Make.call: init %C to %.loc26_29.1 = call %Make.ref(%.loc26_28.2)
-// CHECK:STDOUT:     %.loc26_29.2: ref %C = temporary %.loc26_29.1, %Make.call
 // CHECK:STDOUT:     %b.ref: %C.elem.dc7 = name_ref b, @C.%field_decl.loc6 [concrete = @C.%field_decl.loc6]
+// CHECK:STDOUT:     %.loc26_29.2: ref %C = temporary %.loc26_29.1, %Make.call
 // CHECK:STDOUT:     %.loc26_30.1: ref bool = class_element_access %.loc26_29.2, element1
 // CHECK:STDOUT:     %.loc26_30.2: bool = acquire_value %.loc26_30.1
 // CHECK:STDOUT:     br !.loc26(%.loc26_30.2)

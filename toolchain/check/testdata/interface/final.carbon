@@ -2152,9 +2152,9 @@ fn Use() {
 // CHECK:STDOUT:   %specific_fn.loc46: <specific function> = specific_function %impl.elem1, @T.as_type.as.I.impl.G(constants.%J.facet.97a, constants.%J.facet.30b) [concrete = constants.%T.as_type.as.I.impl.G.specific_fn]
 // CHECK:STDOUT:   %.loc46_27.2: ref %B.5fd = temporary_storage
 // CHECK:STDOUT:   %T.as_type.as.I.impl.G.call: init %B.5fd to %.loc46_27.2 = call %specific_fn.loc46()
-// CHECK:STDOUT:   %.loc46_27.3: ref %B.5fd = temporary %.loc46_27.2, %T.as_type.as.I.impl.G.call
 // CHECK:STDOUT:   %.loc46_28: %I.type = specific_constant @B.%B1, @B(constants.%I.facet.580) [concrete = constants.%I.facet.580]
 // CHECK:STDOUT:   %B1.ref: %I.type = name_ref B1, %.loc46_28 [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %.loc46_27.3: ref %B.5fd = temporary %.loc46_27.2, %T.as_type.as.I.impl.G.call
 // CHECK:STDOUT:   %D_As_I: %I.type = alias_binding D_As_I, %B1.ref [concrete = constants.%I.facet.580]
 // CHECK:STDOUT:   %D_As_I.ref: %I.type = name_ref D_As_I, %D_As_I [concrete = constants.%I.facet.580]
 // CHECK:STDOUT:   %I.ref.loc50: type = name_ref I, file.%I.decl.loc4 [concrete = constants.%I.type]

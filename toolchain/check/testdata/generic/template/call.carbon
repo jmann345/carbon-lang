@@ -312,8 +312,8 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:     %.loc15_12.5: init %empty_tuple.type to %.loc15_12.3 = in_place_init %.loc15_12.4 [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc15_12.6: init %C to %.loc15_12.2 = class_init (%.loc15_12.5) [concrete = constants.%C.val]
 // CHECK:STDOUT:     %.loc15_14.1: init %C = converted %.loc15_12.1, %.loc15_12.6 [concrete = constants.%C.val]
-// CHECK:STDOUT:     %.loc15_14.2: ref %C = temporary %.loc15_12.2, %.loc15_14.1 [concrete = constants.%.96c]
 // CHECK:STDOUT:     %Take.ref: %C.Take.type = name_ref Take, @C.%C.Take.decl [concrete = constants.%C.Take]
+// CHECK:STDOUT:     %.loc15_14.2: ref %C = temporary %.loc15_12.2, %.loc15_14.1 [concrete = constants.%.96c]
 // CHECK:STDOUT:     %C.Take.bound: <bound method> = bound_method %.loc15_14.2, %Take.ref [concrete = constants.%C.Take.bound]
 // CHECK:STDOUT:     %x.ref: @CallTake.%T.loc13_23.1 (%T.67d) = name_ref x, %x
 // CHECK:STDOUT:     %.loc15_26.1: type = type_of_inst %.loc15_26.5 [template = %.loc15_26.6 (constants.%.26b)]

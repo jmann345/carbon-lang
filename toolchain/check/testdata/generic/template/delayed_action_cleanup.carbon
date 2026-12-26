@@ -275,9 +275,9 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.type: type = cpp_overload_set_type @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.value: %C.Get.cpp_overload_set.type = cpp_overload_set_value @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.6dd: <bound method> = splice_block %bound_method.1da {
-// CHECK:STDOUT:       %.d6b: ref %C = temporary %.126, %.f75
+// CHECK:STDOUT:     %.617: <bound method> = splice_block %bound_method.1da {
 // CHECK:STDOUT:       %Get.ref.687ad4.2: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = %C.Get.cpp_overload_set.value]
+// CHECK:STDOUT:       %.d6b: ref %C = temporary %.126, %.f75
 // CHECK:STDOUT:       %bound_method.1da: <bound method> = bound_method %.d6b, %Get.ref.687ad4.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -910,8 +910,8 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   %addr: %ptr.0a2 = addr_of %.loc22_27.1
 // CHECK:STDOUT:   %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   %.loc22_27.2: init %C to %.loc22_27.1 = mark_in_place_init %Make__carbon_thunk.call
-// CHECK:STDOUT:   %.loc22_27.3: ref %C = temporary %.loc22_27.1, %.loc22_27.2
 // CHECK:STDOUT:   %Get.ref: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = constants.%C.Get.cpp_overload_set.value]
+// CHECK:STDOUT:   %.loc22_27.3: ref %C = temporary %.loc22_27.1, %.loc22_27.2
 // CHECK:STDOUT:   %bound_method.loc22_28: <bound method> = bound_method %.loc22_27.3, %Get.ref
 // CHECK:STDOUT:   %.loc22_27.4: %C = acquire_value %.loc22_27.3
 // CHECK:STDOUT:   %Get__carbon_thunk.call: init %i32 = call imports.%Get__carbon_thunk.decl(%.loc22_27.4)
@@ -1010,9 +1010,9 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.type: type = cpp_overload_set_type @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.value: %C.Get.cpp_overload_set.type = cpp_overload_set_value @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.6dd: <bound method> = splice_block %bound_method {
-// CHECK:STDOUT:       %.d6b: ref %C = temporary %.126, %.f75
+// CHECK:STDOUT:     %.617: <bound method> = splice_block %bound_method {
 // CHECK:STDOUT:       %Get.ref: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = %C.Get.cpp_overload_set.value]
+// CHECK:STDOUT:       %.d6b: ref %C = temporary %.126, %.f75
 // CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.d6b, %Get.ref
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1270,9 +1270,9 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.type: type = cpp_overload_set_type @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Get.cpp_overload_set.value: %C.Get.cpp_overload_set.type = cpp_overload_set_value @C.Get.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.6dd: <bound method> = splice_block %bound_method {
-// CHECK:STDOUT:       %.d6b7d5.1: ref %C = temporary %.1260e6.1, %.f75c64.2
+// CHECK:STDOUT:     %.617: <bound method> = splice_block %bound_method {
 // CHECK:STDOUT:       %Get.ref: %C.Get.cpp_overload_set.type = name_ref Get, imports.%C.Get.cpp_overload_set.value [concrete = %C.Get.cpp_overload_set.value]
+// CHECK:STDOUT:       %.d6b7d5.1: ref %C = temporary %.1260e6.1, %.f75c64.2
 // CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.d6b7d5.1, %Get.ref
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }

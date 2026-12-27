@@ -42,6 +42,7 @@
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -498,6 +499,18 @@ static auto ExportClassSpecificToCpp(
       class_type.specific_id);
 }
 
+// Returns whether an imported scope is that of the current package. A library
+// that the file only imports through others has a scope of its own for it. A
+// namespace can have the same name as the package.
+static auto IsCurrentPackage(Context& context,
+                             const SemIR::NameScope& name_scope) -> bool {
+  return name_scope.name_id() ==
+             context.name_scopes().Get(SemIR::NameScopeId::Package).name_id() &&
+         SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
+                                          name_scope.inst_id())
+                 .second == SemIR::Namespace::PackageInstId;
+}
+
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
                           SemIR::NameScopeId name_scope_id,
                           SemIR::SpecificId scope_specific_id, bool diagnose)
@@ -521,6 +534,11 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     name_scope_ids_to_create.push_back(name_scope_id);
     const auto& name_scope = context.name_scopes().Get(name_scope_id);
     if (name_scope.is_imported_package()) {
+      if (IsCurrentPackage(context, name_scope)) {
+        name_scope_ids_to_create.pop_back();
+        name_scope_id = SemIR::NameScopeId::Package;
+        continue;
+      }
       // Imported packages are exported as sub-namespaces of `::Carbon`, not of
       // the current package's sub-namespace.
       decl_context = context.cpp_context()->domain().carbon_namespace();
@@ -2611,7 +2629,7 @@ static auto HasAnyAbstractMethods(Context& context,
   return false;
 }
 
-auto IsTriviallyCopyableForExport(Context& context,
+auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool {
   // Generic classes and specifics keep the existing (separately gated)
@@ -2628,7 +2646,7 @@ auto IsTriviallyCopyableForExport(Context& context,
   }
   // The destroy half rides the destroy machinery's own classification (one
   // predicate, not a parallel walk).
-  return IsTriviallyDestructible(context, class_info.self_type_id);
+  return IsTriviallyDestructible(context, loc_id, class_info.self_type_id);
 }
 
 auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,

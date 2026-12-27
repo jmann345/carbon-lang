@@ -556,18 +556,23 @@ auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
           SemIR::TypeType::TypeId) {
     return;
   }
-  // Not done for an action in a pack expansion, which is performed once per
-  // element; nor unless the innermost pending generic region is the definition
-  // of a generic. Scratch regions whose blocks are discarded push a region
-  // with no generic or a declaration region (`deduce.cpp`,
-  // `handle_question.cpp`, `custom_witness.cpp`, `cpp/thunk.cpp`), so an
-  // action that they splice is not registered and no destroy can name an
-  // instruction that is never in the function body.
+  // Lowering repeats the whole statement, including its cleanups, for each
+  // element. An expression expansion can pass a temporary to an enclosing
+  // call, so the end of its element is too early for that cleanup.
+  if (const auto& stack = context.pack_expansion_stack();
+      !stack.empty() &&
+      stack.back().kind != Context::PackExpansionScope::Kind::Statement) {
+    return;
+  }
+  // Only register actions in a generic definition. Scratch blocks use a
+  // declaration region or a region with no generic (`deduce.cpp`,
+  // `handle_question.cpp`, `custom_witness.cpp`, `cpp/thunk.cpp`). Their
+  // spliced actions are discarded, so a destroy in the function body must
+  // never refer to them.
   if (context.insts().Is<SemIR::DestroyTemporariesAction>(action_id) ||
       context.delayed_action_depth() != 0 ||
       !context.scope_stack().IsInFunctionScope() ||
       !context.scope_stack().IsCleanupScope() ||
-      !context.pack_expansion_stack().empty() ||
       context.generic_region_stack().Empty()) {
     return;
   }

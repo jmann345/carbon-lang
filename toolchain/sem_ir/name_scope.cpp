@@ -172,6 +172,28 @@ auto NameScopeStore::GetScopeNameAndParent(NameScopeId scope_id) const
   return {NameId::None, scope.parent_scope_id()};
 }
 
+auto NameScopeStore::GetImportedTypeDecl(InstId decl_id) const
+    -> std::optional<ImportedTypeDecl> {
+  if (!decl_id.has_value() ||
+      !file_->insts().GetImportSource(decl_id).has_value()) {
+    return std::nullopt;
+  }
+  auto [owner, id] = GetCanonicalFileAndInstId(file_, decl_id);
+  if (owner == file_) {
+    return std::nullopt;
+  }
+  if (auto decl = owner->insts().TryGetAs<ClassDecl>(id);
+      decl && decl->class_id.has_value()) {
+    return ImportedTypeDecl{owner, &owner->classes().Get(decl->class_id)};
+  }
+  if (auto decl = owner->insts().TryGetAs<InterfaceDecl>(id);
+      decl && decl->interface_id.has_value()) {
+    return ImportedTypeDecl{owner,
+                            &owner->interfaces().Get(decl->interface_id)};
+  }
+  return std::nullopt;
+}
+
 auto NameScopeStore::GetPrivateLibrary(NameId name_id,
                                        NameScopeId parent_scope_id,
                                        InstId decl_id) const -> const File* {
@@ -184,26 +206,13 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
     // A public signature can refer to a private class or interface absent
     // from the importer's namespace. Check access with the name and scope
     // IDs of its defining library.
-    if (decl_id.has_value() && scopes.InstIs<Namespace>(parent_scope_id) &&
-        file->insts().GetImportSource(decl_id).has_value()) {
-      auto [owner, id] = GetCanonicalFileAndInstId(file, decl_id);
-      if (owner != file) {
-        if (auto class_decl = owner->insts().TryGetAs<ClassDecl>(id)) {
-          const auto& cls = owner->classes().Get(class_decl->class_id);
-          file = owner;
-          name_id = cls.name_id;
-          parent_scope_id = cls.parent_scope_id;
-          decl_id = InstId::None;
-          continue;
-        }
-        if (auto iface_decl = owner->insts().TryGetAs<InterfaceDecl>(id)) {
-          const auto& iface = owner->interfaces().Get(iface_decl->interface_id);
-          file = owner;
-          name_id = iface.name_id;
-          parent_scope_id = iface.parent_scope_id;
-          decl_id = InstId::None;
-          continue;
-        }
+    if (decl_id.has_value() && scopes.InstIs<Namespace>(parent_scope_id)) {
+      if (auto original = scopes.GetImportedTypeDecl(decl_id)) {
+        file = original->file;
+        name_id = original->entity->name_id;
+        parent_scope_id = original->entity->parent_scope_id;
+        decl_id = InstId::None;
+        continue;
       }
     }
     if (scopes.IsPrivateWithinNamespace(name_id, parent_scope_id)) {

@@ -44,7 +44,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.679315858a753577:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !21 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %self), !dbg !23
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %self), !dbg !23
 // CHECK:STDOUT:   ret void, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -83,7 +83,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %t) #0 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %t) #0 !dbg !48 {
 // CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !53
 // CHECK:STDOUT: }
@@ -290,7 +290,7 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: !45 = !DILocation(line: 8, column: 3, scope: !25)
 // CHECK:STDOUT: !46 = !{!26}
 // CHECK:STDOUT: !47 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.858d46a90f9a7ec1", scope: null, file: !47, line: 32, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !54)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4594fdd5aff444a0", scope: null, file: !47, line: 32, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !54)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !7)
 // CHECK:STDOUT: !51 = !DILocation(line: 33, column: 5, scope: !48)
 // CHECK:STDOUT: !53 = !DILocation(line: 32, column: 1, scope: !48)

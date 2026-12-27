@@ -151,7 +151,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.cf05885b1f21b8bd:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c02094af207c5cb3(ptr %self), !dbg !41
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b3b9d6c67eb74cca(ptr %self), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -246,7 +246,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c02094af207c5cb3(ptr %t) #0 !dbg !81 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b3b9d6c67eb74cca(ptr %t) #0 !dbg !81 {
 // CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.e73fe3d5e3da6b68"(ptr %t), !dbg !84
 // CHECK:STDOUT:   ret void, !dbg !86
 // CHECK:STDOUT: }
@@ -489,7 +489,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: !78 = !DILocation(line: 36, column: 10, scope: !67)
 // CHECK:STDOUT: !79 = !DILocation(line: 36, column: 3, scope: !67)
 // CHECK:STDOUT: !80 = !{!68, !69}
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c02094af207c5cb3", scope: null, file: !59, line: 32, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !87)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b3b9d6c67eb74cca", scope: null, file: !59, line: 32, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !87)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !8)
 // CHECK:STDOUT: !84 = !DILocation(line: 33, column: 5, scope: !81)
 // CHECK:STDOUT: !86 = !DILocation(line: 32, column: 1, scope: !81)

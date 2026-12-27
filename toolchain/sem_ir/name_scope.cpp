@@ -12,6 +12,7 @@
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/impl.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/interface.h"
 #include "toolchain/sem_ir/named_constraint.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -171,25 +172,39 @@ auto NameScopeStore::GetScopeNameAndParent(NameScopeId scope_id) const
   return {NameId::None, scope.parent_scope_id()};
 }
 
-auto NameScopeStore::IsPrivateToLibrary(NameId name_id,
-                                        NameScopeId parent_scope_id) const
-    -> bool {
-  if (!name_id.has_value() || !parent_scope_id.has_value()) {
-    return false;
+auto NameScopeStore::GetPrivateLibrary(NameId name_id,
+                                       NameScopeId parent_scope_id,
+                                       InstId decl_id) const -> const File* {
+  if (!name_id.has_value()) {
+    return nullptr;
   }
-  if (IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-    return true;
-  }
-  NameScopeId scope_id = parent_scope_id;
-  while (scope_id.has_value() && !IsPackage(scope_id)) {
-    auto [parent_name_id, parent_parent_scope_id] =
-        GetScopeNameAndParent(scope_id);
-    if (IsPrivateWithinNamespace(parent_name_id, parent_parent_scope_id)) {
-      return true;
+  while (parent_scope_id.has_value()) {
+    // A private class can reach the importer through a public signature
+    // without entering the importer's namespace. Check its declaration in
+    // the library that owns it, using that file's name and scope IDs.
+    if (decl_id.has_value() && InstIs<Namespace>(parent_scope_id) &&
+        file_->insts().GetImportSource(decl_id).has_value()) {
+      auto [owner, id] = GetCanonicalFileAndInstId(file_, decl_id);
+      if (owner != file_) {
+        if (auto decl = owner->insts().TryGetAs<ClassDecl>(id)) {
+          const auto& cls = owner->classes().Get(decl->class_id);
+          return owner->name_scopes().GetPrivateLibrary(cls.name_id,
+                                                        cls.parent_scope_id);
+        }
+      }
     }
-    scope_id = parent_parent_scope_id;
+    if (IsPrivateWithinNamespace(name_id, parent_scope_id)) {
+      return file_;
+    }
+    if (IsPackage(parent_scope_id)) {
+      break;
+    }
+    decl_id = Get(parent_scope_id).inst_id();
+    auto [name, parent] = GetScopeNameAndParent(parent_scope_id);
+    name_id = name;
+    parent_scope_id = parent;
   }
-  return false;
+  return nullptr;
 }
 
 }  // namespace Carbon::SemIR

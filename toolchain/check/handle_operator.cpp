@@ -224,6 +224,42 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
 }
 
+// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
+// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`, a class that adapts a
+// type with the `MaybeUnformed` qualifier. Such an assignment initializes the
+// object: there is no old value to destroy.
+static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
+    lhs_id = converted->result_id;
+  }
+  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
+  if (!as_compatible) {
+    return false;
+  }
+  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
+      context.insts().Get(as_compatible->source_id).type_id());
+  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
+}
+
+// Returns whether the old value of an object of `type_id` is still there when
+// the right operand of an assignment to it has been evaluated, so that it can
+// be destroyed before the new value is stored. `in_storage` says whether the
+// right operand initialized an `AssignStorage`. A symbolic type is decided
+// only in each specific, so it returns false.
+static auto CanDestroyOldValue(Context& context, SemIR::TypeId type_id,
+                               bool in_storage) -> bool {
+  if (context.types().GetConstantId(type_id).is_symbolic() ||
+      !context.types().IsComplete(type_id)) {
+    return false;
+  }
+  if (in_storage) {
+    return SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id);
+  }
+  // The right operand is a value that the `Assign` stores.
+  return SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+         SemIR::InitRepr::ByCopy;
+}
+
 // Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
 // left operand, which is the result of the assignment, or `ErrorInst` if the
 // right operand can't initialize it. `lhs_block` holds the pending instructions
@@ -233,39 +269,6 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
 // in an element of a literal, as in `t = (t.1, t.0)`, in a parameter that a
 // call passes by address, or through a pointer. So a right operand that might
 // be initialized in place initializes an `AssignStorage`, not the left operand.
-// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
-// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`. Such an assignment
-// initializes the object: there is no old value to destroy.
-static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
-  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
-    lhs_id = converted->result_id;
-  }
-  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
-  if (!as_compatible) {
-    return false;
-  }
-  auto source_type_id = context.types().GetUnqualifiedType(
-      context.insts().Get(as_compatible->source_id).type_id());
-  return context.types().Is<SemIR::MaybeUnformedType>(source_type_id);
-}
-
-// Returns whether lowering assigns an object of `type_id` through a temporary,
-// so that the old value of the left operand is still there after the right
-// operand is evaluated. This matches `IsAssignedThroughTemporary` in lowering.
-// A symbolic type is decided only in each specific, so it returns false.
-static auto IsAssignedThroughTemporary(Context& context, SemIR::TypeId type_id)
-    -> bool {
-  if (context.types().GetConstantId(type_id).is_symbolic() ||
-      !context.types().IsComplete(type_id)) {
-    return false;
-  }
-  return SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
-             SemIR::InitRepr::InPlace &&
-         !context.types()
-              .GetCompleteTypeInfo(type_id)
-              .object_layout.has_nontrivial_move;
-}
-
 static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
                            SemIR::InstId lhs_id, SemIR::InstId rhs_id,
                            PendingBlock&& lhs_block) -> SemIR::InstId {
@@ -287,20 +290,24 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (init.init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
+  // The old value of the left operand is destroyed after the right operand is
+  // evaluated and before the new value is stored (docs/design/assignment.md).
+  // If the right operand initialized an `AssignStorage` that lowering made the
+  // left operand itself, the old value is gone already.
+  // TODO: Destroy the old value in a checked generic, and for a type whose
+  // object is not moved by a copy of its bytes, once such an object can be
+  // moved.
+  bool destroy_old_value = CanDestroyOldValue(context, type_id, needs_storage) &&
+                           !IsRawStorage(context, lhs_id);
+  if (destroy_old_value && !needs_storage) {
+    BuildSelfDestructCall(context, lhs_id);
+  }
   AddInst<SemIR::Assign>(context, loc_id,
                          {.lhs_id = init.storage_id, .rhs_id = init.init_id});
   if (!needs_storage) {
     return init.storage_id;
   }
-  // The new value is in the storage. If that is a temporary, the old value of
-  // the left operand is still there: destroy it before the new value moves in
-  // (docs/design/assignment.md). If lowering chose the left operand itself, the
-  // old value is gone already.
-  // TODO: Destroy the old value in a checked generic, and for a type whose
-  // object is not moved by a copy of its bytes, once such an object can be
-  // moved.
-  if (IsAssignedThroughTemporary(context, type_id) &&
-      !IsRawStorage(context, lhs_id)) {
+  if (destroy_old_value) {
     BuildSelfDestructCall(context, lhs_id);
   }
   AddInst<SemIR::FinishAssign>(

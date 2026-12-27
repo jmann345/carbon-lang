@@ -199,7 +199,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !60 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main() #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %G.call.loc7_29 = call i32 @"_CG:overload0.Main"(i32 3), !dbg !63
 // CHECK:STDOUT:   %G.call.loc7_39 = call i32 @"_CG:overload1.Main"(i1 true), !dbg !64
@@ -300,7 +300,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !90 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main() #0 !dbg !90 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %D.call.loc7_29 = call i32 @"_CD:overload0.Main"(i32 1), !dbg !93
 // CHECK:STDOUT:   %D.call.loc7_39 = call i32 @"_CD:overload1.Main"(i1 true), !dbg !94

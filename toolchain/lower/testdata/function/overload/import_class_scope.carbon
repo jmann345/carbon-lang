@@ -173,7 +173,7 @@ fn Use() -> i32 { return D.G(3) + D.G(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !60 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main() #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %D.G.call.loc7_31 = call i32 @"_CG:overload0.D.Main"(i32 3), !dbg !63
 // CHECK:STDOUT:   %D.G.call.loc7_43 = call i32 @"_CG:overload1.D.Main"(i1 true), !dbg !64

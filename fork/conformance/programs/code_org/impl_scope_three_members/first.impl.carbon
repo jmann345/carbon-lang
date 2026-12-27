@@ -1,0 +1,10 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+impl library "steps";
+
+private class W { fn G(x: i32) -> i32; }
+fn W.G(x: i32) -> i32 { return x + 1; }
+
+fn First(x: i32) -> i32 { return W.G(x); }

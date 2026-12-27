@@ -542,7 +542,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: @"_CForwardDeclared.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main to i64), i64 ptrtoint (ptr @"_CForwardDeclared.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.ImplBase.Main(ptr %self) #0 !dbg !145 {
+// CHECK:STDOUT: define internal void @_CF.ImplBase.Main(ptr %self) #0 !dbg !145 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !148
 // CHECK:STDOUT: }

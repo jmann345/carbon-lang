@@ -397,7 +397,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.679315858a753577:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !110 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %self), !dbg !112
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %self), !dbg !112
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -465,7 +465,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.858d46a90f9a7ec1(ptr %t) #0 !dbg !183 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %t) #0 !dbg !183 {
 // CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !186
 // CHECK:STDOUT:   ret void, !dbg !188
 // CHECK:STDOUT: }
@@ -666,7 +666,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !180 = !DILocation(line: 34, column: 5, scope: !176)
 // CHECK:STDOUT: !181 = !DILocation(line: 32, column: 1, scope: !176)
 // CHECK:STDOUT: !182 = !{!177}
-// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.858d46a90f9a7ec1", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !189)
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4594fdd5aff444a0", scope: null, file: !175, line: 32, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !189)
 // CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !6)
 // CHECK:STDOUT: !186 = !DILocation(line: 33, column: 5, scope: !183)
 // CHECK:STDOUT: !188 = !DILocation(line: 32, column: 1, scope: !183)

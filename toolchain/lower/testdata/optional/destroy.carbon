@@ -102,7 +102,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.4c9e901526ca88d5:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !48 {
+// CHECK:STDOUT: define weak_odr void @"_COp.af67b19ac2673c55:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !48 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !50
 // CHECK:STDOUT:   %.2.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !50
@@ -113,7 +113,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.b35d87fc20b3bfd5:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !52 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f6c4e1c365c3f3e6(ptr %self), !dbg !54
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ae7f8e1f06ca6100(ptr %self), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -149,9 +149,9 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f6c4e1c365c3f3e6(ptr %t) #0 !dbg !91 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ae7f8e1f06ca6100(ptr %t) #0 !dbg !91 {
 // CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.26d1d7aad5a917e2"(ptr %t), !dbg !94
-// CHECK:STDOUT:   call void @"_COp.4c9e901526ca88d5:core.SubobjectDestroy.Core"(ptr %t), !dbg !95
+// CHECK:STDOUT:   call void @"_COp.af67b19ac2673c55:core.SubobjectDestroy.Core"(ptr %t), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -256,7 +256,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !7)
 // CHECK:STDOUT: !46 = !DILocation(line: 147, column: 19, scope: !44)
 // CHECK:STDOUT: !47 = !{!45}
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Op", linkageName: "_COp.4c9e901526ca88d5:core.SubobjectDestroy.Core", scope: null, file: !35, line: 147, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Op", linkageName: "_COp.af67b19ac2673c55:core.SubobjectDestroy.Core", scope: null, file: !35, line: 147, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !7)
 // CHECK:STDOUT: !50 = !DILocation(line: 147, column: 19, scope: !48)
 // CHECK:STDOUT: !51 = !{!49}
@@ -286,7 +286,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: !88 = !DILocation(line: 34, column: 5, scope: !84)
 // CHECK:STDOUT: !89 = !DILocation(line: 32, column: 1, scope: !84)
 // CHECK:STDOUT: !90 = !{!85}
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f6c4e1c365c3f3e6", scope: null, file: !76, line: 32, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !97)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ae7f8e1f06ca6100", scope: null, file: !76, line: 32, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !97)
 // CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !7)
 // CHECK:STDOUT: !94 = !DILocation(line: 33, column: 5, scope: !91)
 // CHECK:STDOUT: !95 = !DILocation(line: 34, column: 5, scope: !91)

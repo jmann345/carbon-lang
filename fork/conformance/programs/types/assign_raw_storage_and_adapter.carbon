@@ -12,13 +12,19 @@
 //   2
 //   -1
 //   1000
+//   5
+//   6
+//   -5
+//   2000
+//   -6
 //   -2
 //
 // Assigning to raw storage through `unsafe as` initializes the object, so
 // nothing is destroyed (docs/design/README.md, "Unformed state"). Assigning to
 // an adapter of `i32` with a destructor destroys the old value
-// (docs/design/assignment.md). An object prints its number when it is made and
-// minus that when it is destroyed.
+// (docs/design/assignment.md), also inside a struct type that the assignment is
+// the first to complete. An object prints its number when it is made and minus
+// that when it is destroyed.
 
 import Core library "io";
 
@@ -49,6 +55,9 @@ fn MakeW(n: i32) -> W {
   return n as W;
 }
 
+// The first use of `{.a: W}` in this file: the assignment completes the type.
+fn Reassign(p: {.a: W}*) { *p = {.a = MakeW(6)}; }
+
 fn Raw() {
   var m: Core.MaybeUnformed(Obj);
   m unsafe as Obj = Obj.Make(3);
@@ -60,6 +69,9 @@ fn Adapter() {
   var a: W = MakeW(1);
   a = MakeW(2);
   Core.Print(1000);
+  var s: {.a: W} = {.a = MakeW(5)};
+  Reassign(&s);
+  Core.Print(2000);
 }
 
 fn Run() -> i32 {

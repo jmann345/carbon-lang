@@ -241,23 +241,36 @@ static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
   return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
 }
 
-// Returns whether the old value of an object of `type_id` is still there when
-// the right operand of an assignment to it has been evaluated, so that it can
-// be destroyed before the new value is stored. `in_storage` says whether the
-// right operand initialized an `AssignStorage`. A symbolic type is decided
-// only in each specific, so it returns false.
-static auto CanDestroyOldValue(Context& context, SemIR::TypeId type_id,
-                               bool in_storage) -> bool {
+// Where an assignment to an object of `type_id` destroys the old value of the
+// left operand: after the right operand is evaluated and while the old value is
+// still there.
+enum class DestroyOldValue : int8_t {
+  // Not at all: the type is symbolic, and so decided only in each specific, or
+  // the right operand initializes the left operand in place.
+  Never,
+  // Before the `Assign`, which stores the value of a by-copy initializer.
+  BeforeAssign,
+  // Before the `FinishAssign`, which moves the object from a temporary.
+  BeforeFinishAssign,
+};
+
+// Returns where an assignment to an object of `type_id` destroys the old value.
+// This is called after the right operand is converted, so the type is complete
+// if it can be.
+static auto GetDestroyOldValue(Context& context, SemIR::TypeId type_id)
+    -> DestroyOldValue {
   if (context.types().GetConstantId(type_id).is_symbolic() ||
       !context.types().IsComplete(type_id)) {
-    return false;
+    return DestroyOldValue::Never;
   }
-  if (in_storage) {
-    return SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id);
+  if (SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+      SemIR::InitRepr::ByCopy) {
+    return DestroyOldValue::BeforeAssign;
   }
-  // The right operand is a value that the `Assign` stores.
-  return SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
-         SemIR::InitRepr::ByCopy;
+  if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
+    return DestroyOldValue::BeforeFinishAssign;
+  }
+  return DestroyOldValue::Never;
 }
 
 // Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
@@ -292,14 +305,18 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   }
   // The old value of the left operand is destroyed after the right operand is
   // evaluated and before the new value is stored (docs/design/assignment.md).
-  // If the right operand initialized an `AssignStorage` that lowering made the
-  // left operand itself, the old value is gone already.
+  // If the right operand initialized the left operand in place, the old value
+  // is gone already.
   // TODO: Destroy the old value in a checked generic, and for a type whose
   // object is not moved by a copy of its bytes, once such an object can be
-  // moved.
-  bool destroy_old_value = CanDestroyOldValue(context, type_id, needs_storage) &&
-                           !IsRawStorage(context, lhs_id);
-  if (destroy_old_value && !needs_storage) {
+  // moved. Before the first, `Core.Buf(T).Make` has to initialize its elements
+  // rather than assign to uninitialized memory.
+  // The initializing representation is decided now: the type can have been
+  // incomplete when `needs_storage` was computed.
+  auto destroy = IsRawStorage(context, lhs_id)
+                     ? DestroyOldValue::Never
+                     : GetDestroyOldValue(context, type_id);
+  if (destroy == DestroyOldValue::BeforeAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }
   AddInst<SemIR::Assign>(context, loc_id,
@@ -307,7 +324,7 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (!needs_storage) {
     return init.storage_id;
   }
-  if (destroy_old_value) {
+  if (destroy == DestroyOldValue::BeforeFinishAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }
   AddInst<SemIR::FinishAssign>(

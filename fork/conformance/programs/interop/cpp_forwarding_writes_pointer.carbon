@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: OUTPUT-MISMATCH a `T&&` parameter is bound to a converted copy of a pointer variable, so what the function writes to it is lost
 // EXPECT-STDOUT:
 //   1
 //   2

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a file calls a function of a class nested in a generic class of a library, if the library defines the function outside of the classes
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   6

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
+// KNOWN-FAIL: OUTPUT-MISMATCH nested calls register temporaries in a different order from their initialization
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

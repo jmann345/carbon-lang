@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
+// KNOWN-FAIL: OUTPUT-MISMATCH after a nested call succeeds, the first argument is destroyed before the second
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1222

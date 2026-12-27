@@ -90,7 +90,8 @@ program. A closed pull request named here is a reference and not a base.
     depends on a template (PR 87), the `Core.Match` protocol and
     `Core.Optional` (PR 88).
 -   **Templates:** destroy temporaries in expanded arguments and conditional
-    arms. Expanded statements with concrete cleanups still need PR 257.
+    arms. Match the cleanup order of nested calls to their initialization.
+    Expanded statements with concrete cleanups still need PR 257.
 -   **Library and packaging:** building, caching and linking the Core library in
     `carbon link` (PR 74), the CMake modules and `CarbonConfig.cmake` (PR 75).
 -   **Safety:** the design of safe Carbon at the C++ boundary (`F-013`), the one

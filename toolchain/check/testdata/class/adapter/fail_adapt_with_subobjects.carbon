@@ -133,7 +133,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @AdaptWithBase {
 // CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   adapt_decl %i32 [concrete]
+// CHECK:STDOUT:   adapt_decl %i32, false [concrete]
 // CHECK:STDOUT:   %Base.ref: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
 // CHECK:STDOUT:   %.loc17: %AdaptWithBase.elem = base_decl %Base.ref, element<none> [concrete]
 // CHECK:STDOUT:   complete_type_witness = <error>
@@ -181,7 +181,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @AdaptWithField {
 // CHECK:STDOUT:   %i32.loc14: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   adapt_decl %i32.loc14 [concrete]
+// CHECK:STDOUT:   adapt_decl %i32.loc14, false [concrete]
 // CHECK:STDOUT:   %field_decl: %AdaptWithField.elem = field_decl n, element<none>, %i32.loc15 [concrete] in {
 // CHECK:STDOUT:     %i32.loc15: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
@@ -194,7 +194,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @AdaptWithFields {
 // CHECK:STDOUT:   %i32.loc28: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   adapt_decl %i32.loc28 [concrete]
+// CHECK:STDOUT:   adapt_decl %i32.loc28, false [concrete]
 // CHECK:STDOUT:   %field_decl.loc29: %AdaptWithFields.elem = field_decl a, element<none>, %i32.loc29 [concrete] in {
 // CHECK:STDOUT:     %i32.loc29: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
@@ -266,7 +266,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc19_10: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %.loc19_11: type = converted %.loc19_10, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:   adapt_decl %.loc19_11 [concrete]
+// CHECK:STDOUT:   adapt_decl %.loc19_11, false [concrete]
 // CHECK:STDOUT:   complete_type_witness = <error>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

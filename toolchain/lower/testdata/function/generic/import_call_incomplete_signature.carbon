@@ -11,9 +11,10 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/function/generic/import_call_incomplete_signature.carbon
 
 // A generic function of a library calls a function whose parameter and result
-// types this file never completes. When this file lowers the generic's
-// specific, the callee's signature is taken from the library, which declares
-// the function, so the call has an exact signature.
+// types this file never completes. Naming the function here first declares it
+// with an inexact signature. When this file lowers the generic's specific, the
+// call passes the generic's own file as a fallback, where the types are
+// complete, and the inexact declaration is replaced by the exact one.
 
 // --- lib.carbon
 

@@ -119,7 +119,9 @@ class FileContext {
       -> std::optional<FunctionInfo>&;
 
   // Points every function info of this file that refers to `old_function` at
-  // `new_function` instead.
+  // `new_function` instead. Only `llvm_function` changes: an info that was
+  // inexact keeps `inexact` and its `void()` type, which is safe because an
+  // inexact info is never used for a call or a definition.
   auto ReplaceFunction(llvm::Function* old_function,
                        llvm::Function* new_function) -> void {
     for (auto& info : functions_.values()) {

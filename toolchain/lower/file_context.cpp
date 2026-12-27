@@ -662,7 +662,12 @@ auto FileContext::GetOrCreateLLVMFunction(
             llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
                                     /*isVarArg=*/false)) {
       // The prior declaration was inexact and this one is not: lower this one
-      // and replace the existing function with it.
+      // and replace the existing function with it. An inexact declaration is
+      // always `void()`, and the declaring `FunctionInfo` may belong to
+      // another file, so its type is what is checked here. An exact `fn F()`
+      // has the same type as the new signature and is not replaced; a
+      // different `void()` function with this name would be a name collision,
+      // which the TODO above covers.
       auto* exact_function = CreateLLVMFunction(function_type_info, "");
       context().ReplaceInexactFunction(existing, exact_function);
       return exact_function;
@@ -686,10 +691,9 @@ auto FileContext::GetOrCreateLLVMFunction(
 
 auto FileContext::CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
                                      llvm::StringRef name) -> llvm::Function* {
-  auto* llvm_function =
-      llvm::Function::Create(function_type_info.type,
-                             llvm::Function::ExternalLinkage, name,
-                             llvm_module());
+  auto* llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::ExternalLinkage,
+                                               name, llvm_module());
 
   // Set up parameters and the return slot.
   for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,

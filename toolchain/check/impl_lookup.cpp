@@ -921,7 +921,11 @@ static auto FindNonFinalWitness(
   // from C++ here. Those are found in eval of the `LookupImplWitness`
   // instruction.
 
-  return false;
+  // The specific can still find an `impl` for the adapter itself.
+  return LookupAdapterWitness(context, loc_id, core_interface,
+                              req_self_const_id, req_specific_interface,
+                              /*build_witness=*/false)
+      .has_value();
 }
 
 auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
@@ -1427,6 +1431,15 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     if (cpp_witness_id.has_value()) {
       lookup_result = {.witness_id =
                            context.constant_values().Get(cpp_witness_id)};
+    }
+  }
+
+  if (query_is_concrete && !lookup_result.witness_id.has_value()) {
+    if (auto adapter_witness_id = LookupAdapterWitness(
+            context, loc_id, core_interface, query_self_const_id,
+            query_specific_interface, /*build_witness=*/true)) {
+      lookup_result = {.witness_id =
+                           context.constant_values().Get(*adapter_witness_id)};
     }
   }
 

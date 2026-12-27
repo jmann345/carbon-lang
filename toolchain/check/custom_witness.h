@@ -19,7 +19,8 @@ namespace Carbon::Check {
 auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
                         SemIR::ConstantId query_self_const_id,
                         SemIR::SpecificInterface query_specific_interface,
-                        llvm::ArrayRef<SemIR::InstId> values) -> SemIR::InstId;
+                        llvm::ArrayRef<SemIR::InstId> values,
+                        bool is_for_adapter = false) -> SemIR::InstId;
 
 // Builds a witness that the given type is copyable via a primitive copy.
 auto BuildPrimitiveCopyWitness(
@@ -126,6 +127,16 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::ConstantId query_self_const_id,
                          SemIR::SpecificInterface query_specific_interface,
                          bool build_witness) -> std::optional<SemIR::InstId>;
+
+// If the query self is a class with `extend adapt`, looks for a witness of the
+// adapted type, one level at a time, and makes one for the class that casts
+// `self`, the other arguments and the result. This is for a query that has no
+// other witness. The result is like that of `LookupCustomWitness`.
+auto LookupAdapterWitness(Context& context, SemIR::LocId loc_id,
+                          SemIR::CoreInterface core_interface,
+                          SemIR::ConstantId query_self_const_id,
+                          SemIR::SpecificInterface query_specific_interface,
+                          bool build_witness) -> std::optional<SemIR::InstId>;
 
 }  // namespace Carbon::Check
 

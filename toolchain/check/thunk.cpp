@@ -377,6 +377,65 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
                           call_arg_ids, callee_id, override_self_type_id);
 }
 
+// Converts `expr_id` to `type_id` as `as` does. A no-op if it has that type.
+static auto CastInThunk(Context& context, SemIR::LocId loc_id,
+                        SemIR::InstId expr_id, SemIR::TypeId type_id)
+    -> SemIR::InstId {
+  return Convert(
+      context, loc_id, expr_id,
+      {.kind = ConversionTarget::Kind::ExplicitAs, .type_id = type_id});
+}
+
+// Builds the body of a thunk that implements a function of an interface for a
+// class with `extend adapt`: it calls `callee_id`, which implements the
+// function for the adapted type.
+static auto BuildAdapterThunkBody(Context& context,
+                                  SemIR::FunctionId function_id,
+                                  SemIR::InstId callee_id) -> void {
+  auto loc_id = SemIR::LocId(callee_id);
+  const auto& function = context.functions().Get(function_id);
+  auto [arg_ids, ignored_call_args] = ThunkPatternMatch(
+      context, loc_id,
+      context.inst_blocks().GetOrEmpty(function.param_patterns_id),
+      context.inst_blocks().Get(function.call_params_id));
+
+  auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
+  auto callee_specific_id =
+      context.types()
+          .GetAs<SemIR::FunctionType>(context.insts().Get(callee_id).type_id())
+          .specific_id;
+  auto param_pattern_ids = context.inst_blocks().GetOrEmpty(
+      context.functions().Get(callee.function_id).param_patterns_id);
+  for (auto [arg_id, param_pattern_id] :
+       llvm::zip_equal(arg_ids, param_pattern_ids)) {
+    arg_id = CastInThunk(
+        context, loc_id, arg_id,
+        SemIR::ExtractScrutineeType(
+            context.sem_ir(),
+            SemIR::GetTypeOfInstInSpecific(context.sem_ir(), callee_specific_id,
+                                           param_pattern_id)));
+  }
+
+  auto call_callee_id = BuildNameRef(context, loc_id, function.name_id,
+                                     callee_id, callee_specific_id);
+  llvm::ArrayRef<SemIR::InstId> call_arg_ids = arg_ids;
+  if (function.self_param_id.has_value()) {
+    call_callee_id = PerformCompoundMemberAccess(
+        context, loc_id, call_arg_ids.consume_front(), call_callee_id);
+  }
+  auto call_id = PerformCall(context, loc_id, call_callee_id, call_arg_ids,
+                             /*is_desugared=*/true);
+  if (HasDeclaredReturnType(context, function_id)) {
+    auto return_type_id = context.types().GetTypeIdForTypeInstId(
+        context.functions().Get(function_id).return_type_inst_id);
+    BuildReturnWithExpr(context, loc_id,
+                        CastInThunk(context, loc_id, call_id, return_type_id));
+  } else {
+    DiscardExpr(context, call_id);
+    BuildReturnWithNoExpr(context, loc_id);
+  }
+}
+
 static auto StartThunkFunctionDefinition(Context& context,
                                          SemIR::FunctionId function_id,
                                          SemIR::InstId thunk_id,
@@ -400,7 +459,8 @@ static auto BuildThunkDefinition(Context& context,
                                  SemIR::FunctionId function_id,
                                  SemIR::InstId thunk_id,
                                  SemIR::InstId callee_id,
-                                 SemIR::TypeId override_self_type_id) -> void {
+                                 SemIR::TypeId override_self_type_id,
+                                 bool is_for_adapter = false) -> void {
   StartThunkFunctionDefinition(context, function_id, thunk_id, callee_id);
 
   // The checks below produce diagnostics pointing at the callee, so also note
@@ -414,6 +474,12 @@ static auto BuildThunkDefinition(Context& context,
             context.functions().Get(signature_id).first_owning_decl_id,
             ThunkSignature);
       });
+
+  if (is_for_adapter) {
+    BuildAdapterThunkBody(context, function_id, callee_id);
+    FinishFunctionDefinition(context, function_id);
+    return;
+  }
 
   const auto& function = context.functions().Get(function_id);
   llvm::ArrayRef<SemIR::InstId> param_pattern_ids;
@@ -508,7 +574,7 @@ auto BuildThunkDefinition(Context& context,
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
-                bool defer_definition) -> SemIR::InstId {
+                bool defer_definition, bool is_for_adapter) -> SemIR::InstId {
   auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
 
   // Check whether we can use the given function without a thunk.
@@ -579,7 +645,7 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                  });
   } else {
     BuildThunkDefinition(context, signature_id, function_id, thunk_inst_id,
-                         callee_id, override_self_type_id);
+                         callee_id, override_self_type_id, is_for_adapter);
     context.scope_stack().Pop();
   }
 

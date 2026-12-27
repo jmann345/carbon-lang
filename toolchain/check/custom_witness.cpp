@@ -1487,7 +1487,8 @@ static auto MakeSelfFacetWithCustomWitness(
 auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
                         SemIR::ConstantId query_self_const_id,
                         SemIR::SpecificInterface query_specific_interface,
-                        llvm::ArrayRef<SemIR::InstId> values) -> SemIR::InstId {
+                        llvm::ArrayRef<SemIR::InstId> values,
+                        bool is_for_adapter) -> SemIR::InstId {
   const auto& interface =
       context.interfaces().Get(query_specific_interface.interface_id);
   auto assoc_entities =
@@ -1524,7 +1525,8 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
   // we require that interfaces with a custom witness specify all of their
   // associated constants before their associated functions. Interfaces with
   // custom witness tables are hardcoded in the compiler, so this
-  // restriction doesn't impact whether or not a type is definable.
+  // restriction doesn't impact whether or not a type is definable. For an
+  // adapter, the interface can be any, so there can be more tables.
   auto update_interface_with_self_specific_id =
       [&](SemIR::InstId assoc_entity_id) {
         auto decl_id =
@@ -1535,10 +1537,11 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
             decl.kind() == SemIR::AssociatedConstantDecl::Kind
                 ? AssociatedEntityState::AssociatedConstant
                 : AssociatedEntityState::AssociatedFunction;
-        CARBON_CHECK(new_associated_entity_state >= associated_entity_state,
+        CARBON_CHECK(is_for_adapter ||
+                         new_associated_entity_state >= associated_entity_state,
                      "Implementation restriction: associated constants must be "
                      "defined before associated functions");
-        if (associated_entity_state < new_associated_entity_state) {
+        if (associated_entity_state != new_associated_entity_state) {
           auto self_facet = MakeSelfFacetWithCustomWitness(
               context, loc_id, query_types_for_self_facet,
               query_specific_interface, context.inst_blocks().Add(entries));
@@ -1575,7 +1578,7 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
             context,
             context.types().GetAs<SemIR::FunctionType>(struct_value.type_id),
             query_specific_interface.specific_id, value_id,
-            /*defer_thunk_definition=*/false));
+            /*defer_thunk_definition=*/false, is_for_adapter));
         break;
       }
       case CARBON_KIND(SemIR::AssociatedConstantDecl decl): {
@@ -1586,7 +1589,7 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
         // TODO: remove once we have a test-case for all associated constants.
         // Special-case the ones we want to support in this if-statement, until
         // we're able to account for everything.
-        if (decl.type_id != SemIR::TypeType::TypeId) {
+        if (decl.type_id != SemIR::TypeType::TypeId && !is_for_adapter) {
           context.TODO(loc_id,
                        "Associated constant of type other than `TypeType` in "
                        "synthesized impl");
@@ -1594,7 +1597,7 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
         }
 
         auto type_id = context.insts().Get(value_id).type_id();
-        CARBON_CHECK(type_id == SemIR::TypeType::TypeId ||
+        CARBON_CHECK(is_for_adapter || type_id == SemIR::TypeType::TypeId ||
                      type_id == SemIR::ErrorInst::TypeId);
         auto impl_witness_associated_constant =
             AddInst<SemIR::ImplWitnessAssociatedConstant>(
@@ -2094,6 +2097,112 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
       // TODO: Handle more interfaces, particularly copy, move, and conversion.
       return std::nullopt;
   }
+}
+
+// Returns the type that the class `self_const_id` adapts with `extend adapt`,
+// or `None` if it is no such class.
+static auto GetTypeOfExtendAdapt(Context& context, SemIR::LocId loc_id,
+                                 SemIR::ConstantId self_const_id)
+    -> SemIR::TypeId {
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(self_const_id));
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(self_type_id);
+  if (!class_type || !TryToCompleteType(context, self_type_id, loc_id)) {
+    return SemIR::TypeId::None;
+  }
+  const auto& class_info = context.classes().Get(class_type->class_id);
+  auto adapt_decl = context.insts().TryGetAsIfValid<SemIR::AnyFoundationDecl>(
+      class_info.adapt_id);
+  if (!adapt_decl) {
+    return SemIR::TypeId::None;
+  }
+  // Only the declaration `extend adapt T` adds `T` itself to the extended
+  // scopes. An `extend impl` in the class adds a facet type.
+  auto adapted_const_id =
+      context.constant_values().Get(adapt_decl->foundation_type_inst_id);
+  if (llvm::none_of(
+          context.name_scopes().Get(class_info.scope_id).extended_scopes(),
+          [&](SemIR::InstId scope_inst_id) {
+            return context.constant_values().Get(scope_inst_id) ==
+                   adapted_const_id;
+          })) {
+    return SemIR::TypeId::None;
+  }
+  return class_info.GetAdaptedType(context.sem_ir(), class_type->specific_id);
+}
+
+// Returns whether the interface is `Core.ImplicitAs(type_id)`.
+static auto IsImplicitAs(Context& context,
+                         SemIR::SpecificInterface specific_interface,
+                         SemIR::TypeId type_id) -> bool {
+  const auto& interface =
+      context.interfaces().Get(specific_interface.interface_id);
+  if (!specific_interface.specific_id.has_value() ||
+      !context.name_scopes().IsCorePackage(interface.parent_scope_id) ||
+      context.names().GetFormatted(interface.name_id) != "ImplicitAs") {
+    return false;
+  }
+  auto args = context.inst_blocks().Get(
+      context.specifics().Get(specific_interface.specific_id).args_id);
+  return context.types().GetUnqualifiedType(
+             GetFacetAccessType(context, args.front())) ==
+         context.types().GetUnqualifiedType(type_id);
+}
+
+auto LookupAdapterWitness(Context& context, SemIR::LocId loc_id,
+                          SemIR::CoreInterface core_interface,
+                          SemIR::ConstantId query_self_const_id,
+                          SemIR::SpecificInterface query_specific_interface,
+                          bool build_witness) -> std::optional<SemIR::InstId> {
+  // `LookupCustomWitness` has the whole answer for these: an adapter can have a
+  // destructor that the adapted type has not.
+  if (core_interface == SemIR::CoreInterface::SubobjectDestroy ||
+      core_interface == SemIR::CoreInterface::TrivialDestroyImpl) {
+    return std::nullopt;
+  }
+  auto adapted_type_id =
+      GetTypeOfExtendAdapt(context, loc_id, query_self_const_id);
+  if (!adapted_type_id.has_value() ||
+      adapted_type_id == SemIR::ErrorInst::TypeId) {
+    return std::nullopt;
+  }
+  // There is no implicit conversion from an adapter to the type that it adapts,
+  // but there is one from each type to itself.
+  if (IsImplicitAs(context, query_specific_interface, adapted_type_id)) {
+    return std::nullopt;
+  }
+
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(adapted_type_id),
+      GetFacetTypeForQuerySpecificInterface(context, loc_id,
+                                            query_specific_interface),
+      /*diagnose=*/false);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return std::nullopt;
+  }
+  if (!build_witness) {
+    return SemIR::InstId::None;
+  }
+
+  auto witness_id =
+      context.inst_blocks().Get(witnesses_id.inst_block_id()).front();
+  const auto& interface =
+      context.interfaces().Get(query_specific_interface.interface_id);
+  llvm::SmallVector<SemIR::InstId> values;
+  for (auto i : llvm::seq(context.inst_blocks()
+                              .GetOrEmpty(interface.associated_entities_id)
+                              .size())) {
+    values.push_back(context.constant_values().GetInstId(
+        EvalOrAddInst<SemIR::ImplWitnessAccess>(
+            context, loc_id,
+            {.type_id =
+                 GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+             .witness_id = witness_id,
+             .index = SemIR::ElementIndex(i)})));
+  }
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, values,
+                            /*is_for_adapter=*/true);
 }
 
 }  // namespace Carbon::Check

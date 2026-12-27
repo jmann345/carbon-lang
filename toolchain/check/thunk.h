@@ -14,12 +14,15 @@ namespace Carbon::Check {
 // Given a function signature and a callee function, build a thunk that matches
 // the given signature and calls the specified callee. If
 // `override_self_type_id` is not `None`, this thunk wraps a virtual function
-// override declared in the given type. Returns the callee unchanged if it can
-// be used directly.
+// override declared in the given type. If `is_for_adapter` is set, the callee
+// implements the signature for the type that `Self` adapts, so the thunk casts
+// the arguments and the result. Returns the callee unchanged if it can be used
+// directly.
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
-                bool defer_definition) -> SemIR::InstId;
+                bool defer_definition, bool is_for_adapter = false)
+    -> SemIR::InstId;
 
 // Builds a call to a function that forwards a call argument list `call_arg_ids`
 // built for `function_id` to a call to `callee_id`, for use when building a

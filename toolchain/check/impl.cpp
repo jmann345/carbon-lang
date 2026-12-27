@@ -53,7 +53,7 @@ static auto NoteAssociatedFunction(Context& context, DiagnosticBuilder& builder,
 auto CheckAssociatedFunctionImplementation(
     Context& context, SemIR::FunctionType interface_function_type,
     SemIR::SpecificId enclosing_specific_id, SemIR::InstId impl_decl_id,
-    bool defer_thunk_definition) -> SemIR::InstId {
+    bool defer_thunk_definition, bool is_for_adapter) -> SemIR::InstId {
   auto impl_type_id = context.insts().Get(impl_decl_id).type_id();
   auto impl_function_type =
       context.types().TryGetAs<SemIR::FunctionType>(impl_type_id);
@@ -99,7 +99,7 @@ auto CheckAssociatedFunctionImplementation(
   return BuildThunk(context, interface_function_type.function_id,
                     interface_function_specific_id,
                     /*override_self_type_id=*/SemIR::TypeId::None, impl_decl_id,
-                    defer_thunk_definition);
+                    defer_thunk_definition, is_for_adapter);
 }
 
 static auto GetScopeInstId(Context& context, SemIR::InstId scope_inst_id)

@@ -369,9 +369,9 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT:   %.loc86_42.4 = load i32, ptr %.loc86_42.2.temp, align 4, !dbg !231
 // CHECK:STDOUT:   %BitOrWith.WithSelf.Op.call.loc86_30 = or i32 %.loc86_19.4, %.loc86_42.4, !dbg !232
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_42.2.temp), !dbg !231
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_19.2.temp), !dbg !226
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_47.2.temp), !dbg !229
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_36.2.temp), !dbg !227
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_19.2.temp), !dbg !226
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_24.2.temp), !dbg !224
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.a984e017804a40a8(ptr %.loc86_14.2.temp), !dbg !222
 // CHECK:STDOUT:   ret i32 %BitOrWith.WithSelf.Op.call.loc86_30, !dbg !233

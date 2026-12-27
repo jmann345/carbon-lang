@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL a field of a C++ `constexpr` object is rejected as a nonconstant array bound
+// KNOWN-FAIL: COMPILE-FAIL a field of a C++ `constexpr` object does not supply a constant array bound
 // EXPECT-EXIT: 42
 
 import Cpp inline '''c++

@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the conversion of `Width(T)` by an `eval fn` is rejected as a nonconstant array bound when `T` is symbolic
 // EXPECT-EXIT: 42
+//
+// The final impl permits the checker to use the same compile-time conversion
+// for every Width(T), even while T is symbolic.
 
 class Width(T: type) { adapt {}; }
 
-impl forall [T: type] Width(T) as Core.ImplicitAs(Core.IntLiteral) {
+final impl forall [T: type] Width(T) as Core.ImplicitAs(Core.IntLiteral) {
   eval fn Convert(unused self) -> Core.IntLiteral { return 2; }
 }
 

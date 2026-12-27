@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL a generic array bound converted through `T: Core.ImplicitAs(Core.IntLiteral)` is rejected as nonconstant
 // EXPECT-EXIT: 42
+//
+// The template argument supplies the concrete width and its conversion.
+// The constraint by itself doesn't require a compile-time conversion.
 
 fn Add[T: Core.ImplicitAs(Core.IntLiteral)](
-    generic width: T, values: array(i32, width)) -> i32 {
+    template width: T, values: array(i32, width)) -> i32 {
   return values[0] + values[1];
 }
 

@@ -9,7 +9,7 @@ import Cpp;
 private var num: i32 = 1;
 
 inline Cpp '''c++
-template <int* P> inline int ReadPointer() { return *P; }
+template <int* P> [[gnu::noinline]] inline int ReadPointer() { return *P; }
 
 inline int ReadInA() { return ReadPointer<&Carbon::num>(); }
 ''';

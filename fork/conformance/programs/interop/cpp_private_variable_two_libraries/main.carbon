@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
+// KNOWN-FAIL: OUTPUT-MISMATCH C++ templates over private variables of two libraries have one symbol
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

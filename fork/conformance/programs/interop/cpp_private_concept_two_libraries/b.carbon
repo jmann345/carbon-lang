@@ -11,8 +11,11 @@ private constraint Ranked { extend require impls Scored; }
 impl i32 as Scored {}
 
 inline Cpp '''c++
-template <Carbon::Scored T> inline int Score(T) { return 2; }
-template <Carbon::Ranked T> inline int Rank(T) { return 20; }
+template <Carbon::Scored T>
+[[gnu::noinline]] inline int Score(T) { return 2; }
+template <Carbon::Ranked T>
+[[gnu::noinline]] inline int Rank(T) { return 20; }
+
 inline int ScoreInB() { return Score(1); }
 inline int RankInB() { return Rank(1); }
 ''';

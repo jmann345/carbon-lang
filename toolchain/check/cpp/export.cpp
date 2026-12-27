@@ -71,21 +71,17 @@ static auto GetClangDeclContextForScope(Context& context,
   return cast<clang::DeclContext>(decl);
 }
 
-// Adds an ABI tag to `clang_decl` if the entity that it declares, with the
-// given name and parent scope, is private to its library. Clang mangles the
-// name of `clang_decl` into the names of C++ templates and functions that use
-// it, and another library can have an entity of the same name.
-//
-// `fingerprint_inst_id` identifies the entity. `decl_id` is its declaration, if
-// it has one, which finds the library of an imported entity.
-static auto AddAbiTagIfPrivate(Context& context, SemIR::NameId name_id,
-                               SemIR::NameScopeId parent_scope_id,
-                               SemIR::InstId decl_id,
-                               SemIR::InstId fingerprint_inst_id,
+// Adds an ABI tag to `clang_decl`, which declares `entity` in C++, if `entity`
+// is private to its library. Clang mangles the name of `clang_decl` into the
+// names of C++ templates and functions that use it, and another library can
+// have an entity of the same name.
+static auto AddAbiTagIfPrivate(Context& context,
+                               const SemIR::EntityWithParamsBase& entity,
                                clang::NamedDecl* clang_decl) -> void {
   if (clang_decl->getDeclContext()->isRecord() ||
-      !context.name_scopes().GetPrivateLibrary(name_id, parent_scope_id,
-                                               decl_id)) {
+      !context.name_scopes().GetPrivateLibrary(entity.name_id,
+                                               entity.parent_scope_id,
+                                               entity.first_owning_decl_id)) {
     // The name of a member contains the class, which has the tag.
     return;
   }
@@ -94,18 +90,10 @@ static auto AddAbiTagIfPrivate(Context& context, SemIR::NameId name_id,
                          context.mangle_string_fingerprint());
   // A tag is an identifier, so it can't start with a digit.
   std::string tag_name =
-      "private" + mangler.MangleDeclFingerprint(fingerprint_inst_id);
+      "private" + mangler.MangleDeclFingerprint(entity.first_decl_id());
   llvm::StringRef tag = tag_name;
   clang_decl->addAttr(clang::AbiTagAttr::CreateImplicit(context.ast_context(),
                                                         &tag, /*TagsSize=*/1));
-}
-
-static auto AddAbiTagIfPrivate(Context& context,
-                               const SemIR::EntityWithParamsBase& entity,
-                               clang::NamedDecl* clang_decl) -> void {
-  AddAbiTagIfPrivate(context, entity.name_id, entity.parent_scope_id,
-                     entity.first_owning_decl_id, entity.first_decl_id(),
-                     clang_decl);
 }
 
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
@@ -2906,8 +2894,8 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   std::string mangled_name = m.MangleGlobalVariable(var_storage.pattern_id);
   var_decl->addAttr(
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
-  AddAbiTagIfPrivate(context, entity_name.name_id, entity_name.parent_scope_id,
-                     SemIR::InstId::None, var_storage.pattern_id, var_decl);
+  // TODO: Add an ABI tag to a private variable. An importing file doesn't know
+  // its library yet, so it would have another tag there.
 
   return var_decl;
 }

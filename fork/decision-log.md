@@ -795,8 +795,8 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
 
--   Shipping default: a class, variable, function, interface or named constraint
-    that is private to its library gets an ABI tag in C++, so Clang mangles
+-   Shipping default: a class, function, interface or named constraint that is
+    private to its library gets an ABI tag in C++, so Clang mangles
     `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
     or function that uses it then has another symbol than one that uses the
     private `C` of another library (`AddAbiTagIfPrivate` in
@@ -805,7 +805,8 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Rejected: internal linkage. Then each file that uses the entity has its own
     copy of the static members of a template.
 -   The Microsoft C++ ABI has no such tags, so the two still share symbols
-    there.
+    there. A private variable has none either: a file that imports it doesn't
+    know its library, and would give it another name than the library does.
 -   Prune when upstream mangles private entities in C++: adopt upstream's form.
 
 ### F-050: The size of a type is a multiple of its alignment (2026-12-23)

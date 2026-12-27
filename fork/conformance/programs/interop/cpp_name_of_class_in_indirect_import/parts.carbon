@@ -4,5 +4,11 @@
 
 library "parts";
 
-class First { var n: i32; }
-class Second { var n: i32; }
+class First {
+  var n: i32;
+  impl as Core.DestroyImpl { fn Op(ref unused self) {} }
+}
+class Second {
+  var n: i32;
+  impl as Core.DestroyImpl { fn Op(ref unused self) {} }
+}

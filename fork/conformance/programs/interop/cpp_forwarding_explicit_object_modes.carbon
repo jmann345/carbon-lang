@@ -38,7 +38,7 @@ struct Box {
   template <typename... Gap, typename... Tail>
   int Set(this Box& self, Gap&&..., int& a, Tail&&... tail) { ((tail = &a), ...); return self.n; }
   template <typename Self, typename... Gap, typename Mid, typename... Tail>
-  int Ded(this Self&& self, Gap&&..., int& a, Mid&& m, Tail&&... tail) {
+  int Deduced(this Self&& self, Gap&&..., int& a, Mid&& m, Tail&&... tail) {
     m = &self.n; ((tail = &a), ...); return sizeof...(Tail); }
 };
 ''';
@@ -63,7 +63,7 @@ fn Run() {
   Core.Print(*p);
   Core.Print(*q);
   p = &old; q = &old;
-  Core.Print(b.Ded(ref a, ref p, ref q));
+  Core.Print(b.Deduced(ref a, ref p, ref q));
   a = 5;
   Core.Print(*p);
   Core.Print(*q);

@@ -67,11 +67,12 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
                              SemIR::TypeId type_id) -> bool;
 
-// Returns true if a value of the given concrete, complete type contains,
-// anywhere in its object representation, a class covered by an `impl` of
-// `Core.Copy` that is declared outside package `Core` — the "user-provided
-// copy operation" half of the union field rule (docs/design/unions.md,
-// "Trivially destructible and trivially copyable types"). The prelude's own
+// Returns true if impl lookup for a class type in the given field's object
+// representation selects a `Core.Copy` impl declared outside package `Core`.
+// An impl for another specific of the same class doesn't count. The field type
+// must be concrete and complete. This is the "user-provided copy operation"
+// half of the union field rule (docs/design/unions.md, "Trivially destructible
+// and trivially copyable types"). The prelude's own
 // `Copy` impls are trusted as bitwise over trivially destructible shapes, so
 // `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
 // Non-class kinds answer false; the destructible half

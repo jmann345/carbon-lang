@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH a call of a method that takes `var self` by its simple name, as in `Make(3).Get()`, copies a temporary object instead of using it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

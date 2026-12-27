@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a function returns a class with `-> val`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

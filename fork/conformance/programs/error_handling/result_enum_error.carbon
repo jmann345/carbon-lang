@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: COMPILE-FAIL a `Core.Result` cannot carry a choice without payloads
 // EXPECT-EXIT: 42
 //
 // The error of a `Core.Result` is a choice that enumerates the causes, as

@@ -155,6 +155,33 @@ union U {
   var w: i32;
 }
 
+// --- todo_fail_copy_impl_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+
+union HasC { var c: C; }
+
+// TODO: Diagnose this impl. The union requires a trivially copyable field,
+// just as it would if the impl preceded the union.
+impl C as Core.Copy { fn Op(self) -> Self { return {.n = self.n + 1}; } }
+
+// --- todo_fail_copy_of_specific_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class Box(T: type) { var n: T; }
+
+impl Box(i64) as Core.Copy {
+  fn Op(self) -> Self { return {.n = self.n + 1}; }
+}
+
+union HasBox { var c: Box(i32); }
+
+// TODO: Diagnose the impl for the specific used by HasBox.
+impl Box(i32) as Core.Copy {
+  fn Op(self) -> Self { return {.n = self.n + 1}; }
+}
+
 // --- fail_two_bad_fields.carbon
 library "[[@TEST_NAME]]";
 

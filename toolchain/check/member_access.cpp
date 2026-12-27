@@ -654,6 +654,35 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
       lookup_in_type_of_base, required, access_info, /*diagnose=*/true);
 }
 
+// Returns whether `member_id` is an unbound instance method whose `self`
+// parameter is a `var` pattern, as in `fn F(var self)`.
+static auto TakesVarSelf(Context& context, SemIR::InstId member_id) -> bool {
+  auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
+  auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+  if (!fn || fn->self_id.has_value() ||
+      !IsInstanceMethod(context.sem_ir(), fn->function_id)) {
+    return false;
+  }
+  auto pattern_id = context.functions().Get(fn->function_id).self_param_id;
+  while (pattern_id.has_value()) {
+    if (auto const_inst_id =
+            context.constant_values().GetConstantInstId(pattern_id);
+        const_inst_id.has_value()) {
+      pattern_id = const_inst_id;
+    }
+    auto inst = context.insts().Get(pattern_id);
+    if (inst.Is<SemIR::AnyVarPattern>()) {
+      return true;
+    }
+    if (auto binding = inst.TryAs<SemIR::WrapperBindingPattern>()) {
+      pattern_id = binding->subpattern_id;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+
 // Performs the instance binding step in member access. If the found member is a
 // field, forms a class member access. If the found member is an instance
 // method, forms a bound method. Otherwise, the member is returned unchanged.
@@ -895,9 +924,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // Materialize a temporary for the base expression if necessary.
-  base_id = ConvertToValueOrRefExpr(context, base_id);
-  base_type_id = context.insts().Get(base_id).type_id();
+  // The base is materialized below, after lookup: a method that takes
+  // `var self` is initialized by an initializing base expression itself.
 
   // If the type has qualifiers, use the unqualified type for lookup.
   auto unqualified_base_type_id =
@@ -933,11 +961,26 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
         context, loc_id, base_id, name_id, lookup_const_id, lookup_scopes,
         /*lookup_in_type_of_base=*/true, required, /*rewrite_target=*/false);
 
+    // `self` is "initialized by `x`" (see member_access.md in
+    // docs/design/expressions), so a method that takes `var self` gets an
+    // initializing base expression as its object, without a temporary that it
+    // would copy, as a compound member access does. A call consumes the
+    // initializer; any other use of the bound method materializes it
+    // (`Convert`). Anything else uses a value or a reference, so materialize a
+    // temporary for the base expression if necessary.
+    if (!TakesVarSelf(context, member_id)) {
+      base_id = ConvertToValueOrRefExpr(context, base_id);
+    }
+
     // Perform instance binding if we found an instance member.
     member_id = PerformInstanceBinding(context, loc_id, base_id, member_id);
 
     return member_id;
   }
+
+  // Materialize a temporary for the base expression if necessary.
+  base_id = ConvertToValueOrRefExpr(context, base_id);
+  base_type_id = context.insts().Get(base_id).type_id();
 
   // The base type is not a name scope. Try some fallback options.
   if (auto struct_type = context.insts().TryGetAs<SemIR::StructType>(

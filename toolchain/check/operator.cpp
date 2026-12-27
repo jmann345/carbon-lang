@@ -23,6 +23,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -196,37 +197,41 @@ auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                      /*is_desugared=*/true);
 }
 
-auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
-                             CoreIdentifier interface_name,
-                             SemIR::TypeId self_type_id,
-                             SemIR::TypeId arg_type_id) -> OperatorImplProbe {
+// Looks up the impl witnesses for `self_type_id` implementing
+// `Core.<interface_name>(arg_type_id)` without diagnosing, or returns nullopt
+// where the question has no answer (see `OperatorImplProbe::NotAnswered`).
+static auto LookupOperatorImplWitnesses(Context& context, SemIR::LocId loc_id,
+                                        CoreIdentifier interface_name,
+                                        SemIR::TypeId self_type_id,
+                                        SemIR::TypeId arg_type_id)
+    -> std::optional<SemIR::InstBlockIdOrError> {
   if (OperandDependence(context.sem_ir(), self_type_id) ==
           SemIR::ConstantDependence::Template ||
       OperandDependence(context.sem_ir(), arg_type_id) ==
           SemIR::ConstantDependence::Template) {
-    return OperatorImplProbe::NotAnswered;
+    return std::nullopt;
   }
   auto interface_inst_id = TryLookupNameInCore(context, loc_id, interface_name);
   if (!interface_inst_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
+    return std::nullopt;
   }
   auto generic_interface =
       context.types().TryGetAs<SemIR::GenericInterfaceType>(
           context.insts().Get(interface_inst_id).type_id());
   if (!generic_interface ||
       generic_interface->enclosing_specific_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
+    return std::nullopt;
   }
   const auto& interface =
       context.interfaces().Get(generic_interface->interface_id);
   if (!interface.generic_id.has_value()) {
-    return OperatorImplProbe::NotAnswered;
+    return std::nullopt;
   }
   auto bindings = context.inst_blocks().Get(
       context.generics().Get(interface.generic_id).bindings_id);
   if (bindings.size() != 1 ||
       context.insts().Get(bindings[0]).type_id() != SemIR::TypeType::TypeId) {
-    return OperatorImplProbe::NotAnswered;
+    return std::nullopt;
   }
 
   context.inst_block_stack().Push();
@@ -240,9 +245,58 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
                                   context.types().GetConstantId(self_type_id),
                                   facet_type_const_id, /*diagnose=*/false);
   context.inst_block_stack().PopAndDiscard();
-  return result.has_value() && !result.has_error_value()
+  return result;
+}
+
+auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
+                             CoreIdentifier interface_name,
+                             SemIR::TypeId self_type_id,
+                             SemIR::TypeId arg_type_id) -> OperatorImplProbe {
+  auto result = LookupOperatorImplWitnesses(context, loc_id, interface_name,
+                                            self_type_id, arg_type_id);
+  if (!result) {
+    return OperatorImplProbe::NotAnswered;
+  }
+  return result->has_value() && !result->has_error_value()
              ? OperatorImplProbe::Found
              : OperatorImplProbe::Missing;
+}
+
+auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
+                               CoreIdentifier interface_name,
+                               SemIR::TypeId self_type_id,
+                               SemIR::TypeId arg_type_id) -> bool {
+  auto result = LookupOperatorImplWitnesses(context, loc_id, interface_name,
+                                            self_type_id, arg_type_id);
+  if (!result || !result->has_value() || result->has_error_value()) {
+    return false;
+  }
+  auto witnesses = context.inst_blocks().Get(result->inst_block_id());
+  if (witnesses.size() != 1) {
+    return false;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(witnesses[0]));
+  if (!witness) {
+    return false;
+  }
+  auto table = context.insts().TryGetAs<SemIR::ImplWitnessTable>(
+      witness->witness_table_id);
+  if (!table || !table->impl_id.has_value()) {
+    return false;
+  }
+  const auto& impl = context.impls().Get(table->impl_id);
+  // Any file can hold the prelude's impls, as imports.
+  if (SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), impl.first_decl_id())
+          .first->package_id() != PackageNameId::Core) {
+    return false;
+  }
+  // The self type is a bare binding, as in `impl forall [T: X] T as Y`, not a
+  // type built from one, such as `T*` or `const T`.
+  auto self_inst_id = context.constant_values().GetConstantInstId(impl.self_id);
+  return self_inst_id.has_value() &&
+         (context.insts().Is<SemIR::FacetAccessType>(self_inst_id) ||
+          context.insts().Is<SemIR::SymbolicBinding>(self_inst_id));
 }
 
 }  // namespace Carbon::Check

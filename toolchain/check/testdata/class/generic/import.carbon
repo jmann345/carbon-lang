@@ -906,17 +906,17 @@ class Class(U: type) {
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %Class.type.e90e5c.1: type = parameterized_class_name_type @Class.1 [concrete]
-// CHECK:STDOUT:   %Class.generic.d9d1e3.1: %Class.type.e90e5c.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Class.type.e90: type = parameterized_class_name_type @Class.1 [concrete]
+// CHECK:STDOUT:   %Class.generic.d9d: %Class.type.e90 = struct_value () [concrete]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %Class.type.e90e5c.2: type = parameterized_class_name_type @Class.loc17 [concrete]
-// CHECK:STDOUT:   %Class.generic.d9d1e3.2: %Class.type.e90e5c.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Class.d9697b.2: type = class_type @Class.loc17, @Class.loc17(%U) [symbolic]
+// CHECK:STDOUT:   %Class.type.26f: type = parameterized_class_name_type @Class.loc17 [concrete]
+// CHECK:STDOUT:   %Class.generic.37d: %Class.type.26f = struct_value () [concrete]
+// CHECK:STDOUT:   %Class.92b: type = class_type @Class.loc17, @Class.loc17(%U) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Main.Class: %Class.type.e90e5c.1 = import_ref Main//foo, Class, loaded [concrete = constants.%Class.generic.d9d1e3.1]
+// CHECK:STDOUT:   %Main.Class: %Class.type.e90 = import_ref Main//foo, Class, loaded [concrete = constants.%Class.generic.d9d]
 // CHECK:STDOUT:   %Main.CompleteClass = import_ref Main//foo, CompleteClass, unloaded
 // CHECK:STDOUT:   %Main.F = import_ref Main//foo, F, unloaded
 // CHECK:STDOUT:   %Core.048aa3.1: <namespace> = namespace file.%Core.import, [concrete] {
@@ -937,7 +937,7 @@ class Class(U: type) {
 // CHECK:STDOUT:   %default.import.loc2_19.1 = import <none>
 // CHECK:STDOUT:   %default.import.loc2_19.2 = import <none>
 // CHECK:STDOUT:   %Core.import = import Core
-// CHECK:STDOUT:   %Class.decl: %Class.type.e90e5c.2 = class_decl @Class.loc17 [concrete = constants.%Class.generic.d9d1e3.2] {
+// CHECK:STDOUT:   %Class.decl: %Class.type.26f = class_decl @Class.loc17 [concrete = constants.%Class.generic.37d] {
 // CHECK:STDOUT:     %U.patt.loc17_14.1: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc17_14.2 (constants.%U.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc17_16.1: type = splice_block %.loc17_16.2 [concrete = type] {
@@ -969,7 +969,7 @@ class Class(U: type) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Class.d9697b.2
+// CHECK:STDOUT:     .Self = constants.%Class.92b
 // CHECK:STDOUT:     .T = <poisoned>
 // CHECK:STDOUT:     .x = %field_decl
 // CHECK:STDOUT:   }

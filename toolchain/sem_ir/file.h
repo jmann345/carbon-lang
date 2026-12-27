@@ -138,7 +138,7 @@ class File : public Printable<File> {
   }
 
   // Returns true if this file is an `impl`.
-  auto is_impl() -> bool {
+  auto is_impl() const -> bool {
     return import_irs().Get(ImportIRId::ApiForImpl).sem_ir != nullptr;
   }
 

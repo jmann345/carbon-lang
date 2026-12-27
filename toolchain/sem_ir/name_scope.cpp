@@ -194,11 +194,52 @@ auto NameScopeStore::GetImportedTypeDecl(InstId decl_id) const
   return std::nullopt;
 }
 
-auto NameScopeStore::GetPrivateLibrary(NameId name_id,
-                                       NameScopeId parent_scope_id,
-                                       InstId decl_id) const -> const File* {
+// Returns whether the namespace member that `inst_id` declares is first
+// declared in `file`, an implementation file. A definition there of an entity
+// that the API file declares is not.
+static auto IsFirstDeclaredInImplFile(const File& file, InstId inst_id)
+    -> bool {
+  if (!file.is_impl() || !inst_id.has_value() ||
+      file.insts().GetImportSource(inst_id).has_value()) {
+    return false;
+  }
+
+  auto is_first = [&](const EntityWithParamsBase& entity) {
+    return !entity.is_extern && !entity.non_owning_decl_id.has_value() &&
+           entity.first_owning_decl_id.has_value() &&
+           !file.insts()
+                .GetImportSource(entity.first_owning_decl_id)
+                .has_value();
+  };
+  CARBON_KIND_SWITCH(file.insts().Get(inst_id)) {
+    case CARBON_KIND(ClassDecl decl): {
+      return is_first(file.classes().Get(decl.class_id));
+    }
+    case CARBON_KIND(FunctionDecl decl): {
+      return is_first(file.functions().Get(decl.function_id));
+    }
+    case CARBON_KIND(InterfaceDecl decl): {
+      return is_first(file.interfaces().Get(decl.interface_id));
+    }
+    case CARBON_KIND(NamedConstraintDecl decl): {
+      return is_first(file.named_constraints().Get(decl.named_constraint_id));
+    }
+    case Namespace::Kind: {
+      // Several files can declare the same namespace.
+      return false;
+    }
+    default: {
+      return true;
+    }
+  }
+}
+
+auto NameScopeStore::GetPrivateOwner(NameId name_id,
+                                     NameScopeId parent_scope_id,
+                                     InstId decl_id) const
+    -> std::optional<PrivateOwner> {
   if (!name_id.has_value()) {
-    return nullptr;
+    return std::nullopt;
   }
   const auto* file = file_;
   while (parent_scope_id.has_value()) {
@@ -215,8 +256,22 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
         continue;
       }
     }
+    if (scopes.InstIs<Namespace>(parent_scope_id)) {
+      if (!decl_id.has_value()) {
+        const auto& scope = scopes.Get(parent_scope_id);
+        if (auto entry_id = scope.Lookup(name_id)) {
+          const auto& result = scope.GetEntry(*entry_id).result;
+          if (result.is_found()) {
+            decl_id = result.target_inst_id();
+          }
+        }
+      }
+      if (IsFirstDeclaredInImplFile(*file, decl_id)) {
+        return PrivateOwner{.file = file, .in_impl_file = true};
+      }
+    }
     if (scopes.IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-      return file;
+      return PrivateOwner{.file = file, .in_impl_file = false};
     }
     if (scopes.IsPackage(parent_scope_id)) {
       break;
@@ -226,7 +281,7 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
     name_id = name;
     parent_scope_id = parent;
   }
-  return nullptr;
+  return std::nullopt;
 }
 
 }  // namespace Carbon::SemIR

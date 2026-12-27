@@ -74,6 +74,40 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
+// A function first declared in an implementation file is implicitly private
+// to that file. A definition of a function declared in the API keeps its
+// original declaration, even when the API declaration is private.
+static auto IsLocalToImplFile(const SemIR::File& file,
+                              SemIR::FunctionId function_id) -> bool {
+  if (!file.is_impl()) {
+    return false;
+  }
+
+  // The C++ export thunk is synthesized wherever the function is exposed.
+  // Its linkage follows the Carbon target, not the synthesis site.
+  if (auto thunk_id = file.functions().Get(function_id).cpp_thunk_id();
+      thunk_id.has_value()) {
+    auto callee = file.insts().TryGetAs<SemIR::FunctionDecl>(
+        file.thunks().Get(thunk_id).callee_id);
+    if (!callee || !callee->function_id.has_value()) {
+      return false;
+    }
+    function_id = callee->function_id;
+  }
+
+  const auto& function = file.functions().Get(function_id);
+  // Custom witnesses can be synthesized independently in multiple files.
+  if (function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::Generated ||
+      SemIR::IsEntryPoint(file, function_id)) {
+    return false;
+  }
+  auto owner = file.name_scopes().GetPrivateOwner(
+      function.name_id, function.parent_scope_id,
+      function.first_owning_decl_id);
+  return owner && owner->in_impl_file;
+}
+
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
@@ -868,6 +902,9 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   if (function_id == sem_ir().global_ctor_id()) {
     // The global constructor name would collide with global constructors for
     // other files in the same package, so use an internal linkage symbol.
+    linkage = llvm::Function::InternalLinkage;
+  } else if (&definition_ir == &sem_ir() &&
+             IsLocalToImplFile(sem_ir(), function_id)) {
     linkage = llvm::Function::InternalLinkage;
   } else if (specific_id.has_value()) {
     // Specific functions are emitted in each file they are referenced in.

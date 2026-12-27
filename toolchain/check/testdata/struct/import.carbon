@@ -123,14 +123,14 @@ fn F() -> {.x: i32} {
 // CHECK:STDOUT:   %b_ref.patt: %pattern_type.3d0 = ref_binding_pattern b_ref [concrete]
 // CHECK:STDOUT:   %b_ref.var_patt: %pattern_type.3d0 = var_pattern %b_ref.patt [concrete]
 // CHECK:STDOUT:   %.073: ref %struct_type.b.c = struct_access imports.%b_ref.var, element0 [concrete]
-// CHECK:STDOUT:   %.76d: ref %struct_type.b.c = struct_access file.%b.var, element0 [concrete]
+// CHECK:STDOUT:   %.ab8: ref %struct_type.b.c = struct_access file.%b.var, element0 [concrete]
 // CHECK:STDOUT:   %.1e1: ref %i32 = struct_access %.073, element0 [concrete]
-// CHECK:STDOUT:   %.1e0: ref %i32 = struct_access %.76d, element0 [concrete]
+// CHECK:STDOUT:   %.443: ref %i32 = struct_access %.ab8, element0 [concrete]
 // CHECK:STDOUT:   %.007: ref %tuple.type.294 = struct_access %.073, element1 [concrete]
-// CHECK:STDOUT:   %.283: ref %tuple.type.294 = struct_access %.76d, element1 [concrete]
+// CHECK:STDOUT:   %.1e2: ref %tuple.type.294 = struct_access %.ab8, element1 [concrete]
 // CHECK:STDOUT:   %tuple.elem0.5fa: ref %i32 = tuple_access %.007, element0 [concrete]
 // CHECK:STDOUT:   %.4a6: ref %i32 = struct_access imports.%b_ref.var, element1 [concrete]
-// CHECK:STDOUT:   %.d72: ref %i32 = struct_access file.%b.var, element1 [concrete]
+// CHECK:STDOUT:   %.1b8: ref %i32 = struct_access file.%b.var, element1 [concrete]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.a.b.250: type = struct_type {.a: %i32, .b: %i32} [concrete]
@@ -253,8 +253,8 @@ fn F() -> {.x: i32} {
 // CHECK:STDOUT:   %specific_fn.loc6_47.1: <specific function> = specific_function %impl.elem0.loc6_47.1, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_47.2: <bound method> = bound_method %.loc6_47.3, %specific_fn.loc6_47.1
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_47.1: init %i32 = call %bound_method.loc6_47.2(%.loc6_47.3)
-// CHECK:STDOUT:   %.loc6_47.4: ref %struct_type.b.c = struct_access file.%b.var, element0 [concrete = constants.%.76d]
-// CHECK:STDOUT:   %.loc6_47.5: ref %i32 = struct_access %.loc6_47.4, element0 [concrete = constants.%.1e0]
+// CHECK:STDOUT:   %.loc6_47.4: ref %struct_type.b.c = struct_access file.%b.var, element0 [concrete = constants.%.ab8]
+// CHECK:STDOUT:   %.loc6_47.5: ref %i32 = struct_access %.loc6_47.4, element0 [concrete = constants.%.443]
 // CHECK:STDOUT:   %.loc6_47.6: init %i32 to %.loc6_47.5 = in_place_init %Int.as.Copy.impl.Op.call.loc6_47.1
 // CHECK:STDOUT:   %.loc6_47.7: ref %tuple.type.294 = struct_access %.loc6_47.1, element1 [concrete = constants.%.007]
 // CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %.loc6_47.7, element0 [concrete = constants.%tuple.elem0.5fa]
@@ -264,7 +264,7 @@ fn F() -> {.x: i32} {
 // CHECK:STDOUT:   %specific_fn.loc6_47.2: <specific function> = specific_function %impl.elem0.loc6_47.2, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_47.4: <bound method> = bound_method %.loc6_47.8, %specific_fn.loc6_47.2
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_47.2: init %i32 = call %bound_method.loc6_47.4(%.loc6_47.8)
-// CHECK:STDOUT:   %.loc6_47.9: ref %tuple.type.294 = struct_access %.loc6_47.4, element1 [concrete = constants.%.283]
+// CHECK:STDOUT:   %.loc6_47.9: ref %tuple.type.294 = struct_access %.loc6_47.4, element1 [concrete = constants.%.1e2]
 // CHECK:STDOUT:   %.loc6_47.10: init %tuple.type.294 to %.loc6_47.9 = tuple_init (%Int.as.Copy.impl.Op.call.loc6_47.2)
 // CHECK:STDOUT:   %.loc6_47.11: init %tuple.type.294 = converted %.loc6_47.7, %.loc6_47.10
 // CHECK:STDOUT:   %.loc6_47.12: init %tuple.type.294 to %.loc6_47.9 = in_place_init %.loc6_47.11
@@ -277,7 +277,7 @@ fn F() -> {.x: i32} {
 // CHECK:STDOUT:   %specific_fn.loc6_47.3: <specific function> = specific_function %impl.elem0.loc6_47.3, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_47.6: <bound method> = bound_method %.loc6_47.16, %specific_fn.loc6_47.3
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_47.3: init %i32 = call %bound_method.loc6_47.6(%.loc6_47.16)
-// CHECK:STDOUT:   %.loc6_47.17: ref %i32 = struct_access file.%b.var, element1 [concrete = constants.%.d72]
+// CHECK:STDOUT:   %.loc6_47.17: ref %i32 = struct_access file.%b.var, element1 [concrete = constants.%.1b8]
 // CHECK:STDOUT:   %.loc6_47.18: init %i32 to %.loc6_47.17 = in_place_init %Int.as.Copy.impl.Op.call.loc6_47.3
 // CHECK:STDOUT:   %.loc6_47.19: init %struct_type.a.d.a2a to file.%b.var = struct_init (%.loc6_47.14, %.loc6_47.18)
 // CHECK:STDOUT:   %.loc6_1: init %struct_type.a.d.a2a = converted %b_ref.ref, %.loc6_47.19

@@ -173,7 +173,7 @@ fn Use() -> i32 { return D.G(3) + D.G(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !60 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main.6d1228be389f0718() #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %D.G.call.loc7_31 = call i32 @"_CG:overload0.D.Main"(i32 3), !dbg !63
 // CHECK:STDOUT:   %D.G.call.loc7_43 = call i32 @"_CG:overload1.D.Main"(i1 true), !dbg !64
@@ -208,7 +208,7 @@ fn Use() -> i32 { return D.G(3) + D.G(true); }
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !6)
 // CHECK:STDOUT: !58 = !DILocation(line: 4, column: 34, scope: !52)
 // CHECK:STDOUT: !59 = !{!53}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !40, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !41)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main.6d1228be389f0718", scope: null, file: !40, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !41)
 // CHECK:STDOUT: !63 = !DILocation(line: 7, column: 26, scope: !60)
 // CHECK:STDOUT: !64 = !DILocation(line: 7, column: 35, scope: !60)
 // CHECK:STDOUT: !65 = !DILocation(line: 7, column: 19, scope: !60)

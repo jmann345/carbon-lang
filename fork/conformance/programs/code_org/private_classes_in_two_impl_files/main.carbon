@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Implementation files
-// KNOWN-FAIL: LINK-FAIL private classes in two implementation files of one library have the same symbol
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

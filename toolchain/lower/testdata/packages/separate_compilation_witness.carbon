@@ -181,7 +181,7 @@ fn CallGeneric() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CDirectInImplFile.OwningPackage(ptr sret({ i32 }) %return, ptr %v1, ptr %v2) #0 !dbg !38 {
+// CHECK:STDOUT: define internal void @_CDirectInImplFile.OwningPackage.97995723c1a6a645(ptr sret({ i32 }) %return, ptr %v1, ptr %v2) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_18.1.temp = alloca { i32 }, align 4, !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc5_18.1.temp), !dbg !46
@@ -210,7 +210,7 @@ fn CallGeneric() {
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
 // CHECK:STDOUT: !36 = !DIFile(filename: "owner.impl.carbon", directory: "")
 // CHECK:STDOUT: !37 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !36, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "DirectInImplFile", linkageName: "_CDirectInImplFile.OwningPackage", scope: null, file: !36, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !37, retainedNodes: !48)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "DirectInImplFile", linkageName: "_CDirectInImplFile.OwningPackage.97995723c1a6a645", scope: null, file: !36, line: 3, type: !9, spFlags: DISPFlagDefinition, unit: !37, retainedNodes: !48)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !7)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !7)
 // CHECK:STDOUT: !45 = !DILocation(line: 5, column: 10, scope: !38)

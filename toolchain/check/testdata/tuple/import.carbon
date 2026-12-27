@@ -132,18 +132,18 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %b_ref.patt: %pattern_type.04b = ref_binding_pattern b_ref [concrete]
 // CHECK:STDOUT:   %b_ref.var_patt: %pattern_type.04b = var_pattern %b_ref.patt [concrete]
 // CHECK:STDOUT:   %tuple.elem0.999: ref %tuple.type.664 = tuple_access imports.%b_ref.var, element0 [concrete]
-// CHECK:STDOUT:   %tuple.elem0.e1c: ref %tuple.type.664 = tuple_access file.%b.var, element0 [concrete]
+// CHECK:STDOUT:   %tuple.elem0.8b8: ref %tuple.type.664 = tuple_access file.%b.var, element0 [concrete]
 // CHECK:STDOUT:   %tuple.elem0.106: ref %tuple.type.294 = tuple_access %tuple.elem0.999, element0 [concrete]
-// CHECK:STDOUT:   %tuple.elem0.504: ref %tuple.type.294 = tuple_access %tuple.elem0.e1c, element0 [concrete]
+// CHECK:STDOUT:   %tuple.elem0.d93: ref %tuple.type.294 = tuple_access %tuple.elem0.8b8, element0 [concrete]
 // CHECK:STDOUT:   %tuple.elem0.941: ref %i32 = tuple_access %tuple.elem0.106, element0 [concrete]
 // CHECK:STDOUT:   %tuple.elem1.ea7: ref %i32 = tuple_access %tuple.elem0.999, element1 [concrete]
-// CHECK:STDOUT:   %tuple.elem1.864: ref %i32 = tuple_access %tuple.elem0.e1c, element1 [concrete]
+// CHECK:STDOUT:   %tuple.elem1.970: ref %i32 = tuple_access %tuple.elem0.8b8, element1 [concrete]
 // CHECK:STDOUT:   %tuple.elem1.921: ref %tuple.type.35f = tuple_access imports.%b_ref.var, element1 [concrete]
-// CHECK:STDOUT:   %tuple.elem1.1e6: ref %tuple.type.35f = tuple_access file.%b.var, element1 [concrete]
+// CHECK:STDOUT:   %tuple.elem1.84a: ref %tuple.type.35f = tuple_access file.%b.var, element1 [concrete]
 // CHECK:STDOUT:   %tuple.elem0.b3f: ref %i32 = tuple_access %tuple.elem1.921, element0 [concrete]
-// CHECK:STDOUT:   %tuple.elem0.aff: ref %i32 = tuple_access %tuple.elem1.1e6, element0 [concrete]
+// CHECK:STDOUT:   %tuple.elem0.814: ref %i32 = tuple_access %tuple.elem1.84a, element0 [concrete]
 // CHECK:STDOUT:   %tuple.elem1.1e0: ref %i32 = tuple_access %tuple.elem1.921, element1 [concrete]
-// CHECK:STDOUT:   %tuple.elem1.1b4: ref %i32 = tuple_access %tuple.elem1.1e6, element1 [concrete]
+// CHECK:STDOUT:   %tuple.elem1.8ca: ref %i32 = tuple_access %tuple.elem1.84a, element1 [concrete]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -272,8 +272,8 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %specific_fn.loc6_38.1: <specific function> = specific_function %impl.elem0.loc6_38.1, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_38.2: <bound method> = bound_method %.loc6_38.1, %specific_fn.loc6_38.1
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_38.1: init %i32 = call %bound_method.loc6_38.2(%.loc6_38.1)
-// CHECK:STDOUT:   %tuple.elem0.loc6_38.4: ref %tuple.type.664 = tuple_access file.%b.var, element0 [concrete = constants.%tuple.elem0.e1c]
-// CHECK:STDOUT:   %tuple.elem0.loc6_38.5: ref %tuple.type.294 = tuple_access %tuple.elem0.loc6_38.4, element0 [concrete = constants.%tuple.elem0.504]
+// CHECK:STDOUT:   %tuple.elem0.loc6_38.4: ref %tuple.type.664 = tuple_access file.%b.var, element0 [concrete = constants.%tuple.elem0.8b8]
+// CHECK:STDOUT:   %tuple.elem0.loc6_38.5: ref %tuple.type.294 = tuple_access %tuple.elem0.loc6_38.4, element0 [concrete = constants.%tuple.elem0.d93]
 // CHECK:STDOUT:   %.loc6_38.2: init %tuple.type.294 to %tuple.elem0.loc6_38.5 = tuple_init (%Int.as.Copy.impl.Op.call.loc6_38.1)
 // CHECK:STDOUT:   %.loc6_38.3: init %tuple.type.294 = converted %tuple.elem0.loc6_38.2, %.loc6_38.2
 // CHECK:STDOUT:   %.loc6_38.4: init %tuple.type.294 to %tuple.elem0.loc6_38.5 = in_place_init %.loc6_38.3
@@ -284,7 +284,7 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %specific_fn.loc6_38.2: <specific function> = specific_function %impl.elem0.loc6_38.2, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_38.4: <bound method> = bound_method %.loc6_38.5, %specific_fn.loc6_38.2
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_38.2: init %i32 = call %bound_method.loc6_38.4(%.loc6_38.5)
-// CHECK:STDOUT:   %tuple.elem1.loc6_38.2: ref %i32 = tuple_access %tuple.elem0.loc6_38.4, element1 [concrete = constants.%tuple.elem1.864]
+// CHECK:STDOUT:   %tuple.elem1.loc6_38.2: ref %i32 = tuple_access %tuple.elem0.loc6_38.4, element1 [concrete = constants.%tuple.elem1.970]
 // CHECK:STDOUT:   %.loc6_38.6: init %i32 to %tuple.elem1.loc6_38.2 = in_place_init %Int.as.Copy.impl.Op.call.loc6_38.2
 // CHECK:STDOUT:   %.loc6_38.7: init %tuple.type.664 to %tuple.elem0.loc6_38.4 = tuple_init (%.loc6_38.4, %.loc6_38.6)
 // CHECK:STDOUT:   %.loc6_38.8: init %tuple.type.664 = converted %tuple.elem0.loc6_38.1, %.loc6_38.7
@@ -296,8 +296,8 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %specific_fn.loc6_38.3: <specific function> = specific_function %impl.elem0.loc6_38.3, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_38.6: <bound method> = bound_method %.loc6_38.9, %specific_fn.loc6_38.3
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_38.3: init %i32 = call %bound_method.loc6_38.6(%.loc6_38.9)
-// CHECK:STDOUT:   %tuple.elem1.loc6_38.4: ref %tuple.type.35f = tuple_access file.%b.var, element1 [concrete = constants.%tuple.elem1.1e6]
-// CHECK:STDOUT:   %tuple.elem0.loc6_38.7: ref %i32 = tuple_access %tuple.elem1.loc6_38.4, element0 [concrete = constants.%tuple.elem0.aff]
+// CHECK:STDOUT:   %tuple.elem1.loc6_38.4: ref %tuple.type.35f = tuple_access file.%b.var, element1 [concrete = constants.%tuple.elem1.84a]
+// CHECK:STDOUT:   %tuple.elem0.loc6_38.7: ref %i32 = tuple_access %tuple.elem1.loc6_38.4, element0 [concrete = constants.%tuple.elem0.814]
 // CHECK:STDOUT:   %.loc6_38.10: init %i32 to %tuple.elem0.loc6_38.7 = in_place_init %Int.as.Copy.impl.Op.call.loc6_38.3
 // CHECK:STDOUT:   %tuple.elem1.loc6_38.5: ref %i32 = tuple_access %tuple.elem1.loc6_38.3, element1 [concrete = constants.%tuple.elem1.1e0]
 // CHECK:STDOUT:   %.loc6_38.11: %i32 = acquire_value %tuple.elem1.loc6_38.5
@@ -306,7 +306,7 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %specific_fn.loc6_38.4: <specific function> = specific_function %impl.elem0.loc6_38.4, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_38.8: <bound method> = bound_method %.loc6_38.11, %specific_fn.loc6_38.4
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc6_38.4: init %i32 = call %bound_method.loc6_38.8(%.loc6_38.11)
-// CHECK:STDOUT:   %tuple.elem1.loc6_38.6: ref %i32 = tuple_access %tuple.elem1.loc6_38.4, element1 [concrete = constants.%tuple.elem1.1b4]
+// CHECK:STDOUT:   %tuple.elem1.loc6_38.6: ref %i32 = tuple_access %tuple.elem1.loc6_38.4, element1 [concrete = constants.%tuple.elem1.8ca]
 // CHECK:STDOUT:   %.loc6_38.12: init %i32 to %tuple.elem1.loc6_38.6 = in_place_init %Int.as.Copy.impl.Op.call.loc6_38.4
 // CHECK:STDOUT:   %.loc6_38.13: init %tuple.type.35f to %tuple.elem1.loc6_38.4 = tuple_init (%.loc6_38.10, %.loc6_38.12)
 // CHECK:STDOUT:   %.loc6_38.14: init %tuple.type.35f = converted %tuple.elem1.loc6_38.3, %.loc6_38.13

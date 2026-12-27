@@ -726,25 +726,25 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.bc6a25.1: type = generic_interface_type @Foo.1 [concrete]
-// CHECK:STDOUT:   %Foo.generic.d3ea5a.1: %Foo.type.bc6a25.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.bc6a25.2: type = generic_interface_type @Foo.loc16 [concrete]
-// CHECK:STDOUT:   %Foo.generic.d3ea5a.2: %Foo.type.bc6a25.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.594: type = facet_type <@Foo.loc16, @Foo.loc16(%a)> [symbolic]
-// CHECK:STDOUT:   %Self.18d: %Foo.type.594 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Bar.type.3f06c8.1: type = generic_interface_type @Bar.1 [concrete]
-// CHECK:STDOUT:   %Bar.generic.b3011f.1: %Bar.type.3f06c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Bar.type.3f06c8.2: type = generic_interface_type @Bar.loc29 [concrete]
-// CHECK:STDOUT:   %Bar.generic.b3011f.2: %Bar.type.3f06c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Bar.type.5a4: type = facet_type <@Bar.loc29, @Bar.loc29(%a)> [symbolic]
-// CHECK:STDOUT:   %Self.7b8: %Bar.type.5a4 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Foo.type.bc6: type = generic_interface_type @Foo.1 [concrete]
+// CHECK:STDOUT:   %Foo.generic.d3e: %Foo.type.bc6 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.fa3: type = generic_interface_type @Foo.loc16 [concrete]
+// CHECK:STDOUT:   %Foo.generic.555: %Foo.type.fa3 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.65e: type = facet_type <@Foo.loc16, @Foo.loc16(%a)> [symbolic]
+// CHECK:STDOUT:   %Self.d38: %Foo.type.65e = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Bar.type.3f0: type = generic_interface_type @Bar.1 [concrete]
+// CHECK:STDOUT:   %Bar.generic.b30: %Bar.type.3f0 = struct_value () [concrete]
+// CHECK:STDOUT:   %Bar.type.c94: type = generic_interface_type @Bar.loc29 [concrete]
+// CHECK:STDOUT:   %Bar.generic.56f: %Bar.type.c94 = struct_value () [concrete]
+// CHECK:STDOUT:   %Bar.type.7b7: type = facet_type <@Bar.loc29, @Bar.loc29(%a)> [symbolic]
+// CHECK:STDOUT:   %Self.cb4: %Bar.type.7b7 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//two_file, C, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.D: type = import_ref Main//two_file, D, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.Foo: %Foo.type.bc6a25.1 = import_ref Main//two_file, Foo, loaded [concrete = constants.%Foo.generic.d3ea5a.1]
-// CHECK:STDOUT:   %Main.Bar: %Bar.type.3f06c8.1 = import_ref Main//two_file, Bar, loaded [concrete = constants.%Bar.generic.b3011f.1]
+// CHECK:STDOUT:   %Main.Foo: %Foo.type.bc6 = import_ref Main//two_file, Foo, loaded [concrete = constants.%Foo.generic.d3e]
+// CHECK:STDOUT:   %Main.Bar: %Bar.type.3f0 = import_ref Main//two_file, Bar, loaded [concrete = constants.%Bar.generic.b30]
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//two_file, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//two_file, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.99696d.1: %C = import_ref Main//two_file, loc7_16, loaded [symbolic = @Foo.1.%a (constants.%a)]
@@ -760,7 +760,7 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import.loc2_24.1 = import <none>
 // CHECK:STDOUT:   %default.import.loc2_24.2 = import <none>
-// CHECK:STDOUT:   %Foo.decl: %Foo.type.bc6a25.2 = interface_decl @Foo.loc16 [concrete = constants.%Foo.generic.d3ea5a.2] {
+// CHECK:STDOUT:   %Foo.decl: %Foo.type.fa3 = interface_decl @Foo.loc16 [concrete = constants.%Foo.generic.555] {
 // CHECK:STDOUT:     %a.patt.loc16_16.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc16_16.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc16: type = splice_block %C.ref [concrete = constants.%C] {
@@ -769,7 +769,7 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc16_16.2: %C = symbolic_binding a, 0 [symbolic = %a.loc16_16.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Bar.decl: %Bar.type.3f06c8.2 = interface_decl @Bar.loc29 [concrete = constants.%Bar.generic.b3011f.2] {
+// CHECK:STDOUT:   %Bar.decl: %Bar.type.c94 = interface_decl @Bar.loc29 [concrete = constants.%Bar.generic.56f] {
 // CHECK:STDOUT:     %a.patt.loc29_16.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc29_16.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc29: type = splice_block %D.ref [concrete = constants.%C] {
@@ -792,11 +792,11 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc16_16.1: %C = symbolic_binding a, 0 [symbolic = %a.loc16_16.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Foo.type: type = facet_type <@Foo.loc16, @Foo.loc16(%a.loc16_16.1)> [symbolic = %Foo.type (constants.%Foo.type.594)]
-// CHECK:STDOUT:   %Self.loc16_21.2: @Foo.loc16.%Foo.type (%Foo.type.594) = symbolic_binding Self, 1 [symbolic = %Self.loc16_21.2 (constants.%Self.18d)]
+// CHECK:STDOUT:   %Foo.type: type = facet_type <@Foo.loc16, @Foo.loc16(%a.loc16_16.1)> [symbolic = %Foo.type (constants.%Foo.type.65e)]
+// CHECK:STDOUT:   %Self.loc16_21.2: @Foo.loc16.%Foo.type (%Foo.type.65e) = symbolic_binding Self, 1 [symbolic = %Self.loc16_21.2 (constants.%Self.d38)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc16_21.1: @Foo.loc16.%Foo.type (%Foo.type.594) = symbolic_binding Self, 1 [symbolic = %Self.loc16_21.2 (constants.%Self.18d)]
+// CHECK:STDOUT:     %Self.loc16_21.1: @Foo.loc16.%Foo.type (%Foo.type.65e) = symbolic_binding Self, 1 [symbolic = %Self.loc16_21.2 (constants.%Self.d38)]
 // CHECK:STDOUT:     %Foo.WithSelf.decl = interface_with_self_decl @Foo.loc16 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -819,11 +819,11 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc29_16.1: %C = symbolic_binding a, 0 [symbolic = %a.loc29_16.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Bar.type: type = facet_type <@Bar.loc29, @Bar.loc29(%a.loc29_16.1)> [symbolic = %Bar.type (constants.%Bar.type.5a4)]
-// CHECK:STDOUT:   %Self.loc29_21.2: @Bar.loc29.%Bar.type (%Bar.type.5a4) = symbolic_binding Self, 1 [symbolic = %Self.loc29_21.2 (constants.%Self.7b8)]
+// CHECK:STDOUT:   %Bar.type: type = facet_type <@Bar.loc29, @Bar.loc29(%a.loc29_16.1)> [symbolic = %Bar.type (constants.%Bar.type.7b7)]
+// CHECK:STDOUT:   %Self.loc29_21.2: @Bar.loc29.%Bar.type (%Bar.type.7b7) = symbolic_binding Self, 1 [symbolic = %Self.loc29_21.2 (constants.%Self.cb4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc29_21.1: @Bar.loc29.%Bar.type (%Bar.type.5a4) = symbolic_binding Self, 1 [symbolic = %Self.loc29_21.2 (constants.%Self.7b8)]
+// CHECK:STDOUT:     %Self.loc29_21.1: @Bar.loc29.%Bar.type (%Bar.type.7b7) = symbolic_binding Self, 1 [symbolic = %Self.loc29_21.2 (constants.%Self.cb4)]
 // CHECK:STDOUT:     %Bar.WithSelf.decl = interface_with_self_decl @Bar.loc29 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -851,7 +851,7 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc16_16.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.WithSelf(constants.%a, constants.%Self.18d) {}
+// CHECK:STDOUT: specific @Foo.WithSelf(constants.%a, constants.%Self.d38) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Bar.1(constants.%a) {
 // CHECK:STDOUT:   %a.patt => constants.%a.patt
@@ -863,7 +863,7 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc29_16.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Bar.WithSelf(constants.%a, constants.%Self.7b8) {}
+// CHECK:STDOUT: specific @Bar.WithSelf(constants.%a, constants.%Self.cb4) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_name_mismatch.carbon = $fail_name_mismatch
 // CHECK:STDOUT:
@@ -1215,17 +1215,17 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.bc6a25.1: type = generic_interface_type @Foo.1 [concrete]
-// CHECK:STDOUT:   %Foo.generic.d3ea5a.1: %Foo.type.bc6a25.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.bc6a25.2: type = generic_interface_type @Foo.loc21 [concrete]
-// CHECK:STDOUT:   %Foo.generic.d3ea5a.2: %Foo.type.bc6a25.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.594: type = facet_type <@Foo.loc21, @Foo.loc21(%a)> [symbolic]
-// CHECK:STDOUT:   %Self: %Foo.type.594 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Foo.type.bc6: type = generic_interface_type @Foo.1 [concrete]
+// CHECK:STDOUT:   %Foo.generic.d3e: %Foo.type.bc6 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6de: type = generic_interface_type @Foo.loc21 [concrete]
+// CHECK:STDOUT:   %Foo.generic.ba1: %Foo.type.6de = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.a71: type = facet_type <@Foo.loc21, @Foo.loc21(%a)> [symbolic]
+// CHECK:STDOUT:   %Self: %Foo.type.a71 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//alias_two_file, C, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.Foo: %Foo.type.bc6a25.1 = import_ref Main//alias_two_file, Foo, loaded [concrete = constants.%Foo.generic.d3ea5a.1]
+// CHECK:STDOUT:   %Main.Foo: %Foo.type.bc6 = import_ref Main//alias_two_file, Foo, loaded [concrete = constants.%Foo.generic.d3e]
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//alias_two_file, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//alias_two_file, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.996: %C = import_ref Main//alias_two_file, loc6_16, loaded [symbolic = @Foo.1.%a (constants.%a)]
@@ -1241,7 +1241,7 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %default.import.loc2_30.2 = import <none>
 // CHECK:STDOUT:   %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
 // CHECK:STDOUT:   %D: type = alias_binding D, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %Foo.decl: %Foo.type.bc6a25.2 = interface_decl @Foo.loc21 [concrete = constants.%Foo.generic.d3ea5a.2] {
+// CHECK:STDOUT:   %Foo.decl: %Foo.type.6de = interface_decl @Foo.loc21 [concrete = constants.%Foo.generic.ba1] {
 // CHECK:STDOUT:     %a.patt.loc21_16.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc21_16.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc21: type = splice_block %D.ref [concrete = constants.%C] {
@@ -1264,11 +1264,11 @@ interface Foo(a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc21_16.1: %C = symbolic_binding a, 0 [symbolic = %a.loc21_16.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Foo.type: type = facet_type <@Foo.loc21, @Foo.loc21(%a.loc21_16.1)> [symbolic = %Foo.type (constants.%Foo.type.594)]
-// CHECK:STDOUT:   %Self.loc21_21.2: @Foo.loc21.%Foo.type (%Foo.type.594) = symbolic_binding Self, 1 [symbolic = %Self.loc21_21.2 (constants.%Self)]
+// CHECK:STDOUT:   %Foo.type: type = facet_type <@Foo.loc21, @Foo.loc21(%a.loc21_16.1)> [symbolic = %Foo.type (constants.%Foo.type.a71)]
+// CHECK:STDOUT:   %Self.loc21_21.2: @Foo.loc21.%Foo.type (%Foo.type.a71) = symbolic_binding Self, 1 [symbolic = %Self.loc21_21.2 (constants.%Self)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc21_21.1: @Foo.loc21.%Foo.type (%Foo.type.594) = symbolic_binding Self, 1 [symbolic = %Self.loc21_21.2 (constants.%Self)]
+// CHECK:STDOUT:     %Self.loc21_21.1: @Foo.loc21.%Foo.type (%Foo.type.a71) = symbolic_binding Self, 1 [symbolic = %Self.loc21_21.2 (constants.%Self)]
 // CHECK:STDOUT:     %Foo.WithSelf.decl = interface_with_self_decl @Foo.loc21 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:

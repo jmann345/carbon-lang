@@ -5230,22 +5230,12 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   const auto& name_scope =
       resolver.import_name_scopes().Get(inst.name_scope_id);
-  auto& local_scopes = resolver.local_name_scopes();
-  auto name_id = GetLocalNameId(resolver, name_scope.name_id());
-
-  // Only merge the source file's own package root with ours. If that file
-  // imported a library from our package, its closed namespace must stay
-  // separate so our private names don't affect it.
-  if (inst.name_scope_id == SemIR::NameScopeId::Package &&
-      name_id == local_scopes.Get(SemIR::NameScopeId::Package).name_id()) {
-    return ResolveResult::Done(
-        resolver.local_constant_values().Get(SemIR::Namespace::PackageInstId));
-  }
-
-  bool is_package = resolver.import_name_scopes().IsPackage(inst.name_scope_id);
+  // A package from a different file becomes a child of the package here, as it
+  // would be if it were imported.
   auto parent_scope_id =
-      is_package ? SemIR::NameScopeId::Package
-                 : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
+      resolver.import_name_scopes().IsPackage(inst.name_scope_id)
+          ? SemIR::NameScopeId::Package
+          : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
 
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
@@ -5258,14 +5248,14 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto inst_id =
       AddPlaceholderImportedInst(resolver, import_inst_id, namespace_decl);
 
+  auto name_id = GetLocalNameId(resolver, name_scope.name_id());
   namespace_decl.name_scope_id =
-      local_scopes.Add(inst_id, name_id, parent_scope_id);
-  auto& local_scope = local_scopes.Get(namespace_decl.name_scope_id);
-  // A closed child of the local package is itself an imported package.
-  // Ordinary namespaces inherit the closed state of their parent.
-  local_scope.set_is_closed_import(
-      is_package || (parent_scope_id.has_value() &&
-                     local_scopes.Get(parent_scope_id).is_closed_import()));
+      resolver.local_name_scopes().Add(inst_id, name_id, parent_scope_id);
+  auto& local_scope =
+      resolver.local_name_scopes().Get(namespace_decl.name_scope_id);
+  // Namespaces from this package are eagerly imported, so anything we load here
+  // must be a closed import.
+  local_scope.set_is_closed_import(true);
 
   // If this was a C++ namespace, connect it to the corresponding C++
   // declaration in this file.

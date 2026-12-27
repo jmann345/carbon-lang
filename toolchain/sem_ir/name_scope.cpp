@@ -12,6 +12,7 @@
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/impl.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/interface.h"
 #include "toolchain/sem_ir/named_constraint.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -171,25 +172,52 @@ auto NameScopeStore::GetScopeNameAndParent(NameScopeId scope_id) const
   return {NameId::None, scope.parent_scope_id()};
 }
 
-auto NameScopeStore::IsPrivateToLibrary(NameId name_id,
-                                        NameScopeId parent_scope_id) const
-    -> bool {
-  if (!name_id.has_value() || !parent_scope_id.has_value()) {
-    return false;
+auto NameScopeStore::GetPrivateLibrary(NameId name_id,
+                                       NameScopeId parent_scope_id,
+                                       InstId decl_id) const -> const File* {
+  if (!name_id.has_value()) {
+    return nullptr;
   }
-  if (IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-    return true;
-  }
-  NameScopeId scope_id = parent_scope_id;
-  while (scope_id.has_value() && !IsPackage(scope_id)) {
-    auto [parent_name_id, parent_parent_scope_id] =
-        GetScopeNameAndParent(scope_id);
-    if (IsPrivateWithinNamespace(parent_name_id, parent_parent_scope_id)) {
-      return true;
+  const auto* file = file_;
+  while (parent_scope_id.has_value()) {
+    const auto& scopes = file->name_scopes();
+    // A public signature can refer to a private class or interface absent
+    // from the importer's namespace. Check access with the name and scope
+    // IDs of its defining library.
+    if (decl_id.has_value() && scopes.InstIs<Namespace>(parent_scope_id) &&
+        file->insts().GetImportSource(decl_id).has_value()) {
+      auto [owner, id] = GetCanonicalFileAndInstId(file, decl_id);
+      if (owner != file) {
+        if (auto class_decl = owner->insts().TryGetAs<ClassDecl>(id)) {
+          const auto& cls = owner->classes().Get(class_decl->class_id);
+          file = owner;
+          name_id = cls.name_id;
+          parent_scope_id = cls.parent_scope_id;
+          decl_id = InstId::None;
+          continue;
+        }
+        if (auto iface_decl = owner->insts().TryGetAs<InterfaceDecl>(id)) {
+          const auto& iface = owner->interfaces().Get(iface_decl->interface_id);
+          file = owner;
+          name_id = iface.name_id;
+          parent_scope_id = iface.parent_scope_id;
+          decl_id = InstId::None;
+          continue;
+        }
+      }
     }
-    scope_id = parent_parent_scope_id;
+    if (scopes.IsPrivateWithinNamespace(name_id, parent_scope_id)) {
+      return file;
+    }
+    if (scopes.IsPackage(parent_scope_id)) {
+      break;
+    }
+    decl_id = scopes.Get(parent_scope_id).inst_id();
+    auto [name, parent] = scopes.GetScopeNameAndParent(parent_scope_id);
+    name_id = name;
+    parent_scope_id = parent;
   }
-  return false;
+  return nullptr;
 }
 
 }  // namespace Carbon::SemIR

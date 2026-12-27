@@ -87,10 +87,10 @@ fn Make() -> i32 {
 // CHECK:STDOUT:   %.loc32_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 0, !dbg !42
 // CHECK:STDOUT:   %.loc32_42.5.a = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 8, !dbg !42
 // CHECK:STDOUT:   %.loc32_51.6.b = getelementptr inbounds nuw i8, ptr %d.var, i64 16, !dbg !41
-// CHECK:STDOUT:   %.loc32_51.9.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
-// CHECK:STDOUT:   %.loc32_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.9.base, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc32_51.10.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc32_51.11.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.10.base, i64 0, !dbg !41
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @struct.b5e.loc32_51.8, i64 24, i1 false), !dbg !41
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.10.vptr, align 8, !dbg !41
+// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.11.vptr, align 8, !dbg !41
 // CHECK:STDOUT:   %Use.call.loc33_16 = call i32 @_CUse.Main(ptr %b.var), !dbg !46
 // CHECK:STDOUT:   %.loc33_24.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !48
 // CHECK:STDOUT:   %Use.call.loc33_26 = call i32 @_CUse.Main(ptr %.loc33_24.2.base), !dbg !49

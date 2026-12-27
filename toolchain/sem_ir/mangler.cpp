@@ -49,6 +49,19 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                               SemIR::NameScopeId name_scope_id,
                                               SemIR::SpecificId specific_id,
                                               char initial_prefix) -> void {
+  // The lexical scope of an impl need not contain Self or the interface.
+  // Include each private identity where its name is rendered.
+  auto mangle_impl_component = [&](const EntityWithParamsBase& entity,
+                                   SpecificId specific) {
+    MangleUnqualifiedName(os, entity, specific);
+    if (sem_ir().name_scopes().GetPrivateLibrary(entity.name_id,
+                                                 entity.parent_scope_id,
+                                                 entity.first_owning_decl_id)) {
+      os << ".";
+      MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
+    }
+  };
+
   // Maintain a stack of names for delayed rendering of interface impls.
   struct NameEntry {
     SemIR::NameScopeId name_scope_id;
@@ -116,7 +129,7 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .specific_id = class_type.specific_id,
                  .prefix = '.'});
 
-            MangleUnqualifiedName(os, class_info, class_type.specific_id);
+            mangle_impl_component(class_info, class_type.specific_id);
             break;
           }
           case SemIR::AutoType::Kind:
@@ -163,8 +176,8 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
         break;
       }
       case CARBON_KIND(SemIR::InterfaceDecl interface_decl): {
-        MangleUnqualifiedName(
-            os, sem_ir().interfaces().Get(interface_decl.interface_id),
+        mangle_impl_component(
+            sem_ir().interfaces().Get(interface_decl.interface_id),
             specific_id);
         break;
       }
@@ -320,8 +333,9 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
                                   SemIR::SpecificId::None, separator);
 
   if (!function.name_id.has_value() ||
-      sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
-                                                function.parent_scope_id)) {
+      sem_ir().name_scopes().GetPrivateLibrary(function.name_id,
+                                               function.parent_scope_id,
+                                               function.first_owning_decl_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
   }
@@ -400,8 +414,8 @@ auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
   MangleNameId(os, entity_name.name_id);
   MangleInverseQualifiedNameScope(os, entity_name.parent_scope_id);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(entity_name.name_id,
-                                                entity_name.parent_scope_id)) {
+  if (sem_ir().name_scopes().GetPrivateLibrary(entity_name.name_id,
+                                               entity_name.parent_scope_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), fingerprint_inst_id);
   }
@@ -416,8 +430,9 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
   MangleNameId(os, class_info.name_id);
   MangleInverseQualifiedNameScope(os, class_info.parent_scope_id);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(class_info.name_id,
-                                                class_info.parent_scope_id)) {
+  if (sem_ir().name_scopes().GetPrivateLibrary(
+          class_info.name_id, class_info.parent_scope_id,
+          class_info.first_owning_decl_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), class_info.first_decl_id());
   }

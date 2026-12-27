@@ -1048,10 +1048,11 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.9d2: type = fn_type_with_self_type %HasV.WithSelf.V.type.1b4, %.95b [symbolic]
 // CHECK:STDOUT:   %impl.elem0.f6f: %.9d2 = impl_witness_access %HasV.lookup_impl_witness.51a, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.a84: <specific function> = specific_impl_function %impl.elem0.f6f, @HasV.WithSelf.V(%.95b) [symbolic]
-// CHECK:STDOUT:   %.4dd: type = type_of_inst @F.%.loc23_30.4 [template]
-// CHECK:STDOUT:   %.269: %.4dd = splice_inst @F.%.loc23_30.4 [template]
+// CHECK:STDOUT:   %.4dd: type = type_of_inst @F.%.loc23_30.5 [template]
+// CHECK:STDOUT:   %.269: %.4dd = splice_inst @F.%.loc23_30.5 [template]
 // CHECK:STDOUT:   %require_complete.150: <witness> = require_complete_type %.4dd [template]
-// CHECK:STDOUT:   %.00b: %.4dd = splice_inst @F.%.loc23_30.7 [template]
+// CHECK:STDOUT:   %.00b: %.4dd = splice_inst @F.%.loc23_30.8 [template]
+// CHECK:STDOUT:   %.a50: %empty_tuple.type = splice_inst @F.%.loc23_30.10 [template]
 // CHECK:STDOUT:   %pattern_type.721: type = pattern_type %G [concrete]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %pack_type.ac9: type = pack_type %HasV.type, %int_2 [concrete]
@@ -1093,6 +1094,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.72d473.1: init %empty_tuple.type = splice_block %.5571c2.1 {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1168,12 +1173,14 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %HasV.lookup_impl_witness: <witness> = lookup_impl_witness %.loc22_60.2, @HasV [symbolic = %HasV.lookup_impl_witness (constants.%HasV.lookup_impl_witness.51a)]
 // CHECK:STDOUT:   %impl.elem0.loc23_26.2: @F.%.loc23_26 (%.9d2) = impl_witness_access %HasV.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc23_26.2 (constants.%impl.elem0.f6f)]
 // CHECK:STDOUT:   %specific_impl_fn.loc23_26.2: <specific function> = specific_impl_function %impl.elem0.loc23_26.2, @HasV.WithSelf.V(%.loc22_60.2) [symbolic = %specific_impl_fn.loc23_26.2 (constants.%specific_impl_fn.a84)]
-// CHECK:STDOUT:   %.loc23_30.4: <instruction> = call_action (%Consume.ref, %.loc23_16.2, %HasV.WithSelf.V.call), false [template]
-// CHECK:STDOUT:   %.loc23_30.5: type = type_of_inst %.loc23_30.4 [template = %.loc23_30.5 (constants.%.4dd)]
-// CHECK:STDOUT:   %.loc23_30.6: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.4 [template = %.loc23_30.6 (constants.%.269)]
-// CHECK:STDOUT:   %require_complete.loc23_30: <witness> = require_complete_type %.loc23_30.5 [template = %require_complete.loc23_30 (constants.%require_complete.150)]
-// CHECK:STDOUT:   %.loc23_30.7: <instruction> = convert_to_category_action %.loc23_30.2, discarded [template]
-// CHECK:STDOUT:   %.loc23_30.8: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.7 [template = %.loc23_30.8 (constants.%.00b)]
+// CHECK:STDOUT:   %.loc23_30.5: <instruction> = call_action (%Consume.ref, %.loc23_16.2, %HasV.WithSelf.V.call), false [template]
+// CHECK:STDOUT:   %.loc23_30.6: type = type_of_inst %.loc23_30.5 [template = %.loc23_30.6 (constants.%.4dd)]
+// CHECK:STDOUT:   %.loc23_30.7: @F.%.loc23_30.6 (%.4dd) = splice_inst %.loc23_30.5 [template = %.loc23_30.7 (constants.%.269)]
+// CHECK:STDOUT:   %require_complete.loc23_30: <witness> = require_complete_type %.loc23_30.6 [template = %require_complete.loc23_30 (constants.%require_complete.150)]
+// CHECK:STDOUT:   %.loc23_30.8: <instruction> = convert_to_category_action %.loc23_30.2, discarded [template]
+// CHECK:STDOUT:   %.loc23_30.9: @F.%.loc23_30.6 (%.4dd) = splice_inst %.loc23_30.8 [template = %.loc23_30.9 (constants.%.00b)]
+// CHECK:STDOUT:   %.loc23_30.10: <instruction> = destroy_temporaries_action (%.loc23_30.8, %.loc23_30.5, %n), invalid [template]
+// CHECK:STDOUT:   %.loc23_30.11: %empty_tuple.type = splice_inst %.loc23_30.10 [template = %.loc23_30.11 (constants.%.a50)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: @F.%U.loc22_16.1 (%U.67d), %x.param: @F.%pack_type.loc22_58 (%pack_type.2c3)) {
 // CHECK:STDOUT:   !entry:
@@ -1195,9 +1202,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %specific_impl_fn.loc23_26.1: <specific function> = specific_impl_function %impl.elem0.loc23_26.1, @HasV.WithSelf.V(constants.%.95b) [symbolic = %specific_impl_fn.loc23_26.2 (constants.%specific_impl_fn.a84)]
 // CHECK:STDOUT:       %bound_method.loc23_29: <bound method> = bound_method %.loc23_20.5, %specific_impl_fn.loc23_26.1
 // CHECK:STDOUT:       %HasV.WithSelf.V.call: init %i64 = call %bound_method.loc23_29(%.loc23_20.5)
-// CHECK:STDOUT:       %.loc23_30.1: type = type_of_inst %.loc23_30.4 [template = %.loc23_30.5 (constants.%.4dd)]
-// CHECK:STDOUT:       %.loc23_30.2: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.4 [template = %.loc23_30.6 (constants.%.269)]
-// CHECK:STDOUT:       %.loc23_30.3: @F.%.loc23_30.5 (%.4dd) = splice_inst %.loc23_30.7 [template = %.loc23_30.8 (constants.%.00b)]
+// CHECK:STDOUT:       %.loc23_30.1: type = type_of_inst %.loc23_30.5 [template = %.loc23_30.6 (constants.%.4dd)]
+// CHECK:STDOUT:       %.loc23_30.2: @F.%.loc23_30.6 (%.4dd) = splice_inst %.loc23_30.5 [template = %.loc23_30.7 (constants.%.269)]
+// CHECK:STDOUT:       %.loc23_30.3: @F.%.loc23_30.6 (%.4dd) = splice_inst %.loc23_30.8 [template = %.loc23_30.9 (constants.%.00b)]
+// CHECK:STDOUT:       %.loc23_30.4: %empty_tuple.type = splice_inst %.loc23_30.10 [template = %.loc23_30.11 (constants.%.a50)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -1260,12 +1268,14 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %HasV.lookup_impl_witness => constants.%HasV.lookup_impl_witness.284
 // CHECK:STDOUT:   %impl.elem0.loc23_26.2 => constants.%impl.elem0.3df
 // CHECK:STDOUT:   %specific_impl_fn.loc23_26.2 => constants.%specific_impl_fn.e36
-// CHECK:STDOUT:   %.loc23_30.4 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc23_30.5 => constants.%empty_tuple.type
-// CHECK:STDOUT:   %.loc23_30.6 => <not constant>
+// CHECK:STDOUT:   %.loc23_30.5 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc23_30.6 => constants.%empty_tuple.type
+// CHECK:STDOUT:   %.loc23_30.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc23_30 => constants.%complete_type.782
-// CHECK:STDOUT:   %.loc23_30.7 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc23_30.8 => <not constant>
+// CHECK:STDOUT:   %.loc23_30.8 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc23_30.9 => <not constant>
+// CHECK:STDOUT:   %.loc23_30.10 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc23_30.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- cpp_template_outer.carbon = $cpp_template_outer
@@ -1316,10 +1326,11 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.52a: type = type_of_inst @F.%size [template]
 // CHECK:STDOUT:   %.62b: %.52a = splice_inst @F.%size [template]
 // CHECK:STDOUT:   %One.specific_fn.611: <specific function> = specific_function %One, @One(%.1b8) [symbolic]
-// CHECK:STDOUT:   %.1ef: type = type_of_inst @F.%.loc11_46.4 [template]
-// CHECK:STDOUT:   %.8ce: %.1ef = splice_inst @F.%.loc11_46.4 [template]
+// CHECK:STDOUT:   %.1ef: type = type_of_inst @F.%.loc11_46.5 [template]
+// CHECK:STDOUT:   %.8ce: %.1ef = splice_inst @F.%.loc11_46.5 [template]
 // CHECK:STDOUT:   %require_complete.d1b: <witness> = require_complete_type %.1ef [template]
-// CHECK:STDOUT:   %.77b: %.1ef = splice_inst @F.%.loc11_46.7 [template]
+// CHECK:STDOUT:   %.77b: %.1ef = splice_inst @F.%.loc11_46.8 [template]
+// CHECK:STDOUT:   %.b12: %empty_tuple.type = splice_inst @F.%.loc11_46.10 [template]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
@@ -1368,6 +1379,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.4d1d36.1: init %empty_tuple.type = splice_block %.38f341.1 {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1451,12 +1466,14 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc11_28.3: type = type_of_inst %size [template = %.loc11_28.3 (constants.%.52a)]
 // CHECK:STDOUT:   %.loc11_28.4: @F.%.loc11_28.3 (%.52a) = splice_inst %size [template = %.loc11_28.4 (constants.%.62b)]
 // CHECK:STDOUT:   %One.specific_fn.loc11_35.2: <specific function> = specific_function constants.%One, @One(%.loc10_58.2) [symbolic = %One.specific_fn.loc11_35.2 (constants.%One.specific_fn.611)]
-// CHECK:STDOUT:   %.loc11_46.4: <instruction> = call_action (%Consume.ref, %.loc11_28.2, %One.call), false [template]
-// CHECK:STDOUT:   %.loc11_46.5: type = type_of_inst %.loc11_46.4 [template = %.loc11_46.5 (constants.%.1ef)]
-// CHECK:STDOUT:   %.loc11_46.6: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.4 [template = %.loc11_46.6 (constants.%.8ce)]
-// CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_46.5 [template = %require_complete.loc11 (constants.%require_complete.d1b)]
-// CHECK:STDOUT:   %.loc11_46.7: <instruction> = convert_to_category_action %.loc11_46.2, discarded [template]
-// CHECK:STDOUT:   %.loc11_46.8: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.7 [template = %.loc11_46.8 (constants.%.77b)]
+// CHECK:STDOUT:   %.loc11_46.5: <instruction> = call_action (%Consume.ref, %.loc11_28.2, %One.call), false [template]
+// CHECK:STDOUT:   %.loc11_46.6: type = type_of_inst %.loc11_46.5 [template = %.loc11_46.6 (constants.%.1ef)]
+// CHECK:STDOUT:   %.loc11_46.7: @F.%.loc11_46.6 (%.1ef) = splice_inst %.loc11_46.5 [template = %.loc11_46.7 (constants.%.8ce)]
+// CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_46.6 [template = %require_complete.loc11 (constants.%require_complete.d1b)]
+// CHECK:STDOUT:   %.loc11_46.8: <instruction> = convert_to_category_action %.loc11_46.2, discarded [template]
+// CHECK:STDOUT:   %.loc11_46.9: @F.%.loc11_46.6 (%.1ef) = splice_inst %.loc11_46.8 [template = %.loc11_46.9 (constants.%.77b)]
+// CHECK:STDOUT:   %.loc11_46.10: <instruction> = destroy_temporaries_action (%.loc11_46.8, %.loc11_46.5, %size, %.loc11_27.3), invalid [template]
+// CHECK:STDOUT:   %.loc11_46.11: %empty_tuple.type = splice_inst %.loc11_46.10 [template = %.loc11_46.11 (constants.%.b12)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: @F.%U.loc10_7.1 (%U), %x.param: @F.%pack_type.loc10_56 (%pack_type.d85)) {
 // CHECK:STDOUT:   !entry:
@@ -1478,9 +1495,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %.loc11_39.4: @F.%.loc10_58.2 (%.1b8) = pack_element %x.ref, %.loc11_39.1
 // CHECK:STDOUT:       %One.specific_fn.loc11_35.1: <specific function> = specific_function %One.ref, @One(constants.%.1b8) [symbolic = %One.specific_fn.loc11_35.2 (constants.%One.specific_fn.611)]
 // CHECK:STDOUT:       %One.call: init %i32.72395b.1 = call %One.specific_fn.loc11_35.1(%.loc11_39.4)
-// CHECK:STDOUT:       %.loc11_46.1: type = type_of_inst %.loc11_46.4 [template = %.loc11_46.5 (constants.%.1ef)]
-// CHECK:STDOUT:       %.loc11_46.2: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.4 [template = %.loc11_46.6 (constants.%.8ce)]
-// CHECK:STDOUT:       %.loc11_46.3: @F.%.loc11_46.5 (%.1ef) = splice_inst %.loc11_46.7 [template = %.loc11_46.8 (constants.%.77b)]
+// CHECK:STDOUT:       %.loc11_46.1: type = type_of_inst %.loc11_46.5 [template = %.loc11_46.6 (constants.%.1ef)]
+// CHECK:STDOUT:       %.loc11_46.2: @F.%.loc11_46.6 (%.1ef) = splice_inst %.loc11_46.5 [template = %.loc11_46.7 (constants.%.8ce)]
+// CHECK:STDOUT:       %.loc11_46.3: @F.%.loc11_46.6 (%.1ef) = splice_inst %.loc11_46.8 [template = %.loc11_46.9 (constants.%.77b)]
+// CHECK:STDOUT:       %.loc11_46.4: %empty_tuple.type = splice_inst %.loc11_46.10 [template = %.loc11_46.11 (constants.%.b12)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -1540,12 +1558,14 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc11_28.3 => constants.%const
 // CHECK:STDOUT:   %.loc11_28.4 => imports.%size.var
 // CHECK:STDOUT:   %One.specific_fn.loc11_35.2 => constants.%One.specific_fn.558
-// CHECK:STDOUT:   %.loc11_46.4 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc11_46.5 => constants.%empty_tuple.type
-// CHECK:STDOUT:   %.loc11_46.6 => <not constant>
+// CHECK:STDOUT:   %.loc11_46.5 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc11_46.6 => constants.%empty_tuple.type
+// CHECK:STDOUT:   %.loc11_46.7 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc11 => constants.%complete_type.782
-// CHECK:STDOUT:   %.loc11_46.7 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc11_46.8 => <not constant>
+// CHECK:STDOUT:   %.loc11_46.8 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc11_46.9 => <not constant>
+// CHECK:STDOUT:   %.loc11_46.10 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc11_46.11 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_caller.carbon = $generic_caller

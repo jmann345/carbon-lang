@@ -7,6 +7,7 @@
 
 #include "common/map.h"
 #include "toolchain/sem_ir/clang_decl.h"
+#include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 
@@ -432,10 +433,24 @@ class NameScopeStore {
   auto GetScopeNameAndParent(NameScopeId scope_id) const
       -> std::pair<NameId, NameScopeId>;
 
-  // Returns true if the entity is private to its library. This is the case if
-  // the entity or an enclosing scope is private within a namespace.
-  auto IsPrivateToLibrary(NameId name_id, NameScopeId parent_scope_id) const
-      -> bool;
+  struct ImportedTypeDecl {
+    const File* file;
+    const EntityWithParamsBase* entity;
+  };
+
+  // Returns the original class or interface and the file owning its IDs.
+  // Returns std::nullopt for a local declaration or an import that does not
+  // refer to a class or interface declaration.
+  auto GetImportedTypeDecl(InstId decl_id) const
+      -> std::optional<ImportedTypeDecl>;
+
+  // Return the library that owns a private namespace member or nullptr
+  // when no private owner is found. Follow imported class and interface
+  // declarations to their defining library. An imported interface member
+  // can instead have an InterfaceWithSelfDecl scope, which this walk
+  // does not follow. Its weak symbol can differ from the owner's.
+  auto GetPrivateLibrary(NameId name_id, NameScopeId parent_scope_id,
+                         InstId decl_id = InstId::None) const -> const File*;
 
   auto OutputYaml() const -> Yaml::OutputMapping {
     return values_.OutputYaml();

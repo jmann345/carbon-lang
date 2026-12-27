@@ -995,7 +995,6 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.912: type = pattern_type %Base [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
 // CHECK:STDOUT:   %struct_type.vptr.m1.m2: type = struct_type {.<vptr>: %ptr.454, .m1: %i32, .m2: %i32} [concrete]
@@ -1122,13 +1121,9 @@ class T2(G2: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.1(%self.param: ref %ptr.454) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.2(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.2(%self.param: ref %struct_type.vptr.m1.m2) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.4(%self.param: ref %struct_type.vptr.m1.m2) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.5(%self.param: ref %Base) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %Base) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- abstract_impl.carbon = $abstract_impl
 // CHECK:STDOUT:
@@ -1653,12 +1648,15 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Derived: type = class_type @Derived, @Derived(%T) [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %Base.c50: type = class_type @Base, @Base(%ptr.e8f) [symbolic]
+// CHECK:STDOUT:   %Base.F.type.d70: type = fn_type @Base.F, @Base(%ptr.e8f) [symbolic]
+// CHECK:STDOUT:   %Base.F.090: %Base.F.type.d70 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.b8f: type = pattern_type %Base.c50 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.03e: %pattern_type.b8f = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.418: %pattern_type.b8f = wrapper_binding_pattern self, %self.param_patt.03e [symbolic]
 // CHECK:STDOUT:   %pattern_type.4f4: type = pattern_type %ptr.e8f [symbolic]
 // CHECK:STDOUT:   %t.param_patt.47b: %pattern_type.4f4 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %t.patt.4bb685.1: %pattern_type.4f4 = wrapper_binding_pattern t, %t.param_patt.47b [symbolic]
+// CHECK:STDOUT:   %Base.F.specific_fn.0a3: <specific function> = specific_function %Base.F.090, @Base.F(%ptr.e8f) [symbolic]
 // CHECK:STDOUT:   %require_complete.d39: <witness> = require_complete_type %Base.c50 [symbolic]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Base.c50 [symbolic]
 // CHECK:STDOUT:   %pattern_type.8e7: type = pattern_type %Derived [symbolic]
@@ -1685,6 +1683,7 @@ class T2(G2: type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Derived.F.type.loc10_44.1: type = fn_type @Derived.F.loc10_44.1, @Derived(%T.loc7_16.1) [symbolic = %Derived.F.type.loc10_44.1 (constants.%Derived.F.type.c2528c.1)]
 // CHECK:STDOUT:   %Derived.F.loc10_44.1: @Derived.%Derived.F.type.loc10_44.1 (%Derived.F.type.c2528c.1) = struct_value () [symbolic = %Derived.F.loc10_44.1 (constants.%Derived.F.768a1f.1)]
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Derived.F.type.loc10_44.2: type = fn_type @Derived.F.loc10_44.2, @Derived(%T.loc7_16.1) [symbolic = %Derived.F.type.loc10_44.2 (constants.%Derived.F.type.c2528c.2)]
 // CHECK:STDOUT:   %Derived.F.loc10_44.2: @Derived.%Derived.F.type.loc10_44.2 (%Derived.F.type.c2528c.2) = struct_value () [symbolic = %Derived.F.loc10_44.2 (constants.%Derived.F.768a1f.2)]
 // CHECK:STDOUT:   <elided>
@@ -1711,6 +1710,7 @@ class T2(G2: type) {
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %t: @Derived.F.loc10_44.1.%ptr.loc10_41.1 (%ptr.e8f) = wrapper_binding t, %t.param
 // CHECK:STDOUT:     }
+// CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %Derived.F.decl.loc10_44.2: @Derived.%Derived.F.type.loc10_44.2 (%Derived.F.type.c2528c.2) = fn_decl @Derived.F.loc10_44.2 [symbolic = @Derived.%Derived.F.loc10_44.2 (constants.%Derived.F.768a1f.2)] {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     } {
@@ -1796,6 +1796,9 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Derived.elem => constants.%Derived.elem
 // CHECK:STDOUT:   %Derived.F.type.loc10_44.1 => constants.%Derived.F.type.c2528c.1
 // CHECK:STDOUT:   %Derived.F.loc10_44.1 => constants.%Derived.F.768a1f.1
+// CHECK:STDOUT:   %Base.F.type => constants.%Base.F.type.d70
+// CHECK:STDOUT:   %Base.F => constants.%Base.F.090
+// CHECK:STDOUT:   %Base.F.specific_fn.loc12_1.2 => constants.%Base.F.specific_fn.0a3
 // CHECK:STDOUT:   %Derived.F.type.loc10_44.2 => constants.%Derived.F.type.c2528c.2
 // CHECK:STDOUT:   %Derived.F.loc10_44.2 => constants.%Derived.F.768a1f.2
 // CHECK:STDOUT:   %Derived.F.specific_fn.loc12_1.2 => constants.%Derived.F.specific_fn.75d496.1

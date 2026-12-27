@@ -38,6 +38,12 @@ auto SetClassSelfType(Context& context, SemIR::ClassId class_id) -> void;
 auto StartClassDefinition(Context& context, SemIR::Class& class_info,
                           SemIR::InstId definition_id) -> void;
 
+// Loads a class's vtable, following imports. Returns None if the class has
+// no vtable or the table could not be resolved.
+auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
+                     SemIR::SpecificId specific_id = SemIR::SpecificId::None)
+    -> SemIR::VtableId;
+
 // Computes the object representation for a fully defined class.
 auto ComputeClassObjectRepr(Context& context, Parse::ClassDefinitionId node_id,
                             SemIR::ClassId class_id,

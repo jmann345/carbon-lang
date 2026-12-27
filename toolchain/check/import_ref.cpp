@@ -3707,6 +3707,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
         GetLocalConstantId(resolver, vtable_entry_id));
   }
 
+  auto introducers =
+      GetLocalBlockImportRefInfo(resolver, import_vtable.carbon_introducers_id);
+
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3728,6 +3731,31 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
             : resolver.local_constant_values().GetInstIdIfValid(const_id));
   }
 
+  // An override changes the dispatch target but keeps the introducing
+  // function. Import the latter independently, preserving physical indices.
+  auto introducers_id = SemIR::InstBlockId::None;
+  if (introducers) {
+    CARBON_CHECK(introducers->size() == virtual_functions.size());
+    llvm::SmallVector<SemIR::InstId> local_introducers;
+    local_introducers.reserve(introducers->size());
+    for (const auto& info : *introducers) {
+      auto id = resolver.local_constant_values().GetInstIdIfValid(
+          info.local_const_id);
+      if (id.has_value() && info.local_const_id.is_symbolic()) {
+        // Keep the attached specific, as for symbolic entries above.
+        id = AddLoadedImportRef(resolver, info);
+      } else if (id.has_value() &&
+                 resolver.local_insts().Is<SemIR::StructValue>(id)) {
+        // A FunctionDecl's constant is its empty function value.
+        auto type_id = resolver.local_insts().Get(id).type_id();
+        auto fn = resolver.local_types().GetAs<SemIR::FunctionType>(type_id);
+        id = resolver.local_functions().Get(fn.function_id).first_decl_id();
+      }
+      local_introducers.push_back(id);
+    }
+    introducers_id = resolver.local_inst_blocks().Add(local_introducers);
+  }
+
   auto class_id = SemIR::ClassId::None;
   if (class_const_inst.Is<SemIR::ClassType>()) {
     class_id = class_const_inst.As<SemIR::ClassType>().class_id;
@@ -3742,6 +3770,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       {{.class_id = class_id,
         .virtual_functions_id =
             resolver.local_inst_blocks().Add(lazy_virtual_functions),
+        .carbon_introducers_id = introducers_id,
         .carbon_native_vtable = import_vtable.carbon_native_vtable}});
 
   return ResolveResult::Deduplicated<SemIR::VtableDecl>(
@@ -5266,10 +5295,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.import_name_scopes().Get(inst.name_scope_id);
   // A package from a different file becomes a child of the package here, as it
   // would be if it were imported.
+  bool is_package = resolver.import_name_scopes().IsPackage(inst.name_scope_id);
   auto parent_scope_id =
-      resolver.import_name_scopes().IsPackage(inst.name_scope_id)
-          ? SemIR::NameScopeId::Package
-          : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
+      is_package ? SemIR::NameScopeId::Package
+                 : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
 
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
@@ -5287,9 +5316,18 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.local_name_scopes().Add(inst_id, name_id, parent_scope_id);
   auto& local_scope =
       resolver.local_name_scopes().Get(namespace_decl.name_scope_id);
-  // Namespaces from this package are eagerly imported, so anything we load here
-  // must be a closed import.
-  local_scope.set_is_closed_import(true);
+  // Namespaces from this package are eagerly imported from the libraries that
+  // this file imports, so a namespace loaded here is a closed import: a
+  // package, or a namespace in one. A namespace of this package that only an
+  // indirectly imported library declares is the exception. It is loaded here
+  // too, as a child of this package, and is not a package, so it is not a
+  // closed import: that would make it look like an imported package to
+  // `IsPackage` and to mangling, which would then leave out the name of this
+  // package. A namespace nested in it keeps the flag; nothing finds these
+  // scopes by name lookup, and only a child of this package can look like a
+  // package.
+  local_scope.set_is_closed_import(
+      is_package || parent_scope_id != SemIR::NameScopeId::Package);
 
   // If this was a C++ namespace, connect it to the corresponding C++
   // declaration in this file.

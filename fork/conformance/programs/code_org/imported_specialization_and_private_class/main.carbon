@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: OUTPUT-MISMATCH a private class in the caller changes which destructor runs for an indirectly imported specialization
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   207

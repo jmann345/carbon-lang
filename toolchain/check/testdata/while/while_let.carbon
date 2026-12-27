@@ -758,8 +758,8 @@ fn F() {
 // CHECK:STDOUT:   %cur.var_patt: %pattern_type.d94 = var_pattern %cur.patt [concrete]
 // CHECK:STDOUT:   %x.patt.b20: %pattern_type.d94 = ref_binding_pattern x [concrete]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
-// CHECK:STDOUT:   %.9b5: %pattern_type.6e0 = tuple_pattern (%x.patt.b20) [concrete]
-// CHECK:STDOUT:   %.var_patt: %pattern_type.6e0 = var_pattern %.9b5 [concrete]
+// CHECK:STDOUT:   %.9b5d: %pattern_type.6e0 = tuple_pattern (%x.patt.b20) [concrete]
+// CHECK:STDOUT:   %.var_patt: %pattern_type.6e0 = var_pattern %.9b5d [concrete]
 // CHECK:STDOUT:   %EqWith.type.ddb: type = facet_type <@EqWith, @EqWith(%u1)> [concrete]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.type.4f4: type = fn_type @UInt.as.EqWith.impl.Equal.1, @UInt.as.EqWith.impl.dc4(%N, %M) [symbolic]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.ea9: %UInt.as.EqWith.impl.Equal.type.4f4 = struct_value () [symbolic]
@@ -846,7 +846,7 @@ fn F() {
 // CHECK:STDOUT:   %.loc19_38.2: ref %OptInt = temporary %.loc19_38.1, %Next.call
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = ref_binding_pattern x [concrete = constants.%x.patt.b20]
-// CHECK:STDOUT:     %.loc19_21: %pattern_type.6e0 = tuple_pattern (%x.patt) [concrete = constants.%.9b5]
+// CHECK:STDOUT:     %.loc19_21: %pattern_type.6e0 = tuple_pattern (%x.patt) [concrete = constants.%.9b5d]
 // CHECK:STDOUT:     %.var_patt: %pattern_type.6e0 = var_pattern %.loc19_21 [concrete = constants.%.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]

@@ -93,6 +93,48 @@ fn Nested(s: {.o: {.c: C*}, .t: (C*,)}) -> {.o: {.c: C*}, .t: (C*,)} {
 }
 //@dump-sem-ir-end
 
+// --- init_from_value_user_impl.carbon
+library "[[@TEST_NAME]]";
+
+// A variable that starts from a value of a struct type with its own `impl` of
+// `Core.Copy` is copied by that impl, not field by field.
+class C {}
+
+impl {.c: C*} as Core.Copy {
+  fn Op(self) -> {.c: C*} { return {.c = self.c}; }
+}
+
+//@dump-sem-ir-begin
+fn InitFromValue(s: {.c: C*}) -> C* {
+  var t: {.c: C*} = s;
+  return t.c;
+}
+//@dump-sem-ir-end
+
+// --- todo_user_impl_after_value_copy.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: `Early` copies `{.c: C*}` field by field, and the `impl` declared
+// after it would change that copy, so the `impl` should be diagnosed as in
+// `fail_user_impl_after_use`. When the program declares no earlier `impl` of
+// `Core.Copy` for a struct type, the copy does no impl lookup and nothing is
+// diagnosed, while `Late` uses the `impl`.
+class C {}
+
+fn Early(s: {.c: C*}) -> C* {
+  var t: {.c: C*} = s;
+  return t.c;
+}
+
+impl {.c: C*} as Core.Copy {
+  fn Op(self) -> {.c: C*} { return {.c = self.c}; }
+}
+
+fn Late(s: {.c: C*}) -> C* {
+  var t: {.c: C*} = s;
+  return t.c;
+}
+
 // --- fail_user_impl_after_use.carbon
 library "[[@TEST_NAME]]";
 
@@ -709,4 +751,102 @@ fn F(s: {.n: NoCopy, .k: i32}) {
 // CHECK:STDOUT:   %.loc19_15.9: init %struct_type.o.t = converted %.loc19_15.3, %.loc19_15.8
 // CHECK:STDOUT:   return %.loc19_15.9 to %return.param
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- init_from_value_user_impl.carbon = $init_from_value_user_impl
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %ptr.6b6: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %struct_type.c: type = struct_type {.c: %ptr.6b6} [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.c8d: <witness> = impl_witness @struct_type.c.as.Copy.impl.%Copy.impl_witness_table [concrete]
+// CHECK:STDOUT:   %pattern_type.815: type = pattern_type %struct_type.c [concrete]
+// CHECK:STDOUT:   %struct_type.c.as.Copy.impl.Op.type: type = fn_type @struct_type.c.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %struct_type.c.as.Copy.impl.Op: %struct_type.c.as.Copy.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.4dc: %Copy.type = facet_value %struct_type.c, (%Copy.impl_witness.c8d) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.9bb: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.4dc) [concrete]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.00a: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.229: %ptr.as.Copy.impl.Op.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.bb1: <witness> = impl_witness imports.%Copy.impl_witness_table.39f, @ptr.as.Copy.impl(%C) [concrete]
+// CHECK:STDOUT:   %Copy.facet.26c: %Copy.type = facet_value %ptr.6b6, (%Copy.impl_witness.bb1) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.052: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.26c) [concrete]
+// CHECK:STDOUT:   %.7f0: type = fn_type_with_self_type %Copy.WithSelf.Op.type.052, %Copy.facet.26c [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.9ee: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%C) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.5ae: %ptr.as.Copy.impl.Op.type.9ee = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.fcb: type = pattern_type %ptr.6b6 [concrete]
+// CHECK:STDOUT:   %.8fa: Core.Form = init_form %ptr.6b6 [concrete]
+// CHECK:STDOUT:   %return.param_patt.ada: %pattern_type.fcb = out_param_pattern [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.5ae, @ptr.as.Copy.impl.Op(%C) [concrete]
+// CHECK:STDOUT:   %s.param_patt: %pattern_type.815 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %s.patt: %pattern_type.815 = wrapper_binding_pattern s, %s.param_patt [concrete]
+// CHECK:STDOUT:   %return.patt.783: %pattern_type.fcb = return_slot_pattern %return.param_patt.ada, %ptr.6b6 [concrete]
+// CHECK:STDOUT:   %InitFromValue.type: type = fn_type @InitFromValue [concrete]
+// CHECK:STDOUT:   %InitFromValue: %InitFromValue.type = struct_value () [concrete]
+// CHECK:STDOUT:   %t.patt: %pattern_type.815 = ref_binding_pattern t [concrete]
+// CHECK:STDOUT:   %t.var_patt: %pattern_type.815 = var_pattern %t.patt [concrete]
+// CHECK:STDOUT:   %.fab: type = fn_type_with_self_type %Copy.WithSelf.Op.type.9bb, %Copy.facet.4dc [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.3180: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.3180), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %InitFromValue.decl: %InitFromValue.type = fn_decl @InitFromValue [concrete = constants.%InitFromValue] {
+// CHECK:STDOUT:     %s.param_patt: %pattern_type.815 = value_param_pattern [concrete = constants.%s.param_patt]
+// CHECK:STDOUT:     %s.patt: %pattern_type.815 = wrapper_binding_pattern s, %s.param_patt [concrete = constants.%s.patt]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.fcb = out_param_pattern [concrete = constants.%return.param_patt.ada]
+// CHECK:STDOUT:     %return.patt: %pattern_type.fcb = return_slot_pattern %return.param_patt, %ptr.loc12_35 [concrete = constants.%return.patt.783]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %C.ref.loc12_34: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %ptr.loc12_35: type = ptr_type %C.ref.loc12_34 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:     %.loc12_35: Core.Form = init_form %ptr.loc12_35 [concrete = constants.%.8fa]
+// CHECK:STDOUT:     %s.param: %struct_type.c = value_param call_param0
+// CHECK:STDOUT:     %.loc12_28: type = splice_block %struct_type.c.loc12 [concrete = constants.%struct_type.c] {
+// CHECK:STDOUT:       %C.ref.loc12_26: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:       %ptr.loc12_27: type = ptr_type %C.ref.loc12_26 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:       %struct_type.c.loc12: type = struct_type {.c: %ptr.6b6} [concrete = constants.%struct_type.c]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %s: %struct_type.c = wrapper_binding s, %s.param
+// CHECK:STDOUT:     %return.param: ref %ptr.6b6 = out_param call_param1
+// CHECK:STDOUT:     %return: ref %ptr.6b6 = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @InitFromValue(%s.param: %struct_type.c) -> out %return.param: %ptr.6b6 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %t.var: ref %struct_type.c = var_storage %t.var_patt
+// CHECK:STDOUT:   %s.ref: %struct_type.c = name_ref s, %s
+// CHECK:STDOUT:   %impl.elem0.loc13: %.fab = impl_witness_access constants.%Copy.impl_witness.c8d, element0 [concrete = constants.%struct_type.c.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc13: <bound method> = bound_method %s.ref, %impl.elem0.loc13
+// CHECK:STDOUT:   %struct_type.c.as.Copy.impl.Op.call: init %struct_type.c = call %bound_method.loc13(%s.ref)
+// CHECK:STDOUT:   %.loc13_3: init %struct_type.c = converted %s.ref, %struct_type.c.as.Copy.impl.Op.call
+// CHECK:STDOUT:   assign %t.var, %.loc13_3
+// CHECK:STDOUT:   %.loc13_17: type = splice_block %struct_type.c.loc13 [concrete = constants.%struct_type.c] {
+// CHECK:STDOUT:     %C.ref.loc13: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %ptr.loc13: type = ptr_type %C.ref.loc13 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:     %struct_type.c.loc13: type = struct_type {.c: %ptr.6b6} [concrete = constants.%struct_type.c]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %t: ref %struct_type.c = wrapper_binding t, %t.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %t.patt: %pattern_type.815 = ref_binding_pattern t [concrete = constants.%t.patt]
+// CHECK:STDOUT:     %t.var_patt: %pattern_type.815 = var_pattern %t.patt [concrete = constants.%t.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %t.ref: ref %struct_type.c = name_ref t, %t
+// CHECK:STDOUT:   %.loc14_11.1: ref %ptr.6b6 = struct_access %t.ref, element0
+// CHECK:STDOUT:   %.loc14_11.2: %ptr.6b6 = acquire_value %.loc14_11.1
+// CHECK:STDOUT:   %impl.elem0.loc14: %.7f0 = impl_witness_access constants.%Copy.impl_witness.bb1, element0 [concrete = constants.%ptr.as.Copy.impl.Op.5ae]
+// CHECK:STDOUT:   %bound_method.loc14_11.1: <bound method> = bound_method %.loc14_11.2, %impl.elem0.loc14
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc14, @ptr.as.Copy.impl.Op(constants.%C) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc14_11.2: <bound method> = bound_method %.loc14_11.2, %specific_fn
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.call: init %ptr.6b6 = call %bound_method.loc14_11.2(%.loc14_11.2)
+// CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.1(%self.param: ref %ptr.6b6) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.2(%self.param: ref %struct_type.c) = "no_op";
 // CHECK:STDOUT:

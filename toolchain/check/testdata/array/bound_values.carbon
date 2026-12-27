@@ -66,6 +66,24 @@ impl Count as Core.ImplicitAs(Core.IntLiteral) {
 // CHECK:STDERR:
 alias A = array(i32, (7 as i32) as Count);
 
+// --- fail_generic_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+// The constraint promises a conversion, but doesn't promise that it can be
+// evaluated at compile time. A type with a runtime conversion satisfies it.
+class Slow { adapt {}; }
+impl Slow as Core.ImplicitAs(Core.IntLiteral) {
+  fn Convert(unused self) -> Core.IntLiteral { return 2; }
+}
+
+fn Add[T: Core.ImplicitAs(Core.IntLiteral)](
+    generic width: T, values: array(i32, width)) -> i32 {
+  return values[0] + values[1];
+}
+
+fn Use() -> i32 { return Add({} as Slow, (20, 22)); }
+
 // --- fail_negative.carbon
 
 library "[[@TEST_NAME]]";

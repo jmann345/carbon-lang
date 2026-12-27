@@ -157,6 +157,33 @@ fn Late(s: {.c: C*}) -> C* {
   return t.c;
 }
 
+// --- todo_user_impl_after_generic_use.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: `Late` forms the specific `G(i32)`, which copies `{.a: i32, .g: Tag}`
+// by the `impl` declared after it, while `Early` copies the same type field by
+// field. The `impl` matches a query made before it, so it should be diagnosed
+// as in `fail_user_impl_after_use`.
+class Tag {}
+
+impl Tag as Core.Copy {
+  fn Op(unused self) -> Tag { return {}; }
+}
+
+fn G[T: Core.Copy & Core.Destroy](s: {.a: T, .g: Tag}) {
+  var unused t: {.a: T, .g: Tag} = s;
+}
+
+fn Early(s: {.a: i32, .g: Tag}) {
+  var unused t: {.a: i32, .g: Tag} = s;
+}
+
+fn Late(s: {.a: i32, .g: Tag}) { G(s); }
+
+impl forall [T: Core.Copy] {.a: T, .g: Tag} as Core.Copy {
+  fn Op(self) -> {.a: T, .g: Tag} { return {.a = self.a, .g = {}}; }
+}
+
 // --- fail_user_impl_after_use.carbon
 library "[[@TEST_NAME]]";
 

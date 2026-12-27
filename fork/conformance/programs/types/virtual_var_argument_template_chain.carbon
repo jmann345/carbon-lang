@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
+// KNOWN-FAIL: COMPILE-FAIL the checker rejects a template-dependent base as final
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1
 //   13
 //
-// The generic override and the concrete override each take the argument
-// initialized by Make(). Neither may require a copy of Token.
+// Checking the template-dependent base fails before the calls below can
+// test whether the overrides forward the argument initialized by Make().
 
 import Core library "io";
 

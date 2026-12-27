@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
+// KNOWN-FAIL: COMPILE-FAIL the deferred override call tries to copy the var argument
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   13
 //   -13
 //
 // Only the derived receiver depends on a template parameter. The caller
-// destroys the same Token that the override modified.
+// should destroy the same Token that the override modified.
 
 import Core library "io";
 

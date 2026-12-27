@@ -78,7 +78,7 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: @_ZTV1C = linkonce_odr dso_local constant { [3 x ptr], [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI1C, ptr @_ZN2B11fEv], [3 x ptr] [ptr inttoptr (i64 -8 to ptr), ptr @_ZTI1C, ptr @_ZN2B21gEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTV2B2 = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI2B2, ptr @_ZN2B21gEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTV2B1 = linkonce_odr dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI2B1, ptr @_ZN2B11fEv] }, comdat, align 8
-// CHECK:STDOUT: @_ZTVN6Carbon4Main1DE = linkonce_odr dso_local constant { [4 x ptr], [3 x ptr] } { [4 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1DE, ptr @_ZN6Carbon4Main1D1fEv, ptr @_ZNK6Carbon4Main1D1HEv], [3 x ptr] [ptr inttoptr (i64 -8 to ptr), ptr @_ZTIN6Carbon4Main1DE, ptr @_ZN2B21gEv] }, comdat, align 8
+// CHECK:STDOUT: @_ZTVN6Carbon4Main1DE = linkonce_odr dso_local constant { [5 x ptr], [3 x ptr] } { [5 x ptr] [ptr null, ptr @_ZTIN6Carbon4Main1DE, ptr @_ZN6Carbon4Main1D1fEv, ptr @_ZNK6Carbon4Main1D1HEv, ptr @"_CH.D.Main:carbon_entry"], [3 x ptr] [ptr inttoptr (i64 -8 to ptr), ptr @_ZTIN6Carbon4Main1DE, ptr @_ZN2B21gEv] }, comdat, align 8
 // CHECK:STDOUT: @_ZTI1C = linkonce_odr dso_local constant { ptr, ptr, i32, i32, ptr, i64, ptr, i64 } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv121__vmi_class_type_infoE, i64 16), ptr @_ZTS1C, i32 0, i32 2, ptr @_ZTI2B1, i64 2, ptr @_ZTI2B2, i64 2050 }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN10__cxxabiv121__vmi_class_type_infoE = external global [0 x ptr]
 // CHECK:STDOUT: @_ZTS1C = linkonce_odr dso_local constant [3 x i8] c"1C\00", comdat, align 1
@@ -95,7 +95,7 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN2B11fEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #0 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !83
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !88
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret i32 1
 // CHECK:STDOUT: }
@@ -104,7 +104,7 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN2B21gEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #0 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !85
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !90
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret i32 2
 // CHECK:STDOUT: }
@@ -150,26 +150,46 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallF.Main(ptr %d) #1 !dbg !63 {
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main1D1HEv.carbon_thunk.r(ptr noundef nonnull align 8 dereferenceable(16) %this) #4 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !68
-// CHECK:STDOUT:   %.loc12_11.3.base = getelementptr inbounds nuw i8, ptr %.loc12_11.2.base, i64 0, !dbg !68
-// CHECK:STDOUT:   %B1.f.call.vtable = load ptr, ptr %.loc12_11.3.base, align 8, !dbg !68
-// CHECK:STDOUT:   %B1.f.call = getelementptr i8, ptr %B1.f.call.vtable, i64 0, !dbg !68
-// CHECK:STDOUT:   %B1.f.call.memptr.virtualfn = load ptr, ptr %B1.f.call, align 8, !dbg !68
-// CHECK:STDOUT:   %B1.f.call1 = call i32 %B1.f.call.memptr.virtualfn(ptr %.loc12_11.3.base), !dbg !68
-// CHECK:STDOUT:   ret i32 %B1.f.call1, !dbg !69
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !92
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !92, !nonnull !97, !align !98
+// CHECK:STDOUT:   %vtable = load ptr, ptr %0, align 8, !tbaa !100
+// CHECK:STDOUT:   %vfn = getelementptr inbounds i8, ptr %vtable, i64 8
+// CHECK:STDOUT:   %1 = load ptr, ptr %vfn, align 8
+// CHECK:STDOUT:   %call = call noundef i32 %1(ptr noundef nonnull align 8 dereferenceable(16) %0)
+// CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallH.Main(ptr %d) #1 !dbg !71 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CH.D.Main:carbon_entry"(ptr %self) #1 !dbg !63 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %D.H.call.vtable = load ptr, ptr %d, align 8, !dbg !76
-// CHECK:STDOUT:   %D.H.call = getelementptr i8, ptr %D.H.call.vtable, i64 8, !dbg !76
-// CHECK:STDOUT:   %D.H.call.memptr.virtualfn = load ptr, ptr %D.H.call, align 8, !dbg !76
-// CHECK:STDOUT:   %D.H.call1 = call i32 %D.H.call.memptr.virtualfn(ptr %d), !dbg !76
-// CHECK:STDOUT:   ret i32 %D.H.call1, !dbg !77
+// CHECK:STDOUT:   %H__carbon_thunk.call = call i32 @_ZNK6Carbon4Main1D1HEv.carbon_thunk.r(ptr %self), !dbg !65
+// CHECK:STDOUT:   ret i32 %H__carbon_thunk.call, !dbg !65
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallF.Main(ptr %d) #1 !dbg !68 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !73
+// CHECK:STDOUT:   %.loc12_11.3.base = getelementptr inbounds nuw i8, ptr %.loc12_11.2.base, i64 0, !dbg !73
+// CHECK:STDOUT:   %B1.f.call.vtable = load ptr, ptr %.loc12_11.3.base, align 8, !dbg !73
+// CHECK:STDOUT:   %B1.f.call = getelementptr i8, ptr %B1.f.call.vtable, i64 0, !dbg !73
+// CHECK:STDOUT:   %B1.f.call.memptr.virtualfn = load ptr, ptr %B1.f.call, align 8, !dbg !73
+// CHECK:STDOUT:   %B1.f.call1 = call i32 %B1.f.call.memptr.virtualfn(ptr %.loc12_11.3.base), !dbg !73
+// CHECK:STDOUT:   ret i32 %B1.f.call1, !dbg !74
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallH.Main(ptr %d) #1 !dbg !76 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %D.H.call.vtable = load ptr, ptr %d, align 8, !dbg !81
+// CHECK:STDOUT:   %D.H.call = getelementptr i8, ptr %D.H.call.vtable, i64 16, !dbg !81
+// CHECK:STDOUT:   %D.H.call.memptr.virtualfn = load ptr, ptr %D.H.call, align 8, !dbg !81
+// CHECK:STDOUT:   %D.H.call1 = call i32 %D.H.call.memptr.virtualfn(ptr %d), !dbg !81
+// CHECK:STDOUT:   ret i32 %D.H.call1, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -177,7 +197,7 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !87
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !92
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_Cf:cpp_thunk.D.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
@@ -189,7 +209,7 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !87
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !92
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_CH:cpp_thunk.D.Main"(ptr noundef nonnull align 8 dereferenceable(16) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
@@ -209,8 +229,8 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: attributes #4 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
-// CHECK:STDOUT: !llvm.module.flags = !{!93, !94, !95, !96, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!98}
+// CHECK:STDOUT: !llvm.module.flags = !{!102, !103, !104, !105, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!107}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -250,30 +270,38 @@ fn CallH(d: D*) -> i32 {
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 2, scope: !58, type: !22)
 // CHECK:STDOUT: !61 = !DILocation(line: 8, column: 3, scope: !58)
 // CHECK:STDOUT: !62 = !{!59, !60}
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !20, line: 11, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !70)
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "H", scope: null, file: !20, line: 8, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !67)
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !23)
-// CHECK:STDOUT: !68 = !DILocation(line: 12, column: 10, scope: !63)
-// CHECK:STDOUT: !69 = !DILocation(line: 12, column: 3, scope: !63)
-// CHECK:STDOUT: !70 = !{!64}
-// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "CallH", linkageName: "_CCallH.Main", scope: null, file: !20, line: 15, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !78)
-// CHECK:STDOUT: !72 = !DILocalVariable(arg: 1, scope: !71, type: !23)
-// CHECK:STDOUT: !76 = !DILocation(line: 16, column: 10, scope: !71)
-// CHECK:STDOUT: !77 = !DILocation(line: 16, column: 3, scope: !71)
-// CHECK:STDOUT: !78 = !{!72}
-// CHECK:STDOUT: !79 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !80 = !{!"omnipotent char", !79, i64 0}
-// CHECK:STDOUT: !81 = !{!"any pointer", !80, i64 0}
-// CHECK:STDOUT: !82 = !{!"p1 _ZTS2B1", !81, i64 0}
-// CHECK:STDOUT: !83 = !{!82, !82, i64 0}
-// CHECK:STDOUT: !84 = !{!"p1 _ZTS2B2", !81, i64 0}
-// CHECK:STDOUT: !85 = !{!84, !84, i64 0}
-// CHECK:STDOUT: !86 = !{!"p1 _ZTSN6Carbon4Main1DE", !81, i64 0}
-// CHECK:STDOUT: !87 = !{!86, !86, i64 0}
-// CHECK:STDOUT: !92 = !{!"int", !80, i64 0}
-// CHECK:STDOUT: !93 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !94 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !95 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !96 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !97 = !{!"__libc_errno", !92, i64 0}
-// CHECK:STDOUT: !98 = !{!97, !92, i64 0}
+// CHECK:STDOUT: !65 = !DILocation(line: 8, column: 3, scope: !63)
+// CHECK:STDOUT: !67 = !{!64}
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !20, line: 11, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !75)
+// CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !23)
+// CHECK:STDOUT: !73 = !DILocation(line: 12, column: 10, scope: !68)
+// CHECK:STDOUT: !74 = !DILocation(line: 12, column: 3, scope: !68)
+// CHECK:STDOUT: !75 = !{!69}
+// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "CallH", linkageName: "_CCallH.Main", scope: null, file: !20, line: 15, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !83)
+// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !23)
+// CHECK:STDOUT: !81 = !DILocation(line: 16, column: 10, scope: !76)
+// CHECK:STDOUT: !82 = !DILocation(line: 16, column: 3, scope: !76)
+// CHECK:STDOUT: !83 = !{!77}
+// CHECK:STDOUT: !84 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !85 = !{!"omnipotent char", !84, i64 0}
+// CHECK:STDOUT: !86 = !{!"any pointer", !85, i64 0}
+// CHECK:STDOUT: !87 = !{!"p1 _ZTS2B1", !86, i64 0}
+// CHECK:STDOUT: !88 = !{!87, !87, i64 0}
+// CHECK:STDOUT: !89 = !{!"p1 _ZTS2B2", !86, i64 0}
+// CHECK:STDOUT: !90 = !{!89, !89, i64 0}
+// CHECK:STDOUT: !91 = !{!"p1 _ZTSN6Carbon4Main1DE", !86, i64 0}
+// CHECK:STDOUT: !92 = !{!91, !91, i64 0}
+// CHECK:STDOUT: !97 = !{}
+// CHECK:STDOUT: !98 = !{i64 8}
+// CHECK:STDOUT: !99 = !{!"vtable pointer", !84, i64 0}
+// CHECK:STDOUT: !100 = !{!99, !99, i64 0}
+// CHECK:STDOUT: !101 = !{!"int", !85, i64 0}
+// CHECK:STDOUT: !102 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !103 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !104 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !105 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !106 = !{!"__libc_errno", !101, i64 0}
+// CHECK:STDOUT: !107 = !{!106, !101, i64 0}
 // CHECK:STDOUT:

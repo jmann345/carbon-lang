@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: OUTPUT-MISMATCH Carbon calls a virtual function that a Carbon class adds to a C++ vtable with the calling convention of Carbon, but its slot has a C++ function
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   6

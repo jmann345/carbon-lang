@@ -553,12 +553,12 @@ fn F(ref p: i32*, ref s: Cpp.S) {
   // to a converted copy of `p`.
   //@dump-sem-ir-begin
   Cpp.TakePointerRef(ref p);
-  //@dump-sem-ir-end
 
-  // TODO: The parameters should be references to an `i32*`. They are bound to
-  // a converted copy of `p`, too.
+  // A forwarding reference binds to the pointer variable itself, including
+  // through an explicit specialization and a desugared operator call.
   Cpp.Forward(ref p);
   s << p;
+  //@dump-sem-ir-end
 }
 
 // --- fail_pass_temporary_pointer.carbon
@@ -2336,6 +2336,10 @@ fn F(ref p: i32*) {
 // CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %U.as_type.as.ImplicitAs.impl.Convert.acf, @U.as_type.as.ImplicitAs.impl.Convert.2(%OptionalStorage.facet.0bd, %OptionalAs.facet) [concrete]
 // CHECK:STDOUT:   %Forward.cpp_overload_set.type: type = cpp_overload_set_type @Forward.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Forward__carbon_thunk.type: type = fn_type @Forward__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Forward__carbon_thunk: %Forward__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %operator_LessLess__carbon_thunk.type: type = fn_type @operator_LessLess__carbon_thunk [concrete]
+// CHECK:STDOUT:   %operator_LessLess__carbon_thunk: %operator_LessLess__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2371,6 +2375,30 @@ fn F(ref p: i32*) {
 // CHECK:STDOUT:   %Core.import_ref.734: @T.as_type.as.OptionalAs.impl.%T.as_type.as.OptionalAs.impl.Convert.type (%T.as_type.as.OptionalAs.impl.Convert.type.21e) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.OptionalAs.impl.%T.as_type.as.OptionalAs.impl.Convert (constants.%T.as_type.as.OptionalAs.impl.Convert.6d0)]
 // CHECK:STDOUT:   %OptionalAs.impl_witness_table.3e8 = impl_witness_table (%Core.import_ref.734), @T.as_type.as.OptionalAs.impl [concrete]
 // CHECK:STDOUT:   %Forward.cpp_overload_set.value: %Forward.cpp_overload_set.type = cpp_overload_set_value @Forward.cpp_overload_set [concrete = constants.%Forward.cpp_overload_set.value]
+// CHECK:STDOUT:   %Forward__carbon_thunk.decl: %Forward__carbon_thunk.type = fn_decl @Forward__carbon_thunk [concrete = constants.%Forward__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %.loc14_20.1: type = splice_block %Optional [concrete = constants.%Optional.6e0] {
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5) [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %.loc14_20.2: %OptionalStorage.type = converted constants.%ptr.a17, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.0bd) [concrete = constants.%Optional.6e0]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %operator_LessLess__carbon_thunk.decl: %operator_LessLess__carbon_thunk.type = fn_decl @operator_LessLess__carbon_thunk [concrete = constants.%operator_LessLess__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %.loc15_5.1: type = splice_block %Optional [concrete = constants.%Optional.6e0] {
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.a17, (constants.%OptionalStorage.impl_witness.db5) [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %.loc15_5.2: %OptionalStorage.type = converted constants.%ptr.a17, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.0bd]
+// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.0bd) [concrete = constants.%Optional.6e0]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%p.param: ref %ptr.a17, %s.param: ref %S) {
@@ -2379,16 +2407,26 @@ fn F(ref p: i32*) {
 // CHECK:STDOUT:   %TakePointerRef.ref: %TakePointerRef.cpp_overload_set.type = name_ref TakePointerRef, imports.%TakePointerRef.cpp_overload_set.value [concrete = constants.%TakePointerRef.cpp_overload_set.value]
 // CHECK:STDOUT:   %p.ref.loc10: ref %ptr.a17 = name_ref p, %p
 // CHECK:STDOUT:   %.loc10_22.1: %ptr.a17 = ref_tag %p.ref.loc10
-// CHECK:STDOUT:   %impl.elem0.loc10: %.75c = impl_witness_access constants.%ImplicitAs.impl_witness.91f, element0 [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.acf]
-// CHECK:STDOUT:   %bound_method.loc10_22.1: <bound method> = bound_method %p.ref.loc10, %impl.elem0.loc10
-// CHECK:STDOUT:   %specific_fn.loc10: <specific function> = specific_function %impl.elem0.loc10, @U.as_type.as.ImplicitAs.impl.Convert.2(constants.%OptionalStorage.facet.0bd, constants.%OptionalAs.facet) [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc10_22.2: <bound method> = bound_method %p.ref.loc10, %specific_fn.loc10
+// CHECK:STDOUT:   %impl.elem0: %.75c = impl_witness_access constants.%ImplicitAs.impl_witness.91f, element0 [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.acf]
+// CHECK:STDOUT:   %bound_method.loc10_22.1: <bound method> = bound_method %p.ref.loc10, %impl.elem0
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @U.as_type.as.ImplicitAs.impl.Convert.2(constants.%OptionalStorage.facet.0bd, constants.%OptionalAs.facet) [concrete = constants.%U.as_type.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc10_22.2: <bound method> = bound_method %p.ref.loc10, %specific_fn
 // CHECK:STDOUT:   %.loc10_26: %ptr.a17 = acquire_value %p.ref.loc10
-// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call.loc10: init %Optional.6e0 = call %bound_method.loc10_22.2(%.loc10_26)
-// CHECK:STDOUT:   %.loc10_22.2: init %Optional.6e0 = converted %.loc10_22.1, %U.as_type.as.ImplicitAs.impl.Convert.call.loc10
+// CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call: init %Optional.6e0 = call %bound_method.loc10_22.2(%.loc10_26)
+// CHECK:STDOUT:   %.loc10_22.2: init %Optional.6e0 = converted %.loc10_22.1, %U.as_type.as.ImplicitAs.impl.Convert.call
 // CHECK:STDOUT:   %.loc10_22.3: ref %Optional.6e0 = temporary_storage
 // CHECK:STDOUT:   %.loc10_22.4: ref %Optional.6e0 = temporary %.loc10_22.3, %.loc10_22.2
 // CHECK:STDOUT:   %TakePointerRef__carbon_thunk.call: init %empty_tuple.type = call imports.%TakePointerRef__carbon_thunk.decl(%.loc10_22.4)
+// CHECK:STDOUT:   %Cpp.ref.loc14: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %Forward.ref: %Forward.cpp_overload_set.type = name_ref Forward, imports.%Forward.cpp_overload_set.value [concrete = constants.%Forward.cpp_overload_set.value]
+// CHECK:STDOUT:   %p.ref.loc14: ref %ptr.a17 = name_ref p, %p
+// CHECK:STDOUT:   %.loc14_15.1: %ptr.a17 = ref_tag %p.ref.loc14
+// CHECK:STDOUT:   %.loc14_15.2: ref %Optional.6e0 = as_compatible %p.ref.loc14
+// CHECK:STDOUT:   %Forward__carbon_thunk.call: init %empty_tuple.type = call imports.%Forward__carbon_thunk.decl(%.loc14_15.2)
+// CHECK:STDOUT:   %s.ref: ref %S = name_ref s, %s
+// CHECK:STDOUT:   %p.ref.loc15: ref %ptr.a17 = name_ref p, %p
+// CHECK:STDOUT:   %.loc15: ref %Optional.6e0 = as_compatible %p.ref.loc15
+// CHECK:STDOUT:   %operator_LessLess__carbon_thunk.call: ref %S = call imports.%operator_LessLess__carbon_thunk.decl(%s.ref, %.loc15)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

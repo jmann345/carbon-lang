@@ -83,17 +83,10 @@ library "[[@TEST_NAME]]";
 import Cpp library "nontrivial_member.h";
 
 fn F(a: Cpp.U) -> Cpp.U {
-  // CHECK:STDERR:        ╭─┤ fail_copy_nontrivial_member.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_nontrivial_member.carbon:[[@LINE+6]]:10
   // CHECK:STDERR: ->     │   return a;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./nontrivial_member.h
-  // CHECK:STDERR:        │   NT nt;
-  // CHECK:STDERR:        ·      ┬
-  // CHECK:STDERR:        ·      ╰──┤ copy constructor of 'U' is implicitly deleted because variant field
-  // CHECK:STDERR:        ·         │ 'nt' has a non-trivial copy constructor
-  // CHECK:STDERR:        ·         │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.U` [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return a;

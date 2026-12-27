@@ -33,13 +33,11 @@ fn Make(n: i32) -> Ticket {
 }
 
 inline Cpp '''c++
-int Take(Carbon::Ticket) noexcept __asm__("take_impl");
-int Unused(Carbon::Ticket) noexcept __asm__("take_impl");
+extern "C" int Take(Carbon::Ticket) noexcept;
+[[gnu::weak]] int Unused(Carbon::Ticket) noexcept;
 int (*handler)(Carbon::Ticket) noexcept = Unused;
-extern "C" int take_impl(Carbon::Ticket t) noexcept {
-  t.id += 10;
-  return t.id;
-}
+int Definition(Carbon::Ticket t) noexcept __asm__("Take");
+int Definition(Carbon::Ticket t) noexcept { t.id += 10; return t.id; }
 ''';
 
 fn Call() -> i32 { return Cpp.Take(Make(1)); }

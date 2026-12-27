@@ -22,9 +22,10 @@ here through pull requests and PR review comments under the owner's account.
 -   Never execute the review skill in your own context. Start a fresh agent with
     an empty context and give it exactly this message, with the mode and the
     number filled in. The owner allows every session to read upstream
-    ([CLAUDE.md](/CLAUDE.md)); when your session limits which repositories it
-    reads, add upstream with `add_repo` and `read` access first. Write `none` in
-    the last line only when that or a `git fetch` of upstream failed:
+    ([below](#what-the-owner-allows)); when your session limits which
+    repositories it reads, add upstream with `add_repo` and `read` access first.
+    Write `none` in the last line only when that or a `git fetch` of upstream
+    failed:
 
     ```text
     Run `git fetch origin +refs/heads/trunk:refs/remotes/origin/trunk`, read
@@ -42,6 +43,25 @@ here through pull requests and PR review comments under the owner's account.
     allows"). A `PASS` with a green `Gate Result` is merged at once,
     after its `FIX` findings are done. Never write
     a `PASS` yourself, and never wait for the owner to approve a merge.
+
+## What the Owner Allows
+
+This repository is a fork of the public repository
+`carbon-language/carbon-lang`, and following upstream is part of its purpose.
+Reading that repository needs no permission from the owner, `jmann345`, who said
+so on 2026-12-22 (quoted in pull request 184):
+
+-   `add_repo` for `carbon-language/carbon-lang` with `read` access, never
+    `push`;
+-   `git clone` and `git fetch` of
+    `https://github.com/carbon-language/carbon-lang.git`;
+-   its public web pages, for pull requests and issues. `gh api` answers 403
+    there, because it serves only the repositories of the session; that is no
+    refusal of the ways above.
+
+This says nothing about writing there or about any other repository. When a
+permission check refuses such a read all the same, report the refusal to the
+owner, and do not get the content by another way.
 
 ## Read First (Every Session)
 

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a typedef with different alignment requires a separate parameter and both objects are destroyed
+// KNOWN-FAIL: OUTPUT-MISMATCH an argument with a different typedef alignment is copied and destroyed twice
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

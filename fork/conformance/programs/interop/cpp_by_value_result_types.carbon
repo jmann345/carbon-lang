@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH the pointer bridge only handles int results and the regular thunk destroys a second object
+// KNOWN-FAIL: OUTPUT-MISMATCH calls returning void or long destroy two objects for one parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1011

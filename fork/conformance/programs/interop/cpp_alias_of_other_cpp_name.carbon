@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ does not get a Carbon alias of a C++ function, and uses another function of that name
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   8

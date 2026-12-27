@@ -1233,7 +1233,10 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
   auto specific_id = MakeSpecific(context, loc_id, generic_id, args);
   context.definitions_required_by_use().push_back({loc_id, specific_id});
 
-  return ConstantEvalResult::NewSamePhase(
+  // The interface arguments we replaced can be symbolic even when all the
+  // arguments of the selected implementation are concrete. Compute the phase
+  // from that implementation's specific.
+  return ConstantEvalResult::NewAnyPhase(
       SemIR::SpecificFunction{.type_id = inst.type_id,
                               .callee_id = inst.callee_id,
                               .specific_id = specific_id});

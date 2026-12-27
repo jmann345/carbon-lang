@@ -2812,9 +2812,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Retry();
   }
 
-  // Find the corresponding class type. For a non-generic class, this is the
-  // type of the class declaration. For a generic class, build a class type
-  // referencing this specialization of the generic class.
+  // Find the corresponding class type. For a class without parameters that is
+  // not in a generic, this is the type of the class declaration. For one
+  // nested in a generic, and for a generic class, build a class type
+  // referencing the specific that the imported type names.
   auto class_const_inst = resolver.local_insts().Get(
       resolver.local_constant_values().GetInstId(class_const_id));
   if (auto decl_class_type = class_const_inst.TryAs<SemIR::ClassType>()) {
@@ -3820,7 +3821,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   // For a class nested in a generic, the enclosing specific says which
   // specific of the enclosing generic the name is in, such as `Outer(U)` in
   // `Outer(U).Inner`. It need not be the one of the class's declaration.
-  auto specific_data = GetLocalSpecificData(resolver, inst.enclosing_specific_id);
+  auto specific_data =
+      GetLocalSpecificData(resolver, inst.enclosing_specific_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }

@@ -3121,8 +3121,28 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
                                          SemIR::InstId expr_id,
                                          ConversionTarget target)
     -> SemIR::InstId {
-  if (context.insts().Get(expr_id).type_id() == target.type_id) {
+  auto source_type_id = context.insts().Get(expr_id).type_id();
+  if (source_type_id == target.type_id) {
     return expr_id;
+  }
+
+  // The prelude's `const U as ImplicitAs(T)` forwards to `U as ImplicitAs(T)`
+  // after removing `const` from its value. Perform this forwarding at the
+  // caller for `IntLiteral`, where the conversion needs a constant value
+  // that the body of a runtime function cannot supply. A more specific impl
+  // for `const U` still wins.
+  if (target.kind == ConversionTarget::Kind::Value &&
+      context.types().Is<SemIR::IntLiteralType>(target.type_id) &&
+      context.types().Is<SemIR::ConstType>(source_type_id) &&
+      context.types().IsComplete(source_type_id) &&
+      IsOperatorImplCoreBlanket(context, loc_id, CoreIdentifier::ImplicitAs,
+                                source_type_id, target.type_id,
+                                /*const_self=*/true)) {
+    auto inner_id =
+        context.types().GetAs<SemIR::ConstType>(source_type_id).inner_id;
+    expr_id = ConvertToValueOfType(
+        context, loc_id, expr_id,
+        context.types().GetTypeIdForTypeInstId(inner_id), target.diagnose);
   }
 
   SemIR::InstId interface_args[] = {
@@ -3213,9 +3233,8 @@ static auto CheckRefBindingConversion(Context& context, SemIR::LocId loc_id,
 
   // TODO: Don't allow passing a copy of a pointer variable to a C++ function
   // that takes a reference to a pointer that can be null: what the function
-  // writes there is lost. The importer can't tell yet whether the declaration
-  // says `int*&`, or whether Clang deduced that for a forwarding reference
-  // `T&&` from this argument, which loses that the pointer is never null.
+  // writes there is lost. Forwarding references that lost non-nullability
+  // during deduction are handled separately in caller pattern matching.
   auto pointer_id = is_ref() ? expr_id : source_id;
   auto target_class =
       context.types().TryGetAs<SemIR::ClassType>(target.type_id);
@@ -4252,11 +4271,11 @@ auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
       "Return argument provided for a callee with no return parameter");
 
   const auto* clang_decl = context.clang_decls().Lookup(callee.first_decl_id());
-  bool is_cpp_callee = clang_decl && clang_decl->is_imported;
-  return CallerPatternMatch(context, loc_id, callee_specific_id,
-                            callee.self_param_id, callee.param_patterns_id,
-                            callee.return_pattern_id, self_id, arg_refs,
-                            return_arg_id, is_desugared, is_cpp_callee);
+  return CallerPatternMatch(
+      context, loc_id, callee_specific_id, callee.self_param_id,
+      callee.param_patterns_id, callee.return_pattern_id, self_id, arg_refs,
+      return_arg_id, is_desugared,
+      clang_decl && clang_decl->is_imported ? clang_decl : nullptr);
 }
 
 auto TypeExpr::ForUnsugared(Context& context, SemIR::TypeId type_id)

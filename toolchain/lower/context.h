@@ -188,7 +188,7 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
-  llvm::SmallVector<std::pair<llvm::WeakVH, llvm::WeakVH>, 0> bridges_;
+  llvm::SmallVector<std::pair<llvm::WeakVH, llvm::WeakTrackingVH>, 0> bridges_;
 
   // The filesystem for source code.
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> file_system_;

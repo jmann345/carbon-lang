@@ -332,7 +332,8 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
          !IsCppThunkFenceRequired(context, &fn) &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
-           return isa<clang::NoInlineAttr, clang::WarnUnusedResultAttr>(attr);
+           return isa<clang::NoInlineAttr, clang::WarnUnusedResultAttr,
+                      clang::AliasAttr, clang::IFuncAttr>(attr);
          });
 }
 

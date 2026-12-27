@@ -651,7 +651,9 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
                &bridge->getASTContext() == &ast && target &&
                &target->getASTContext() == &ast);
   auto& gen = *cpp_code_generator_;
-  auto* callee = llvm::dyn_cast_or_null<llvm::Function>(
+  // Keep the address selected by Clang. A redeclaration after the Carbon
+  // call can turn the target into an alias or an indirect function.
+  auto* callee = llvm::dyn_cast_or_null<llvm::GlobalValue>(
       gen.GetAddrOfGlobal(CreateGlobalDecl(target), false));
   auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
       gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
@@ -672,21 +674,20 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
   const auto& fi = clang::CodeGen::arrangeFreeFunctionType(
       gen.CGM(), proto.castAs<clang::FunctionProtoType>());
   auto* ty = fn->getFunctionType();
-  auto attrs = callee->getAttributes();
   CARBON_CHECK(fn->isDeclaration() && fn->hasExternalLinkage() &&
-               ty == callee->getFunctionType() && !ty->isVarArg() &&
+               ty == callee->getValueType() && !ty->isVarArg() &&
+               ty ==
+                   clang::CodeGen::convertFreeFunctionType(gen.CGM(), target) &&
                ty->getReturnType()->isIntegerTy(32) &&
-               fi.getReturnInfo().isDirect());
-  CARBON_CHECK(fn->getAttributes().getRetAttrs() == attrs.getRetAttrs());
+               fi.getReturnInfo().isDirect() && !fi.getReturnInfo().getInReg());
   CARBON_CHECK(ty->getNumParams() == sig.passing_modes.size() &&
                fi.arg_size() == ty->getNumParams() &&
-               callee->getCallingConv() == llvm::CallingConv::C &&
-               fn->getCallingConv() == callee->getCallingConv());
+               fi.getEffectiveCallingConvention() == llvm::CallingConv::C &&
+               fn->getCallingConv() == fi.getEffectiveCallingConvention());
   llvm::SmallVector<llvm::Value*> args;
   for (auto& arg : fn->args()) {
     unsigned i = arg.getArgNo();
     args.push_back(&arg);
-    auto param = attrs.getParamAttrs(i);
     CARBON_CHECK(sig.passing_modes[i] ==
                  SemIR::ClangDeclSignature::PassingMode::ByPrepared);
     auto type = target->getParamDecl(i)->getType();
@@ -697,8 +698,7 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
                  !record->isParamDestroyedInCallee() && abi.isIndirect() &&
                  !abi.getIndirectByVal() && !abi.getIndirectRealign() &&
                  !abi.getIndirectAddrSpace() && !abi.getPaddingType() &&
-                 !abi.getInReg() && arg.getType()->isPointerTy() &&
-                 !param.hasAttribute(llvm::Attribute::DeadOnReturn));
+                 !abi.getInReg() && arg.getType()->isPointerTy());
     auto owned = SemIR::GetAsCarbonOwnedClass(ir, record);
     CARBON_CHECK(owned && !owned->second.specific_id.has_value());
     auto info = ast.getTypeInfoInChars(type);
@@ -708,15 +708,6 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
     CARBON_CHECK(layout.getTypeAllocSize(file.GetType(owned->first)) == size &&
                  info.Align.getQuantity() == static_cast<int64_t>(align) &&
                  abi.getIndirectAlign() <= info.Align);
-    for (auto a : param) {
-      using A = llvm::Attribute;
-      CARBON_CHECK(a.hasAttribute(A::NoUndef) || a.hasAttribute(A::NonNull) ||
-                   a.hasAttribute(A::NoFreeObj) ||
-                   (a.hasAttribute(A::Alignment) &&
-                    a.getAlignment()->value() <= align) ||
-                   (a.hasAttribute(A::Dereferenceable) &&
-                    a.getDereferenceableBytes() <= size));
-    }
   }
   llvm::AttrBuilder defaults(*llvm_context_);
   clang::CodeGen::addDefaultFunctionDefinitionAttributes(gen.CGM(), defaults);
@@ -726,7 +717,9 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
   }
   llvm::IRBuilder<> b(llvm::BasicBlock::Create(*llvm_context_, "entry", fn));
   auto* call = b.CreateCall(ty, callee, args);
-  call->setAttributes(attrs.removeFnAttributes(*llvm_context_));
+  // This direct i32 result and ordinary indirect parameter need no ABI
+  // attributes. An alias or ifunc has no function attributes to copy.
+  call->setCallingConv(fi.getEffectiveCallingConvention());
   b.CreateRet(call);
   bridges_.emplace_back(fn, callee);
 }

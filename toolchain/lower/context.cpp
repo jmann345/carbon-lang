@@ -154,12 +154,14 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   // The hidden extern declaration must survive Clang's deferred emission.
   for (const auto& [bridge, target] : bridges_) {
     auto* fn = llvm::dyn_cast_or_null<llvm::Function>(bridge);
-    auto* callee = llvm::dyn_cast_or_null<llvm::Function>(target);
+    auto* callee = llvm::dyn_cast_or_null<llvm::GlobalValue>(target);
     CARBON_CHECK(fn && callee && !fn->isDeclaration() && !fn->hasComdat() &&
-                 fn->getFunctionType() == callee->getFunctionType() &&
-                 fn->getCallingConv() == callee->getCallingConv());
-    for (auto& arg : callee->args()) {
-      CARBON_CHECK(!arg.hasAttribute(llvm::Attribute::DeadOnReturn));
+                 fn->getFunctionType() == callee->getValueType());
+    if (auto* def = llvm::dyn_cast<llvm::Function>(callee)) {
+      CARBON_CHECK(fn->getCallingConv() == def->getCallingConv());
+      for (auto& arg : def->args()) {
+        CARBON_CHECK(!arg.hasAttribute(llvm::Attribute::DeadOnReturn));
+      }
     }
     fn->setLinkage(llvm::GlobalValue::InternalLinkage);
   }

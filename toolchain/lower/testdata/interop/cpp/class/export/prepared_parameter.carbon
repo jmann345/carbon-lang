@@ -82,7 +82,7 @@ fn Pass() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal noundef i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p.bridge(ptr noundef %0) #3 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %1 = call noundef i32 @_Z4TakeN6Carbon4Main6TicketE(ptr nofreeobj noundef align 4 dereferenceable(4) %0)
+// CHECK:STDOUT:   %1 = call i32 @_Z4TakeN6Carbon4Main6TicketE(ptr %0)
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

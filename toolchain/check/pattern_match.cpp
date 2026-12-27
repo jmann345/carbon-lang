@@ -28,6 +28,7 @@
 #include "toolchain/check/literal.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -35,6 +36,8 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/pattern.h"
+#include "toolchain/sem_ir/thunk.h"
+#include "toolchain/sem_ir/vtable.h"
 
 namespace Carbon::Check {
 
@@ -47,6 +50,9 @@ struct CallerState {
 
   // Whether the callee was imported from C++.
   bool is_cpp_callee = false;
+
+  // The caller is an override thunk that only adjusts the receiver.
+  bool forward_var_args = false;
 };
 
 // Manages the allocation of call parameter indices.
@@ -1770,7 +1776,10 @@ auto MatchContext::DoVarPreWorkImpl(State state, SemIR::TypeId expected_type_id,
       }
       return storage_id;
     }
-    case CARBON_KIND(CallerState* _): {
+    case CARBON_KIND(CallerState* caller): {
+      if (caller->forward_var_args) {
+        return scrutinee_id;
+      }
       // The argument initializes the parameter's storage at the parameter's
       // location, so a diagnostic from that also notes the argument. An
       // argument with no location of its own, such as one a thunk forwards,
@@ -2780,13 +2789,119 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   return result_id;
 }
 
+// Classify the full parameter pattern. `var x: T` is a VarParamPattern, but
+// `x:? form(var T)` binds a VarPattern around a RefParamPattern. Looking at
+// only the Call parameter would mistake the latter for a borrowed reference.
+static auto GetOverrideParamKind(Context& context, SemIR::InstId pattern_id)
+    -> std::optional<ParamPatternKind> {
+  auto id = context.constant_values().GetConstantInstId(pattern_id);
+  if (auto binding =
+          context.insts().TryGetAsIfValid<SemIR::WrapperBindingPattern>(id)) {
+    id = context.constant_values().GetConstantInstId(binding->subpattern_id);
+  }
+  if (!id.has_value()) {
+    return std::nullopt;
+  }
+  auto pattern = context.insts().Get(id);
+  if (pattern.Is<SemIR::AnyVarPattern>()) {
+    return ParamPatternKind::Var;
+  }
+  if (pattern.Is<SemIR::RefParamPattern>() ||
+      pattern.Is<SemIR::ValueParamPattern>()) {
+    return GetParamPatternKind(context, id);
+  }
+  // In particular, a symbolic form can still be a SpliceInst.
+  return std::nullopt;
+}
+
+// An override with the same signature except for the type of `self` can be
+// used directly. We emit a thunk to adjust `self`, but the caller has already
+// initialized the `var` arguments. Initializing them again would run extra
+// copies and reject initializers of non-copyable types.
+static auto CanForwardOverrideVarArgs(Context& context,
+                                      SemIR::SpecificId specific_id,
+                                      SemIR::InstBlockId param_patterns_id,
+                                      SemIR::InstId self_arg_id,
+                                      llvm::ArrayRef<SemIR::InstId> arg_ids)
+    -> bool {
+  if (!self_arg_id.has_value() || arg_ids.empty() ||
+      !context.scope_stack().IsInFunctionScope()) {
+    return false;
+  }
+  const auto& caller = GetCurrentFunctionForReturn(context);
+  auto thunk_id = caller.thunk_id();
+  if (!thunk_id.has_value()) {
+    return false;
+  }
+  const auto& sem_ir = context.sem_ir();
+  const auto& thunk = sem_ir.thunks().Get(thunk_id);
+  if (!thunk.override_self_type_id.has_value()) {
+    return false;
+  }
+
+  // The Carbon calling convention gives the thunk private storage. A C++
+  // vtable entry can instead receive an rvalue reference to a caller's object.
+  auto class_id = context.types()
+                      .GetAs<SemIR::ClassType>(thunk.override_self_type_id)
+                      .class_id;
+  auto vtable = context.insts().TryGetAsIfValid<SemIR::VtableDecl>(
+      context.classes().Get(class_id).vtable_decl_id);
+  if (!vtable ||
+      !context.vtables().Get(vtable->vtable_id).carbon_native_vtable) {
+    return false;
+  }
+
+  // Only forward the call to the override itself, with the thunk's original
+  // parameters, one runtime argument per explicit pattern.
+  auto params = context.inst_blocks().Get(caller.call_params_id);
+  auto outer = context.inst_blocks().GetOrEmpty(caller.param_patterns_id);
+  auto num_params = static_cast<int>(arg_ids.size()) + 1;
+  if (outer.size() != arg_ids.size() + 1 ||
+      caller.call_param_ranges.implicit_size() != 0 ||
+      caller.call_param_ranges.explicit_size() != num_params ||
+      params.slice(1, arg_ids.size()) != arg_ids) {
+    return false;
+  }
+  const auto& callee = context.functions().Get(
+      SemIR::GetCalleeAsFunction(sem_ir, thunk.callee_id).function_id);
+  auto inner = context.inst_blocks().GetOrEmpty(callee.param_patterns_id);
+  if (callee.param_patterns_id != param_patterns_id ||
+      inner.size() != outer.size() ||
+      callee.call_param_ranges.implicit_size() != 0 ||
+      callee.call_param_ranges.explicit_size() != num_params ||
+      caller.GetDeclaredReturnForm(sem_ir) !=
+          callee.GetDeclaredReturnForm(sem_ir, specific_id)) {
+    return false;
+  }
+
+  // A `var self` would require initializing a derived object. For every
+  // other `var`, the thunk must already own storage of the required type.
+  for (auto i : llvm::seq(num_params)) {
+    auto arg_id = i == 0 ? self_arg_id : arg_ids[i - 1];
+    auto kind = GetOverrideParamKind(context, outer[i]);
+    if (!kind || (i == 0 && *kind == ParamPatternKind::Var) ||
+        kind != GetOverrideParamKind(context, inner[i]) ||
+        context.insts().Get(arg_id).type_id() !=
+            GetExpectedScrutineeTypeInSpecific(context, inner[i],
+                                               specific_id)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 auto CallerPatternMatch(
     Context& context, SemIR::LocId loc_id, SemIR::SpecificId specific_id,
     SemIR::InstId self_pattern_id, SemIR::InstBlockId param_patterns_id,
     SemIR::InstId return_pattern_id, SemIR::InstId self_arg_id,
     llvm::ArrayRef<SemIR::InstId> arg_refs, SemIR::InstId return_arg_id,
     bool is_desugared, bool is_cpp_callee) -> SemIR::InstBlockId {
-  CallerState state = {.is_cpp_callee = is_cpp_callee};
+  CallerState state = {
+      .is_cpp_callee = is_cpp_callee,
+      .forward_var_args =
+          is_desugared &&
+          CanForwardOverrideVarArgs(context, specific_id, param_patterns_id,
+                                    self_arg_id, arg_refs)};
   MatchContext match(context, loc_id, specific_id);
 
   // When we have a separate `self_arg_id`, we concatenate that onto the front

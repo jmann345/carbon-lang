@@ -625,6 +625,10 @@ def write_log(log_dir, prog, sections):
         f.write(f"bullet: {prog.bullet}\n\n")
         for title, body in sections:
             if isinstance(body, bytes):
+                # A literal backslash followed by "xff" must look different
+                # from a single byte with value 255 in a mismatch report.
+                if title.endswith("stdout"):
+                    body = body.replace(b"\\", b"\\\\")
                 body = body.decode("utf-8", errors="backslashreplace")
                 body = body.replace("\r", r"\r")
             f.write(f"=== {title} ===\n{body}\n\n")
@@ -1820,6 +1824,7 @@ def execution_self_check():
         for carbon_out, cpp_out, expected in (
             (b"42\r\n", b"42\n", DIFF_MISMATCH),
             (b"\xff", b"\xfe", DIFF_MISMATCH),
+            (b"\xff\r", b"\\xff\\r", DIFF_MISMATCH),
             (b"\xff", b"\xff", PASS),
         ):
             stub, _ = _write_stub_toolchain(stub_dir, carbon_out)
@@ -1832,6 +1837,15 @@ def execution_self_check():
                 and (status == PASS or "stdout differs" in detail),
                 f"{carbon_out!r} vs {cpp_out!r}: {status} {detail}",
             )
+            if cpp_out == b"\\xff\\r":
+                report = (out_dir / "logs" / f"{prog.name}.log").read_text(
+                    encoding="utf-8"
+                )
+                check(
+                    "=== carbon stdout ===\n\\xff\\r\n" in report
+                    and "=== c++ stdout ===\n\\\\xff\\\\r\n" in report,
+                    f"indistinguishable stdout in log: {report!r}",
+                )
     return failures, None
 
 

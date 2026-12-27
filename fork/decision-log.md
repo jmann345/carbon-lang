@@ -891,6 +891,13 @@ deliberations are archived in git history at commit `cb7821735`.
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
 
+### F-066: An exported override keeps the access of the base signature (2026-12-27)
+
+-   Carbon looks up the base signature, even for a `private override fn`. Until
+    upstream decides otherwise, an access keyword on the override does not
+    change the access that C++ sees. Lookup in a C++ base accounts for
+    inheritance and `using`. See `interop/cpp_export_override_access_keyword`.
+
 ### F-054: A name that C++ cannot have is hidden in C++ (2026-12-23)
 
 -   Shipping default: a Carbon class or namespace can declare a name for

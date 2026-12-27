@@ -930,6 +930,13 @@ deliberations are archived in git history at commit `cb7821735`.
     for an adapter.
 -   Prune when upstream completes such objects: adopt its rule for generics.
 
+### F-066: An exported override keeps the access of the base signature (2026-12-27)
+
+-   Carbon looks up the base signature, even for a `private override fn`. Until
+    upstream decides otherwise, an access keyword on the override does not
+    change the access that C++ sees. Lookup in a C++ base accounts for
+    inheritance and `using`. See `interop/cpp_export_override_access_keyword`.
+
 ### F-054: A name that C++ cannot have is hidden in C++ (2026-12-23)
 
 -   Shipping default: a Carbon class or namespace can declare a name for
@@ -963,7 +970,9 @@ deliberations are archived in git history at commit `cb7821735`.
     an alias of a function, a type or an interface in Carbon. Another alias can
     be of a field, or of something that C++ declares. A namespace-scope alias
     of a C++ free function under its own name now gives C++ the declarations
-    that Carbon found, including overloads and function templates. For other
+    that Carbon found when it first looked up the name in that file, including
+    overloads and function templates. Later overloads do not join that set,
+    even if they precede the alias. For other
     aliases, until an alias is exported as what it names, C++
     goes on after it, as before. It finds the same thing if that has the same
     name in a base class or an enclosing scope, and otherwise can silently use

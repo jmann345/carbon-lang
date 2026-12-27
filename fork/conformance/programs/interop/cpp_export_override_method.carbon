@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL an `override fn` of a Carbon class is private to C++ callers
 // EXPECT-EXIT: 42
 //
 // C++ calls a public method that a Carbon class declares with `override`: C++

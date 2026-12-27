@@ -4063,9 +4063,9 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
 // owns for the evaluation (`Context::delayed_action_cleanups`), so that a
 // `DestroyTemporariesAction` later in the eval block can destroy them where
 // concrete code would. No action's cleanup then reaches this scope; it still
-// keeps the caller's cleanups out of the actions' reach. An action in a pack
-// expansion gets no `DestroyTemporariesAction`, so its temporaries are still
-// not destroyed.
+// keeps the caller's cleanups out of the actions' reach. In a statement
+// expansion, the destroy action uses the records of the current iteration
+// before the next iteration replaces them.
 namespace {
 class SpecificEvalCleanupScope {
  public:

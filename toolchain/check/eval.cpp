@@ -779,8 +779,9 @@ static auto GetTypeOfInst(EvalContext& eval_context,
 
 // Returns a local inst block whose contents are a copy of `source_insts`, where
 // the elements with indices in the interval [`ignored_range.first`,
-// `ignored_range.second`) are set to `None`, and the remaining elements are
-// replaced with their local constant value.
+// `ignored_range.second`) are set to `None`, an element that is already `None`
+// stays `None`, and the remaining elements are replaced with their local
+// constant value.
 static auto GetConstantBlockValueIgnoringIndexRange(
     EvalContext& eval_context, llvm::ArrayRef<SemIR::InstId> source_insts,
     Phase* phase, std::pair<int, int> ignored_range) -> SemIR::InstBlockId {

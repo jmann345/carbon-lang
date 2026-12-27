@@ -5232,16 +5232,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.import_name_scopes().Get(inst.name_scope_id);
   auto& local_scopes = resolver.local_name_scopes();
   auto name_id = GetLocalNameId(resolver, name_scope.name_id());
-  bool is_package = resolver.import_name_scopes().IsPackage(inst.name_scope_id);
 
-  // An indirect import can lead back to another library in our package.
-  // Use the same package namespace as a direct import of that library.
-  if (is_package &&
+  // Only merge the source file's own package root with ours. If that file
+  // imported a library from our package, its closed namespace must stay
+  // separate so our private names don't affect it.
+  if (inst.name_scope_id == SemIR::NameScopeId::Package &&
       name_id == local_scopes.Get(SemIR::NameScopeId::Package).name_id()) {
     return ResolveResult::Done(
         resolver.local_constant_values().Get(SemIR::Namespace::PackageInstId));
   }
 
+  bool is_package = resolver.import_name_scopes().IsPackage(inst.name_scope_id);
   auto parent_scope_id =
       is_package ? SemIR::NameScopeId::Package
                  : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
@@ -5260,8 +5261,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   namespace_decl.name_scope_id =
       local_scopes.Add(inst_id, name_id, parent_scope_id);
   auto& local_scope = local_scopes.Get(namespace_decl.name_scope_id);
-  // Only foreign packages and their namespaces are closed. A closed child
-  // of the local package would itself be treated as an imported package.
+  // A closed child of the local package is itself an imported package.
+  // Ordinary namespaces inherit the closed state of their parent.
   local_scope.set_is_closed_import(
       is_package || (parent_scope_id.has_value() &&
                      local_scopes.Get(parent_scope_id).is_closed_import()));

@@ -1175,6 +1175,95 @@ static auto IsDestroyedByImpl(Context& context, SemIR::LocId loc_id,
              true;
 }
 
+// Returns whether `self_const_id` in `sem_ir` is a struct type, when
+// `want_struct`, or a tuple type otherwise.
+static auto IsAggregateSelf(const SemIR::File& sem_ir,
+                            SemIR::ConstantId self_const_id, bool want_struct)
+    -> bool {
+  if (!self_const_id.has_value()) {
+    return false;
+  }
+  auto self_inst_id = sem_ir.constant_values().GetInstId(self_const_id);
+  return want_struct ? sem_ir.insts().Is<SemIR::StructType>(self_inst_id)
+                     : sem_ir.insts().Is<SemIR::TupleType>(self_inst_id);
+}
+
+// Checks whether the program declares a `Core.Copy` impl for any struct type,
+// when `want_struct`, or any tuple type otherwise. Only then does a copy of
+// such a type need the full lookup. Mirrors `HasUserCopyImplForClass`.
+static auto HasUserCopyImplForAggregates(Context& context, bool want_struct)
+    -> bool {
+  if (context.sem_ir().package_id() != PackageNameId::Core) {
+    for (auto [_, impl] : context.impls().enumerate()) {
+      if (!impl.interface.interface_id.has_value() ||
+          GetCoreInterface(context, impl.interface.interface_id) !=
+              SemIR::CoreInterface::Copy ||
+          context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
+        continue;
+      }
+      if (IsAggregateSelf(context.sem_ir(),
+                          context.constant_values().Get(impl.self_id),
+                          want_struct)) {
+        return true;
+      }
+    }
+  }
+  for (const auto& import_ir : context.import_irs().values()) {
+    if (import_ir.sem_ir == nullptr || import_ir.sem_ir == &context.sem_ir()) {
+      continue;
+    }
+    const auto& import_sem_ir = *import_ir.sem_ir;
+    for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
+      if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
+                                 SemIR::CoreInterface::Copy) ||
+          IsDeclaredInCore(import_sem_ir, impl)) {
+        continue;
+      }
+      if (IsAggregateSelf(import_sem_ir,
+                          import_sem_ir.constant_values().Get(impl.self_id),
+                          want_struct)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> bool {
+  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id) ||
+      !context.types().GetConstantId(type_id).is_concrete()) {
+    return false;
+  }
+  // Most programs declare no such impl, and need no lookup.
+  if (!HasUserCopyImplForAggregates(
+          context, context.types().Is<SemIR::StructType>(type_id))) {
+    return false;
+  }
+  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!copy_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return false;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(
+          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
+  if (!witness) {
+    return false;
+  }
+  auto impl_id = context.insts()
+                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
+                     .impl_id;
+  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+}
+
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId type_id) -> bool {
   llvm::SmallVector<SemIR::ClassType> classes;

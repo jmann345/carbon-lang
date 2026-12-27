@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: OUTPUT-MISMATCH initializing a struct variable from a struct value copies it field by field and skips the struct type's own `impl` of `Core.Copy`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   999

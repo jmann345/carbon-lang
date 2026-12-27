@@ -1,0 +1,434 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/struct/equality.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/struct/equality.carbon
+
+// Two struct values are compared field by field when both struct types have
+// the same field names, in any order, and each pair of fields with the same
+// name can be compared (docs/design/classes.md, "Operations performed
+// field-wise"). The generated `Equal` returns `false` at the first field that
+// differs, and `NotEqual` returns `true` at the first field that differs.
+
+// --- same_type.carbon
+library "[[@TEST_NAME]]";
+
+//@dump-sem-ir-begin
+fn Same(a: {.x: i32, .y: bool}, b: {.x: i32, .y: bool}) -> bool {
+  return a == b;
+}
+
+fn Differ(a: {.x: i32, .y: bool}, b: {.x: i32, .y: bool}) -> bool {
+  return a != b;
+}
+//@dump-sem-ir-end
+
+// --- reordered.carbon
+library "[[@TEST_NAME]]";
+
+fn Reordered(a: {.x: i32, .y: i64}, b: {.y: i64, .x: i32}) -> bool {
+  return a == b;
+}
+
+// --- user_impl.carbon
+library "[[@TEST_NAME]]";
+
+// A user's `impl` for one struct type is more specific than the field-wise
+// comparison, so it is used in its place.
+class C {}
+
+impl {.c: C*} as Core.EqWith({.c: C*}) {
+  fn Equal(self, other: {.c: C*}) -> bool { return self.c == other.c; }
+}
+
+//@dump-sem-ir-begin
+fn UsesImpl(a: {.c: C*}, b: {.c: C*}) -> bool {
+  return a == b;
+}
+//@dump-sem-ir-end
+
+// --- fail_user_impl_after_use.carbon
+library "[[@TEST_NAME]]";
+
+class C {}
+
+// CHECK:STDERR:        ╭─┤ fail_user_impl_after_use.carbon:[[@LINE+15]]:71
+// CHECK:STDERR: ->     │ fn Early(a: {.k: i32, .c: C*}, b: {.k: i32, .c: C*}) -> bool { return a == b; }
+// CHECK:STDERR:        ·                                                                       ━━━┳━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: found `impl` that would change the result of an earlier use of
+// CHECK:STDERR:        · ┃        `{.k: i32, .c: C*} as Core.EqWith({.k: i32, .c: C*})`, which used the
+// CHECK:STDERR:        · ┃        language's own implementation
+// CHECK:STDERR:        · ┃        [PoisonedImplLookupFallbackResult]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ impl {.k: i32, .c: C*} as Core.EqWith({.k: i32, .c: C*}) {
+// CHECK:STDERR:        · ──────────────┬───────────────────────────────────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Early(a: {.k: i32, .c: C*}, b: {.k: i32, .c: C*}) -> bool { return a == b; }
+
+impl {.k: i32, .c: C*} as Core.EqWith({.k: i32, .c: C*}) {
+  fn Equal(self, other: {.k: i32, .c: C*}) -> bool { return self.k == other.k; }
+}
+
+// --- fail_field_not_comparable.carbon
+library "[[@TEST_NAME]]";
+
+class NoEq {}
+
+fn F(a: {.n: NoEq}, b: {.n: NoEq}) -> bool {
+  // CHECK:STDERR:        ╭─┤ fail_field_not_comparable.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return a == b;
+  // CHECK:STDERR:        ·          ┳━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `Core.EqWith({.n: NoEq})`
+  // CHECK:STDERR:        ·             ┃        in type `{.n: NoEq}` that does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return a == b;
+}
+
+// --- fail_different_names.carbon
+library "[[@TEST_NAME]]";
+
+fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
+  // CHECK:STDERR:        ╭─┤ fail_different_names.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR: ->     │   return a == b;
+  // CHECK:STDERR:        ·          ┳━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access member of interface `Core.EqWith({.y: i32})`
+  // CHECK:STDERR:        ·             ┃        in type `{.x: i32}` that does not implement that interface
+  // CHECK:STDERR:        ·             ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return a == b;
+}
+
+// CHECK:STDOUT: --- same_type.carbon = $same_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %struct_type.x.y: type = struct_type {.x: %i32, .y: bool} [concrete]
+// CHECK:STDOUT:   %pattern_type.7f9: type = pattern_type %struct_type.x.y [concrete]
+// CHECK:STDOUT:   %a.param_patt: %pattern_type.7f9 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.99f: %pattern_type.7f9 = wrapper_binding_pattern a, %a.param_patt [concrete]
+// CHECK:STDOUT:   %b.param_patt: %pattern_type.7f9 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.2e7: %pattern_type.7f9 = wrapper_binding_pattern b, %b.param_patt [concrete]
+// CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
+// CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
+// CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt.5a1, bool [concrete]
+// CHECK:STDOUT:   %Same.type: type = fn_type @Same [concrete]
+// CHECK:STDOUT:   %Same: %Same.type = struct_value () [concrete]
+// CHECK:STDOUT:   %EqWith.type.48d: type = facet_type <@EqWith, @EqWith(%struct_type.x.y)> [concrete]
+// CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.77f: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.6da(%N, %M) [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.978: %Int.as.EqWith.impl.NotEqual.type.77f = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.1cb: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.6da(%N, %M) [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.4d5: %Int.as.EqWith.impl.Equal.type.1cb = struct_value () [symbolic]
+// CHECK:STDOUT:   %EqWith.type.289: type = facet_type <@EqWith, @EqWith(bool)> [concrete]
+// CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.5b6: <witness> = impl_witness imports.%EqWith.impl_witness_table.a10, @Int.as.EqWith.impl.6da(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.fd7: <witness> = impl_witness imports.%EqWith.impl_witness_table.569 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.4ee: type = fn_type @EqWith.WithSelf.Equal.loc5 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.f5d: %EqWith.WithSelf.Equal.type.4ee = struct_value () [concrete]
+// CHECK:STDOUT:   %EqWith.facet.984: %EqWith.type.4ba = facet_value %i32, (%EqWith.impl_witness.5b6) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.cc1: type = fn_type @EqWith.WithSelf.Equal.1, @EqWith.WithSelf(%i32, %EqWith.facet.984) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.4a2: type = fn_type @EqWith.WithSelf.NotEqual.1, @EqWith.WithSelf(%i32, %EqWith.facet.984) [concrete]
+// CHECK:STDOUT:   %.ea6: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.cc1, %EqWith.facet.984 [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.6ca: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.6da(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.439: %Int.as.EqWith.impl.Equal.type.6ca = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.179: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.6da(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.756: %Int.as.EqWith.impl.NotEqual.type.179 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.specific_fn.df4: <specific function> = specific_function %Int.as.EqWith.impl.Equal.439, @Int.as.EqWith.impl.Equal.1(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.93a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.41c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93a, %Copy.facet [concrete]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.84b: <bound method> = bound_method %false, %bool.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %EqWith.facet.137: %EqWith.type.289 = facet_value bool, (%EqWith.impl_witness.fd7) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.fd7: type = fn_type @EqWith.WithSelf.Equal.1, @EqWith.WithSelf(bool, %EqWith.facet.137) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.3b3: type = fn_type @EqWith.WithSelf.NotEqual.1, @EqWith.WithSelf(bool, %EqWith.facet.137) [concrete]
+// CHECK:STDOUT:   %.65e: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.fd7, %EqWith.facet.137 [concrete]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.type: type = fn_type @bool.as.EqWith.impl.Equal [concrete]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal: %bool.as.EqWith.impl.Equal.type = struct_value () [concrete]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.1b3: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.285: type = fn_type @EqWith.WithSelf.NotEqual.loc5 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.2eb: %EqWith.WithSelf.NotEqual.type.285 = struct_value () [concrete]
+// CHECK:STDOUT:   %.430: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.4a2, %EqWith.facet.984 [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.specific_fn.4a1: <specific function> = specific_function %Int.as.EqWith.impl.NotEqual.756, @Int.as.EqWith.impl.NotEqual.1(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %.f76: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.3b3, %EqWith.facet.137 [concrete]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.NotEqual.type: type = fn_type @bool.as.EqWith.impl.NotEqual [concrete]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.NotEqual: %bool.as.EqWith.impl.NotEqual.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.c08: <witness> = custom_witness (%EqWith.WithSelf.Equal.f5d, %EqWith.WithSelf.NotEqual.2eb), @EqWith, @EqWith(%struct_type.x.y) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.fa4: %EqWith.type.48d = facet_value %struct_type.x.y, (%custom_witness.c08) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.c83: type = fn_type @EqWith.WithSelf.Equal.1, @EqWith.WithSelf(%struct_type.x.y, %EqWith.facet.fa4) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.cbe: type = fn_type @EqWith.WithSelf.NotEqual.1, @EqWith.WithSelf(%struct_type.x.y, %EqWith.facet.fa4) [concrete]
+// CHECK:STDOUT:   %.773: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.c83, %EqWith.facet.fa4 [concrete]
+// CHECK:STDOUT:   %Differ.type: type = fn_type @Differ [concrete]
+// CHECK:STDOUT:   %Differ: %Differ.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.083: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.cbe, %EqWith.facet.fa4 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.b6c: @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.Equal.type (%Int.as.EqWith.impl.Equal.type.1cb) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.Equal (constants.%Int.as.EqWith.impl.Equal.4d5)]
+// CHECK:STDOUT:   %Core.import_ref.d1b: @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.NotEqual.type (%Int.as.EqWith.impl.NotEqual.type.77f) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.NotEqual (constants.%Int.as.EqWith.impl.NotEqual.978)]
+// CHECK:STDOUT:   %EqWith.impl_witness_table.a10 = impl_witness_table (%Core.import_ref.b6c, %Core.import_ref.d1b), @Int.as.EqWith.impl.6da [concrete]
+// CHECK:STDOUT:   %Core.import_ref.a87: %bool.as.EqWith.impl.Equal.type = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %Core.import_ref.adc: %bool.as.EqWith.impl.NotEqual.type = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.EqWith.impl.NotEqual]
+// CHECK:STDOUT:   %EqWith.impl_witness_table.569 = impl_witness_table (%Core.import_ref.a87, %Core.import_ref.adc), @bool.as.EqWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %Same.decl: %Same.type = fn_decl @Same [concrete = constants.%Same] {
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.7f9 = value_param_pattern [concrete = constants.%a.param_patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.7f9 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.99f]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.7f9 = value_param_pattern [concrete = constants.%b.param_patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.7f9 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.2e7]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
+// CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc4_60.1 [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %.loc4_60.1: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:     %.loc4_60.2: Core.Form = init_form %.loc4_60.1 [concrete = constants.%.f34]
+// CHECK:STDOUT:     %a.param: %struct_type.x.y = value_param call_param0
+// CHECK:STDOUT:     %.loc4_30: type = splice_block %struct_type.x.y.loc4_30 [concrete = constants.%struct_type.x.y] {
+// CHECK:STDOUT:       %i32.loc4_17: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:       %.loc4_26: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:       %struct_type.x.y.loc4_30: type = struct_type {.x: %i32, .y: bool} [concrete = constants.%struct_type.x.y]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %a: %struct_type.x.y = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %struct_type.x.y = value_param call_param1
+// CHECK:STDOUT:     %.loc4_54: type = splice_block %struct_type.x.y.loc4_54 [concrete = constants.%struct_type.x.y] {
+// CHECK:STDOUT:       %i32.loc4_41: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:       %.loc4_50: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:       %struct_type.x.y.loc4_54: type = struct_type {.x: %i32, .y: bool} [concrete = constants.%struct_type.x.y]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %b: %struct_type.x.y = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
+// CHECK:STDOUT:     %return: ref bool = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Differ.decl: %Differ.type = fn_decl @Differ [concrete = constants.%Differ] {
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.7f9 = value_param_pattern [concrete = constants.%a.param_patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.7f9 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.99f]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.7f9 = value_param_pattern [concrete = constants.%b.param_patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.7f9 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.2e7]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
+// CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc8_62.1 [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %.loc8_62.1: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:     %.loc8_62.2: Core.Form = init_form %.loc8_62.1 [concrete = constants.%.f34]
+// CHECK:STDOUT:     %a.param: %struct_type.x.y = value_param call_param0
+// CHECK:STDOUT:     %.loc8_32: type = splice_block %struct_type.x.y.loc8_32 [concrete = constants.%struct_type.x.y] {
+// CHECK:STDOUT:       %i32.loc8_19: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:       %.loc8_28: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:       %struct_type.x.y.loc8_32: type = struct_type {.x: %i32, .y: bool} [concrete = constants.%struct_type.x.y]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %a: %struct_type.x.y = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %struct_type.x.y = value_param call_param1
+// CHECK:STDOUT:     %.loc8_56: type = splice_block %struct_type.x.y.loc8_56 [concrete = constants.%struct_type.x.y] {
+// CHECK:STDOUT:       %i32.loc8_43: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:       %.loc8_52: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:       %struct_type.x.y.loc8_56: type = struct_type {.x: %i32, .y: bool} [concrete = constants.%struct_type.x.y]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %b: %struct_type.x.y = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
+// CHECK:STDOUT:     %return: ref bool = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Same(%a.param: %struct_type.x.y, %b.param: %struct_type.x.y) -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: %struct_type.x.y = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %struct_type.x.y = name_ref b, %b
+// CHECK:STDOUT:   %.loc5_12.1: Core.Form = init_form bool [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc5_12.2: Core.Form = init_form bool [concrete = constants.%.f34]
+// CHECK:STDOUT:   %impl.elem0: %.773 = impl_witness_access constants.%custom_witness.c08, element0 [concrete = constants.%EqWith.WithSelf.Equal.f5d]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call: init bool = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   return %EqWith.WithSelf.Equal.call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @EqWith.WithSelf.Equal.loc5(%self.param: %struct_type.x.y, %_.param: %struct_type.x.y) -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc5_12.1: %i32 = struct_access %self.param, element0
+// CHECK:STDOUT:   %.loc5_12.2: %i32 = struct_access %_.param, element0
+// CHECK:STDOUT:   %impl.elem0.loc5_12.1: %.ea6 = impl_witness_access constants.%EqWith.impl_witness.5b6, element0 [concrete = constants.%Int.as.EqWith.impl.Equal.439]
+// CHECK:STDOUT:   %bound_method.loc5_12.1: <bound method> = bound_method %.loc5_12.1, %impl.elem0.loc5_12.1
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc5_12.1, @Int.as.EqWith.impl.Equal.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.Equal.specific_fn.df4]
+// CHECK:STDOUT:   %bound_method.loc5_12.2: <bound method> = bound_method %.loc5_12.1, %specific_fn
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_12.2(%.loc5_12.1, %.loc5_12.2)
+// CHECK:STDOUT:   %.loc5_12.3: bool = value_of_initializer %Int.as.EqWith.impl.Equal.call
+// CHECK:STDOUT:   %.loc5_12.4: bool = converted %Int.as.EqWith.impl.Equal.call, %.loc5_12.3
+// CHECK:STDOUT:   if %.loc5_12.4 br !.loc5_12.1 else br !.loc5_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.2:
+// CHECK:STDOUT:   %false.loc5_12.1: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.2: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.3: <bound method> = bound_method constants.%false, %impl.elem0.loc5_12.2 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.1: init bool = call %bound_method.loc5_12.3(constants.%false) [concrete = constants.%false]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.1
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.1:
+// CHECK:STDOUT:   %.loc5_12.5: bool = struct_access %self.param, element1
+// CHECK:STDOUT:   %.loc5_12.6: bool = struct_access %_.param, element1
+// CHECK:STDOUT:   %impl.elem0.loc5_12.3: %.65e = impl_witness_access constants.%EqWith.impl_witness.fd7, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %bound_method.loc5_12.4: <bound method> = bound_method %.loc5_12.5, %impl.elem0.loc5_12.3
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_12.4(%.loc5_12.5, %.loc5_12.6)
+// CHECK:STDOUT:   %.loc5_12.7: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call
+// CHECK:STDOUT:   %.loc5_12.8: bool = converted %bool.as.EqWith.impl.Equal.call, %.loc5_12.7
+// CHECK:STDOUT:   if %.loc5_12.8 br !.loc5_12.3 else br !.loc5_12.4
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.4:
+// CHECK:STDOUT:   %false.loc5_12.2: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.4: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.5: <bound method> = bound_method constants.%false, %impl.elem0.loc5_12.4 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.2: init bool = call %bound_method.loc5_12.5(constants.%false) [concrete = constants.%false]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.3:
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.5: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.6: <bound method> = bound_method constants.%true, %impl.elem0.loc5_12.5 [concrete = constants.%bool.as.Copy.impl.Op.bound.1b3]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.3: init bool = call %bound_method.loc5_12.6(constants.%true) [concrete = constants.%true]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.3
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @EqWith.WithSelf.NotEqual.loc5(%self.param: %struct_type.x.y, %_.param: %struct_type.x.y) -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc5_12.1: %i32 = struct_access %self.param, element0
+// CHECK:STDOUT:   %.loc5_12.2: %i32 = struct_access %_.param, element0
+// CHECK:STDOUT:   %impl.elem1.loc5_12.1: %.430 = impl_witness_access constants.%EqWith.impl_witness.5b6, element1 [concrete = constants.%Int.as.EqWith.impl.NotEqual.756]
+// CHECK:STDOUT:   %bound_method.loc5_12.1: <bound method> = bound_method %.loc5_12.1, %impl.elem1.loc5_12.1
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1.loc5_12.1, @Int.as.EqWith.impl.NotEqual.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.NotEqual.specific_fn.4a1]
+// CHECK:STDOUT:   %bound_method.loc5_12.2: <bound method> = bound_method %.loc5_12.1, %specific_fn
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call: init bool = call %bound_method.loc5_12.2(%.loc5_12.1, %.loc5_12.2)
+// CHECK:STDOUT:   %.loc5_12.3: bool = value_of_initializer %Int.as.EqWith.impl.NotEqual.call
+// CHECK:STDOUT:   %.loc5_12.4: bool = converted %Int.as.EqWith.impl.NotEqual.call, %.loc5_12.3
+// CHECK:STDOUT:   if %.loc5_12.4 br !.loc5_12.1 else br !.loc5_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.1:
+// CHECK:STDOUT:   %true.loc5_12.1: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.1: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.3: <bound method> = bound_method constants.%true, %impl.elem0.loc5_12.1 [concrete = constants.%bool.as.Copy.impl.Op.bound.1b3]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.1: init bool = call %bound_method.loc5_12.3(constants.%true) [concrete = constants.%true]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.1
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.2:
+// CHECK:STDOUT:   %.loc5_12.5: bool = struct_access %self.param, element1
+// CHECK:STDOUT:   %.loc5_12.6: bool = struct_access %_.param, element1
+// CHECK:STDOUT:   %impl.elem1.loc5_12.2: %.f76 = impl_witness_access constants.%EqWith.impl_witness.fd7, element1 [concrete = constants.%bool.as.EqWith.impl.NotEqual]
+// CHECK:STDOUT:   %bound_method.loc5_12.4: <bound method> = bound_method %.loc5_12.5, %impl.elem1.loc5_12.2
+// CHECK:STDOUT:   %bool.as.EqWith.impl.NotEqual.call: init bool = call %bound_method.loc5_12.4(%.loc5_12.5, %.loc5_12.6)
+// CHECK:STDOUT:   %.loc5_12.7: bool = value_of_initializer %bool.as.EqWith.impl.NotEqual.call
+// CHECK:STDOUT:   %.loc5_12.8: bool = converted %bool.as.EqWith.impl.NotEqual.call, %.loc5_12.7
+// CHECK:STDOUT:   if %.loc5_12.8 br !.loc5_12.3 else br !.loc5_12.4
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.3:
+// CHECK:STDOUT:   %true.loc5_12.2: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.2: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.5: <bound method> = bound_method constants.%true, %impl.elem0.loc5_12.2 [concrete = constants.%bool.as.Copy.impl.Op.bound.1b3]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.2: init bool = call %bound_method.loc5_12.5(constants.%true) [concrete = constants.%true]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc5_12.4:
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.3: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc5_12.6: <bound method> = bound_method constants.%false, %impl.elem0.loc5_12.3 [concrete = constants.%bool.as.Copy.impl.Op.bound.84b]
+// CHECK:STDOUT:   %bool.as.Copy.impl.Op.call.loc5_12.3: init bool = call %bound_method.loc5_12.6(constants.%false) [concrete = constants.%false]
+// CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.3
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Differ(%a.param: %struct_type.x.y, %b.param: %struct_type.x.y) -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: %struct_type.x.y = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %struct_type.x.y = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem1: %.083 = impl_witness_access constants.%custom_witness.c08, element1 [concrete = constants.%EqWith.WithSelf.NotEqual.2eb]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.call: init bool = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   return %EqWith.WithSelf.NotEqual.call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- user_impl.carbon = $user_impl
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %ptr.6b6: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %struct_type.c: type = struct_type {.c: %ptr.6b6} [concrete]
+// CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
+// CHECK:STDOUT:   %return.param_patt: %pattern_type.831 = out_param_pattern [concrete]
+// CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
+// CHECK:STDOUT:   %EqWith.type.5a2: type = facet_type <@EqWith, @EqWith(%struct_type.c)> [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.540: <witness> = impl_witness @struct_type.c.as.EqWith.impl.%EqWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %pattern_type.815: type = pattern_type %struct_type.c [concrete]
+// CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt, bool [concrete]
+// CHECK:STDOUT:   %struct_type.c.as.EqWith.impl.Equal.type: type = fn_type @struct_type.c.as.EqWith.impl.Equal [concrete]
+// CHECK:STDOUT:   %struct_type.c.as.EqWith.impl.Equal: %struct_type.c.as.EqWith.impl.Equal.type = struct_value () [concrete]
+// CHECK:STDOUT:   %EqWith.facet.e85: %EqWith.type.5a2 = facet_value %struct_type.c, (%EqWith.impl_witness.540) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.b78: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%struct_type.c, %EqWith.facet.e85) [concrete]
+// CHECK:STDOUT:   %a.param_patt: %pattern_type.815 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.c65: %pattern_type.815 = wrapper_binding_pattern a, %a.param_patt [concrete]
+// CHECK:STDOUT:   %b.param_patt: %pattern_type.815 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.ee2: %pattern_type.815 = wrapper_binding_pattern b, %b.param_patt [concrete]
+// CHECK:STDOUT:   %UsesImpl.type: type = fn_type @UsesImpl [concrete]
+// CHECK:STDOUT:   %UsesImpl: %UsesImpl.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.9d7: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.b78, %EqWith.facet.e85 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %UsesImpl.decl: %UsesImpl.type = fn_decl @UsesImpl [concrete = constants.%UsesImpl] {
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.815 = value_param_pattern [concrete = constants.%a.param_patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.815 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.c65]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.815 = value_param_pattern [concrete = constants.%b.param_patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.815 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ee2]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt]
+// CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc12_42.1 [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %.loc12_42.1: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:     %.loc12_42.2: Core.Form = init_form %.loc12_42.1 [concrete = constants.%.f34]
+// CHECK:STDOUT:     %a.param: %struct_type.c = value_param call_param0
+// CHECK:STDOUT:     %.loc12_23: type = splice_block %struct_type.c.loc12_23 [concrete = constants.%struct_type.c] {
+// CHECK:STDOUT:       %C.ref.loc12_21: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:       %ptr.loc12_22: type = ptr_type %C.ref.loc12_21 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:       %struct_type.c.loc12_23: type = struct_type {.c: %ptr.6b6} [concrete = constants.%struct_type.c]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %a: %struct_type.c = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %struct_type.c = value_param call_param1
+// CHECK:STDOUT:     %.loc12_36: type = splice_block %struct_type.c.loc12_36 [concrete = constants.%struct_type.c] {
+// CHECK:STDOUT:       %C.ref.loc12_34: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:       %ptr.loc12_35: type = ptr_type %C.ref.loc12_34 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:       %struct_type.c.loc12_36: type = struct_type {.c: %ptr.6b6} [concrete = constants.%struct_type.c]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %b: %struct_type.c = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
+// CHECK:STDOUT:     %return: ref bool = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @UsesImpl(%a.param: %struct_type.c, %b.param: %struct_type.c) -> out %return.param: bool {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: %struct_type.c = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %struct_type.c = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem0: %.9d7 = impl_witness_access constants.%EqWith.impl_witness.540, element0 [concrete = constants.%struct_type.c.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
+// CHECK:STDOUT:   %struct_type.c.as.EqWith.impl.Equal.call: init bool = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   return %struct_type.c.as.EqWith.impl.Equal.call
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

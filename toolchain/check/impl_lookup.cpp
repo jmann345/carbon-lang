@@ -1398,8 +1398,30 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   bool used_custom_witness =
       !is_fallback_custom_witness && try_custom_witness();
 
+  // A C++ candidate is preferred over any `impl` found in Carbon, so look for
+  // it before the Carbon candidates. Deducing a Carbon candidate that would
+  // lose can instantiate C++ code, and so fail where the C++ candidate is
+  // fine.
+  //
+  // TODO: Infer a C++ type structure and prefer a Carbon `impl` with a
+  // stricter one, as `LookupCppImpl` notes.
+  bool used_cpp_candidate = false;
+  if (query_is_concrete && candidates.consider_cpp_candidates &&
+      core_interface != SemIR::CoreInterface::Unknown) {
+    auto cpp_witness_id =
+        LookupCppImpl(context, loc_id, core_interface, query_self_const_id,
+                      query_specific_interface,
+                      /*best_impl_type_structure=*/nullptr,
+                      /*best_impl_loc_id=*/SemIR::LocId::None);
+    if (cpp_witness_id.has_value()) {
+      lookup_result = {.witness_id =
+                           context.constant_values().Get(cpp_witness_id)};
+      used_cpp_candidate = true;
+    }
+  }
+
   // Only consider candidates when a custom witness didn't apply.
-  if (!used_custom_witness) {
+  if (!used_custom_witness && !used_cpp_candidate) {
     for (const auto& candidate : candidates.impls) {
       auto impl_id = candidate.impl_id;
       const auto& impl = *candidate.impl;
@@ -1435,20 +1457,6 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
           {.loc_id = loc_id,
            .query = eval_query,
            .witness_id = lookup_result.witness_id});
-    }
-  }
-
-  if (query_is_concrete && candidates.consider_cpp_candidates &&
-      core_interface != SemIR::CoreInterface::Unknown) {
-    // Also check for a C++ candidate that is a better match than whatever
-    // `impl` we may have found in Carbon.
-    auto cpp_witness_id = LookupCppImpl(
-        context, loc_id, core_interface, query_self_const_id,
-        query_specific_interface, lookup_result.impl_type_structure,
-        lookup_result.impl_loc_id);
-    if (cpp_witness_id.has_value()) {
-      lookup_result = {.witness_id =
-                           context.constant_values().Get(cpp_witness_id)};
     }
   }
 

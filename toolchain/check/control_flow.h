@@ -156,6 +156,10 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
+// The initializer that determines cleanup order, looking through temporary
+// materialization and conversions that preserve the initialized object.
+auto GetCleanupInitializer(Context& context, SemIR::InstId id) -> SemIR::InstId;
+
 // The raw instruction index at which an object finished initialization,
 // given its cleanup or its still-pending initializer. A temporary can be
 // materialized long after that point.

@@ -767,11 +767,18 @@ deliberations are archived in git history at commit `cb7821735`.
     and operators. Their lifetimes stay the same. F-046 still places a `var`
     parameter and a `for` cursor before their initializer temporaries in
     destruction order, and a local `var` after them.
--   Adding a qualifier does not make a new object. A literal used to
-    initialize an aggregate finishes when its elements have been evaluated,
-    even if the checker converts the literal after checking the next argument.
-    A `var` parameter depends on its own initializer. A later argument can
-    finish after it even if its cleanup was registered first.
+-   Adding a qualifier does not make a new object. An aggregate initialized
+    from a literal finishes at the later of the literal's evaluation and
+    any element conversion that constructs an object. Converting `5` to
+    `i32` does not delay completion. A `var` parameter depends on its own
+    initializer. A later argument can finish after it even if its cleanup
+    was registered first.
+-   One limit remains when `?` exits during a later argument. The checker
+    still destroys the components of an earlier literal at their individual
+    positions. On success the class they initialize can finish later, after
+    a temporary used to compute another field.
+    `error_handling/question_pending_class_argument.carbon` records the
+    difference.
 -   Before this change, the same call in
     `toolchain/check/testdata/operators/question_pending_objects.carbon`
     (lines 408–453) destroyed 3, 2, 1 on early return and 3, 1, 2 on success.

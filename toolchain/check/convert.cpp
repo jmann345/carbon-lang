@@ -3890,6 +3890,42 @@ static auto ConversionNeedsCompleteTarget(Context& context,
   return true;
 }
 
+// The literal follows evaluation of its elements. An element conversion
+// can construct an object later, after evaluation of another argument.
+// In that case the aggregate finishes with the last such construction.
+static auto GetLiteralCleanupIndex(Context& context, SemIR::InstId literal_id,
+                                   SemIR::InstId init_id) -> int32_t {
+  auto index = context.insts().GetRawIndex(literal_id);
+  llvm::SmallVector<SemIR::InstId> worklist = {init_id};
+  while (!worklist.empty()) {
+    auto id = GetCleanupInitializer(context, worklist.pop_back_val());
+    // Nested literals already include their element conversions.
+    if (auto nested = context.cleanup_completion_indices().Lookup(id)) {
+      index = std::max(index, nested.value());
+      continue;
+    }
+
+    auto inst = context.insts().Get(id);
+    if (auto aggregate = inst.TryAs<SemIR::AnyAggregateInit>()) {
+      // Follow the converted elements, which can be in a different order
+      // from the source. Reassembling them alone does no construction.
+      llvm::append_range(worklist,
+                         context.inst_blocks().Get(aggregate->elements_id));
+    } else if (auto update = inst.TryAs<SemIR::UpdateInit>()) {
+      worklist.push_back(update->base_init_id);
+      worklist.push_back(update->update_init_id);
+    } else if (auto splice = inst.TryAs<SemIR::SpliceBlock>()) {
+      worklist.push_back(splice->result_id);
+    } else if (inst.Is<SemIR::MarkInPlaceInit>() ||
+               (inst.Is<SemIR::Call>() && IsInPlaceInitializing(context, id))) {
+      // Count a call that constructs its result in storage, including a C++
+      // thunk with a return address. Ignore scalar conversions and stores.
+      index = std::max(index, context.insts().GetRawIndex(id));
+    }
+  }
+  return index;
+}
+
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId {
   // A bound method's object can be an initializing expression, which only a
@@ -4056,16 +4092,15 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return expr_id;
   }
 
-  // A literal's instruction follows all of its elements, including nested
-  // literals, and precedes the next argument. Keep that position for cleanup
-  // ordering. The converted field initializers may themselves have been
-  // added late. A class with a vptr adds an UpdateInit around its ClassInit.
+  // Record completion before wrapping the initializer in a conversion.
+  // A class with a vptr has an UpdateInit around its ClassInit.
   if (expr_id != original_inner_expr_id &&
       context.insts().Is<SemIR::AnyCompoundLiteral>(original_inner_expr_id) &&
       (context.insts().Is<SemIR::AnyAggregateInit>(expr_id) ||
        context.insts().Is<SemIR::UpdateInit>(expr_id))) {
-    context.cleanup_completion_indices().Insert(
-        expr_id, context.insts().GetRawIndex(original_inner_expr_id));
+    auto index =
+        GetLiteralCleanupIndex(context, original_inner_expr_id, expr_id);
+    context.cleanup_completion_indices().Insert(expr_id, index);
   }
 
   // Defer the action if it's dependent. We do this now rather than before

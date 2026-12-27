@@ -185,7 +185,8 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
+auto GetCleanupInitializer(Context& context, SemIR::InstId id)
+    -> SemIR::InstId {
   if (auto temp = context.insts().TryGetAs<SemIR::Temporary>(id)) {
     id = temp->init_id;
   }
@@ -200,10 +201,13 @@ auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
     } else if (auto compatible = inst.TryAs<SemIR::AsCompatible>()) {
       id = compatible->source_id;
     } else {
-      break;
+      return id;
     }
   }
+}
 
+auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
+  id = GetCleanupInitializer(context, id);
   if (auto index = context.cleanup_completion_indices().Lookup(id)) {
     return index.value();
   }

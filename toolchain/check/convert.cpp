@@ -105,6 +105,14 @@ auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
     }
   };
 
+  // An instruction of a template's body has a type that can be symbolic in the
+  // parameters of the template, which hides the layers that they add.
+  auto type_in_specific = [&](SemIR::InstId inst_id) {
+    return SemIR::GetTypeOfInstInSpecific(
+        context.sem_ir(), context.delayed_action_specific().specific_id,
+        inst_id);
+  };
+
   // Compatible casts are views of the same storage. A live object can be
   // viewed as MaybeUnformed and back, so compare only the endpoints.
   auto view_type_id = SemIR::TypeId::None;
@@ -123,10 +131,10 @@ auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
       lhs_id = specific->inst_id;
     } else if (auto cast = inst.TryAs<SemIR::AsCompatible>()) {
       if (!view_type_id.has_value()) {
-        view_type_id = cast->type_id;
+        view_type_id = type_in_specific(lhs_id);
       }
       lhs_id = cast->source_id;
-      source_type_id = context.insts().Get(lhs_id).type_id();
+      source_type_id = type_in_specific(lhs_id);
     } else {
       return source_type_id.has_value() &&
              count_layers(source_type_id) > count_layers(view_type_id);

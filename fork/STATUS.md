@@ -17,7 +17,7 @@ print. `git log` holds the history.
 | Which 0.1 goals are met? | [gap-analysis.md](/fork/gap-analysis.md), one row for each of the 56 milestone bullets |
 | Which defects are known? | `grep -rl '^// KNOWN-FAIL' fork/conformance/programs`: each program states the right result and says what is wrong |
 | How many programs pass? | `python3 -B fork/devkit/kit.py conformance`, or the end of the log of the last Bazel job |
-| How far behind upstream are we? | `git log --oneline origin/trunk..FETCH_HEAD` after a `git fetch` of upstream's `trunk` ([CLAUDE.md](/CLAUDE.md)) |
+| How far behind upstream are we? | `git log --oneline origin/trunk..FETCH_HEAD` after a `git fetch` of upstream's `trunk` ([AGENTS.md](/AGENTS.md)) |
 
 ## Goal: a Working 0.1 Core on Linux
 

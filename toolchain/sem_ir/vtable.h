@@ -20,6 +20,11 @@ struct VtableFields {
   // the class.
   InstBlockId virtual_functions_id;
 
+  // Optional parallel block for overridden virtuals on native tables.
+  // Each occupied entry is the original slot signature in this class's
+  // specific. Slots still using their own declaration contain InstId::None.
+  InstBlockId carbon_introducers_id = InstBlockId::None;
+
   // Specifies that this vtable uses Carbon's native vtable layout, rather than
   // an Itanium-compatible vtable layout for C++ interop.
   // TODO: This might change to an enum representing more diverse vtable layouts

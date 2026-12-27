@@ -23,6 +23,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -3919,13 +3920,26 @@ static auto GetLiteralCleanupIndex(Context& context, SemIR::InstId literal_id,
       // A result returned by copy can still have a destructor. The source
       // of the store determines when that result was constructed.
       worklist.push_back(store->src_id);
-    } else if (inst.Is<SemIR::MarkInPlaceInit>() ||
-               (inst.Is<SemIR::Call>() &&
-                (IsInPlaceInitializing(context, id) ||
-                 !context.constant_values().Get(id).is_constant()))) {
-      // Count runtime conversions and calls that construct into storage.
-      // Folding an integer literal to an integer value adds no construction.
-      index = std::max(index, context.insts().GetRawIndex(id));
+    } else if (inst.Is<SemIR::Call>() || inst.Is<SemIR::MarkInPlaceInit>()) {
+      auto call_index = context.insts().GetRawIndex(id);
+      if (call_index <= index) {
+        continue;
+      }
+      // A scalar copy or widening can be a call. A result passed by copy
+      // can also have a destructor. Ask about the result type in either case,
+      // including the type recorded by a C++ thunk's MarkInPlaceInit.
+      auto type_id = inst.type_id();
+      if (!type_id.has_value() || type_id == SemIR::ErrorInst::TypeId) {
+        continue;
+      }
+      // A symbolic result may have work to do in a specific. Don't
+      // force completion or a witness lookup on an unknown type.
+      if (type_id.is_concrete() && context.types().IsComplete(type_id) &&
+          HasNoDestroyImplWithWork(
+              context, context.insts().GetLocIdForDesugaring(id), type_id)) {
+        continue;
+      }
+      index = call_index;
     }
   }
   return index;
@@ -4099,7 +4113,10 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
 
   // Record completion before wrapping the initializer in a conversion.
   // A class with a vptr has an UpdateInit around its ClassInit.
-  if (expr_id != original_inner_expr_id &&
+  if (expr_id != original_inner_expr_id && target.diagnose &&
+      !context.emitter().is_trapped() &&
+      context.scope_stack().IsInFunctionScope() &&
+      context.scope_stack().IsCleanupScope() &&
       context.insts().Is<SemIR::AnyCompoundLiteral>(original_inner_expr_id) &&
       (context.insts().Is<SemIR::AnyAggregateInit>(expr_id) ||
        context.insts().Is<SemIR::UpdateInit>(expr_id))) {

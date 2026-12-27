@@ -76,6 +76,9 @@ static auto NestedCalls(int id) -> void {
 static auto ClassArg(int id) -> void {
   UseClass({Inner{Make(1), 5}, Make(2), Find(id)});
 }
+static auto ScalarField(int id, int n) -> void {
+  UseClass({Inner{Make(1), n}, Make(2), Find(id)});
+}
 static auto VarArg(int id) -> void {
   // Keep the middle object a separate temporary, as for UseVar.
   VarMid({Make(1), Make(2), Read({Make(3), Find(id)})});
@@ -160,6 +163,8 @@ static auto Common(int id) -> void {
   Try(Arguments, id);
   std::printf("114\n");
   Try(VarArg, id);
+  std::printf("115\n");
+  Try([](int input) { ScalarField(input, 5); }, id);
 }
 
 auto main() -> int {

@@ -69,6 +69,10 @@ fn ClassArg(id: i32) -> Core.Optional(i32) {
   UseClass({.object = Make(1), .k = 5}, Make(2), Find(id)?);
   return Core.Optional(i32).None();
 }
+fn ScalarField(id: i32, n: i32) -> Core.Optional(i32) {
+  UseClass({.object = Make(1), .k = n}, Make(2), Find(id)?);
+  return Core.Optional(i32).None();
+}
 fn ConstArg(id: i32) -> Core.Optional(i32) {
   UseConst(Make(1), Make(2), Find(id)?);
   return Core.Optional(i32).None();
@@ -163,6 +167,9 @@ fn Common(id: i32) {
   // The third object belongs to Read, outside the initializer of y.
   Core.Print(114);
   VarArg(id);
+  // Copying an integer field leaves the order at 112 unchanged.
+  Core.Print(115);
+  ScalarField(id, 5);
 }
 
 fn Run() -> i32 {

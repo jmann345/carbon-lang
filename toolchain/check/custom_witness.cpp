@@ -1051,11 +1051,8 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
          class_info.inheritance_kind != SemIR::Class::InheritanceKind::Abstract;
 }
 
-// Returns true if no `impl` makes the destruction of the given concrete type do
-// anything. Impl lookup gives the same answer in every file, and makes an
-// `impl` that follows and changes the answer an error.
-static auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
-                                     SemIR::TypeId type_id) -> bool {
+auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
   if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::TrivialDestroyImpl)
            .has_value()) {
     // Without the interfaces of the prelude, there is no such `impl`.

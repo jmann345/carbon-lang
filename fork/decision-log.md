@@ -1045,3 +1045,27 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Effect: a type whose operator result cannot be destroyed gets no default,
     so `a $= b` stays an error for it, as before this decision.
 -   Prune when upstream adds the defaults: adopt its impls.
+
+### F-068: Impl lookup asks for a C++ candidate before deducing the Carbon candidates (2026-12-27)
+
+-   Decision: for a concrete query on a type that C++ can answer,
+    `EvalLookupSingleFinalWitness` (`toolchain/check/impl_lookup.cpp`) calls
+    `LookupCppImpl` first and deduces the Carbon candidate `impl`s only when it
+    finds nothing. Upstream deduces the Carbon candidates first and then lets
+    the C++ candidate replace the result.
+-   The result is the same: `LookupCppImpl` ignores the Carbon candidate's
+    type structure (its TODO), so the C++ candidate always won. What changes
+    is that a Carbon `impl` that would lose is neither deduced nor recorded
+    as a poisoned query. Deducing it can instantiate C++ code that fails, as
+    the default compound assignment of F-067 does for a C++ class with its own
+    `operator+=` and an `operator=` that can't take the result of `+`
+    (conformance interop/cpp_own_compound_assign_in_generic).
+-   The poisoned query made the end-of-file recheck report a false conflict,
+    "found `impl` ... which has a custom witness". Upstream's
+    toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon
+    expects that report for a C++ destructor beating a Carbon `impl`; here
+    that split is renamed cpp_witness_preferred_over_impl and checks cleanly,
+    and a new split, fail_cpp_class_completed_later, keeps the diagnostic
+    tested for a C++ class completed after a query chose a Carbon `impl`.
+-   Prune when upstream implements the type-structure TODO in
+    `LookupCppImpl`: adopt its order and its test.

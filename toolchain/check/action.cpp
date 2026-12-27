@@ -818,12 +818,9 @@ auto Internal::EndPerformDelayedAction(Context& context,
     if (auto* records = context.delayed_action_cleanups();
         records && action_id.has_value()) {
       auto cleanups = context.scope_stack().GetCleanupsSince(depth);
-      records->Update(
-          action_id,
-          {.result_id = result_id,
-           .cleanups_id = cleanups.empty()
-                              ? SemIR::InstBlockId::Empty
-                              : context.inst_blocks().Add(cleanups)});
+      records->Update(action_id, cleanups.empty()
+                                     ? SemIR::InstBlockId::Empty
+                                     : context.inst_blocks().Add(cleanups));
     }
     context.scope_stack().DiscardCleanupsSince(depth);
     context.scope_stack().Pop();

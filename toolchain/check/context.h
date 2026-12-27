@@ -691,21 +691,14 @@ class Context {
   // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
-  // An action can produce an initializer that another action materializes
-  // later. Keep the result even when the action registered no cleanups, so
-  // we can destroy those temporaries in reverse order of initialization.
-  struct DelayedActionCleanup {
-    SemIR::InstId result_id;
-    SemIR::InstBlockId cleanups_id;
-  };
-  using DelayedActionCleanups = Map<SemIR::InstId, DelayedActionCleanup>;
-
-  // The result and registered cleanups of each action performed so far,
-  // keyed by its instruction in the eval block. A `DestroyTemporariesAction`
-  // later in the same block destroys the temporaries.
+  // While a specific's eval block is evaluated, the temporaries that its
+  // delayed actions made so far, by the action's instruction in the eval
+  // block: a block of the instructions whose cleanups `MaybeAddCleanupForInst`
+  // registered while the action was performed (`EndPerformDelayedAction`). A
+  // `DestroyTemporariesAction` later in the same eval block destroys them.
   // Owned by the evaluation (`TryEvalBlockForSpecific` and
   // `TryEvalPackIterationsForSpecific` in `eval.cpp`); null otherwise.
-  auto delayed_action_cleanups() -> DelayedActionCleanups*& {
+  auto delayed_action_cleanups() -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
     return delayed_action_cleanups_;
   }
 
@@ -1116,7 +1109,7 @@ class Context {
   int delayed_action_depth_ = 0;
 
   // See `delayed_action_cleanups()`.
-  DelayedActionCleanups* delayed_action_cleanups_ = nullptr;
+  Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;
 
   // See `delayed_action_specific()`.
   DelayedActionSpecific delayed_action_specific_;

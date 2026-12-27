@@ -2757,6 +2757,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %Point: type = class_type @Point [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
+// CHECK:STDOUT:   %struct_type.x.y.d8c: type = struct_type {.x: %i32, .y: %i32} [concrete]
 // CHECK:STDOUT:   %Box: type = class_type @Box [concrete]
 // CHECK:STDOUT:   %Box.elem: type = unbound_element_type %Box, %Point [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -2854,4 +2856,12 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   finish_assign %.loc20_4, %.loc20_11.1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.3(%self.param: ref %struct_type.x.y.d8c) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_3.4(%self.param: ref %Point) = "no_op";
 // CHECK:STDOUT:

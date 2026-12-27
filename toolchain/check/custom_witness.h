@@ -126,7 +126,9 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
 // kind, so an `impl` that a user declares for one type is more specific and
 // wins (docs/design/generics/details.md, "Lookup resolution and
 // specialization"). This is the case for `Core.Copy` of a choice type, which a
-// user can extend with an out-of-line `impl` (docs/design/sum_types.md). It is
+// user can extend with an out-of-line `impl` (docs/design/sum_types.md), and
+// for `Core.EqWith` of a struct type, which is compared field by field
+// (docs/design/classes.md, "Operations performed field-wise"). It is
 // not the case for a native `union`, whose copy is always a copy of its bytes
 // (docs/design/unions.md, "Initialization and assignment").
 auto IsFallbackCustomWitness(Context& context,

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL a class of a library that is only imported through another one can have another scope here than there, and C++ rejects the second such class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

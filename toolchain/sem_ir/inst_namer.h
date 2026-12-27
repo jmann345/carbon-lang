@@ -8,6 +8,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "common/set.h"
 #include "common/type_enum.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/lex/tokenized_buffer.h"
@@ -248,7 +249,13 @@ class InstNamer {
 
   // Finds and adds a suitable block label for the given SemIR instruction that
   // represents some kind of branch.
-  auto AddBlockLabel(ScopeId scope_id, LocId loc_id, AnyBranch branch) -> void;
+  auto AddBlockLabel(ScopeId scope_id, InstId branch_inst_id, AnyBranch branch)
+      -> void;
+
+  // Records each `Branch` in the block that follows a `BranchIf` from the same
+  // node, as the second half of a two-way branch, where the node has a label
+  // for a lone branch.
+  auto NoteBranchesAfterBranchIf(llvm::ArrayRef<InstId> inst_ids) -> void;
 
   // Adds a scope and instructions to walk. Avoids recursion while allowing
   // the loop to below add more instructions during iteration. The new
@@ -320,6 +327,9 @@ class InstNamer {
   llvm::SmallVector<std::pair<ScopeId, InstId>> inst_stack_;
   // The stack of blocks to traverse.
   llvm::SmallVector<std::pair<ScopeId, InstBlockId>> inst_block_stack_;
+
+  // The `Branch` instructions that `NoteBranchesAfterBranchIf` found.
+  Set<InstId> branches_after_branch_if_;
 };
 
 // Value store of short names for Carbon source files.

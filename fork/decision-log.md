@@ -193,9 +193,12 @@ deliberations are archived in git history at commit `cb7821735`.
     Invented here: the builtin's name and one builtin for all five families
     (after `"primitive_copy"`); `final` on the same-type impls only, so a
     library can add `i32 as Core.AssignWith(T)` and cannot change `i32 = i32`.
--   Still assigned directly: `Core.Char`, the C++-compatibility integer
-    classes, the literal types and `type`; tuples, structs, choice types and
-    classes without an impl, for which no accepted proposal states the rules
+-   Amended 2026-12-27: `Core.Char` implements them the same way, so that
+    `c += k` gets the default compound assignment of F-067 where `c = c + k`
+    is valid (conformance types/char_compound_assign_default).
+-   Still assigned directly: the C++-compatibility integer classes, the
+    literal types and `type`; tuples, structs, choice types and classes
+    without an impl, for which no accepted proposal states the rules
     (leads issue 686); and for the five families, a right operand that only a
     conversion built into the compiler accepts (`Base* = Derived*`), and code
     checked against a `Core` without `AssignWith` (the minimal preludes that
@@ -922,11 +925,13 @@ deliberations are archived in git history at commit `cb7821735`.
     failure: `interop/cpp_hidden_name_found_by_argument`).
 -   This holds for each name that is declared in the class or namespace, and for
     an alias of a function, a type or an interface in Carbon. Another alias can
-    be of a field, or of something that C++ declares, such as a function, a
-    template or an enumerator. Until an alias is exported as what it names, C++
+    be of a field, or of something that C++ declares. A namespace-scope alias
+    of a C++ free function under its own name now gives C++ the declarations
+    that Carbon found, including overloads and function templates. For other
+    aliases, until an alias is exported as what it names, C++
     goes on after it, as before. It finds the same thing if that has the same
     name in a base class or an enclosing scope, and otherwise can silently use
-    something else (known failures: `interop/cpp_alias_of_other_cpp_name`,
+    something else (known failures: `interop/cpp_alias_renamed_cpp_function`,
     `cpp_alias_of_other_field`, `cpp_alias_of_carbon_constant`).
 -   Operators are not names of members in Carbon. They follow F-035.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
@@ -964,6 +969,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   A union has such a member too if it has tail padding, so that C++ places
     nothing there (F-050). It is public, so that a union without private fields
     stays an aggregate.
+-   An exported Carbon class is eligible for passing and returning in registers
+    only when `IsTriviallyDestructible` holds. Otherwise C++ passes it by
+    address so its destructor sees the object that the callee used
+    (`toolchain/check/cpp/generate_ast.cpp`). Carbon copy constructors and
+    `Core.Copy` do not yet affect that choice. An impl of `Core.Copy` can
+    still appear after C++ completes the class, so two files could disagree
+    on the calling convention.
 -   Not covered, in this order:
     1.  Adapters of types that only C++ copies and destroys, such as
         `std::string`: a member of the adapted type, after PR 231
@@ -971,8 +983,105 @@ deliberations are archived in git history at commit `cb7821735`.
     2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
         (`interop/cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
-        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy`,
-        `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_destructible_abstract_base`,
+        `cpp_adapter_with_own_copy`, `cpp_adapter_of_tuple_with_destructor`,
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
+
+### F-062: A `while` loop whose condition is a template constant `true` exits only by `break` (2026-12-26)
+
+-   Shipping default: when the condition of a `while` loop is a template
+    constant equal to `true` (`docs/design/README.md`, "Expression phases": a
+    value "available during type checking"), the loop branches straight to its
+    body, and its exit block is made by the first reachable `break` that targets
+    it (`BranchAndStartLoopBody` and the `break` handler in
+    `toolchain/check/handle_loop_statement.cpp`). With no such `break`, the code
+    after the loop is unreachable, so a function that ends in the loop needs no
+    `return` after it. `true`, `not false` and `true and true` are such
+    conditions, and so is the test of a `while (let ...)` whose pattern always
+    matches, which already warns.
+-   Not such a condition, on purpose: a symbolic constant, a `template`
+    parameter included, because a generic's blocks are checked once at its
+    definition and are the same for all of its specifics (proposal 538 keeps
+    the checking of a definition independent of its specifics); a `let` of
+    `true`; a call. These keep the exit, as before. `if` does not look at its
+    condition, so a `break` under `if (false)` still makes the exit.
+-   Before, the exit was always reachable, so `while (true) { ... return n; }`
+    at the end of a function was "missing `return`".
+-   Why: `docs/design/control_flow/return.md`, "Overview", requires a `return`
+    only where "execution will reach the end of the function body", and
+    `while (true)` is the design's own idiom for a loop that does not end:
+    `docs/design/control_flow/loops.md` writes `for` with it, and so does
+    `PrintFirstN` in `docs/design/README.md`. C and C++ compilers, Java (a
+    "constant expression with value true") and Rust's `loop` treat it the same
+    way.
+-   The closest rule points the other way: for `match`,
+    `docs/design/pattern_matching.md` makes "no attempt ... to determine the
+    value of any guards", so a guard counts as possibly false when the
+    statement decides exhaustiveness, and with it whether the code after the
+    `match` is reachable. A loop condition differs in two ways. The rule here
+    evaluates nothing: it reads the phase and value that checking already gave
+    the condition, where a guard's value would have to be worked out. And a
+    guard of a template constant is not an idiom that the design uses, while
+    `while (true)` is. If upstream applies the guard rule to loops, prune this
+    entry.
+-   Upstream at `9a5a45307` has the same code as `trunk` before this, and no
+    test, comment or proposal that asks for the exit to stay reachable.
+-   The labels of the formatted SemIR follow the blocks: a `Branch` from the
+    condition that does not follow a `BranchIf` from it in its block is
+    `while.body`, and an exit made by a `break` is `while.done`
+    (`BranchNames` in `toolchain/sem_ir/inst_namer.cpp`).
+-   Prune when upstream decides it: adopt its rule and its tests.
+
+### F-067: The default compound assignment also requires that the result can be destroyed (2026-12-27)
+
+-   Decision: the prelude's five default compound assignments (`+=`, `-=`,
+    `*=`, `/=`, `%=`, in `core/prelude/operators/arithmetic.carbon`) are the
+    impl that `docs/design/assignment.md`, "Defaults", gives, with one more
+    requirement: `.Result impls Destroy`.
+-   Why: the body `self = self $ other;` makes a temporary of the operator's
+    result and destroys it after the assignment, and in a generic body that
+    needs the type to implement `Destroy`; without the requirement the impl
+    does not check. The design's sketch was written before the toolchain
+    required `Destroy` for a temporary of a generic type.
+-   Effect: a type whose operator result cannot be destroyed gets no default,
+    so `a $= b` stays an error for it, as before this decision.
+-   Prune when upstream adds the defaults: adopt its impls.
+
+### F-068: Impl lookup asks for a C++ candidate before deducing the Carbon candidates (2026-12-27)
+
+-   Decision: for a concrete query on a type that C++ can answer,
+    `EvalLookupSingleFinalWitness` (`toolchain/check/impl_lookup.cpp`) calls
+    `LookupCppImpl` first and deduces the Carbon candidate `impl`s only when it
+    finds nothing. Upstream deduces the Carbon candidates first and then lets
+    the C++ candidate replace the result.
+-   The result is the same: `LookupCppImpl` ignores the Carbon candidate's
+    type structure (its TODO), so the C++ candidate always won. What changes
+    is that a Carbon `impl` that would lose is neither deduced nor recorded
+    as a poisoned query. Deducing it can instantiate C++ code that fails, as
+    the default compound assignment of F-067 does for a C++ class with its own
+    `operator+=` and an `operator=` that can't take the result of `+`
+    (conformance interop/cpp_own_compound_assign_in_generic).
+-   The poisoned query made the end-of-file recheck report a false conflict,
+    "found `impl` ... which has a custom witness". Upstream's
+    toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon
+    expects that report for a C++ destructor beating a Carbon `impl`; here
+    that split is renamed cpp_witness_preferred_over_impl and checks cleanly,
+    and a new split, fail_cpp_class_completed_later, keeps the diagnostic
+    tested for a C++ class completed after a query chose a Carbon `impl`.
+-   Prune when upstream implements the type-structure TODO in
+    `LookupCppImpl`: adopt its order and its test.
+
+### F-069: The impl of `Core.Iterate` for `array(T, N)` is `final` (2026-12-27)
+
+-   Decision: `core/prelude/iterate.carbon` declares the impl
+    `array(T, N) as Iterate` `final`, as this fork already does for the
+    `Slice(T)` impl, so that impl lookup in a generic body applies its
+    `where .ElementType = T` and a loop over an `array(i32, N)` with a
+    symbolic `N` gets `i32` (conformance generics/for_over_generic_array).
+    Upstream at `428a0800c` declares it without `final`.
+-   Cost: no library can specialize `Iterate` for an array type, such as
+    `array(MyType, 3)`; no accepted proposal asks for that.
+-   Prune when upstream applies an impl's rewrites in a symbolic query
+    without `final`, or makes the impl `final` itself.

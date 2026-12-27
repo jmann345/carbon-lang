@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on an element of the result of an `eval fn` with an argument that depends on a parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

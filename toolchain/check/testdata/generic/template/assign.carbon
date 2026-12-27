@@ -75,6 +75,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Copyable.Make.type: type = fn_type @Copyable.Make [concrete]
 // CHECK:STDOUT:   %Copyable.Make: %Copyable.Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.n.4d4: type = struct_type {.n: %i32} [concrete]
@@ -134,19 +135,19 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3d4: ref %Copyable = splice_block %.40b {
+// CHECK:STDOUT:     %.3d4d: ref %Copyable = splice_block %.40b {
 // CHECK:STDOUT:       %.23c: ref %HolderB = specific_inst @SetC.%t.ref, @SetC(%HolderB)
 // CHECK:STDOUT:       %c.ref.1b5: %HolderB.elem.1bf = name_ref c, @HolderB.%field_decl.loc12_36 [concrete = @HolderB.%field_decl.loc12_36]
 // CHECK:STDOUT:       %.40b: ref %Copyable = class_element_access %.23c, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.assign_storage.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.a86: ref %Copyable = assign_storage %.3d4
+// CHECK:STDOUT:     %.a86: ref %Copyable = assign_storage %.3d4d
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.928: ref %Copyable = splice_block %.3d4 {
+// CHECK:STDOUT:     %.928: ref %Copyable = splice_block %.3d4d {
 // CHECK:STDOUT:       assign %.a86, @SetC.%Copyable.Make.call
-// CHECK:STDOUT:       finish_assign %.3d4, %.a86
+// CHECK:STDOUT:       finish_assign %.3d4d, %.a86
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
@@ -212,6 +213,14 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.3(%self.param: ref %struct_type.n.4d4) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.4(%self.param: ref %Copyable) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetC(constants.%T.67db0b.2) {
 // CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.a4c109.2

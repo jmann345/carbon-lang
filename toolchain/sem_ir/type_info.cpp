@@ -126,6 +126,13 @@ auto InitRepr::ForType(const File& file, TypeId type_id) -> InitRepr {
   }
 }
 
+auto IsAssignedThroughTemporary(const File& file, TypeId type_id) -> bool {
+  return InitRepr::ForType(file, type_id).kind == InitRepr::InPlace &&
+         !file.types()
+              .GetCompleteTypeInfo(type_id)
+              .object_layout.has_nontrivial_move;
+}
+
 auto NumericTypeLiteralInfo::ForType(const File& file, ClassType class_type)
     -> NumericTypeLiteralInfo {
   // Quickly rule out any class that's not a specific.

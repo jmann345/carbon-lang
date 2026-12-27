@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on `true and` in a template if the other operand depends on a parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

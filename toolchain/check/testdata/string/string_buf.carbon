@@ -310,6 +310,11 @@ fn LetView(a: str) -> i64 {
 // CHECK:STDOUT:   %AddAssignWith.type.2fb: type = generic_interface_type @AddAssignWith [concrete]
 // CHECK:STDOUT:   %AddAssignWith.generic: %AddAssignWith.type.2fb = struct_value () [concrete]
 // CHECK:STDOUT:   %AddAssignWith.type.d15: type = facet_type <@AddAssignWith, @AddAssignWith(%str.3d4)> [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
+// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddAssignWith.type.949: type = facet_type <@AddAssignWith, @AddAssignWith(%StringBuf)> [concrete]
 // CHECK:STDOUT:   %AddAssignWith.impl_witness.28f: <witness> = impl_witness imports.%AddAssignWith.impl_witness_table.d09 [concrete]
 // CHECK:STDOUT:   %AddAssignWith.facet.069: %AddAssignWith.type.d15 = facet_value %StringBuf, (%AddAssignWith.impl_witness.28f) [concrete]
@@ -326,18 +331,13 @@ fn LetView(a: str) -> i64 {
 // CHECK:STDOUT:   %StringBuf.Size.type: type = fn_type @StringBuf.Size [concrete]
 // CHECK:STDOUT:   %StringBuf.Size: %StringBuf.Size.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.5: type = fn_type @SubobjectDestroy.WithSelf.Op.loc6_3.5 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.5: %SubobjectDestroy.WithSelf.Op.type.6870fd.5 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.5: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.5), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.79a: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.fd0 [concrete]
 // CHECK:STDOUT:   %StringBuf.as.DestroyImpl.impl.Op.type: type = fn_type @StringBuf.as.DestroyImpl.impl.Op [concrete]
 // CHECK:STDOUT:   %StringBuf.as.DestroyImpl.impl.Op: %StringBuf.as.DestroyImpl.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
-// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %StringBuf, (%custom_witness.b80ef6.5, %DestroyImpl.impl_witness.79a) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.b6c: %Destroy.type = facet_value %StringBuf, (%custom_witness.b80ef6.5, %DestroyImpl.impl_witness.79a) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -425,10 +425,10 @@ fn LetView(a: str) -> i64 {
 // CHECK:STDOUT:   %StringBuf.Size.bound: <bound method> = bound_method %b.ref.loc9, %Size.ref
 // CHECK:STDOUT:   %.loc9: %StringBuf = acquire_value %b.ref.loc9
 // CHECK:STDOUT:   %StringBuf.Size.call: init %i64 = call %StringBuf.Size.bound(%.loc9)
-// CHECK:STDOUT:   %Destroy.facet.loc6_3.1: %Destroy.type = facet_value constants.%StringBuf, (constants.%custom_witness.b80ef6.5, constants.%DestroyImpl.impl_witness.79a) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc6_3.2: %Destroy.type = converted constants.%StringBuf, %Destroy.facet.loc6_3.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc6_3.2: %Destroy.type = facet_value constants.%StringBuf, (constants.%custom_witness.b80ef6.5, constants.%DestroyImpl.impl_witness.79a) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc6_3.3: %Destroy.type = converted constants.%StringBuf, %Destroy.facet.loc6_3.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc6_3.1: %Destroy.type = facet_value constants.%StringBuf, (constants.%custom_witness.b80ef6.5, constants.%DestroyImpl.impl_witness.79a) [concrete = constants.%Destroy.facet.b6c]
+// CHECK:STDOUT:   %.loc6_3.2: %Destroy.type = converted constants.%StringBuf, %Destroy.facet.loc6_3.1 [concrete = constants.%Destroy.facet.b6c]
+// CHECK:STDOUT:   %Destroy.facet.loc6_3.2: %Destroy.type = facet_value constants.%StringBuf, (constants.%custom_witness.b80ef6.5, constants.%DestroyImpl.impl_witness.79a) [concrete = constants.%Destroy.facet.b6c]
+// CHECK:STDOUT:   %.loc6_3.3: %Destroy.type = converted constants.%StringBuf, %Destroy.facet.loc6_3.2 [concrete = constants.%Destroy.facet.b6c]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%b.var)
 // CHECK:STDOUT:   return %StringBuf.Size.call

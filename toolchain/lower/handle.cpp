@@ -100,10 +100,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 // `AsCompatible` below loads or stores the value of a type with a copy value
 // representation as an object of that type, which is right only when the
-// value's LLVM type is the object's. It is not for a single-element aggregate
-// of a pointer-represented element, such as `(C,)` for a class `C`, whose value
-// holds a pointer to the element; fail loudly there rather than produce a value
-// of the wrong type.
+// value's LLVM type is the object's. A tuple or struct whose value holds its
+// elements' value representations, such as `(C,)` for a class `C`, is instead
+// acquired element by element when its value is formed from an object. Any
+// other mismatch fails loudly rather than produce a value of the wrong type.
 static auto CheckCopyValueIsObject(FunctionContext& context,
                                    FunctionContext::TypeInFile type,
                                    SemIR::ValueRepr repr) -> void {
@@ -141,8 +141,14 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
     }
     if (source_repr.kind == SemIR::ValueRepr::Pointer &&
         target_repr.kind == SemIR::ValueRepr::Copy) {
-      CheckCopyValueIsObject(context, target_type, target_repr);
-      value = context.LoadObject(target_type, value);
+      if (auto element_types =
+              context.GetValueAggregateElementTypes(target_type)) {
+        value = context.AcquireValueAggregate(target_type,
+                                              *std::move(element_types), value);
+      } else {
+        CheckCopyValueIsObject(context, target_type, target_repr);
+        value = context.LoadObject(target_type, value);
+      }
     } else if (source_repr.kind == SemIR::ValueRepr::Copy &&
                target_repr.kind == SemIR::ValueRepr::Pointer) {
       CheckCopyValueIsObject(context, source_type, source_repr);

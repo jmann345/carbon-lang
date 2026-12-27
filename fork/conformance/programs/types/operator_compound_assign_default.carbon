@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Operator overloading
-// KNOWN-FAIL: COMPILE-FAIL `a += b` is rejected for a type that implements `Core.AddWith` and `Core.AssignWith`
 // EXPECT-EXIT: 42
 //
 // `a += b` means `a = a + b` for a class that has only `+` and assignment:

@@ -173,6 +173,15 @@ static auto IsMoveEquivalentToCopy(clang::QualType type) {
   CARBON_CHECK(record_decl->hasDefinition(),
                "Incomplete class type of an xvalue argument");
 
+  // If an implicit constructor needs overload resolution, Clang only knows
+  // whether it is deleted after declaring it.
+  if ((record_decl->needsImplicitMoveConstructor() &&
+       record_decl->needsOverloadResolutionForMoveConstructor()) ||
+      (record_decl->needsImplicitCopyConstructor() &&
+       record_decl->needsOverloadResolutionForCopyConstructor())) {
+    return false;
+  }
+
   // - The move constructor is defaulted and deleted or non-existent, in
   //   which case overload resolution for a move will call the copy
   //   constructor.

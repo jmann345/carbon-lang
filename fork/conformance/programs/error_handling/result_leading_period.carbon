@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: COMPILE-FAIL `return .Failure(x);` is not implemented
 // EXPECT-EXIT: 42
 //
 // `return .Success(...)` and `return .Failure(...)` build the function's

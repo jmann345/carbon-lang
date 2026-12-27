@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a file uses a generic function of a library that reads a field of a temporary object with a constant value
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

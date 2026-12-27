@@ -80,3 +80,21 @@ musteval fn CallMustEval(n: i32) {
   // CHECK:STDERR:
   MustEval(n);
 }
+
+// --- symbolic_arg_initializing_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// The result of these calls is initialized in a return slot. With an argument
+// that depends on a generic parameter, the call's constant is symbolic, and its
+// argument block holds `None` for the return slot.
+eval fn Pair(n: i32) -> (i32, i32) { return (n, n); }
+eval fn Fields(n: i32) -> {.a: i32, .b: i32} { return {.a = n, .b = n}; }
+class Box { var v: i32; }
+eval fn MakeBox(n: i32) -> Box { return {.v = n}; }
+
+interface HasNumber { let Number: i32; }
+
+fn First[T: HasNumber](unused x: T) -> i32 { return Pair(T.Number).0; }
+fn B[T: HasNumber](unused x: T) -> i32 { return Fields(T.Number).b; }
+fn V[T: HasNumber](unused x: T) -> i32 { return MakeBox(T.Number).v; }

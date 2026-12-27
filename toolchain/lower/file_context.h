@@ -205,7 +205,8 @@ class FileContext {
   }
 
   // Builds the global for the given instruction, which should then be cached by
-  // the caller.
+  // the caller. Returns nullptr for a C++ variable if there is no code
+  // generator for C++.
   auto BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::Constant*;
 

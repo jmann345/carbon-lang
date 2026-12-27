@@ -64,9 +64,7 @@ class ConstantContext {
 
   // Gets a callable's function. Returns nullptr for a builtin.
   auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
-    return file_context_
-        ->GetOrCreateFunctionInfo(function_id, SemIR::SpecificId::None)
-        ->llvm_function;
+    return file_context_->GetFunction(function_id);
   }
 
   // Returns the address of the value constant `const_id`, as function lowering
@@ -95,7 +93,13 @@ class ConstantContext {
     return file_context_->GetTypeAsValue();
   }
 
-  // Returns a lowered global variable declaration.
+  // Returns whether Clang can declare something for this file.
+  auto has_cpp_code_generator() const -> bool {
+    return file_context_->context().cpp_code_generator();
+  }
+
+  // Returns a lowered global variable declaration, or nullptr if this file
+  // can't use the variable.
   auto BuildGlobalVariableDecl(SemIR::VarStorage inst) -> llvm::Constant* {
     return file_context_->BuildGlobalVariableDecl(inst);
   }
@@ -302,6 +306,11 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
       specifics.Get(inst.specific_id).definition_block_is_imported) {
     // The class isn't complete in this file, so we imported this constant but
     // didn't actually use it.
+    return nullptr;
+  }
+  if (!context.sem_ir().vtables().Get(inst.vtable_id).carbon_native_vtable &&
+      !context.has_cpp_code_generator()) {
+    // This is a C++ vtable of another file, and this file has no C++.
     return nullptr;
   }
   return context.GetVtable(inst.vtable_id, inst.specific_id);

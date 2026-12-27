@@ -12,7 +12,8 @@
 
 // A file that uses a generic function of a library declares none of the C++
 // functions and vtables that only the library uses. Clang has them in another
-// C++ AST, and a file without C++ has no Clang code generator.
+// C++ AST, and a file without C++ has no Clang code generator. A file with C++
+// declares the variable `count`, but nothing in the file uses it.
 
 // --- library.carbon
 library "[[@TEST_NAME]]";
@@ -22,6 +23,7 @@ struct Shape {
   virtual int Sides() const { return 4; }
   virtual ~Shape() {}
 };
+inline int count = 0;
 ''';
 
 fn SidesOf(shape: Cpp.Shape*) -> i32 { return shape->Sides(); }
@@ -30,6 +32,8 @@ fn SidesOfLocal() -> i32 {
   var shape: Cpp.Shape = Cpp.Shape.Shape();
   return SidesOf(&shape);
 }
+
+fn Count() { Cpp.count = 1; }
 
 fn Same[T: Core.Copy](t: T) -> T { return t; }
 
@@ -66,21 +70,24 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTV5Shape = comdat any
 // CHECK:STDOUT:
+// CHECK:STDOUT: $count = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTI5Shape = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZTS5Shape = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_ZTV5Shape = linkonce_odr dso_local constant { [5 x ptr] } { [5 x ptr] [ptr null, ptr @_ZTI5Shape, ptr @_ZNK5Shape5SidesEv, ptr @_ZN5ShapeD2Ev, ptr @_ZN5ShapeD0Ev] }, comdat, align 8
+// CHECK:STDOUT: @count = linkonce_odr dso_local global i32 0, comdat, align 4
 // CHECK:STDOUT: @_ZTI5Shape = linkonce_odr dso_local constant { ptr, ptr } { ptr getelementptr inbounds (i8, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 16), ptr @_ZTS5Shape }, comdat, align 8
 // CHECK:STDOUT: @_ZTVN10__cxxabiv117__class_type_infoE = external global [0 x ptr]
 // CHECK:STDOUT: @_ZTS5Shape = linkonce_odr dso_local constant [7 x i8] c"5Shape\00", comdat, align 1
 // CHECK:STDOUT: @.str = private unnamed_addr constant [79 x i8] c"carbon: C++ exception escaped into Carbon through `Shape::Sides`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CSidesOf.Main(ptr %shape) #0 !dbg !30 {
+// CHECK:STDOUT: define i32 @_CSidesOf.Main(ptr %shape) #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Sides__carbon_thunk.call = call i32 @_ZNK5Shape5SidesEv.carbon_thunk._(ptr %shape), !dbg !35
-// CHECK:STDOUT:   ret i32 %Sides__carbon_thunk.call, !dbg !36
+// CHECK:STDOUT:   %Sides__carbon_thunk.call = call i32 @_ZNK5Shape5SidesEv.carbon_thunk._(ptr %shape), !dbg !37
+// CHECK:STDOUT:   ret i32 %Sides__carbon_thunk.call, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -89,9 +96,9 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !59
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !59, !nonnull !61, !align !62
-// CHECK:STDOUT:   %vtable = load ptr, ptr %0, align 8, !tbaa !64
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !64, !nonnull !66, !align !67
+// CHECK:STDOUT:   %vtable = load ptr, ptr %0, align 8, !tbaa !69
 // CHECK:STDOUT:   %vfn = getelementptr inbounds i8, ptr %vtable, i64 0
 // CHECK:STDOUT:   %1 = load ptr, ptr %vfn, align 8
 // CHECK:STDOUT:   %call = invoke noundef i32 %1(ptr noundef nonnull align 8 dereferenceable(8) %0)
@@ -131,22 +138,22 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CSidesOfLocal.Main() #0 !dbg !38 {
+// CHECK:STDOUT: define i32 @_CSidesOfLocal.Main() #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %shape.var = alloca [8 x i8], align 8, !dbg !41
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %shape.var), !dbg !41
-// CHECK:STDOUT:   call void @_ZN5ShapeC1Ev.carbon_thunk.(ptr %shape.var), !dbg !42
-// CHECK:STDOUT:   %SidesOf.call = call i32 @_CSidesOf.Main(ptr %shape.var), !dbg !46
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.07b65a1eef6275a3(ptr %shape.var), !dbg !41
-// CHECK:STDOUT:   ret i32 %SidesOf.call, !dbg !47
+// CHECK:STDOUT:   %shape.var = alloca [8 x i8], align 8, !dbg !43
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %shape.var), !dbg !43
+// CHECK:STDOUT:   call void @_ZN5ShapeC1Ev.carbon_thunk.(ptr %shape.var), !dbg !44
+// CHECK:STDOUT:   %SidesOf.call = call i32 @_CSidesOf.Main(ptr %shape.var), !dbg !48
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.07b65a1eef6275a3(ptr %shape.var), !dbg !43
+// CHECK:STDOUT:   ret i32 %SidesOf.call, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN5ShapeC1Ev.carbon_thunk.(ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !59
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !59
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !64
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   call void @_ZN5ShapeC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %0) #0
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -155,25 +162,32 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN5ShapeD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !59
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CCount.Main() #0 !dbg !50 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   store i32 1, ptr @count, align 4, !dbg !51
+// CHECK:STDOUT:   ret void, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.07b65a1eef6275a3(ptr %t) #0 !dbg !48 {
-// CHECK:STDOUT:   call void @_ZN5ShapeD2Ev(ptr %t), !dbg !52
-// CHECK:STDOUT:   ret void, !dbg !53
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.07b65a1eef6275a3(ptr %t) #0 !dbg !53 {
+// CHECK:STDOUT:   call void @_ZN5ShapeD2Ev(ptr %t), !dbg !57
+// CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZNK5Shape5SidesEv(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !59
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret i32 4
 // CHECK:STDOUT: }
@@ -182,7 +196,7 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN5ShapeD0Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !59
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @_ZN5ShapeD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %this1) #0
 // CHECK:STDOUT:   call void @_ZdlPvm(ptr allocptr noundef %this1, i64 noundef 8) #10
@@ -211,9 +225,9 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN5ShapeC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !59
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTV5Shape, i64 16), ptr %this1, align 8, !tbaa !64
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTV5Shape, i64 16), ptr %this1, align 8, !tbaa !69
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -236,8 +250,8 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: attributes #10 = { builtin nounwind allockind("free") "alloc-family"="_Znwm" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
-// CHECK:STDOUT: !llvm.module.flags = !{!65, !66, !67, !68, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!71}
+// CHECK:STDOUT: !llvm.module.flags = !{!70, !71, !72, !73, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!76}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -252,37 +266,42 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
 // CHECK:STDOUT: !28 = !{null, !23}
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SidesOf", linkageName: "_CSidesOf.Main", scope: null, file: !20, line: 10, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !37)
-// CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !23)
-// CHECK:STDOUT: !35 = !DILocation(line: 10, column: 47, scope: !30)
-// CHECK:STDOUT: !36 = !DILocation(line: 10, column: 40, scope: !30)
-// CHECK:STDOUT: !37 = !{!31}
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "SidesOfLocal", linkageName: "_CSidesOfLocal.Main", scope: null, file: !20, line: 12, type: !27, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !41 = !DILocation(line: 13, column: 3, scope: !38)
-// CHECK:STDOUT: !42 = !DILocation(line: 13, column: 26, scope: !38)
-// CHECK:STDOUT: !46 = !DILocation(line: 14, column: 10, scope: !38)
-// CHECK:STDOUT: !47 = !DILocation(line: 14, column: 3, scope: !38)
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.07b65a1eef6275a3", scope: null, file: !12, line: 28, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !54)
-// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !23)
-// CHECK:STDOUT: !52 = !DILocation(line: 30, column: 5, scope: !48)
-// CHECK:STDOUT: !53 = !DILocation(line: 28, column: 1, scope: !48)
-// CHECK:STDOUT: !54 = !{!49}
-// CHECK:STDOUT: !55 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !56 = !{!"omnipotent char", !55, i64 0}
-// CHECK:STDOUT: !57 = !{!"any pointer", !56, i64 0}
-// CHECK:STDOUT: !58 = !{!"p1 _ZTS5Shape", !57, i64 0}
-// CHECK:STDOUT: !59 = !{!58, !58, i64 0}
-// CHECK:STDOUT: !61 = !{}
-// CHECK:STDOUT: !62 = !{i64 8}
-// CHECK:STDOUT: !63 = !{!"vtable pointer", !55, i64 0}
+// CHECK:STDOUT: !30 = !{null}
+// CHECK:STDOUT: !31 = !DISubroutineType(types: !30)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "SidesOf", linkageName: "_CSidesOf.Main", scope: null, file: !20, line: 11, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !39)
+// CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !23)
+// CHECK:STDOUT: !37 = !DILocation(line: 11, column: 47, scope: !32)
+// CHECK:STDOUT: !38 = !DILocation(line: 11, column: 40, scope: !32)
+// CHECK:STDOUT: !39 = !{!33}
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "SidesOfLocal", linkageName: "_CSidesOfLocal.Main", scope: null, file: !20, line: 13, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !43 = !DILocation(line: 14, column: 3, scope: !40)
+// CHECK:STDOUT: !44 = !DILocation(line: 14, column: 26, scope: !40)
+// CHECK:STDOUT: !48 = !DILocation(line: 15, column: 10, scope: !40)
+// CHECK:STDOUT: !49 = !DILocation(line: 15, column: 3, scope: !40)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Count", linkageName: "_CCount.Main", scope: null, file: !20, line: 18, type: !31, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !51 = !DILocation(line: 18, column: 14, scope: !50)
+// CHECK:STDOUT: !52 = !DILocation(line: 18, column: 1, scope: !50)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.07b65a1eef6275a3", scope: null, file: !12, line: 28, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !59)
+// CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !23)
+// CHECK:STDOUT: !57 = !DILocation(line: 30, column: 5, scope: !53)
+// CHECK:STDOUT: !58 = !DILocation(line: 28, column: 1, scope: !53)
+// CHECK:STDOUT: !59 = !{!54}
+// CHECK:STDOUT: !60 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !61 = !{!"omnipotent char", !60, i64 0}
+// CHECK:STDOUT: !62 = !{!"any pointer", !61, i64 0}
+// CHECK:STDOUT: !63 = !{!"p1 _ZTS5Shape", !62, i64 0}
 // CHECK:STDOUT: !64 = !{!63, !63, i64 0}
-// CHECK:STDOUT: !65 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !66 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !67 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !68 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !69 = !{!"int", !56, i64 0}
-// CHECK:STDOUT: !70 = !{!"__libc_errno", !69, i64 0}
-// CHECK:STDOUT: !71 = !{!70, !69, i64 0}
+// CHECK:STDOUT: !66 = !{}
+// CHECK:STDOUT: !67 = !{i64 8}
+// CHECK:STDOUT: !68 = !{!"vtable pointer", !60, i64 0}
+// CHECK:STDOUT: !69 = !{!68, !68, i64 0}
+// CHECK:STDOUT: !70 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !71 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !72 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !73 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !74 = !{!"int", !61, i64 0}
+// CHECK:STDOUT: !75 = !{!"__libc_errno", !74, i64 0}
+// CHECK:STDOUT: !76 = !{!75, !74, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_with_cpp.carbon'
@@ -290,54 +309,58 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
+// CHECK:STDOUT: @count = external global i32, align 4
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !76 {
+// CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Same.call = call i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %n), !dbg !82
-// CHECK:STDOUT:   ret i32 %Same.call, !dbg !83
+// CHECK:STDOUT:   %Same.call = call i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %n), !dbg !87
+// CHECK:STDOUT:   ret i32 %Same.call, !dbg !88
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %t) #0 !dbg !85 {
-// CHECK:STDOUT:   ret i32 %t, !dbg !91
+// CHECK:STDOUT: define linkonce_odr i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %t) #0 !dbg !90 {
+// CHECK:STDOUT:   ret i32 %t, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOf.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOfLocal.Main()
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CCount.Main()
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!73}
-// CHECK:STDOUT: !llvm.module.flags = !{!65, !66, !67, !68, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!71}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!78}
+// CHECK:STDOUT: !llvm.module.flags = !{!70, !71, !72, !73, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!76}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !20 = !DIFile(filename: "library.carbon", directory: "")
 // CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !55 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !56 = !{!"omnipotent char", !55, i64 0}
-// CHECK:STDOUT: !65 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !66 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !67 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !68 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !69 = !{!"int", !56, i64 0}
-// CHECK:STDOUT: !70 = !{!"__libc_errno", !69, i64 0}
-// CHECK:STDOUT: !71 = !{!70, !69, i64 0}
-// CHECK:STDOUT: !72 = !DIFile(filename: "use_with_cpp.carbon", directory: "")
-// CHECK:STDOUT: !73 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !72, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !74 = !{!22, !22}
-// CHECK:STDOUT: !75 = !DISubroutineType(types: !74)
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !72, line: 6, type: !75, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !84)
-// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !22)
-// CHECK:STDOUT: !82 = !DILocation(line: 6, column: 32, scope: !76)
-// CHECK:STDOUT: !83 = !DILocation(line: 6, column: 25, scope: !76)
-// CHECK:STDOUT: !84 = !{!77}
-// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 17, type: !75, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !92)
-// CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !22)
-// CHECK:STDOUT: !91 = !DILocation(line: 17, column: 36, scope: !85)
-// CHECK:STDOUT: !92 = !{!86}
+// CHECK:STDOUT: !60 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !61 = !{!"omnipotent char", !60, i64 0}
+// CHECK:STDOUT: !70 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !71 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !72 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !73 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !74 = !{!"int", !61, i64 0}
+// CHECK:STDOUT: !75 = !{!"__libc_errno", !74, i64 0}
+// CHECK:STDOUT: !76 = !{!75, !74, i64 0}
+// CHECK:STDOUT: !77 = !DIFile(filename: "use_with_cpp.carbon", directory: "")
+// CHECK:STDOUT: !78 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !77, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !79 = !{!22, !22}
+// CHECK:STDOUT: !80 = !DISubroutineType(types: !79)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !77, line: 6, type: !80, spFlags: DISPFlagDefinition, unit: !78, retainedNodes: !89)
+// CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !22)
+// CHECK:STDOUT: !87 = !DILocation(line: 6, column: 32, scope: !81)
+// CHECK:STDOUT: !88 = !DILocation(line: 6, column: 25, scope: !81)
+// CHECK:STDOUT: !89 = !{!82}
+// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 20, type: !80, spFlags: DISPFlagDefinition, unit: !78, retainedNodes: !97)
+// CHECK:STDOUT: !91 = !DILocalVariable(arg: 1, scope: !90, type: !22)
+// CHECK:STDOUT: !96 = !DILocation(line: 20, column: 36, scope: !90)
+// CHECK:STDOUT: !97 = !{!91}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_without_cpp.carbon'
@@ -346,41 +369,43 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !95 {
+// CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !100 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Same.call = call i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %n), !dbg !101
-// CHECK:STDOUT:   ret i32 %Same.call, !dbg !102
+// CHECK:STDOUT:   %Same.call = call i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %n), !dbg !106
+// CHECK:STDOUT:   ret i32 %Same.call, !dbg !107
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %t) #0 !dbg !104 {
-// CHECK:STDOUT:   ret i32 %t, !dbg !110
+// CHECK:STDOUT: define linkonce_odr i32 @_CSame.Main.c1e78edb0fdb70ce(i32 %t) #0 !dbg !109 {
+// CHECK:STDOUT:   ret i32 %t, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOf.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOfLocal.Main()
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CCount.Main()
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!94}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!99}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !20 = !DIFile(filename: "library.carbon", directory: "")
 // CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !74 = !{!22, !22}
-// CHECK:STDOUT: !75 = !DISubroutineType(types: !74)
-// CHECK:STDOUT: !93 = !DIFile(filename: "use_without_cpp.carbon", directory: "")
-// CHECK:STDOUT: !94 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !93, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !95 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !93, line: 5, type: !75, spFlags: DISPFlagDefinition, unit: !94, retainedNodes: !103)
-// CHECK:STDOUT: !96 = !DILocalVariable(arg: 1, scope: !95, type: !22)
-// CHECK:STDOUT: !101 = !DILocation(line: 5, column: 32, scope: !95)
-// CHECK:STDOUT: !102 = !DILocation(line: 5, column: 25, scope: !95)
-// CHECK:STDOUT: !103 = !{!96}
-// CHECK:STDOUT: !104 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 17, type: !75, spFlags: DISPFlagDefinition, unit: !94, retainedNodes: !111)
-// CHECK:STDOUT: !105 = !DILocalVariable(arg: 1, scope: !104, type: !22)
-// CHECK:STDOUT: !110 = !DILocation(line: 17, column: 36, scope: !104)
-// CHECK:STDOUT: !111 = !{!105}
+// CHECK:STDOUT: !79 = !{!22, !22}
+// CHECK:STDOUT: !80 = !DISubroutineType(types: !79)
+// CHECK:STDOUT: !98 = !DIFile(filename: "use_without_cpp.carbon", directory: "")
+// CHECK:STDOUT: !99 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !98, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !98, line: 5, type: !80, spFlags: DISPFlagDefinition, unit: !99, retainedNodes: !108)
+// CHECK:STDOUT: !101 = !DILocalVariable(arg: 1, scope: !100, type: !22)
+// CHECK:STDOUT: !106 = !DILocation(line: 5, column: 32, scope: !100)
+// CHECK:STDOUT: !107 = !DILocation(line: 5, column: 25, scope: !100)
+// CHECK:STDOUT: !108 = !{!101}
+// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 20, type: !80, spFlags: DISPFlagDefinition, unit: !99, retainedNodes: !116)
+// CHECK:STDOUT: !110 = !DILocalVariable(arg: 1, scope: !109, type: !22)
+// CHECK:STDOUT: !115 = !DILocation(line: 20, column: 36, scope: !109)
+// CHECK:STDOUT: !116 = !{!110}
 // CHECK:STDOUT:

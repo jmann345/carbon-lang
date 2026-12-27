@@ -24,6 +24,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
+#include "toolchain/check/literal.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
@@ -1932,6 +1933,242 @@ static auto LookupStructCopyWitness(
                             query_specific_interface, {op_id});
 }
 
+// Returns the single type argument of `specific_interface`, or `None`.
+static auto GetSingleInterfaceTypeArg(
+    Context& context, SemIR::SpecificInterface specific_interface)
+    -> SemIR::TypeId {
+  if (!specific_interface.specific_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+  auto args = context.inst_blocks().Get(
+      context.specifics().Get(specific_interface.specific_id).args_id);
+  if (args.size() != 1) {
+    return SemIR::TypeId::None;
+  }
+  auto arg_const_id = context.constant_values().Get(args[0]);
+  if (!arg_const_id.has_value() ||
+      context.insts()
+              .Get(context.constant_values().GetInstId(arg_const_id))
+              .type_id() != SemIR::TypeType::TypeId) {
+    return SemIR::TypeId::None;
+  }
+  return context.types().GetTypeIdForTypeConstantId(arg_const_id);
+}
+
+// For each field of the struct type `self_fields_id`, returns the index of the
+// field of `other_fields_id` with the same name, or nullopt when the two
+// struct types do not have the same set of field names.
+static auto MatchStructFieldsByName(Context& context,
+                                    SemIR::StructTypeFieldsId self_fields_id,
+                                    SemIR::StructTypeFieldsId other_fields_id)
+    -> std::optional<llvm::SmallVector<int>> {
+  auto self_fields = context.struct_type_fields().Get(self_fields_id);
+  auto other_fields = context.struct_type_fields().Get(other_fields_id);
+  if (self_fields.size() != other_fields.size()) {
+    return std::nullopt;
+  }
+  llvm::SmallVector<int> other_index;
+  for (auto self_field : self_fields) {
+    const auto* it =
+        llvm::find_if(other_fields, [&](SemIR::StructTypeField other) {
+          return other.name_id == self_field.name_id;
+        });
+    if (it == other_fields.end()) {
+      return std::nullopt;
+    }
+    other_index.push_back(it - other_fields.begin());
+  }
+  return other_index;
+}
+
+// Makes `EqWith(Other).Equal` or `EqWith(Other).NotEqual` for the struct type
+// `self_type_id` compared with the struct type `other_type_id`. The body
+// compares the fields in the order of `self_type_id`, each with its own
+// type's operator, and returns as soon as one comparison decides the result,
+// like the prelude's tuple impl:
+//
+//   Equal:    if (not (self.a == other.a)) { return false; } ... return true;
+//   NotEqual: if (self.a != other.a) { return true; } ... return false;
+static auto MakeStructCompareFunction(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
+    SemIR::TypeId other_type_id,
+    SemIR::SpecificInterface query_specific_interface, CoreIdentifier op_name,
+    llvm::ArrayRef<int> other_index) -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(op_name);
+  const auto& interface =
+      context.interfaces().Get(query_specific_interface.interface_id);
+  auto canonical_key = MakeGeneratedFunctionKey(
+      context, query_specific_interface, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (decl_id.has_value()) {
+    return decl_id;
+  }
+
+  auto bool_type_id = GetSingletonType(context, SemIR::BoolType::TypeInstId);
+  SemIR::TypeId param_type_ids[] = {other_type_id};
+  ParamPatternKind param_kinds[] = {ParamPatternKind::Value};
+  std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = interface.scope_with_self_id,
+       .name_id = name_id,
+       .self_type_id = self_type_id,
+       .self_kind = ParamPatternKind::Value,
+       .param_type_ids = param_type_ids,
+       .param_kinds = param_kinds,
+       .return_form = ReturnExprAsForm(
+           context, loc_id, context.types().GetTypeInstId(bool_type_id))});
+  auto& function = context.functions().Get(function_id);
+  function.SetGenerated(context.generated_functions().Add(
+      {.canonical_key = canonical_key,
+       .function_id = function_id,
+       .decl_id = decl_id,
+       .builtin_function_kind = SemIR::BuiltinFunctionKind::None}));
+
+  auto call_params = context.inst_blocks().Get(function.call_params_id);
+  CARBON_CHECK(call_params.size() == 3,
+               "`EqWith` functions take `self`, `other` and a return slot");
+  auto self_param_id = call_params[0];
+  auto other_param_id = call_params[1];
+
+  bool is_equal = op_name == CoreIdentifier::Equal;
+  auto self_fields_id =
+      context.types().GetAs<SemIR::StructType>(self_type_id).fields_id;
+  auto other_fields_id =
+      context.types().GetAs<SemIR::StructType>(other_type_id).fields_id;
+
+  context.inst_block_stack().Push();
+  StartFunctionDefinition(context, decl_id, function_id);
+  for (auto [i, self_field] :
+       llvm::enumerate(context.struct_type_fields().Get(self_fields_id))) {
+    auto other_field =
+        context.struct_type_fields().Get(other_fields_id)[other_index[i]];
+    auto lhs_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id =
+             context.types().GetTypeIdForTypeInstId(self_field.type_inst_id),
+         .struct_id = self_param_id,
+         .index = SemIR::ElementIndex(i)});
+    auto rhs_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id =
+             context.types().GetTypeIdForTypeInstId(other_field.type_inst_id),
+         .struct_id = other_param_id,
+         .index = SemIR::ElementIndex(other_index[i])});
+    SemIR::InstId interface_args[] = {other_field.type_inst_id};
+    auto result_id =
+        BuildBinaryOperator(context, loc_id,
+                            {.interface_name = CoreIdentifier::EqWith,
+                             .interface_args_ref = interface_args,
+                             .op_name = op_name},
+                            lhs_id, rhs_id);
+    auto cond_id = ConvertToBoolValue(context, loc_id, result_id);
+
+    // Branch to a block that returns the decided result, or on to the next
+    // field.
+    auto decided_block_id = context.inst_blocks().AddPlaceholder();
+    auto next_block_id = context.inst_blocks().AddPlaceholder();
+    AddInst<SemIR::BranchIf>(
+        context, loc_id,
+        {.target_id = is_equal ? next_block_id : decided_block_id,
+         .cond_id = cond_id});
+    AddInst<SemIR::Branch>(
+        context, loc_id,
+        {.target_id = is_equal ? decided_block_id : next_block_id});
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(decided_block_id);
+    context.region_stack().AddToRegion(decided_block_id, loc_id);
+    BuildReturnWithExpr(
+        context, loc_id,
+        MakeBoolLiteral(context, loc_id, SemIR::BoolValue::From(!is_equal)));
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(next_block_id);
+    context.region_stack().AddToRegion(next_block_id, loc_id);
+  }
+  BuildReturnWithExpr(
+      context, loc_id,
+      MakeBoolLiteral(context, loc_id, SemIR::BoolValue::From(is_equal)));
+  FinishFunctionDefinition(context, function_id);
+  context.inst_block_stack().Pop();
+  return decl_id;
+}
+
+// Returns the custom witness that a struct type implements `Core.EqWith` of
+// another struct type, or nullopt for every other query. Two struct values
+// are compared field-wise when both struct types have the same set of field
+// names, in any order, and each pair of fields with the same name can be
+// compared (docs/design/classes.md, "Operations performed field-wise"). The
+// witness is the least specific candidate (`IsFallbackCustomWitness`), so a
+// user's `impl` for one struct type is used in its place. See
+// `LookupCustomWitness`.
+static auto LookupStructEqWithWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto self_struct = context.insts().TryGetAs<SemIR::StructType>(self_inst_id);
+  if (!self_struct) {
+    return std::nullopt;
+  }
+  auto other_type_id =
+      GetSingleInterfaceTypeArg(context, query_specific_interface);
+  if (!other_type_id.has_value()) {
+    return std::nullopt;
+  }
+  auto other_struct =
+      context.types().TryGetAs<SemIR::StructType>(other_type_id);
+  if (!other_struct) {
+    return std::nullopt;
+  }
+  auto other_index = MatchStructFieldsByName(context, self_struct->fields_id,
+                                             other_struct->fields_id);
+  if (!other_index) {
+    return std::nullopt;
+  }
+
+  const auto& interface =
+      context.interfaces().Get(query_specific_interface.interface_id);
+  auto self_fields = context.struct_type_fields().Get(self_struct->fields_id);
+  for (auto [i, self_field] : llvm::enumerate(self_fields)) {
+    auto other_field = context.struct_type_fields().Get(
+        other_struct->fields_id)[(*other_index)[i]];
+    auto field_interface = MakeCoreSpecificInterface(
+        context, loc_id, query_specific_interface.interface_id,
+        interface.generic_id,
+        {context.types().GetTypeIdForTypeInstId(other_field.type_inst_id)});
+    auto witnesses_id = LookupImplWitness(
+        context, loc_id, context.constant_values().Get(self_field.type_inst_id),
+        GetInterfaceType(context, field_interface.interface_id,
+                         field_interface.specific_id)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+      return std::nullopt;
+    }
+  }
+
+  if (!build_witness || query_self_const_id.is_symbolic() ||
+      context.types().GetConstantId(other_type_id).is_symbolic()) {
+    // The struct types can be compared, but the witness is built later, for
+    // each concrete pair: the `LookupChoiceCopyWitness` posture.
+    return SemIR::InstId::None;
+  }
+
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto equal_id = MakeStructCompareFunction(
+      context, loc_id, self_type_id, other_type_id, query_specific_interface,
+      CoreIdentifier::Equal, *other_index);
+  auto not_equal_id = MakeStructCompareFunction(
+      context, loc_id, self_type_id, other_type_id, query_specific_interface,
+      CoreIdentifier::NotEqual, *other_index);
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {equal_id, not_equal_id});
+}
+
 // Returns the custom witness that a native `union` implements
 // `Core.UnformedInit`, or nullopt for every other self. See
 // `LookupCustomWitness`. Mirrors `LookupChoiceCopyWitness` above.
@@ -2245,13 +2482,17 @@ static auto MakeFloatFitsInWitness(
 auto IsFallbackCustomWitness(Context& context,
                              SemIR::CoreInterface core_interface,
                              SemIR::ConstantId query_self_const_id) -> bool {
-  if (core_interface != SemIR::CoreInterface::Copy) {
+  if (core_interface != SemIR::CoreInterface::Copy &&
+      core_interface != SemIR::CoreInterface::EqWith) {
     return false;
   }
   auto self_inst_id = context.constant_values().GetInstId(
       GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   if (context.insts().Is<SemIR::StructType>(self_inst_id)) {
     return true;
+  }
+  if (core_interface != SemIR::CoreInterface::Copy) {
+    return false;
   }
   const auto* class_info = TryGetQuerySelfClass(context, query_self_const_id);
   return class_info && class_info->is_choice;
@@ -2275,6 +2516,11 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
       }
       return LookupStructCopyWitness(context, loc_id, query_self_const_id,
                                      query_specific_interface, build_witness);
+    case SemIR::CoreInterface::EqWith:
+      // Struct types are compared field-wise; every other self answers
+      // nullopt.
+      return LookupStructEqWithWitness(context, loc_id, query_self_const_id,
+                                       query_specific_interface, build_witness);
     case SemIR::CoreInterface::UnformedInit:
       // Native unions implement `UnformedInit` through an empty custom witness;
       // every other self answers nullopt, so the prelude's own `UnformedInit`
@@ -2305,7 +2551,6 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::Default:
     case SemIR::CoreInterface::DivAssignWith:
     case SemIR::CoreInterface::DivWith:
-    case SemIR::CoreInterface::EqWith:
     case SemIR::CoreInterface::Inc:
     case SemIR::CoreInterface::ModAssignWith:
     case SemIR::CoreInterface::ModWith:

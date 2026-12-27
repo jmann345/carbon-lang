@@ -538,11 +538,11 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CImplBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main to i64), i64 ptrtoint (ptr @"_CImplBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CForwardDeclared.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main to i64), i64 ptrtoint (ptr @"_CForwardDeclared.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CImplBase.Main.4a96b4fc1fee06fd.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main.66119eca59d28607 to i64), i64 ptrtoint (ptr @"_CImplBase.Main.4a96b4fc1fee06fd.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CForwardDeclared.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main.66119eca59d28607 to i64), i64 ptrtoint (ptr @"_CForwardDeclared.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_CF.ImplBase.Main(ptr %self) #0 !dbg !145 {
+// CHECK:STDOUT: define internal void @_CF.ImplBase.Main.66119eca59d28607(ptr %self) #0 !dbg !145 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !148
 // CHECK:STDOUT: }
@@ -559,7 +559,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: !24 = !DISubroutineType(types: !23)
 // CHECK:STDOUT: !143 = !DIFile(filename: "forward_declared.impl.carbon", directory: "")
 // CHECK:STDOUT: !144 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !143, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "F", linkageName: "_CF.ImplBase.Main", scope: null, file: !143, line: 5, type: !24, spFlags: DISPFlagDefinition, unit: !144, retainedNodes: !149)
+// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "F", linkageName: "_CF.ImplBase.Main.66119eca59d28607", scope: null, file: !143, line: 5, type: !24, spFlags: DISPFlagDefinition, unit: !144, retainedNodes: !149)
 // CHECK:STDOUT: !146 = !DILocalVariable(arg: 1, scope: !145, type: !22)
 // CHECK:STDOUT: !148 = !DILocation(line: 5, column: 3, scope: !145)
 // CHECK:STDOUT: !149 = !{!146}

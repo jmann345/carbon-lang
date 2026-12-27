@@ -444,13 +444,25 @@ class NameScopeStore {
   auto GetImportedTypeDecl(InstId decl_id) const
       -> std::optional<ImportedTypeDecl>;
 
-  // Return the library that owns a private namespace member or nullptr
-  // when no private owner is found. Follow imported class and interface
-  // declarations to their defining library. An imported interface member
-  // can instead have an InterfaceWithSelfDecl scope, which this walk
-  // does not follow. Its weak symbol can differ from the owner's.
-  auto GetPrivateLibrary(NameId name_id, NameScopeId parent_scope_id,
-                         InstId decl_id = InstId::None) const -> const File*;
+  struct PrivateOwner {
+    // The file that names the entity, in the library that owns it.
+    const File* file;
+    // Whether the entity is first declared in the implementation file `file`.
+    // Then no other file can name it, and another implementation file of the
+    // library can have an entity with the same name.
+    bool in_impl_file;
+  };
+
+  // Returns the owner of an entity that only its library can name, or
+  // std::nullopt when there is none. That is a private namespace member, a name
+  // first declared in an implementation file, or anything inside of one.
+  // Follow imported class and interface declarations to their defining library.
+  // An imported interface member can instead have an InterfaceWithSelfDecl
+  // scope, which this walk does not follow. Its weak symbol can differ from the
+  // owner's.
+  auto GetPrivateOwner(NameId name_id, NameScopeId parent_scope_id,
+                       InstId decl_id = InstId::None) const
+      -> std::optional<PrivateOwner>;
 
   auto OutputYaml() const -> Yaml::OutputMapping {
     return values_.OutputYaml();

@@ -96,13 +96,16 @@ static auto IsLocalToImplFile(const SemIR::File& file,
   }
 
   const auto& function = file.functions().Get(function_id);
-  auto decl_id = function.first_owning_decl_id;
   // Custom witnesses can be synthesized independently in multiple files.
-  return function.special_function_kind !=
-             SemIR::Function::SpecialFunctionKind::Generated &&
-         !function.is_extern && !function.non_owning_decl_id.has_value() &&
-         decl_id.has_value() && !SemIR::IsEntryPoint(file, function_id) &&
-         !file.insts().GetImportSource(decl_id).has_value();
+  if (function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::Generated ||
+      SemIR::IsEntryPoint(file, function_id)) {
+    return false;
+  }
+  auto owner = file.name_scopes().GetPrivateOwner(
+      function.name_id, function.parent_scope_id,
+      function.first_owning_decl_id);
+  return owner && owner->in_impl_file;
 }
 
 // TODO: Move this to lower.cpp.

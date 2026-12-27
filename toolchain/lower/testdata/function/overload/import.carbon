@@ -199,7 +199,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal i32 @_CUse.Main() #0 !dbg !60 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main.6d1228be389f0718() #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %G.call.loc7_29 = call i32 @"_CG:overload0.Main"(i32 3), !dbg !63
 // CHECK:STDOUT:   %G.call.loc7_39 = call i32 @"_CG:overload1.Main"(i1 true), !dbg !64
@@ -234,7 +234,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !6)
 // CHECK:STDOUT: !58 = !DILocation(line: 4, column: 32, scope: !52)
 // CHECK:STDOUT: !59 = !{!53}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !40, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !41)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main.6d1228be389f0718", scope: null, file: !40, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !41)
 // CHECK:STDOUT: !63 = !DILocation(line: 7, column: 26, scope: !60)
 // CHECK:STDOUT: !64 = !DILocation(line: 7, column: 33, scope: !60)
 // CHECK:STDOUT: !65 = !DILocation(line: 7, column: 19, scope: !60)
@@ -300,7 +300,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal i32 @_CUse.Main() #0 !dbg !90 {
+// CHECK:STDOUT: define internal i32 @_CUse.Main.0f0122d44362c825() #0 !dbg !90 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %D.call.loc7_29 = call i32 @"_CD:overload0.Main"(i32 1), !dbg !93
 // CHECK:STDOUT:   %D.call.loc7_39 = call i32 @"_CD:overload1.Main"(i1 true), !dbg !94
@@ -335,7 +335,7 @@ fn Use() -> i32 { return D(1) + D(true); }
 // CHECK:STDOUT: !83 = !DILocalVariable(arg: 1, scope: !82, type: !6)
 // CHECK:STDOUT: !88 = !DILocation(line: 4, column: 39, scope: !82)
 // CHECK:STDOUT: !89 = !{!83}
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !70, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !71)
+// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main.0f0122d44362c825", scope: null, file: !70, line: 7, type: !29, spFlags: DISPFlagDefinition, unit: !71)
 // CHECK:STDOUT: !93 = !DILocation(line: 7, column: 26, scope: !90)
 // CHECK:STDOUT: !94 = !DILocation(line: 7, column: 33, scope: !90)
 // CHECK:STDOUT: !95 = !DILocation(line: 7, column: 19, scope: !90)

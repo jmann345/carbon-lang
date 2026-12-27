@@ -410,9 +410,14 @@ struct Worklist {
   auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
                        InstId decl_id = InstId::None) -> void {
     Add(parent_scope_id);
-    if (const auto* owner = sem_ir->name_scopes().GetPrivateLibrary(
+    if (auto owner = sem_ir->name_scopes().GetPrivateOwner(
             name_id, parent_scope_id, decl_id)) {
-      AddLibrary(owner);
+      AddLibrary(owner->file);
+      if (owner->in_impl_file) {
+        // The implementation files of a library have no other name.
+        AddString("<impl file>");
+        AddString(owner->file->filename());
+      }
     }
   }
 

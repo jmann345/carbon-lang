@@ -323,14 +323,14 @@ fn B() {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %A.type.9f4a6d.1: type = fn_type @A.1 [concrete]
-// CHECK:STDOUT:   %A.921eb9.1: %A.type.9f4a6d.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %A.type.9f4a6d.2: type = fn_type @A.loc15 [concrete]
-// CHECK:STDOUT:   %A.921eb9.2: %A.type.9f4a6d.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %A.type.9f4: type = fn_type @A.1 [concrete]
+// CHECK:STDOUT:   %A.921: %A.type.9f4 = struct_value () [concrete]
+// CHECK:STDOUT:   %A.type.23e: type = fn_type @A.loc15 [concrete]
+// CHECK:STDOUT:   %A.634: %A.type.23e = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Main.A: %A.type.9f4a6d.1 = import_ref Main//redef_after_def, A, loaded [concrete = constants.%A.921eb9.1]
+// CHECK:STDOUT:   %Main.A: %A.type.9f4 = import_ref Main//redef_after_def, A, loaded [concrete = constants.%A.921]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -339,7 +339,7 @@ fn B() {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import.loc2_31.1 = import <none>
 // CHECK:STDOUT:   %default.import.loc2_31.2 = import <none>
-// CHECK:STDOUT:   %A.decl: %A.type.9f4a6d.2 = fn_decl @A.loc15 [concrete = constants.%A.921eb9.2] {} {}
+// CHECK:STDOUT:   %A.decl: %A.type.23e = fn_decl @A.loc15 [concrete = constants.%A.634] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @A.1 [from "redef_after_def.carbon"];

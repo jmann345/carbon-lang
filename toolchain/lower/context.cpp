@@ -129,6 +129,18 @@ static auto AddGlobalInit(llvm::Module& llvm_module, llvm::Function& init)
   llvm::appendToGlobalCtors(llvm_module, &init, /*Priority=*/65535);
 }
 
+auto Context::ReplaceInexactFunction(llvm::Function* old_function,
+                                     llvm::Function* new_function) -> void {
+  old_function->replaceAllUsesWith(new_function);
+  new_function->takeName(old_function);
+  for (auto& file_context : file_contexts_.values()) {
+    if (file_context) {
+      file_context->ReplaceFunction(old_function, new_function);
+    }
+  }
+  old_function->eraseFromParent();
+}
+
 auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   LowerPendingDefinitions();
 

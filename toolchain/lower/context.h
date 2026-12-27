@@ -68,6 +68,12 @@ class Context {
                       const SemIR::InstNamer* inst_namer = nullptr)
       -> FileContext&;
 
+  // Replaces the inexact declaration `old_function` with `new_function`, which
+  // has the exact signature, in the module and in every file's function
+  // infos, then removes `old_function`.
+  auto ReplaceInexactFunction(llvm::Function* old_function,
+                              llvm::Function* new_function) -> void;
+
   // Registers a specific function definition to be lowered later.
   auto AddPendingSpecificFunctionDefinition(
       PendingSpecificFunctionDefinition pending) -> void {

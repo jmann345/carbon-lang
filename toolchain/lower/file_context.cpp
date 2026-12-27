@@ -473,12 +473,21 @@ auto FileContext::GetOrCreateFunctionInfo(
     FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
     SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
-  // TODO: If the existing declaration is inexact, and we now have a fallback,
-  // we should try again.
   auto& result = GetFunctionInfo(function_id, specific_id);
   if (!result) {
     result = BuildFunctionDecl(function_id, specific_id, fallback_file,
                                fallback_function_id, fallback_specific_id);
+  } else if (result->inexact && fallback_file) {
+    // An earlier declaration had incomplete types, such as one made for a
+    // vtable entry or a function value. Try again with the fallback;
+    // `GetOrCreateLLVMFunction` replaces the inexact `llvm::Function` when the
+    // fallback gives the exact signature.
+    auto rebuilt =
+        BuildFunctionDecl(function_id, specific_id, fallback_file,
+                          fallback_function_id, fallback_specific_id);
+    if (rebuilt && !rebuilt->inexact) {
+      result = std::move(rebuilt);
+    }
   }
   return result;
 }
@@ -678,14 +687,28 @@ auto FileContext::GetOrCreateLLVMFunction(
       coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
                                        function_type_info.sret_type);
     }
-    // TODO: If the prior function was inexact and the new one is not, we should
-    // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
     // always be able to see this problem. In theory, name collisions could
     // also occur due to fingerprint collision.
+    if (!function_type_info.inexact && existing->isDeclaration() &&
+        existing->getFunctionType() != function_type_info.type &&
+        existing->getFunctionType() ==
+            llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                                    /*isVarArg=*/false)) {
+      // The prior declaration was inexact and this one is not: lower this one
+      // and replace the existing function with it. An inexact declaration is
+      // always `void()`, and the declaring `FunctionInfo` may belong to
+      // another file, so its type is what is checked here. An exact `fn F()`
+      // has the same type as the new signature and is not replaced; a
+      // different `void()` function with this name would be a name collision,
+      // which the TODO above covers.
+      auto* exact_function = CreateLLVMFunction(function_type_info, "");
+      context().ReplaceInexactFunction(existing, exact_function);
+      return exact_function;
+    }
     return existing;
   }
 
@@ -697,11 +720,17 @@ auto FileContext::GetOrCreateLLVMFunction(
                                      function_type_info.sret_type);
   }
 
-  auto* llvm_function = llvm::Function::Create(function_type_info.type,
-                                               llvm::Function::ExternalLinkage,
-                                               mangled_name, llvm_module());
+  auto* llvm_function = CreateLLVMFunction(function_type_info, mangled_name);
   CARBON_CHECK(llvm_function->getName() == mangled_name,
                "Mangled name collision: {0}", mangled_name);
+  return llvm_function;
+}
+
+auto FileContext::CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                                     llvm::StringRef name) -> llvm::Function* {
+  auto* llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::ExternalLinkage,
+                                               name, llvm_module());
 
   // Set up parameters and the return slot.
   for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
@@ -710,12 +739,11 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
   if (function_type_info.sret_type != nullptr) {
     CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters", mangled_name);
+                 "Return slot for {0} without parameters", name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));
   }
-
   return llvm_function;
 }
 

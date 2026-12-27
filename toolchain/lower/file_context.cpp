@@ -10,8 +10,8 @@
 #include <string>
 #include <utility>
 
+#include "clang/AST/Attr.h"
 #include "clang/AST/BaseSubobject.h"
-#include "clang/AST/DeclCXX.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
@@ -218,6 +218,19 @@ auto FileContext::Finalize() -> void {
   // remove duplicately lowered function definitions.
   coalescer_.CoalesceEquivalentSpecifics(lowered_specifics_,
                                          specific_functions_);
+}
+
+auto FileContext::FinalizeCppCallbacks() -> void {
+  // Clang emits the C++ entry point as an internal inline function. A
+  // callback can be called from other files, including a specific of a
+  // generic defined here. Keep one address even when several files export
+  // the same function, and keep the definition even if unused in this file.
+  for (auto [id, callback] : cpp_callbacks_.entries()) {
+    callback->setName(GetFunction(id)->getName() + ":cpp_callback");
+    if (!callback->isDeclaration()) {
+      callback->setLinkage(llvm::Function::WeakODRLinkage);
+    }
+  }
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,
@@ -548,17 +561,17 @@ auto FileContext::GetCppFunctionPointer(SemIR::FunctionId function_id)
   // Use the declaration whose type `ExportFunctionToCppPointerConversion`
   // checked. For a Carbon function this is the C++ entry point. For example,
   // it can return a struct in registers that Carbon returns through a pointer.
+  if (auto callback = cpp_callbacks_.Lookup(function_id)) {
+    return callback.value();
+  }
+  // TODO: Member pointers can encode a `this` adjustment or a virtual slot.
+  // Leave their existing representation alone.
   const auto& function = sem_ir().functions().Get(function_id);
   const auto* decl = sem_ir().clang_decls().Lookup(function.first_decl_id());
-  CARBON_CHECK(decl, "Missing C++ declaration for {0}", function_id);
-  auto* cpp_function = decl->decl()->getAsFunction();
-  if (auto* method = dyn_cast<clang::CXXMethodDecl>(cpp_function);
-      method && method->isInstance()) {
-    // TODO: A member pointer can also encode a `this` adjustment or a virtual
-    // slot. Keep its existing lowering until we support that representation.
-    return GetFunction(function_id);
-  }
-  return HandleReferencedCppFunction(cpp_function);
+  CARBON_CHECK(decl && (decl->is_imported ||
+                        decl->decl()->getAsFunction()->isCXXInstanceMember()),
+               "Missing C++ entry point for {0}", function_id);
+  return GetFunction(function_id);
 }
 
 auto FileContext::GetCppThunkLLVMFunction(
@@ -642,6 +655,11 @@ auto FileContext::GetOrCreateLLVMFunction(
                      "Specific functions cannot be C++ thunks");
         return GetCppThunkLLVMFunction(function_type_info,
                                        clang_decl->decl()->getAsFunction());
+      }
+      if (clang_decl->decl()->hasAttr<clang::UsedAttr>()) {
+        auto* callback = clang_decl->decl()->getAsFunction();
+        cpp_callbacks_.Insert(function_id,
+                              HandleReferencedCppFunction(callback));
       }
     }
   }
@@ -865,9 +883,15 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     linkage = llvm::Function::LinkOnceODRLinkage;
   } else if (declaration_function.special_function_kind ==
              SemIR::Function::SpecialFunctionKind::CppThunk) {
-    // A C++ thunk that we define wraps a Carbon function for use from C++. It
-    // is emitted in each file that exposes the function to C++.
-    linkage = llvm::Function::LinkOnceODRLinkage;
+    // A C++ thunk is emitted in each file that exposes the function to C++.
+    // With a shared C++ AST, the callback which calls this thunk can be
+    // emitted in another file. Keep its target even when locally unused.
+    const auto& thunk =
+        sem_ir().thunks().Get(declaration_function.cpp_thunk_id());
+    auto callee = sem_ir().insts().GetAs<SemIR::FunctionDecl>(thunk.callee_id);
+    linkage = cpp_callbacks_.Contains(callee.function_id)
+                  ? llvm::Function::WeakODRLinkage
+                  : llvm::Function::LinkOnceODRLinkage;
   } else if (declaration_function.special_function_kind ==
                  SemIR::Function::SpecialFunctionKind::Generated ||
              declaration_function.special_function_kind ==

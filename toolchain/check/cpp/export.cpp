@@ -2527,7 +2527,8 @@ auto ExportFunctionToCppPointerConversion(
   // `clang::FunctionTemplateDecl`, which has no function type to point to (a
   // generic with a non-type binding fails inside the export above instead).
   // Diagnose rather than assert, as the `specific_id` case does.
-  if (!llvm::isa<clang::FunctionDecl>(src_clang_decl)) {
+  auto* decl = llvm::dyn_cast<clang::FunctionDecl>(src_clang_decl);
+  if (!decl) {
     if (diagnose) {
       context.TODO(src_id,
                    "can't convert generic function to a C++ function pointer");
@@ -2535,16 +2536,7 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
-  clang::QualType src_fn_type(src_clang_decl->getFunctionType(), /*Quals=*/0);
-  clang::QualType src_ptr_type;
-  if (const auto* src_method_decl =
-          llvm::dyn_cast<clang::CXXMethodDecl>(src_clang_decl);
-      src_method_decl != nullptr && src_method_decl->isInstance()) {
-    src_ptr_type = context.ast_context().getMemberPointerType(
-        src_fn_type, std::nullopt, src_method_decl->getParent());
-  } else {
-    src_ptr_type = context.ast_context().getPointerType(src_fn_type);
-  }
+  auto src_ptr_type = GetExportedFunctionPointerType(context, *decl);
 
   // TODO: consider directly diagnosing things like function pointer/method
   // pointer mismatch, or parent type mismatch, rather than deferring them to
@@ -2574,6 +2566,12 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
+  // A generic body may take the address only when another file instantiates
+  // it. Keep the C++ entry point in the file that defines that body.
+  if (src_ptr_type->isFunctionPointerType() &&
+      !decl->hasAttr<clang::UsedAttr>()) {
+    decl->addAttr(clang::UsedAttr::CreateImplicit(context.ast_context()));
+  }
   return true;
 }
 

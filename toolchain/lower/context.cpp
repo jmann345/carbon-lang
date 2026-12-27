@@ -138,6 +138,14 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
+  // Several files can refer to the same callback. Clang still looks it up
+  // by its original name when it emits deferred definitions in Finalize.
+  for (auto& file_context : file_contexts_.values()) {
+    if (file_context) {
+      file_context->FinalizeCppCallbacks();
+    }
+  }
+
   // Clang expects that there is no list of constructors before it finishes the
   // translation unit, so this has to wait until then.
   if (global_init_) {

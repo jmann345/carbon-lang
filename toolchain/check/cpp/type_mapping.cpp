@@ -510,6 +510,18 @@ static auto TryMapSymbolicType(Context& context,
       param_decl);
 }
 
+auto GetExportedFunctionPointerType(Context& context,
+                                    const clang::FunctionDecl& decl)
+    -> clang::QualType {
+  clang::QualType fn_type(decl.getFunctionType(), /*Quals=*/0);
+  if (const auto* method = llvm::dyn_cast<clang::CXXMethodDecl>(&decl);
+      method && method->isInstance()) {
+    return context.ast_context().getMemberPointerType(fn_type, std::nullopt,
+                                                      method->getParent());
+  }
+  return context.ast_context().getPointerType(fn_type);
+}
+
 // Maps a Carbon type to a C++ type. Either returns the mapped type, a null type
 // as a placeholder indicating the type can't be mapped, or a `WrappedType` /
 // `BinaryWrappedType` representing a type that needs more work before it can
@@ -567,18 +579,8 @@ static auto TryMapType(Context& context, SemIR::TypeId type_id, bool diagnose)
       if (clang_decl == nullptr) {
         return clang::QualType();
       }
-      clang::QualType clang_fn_type(clang_decl->getFunctionType(), /*Quals=*/0);
-      if (clang_fn_type.isNull()) {
-        return clang::QualType();
-      }
-      clang::QualType clang_ptr_type;
-      if (const auto* method_decl =
-              llvm::dyn_cast<clang::CXXMethodDecl>(clang_decl)) {
-        clang_ptr_type = context.ast_context().getMemberPointerType(
-            clang_fn_type, std::nullopt, method_decl->getParent());
-      } else {
-        clang_ptr_type = context.ast_context().getPointerType(clang_fn_type);
-      }
+      auto clang_ptr_type =
+          GetExportedFunctionPointerType(context, *clang_decl);
       return context.ast_context().getAttributedType(
           clang::attr::TypeNonNull, clang_ptr_type, clang_ptr_type);
     }

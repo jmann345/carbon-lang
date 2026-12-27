@@ -359,7 +359,7 @@ fn F(ref e: Cpp.E) {
   //@dump-sem-ir-end
 }
 
-// --- fail_adapter_is_assigned_directly.carbon
+// --- adapter_is_assigned_directly.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -375,16 +375,12 @@ class W {
 }
 
 // The type of `a` is a Carbon class, so no C++ `operator=` is looked up for it.
-// The assignment is the direct one, which copies `b`, and an adapter does not
-// get the `Core.Copy` impl of the class that it adapts.
+// Direct assignment copies `b` through `W`'s generated `Core.Copy.Op`, which
+// calls the copy constructor of `Cpp.C`.
 fn F(ref a: W, b: W) {
-  // CHECK:STDERR:        ╭─┤ fail_adapter_is_assigned_directly.carbon:[[@LINE+6]]:7
-  // CHECK:STDERR: ->     │   a = b;
-  // CHECK:STDERR:        ·       ┳
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  //@dump-sem-ir-begin
   a = b;
+  //@dump-sem-ir-end
 }
 
 // --- todo_symbolic_right_operand_is_assigned_directly.carbon
@@ -1595,6 +1591,82 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %E) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- adapter_is_assigned_directly.carbon = $adapter_is_assigned_directly
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %W: type = class_type @W [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %C.C.type: type = fn_type @C.C [concrete]
+// CHECK:STDOUT:   %C.C: %C.C.type = struct_value () [concrete]
+// CHECK:STDOUT:   %const.a57: type = const_type %C [concrete]
+// CHECK:STDOUT:   %ptr.0d3: type = ptr_type %const.a57 [concrete]
+// CHECK:STDOUT:   %ptr.0a2: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %C__carbon_thunk.type: type = fn_type @C__carbon_thunk [concrete]
+// CHECK:STDOUT:   %C__carbon_thunk: %C__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %C.Op.type: type = fn_type @C.Op [concrete]
+// CHECK:STDOUT:   %C.Op: %C.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d0d: <witness> = custom_witness (%C.Op), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.loc20 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.cf1: %Copy.type = facet_value %C, (%custom_witness.d0d) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.b8b: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.cf1) [concrete]
+// CHECK:STDOUT:   %.384: type = fn_type_with_self_type %Copy.WithSelf.Op.type.b8b, %Copy.facet.cf1 [concrete]
+// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.f84: %Copy.type = facet_value %W, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7e8: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f84) [concrete]
+// CHECK:STDOUT:   %.fe9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.7e8, %Copy.facet.f84 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %C.C.decl: %C.C.type = fn_decl @C.C [concrete = constants.%C.C] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %C__carbon_thunk.decl: %C__carbon_thunk.type = fn_decl @C__carbon_thunk [concrete = constants.%C__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %W, %b.param: %W) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %W = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %W = name_ref b, %b
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %impl.elem0: %.fe9 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %impl.elem0
+// CHECK:STDOUT:   %.loc20: ref %W = assign_storage %a.ref
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %W to %.loc20 = call %bound_method(%b.ref)
+// CHECK:STDOUT:   assign %.loc20, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:   finish_assign %a.ref, %.loc20
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Copy.WithSelf.Op.loc20(%self.param: %W) -> out %return.param: %W {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc20_7.1: ref %C = as_compatible %return.param
+// CHECK:STDOUT:   %.loc20_7.2: %C = as_compatible %self.param
+// CHECK:STDOUT:   %impl.elem0: %.384 = impl_witness_access constants.%custom_witness.d0d, element0 [concrete = constants.%C.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc20_7.2, %impl.elem0
+// CHECK:STDOUT:   %.loc20_7.3: ref %C = temporary_storage
+// CHECK:STDOUT:   %Op.ref: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
+// CHECK:STDOUT:   %.loc20_7.4: ref %C = splice_block %.loc20_7.1 {}
+// CHECK:STDOUT:   %.loc20_7.5: ref %C = value_as_ref %.loc20_7.2
+// CHECK:STDOUT:   %addr.loc20_7.1: %ptr.0a2 = addr_of %.loc20_7.5
+// CHECK:STDOUT:   %.loc20_7.6: %ptr.0d3 = as_compatible %addr.loc20_7.1
+// CHECK:STDOUT:   %.loc20_7.7: %ptr.0d3 = converted %addr.loc20_7.1, %.loc20_7.6
+// CHECK:STDOUT:   %addr.loc20_7.2: %ptr.0a2 = addr_of %.loc20_7.4
+// CHECK:STDOUT:   %C__carbon_thunk.call: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_7.7, %addr.loc20_7.2)
+// CHECK:STDOUT:   %.loc20_7.8: init %C to %.loc20_7.4 = mark_in_place_init %C__carbon_thunk.call
+// CHECK:STDOUT:   %.loc20_7.9: init %W = as_compatible %.loc20_7.8
+// CHECK:STDOUT:   return %.loc20_7.9 to %return.param
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- todo_symbolic_right_operand_is_assigned_directly.carbon = $todo_symbolic_right_operand_is_assigned_directly
 // CHECK:STDOUT:

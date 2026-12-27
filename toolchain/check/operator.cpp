@@ -265,7 +265,8 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
 auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
                                CoreIdentifier interface_name,
                                SemIR::TypeId self_type_id,
-                               SemIR::TypeId arg_type_id) -> bool {
+                               SemIR::TypeId arg_type_id, bool const_self)
+    -> bool {
   auto result = LookupOperatorImplWitnesses(context, loc_id, interface_name,
                                             self_type_id, arg_type_id);
   if (!result || !result->has_value() || result->has_error_value()) {
@@ -291,9 +292,16 @@ auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
           .first->package_id() != PackageNameId::Core) {
     return false;
   }
-  // The self type is a bare binding, as in `impl forall [T: X] T as Y`, not a
-  // type built from one, such as `T*` or `const T`.
   auto self_inst_id = context.constant_values().GetConstantInstId(impl.self_id);
+  if (const_self) {
+    auto const_type =
+        context.insts().TryGetAsIfValid<SemIR::ConstType>(self_inst_id);
+    if (!const_type) {
+      return false;
+    }
+    self_inst_id =
+        context.constant_values().GetConstantInstId(const_type->inner_id);
+  }
   return self_inst_id.has_value() &&
          (context.insts().Is<SemIR::FacetAccessType>(self_inst_id) ||
           context.insts().Is<SemIR::SymbolicBinding>(self_inst_id));

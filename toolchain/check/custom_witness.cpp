@@ -1733,9 +1733,10 @@ auto BuildPrimitiveCopyWitness(
 // argument as for choices. Only NATIVE unions take this witness: an imported
 // C++ union keeps Clang's determination and copies through the C++ copy
 // constructor (cpp/impl_lookup.cpp `BuildCopyWitness`), where a non-trivial
-// member deletes it. As for choices, this witness shadows a user `impl as
+// member deletes it. Unlike for choices, this witness shadows a user `impl as
 // Core.Copy` written inside a union body (the custom-witness dispatch
-// precedes candidate-impl iteration).
+// precedes candidate-impl iteration for a union self), because a union is
+// always copied as bytes.
 //
 // Every definable choice's payload passes the payload check
 // (`IsInSliceChoicePayloadType`, type.cpp): looked at through any adapters, it
@@ -1750,11 +1751,13 @@ auto BuildPrimitiveCopyWitness(
 // `is_choice` predicate: upstream is undecided on class copyability
 // (check/testdata/var/fail_not_copyable.carbon).
 //
-// Because the custom-witness dispatch precedes candidate-impl iteration at both
-// call sites (impl_lookup.cpp: "Only consider candidates when a custom witness
-// didn't apply"), this witness SHADOWS a user out-of-line
-// `impl <choice> as Core.Copy` — the same posture `Destroy` already has for
-// choices; pinned by check/testdata/choice/alternative_copy.carbon.
+// For a choice self this witness is the least specific candidate
+// (`IsFallbackCustomWitness`): impl lookup tries the candidate `impl`s first,
+// so a user out-of-line `impl <choice> as Core.Copy` is used in its place, and
+// an `impl` declared after a use that took this witness is diagnosed; pinned by
+// check/testdata/choice/alternative_copy.carbon. For a native union this
+// witness still precedes the candidates, since a union is always copied as
+// bytes.
 //
 // The triviality argument — concrete and symbolic alike — is valid exactly
 // while the payload check holds. When the check admits more payload types, or a
@@ -2103,6 +2106,18 @@ static auto MakeFloatFitsInWitness(
 
   return BuildCustomWitness(context, loc_id, query_self_const_id,
                             query_specific_interface, {});
+}
+
+auto IsFallbackCustomWitness(Context& context,
+                             SemIR::CoreInterface core_interface,
+                             SemIR::ConstantId query_self_const_id) -> bool {
+  if (core_interface != SemIR::CoreInterface::Copy) {
+    return false;
+  }
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
+  return class_type && context.classes().Get(class_type->class_id).is_choice;
 }
 
 auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,

@@ -60,9 +60,25 @@ struct Derived : Base {
   int k;
 };
 
+struct UseClassArgs {
+  const Inner& x;
+  const Object& y;
+  int k;
+};
+static auto UseClass(const UseClassArgs&) -> void {}
+static auto VarMid(const UseArgs&) -> void {}
+static auto Read(const UseVarArgs& args) -> int { return args.k; }
+
 static auto Arguments(int id) -> void { Use({Make(1), Make(2), Find(id)}); }
 static auto NestedCalls(int id) -> void {
   Use({Make(1), Make(2), UseVar({Make(3), Find(id)})});
+}
+static auto ClassArg(int id) -> void {
+  UseClass({Inner{Make(1), 5}, Make(2), Find(id)});
+}
+static auto VarArg(int id) -> void {
+  // Keep the middle object a separate temporary, as for UseVar.
+  VarMid({Make(1), Make(2), Read({Make(3), Find(id)})});
 }
 static auto Operand(int id) -> void {
   // Explicit member calls evaluate the receiver before the argument.
@@ -137,6 +153,13 @@ static auto Common(int id) -> void {
   Try(NestedCalls, id);
   std::printf("110\n");
   Try(Operand, id);
+  std::printf("112\n");
+  Try(ClassArg, id);
+  // UseArgs already takes its first object by const reference.
+  std::printf("113\n");
+  Try(Arguments, id);
+  std::printf("114\n");
+  Try(VarArg, id);
 }
 
 auto main() -> int {

@@ -4,6 +4,7 @@
 
 #include "toolchain/check/convert.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
@@ -4055,6 +4056,18 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return expr_id;
   }
 
+  // A literal's instruction follows all of its elements, including nested
+  // literals, and precedes the next argument. Keep that position for cleanup
+  // ordering. The converted field initializers may themselves have been
+  // added late. A class with a vptr adds an UpdateInit around its ClassInit.
+  if (expr_id != original_inner_expr_id &&
+      context.insts().Is<SemIR::AnyCompoundLiteral>(original_inner_expr_id) &&
+      (context.insts().Is<SemIR::AnyAggregateInit>(expr_id) ||
+       context.insts().Is<SemIR::UpdateInit>(expr_id))) {
+    context.cleanup_completion_indices().Insert(
+        expr_id, context.insts().GetRawIndex(original_inner_expr_id));
+  }
+
   // Defer the action if it's dependent. We do this now rather than before
   // attempting any conversion so that we can still perform builtin conversions
   // on dependent arguments. This matters for things like converting a
@@ -4159,6 +4172,7 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
                 SemIR::InstId value_id) -> InitializeResult {
   CARBON_CHECK(storage_id.has_value());
   auto type_id = context.insts().Get(storage_id).type_id();
+  auto init_depth = context.scope_stack().cleanup_scope_depth();
   auto result_id = Convert(context, loc_id, value_id,
                            {.kind = ConversionTarget::Kind::Initializing,
                             .type_id = type_id,
@@ -4167,10 +4181,27 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
 
   // Insert the storage block now, in case it wasn't used by the initializer.
   storage_access_block.InsertHere();
+  auto storage_depth = context.scope_stack().cleanup_scope_depth();
   storage_access_block.AddPendingCleanups();
   if (result_id == SemIR::ErrorInst::InstId) {
     return {.storage_id = SemIR::ErrorInst::InstId,
             .init_id = SemIR::ErrorInst::InstId};
+  }
+
+  // A `var` parameter or a cursor must die before its own initializer's
+  // temporaries. Include only cleanups added while converting this operand.
+  // Stable sorting leaves the storage after them on a tie. Use the actual
+  // cleanup IDs, as MergeReplacing can have changed the storage.
+  auto pending = context.scope_stack().GetCleanupsSince(storage_depth);
+  if (!pending.empty()) {
+    auto index = GetCleanupIndex(context, result_id);
+    auto dependencies = context.scope_stack().GetCleanupsSince(init_depth);
+    for (auto id : dependencies.drop_back(pending.size())) {
+      index = std::max(index, GetCleanupIndex(context, id));
+    }
+    for (auto id : pending) {
+      context.cleanup_completion_indices().Insert(id, index);
+    }
   }
 
   // Find the storage argument. If the storage block was spliced or written over

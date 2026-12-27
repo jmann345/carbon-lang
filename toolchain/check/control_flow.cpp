@@ -185,11 +185,27 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-// A temporary can be materialized long after its initializer, for example
-// when an outer call converts an argument after checking an inner call.
-static auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
+auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
   if (auto temp = context.insts().TryGetAs<SemIR::Temporary>(id)) {
     id = temp->init_id;
+  }
+
+  // An outer call converts its arguments after checking all of them.
+  // Look through no-op changes of type. A conversion that calls a function
+  // completes at that call, so follow the result of the conversion.
+  while (true) {
+    auto inst = context.insts().Get(id);
+    if (auto converted = inst.TryAs<SemIR::Converted>()) {
+      id = converted->result_id;
+    } else if (auto compatible = inst.TryAs<SemIR::AsCompatible>()) {
+      id = compatible->source_id;
+    } else {
+      break;
+    }
+  }
+
+  if (auto index = context.cleanup_completion_indices().Lookup(id)) {
+    return index.value();
   }
   return context.insts().GetRawIndex(id);
 }
@@ -204,11 +220,12 @@ static auto OrderCleanups(Context& context,
                           llvm::MutableArrayRef<OrderedCleanup> range) -> void {
   int32_t last_index = -1;
   for (auto& cleanup : range) {
-    // A `var` parameter or cursor is registered after its initializer's
-    // temporaries, even if it reuses an earlier storage instruction. Keep
-    // it after them. A local variable is registered before its initializer.
+    // Keep the registration order of local variables. A `var` parameter or
+    // cursor already accounts for its initializer. A different argument
+    // may have registered a temporary before it but finished after it.
     last_index = std::max(last_index, cleanup.index);
-    if (!context.insts().Is<SemIR::Temporary>(cleanup.id)) {
+    if (!context.insts().Is<SemIR::Temporary>(cleanup.id) &&
+        !context.cleanup_completion_indices().Contains(cleanup.id)) {
       cleanup.index = last_index;
     }
   }

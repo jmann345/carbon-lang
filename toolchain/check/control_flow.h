@@ -152,6 +152,11 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
+// The raw instruction index at which an object finished initialization,
+// given its cleanup or its still-pending initializer. A temporary can be
+// materialized long after that point.
+auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t;
+
 // An object that an unfinished expression has made and not yet converted. It
 // gets a cleanup only when it is converted, so an early return in the middle of
 // the expression destroys it as a pending object.
@@ -174,11 +179,11 @@ struct EarlyReturn {
   // there is one. The parts are in the storage of the function's result, so the
   // early return has to destroy them before it makes its own result there. To
   // keep the order, it then also destroys what was made after this part, up to
-  // `last_index`. Both are raw indexes of instructions, which are numbered in
-  // the order of their evaluation.
+  // `last_index`. Use the same completion index as for the pending object.
   int32_t first_part_index = std::numeric_limits<int32_t>::max();
-  // The last instruction of the expression before the operand that returns
-  // early.
+  // Keep the raw upper bound of the operands before the one returning early.
+  // This includes any instructions added while converting those operands,
+  // even when their objects finished initialization earlier.
   int32_t last_index = 0;
 };
 

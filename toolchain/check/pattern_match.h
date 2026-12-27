@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "toolchain/check/context.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -87,13 +88,14 @@ auto ThunkPatternMatch(Context& context, SemIR::LocId loc_id,
 // be passed to the `Call` inst. `is_desugared` indicates that this call
 // was produced by desugaring, not written as a function call in user code, so
 // arguments to `ref` parameters aren't required to have `ref` tags.
-// `is_cpp_callee` indicates that the callee was imported from C++.
+// `cpp_callee` is the C++ declaration of an imported callee, if any.
 auto CallerPatternMatch(
     Context& context, SemIR::LocId loc_id, SemIR::SpecificId specific_id,
     SemIR::InstId self_pattern_id, SemIR::InstBlockId param_patterns_id,
     SemIR::InstId return_pattern_id, SemIR::InstId self_arg_id,
     llvm::ArrayRef<SemIR::InstId> arg_refs, SemIR::InstId return_arg_id,
-    bool is_desugared, bool is_cpp_callee) -> SemIR::InstBlockId;
+    bool is_desugared, const SemIR::ClangDecl* cpp_callee)
+    -> SemIR::InstBlockId;
 
 // Emits the pattern-match IR for a local pattern matching operation with the
 // given pattern and scrutinee.

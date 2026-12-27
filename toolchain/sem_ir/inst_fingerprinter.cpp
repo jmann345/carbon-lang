@@ -22,6 +22,7 @@
 #include "toolchain/base/fixed_size_value_store.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/base/value_ids.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_overload_set.h"
 #include "toolchain/sem_ir/dump.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
@@ -466,8 +467,30 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
+  // An indirectly imported class can be in a synthetic package scope. That
+  // scope need not contain the class name, and the importing library can
+  // have a private class of its own with that name. Use the declaring file
+  // for both the package and the visibility of a package-level class.
+  auto AddClassEntity(const Class& class_info) -> void {
+    auto decl_id = class_info.first_owning_decl_id;
+    if (decl_id.has_value() &&
+        sem_ir->insts().GetImportSource(decl_id).has_value()) {
+      auto [file, id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
+      if (auto decl = file->insts().TryGetAs<ClassDecl>(id);
+          file != sem_ir && decl && decl->class_id.has_value()) {
+        const auto& original = file->classes().Get(decl->class_id);
+        if (original.parent_scope_id == NameScopeId::Package) {
+          llvm::SaveAndRestore in_file(sem_ir, file);
+          AddEntity(original);
+          return;
+        }
+      }
+    }
+    AddEntity(class_info);
+  }
+
   auto Add(ClassId class_id) -> void {
-    AddEntity(sem_ir->classes().Get(class_id));
+    AddClassEntity(sem_ir->classes().Get(class_id));
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++

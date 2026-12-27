@@ -32,6 +32,7 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/function.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -333,6 +334,46 @@ static auto DiagnoseUnimplementedAbstractFunctions(
   builder.Emit();
 }
 
+auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
+                     SemIR::SpecificId specific_id) -> SemIR::VtableId {
+  auto id = class_info.vtable_decl_id;
+  if (!id.has_value()) {
+    return SemIR::VtableId::None;
+  }
+  LoadImportRef(context, id);
+  auto constant = specific_id.has_value()
+                      ? SemIR::GetConstantValueInSpecific(context.sem_ir(),
+                                                          specific_id, id)
+                      : context.constant_values().GetAttached(id);
+  if (!constant.has_value() || !constant.is_constant() ||
+      constant == SemIR::ErrorInst::ConstantId) {
+    return SemIR::VtableId::None;
+  }
+  return context.constant_values().GetInstAs<SemIR::VtableDecl>(constant)
+      .vtable_id;
+}
+
+// A symbolic specific must belong to the derived class's generic so it can
+// be specialized again in a further derived class or in lowering. This applies
+// to both the current implementation and the original declaration of a slot.
+static auto InheritVtableEntry(Context& context,
+                               Parse::ClassDefinitionId node_id,
+                               const SemIR::DecomposedVirtualFunction& entry)
+    -> SemIR::InstId {
+  if (entry.fn_decl_const_id.is_symbolic()) {
+    if (auto fn = context.insts().TryGetAs<SemIR::SpecificFunction>(
+            entry.fn_decl_id)) {
+      return GetOrAddInst<SemIR::SpecificFunction>(
+          context, node_id,
+          {.type_id = GetSingletonType(context,
+                                       SemIR::SpecificFunctionType::TypeInstId),
+           .callee_id = fn->callee_id,
+           .specific_id = fn->specific_id});
+    }
+  }
+  return entry.fn_decl_id;
+}
+
 // Builds and returns a vtable for the current class, along with a bool
 // indicating whether it is a Carbon-native vtable (false for a foreign vtable
 // inherited from a C++ base class). Assumes that the virtual functions for the
@@ -351,17 +392,8 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     auto& base_class_info = context.classes().Get(base_class_type->class_id);
     base_is_abstract = base_class_info.inheritance_kind ==
                        SemIR::Class::InheritanceKind::Abstract;
-    auto base_vtable_decl_inst_id = base_class_info.vtable_decl_id;
-    if (base_vtable_decl_inst_id.has_value()) {
-      LoadImportRef(context, base_vtable_decl_inst_id);
-      auto canonical_base_vtable_inst_id =
-          context.constant_values().GetConstantInstId(base_vtable_decl_inst_id);
-      const auto& base_vtable_decl_inst =
-          context.insts().GetAs<SemIR::VtableDecl>(
-              canonical_base_vtable_inst_id);
-      base_vtable_id = base_vtable_decl_inst.vtable_id;
-      base_class_specific_id = base_class_type->specific_id;
-    }
+    base_vtable_id = LoadClassVtable(context, base_class_info);
+    base_class_specific_id = base_class_type->specific_id;
   }
 
   const auto& class_info = context.classes().Get(class_id);
@@ -386,6 +418,7 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
   };
 
   llvm::SmallVector<SemIR::InstId> vtable;
+  llvm::SmallVector<SemIR::InstId> carbon_introducers;
   Set<SemIR::FunctionId, 16> implemented_impls;
   llvm::SmallVector<SemIR::FunctionId> unimplemented_fn_ids;
   bool carbon_native_vtable = true;
@@ -397,22 +430,39 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     carbon_native_vtable = base_vtable.carbon_native_vtable;
     auto base_vtable_inst_block =
         context.inst_blocks().Get(base_vtable.virtual_functions_id);
+    vtable.resize(base_vtable_inst_block.size(), SemIR::InstId::None);
+    auto base_introducers =
+        context.inst_blocks().GetOrEmpty(base_vtable.carbon_introducers_id);
+    CARBON_CHECK(base_introducers.empty() ||
+                 base_introducers.size() == base_vtable_inst_block.size());
+    // A new override changes the implementation but keeps the declaration
+    // and specific that introduced the slot.
+    for (auto id : base_introducers) {
+      if (id.has_value()) {
+        auto introducer = DecomposeVirtualFunction(context.sem_ir(), id,
+                                                   base_class_specific_id);
+        if (introducer.specific_id.has_value()) {
+          id = InheritVtableEntry(context, node_id, introducer);
+        } else {
+          id = context.functions().Get(introducer.function_id).first_decl_id();
+        }
+      }
+      carbon_introducers.push_back(id);
+    }
+
     // TODO: Avoid quadratic search. Perhaps build a map from `NameId` to the
     // elements of the top of `vtable_stack`.
-    for (auto base_vtable_entry_id : base_vtable_inst_block) {
+    for (auto [base_slot, base_vtable_entry_id] :
+         llvm::enumerate(base_vtable_inst_block)) {
       if (!base_vtable_entry_id.has_value()) {
-        // Foreign vtables may have holes in them for information that we don't
-        // use. Just skip those entries.
-        CARBON_CHECK(
-            !context.vtables().Get(base_vtable_id).carbon_native_vtable);
-        vtable.push_back(SemIR::InstId::None);
+        // Only actual functions participate in override matching.
+        CARBON_CHECK(!carbon_native_vtable);
         continue;
       }
 
-      auto [derived_vtable_entry_id, derived_vtable_entry_const_id, fn_id,
-            specific_id] =
-          DecomposeVirtualFunction(context.sem_ir(), base_vtable_entry_id,
-                                   base_class_specific_id);
+      auto entry = DecomposeVirtualFunction(
+          context.sem_ir(), base_vtable_entry_id, base_class_specific_id);
+      auto fn_id = entry.function_id;
       const auto& fn = context.sem_ir().functions().Get(fn_id);
       const auto* i = llvm::find_if(
           vtable_contents, [&](SemIR::InstId override_fn_decl_id) -> bool {
@@ -444,9 +494,23 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
         // TODO: When the base class is a C++ class, we could have multiple
         // potential functions to override. Check against each of them rather
         // than trying to override them all.
+        auto slot = base_slot;
+        auto signature = entry;
+        if (!base_introducers.empty() && base_introducers[slot].has_value()) {
+          signature = DecomposeVirtualFunction(
+              context.sem_ir(), base_introducers[slot], base_class_specific_id);
+        } else if (carbon_native_vtable) {
+          // A single method can override more than one declaration. A later
+          // override needs the original signature of each of those slots.
+          carbon_introducers.resize(vtable.size(), SemIR::InstId::None);
+          carbon_introducers[slot] =
+              entry.specific_id.has_value()
+                  ? InheritVtableEntry(context, node_id, entry)
+                  : fn.first_decl_id();
+        }
         auto override_or_thunk_id =
-            BuildThunk(context, fn_id, specific_id, class_info.self_type_id, *i,
-                       /*defer_definition=*/true);
+            BuildThunk(context, signature.function_id, signature.specific_id,
+                       class_info.self_type_id, *i, /*defer_definition=*/true);
         if (override_or_thunk_id != SemIR::ErrorInst::InstId) {
           auto override_or_thunk_fn_id =
               context.insts()
@@ -454,29 +518,16 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
                   .function_id;
           auto& override_or_thunk_fn =
               context.functions().Get(override_or_thunk_fn_id);
-          derived_vtable_entry_id =
-              build_specific_function(override_or_thunk_id);
-          override_or_thunk_fn.virtual_index = vtable.size();
-          CARBON_CHECK(override_or_thunk_fn.virtual_index == fn.virtual_index);
-        }
-      } else if (auto base_vtable_specific_function =
-                     context.insts().TryGetAs<SemIR::SpecificFunction>(
-                         derived_vtable_entry_id)) {
-        if (derived_vtable_entry_const_id.is_symbolic()) {
-          // Create a new instruction here that is otherwise identical to
-          // `derived_vtable_entry_id` but is dependent within the derived
-          // class. This ensures we can `GetConstantValueInSpecific` for it
-          // with the derived class's specific (when forming further derived
-          // classes, lowering the vtable, etc).
-          derived_vtable_entry_id = GetOrAddInst<SemIR::SpecificFunction>(
-              context, node_id,
-              {.type_id = GetSingletonType(
-                   context, SemIR::SpecificFunctionType::TypeInstId),
-               .callee_id = base_vtable_specific_function->callee_id,
-               .specific_id = base_vtable_specific_function->specific_id});
+          override_or_thunk_fn.virtual_index = slot;
+          const auto& signature_fn =
+              context.functions().Get(signature.function_id);
+          CARBON_CHECK(override_or_thunk_fn.virtual_index ==
+                       signature_fn.virtual_index);
+          vtable[slot] = build_specific_function(override_or_thunk_id);
+          continue;
         }
       }
-      vtable.push_back(derived_vtable_entry_id);
+      vtable[base_slot] = InheritVtableEntry(context, node_id, entry);
     }
   }
   llvm::erase_if(unimplemented_fn_ids, [&](SemIR::FunctionId fn_id) {
@@ -550,9 +601,16 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     }
   }
 
+  if (!carbon_introducers.empty()) {
+    carbon_introducers.resize(vtable.size(), SemIR::InstId::None);
+  }
   auto vtable_id = context.vtables().Add(
       {{.class_id = class_id,
         .virtual_functions_id = context.inst_blocks().Add(vtable),
+        .carbon_introducers_id =
+            carbon_introducers.empty()
+                ? SemIR::InstBlockId::None
+                : context.inst_blocks().Add(carbon_introducers),
         .carbon_native_vtable = carbon_native_vtable}});
   return {vtable_id, carbon_native_vtable};
 }

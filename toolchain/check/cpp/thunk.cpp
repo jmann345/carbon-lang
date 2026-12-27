@@ -5,6 +5,7 @@
 #include "toolchain/check/cpp/thunk.h"
 
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/GlobalDecl.h"
 #include "clang/AST/Mangle.h"
@@ -232,6 +233,9 @@ static auto GenerateThunkMangledName(clang::MangleContext& mangle_context,
       case SemIR::ClangDeclSignature::PassingMode::ByRef:
         mangled_name_stream << "r";
         break;
+      case SemIR::ClangDeclSignature::PassingMode::ByPrepared:
+        mangled_name_stream << "p";
+        break;
     }
   };
 
@@ -415,7 +419,8 @@ auto IsCppThunkRequired(Context& context,
   // boundary through a fenced thunk
   // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
   // even when its ABI would not need one.
-  if (IsCppThunkFenceRequired(context, callee_info.function_type, decl)) {
+  if (IsCppThunkFenceRequired(context, callee_info.function_type, decl) ||
+      callee_info.signature->has_prepared_value()) {
     return true;
   }
 
@@ -739,6 +744,50 @@ static auto BuildCalleeArgs(clang::Sema& sema,
   return call_args;
 }
 
+// A by-value call on *p would initialize a second parameter. Instead, have
+// Clang call a distinct helper taking p itself. Lowering defines the helper
+// using the selected function's indirect, caller-destroyed parameter ABI.
+static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
+                              clang::FunctionDecl* thunk,
+                              const CppCalleeFunctionInfo& callee_info)
+    -> clang::ExprResult {
+  auto loc = callee_info.clang_loc;
+  auto* callee = callee_info.decl;
+  auto& ast = sema.getASTContext();
+  auto* tu = ast.getTranslationUnitDecl();
+  auto param_type = thunk->getParamDecl(0)->getType();
+  auto type = thunk->getType();
+  // Clang uses language linkage to decide whether an int result is noundef.
+  // Match it on the bridge declaration and hence on the thunk's call.
+  clang::DeclContext* scope = tu;
+  if (callee->isExternC()) {
+    auto* spec = clang::LinkageSpecDecl::Create(
+        ast, tu, loc, loc, clang::LinkageSpecLanguageIDs::C, false);
+    tu->addHiddenDecl(spec);
+    scope = spec;
+  }
+  bridge = clang::FunctionDecl::Create(
+      ast, scope, loc, loc,
+      clang::DeclarationName(&ast.Idents.get("__carbon_prepared_bridge")), type,
+      ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
+  bridge->setImplicit();
+  bridge->setParams(
+      {clang::ParmVarDecl::Create(ast, bridge, loc, loc, nullptr, param_type,
+                                  nullptr, clang::SC_None, nullptr)});
+  auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
+  bridge->addAttr(
+      clang::AsmLabelAttr::CreateImplicit(ast, label + ".bridge", loc));
+  scope->addHiddenDecl(bridge);
+
+  // The AST call references the helper alone. Also request the real target.
+  sema.MarkFunctionReferenced(loc, callee);
+  auto* ref =
+      sema.BuildDeclRefExpr(bridge, bridge->getType(), clang::VK_PRValue, loc);
+  clang::Expr* args[] = {BuildThunkParamRef(
+      sema, thunk, 0, SemIR::ClangDeclSignature::PassingMode::ByValue)};
+  return sema.BuildCallExpr(nullptr, ref, loc, args, loc);
+}
+
 // Builds the expression calling the callee function with the thunk's
 // parameters as arguments (or, for a constructor, the corresponding
 // construction). Returns an invalid result on failure.
@@ -936,11 +985,17 @@ static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
                            clang::SourceLocation clang_loc,
                            clang::FunctionDecl* thunk_function_decl,
                            CppCalleeFunctionInfo callee_info,
-                           bool fence_required) -> clang::StmtResult {
+                           bool fence_required,
+                           clang::FunctionDecl*& prepared_bridge)
+    -> clang::StmtResult {
   // TODO: Consider building a CompoundStmt holding our created statement to
   // make our result more closely resemble a real C++ function.
   clang::ExprResult call =
-      BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl, callee_info);
+      callee_info.signature->has_prepared_value()
+          ? BuildPreparedCall(prepared_bridge, sema, thunk_function_decl,
+                              callee_info)
+          : BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
+                                callee_info);
   if (!call.isUsable()) {
     return clang::StmtError();
   }
@@ -1053,7 +1108,8 @@ static auto BuildCatchingThunkBody(CppContext& cpp_context, clang::Sema& sema,
   return sema.ActOnCXXTryBlock(clang_loc, try_block, {catch_stmt.get()});
 }
 
-auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
+auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
+                   clang::FunctionDecl*& prepared_bridge)
     -> clang::FunctionDecl* {
   // Build the thunk function declaration.
   auto thunk_param_types =
@@ -1063,13 +1119,13 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
 
   // Build the thunk function body.
   clang::Sema& sema = context.clang_sema();
+  bool fence_required = IsCppThunkFenceRequired(
+      context, callee_info.function_type, callee_info.decl);
   clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
-  clang::StmtResult body =
-      BuildThunkBody(*context.cpp_context(), sema, callee_info.clang_loc,
-                     thunk_function_decl, callee_info,
-                     IsCppThunkFenceRequired(context, callee_info.function_type,
-                                             callee_info.decl));
+  clang::StmtResult body = BuildThunkBody(
+      *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
+      callee_info, fence_required, prepared_bridge);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
   if (body.isInvalid()) {
     return nullptr;
@@ -1234,7 +1290,7 @@ auto GetOrBuildCppCatchingThunkDecl(Context& context, SemIR::LocId loc_id,
 // the spelling. Nested calls are safe: an argument's `CallExpr` is followed by
 // more argument nodes, never directly by `?`. An import- or desugar-located
 // call has no node.
-static auto IsCatchingCallSite(Context& context, SemIR::LocId loc_id) -> bool {
+auto IsCatchingCallSite(Context& context, SemIR::LocId loc_id) -> bool {
   // A desugared location is still `Kind::NodeId`; only a call the user wrote
   // at that node is a candidate.
   if (loc_id.kind() != SemIR::LocId::Kind::NodeId || loc_id.is_desugared()) {

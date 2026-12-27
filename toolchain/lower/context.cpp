@@ -12,6 +12,7 @@
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/IR/Attributes.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
@@ -148,6 +149,22 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     if (file_context) {
       file_context->Finalize();
     }
+  }
+
+  // Clang has finished emitting deferred definitions. The call's operand
+  // follows any replacements. A symbol can also name a different declaration
+  // with its own type and calling convention. Only a matching direct function
+  // has parameter attributes for this call.
+  for (auto& handle : prepared_calls_) {
+    auto* call = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
+    auto* helper = call->getFunction();
+    CARBON_CHECK(!helper->hasComdat());
+    if (auto* def = call->getCalledFunction()) {
+      for (auto& arg : def->args()) {
+        CARBON_CHECK(!arg.hasAttribute(llvm::Attribute::DeadOnReturn));
+      }
+    }
+    helper->setLinkage(llvm::GlobalValue::InternalLinkage);
   }
 
   // Clang expects that there is no list of constructors before it finishes the

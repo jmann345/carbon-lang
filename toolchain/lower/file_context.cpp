@@ -5,12 +5,18 @@
 #include "toolchain/lower/file_context.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/BaseSubobject.h"
+#include "clang/AST/CanonicalType.h"
+#include "clang/AST/DeclCXX.h"
+#include "clang/CodeGen/CGFunctionInfo.h"
+#include "clang/CodeGen/CodeGenABITypes.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
@@ -18,10 +24,12 @@
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/Attributes.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/Linker/Linker.h"
+#include "llvm/TargetParser/Triple.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/diagnostics/renderer.h"
@@ -31,6 +39,9 @@
 #include "toolchain/lower/options.h"
 #include "toolchain/lower/specific_coalescer.h"
 #include "toolchain/sem_ir/absolute_node_ref.h"
+#include "toolchain/sem_ir/clang_decl.h"
+#include "toolchain/sem_ir/class.h"
+#include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -44,6 +55,7 @@
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/stringify.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -94,6 +106,15 @@ auto FileContext::PrepareToLower() -> void {
     if (function.evaluation_mode == SemIR::Function::EvaluationMode::MustEval) {
       // musteval functions are never lowered.
       continue;
+    }
+    if (function.cpp_thunk_id().has_value() &&
+        (!cpp_file() || !context().cpp_code_generator() ||
+         cpp_file()->code_generator() != context().cpp_code_generator())) {
+      const auto* decl =
+          sem_ir().clang_decls().Lookup(function.first_decl_id());
+      if (decl && decl->prepared_bridge) {
+        continue;
+      }
     }
     functions_.Set(id, BuildFunctionDecl(id));
   }
@@ -205,7 +226,7 @@ auto FileContext::Finalize() -> void {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (cpp_file() &&
+  if (cpp_file() && context().cpp_code_generator() &&
       cpp_file()->code_generator() == context().cpp_code_generator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
@@ -610,6 +631,97 @@ auto FileContext::HandleReferencedSpecificFunction(
   coalescer_.CreateTypeFingerprint(specific_id, llvm_type, sret_type);
 }
 
+// The wrapper has a pointer signature. Use the original callee's passing
+// modes to check the ABI before forwarding the actual parameter storage.
+auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
+                            clang::FunctionDecl* bridge) -> void {
+  const auto& ir = file.sem_ir();
+  CARBON_CHECK(id.has_value() && cpp_code_generator_ && file.cpp_file() &&
+               file.cpp_file()->code_generator() == cpp_code_generator_);
+  const auto& ast = file.cpp_file()->ast_context();
+  const auto& triple = llvm_module_->getTargetTriple();
+  CARBON_CHECK(triple.getArch() == llvm::Triple::x86_64 && triple.isOSLinux() &&
+               triple.isOSBinFormatELF() && !triple.isX32() &&
+               llvm_module_->getDataLayout().getPointerSize() == 8);
+  const auto* decl = ir.clang_decls().Lookup(ir.thunks().Get(id).callee_id);
+  CARBON_CHECK(decl && decl->is_imported && decl->key.signature_id.has_value());
+  const auto& sig = ir.clang_decl_signatures().Get(decl->key.signature_id);
+  auto* target = decl->decl()->getAsFunction();
+  CARBON_CHECK(sig.has_prepared_value() && bridge->isImplicit() &&
+               &bridge->getASTContext() == &ast && target &&
+               &target->getASTContext() == &ast);
+  auto& gen = *cpp_code_generator_;
+  // Ask Clang separately for the address and the type at the call site.
+  // A different declaration with the same asm label can own the global.
+  auto* callee = gen.GetAddrOfGlobal(CreateGlobalDecl(target), false);
+  auto* ty = clang::CodeGen::convertFreeFunctionType(gen.CGM(), target);
+  auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
+      gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
+  CARBON_CHECK(fn && callee && fn != callee &&
+               fn->getParent() == llvm_module_);
+  if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
+    CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
+  }
+  for (auto& handle : prepared_calls_) {
+    auto* prior = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
+    if (prior->getFunction() == fn) {
+      CARBON_CHECK(prior->getFunctionType() == ty &&
+                   prior->getCalledOperand() == callee);
+      return;
+    }
+  }
+
+  auto proto = clang::ASTContext::getCanonicalType(target->getType());
+  const auto& fi = clang::CodeGen::arrangeFreeFunctionType(
+      gen.CGM(), proto.castAs<clang::FunctionProtoType>());
+  CARBON_CHECK(fn->isDeclaration() && fn->hasExternalLinkage() &&
+               ty == fn->getFunctionType() && !ty->isVarArg() &&
+               ty->getReturnType()->isIntegerTy(32) &&
+               fi.getReturnInfo().isDirect() && !fi.getReturnInfo().getInReg());
+  CARBON_CHECK(ty->getNumParams() == sig.passing_modes.size() &&
+               fi.arg_size() == ty->getNumParams() &&
+               fi.getEffectiveCallingConvention() == llvm::CallingConv::C &&
+               fn->getCallingConv() == fi.getEffectiveCallingConvention());
+  llvm::SmallVector<llvm::Value*> args;
+  for (auto& arg : fn->args()) {
+    unsigned i = arg.getArgNo();
+    args.push_back(&arg);
+    CARBON_CHECK(sig.passing_modes[i] ==
+                 SemIR::ClangDeclSignature::PassingMode::ByPrepared);
+    auto type = target->getParamDecl(i)->getType();
+    auto* tag = type->getAsCXXRecordDecl();
+    auto* record = tag ? tag->getDefinition() : nullptr;
+    const auto& abi = fi.arguments()[i].info;
+    CARBON_CHECK(record && type.isDestructedType() &&
+                 !record->isParamDestroyedInCallee() && abi.isIndirect() &&
+                 !abi.getIndirectByVal() && !abi.getIndirectRealign() &&
+                 !abi.getIndirectAddrSpace() && !abi.getPaddingType() &&
+                 !abi.getInReg() && arg.getType()->isPointerTy());
+    auto owned = SemIR::GetAsCarbonOwnedClass(ir, record);
+    CARBON_CHECK(owned && !owned->second.specific_id.has_value());
+    auto info = ast.getTypeInfoInChars(type);
+    auto size = static_cast<uint64_t>(info.Width.getQuantity());
+    auto align = file.GetAlignment(owned->first).value();
+    const auto& layout = llvm_module_->getDataLayout();
+    CARBON_CHECK(layout.getTypeAllocSize(file.GetType(owned->first)) == size &&
+                 info.Align.getQuantity() == static_cast<int64_t>(align) &&
+                 abi.getIndirectAlign() <= info.Align);
+  }
+  llvm::AttrBuilder defaults(*llvm_context_);
+  clang::CodeGen::addDefaultFunctionDefinitionAttributes(gen.CGM(), defaults);
+  fn->addFnAttrs(defaults);
+  if (!bridge->isNothrow()) {
+    fn->removeFnAttr(llvm::Attribute::NoUnwind);
+  }
+  llvm::IRBuilder<> b(llvm::BasicBlock::Create(*llvm_context_, "entry", fn));
+  auto* call = b.CreateCall(ty, callee, args);
+  // This direct i32 result and ordinary indirect parameter need no ABI
+  // attributes. An alias or ifunc has no function attributes to copy.
+  call->setCallingConv(fi.getEffectiveCallingConvention());
+  b.CreateRet(call);
+  prepared_calls_.emplace_back(call);
+}
+
 auto FileContext::GetOrCreateLLVMFunction(
     const FunctionTypeInfo& function_type_info, SemIR::FunctionId function_id,
     SemIR::SpecificId specific_id) -> llvm::Function* {
@@ -624,6 +736,9 @@ auto FileContext::GetOrCreateLLVMFunction(
       if (clang_decl->is_imported) {
         CARBON_CHECK(!specific_id.has_value(),
                      "Specific functions cannot have C++ definitions");
+        if (auto* bridge = clang_decl->prepared_bridge) {
+          context().EmitPreparedCall(*this, function.cpp_thunk_id(), bridge);
+        }
         return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
       }
       if (function.special_function_kind ==

@@ -12,6 +12,7 @@
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/IR/Attributes.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
@@ -148,6 +149,19 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     if (file_context) {
       file_context->Finalize();
     }
+  }
+
+  // The hidden extern declaration must survive Clang's deferred emission.
+  for (const auto& [bridge, target] : bridges_) {
+    auto* fn = llvm::dyn_cast_or_null<llvm::Function>(bridge);
+    auto* callee = llvm::dyn_cast_or_null<llvm::Function>(target);
+    CARBON_CHECK(fn && callee && !fn->isDeclaration() && !fn->hasComdat() &&
+                 fn->getFunctionType() == callee->getFunctionType() &&
+                 fn->getCallingConv() == callee->getCallingConv());
+    for (auto& arg : callee->args()) {
+      CARBON_CHECK(!arg.hasAttribute(llvm::Attribute::DeadOnReturn));
+    }
+    fn->setLinkage(llvm::GlobalValue::InternalLinkage);
   }
 
   // Clang expects that there is no list of constructors before it finishes the

@@ -1978,6 +1978,7 @@ static auto GetParamPatternKindForPassingMode(
     case SemIR::ClangDeclSignature::PassingMode::ByValue:
       return ParamPatternKind::Value;
     case SemIR::ClangDeclSignature::PassingMode::ByVar:
+    case SemIR::ClangDeclSignature::PassingMode::ByPrepared:
       return ParamPatternKind::Var;
     case SemIR::ClangDeclSignature::PassingMode::ByRef:
       return ParamPatternKind::Ref;
@@ -2449,7 +2450,8 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
 static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
                               const CppCalleeFunctionInfo& callee_info,
                               SemIR::Function& function) -> void {
-  clang::FunctionDecl* thunk_clang_decl = BuildCppThunk(context, callee_info);
+  clang::FunctionDecl* bridge = nullptr;
+  auto* thunk_clang_decl = BuildCppThunk(context, callee_info, bridge);
   if (thunk_clang_decl == nullptr) {
     return;
   }
@@ -2472,7 +2474,8 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
   context.clang_decls().Add({.key = SemIR::ClangDeclKey::ForFunctionDecl(
                                  thunk_clang_decl, thunk_signature_id),
                              .inst_id = *thunk_decl_id,
-                             .is_imported = true});
+                             .is_imported = true,
+                             .prepared_bridge = bridge});
   auto thunk_function_id =
       context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
   auto& thunk_function = context.functions().Get(thunk_function_id);
@@ -2553,6 +2556,13 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
     DefineAsThunkCall(context, loc_id, callee_info, imported_function);
+    // A prepared parameter requires its bridge even for a noexcept callee.
+    if (!imported_function.cpp_thunk_decl_id().has_value() &&
+        callee_info.signature->has_prepared_value()) {
+      context.TODO(loc_id,
+                   "could not build C++ thunk for a prepared parameter");
+      return SemIR::ErrorInst::InstId;
+    }
     // A potentially-throwing callee must not fall back to an unfenced
     // direct call
     // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),

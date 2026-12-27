@@ -9,10 +9,12 @@
 #include <optional>
 #include <utility>
 
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DIBuilder.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/ValueHandle.h"
 #include "toolchain/base/fixed_size_value_store.h"
 #include "toolchain/lower/options.h"
 #include "toolchain/parse/tree_and_subtrees.h"
@@ -22,7 +24,8 @@
 
 namespace clang {
 class CodeGenerator;
-}
+class FunctionDecl;
+}  // namespace clang
 
 namespace Carbon::Lower {
 
@@ -139,6 +142,8 @@ class Context {
   auto cpp_code_generator() -> clang::CodeGenerator* {
     return cpp_code_generator_;
   }
+  auto PrepareBridge(FileContext& file, SemIR::ThunkId id,
+                     clang::FunctionDecl* bridge) -> void;
   auto opt_level() -> Lower::OptimizationLevel { return opt_level_; }
   auto di_builder() -> llvm::DIBuilder& { return di_builder_; }
   auto di_compile_unit() -> llvm::DICompileUnit* { return di_compile_unit_; }
@@ -183,6 +188,7 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
+  llvm::SmallVector<std::pair<llvm::WeakVH, llvm::WeakVH>, 0> bridges_;
 
   // The filesystem for source code.
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> file_system_;

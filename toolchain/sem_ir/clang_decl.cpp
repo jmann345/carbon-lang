@@ -38,6 +38,9 @@ auto ClangDeclSignature::Print(llvm::raw_ostream& out) const -> void {
       case PassingMode::ByRef:
         out << "ref";
         break;
+      case PassingMode::ByPrepared:
+        out << "prepared";
+        break;
     }
   };
 

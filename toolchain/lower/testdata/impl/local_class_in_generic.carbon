@@ -99,6 +99,7 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT:   store ptr %.loc39_23.2, ptr %q.var, align 8, !dbg !79
 // CHECK:STDOUT:   %.loc40_15.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !83
 // CHECK:STDOUT:   %.loc40_15.2 = load ptr, ptr %.loc40_15.1.p, align 8, !dbg !83
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %q.var), !dbg !82
 // CHECK:STDOUT:   store ptr %.loc40_15.2, ptr %q.var, align 8, !dbg !82
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %q.var), !dbg !79
 // CHECK:STDOUT:   ret i32 5, !dbg !84
@@ -119,6 +120,9 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %t) #0 !dbg !97 {
 // CHECK:STDOUT:   ret void, !dbg !102
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.b6cca22aba3afcdd, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

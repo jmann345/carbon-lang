@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: Optional
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when an optional tuple with one element of a class type is copied
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

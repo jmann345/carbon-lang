@@ -12,6 +12,7 @@
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/name_scope.h"
+#include "toolchain/sem_ir/specific_interface.h"
 
 namespace Carbon::Check {
 
@@ -113,6 +114,15 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
                            SemIR::SpecificInterface specific_interface,
                            SemIR::NameId assoc_fn_name_id)
     -> std::optional<SemIR::FunctionId>;
+
+// Binds the method named `name_id` to `object_id` using the caller's selected
+// witness that the object's type implements `specific_interface`. Returns
+// `ErrorInst` on a diagnosed failure.
+auto BindSelectedWitnessMethod(Context& context, SemIR::LocId loc_id,
+                               SemIR::InstId object_id,
+                               SemIR::SpecificInterface specific_interface,
+                               SemIR::InstId witness_id, SemIR::NameId name_id)
+    -> SemIR::InstId;
 
 // Creates SemIR to perform a tuple index with base expression `tuple_inst_id`
 // and index expression `index_inst_id`. A template-dependent operand of opaque

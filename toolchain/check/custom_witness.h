@@ -27,6 +27,14 @@ auto BuildPrimitiveCopyWitness(
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId;
 
+// Builds a concrete extending adapter's Core.Copy witness using the selected
+// witness for its immediate adapted type.
+auto BuildExtendingCopyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id, SemIR::SpecificInterface copy,
+    SemIR::TypeId adapted_type_id, SemIR::InstId adapted_witness_id)
+    -> SemIR::InstId;
+
 // Returns a manufactured operator function.
 // `param_types` contains the parameter types. The first element of
 // `param_types` is treated as the `self` type, and any subsequent elements

@@ -14,6 +14,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/class.h"
+#include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
@@ -27,6 +28,7 @@
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
+#include "toolchain/check/pending_block.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -1719,6 +1721,111 @@ auto BuildPrimitiveCopyWitness(
       query_specific_interface.interface_id);
   return BuildCustomWitness(context, loc_id, query_self_const_id,
                             query_specific_interface, {op_id});
+}
+
+// For an adapter A of D, implement Op(self: A) -> A by calling D's Op once.
+// Keep its result an initializer so returning it doesn't ask A to copy again.
+static auto MakeExtendingCopyOpBody(
+    Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
+    SemIR::TypeId self_type_id, SemIR::SpecificInterface copy,
+    SemIR::TypeId adapted_type_id, SemIR::InstId adapted_witness_id) -> bool {
+  auto repr = SemIR::InitRepr::ForType(context.sem_ir(), self_type_id);
+  if (!repr.is_valid()) {
+    // Checking the function signature diagnosed the invalid return type.
+    BuildReturnWithExpr(context, loc_id, SemIR::ErrorInst::InstId);
+    return false;
+  }
+
+  // The adapted view of the return slot must dominate the call whose
+  // temporary storage it replaces.
+  auto params = context.inst_blocks().Get(function.call_params_id);
+  auto out_id = SemIR::InstId::None;
+  auto adapted_out_id = SemIR::InstId::None;
+  if (repr.MightBeInPlace()) {
+    CARBON_CHECK(function.call_param_ranges.return_size() == 1);
+    out_id = params[function.call_param_ranges.return_begin().index];
+    adapted_out_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = adapted_type_id, .source_id = out_id});
+  }
+
+  auto self_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id,
+      {.type_id = adapted_type_id, .source_id = params.front()});
+  auto op_id = BindSelectedWitnessMethod(context, loc_id, self_id, copy,
+                                         adapted_witness_id, function.name_id);
+  auto init_id = op_id == SemIR::ErrorInst::InstId
+                     ? SemIR::ErrorInst::InstId
+                     : PerformCall(context, loc_id, op_id, {},
+                                   /*is_desugared=*/true);
+  if (init_id != SemIR::ErrorInst::InstId) {
+    // Inlining a thunk can leave its result unconverted to D.
+    PendingBlock target_block(&context);
+    init_id = Convert(context, loc_id, init_id,
+                      {.kind = ConversionTarget::Kind::Initializing,
+                       .type_id = adapted_type_id,
+                       .storage_id = adapted_out_id,
+                       .storage_access_block = &target_block});
+  }
+  if (init_id == SemIR::ErrorInst::InstId) {
+    BuildReturnWithExpr(context, loc_id, init_id);
+    return false;
+  }
+
+  auto result_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id, {.type_id = self_type_id, .source_id = init_id});
+  if (out_id.has_value()) {
+    // The call already initializes the slot through its D view.
+    AddReturnInstWithCleanups(context, loc_id,
+                              {.expr_id = result_id, .dest_id = out_id});
+  } else {
+    BuildReturnWithExpr(context, loc_id, result_id);
+  }
+  return true;
+}
+
+auto BuildExtendingCopyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id, SemIR::SpecificInterface copy,
+    SemIR::TypeId adapted_type_id, SemIR::InstId adapted_witness_id)
+    -> SemIR::InstId {
+  if (adapted_witness_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+  auto key = MakeGeneratedFunctionKey(context, copy, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, key);
+  if (!decl_id.has_value()) {
+    const auto& interface = context.interfaces().Get(copy.interface_id);
+    std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+        context, loc_id,
+        {.parent_scope_id = interface.scope_with_self_id,
+         .name_id = name_id,
+         .self_type_id = self_type_id,
+         .self_kind = ParamPatternKind::Value,
+         .return_type_id = self_type_id});
+
+    context.inst_block_stack().Push();
+    StartFunctionDefinition(context, decl_id, function_id);
+    bool ok = MakeExtendingCopyOpBody(
+        context, loc_id, context.functions().Get(function_id), self_type_id,
+        copy, adapted_type_id, adapted_witness_id);
+    FinishFunctionDefinition(context, function_id);
+    context.inst_block_stack().Pop();
+    if (!ok) {
+      return SemIR::ErrorInst::InstId;
+    }
+
+    auto generated_id = context.generated_functions().Add(
+        {.canonical_key = key,
+         .function_id = function_id,
+         .decl_id = decl_id,
+         .builtin_function_kind = SemIR::BuiltinFunctionKind::None});
+    context.functions().Get(function_id).SetGenerated(generated_id);
+  }
+  return BuildCustomWitness(context, loc_id, query_self_const_id, copy,
+                            {decl_id});
 }
 
 // Returns the custom witness to use for copying a choice type or a native

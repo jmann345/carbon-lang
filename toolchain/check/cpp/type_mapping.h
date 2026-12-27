@@ -48,6 +48,7 @@ auto LookupCppType(Context& context,
 
 // Whether argument `index` binds a pointer variable to a forwarding reference
 // that lost its non-null annotation during template argument deduction.
+// The index counts Carbon call arguments, including `self` first for a method.
 auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
                            unsigned index, SemIR::TypeId arg_type_id,
                            SemIR::TypeId param_type_id) -> bool;

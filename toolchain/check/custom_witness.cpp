@@ -1812,10 +1812,10 @@ static auto LookupChoiceCopyWitness(
 }
 
 // Makes the `Copy.Op` function for a struct type, whose body is
-// `return self;`. Initializing the struct return from the `self` value copies
-// each field through its own type's `Core.Copy` impl, in field order (the
-// field-wise struct conversion in convert.cpp), so this function never copies
-// the struct as a whole.
+// `return {.a = self.a.(Core.Copy.Op)(), ...};`: each field is copied by its
+// own type's `Core.Copy` impl, in field order, and initializes its field of
+// the return in place. A field of struct or tuple type is copied by that
+// type's own `Core.Copy`, so a user's `impl` for it is used.
 static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
                                      SemIR::TypeId self_type_id,
                                      SemIR::InterfaceId interface_id)
@@ -1856,7 +1856,28 @@ static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
       context.inst_blocks().Get(function.call_params_id).front();
   context.inst_block_stack().Push();
   StartFunctionDefinition(context, decl_id, function_id);
-  BuildReturnWithExpr(context, loc_id, self_param_id);
+  auto fields_id =
+      context.types().GetAs<SemIR::StructType>(self_type_id).fields_id;
+  llvm::SmallVector<SemIR::InstId> copy_ids;
+  for (auto [i, field] :
+       llvm::enumerate(context.struct_type_fields().Get(fields_id))) {
+    auto field_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id = context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+         .struct_id = self_param_id,
+         .index = SemIR::ElementIndex(i)});
+    copy_ids.push_back(BuildUnaryOperator(
+        context, loc_id, {.interface_name = CoreIdentifier::Copy}, field_id));
+  }
+  // A struct literal has a parse node of its own; this one is generated.
+  auto copy_id = AddInst(
+      context,
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
+          SemIR::StructLiteral{
+              .type_id = self_type_id,
+              .elements_id = context.inst_blocks().Add(copy_ids)}));
+  BuildReturnWithExpr(context, loc_id, copy_id);
   FinishFunctionDefinition(context, function_id);
   context.inst_block_stack().Pop();
   return decl_id;

@@ -439,6 +439,8 @@ class NameScopeStore {
   };
 
   // Returns the original class or interface and the file owning its IDs.
+  // Returns std::nullopt for a local declaration or an import that does not
+  // refer to a class or interface declaration.
   auto GetImportedTypeDecl(InstId decl_id) const
       -> std::optional<ImportedTypeDecl>;
 

@@ -1378,16 +1378,25 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   // Consider a custom witness for core interfaces.
   // TODO: This needs to expand to more interfaces, and we might want to have
   // that dispatch in custom_witness.cpp instead of here.
-  bool used_custom_witness = false;
-  if (auto witness_inst_id = LookupCustomWitness(
-          context, loc_id, core_interface, query_self_const_id,
-          query_specific_interface, true)) {
-    if (witness_inst_id->has_value()) {
-      lookup_result = {.witness_id =
-                           context.constant_values().Get(*witness_inst_id)};
-      used_custom_witness = true;
+  //
+  // A fallback custom witness is considered only after the candidates, so that
+  // a matching `impl` is used in its place.
+  bool is_fallback_custom_witness =
+      IsFallbackCustomWitness(context, core_interface, query_self_const_id);
+  auto try_custom_witness = [&]() -> bool {
+    if (auto witness_inst_id = LookupCustomWitness(
+            context, loc_id, core_interface, query_self_const_id,
+            query_specific_interface, true)) {
+      if (witness_inst_id->has_value()) {
+        lookup_result = {.witness_id =
+                             context.constant_values().Get(*witness_inst_id)};
+        return true;
+      }
     }
-  }
+    return false;
+  };
+  bool used_custom_witness =
+      !is_fallback_custom_witness && try_custom_witness();
 
   // Only consider candidates when a custom witness didn't apply.
   if (!used_custom_witness) {
@@ -1413,6 +1422,9 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
                          .impl_loc_id = SemIR::LocId(impl.definition_id)};
         break;
       }
+    }
+    if (is_fallback_custom_witness && !lookup_result.witness_id.has_value()) {
+      try_custom_witness();
     }
   }
 

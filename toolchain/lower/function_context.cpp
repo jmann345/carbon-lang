@@ -602,10 +602,7 @@ auto FunctionContext::GetInitRepr(TypeInFile type) -> SemIR::InitRepr {
 auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
   auto init_repr = GetInitRepr(type);
   CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Incomplete);
-  bool result = init_repr.kind == SemIR::InitRepr::InPlace &&
-                !type.file->types()
-                     .GetCompleteTypeInfo(type.type_id)
-                     .object_layout.has_nontrivial_move;
+  bool result = SemIR::IsAssignedThroughTemporary(*type.file, type.type_id);
   AddIntToCurrentFingerprint(result);
   return result;
 }

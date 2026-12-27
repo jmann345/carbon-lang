@@ -1429,8 +1429,10 @@ static auto GetVtableClassOfCompleteObject(Context& context,
   while (true) {
     auto [unqual_type_id, quals] =
         context.types().GetUnqualifiedTypeAndQualifiers(type_id);
-    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) {
-      // An adapter of a `partial` type holds an object that stays partial.
+    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial |
+                       SemIR::TypeQualifiers::MaybeUnformed)) {
+      // An adapter of a `partial` or `MaybeUnformed` type holds an object that
+      // still isn't known to be complete.
       return SemIR::TypeId::None;
     }
 

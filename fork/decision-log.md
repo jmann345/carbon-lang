@@ -914,6 +914,8 @@ deliberations are archived in git history at commit `cb7821735`.
         elements are complete objects already;
     -   if an adapter in the chain adapts a `partial` type: the object stays
         partial, and gets the pointer when it converts to the class;
+    -   if one adapts a `Core.MaybeUnformed(T)`: the object need not be formed,
+        and only `unsafe as` makes a `T` of it;
     -   for a C++ class: its constructor has set the pointers.
 -   The conversion is an error if the class is `abstract`, and in a checked
     generic if only a specific tells at which type the chain ends, as for

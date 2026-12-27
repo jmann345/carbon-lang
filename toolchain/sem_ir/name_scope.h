@@ -7,6 +7,7 @@
 
 #include "common/map.h"
 #include "toolchain/sem_ir/clang_decl.h"
+#include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 
@@ -431,6 +432,15 @@ class NameScopeStore {
   // instruction to retrieve its name and parent scope.
   auto GetScopeNameAndParent(NameScopeId scope_id) const
       -> std::pair<NameId, NameScopeId>;
+
+  struct ImportedTypeDecl {
+    const File* file;
+    const EntityWithParamsBase* entity;
+  };
+
+  // Returns the original class or interface and the file owning its IDs.
+  auto GetImportedTypeDecl(InstId decl_id) const
+      -> std::optional<ImportedTypeDecl>;
 
   // Return the library that owns a private namespace member or nullptr
   // when no private owner is found. Follow imported class and interface

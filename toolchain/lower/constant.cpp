@@ -78,6 +78,7 @@ class ConstantContext {
                : nullptr;
   }
 
+  // Returns a lowered vtable, or nullptr if this file can't use it.
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
     return file_context_->GetVtable(vtable_id, specific_id);
@@ -91,11 +92,6 @@ class ConstantContext {
   // Returns a lowered value to use for a value of type `type`.
   auto GetTypeAsValue() const -> llvm::Constant* {
     return file_context_->GetTypeAsValue();
-  }
-
-  // Returns whether Clang can declare something for this file.
-  auto has_cpp_code_generator() const -> bool {
-    return file_context_->context().cpp_code_generator();
   }
 
   // Returns a lowered global variable declaration, or nullptr if this file
@@ -308,11 +304,6 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
     // didn't actually use it.
     return nullptr;
   }
-  if (!context.sem_ir().vtables().Get(inst.vtable_id).carbon_native_vtable &&
-      !context.has_cpp_code_generator()) {
-    // This is a C++ vtable of another file, and this file has no C++.
-    return nullptr;
-  }
   return context.GetVtable(inst.vtable_id, inst.specific_id);
 }
 
@@ -472,6 +463,10 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::StringLiteral inst)
 static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
     -> llvm::Constant* {
   auto* const_value = context.GetConstant(inst.init_id);
+  if (!const_value) {
+    // This file can't use a part of the object, so it doesn't use the object.
+    return nullptr;
+  }
 
   llvm::StringRef const_name;
   if (context.inst_namer()) {

@@ -12,8 +12,8 @@
 //
 // This file has no C++, and it uses a generic function of a library that has. The
 // generic function doesn't use C++. The library uses C++ functions, a destructor,
-// variables, a static member, and the vtables of a C++ class and of a class that
-// derives from it.
+// variables, a constant object with the address of one, a static member, and the
+// vtables of a C++ class and of a class that derives from it.
 
 import Core library "io";
 import library "counter";

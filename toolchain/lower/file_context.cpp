@@ -307,6 +307,9 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
     return result.value();
   }
 
+  CARBON_CHECK(value, "Using constant {0} that has no value in this file",
+               sem_ir().insts().Get(const_inst_id));
+
   // Include both the name of the constant, if any, and the point of use in
   // the name of the variable.
   llvm::StringRef const_name;
@@ -1311,9 +1314,14 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
     auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->decl());
+    auto* code_generator = context().cpp_code_generator();
+    if (!code_generator) {
+      // This is a C++ vtable of another file, and this file has no C++.
+      return nullptr;
+    }
     // TODO: This code generator can be for the wrong AST if we're not using
     // --share-cpp-ast.
-    return context().cpp_code_generator()->GetAddrOfVTable(
+    return code_generator->GetAddrOfVTable(
         clang::BaseSubobject(cxx_record_decl,
                              clang::CharUnits::fromQuantity(0)),
         cxx_record_decl);

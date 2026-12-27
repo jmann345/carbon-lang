@@ -31,9 +31,14 @@ fn CountTo(n: i32) -> i32 {
   return counter.value;
 }
 
+class Holder {
+  var p: i32*;
+  fn Get(ref self) -> i32 { return *self.p; }
+}
+
 fn AddToTotal(n: i32) -> i32 {
   Cpp.total += n;
-  return Cpp.total + Cpp.Counter.made;
+  return ({.p = &Cpp.total} as Holder).Get() + Cpp.Counter.made;
 }
 
 fn IdOfItem() -> i32 {

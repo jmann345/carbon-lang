@@ -183,6 +183,7 @@ class FileContext {
 
   // Returns the vtable of a class, or of a specific of a generic class. If each
   // file that uses the vtable defines it, the first call adds the definition.
+  // Returns nullptr for a C++ vtable if there is no code generator for C++.
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant*;
 
@@ -321,7 +322,8 @@ class FileContext {
 
   // Builds the declaration of a vtable, which should then be cached by the
   // caller, or returns an existing one if we've already lowered another
-  // declaration of the same vtable.
+  // declaration of the same vtable. Returns nullptr for a C++ vtable if there
+  // is no code generator for C++.
   auto BuildVtableDecl(const SemIR::Vtable& vtable,
                        SemIR::SpecificId specific_id) -> llvm::Constant*;
 

@@ -682,6 +682,39 @@ auto FileContext::GetOrCreateLLVMFunction(
   return llvm_function;
 }
 
+// Finds the file and function that a function was first imported from, by
+// following the import chain of its first declaration. For a function that
+// isn't imported, returns `decl_ir` and `function_id`.
+static auto GetFunctionImportSource(const SemIR::File* decl_ir,
+                                    SemIR::FunctionId function_id)
+    -> std::pair<const SemIR::File*, SemIR::FunctionId> {
+  auto decl_id = decl_ir->functions().Get(function_id).first_decl_id();
+  const auto* source_ir = decl_ir;
+  while (true) {
+    auto import_inst_id = source_ir->insts().GetImportSource(decl_id);
+    if (!import_inst_id.has_value()) {
+      break;
+    }
+    auto import_inst = source_ir->import_ir_insts().Get(import_inst_id);
+    const auto* next_ir =
+        source_ir->import_irs().Get(import_inst.ir_id()).sem_ir;
+    if (!next_ir) {
+      break;
+    }
+    source_ir = next_ir;
+    decl_id = import_inst.inst_id();
+  }
+  if (source_ir == decl_ir) {
+    return {decl_ir, function_id};
+  }
+  auto function_decl =
+      source_ir->insts().TryGetAs<SemIR::FunctionDecl>(decl_id);
+  if (!function_decl) {
+    return {decl_ir, function_id};
+  }
+  return {source_ir, function_decl->function_id};
+}
+
 auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
                                     SemIR::SpecificId specific_id,
                                     FileContext* fallback_file,
@@ -713,11 +746,28 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
   // TODO: Consider tracking whether the function has been used, and only
   // lowering it if it's needed.
 
-  FunctionInContext func_infos[] = {
-      {this, function_id, specific_id},
-      {fallback_file, fallback_function_id, fallback_specific_id}};
-  auto function_type_info =
-      BuildFunctionTypeInfo(llvm::ArrayRef(func_infos, fallback_file ? 2 : 1));
+  llvm::SmallVector<FunctionInContext, 3> func_infos = {
+      {this, function_id, specific_id}};
+  if (fallback_file) {
+    func_infos.push_back(
+        {fallback_file, fallback_function_id, fallback_specific_id});
+  }
+  auto function_type_info = BuildFunctionTypeInfo(func_infos);
+  // A function imported from another file may have types in its signature
+  // that are complete in the file that declares it but not in this one, for
+  // example when this file only names the function. If the signature is
+  // inexact, try again with the declaring file as a last fallback. A specific
+  // is in this file's ID space, so this is done only for a function that isn't
+  // a specific.
+  if (function_type_info.inexact && !specific_id.has_value()) {
+    if (auto [source_ir, source_function_id] =
+            GetFunctionImportSource(&sem_ir(), function_id);
+        source_ir != &sem_ir()) {
+      func_infos.push_back({&context().GetFileContext(source_ir),
+                            source_function_id, SemIR::SpecificId::None});
+      function_type_info = BuildFunctionTypeInfo(func_infos);
+    }
+  }
   llvm::Function* llvm_function = nullptr;
   // If we're calling a function pointer, we don't need an LLVM function.
   if (function.special_function_kind !=

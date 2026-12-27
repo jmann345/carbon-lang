@@ -90,11 +90,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Other: type = symbolic_binding Other, 0 [symbolic]
-// CHECK:STDOUT:   %MulWith.type.c89: type = facet_type <@MulWith, @MulWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.023: %MulWith.type.c89 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %MulWith.assoc_type.c81: type = assoc_entity_type @MulWith, @MulWith(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.10b: %MulWith.assoc_type.c81 = assoc_entity element1, imports.%Core.Op.0ef [symbolic]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.860: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Other, %Self.023) [symbolic]
+// CHECK:STDOUT:   %MulWith.type.c89f8d.1: type = facet_type <@MulWith, @MulWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.023cb7.1: %MulWith.type.c89f8d.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %MulWith.assoc_type.c81a3e.1: type = assoc_entity_type @MulWith, @MulWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.10ba4d.1: %MulWith.assoc_type.c81a3e.1 = assoc_entity element1, imports.%Core.Op.0ef [symbolic]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type.860: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%Other, %Self.023cb7.1) [symbolic]
 // CHECK:STDOUT:   %MulWith.WithSelf.Op.290: %MulWith.WithSelf.Op.type.860 = struct_value () [symbolic]
 // CHECK:STDOUT:   %MulWith.type.965: type = facet_type <@MulWith, @MulWith(%C)> [concrete]
 // CHECK:STDOUT:   %MulWith.assoc_type.813: type = assoc_entity_type @MulWith, @MulWith(%C) [concrete]
@@ -108,11 +108,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %C.as.MulWith.impl.Op: %C.as.MulWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %MulWith.facet.c64: %MulWith.type.965 = facet_value %C, (%MulWith.impl_witness.aa7) [concrete]
 // CHECK:STDOUT:   %MulWith.WithSelf.Op.type.19a: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%C, %MulWith.facet.c64) [concrete]
-// CHECK:STDOUT:   %MulAssignWith.type.9ac: type = facet_type <@MulAssignWith, @MulAssignWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.f09: %MulAssignWith.type.9ac = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %MulAssignWith.type.9ac9dd.1: type = facet_type <@MulAssignWith, @MulAssignWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.f09e2a.1: %MulAssignWith.type.9ac9dd.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.assoc_type.5ad: type = assoc_entity_type @MulAssignWith, @MulAssignWith(%Other) [symbolic]
 // CHECK:STDOUT:   %assoc0.4e8: %MulAssignWith.assoc_type.5ad = assoc_entity element0, imports.%Core.Op.c04 [symbolic]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.347: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Other, %Self.f09) [symbolic]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type.347: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%Other, %Self.f09e2a.1) [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.25f: %MulAssignWith.WithSelf.Op.type.347 = struct_value () [symbolic]
 // CHECK:STDOUT:   %MulAssignWith.type.5f6: type = facet_type <@MulAssignWith, @MulAssignWith(%C)> [concrete]
 // CHECK:STDOUT:   %MulAssignWith.impl_witness.cc2: <witness> = impl_witness @C.as.MulAssignWith.impl.%MulAssignWith.impl_witness_table [concrete]
@@ -258,7 +258,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.69b: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.968, @From.as_type.as.ImplicitAs.impl(%int_32, %facet_value) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value %i32, (%ImplicitAs.impl_witness.69b) [concrete]
 // CHECK:STDOUT:   %MulAssignWith.type.806: type = facet_type <@MulAssignWith, @MulAssignWith(%i32)> [concrete]
-// CHECK:STDOUT:   %MulAssignWith.impl_witness.670: <witness> = impl_witness imports.%MulAssignWith.impl_witness_table, @Int.as.MulAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %MulAssignWith.impl_witness.670: <witness> = impl_witness imports.%MulAssignWith.impl_witness_table.b29, @Int.as.MulAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %MulAssign.facet.1c7: %MulAssign.type = facet_value %i32, (%MulAssignWith.impl_witness.670) [concrete]
 // CHECK:STDOUT:   %a.param_patt.977: %pattern_type.7dc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.b70: %pattern_type.7dc = wrapper_binding_pattern a, %a.param_patt.977 [concrete]
@@ -285,7 +285,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.93b: @MulWith.WithSelf.%MulWith.assoc_type (%MulWith.assoc_type.c81) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulWith.WithSelf.%assoc1 (constants.%assoc1.10b)]
+// CHECK:STDOUT:   %Core.import_ref.93b: @MulWith.WithSelf.%MulWith.assoc_type (%MulWith.assoc_type.c81a3e.1) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulWith.WithSelf.%assoc1 (constants.%assoc1.10ba4d.1)]
 // CHECK:STDOUT:   %Core.Op.0ef: @MulWith.WithSelf.%MulWith.WithSelf.Op.type (%MulWith.WithSelf.Op.type.860) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulWith.WithSelf.%MulWith.WithSelf.Op (constants.%MulWith.WithSelf.Op.290)]
 // CHECK:STDOUT:   %Core.import_ref.125: @MulAssignWith.WithSelf.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.5ad) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @MulAssignWith.WithSelf.%assoc0 (constants.%assoc0.4e8)]
 // CHECK:STDOUT:   %Core.Op.c04: @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op.type (%MulAssignWith.WithSelf.Op.type.347) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @MulAssignWith.WithSelf.%MulAssignWith.WithSelf.Op (constants.%MulAssignWith.WithSelf.Op.25f)]
@@ -293,7 +293,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %Core.import_ref.968: @Int.as.MulWith.impl.5a4.%Int.as.MulWith.impl.Op.type (%Int.as.MulWith.impl.Op.type.b88) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.MulWith.impl.5a4.%Int.as.MulWith.impl.Op (constants.%Int.as.MulWith.impl.Op.928)]
 // CHECK:STDOUT:   %MulWith.impl_witness_table.6df = impl_witness_table (%Core.import_ref.ebd, %Core.import_ref.968), @Int.as.MulWith.impl.5a4 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.187: @Int.as.MulAssignWith.impl.%Int.as.MulAssignWith.impl.Op.type.2 (%Int.as.MulAssignWith.impl.Op.type.c01552.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.MulAssignWith.impl.%Int.as.MulAssignWith.impl.Op.2 (constants.%Int.as.MulAssignWith.impl.Op.3a54bf.1)]
-// CHECK:STDOUT:   %MulAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.187), @Int.as.MulAssignWith.impl [concrete]
+// CHECK:STDOUT:   %MulAssignWith.impl_witness_table.b29 = impl_witness_table (%Core.import_ref.187), @Int.as.MulAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.94b: @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert.type (%From.as_type.as.ImplicitAs.impl.Convert.type.7be) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert (constants.%From.as_type.as.ImplicitAs.impl.Convert.ff2)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.968 = impl_witness_table (%Core.import_ref.94b), @From.as_type.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.47b: Core.IntLiteral = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AnyInt.impl.%N (constants.%N)]
@@ -366,7 +366,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.754) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.754) = name_ref b, %b
 // CHECK:STDOUT:     %MulWith.type.loc65_12.1: type = facet_type <@MulWith, @MulWith(constants.%T.as_type.754)> [symbolic = %MulWith.type.loc65_12.2 (constants.%MulWith.type.2c2c47.2)]
-// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.2a7136.2) = specific_constant imports.%Core.import_ref.93b, @MulWith.WithSelf(constants.%T.as_type.754, constants.%Self.023) [symbolic = %assoc1 (constants.%assoc1.e392d5.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.2a7136.2) = specific_constant imports.%Core.import_ref.93b, @MulWith.WithSelf(constants.%T.as_type.754, constants.%Self.023cb7.1) [symbolic = %assoc1 (constants.%assoc1.e392d5.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.2a7136.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.e392d5.2)]
 // CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.f8f) = impl_witness_access constants.%MulWith.lookup_impl_witness.557, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.50a)]
 // CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
@@ -400,7 +400,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.157) = deref %a.ref
 // CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.157) = name_ref b, %b
 // CHECK:STDOUT:     %MulAssignWith.type.loc71_6.1: type = facet_type <@MulAssignWith, @MulAssignWith(constants.%T.as_type.157)> [symbolic = %MulAssignWith.type.loc71_6.2 (constants.%MulAssignWith.type.7b07ae.2)]
-// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.f620a1.2) = specific_constant imports.%Core.import_ref.125, @MulAssignWith.WithSelf(constants.%T.as_type.157, constants.%Self.f09) [symbolic = %assoc0 (constants.%assoc0.724c08.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.f620a1.2) = specific_constant imports.%Core.import_ref.125, @MulAssignWith.WithSelf(constants.%T.as_type.157, constants.%Self.f09e2a.1) [symbolic = %assoc0 (constants.%assoc0.724c08.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.f620a1.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.724c08.2)]
 // CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.812) = impl_witness_access constants.%MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.13d)]
 // CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1

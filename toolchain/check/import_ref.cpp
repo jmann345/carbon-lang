@@ -2686,8 +2686,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     class_id = class_decl.class_id;
     const auto& local_class = resolver.local_classes().Get(class_id);
 
+    // For a class with parameters, `import_specific_id` is the enclosing
+    // specific, whose generic is the enclosing class's or function's, and
+    // `specific_data` names it. Otherwise it is the self-specific of this
+    // class's own generic, which `GetLocalIncompleteSpecificData` couldn't
+    // name.
     auto local_specific_id = GetOrAddLocalSpecific(
-        resolver, import_specific_id, specific_data, local_class.generic_id);
+        resolver, import_specific_id, specific_data,
+        import_class.has_parameters() ? SemIR::GenericId::None
+                                      : local_class.generic_id);
 
     // Finalize class_decl_id's contents and constant value.
     if (import_class.has_parameters()) {

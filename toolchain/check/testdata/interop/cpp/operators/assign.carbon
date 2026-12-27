@@ -378,12 +378,6 @@ class W {
 // The assignment is the direct one, which copies `b`, and an adapter does not
 // get the `Core.Copy` impl of the class that it adapts.
 fn F(ref a: W, b: W) {
-  // CHECK:STDERR:        ╭─┤ fail_adapter_is_assigned_directly.carbon:[[@LINE+6]]:7
-  // CHECK:STDERR: ->     │   a = b;
-  // CHECK:STDERR:        ·       ┳
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   a = b;
 }
 

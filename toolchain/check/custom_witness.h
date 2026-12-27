@@ -82,6 +82,13 @@ auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool;
 
+// Returns whether a value of the struct or tuple type `type_id` is copied by
+// an `impl` of `Core.Copy` that is declared outside package `Core`, which is
+// then more specific than the field-wise copy. Returns false for every other
+// type, and for a symbolic type.
+auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> bool;
+
 // Returns true if copying the bytes of an object of the given concrete,
 // complete type copies the object, and destroying the object does nothing: the
 // type is trivially copyable as defined in docs/design/unions.md, "Trivially

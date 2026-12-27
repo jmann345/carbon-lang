@@ -536,6 +536,9 @@ fn Check() -> bool {
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.6ca: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.6da(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.439: %Int.as.EqWith.impl.Equal.type.6ca = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.specific_fn.df4: <specific function> = specific_function %Int.as.EqWith.impl.Equal.439, @Int.as.EqWith.impl.Equal.1(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -544,6 +547,9 @@ fn Check() -> bool {
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .EqWith = %Core.EqWith
 // CHECK:STDOUT:     .Bool = %Core.Bool
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
@@ -555,6 +561,9 @@ fn Check() -> bool {
 // CHECK:STDOUT:   %Core.import_ref.b6c: @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.Equal.type (%Int.as.EqWith.impl.Equal.type.1cb) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.6da.%Int.as.EqWith.impl.Equal (constants.%Int.as.EqWith.impl.Equal.4d5)]
 // CHECK:STDOUT:   %Core.import_ref.07d = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.a10 = impl_witness_table (%Core.import_ref.b6c, %Core.import_ref.07d), @Int.as.EqWith.impl.6da [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -636,10 +645,8 @@ fn Check() -> bool {
 // CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Meters.Make.type: type = fn_type @Meters.Make [concrete]
 // CHECK:STDOUT:   %Meters.Make: %Meters.Make.type = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.value: type = struct_type {.value: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %EqWith.type.e1e: type = facet_type <@EqWith, @EqWith(%Meters)> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.73c: <witness> = impl_witness @Meters.as.EqWith.impl.%EqWith.impl_witness_table [concrete]
@@ -719,14 +726,6 @@ fn Check() -> bool {
 // CHECK:STDOUT: !and.result:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_51.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_51.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_51.3(%self.param: ref %struct_type.value) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_51.4(%self.param: ref %Meters) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- cpp_left_operand_cpp_operator.carbon = $cpp_left_operand_cpp_operator
 // CHECK:STDOUT:

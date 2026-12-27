@@ -73,6 +73,7 @@ struct SpecificEvalInfo {
 // Replaying the path assumes each instruction has one value per evaluation.
 // An evaluator that supports mutation would need to track individual uses.
 struct CallTrace {
+  SemIR::SpecificId specific_id = SemIR::SpecificId::None;
   SemIR::InstId return_id = SemIR::InstId::None;
   // Keep the evaluated values for parts of an aggregate that carry no
   // reference, such as the second field in `(&self, n + 1)`.
@@ -3410,12 +3411,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
       }
       inst = context().insts().Get(id);
     }
-    // A callee's symbolic types are not in scope in the caller.
-    if (inst.type_id().is_symbolic() ||
-        context().constant_values().Get(id).is_symbolic()) {
-      failed_ = true;
-      return FullySubstituted;
-    }
+    // Use the actual argument even for a parameter of symbolic type. In
+    // particular the caller owns the storage denoted by an out parameter.
     if (auto param = inst.TryAs<SemIR::AnyParam>()) {
       auto index = static_cast<size_t>(param->index.index);
       if (index < args_.size() && args_[index].has_value()) {
@@ -3428,6 +3425,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
         }
         return FullySubstituted;
       }
+      failed_ = true;
+      return FullySubstituted;
     }
 
     // Only copy the operations that form the reference or put it into the
@@ -3451,7 +3450,12 @@ class ProjectCallResult final : public SubstInstCallbacks {
         id = projected;
         return FullySubstituted;
       }
-      auto callee = SemIR::GetCallee(context().sem_ir(), call->callee_id);
+      // A symbolic Copy.Op can select a primitive copy in this specific.
+      auto callee_id = call->callee_id;
+      if (auto value = GetValue(callee_id); value.is_concrete()) {
+        callee_id = context().constant_values().GetInstId(value);
+      }
+      auto callee = SemIR::GetCallee(context().sem_ir(), callee_id);
       if (auto* fn = std::get_if<SemIR::CalleeFunction>(&callee)) {
         const auto& function = context().functions().Get(fn->function_id);
         if (function.GetBuiltinFunctionKind(context().sem_ir()) ==
@@ -3460,11 +3464,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
         }
       }
     }
-    auto const_id = context().constant_values().Get(id);
-    if (auto local = trace_->locals.Lookup(id)) {
-      const_id = local.value();
-    }
-    if (const_id.is_concrete() &&
+    auto const_id = GetValue(id);
+    if (const_id.is_concrete() && const_id != SemIR::ErrorInst::ConstantId &&
         !SemIR::RefersToTemporary(
             context().sem_ir(),
             context().constant_values().GetInstId(const_id))) {
@@ -3482,6 +3483,17 @@ class ProjectCallResult final : public SubstInstCallbacks {
   auto Rebuild(SemIR::InstId id, SemIR::Inst inst) -> SemIR::InstId override {
     if (failed_) {
       return id;
+    }
+    // InstStore::Get returns an unattached type. Ask for the type of
+    // the original instruction in the specific that executed this call.
+    if (inst.type_id().is_symbolic()) {
+      auto type_id = SemIR::GetTypeOfInstInSpecific(context().sem_ir(),
+                                                    trace_->specific_id, id);
+      if (!type_id.is_concrete() || type_id == SemIR::ErrorInst::TypeId) {
+        failed_ = true;
+        return id;
+      }
+      inst.SetType(type_id);
     }
     // Destinations are not value operands. Redirect the initializations to the
     // return slot in the caller, including the slots for nested elements.
@@ -3507,6 +3519,17 @@ class ProjectCallResult final : public SubstInstCallbacks {
   }
 
  private:
+  auto GetValue(SemIR::InstId id) -> SemIR::ConstantId {
+    auto value = SemIR::GetConstantValueInSpecific(context().sem_ir(),
+                                                   trace_->specific_id, id);
+    if (!value.is_constant()) {
+      if (auto local = trace_->locals.Lookup(id)) {
+        return local.value();
+      }
+    }
+    return value;
+  }
+
   SemIR::InstId call_id_;
   llvm::ArrayRef<SemIR::InstId> args_;
   CallTrace* trace_;
@@ -4981,6 +5004,7 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
       if (trace && result.is_concrete() &&
           result != SemIR::ErrorInst::ConstantId) {
         if (auto ret = inst.TryAs<SemIR::ReturnExpr>()) {
+          trace->specific_id = local_specific_id;
           trace->return_id = ret->expr_id;
         }
       }

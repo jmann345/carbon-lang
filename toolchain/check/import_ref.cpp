@@ -5254,14 +5254,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto& local_scope =
       resolver.local_name_scopes().Get(namespace_decl.name_scope_id);
   // Namespaces from this package are eagerly imported from the libraries that
-  // this file imports, so a namespace loaded here is a closed import: a package,
-  // or a namespace in one. A namespace of this package that only an indirectly
-  // imported library declares is the exception. It is loaded here too, as a
-  // child of this package, and is not a package, so it is not a closed import:
-  // that would make it look like an imported package to `IsPackage` and to
-  // mangling, which would then leave out the name of this package.
-  local_scope.set_is_closed_import(is_package ||
-                                   parent_scope_id != SemIR::NameScopeId::Package);
+  // this file imports, so a namespace loaded here is a closed import: a
+  // package, or a namespace in one. A namespace of this package that only an
+  // indirectly imported library declares is the exception. It is loaded here
+  // too, as a child of this package, and is not a package, so it is not a
+  // closed import: that would make it look like an imported package to
+  // `IsPackage` and to mangling, which would then leave out the name of this
+  // package. A namespace nested in it keeps the flag; nothing finds these
+  // scopes by name lookup, and only a child of this package can look like a
+  // package.
+  local_scope.set_is_closed_import(
+      is_package || parent_scope_id != SemIR::NameScopeId::Package);
 
   // If this was a C++ namespace, connect it to the corresponding C++
   // declaration in this file.

@@ -715,9 +715,13 @@ static auto BuildParamRefForCalleeArg(clang::Sema& sema,
                                       unsigned callee_index) -> clang::Expr* {
   unsigned thunk_index =
       callee_index + callee_info.callee_param_to_carbon_param_offset();
+  // The signature stores the object passing mode separately, even when an
+  // explicit object parameter occupies the first slot in the callee type.
+  int signature_index =
+      callee_index - callee_info.callee_arg_to_callee_param_offset();
   return BuildThunkParamRef(
       sema, thunk_function_decl, thunk_index,
-      callee_info.signature->GetPassingMode(callee_index),
+      callee_info.signature->GetPassingMode(signature_index),
       callee_info.function_type->getParamType(callee_index));
 }
 

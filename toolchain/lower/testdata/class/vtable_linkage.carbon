@@ -213,9 +213,9 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   ret void, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_CF:thunk:Base.Main:Derived.Main"(ptr)
-// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.Base.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @"_CF:thunk:Base.Main:Derived.Main"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -575,7 +575,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: @"_CLocal.Outer:enclosed.$vtable.6944efcfbb6a8360" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CH.Local.Outer:enclosed.6944efcfbb6a8360" to i64), i64 ptrtoint (ptr @"_CLocal.Outer:enclosed.$vtable.6944efcfbb6a8360" to i64)) to i32)]
 // CHECK:STDOUT: @Local.val.792.loc10_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.$vtable" }
 // CHECK:STDOUT: @Local.val.bb0.loc17_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.$vtable.1" }
-// CHECK:STDOUT: @Local.val.ad3.loc26_3.1 = internal constant { ptr } { ptr @"_CLocal.Outer:enclosed.$vtable.6944efcfbb6a8360" }
+// CHECK:STDOUT: @Local.val.5df.loc26_3.1 = internal constant { ptr } { ptr @"_CLocal.Outer:enclosed.$vtable.6944efcfbb6a8360" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CInFunction.Main() #0 !dbg !152 {
@@ -634,13 +634,13 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   %c.var = alloca { ptr }, align 8, !dbg !181
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !181
 // CHECK:STDOUT:   %.loc26_32.2.vptr = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !182
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %c.var, ptr align 8 @Local.val.ad3.loc26_3.1, i64 8, i1 false), !dbg !181
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.04ccdb73f077da0d(ptr %c.var), !dbg !181
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %c.var, ptr align 8 @Local.val.5df.loc26_3.1, i64 8, i1 false), !dbg !181
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0996a7a2396c543b(ptr %c.var), !dbg !181
 // CHECK:STDOUT:   ret void, !dbg !184
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.04ccdb73f077da0d(ptr %t) #0 !dbg !185 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0996a7a2396c543b(ptr %t) #0 !dbg !185 {
 // CHECK:STDOUT:   ret void, !dbg !190
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -691,7 +691,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: !181 = !DILocation(line: 26, column: 3, scope: !180)
 // CHECK:STDOUT: !182 = !DILocation(line: 26, column: 31, scope: !180)
 // CHECK:STDOUT: !184 = !DILocation(line: 20, column: 1, scope: !180)
-// CHECK:STDOUT: !185 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.04ccdb73f077da0d", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !151, retainedNodes: !191)
+// CHECK:STDOUT: !185 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0996a7a2396c543b", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !151, retainedNodes: !191)
 // CHECK:STDOUT: !186 = !DILocalVariable(arg: 1, scope: !185, type: !22)
 // CHECK:STDOUT: !190 = !DILocation(line: 28, column: 1, scope: !185)
 // CHECK:STDOUT: !191 = !{!186}

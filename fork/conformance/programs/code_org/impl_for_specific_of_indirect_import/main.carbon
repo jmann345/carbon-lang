@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: LINK-FAIL a class of a library that is only imported through another one can have another scope here than there, so a function with it in its name isn't found
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

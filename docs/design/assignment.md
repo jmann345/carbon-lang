@@ -250,6 +250,11 @@ subobject whose class is not trivially relocatable, such as a tuple of
 `Cpp.std.string`, is not moved from a temporary: the right-hand side initializes
 it in place, and so must not read it, and its old value is not destroyed.
 
+Only the direct form `s unsafe as T = value` initializes raw storage `s`. An
+assignment through a pointer to it, such as `*(&s unsafe as T*) = value`,
+replaces an object. It runs the destructor, in a checked generic too, even if
+the storage does not hold an object yet.
+
 See leads issue
 [#686: Operation order in struct/class assignment/initialization](https://github.com/carbon-language/carbon-lang/issues/686)
 

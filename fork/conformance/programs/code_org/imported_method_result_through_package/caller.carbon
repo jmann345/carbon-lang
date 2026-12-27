@@ -16,6 +16,6 @@ impl Cell(Tag) as Core.DestroyImpl {
 
 fn Check() {
   var wrapper: Relay.Wrapper = Relay.Make(5);
-  var unused hidden: auto = wrapper.holder.Get();
+  var unused hidden: typeof(wrapper.holder.Get()) = wrapper.holder.Get();
   var unused own: Cell(Tag) = {.value = {.n = 7}};
 }

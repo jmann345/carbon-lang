@@ -293,6 +293,16 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
     // parameter of `Define`.
     bool internal_allow_all_node_kinds = false;
     llvm::ArrayRef<Parse::NodeKind::RawEnumType> internal_allowed_node_kinds;
+
+    constexpr auto is_symbolic_when_type() const -> bool {
+      // Types are values (not references) of type `type`, so if the instruction
+      // kind is always symbolic when it's a value, then it's always symbolic
+      // when it's a type.
+      return is_type != InstIsType::Never &&
+             (constant_kind == InstConstantKind::Indirect ||
+              constant_kind == InstConstantKind::SymbolicOnly ||
+              constant_kind == InstConstantKind::SymbolicOrReference);
+    }
   };
 
   // Provides a definition for this instruction kind. Should only be called
@@ -322,6 +332,12 @@ class InstKind : public CARBON_ENUM_BASE(InstKind) {
 
   // Returns whether this instruction kind defines a type.
   auto is_type() const -> InstIsType { return definition_info(*this).is_type; }
+
+  // Returns whether instructions of this kind are always symbolic whenever they
+  // are types. Also returns false if the instruction cannot be a type.
+  auto is_symbolic_when_type() const -> bool {
+    return definition_info(*this).is_symbolic_when_type();
+  }
 
   // Returns whether this instruction kind is expected to produce a typed value.
   auto has_type() const -> bool;
@@ -447,13 +463,7 @@ class InstKind::Definition : public InstKind {
   // a type, because this is typically used in requires expressions where that
   // case is handled by a separate overload.
   constexpr auto is_symbolic_when_type() const -> bool {
-    // Types are values (not references) of type `type`, so if the instruction
-    // kind is always symbolic when it's a value, then it's always symbolic when
-    // it's a type.
-    return is_type() != InstIsType::Never &&
-           (constant_kind() == InstConstantKind::Indirect ||
-            constant_kind() == InstConstantKind::SymbolicOnly ||
-            constant_kind() == InstConstantKind::SymbolicOrReference);
+    return info_.is_symbolic_when_type();
   }
 
   // Returns this instruction kind's category of allowed constants.

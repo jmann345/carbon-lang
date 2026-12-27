@@ -1437,16 +1437,16 @@ static auto GetVtableClassOfCompleteObject(Context& context,
     auto class_type =
         context.types().TryGetAs<SemIR::ClassType>(unqual_type_id);
     if (!class_type) {
-      // Only a class has a vtable pointer of its own. The elements of a tuple,
-      // a struct or an array are complete objects already.
-      if (context.types().GetConstantId(unqual_type_id).is_concrete() ||
-          context.types()
-              .IsOneOf<SemIR::ArrayType, SemIR::FloatType, SemIR::IntType,
-                       SemIR::PointerType, SemIR::StructType, SemIR::TupleType>(
-                  unqual_type_id)) {
-        return SemIR::TypeId::None;
+      if (context.types()
+              .GetAsInst(unqual_type_id)
+              .kind()
+              .is_symbolic_when_type()) {
+        // Only a specific tells which type this is.
+        return std::nullopt;
       }
-      return std::nullopt;
+      // Only a class has a vtable pointer of its own. A complete object of any
+      // other type, such as a tuple or an array, has complete elements already.
+      return SemIR::TypeId::None;
     }
 
     const auto& class_info = context.classes().Get(class_type->class_id);

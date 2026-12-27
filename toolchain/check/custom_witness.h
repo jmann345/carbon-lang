@@ -54,12 +54,6 @@ auto BuildTrivialSubobjectDestroyWitness(
 // field passes the same shape gate as the exported class itself.
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
-// Returns true if no `impl` makes the destruction of the given concrete,
-// complete type do anything. The lookup discards its instructions but
-// records a use, so a later `impl` that changes the answer is an error.
-auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId type_id) -> bool;
-
 // Returns true if destroying a value of the given concrete, complete type is
 // trivially a no-op, and the type has a shape that C++ can copy as bytes too.
 // C++-owned classes (destroyed by their imported destructor), choice types and

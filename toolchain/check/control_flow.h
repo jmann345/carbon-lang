@@ -7,6 +7,7 @@
 
 #include <initializer_list>
 #include <limits>
+#include <optional>
 
 #include "toolchain/check/context.h"
 #include "toolchain/check/inst.h"
@@ -156,13 +157,13 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
-// The initializer that determines cleanup order, looking through temporary
-// materialization and conversions that preserve the initialized object.
-auto GetCleanupInitializer(Context& context, SemIR::InstId id) -> SemIR::InstId;
+// Returns the completion index of an object initialized by a call, or
+// nullopt if its cleanup must stay in registration order.
+auto GetCallCleanupIndex(Context& context, SemIR::InstId id)
+    -> std::optional<int32_t>;
 
-// The raw instruction index at which an object finished initialization,
-// given its cleanup or its still-pending initializer. A temporary can be
-// materialized long after that point.
+// Uses the same index for a registered cleanup and a still-pending call.
+// For other objects, retain the raw index used on early return.
 auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t;
 
 // An object that an unfinished expression has made and not yet converted. It

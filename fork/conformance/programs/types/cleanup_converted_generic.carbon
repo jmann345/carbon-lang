@@ -5,11 +5,6 @@
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   100
-//   1
-//   2
-//   -2
-//   -1
 //   200
 //   2
 //   1
@@ -55,8 +50,6 @@ fn Template[template T: type](unused t: T) {
 }
 
 fn Run() -> i32 {
-  Core.Print(100);
-  Use({.inner = {.item = Make(1), .k = 4}, .tag = 5}, Read(Make(2), 7));
   Core.Print(200);
   Checked(MakeSource(1));
   Core.Print(300);

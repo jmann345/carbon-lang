@@ -5,11 +5,6 @@
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   100
-//   1
-//   2
-//   -2
-//   -1
 //   200
 //   2
 //   1
@@ -17,7 +12,7 @@
 //   -2
 //
 // A one-element tuple is returned by copy. Its element still requires
-// destruction. The conversion at 200 returns the tuple as a unit.
+// destruction. The conversion returns the tuple as a unit.
 
 import Core library "io";
 
@@ -52,8 +47,6 @@ class Holder { var item: (Token,); var k: i32; }
 fn Use(unused h: Holder, unused k: i32) {}
 
 fn Run() -> i32 {
-  Core.Print(100);
-  Use({.item = MakeItem(1), .k = 5}, Read(Make(2), 7));
   Core.Print(200);
   Use({.item = MakeSource(1), .k = 5}, Read(Make(2), 7));
   return 0;

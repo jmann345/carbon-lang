@@ -92,7 +92,6 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %tuple.type.9fb: type = tuple_type (%empty_tuple.type) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.9a9: type = custom_layout_type {size=4, align=4, .A@0: %tuple.type.9fb, .B@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.915: type = struct_type {.discriminant: %u1, .payload: %.9a9} [concrete]
@@ -352,10 +351,6 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   %.loc6_10.8: init %U.951 to %return.param = class_init (%.loc6_10.3, %.loc6_10.7)
 // CHECK:STDOUT:   return %.loc6_10.8 to %return.param
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_10.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_10.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeA() -> out %return.param: %U.951 {
 // CHECK:STDOUT: !entry:

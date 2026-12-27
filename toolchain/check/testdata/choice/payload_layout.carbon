@@ -53,9 +53,7 @@ fn MakeLarge(a: i64, b: i32) -> Sized {
 // CHECK:STDOUT:   %b.patt: %pattern_type.d94 = wrapper_binding_pattern b, %b.param_patt [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %u2: type = class_type @UInt, @UInt(%int_2.ecc) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
-// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %tuple.type.040: type = tuple_type (%i64, %i32) [concrete]
 // CHECK:STDOUT:   %.3a4: type = custom_layout_type {size=16, align=8, .Small@0: %tuple.type.294, .Large@0: %tuple.type.040} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.48a: type = struct_type {.discriminant: %u2, .payload: %.3a4} [concrete]
@@ -284,10 +282,6 @@ fn MakeLarge(a: i64, b: i32) -> Sized {
 // CHECK:STDOUT:   return %.loc10_14.8 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_14.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_14.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Sized.Large(%_.param.loc10_14.1: %i64, %_.param.loc10_14.2: %i32) -> out %return.param: %Sized {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc10_14.1: ref %u2 = class_element_access %return.param, element0
@@ -321,10 +315,6 @@ fn MakeLarge(a: i64, b: i32) -> Sized {
 // CHECK:STDOUT:   %.loc10_14.7: init %Sized to %return.param = class_init (%.loc10_14.3, %.loc10_14.6)
 // CHECK:STDOUT:   return %.loc10_14.7 to %return.param
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_14.3(%self.param: ref %i64.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_14.4(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeSmall(%n.param: %i32) -> out %return.param: %Sized {
 // CHECK:STDOUT: !entry:

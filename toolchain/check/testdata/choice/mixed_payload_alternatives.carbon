@@ -52,7 +52,6 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT:   %x.patt: %pattern_type.c0e = wrapper_binding_pattern x, %x.param_patt [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %u2: type = class_type @UInt, @UInt(%int_2.ecc) [concrete]
-// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %tuple.type.27c: type = tuple_type (%i64) [concrete]
 // CHECK:STDOUT:   %.baa5: type = custom_layout_type {size=8, align=8, .Some@0: %tuple.type.27c} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.86f: type = struct_type {.discriminant: %u2, .payload: %.baa5} [concrete]
@@ -296,10 +295,6 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT:   %.loc4_17.8: init %MaybeInt to %return.param = class_init (%.loc4_17.3, %.loc4_17.7)
 // CHECK:STDOUT:   return %.loc4_17.8 to %return.param
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_17.1(%self.param: ref %i64.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_17.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeNone() -> out %return.param: %MaybeInt {
 // CHECK:STDOUT: !entry:

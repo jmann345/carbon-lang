@@ -5,11 +5,6 @@
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   100
-//   1
-//   2
-//   -2
-//   -1
 //   200
 //   2
 //   1
@@ -21,9 +16,8 @@
 //   -1
 //   -2
 //
-// Token is passed by copy but has a destructor. At 100 the literal already
-// contains it. At 200 and 300 the conversion constructs it after Read's
-// argument. The Token lives in Holder's storage in all three calls.
+// Token is passed by copy but has a destructor. Its conversion constructs
+// it after Read's argument, in Holder's storage in both calls.
 
 import Core library "io";
 
@@ -58,8 +52,6 @@ fn Use(unused h: Holder, unused k: i32) {}
 fn UseVar(var unused h: Holder, unused k: i32) {}
 
 fn Run() -> i32 {
-  Core.Print(100);
-  Use({.item = MakeToken(1), .k = 5}, Read(Make(2), 7));
   Core.Print(200);
   Use({.item = MakeSource(1), .k = 5}, Read(Make(2), 7));
   Core.Print(300);

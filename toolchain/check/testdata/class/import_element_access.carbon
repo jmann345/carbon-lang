@@ -275,11 +275,11 @@ fn K() -> i32 { return FieldOf(5); }
 // CHECK:STDOUT:   %bound_method.54c: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
 // CHECK:STDOUT:   %Counter.val.e32: %Counter = struct_value (%int_1.68a, %int_2.2e0) [concrete]
+// CHECK:STDOUT:   %.34a: ref %Counter = temporary invalid, %Counter.val.e32 [concrete]
+// CHECK:STDOUT:   %M.specific_fn: <specific function> = specific_function %M, @M(%Counter.val.e32) [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
-// CHECK:STDOUT:   %.34a: ref %Counter = temporary invalid, %Counter.val.e32 [concrete]
-// CHECK:STDOUT:   %M.specific_fn: <specific function> = specific_function %M, @M(%Counter.val.e32) [concrete]
 // CHECK:STDOUT:   %K.type: type = fn_type @K [concrete]
 // CHECK:STDOUT:   %K: %K.type = struct_value () [concrete]
 // CHECK:STDOUT:   %FieldOf.type: type = fn_type @FieldOf [concrete]
@@ -425,13 +425,13 @@ fn K() -> i32 { return FieldOf(5); }
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_41.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_41.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.1(%self.param: ref %struct_type.n.m.484) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.3(%self.param: ref %struct_type.n.m.484) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.2(%self.param: ref %Counter) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.4(%self.param: ref %Counter) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @K() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:

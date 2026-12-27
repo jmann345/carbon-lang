@@ -75,6 +75,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Copyable.Make.type: type = fn_type @Copyable.Make [concrete]
 // CHECK:STDOUT:   %Copyable.Make: %Copyable.Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.n.4d4: type = struct_type {.n: %i32} [concrete]
@@ -213,9 +214,13 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.1(%self.param: ref %struct_type.n.4d4) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.2(%self.param: ref %Copyable) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.3(%self.param: ref %struct_type.n.4d4) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.4(%self.param: ref %Copyable) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetC(constants.%T.67db0b.2) {
 // CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.a4c109.2

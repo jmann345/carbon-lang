@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <initializer_list>
+#include <optional>
 
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
@@ -185,8 +186,11 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-auto GetCleanupInitializer(Context& context, SemIR::InstId id)
-    -> SemIR::InstId {
+auto GetCallCleanupIndex(Context& context, SemIR::InstId id)
+    -> std::optional<int32_t> {
+  if (auto index = context.cleanup_completion_indices().Lookup(id)) {
+    return index.value();
+  }
   if (auto temp = context.insts().TryGetAs<SemIR::Temporary>(id)) {
     id = temp->init_id;
   }
@@ -201,38 +205,28 @@ auto GetCleanupInitializer(Context& context, SemIR::InstId id)
     } else if (auto compatible = inst.TryAs<SemIR::AsCompatible>()) {
       id = compatible->source_id;
     } else {
-      return id;
+      // A C++ thunk can initialize the object through MarkInPlaceInit.
+      if (inst.Is<SemIR::Call>() || inst.Is<SemIR::MarkInPlaceInit>()) {
+        return context.insts().GetRawIndex(id);
+      }
+      return std::nullopt;
     }
   }
 }
 
 auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
-  id = GetCleanupInitializer(context, id);
-  if (auto index = context.cleanup_completion_indices().Lookup(id)) {
-    return index.value();
-  }
-  return context.insts().GetRawIndex(id);
+  return GetCallCleanupIndex(context, id).value_or(
+      context.insts().GetRawIndex(id));
 }
 
 struct OrderedCleanup {
   SemIR::InstId id;
   int32_t index;
+  bool is_call;
 };
 
-// Order a run of ordinary cleanups within one lifetime.
-static auto OrderCleanups(Context& context,
-                          llvm::MutableArrayRef<OrderedCleanup> range) -> void {
-  int32_t last_index = -1;
-  for (auto& cleanup : range) {
-    // Keep the registration order of local variables. A `var` parameter or
-    // cursor already accounts for its initializer. A different argument
-    // may have registered a temporary before it but finished after it.
-    last_index = std::max(last_index, cleanup.index);
-    if (!context.insts().Is<SemIR::Temporary>(cleanup.id) &&
-        !context.cleanup_completion_indices().Contains(cleanup.id)) {
-      cleanup.index = last_index;
-    }
-  }
+// Order a run of call results within one lifetime.
+static auto OrderCalls(llvm::MutableArrayRef<OrderedCleanup> range) -> void {
   auto earlier = [](OrderedCleanup a, OrderedCleanup b) {
     return a.index < b.index;
   };
@@ -250,7 +244,9 @@ static auto GetOrderedCleanups(Context& context,
   llvm::SmallVector<OrderedCleanup> cleanups;
   cleanups.reserve(ids.size());
   for (auto id : ids) {
-    cleanups.push_back({id, GetCleanupIndex(context, id)});
+    auto index = GetCallCleanupIndex(context, id);
+    cleanups.push_back({id, index.value_or(context.insts().GetRawIndex(id)),
+                        index.has_value()});
   }
   if (cleanups.size() < 2) {
     return cleanups;
@@ -260,13 +256,15 @@ static auto GetOrderedCleanups(Context& context,
   size_t begin = 0;
   for (auto end : context.scope_stack().GetCleanupRangeEnds(depth)) {
     for (size_t i = begin; i < end; ++i) {
-      // A delayed action's temporaries are only known in a specific.
-      if (IsActionCleanup(context, cleanups[i].id)) {
-        OrderCleanups(context, range.slice(begin, i - begin));
+      // Preserve registration order across locals, delayed actions and
+      // aggregate initializers. An element conversion can construct an
+      // object only in some specifics. The literal alone cannot tell us.
+      if (!cleanups[i].is_call) {
+        OrderCalls(range.slice(begin, i - begin));
         begin = i + 1;
       }
     }
-    OrderCleanups(context, range.slice(begin, end - begin));
+    OrderCalls(range.slice(begin, end - begin));
     begin = end;
   }
   return cleanups;

@@ -691,9 +691,8 @@ class Context {
   // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
-  // Completion indices for aggregate initializers built from literals and
-  // storage registered by a pending block. The instructions for them can
-  // be created either before or after the object is initialized.
+  // Call completion indices for storage registered by a pending block.
+  // The storage instruction can precede the call that initializes it.
   auto cleanup_completion_indices() -> Map<SemIR::InstId, int32_t>& {
     return cleanup_completion_indices_;
   }

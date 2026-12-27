@@ -23,7 +23,6 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
-#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -3890,61 +3889,6 @@ static auto ConversionNeedsCompleteTarget(Context& context,
   return true;
 }
 
-// The literal follows evaluation of its elements. An element conversion
-// can construct an object later, after evaluation of another argument.
-// In that case the aggregate finishes with the last such construction.
-static auto GetLiteralCleanupIndex(Context& context, SemIR::InstId literal_id,
-                                   SemIR::InstId init_id) -> int32_t {
-  auto index = context.insts().GetRawIndex(literal_id);
-  llvm::SmallVector<SemIR::InstId> worklist = {init_id};
-  while (!worklist.empty()) {
-    auto id = GetCleanupInitializer(context, worklist.pop_back_val());
-    // Nested literals already include their element conversions.
-    if (auto nested = context.cleanup_completion_indices().Lookup(id)) {
-      index = std::max(index, nested.value());
-      continue;
-    }
-
-    auto inst = context.insts().Get(id);
-    if (auto aggregate = inst.TryAs<SemIR::AnyAggregateInit>()) {
-      // Follow the converted elements, which can be in a different order
-      // from the source. Reassembling them alone does no construction.
-      llvm::append_range(worklist,
-                         context.inst_blocks().Get(aggregate->elements_id));
-    } else if (auto update = inst.TryAs<SemIR::UpdateInit>()) {
-      worklist.push_back(update->base_init_id);
-      worklist.push_back(update->update_init_id);
-    } else if (auto splice = inst.TryAs<SemIR::SpliceBlock>()) {
-      worklist.push_back(splice->result_id);
-    } else if (auto store = inst.TryAs<SemIR::InPlaceInit>()) {
-      // A result returned by copy can still have a destructor. The source
-      // of the store determines when that result was constructed.
-      worklist.push_back(store->src_id);
-    } else if (inst.Is<SemIR::Call>() || inst.Is<SemIR::MarkInPlaceInit>()) {
-      auto call_index = context.insts().GetRawIndex(id);
-      if (call_index <= index) {
-        continue;
-      }
-      // A scalar copy or widening can be a call. A result passed by copy
-      // can also have a destructor. Ask about the result type in either case,
-      // including the type recorded by a C++ thunk's MarkInPlaceInit.
-      auto type_id = inst.type_id();
-      if (!type_id.has_value() || type_id == SemIR::ErrorInst::TypeId) {
-        continue;
-      }
-      // A symbolic result may have work to do in a specific. Don't
-      // force completion or a witness lookup on an unknown type.
-      if (type_id.is_concrete() && context.types().IsComplete(type_id) &&
-          HasNoDestroyImplWithWork(
-              context, context.insts().GetLocIdForDesugaring(id), type_id)) {
-        continue;
-      }
-      index = call_index;
-    }
-  }
-  return index;
-}
-
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId {
   // A bound method's object can be an initializing expression, which only a
@@ -4111,20 +4055,6 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     return expr_id;
   }
 
-  // Record completion before wrapping the initializer in a conversion.
-  // A class with a vptr has an UpdateInit around its ClassInit.
-  if (expr_id != original_inner_expr_id && target.diagnose &&
-      !context.emitter().is_trapped() &&
-      context.scope_stack().IsInFunctionScope() &&
-      context.scope_stack().IsCleanupScope() &&
-      context.insts().Is<SemIR::AnyCompoundLiteral>(original_inner_expr_id) &&
-      (context.insts().Is<SemIR::AnyAggregateInit>(expr_id) ||
-       context.insts().Is<SemIR::UpdateInit>(expr_id))) {
-    auto index =
-        GetLiteralCleanupIndex(context, original_inner_expr_id, expr_id);
-    context.cleanup_completion_indices().Insert(expr_id, index);
-  }
-
   // Defer the action if it's dependent. We do this now rather than before
   // attempting any conversion so that we can still perform builtin conversions
   // on dependent arguments. This matters for things like converting a
@@ -4245,19 +4175,21 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
             .init_id = SemIR::ErrorInst::InstId};
   }
 
-  // A `var` parameter or a cursor must die before its own initializer's
-  // temporaries. Include only cleanups added while converting this operand.
-  // Stable sorting leaves the storage after them on a tie. Use the actual
-  // cleanup IDs, as MergeReplacing can have changed the storage.
+  // Pending storage initialized by a call belongs with other call results.
+  // A `var` parameter or cursor must die before the temporaries of its own
+  // initializer. Count only dependencies added during this conversion.
   auto pending = context.scope_stack().GetCleanupsSince(storage_depth);
   if (!pending.empty()) {
-    auto index = GetCleanupIndex(context, result_id);
-    auto dependencies = context.scope_stack().GetCleanupsSince(init_depth);
-    for (auto id : dependencies.drop_back(pending.size())) {
-      index = std::max(index, GetCleanupIndex(context, id));
-    }
-    for (auto id : pending) {
-      context.cleanup_completion_indices().Insert(id, index);
+    if (auto index = GetCallCleanupIndex(context, result_id)) {
+      auto dependencies = context.scope_stack().GetCleanupsSince(init_depth);
+      for (auto id : dependencies.drop_back(pending.size())) {
+        *index = std::max(*index, GetCleanupIndex(context, id));
+      }
+      // Keep the storage after its dependencies on a tie. MergeReplacing
+      // can have changed which storage was registered.
+      for (auto id : pending) {
+        context.cleanup_completion_indices().Insert(id, *index);
+      }
     }
   }
 

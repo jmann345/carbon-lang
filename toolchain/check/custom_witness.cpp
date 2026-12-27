@@ -1969,9 +1969,10 @@ static auto MatchStructFieldsByName(Context& context,
   }
   llvm::SmallVector<int> other_index;
   for (auto self_field : self_fields) {
-    auto it = llvm::find_if(other_fields, [&](SemIR::StructTypeField other) {
-      return other.name_id == self_field.name_id;
-    });
+    const auto* it =
+        llvm::find_if(other_fields, [&](SemIR::StructTypeField other) {
+          return other.name_id == self_field.name_id;
+        });
     if (it == other_fields.end()) {
       return std::nullopt;
     }

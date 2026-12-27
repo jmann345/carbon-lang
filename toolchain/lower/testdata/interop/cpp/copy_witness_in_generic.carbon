@@ -12,8 +12,8 @@
 
 // The `Core.Copy` witness of a C++ class is looked up first in a generic
 // function, and used again by a concrete one. Its thunk for the copy
-// constructor depends on no generic parameter, so it is concrete and both
-// functions call it.
+// constructor depends on no generic parameter, so it is concrete, and both
+// functions can lower the witness; each calls the copy constructor.
 
 // --- generic_then_concrete.carbon
 

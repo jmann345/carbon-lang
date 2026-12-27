@@ -967,7 +967,24 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
+
+  // A generic specialization still uses Clang's implicit destructor.
+  // Declare it before a derived class looks for its nearest override.
+  auto& sema = context_->clang_sema();
+  clang::CXXDestructorDecl* implicit_dtor = nullptr;
+  if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
+      class_decl->isDynamicClass() && !class_decl->isDependentContext() &&
+      class_decl->needsImplicitDestructor()) {
+    implicit_dtor = sema.DeclareImplicitDestructor(class_decl);
+  }
   class_decl->completeDefinition();
+  // Like Sema::ActOnFields, finish the check deferred until layout is known.
+  if (implicit_dtor &&
+      sema.ShouldDeleteSpecialMember(implicit_dtor,
+                                     clang::CXXSpecialMemberKind::Destructor)) {
+    class_decl->setImplicitDestructorIsDeleted();
+    sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
+  }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,
   // only if that can't matter to it: it consists of scalars and pointers, and

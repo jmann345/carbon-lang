@@ -179,9 +179,9 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
     return nullptr;
   }
   while (parent_scope_id.has_value()) {
-    // A private class can reach the importer through a public signature
-    // without entering the importer's namespace. Check its declaration in
-    // the library that owns it, using that file's name and scope IDs.
+    // A public signature can refer to a private class or interface absent
+    // from the importer's namespace. Check access with the name and scope
+    // IDs of its defining library.
     if (decl_id.has_value() && InstIs<Namespace>(parent_scope_id) &&
         file_->insts().GetImportSource(decl_id).has_value()) {
       auto [owner, id] = GetCanonicalFileAndInstId(file_, decl_id);
@@ -190,6 +190,11 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
           const auto& cls = owner->classes().Get(decl->class_id);
           return owner->name_scopes().GetPrivateLibrary(cls.name_id,
                                                         cls.parent_scope_id);
+        }
+        if (auto decl = owner->insts().TryGetAs<InterfaceDecl>(id)) {
+          const auto& iface = owner->interfaces().Get(decl->interface_id);
+          return owner->name_scopes().GetPrivateLibrary(iface.name_id,
+                                                        iface.parent_scope_id);
         }
       }
     }

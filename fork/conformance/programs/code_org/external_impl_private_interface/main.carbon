@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Libraries
-// KNOWN-FAIL: LINK-FAIL a method implementing a private interface can collide with one in another library
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

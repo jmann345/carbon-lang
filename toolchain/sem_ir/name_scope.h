@@ -433,8 +433,8 @@ class NameScopeStore {
       -> std::pair<NameId, NameScopeId>;
 
   // Returns nullptr for a public identity. For a private namespace member
-  // or its contents, return this file, except that an imported class's
-  // declaration lets us find the defining library of that class.
+  // or its contents, return this file. For an imported class or interface,
+  // use its declaration to return its defining library instead.
   auto GetPrivateLibrary(NameId name_id, NameScopeId parent_scope_id,
                          InstId decl_id = InstId::None) const -> const File*;
 

@@ -757,8 +757,17 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
   auto* tu = ast.getTranslationUnitDecl();
   auto param_type = thunk->getParamDecl(0)->getType();
   auto type = thunk->getType();
+  // Clang uses language linkage to decide whether an int result is noundef.
+  // Match it on the bridge declaration and hence on the thunk's call.
+  clang::DeclContext* scope = tu;
+  if (callee->isExternC()) {
+    auto* spec = clang::LinkageSpecDecl::Create(
+        ast, tu, loc, loc, clang::LinkageSpecLanguageIDs::C, false);
+    tu->addHiddenDecl(spec);
+    scope = spec;
+  }
   bridge = clang::FunctionDecl::Create(
-      ast, tu, loc, loc,
+      ast, scope, loc, loc,
       clang::DeclarationName(&ast.Idents.get("__carbon_prepared_bridge")), type,
       ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
   bridge->setImplicit();
@@ -768,7 +777,7 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
   auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
   bridge->addAttr(
       clang::AsmLabelAttr::CreateImplicit(ast, label + ".bridge", loc));
-  tu->addHiddenDecl(bridge);
+  scope->addHiddenDecl(bridge);
 
   // The AST call references the helper alone. Also request the real target.
   sema.MarkFunctionReferenced(loc, callee);

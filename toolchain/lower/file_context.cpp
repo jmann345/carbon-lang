@@ -676,9 +676,9 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
   CARBON_CHECK(fn->isDeclaration() && fn->hasExternalLinkage() &&
                ty == callee->getFunctionType() && !ty->isVarArg() &&
                ty->getReturnType()->isIntegerTy(32) &&
-               fi.getReturnInfo().isDirect() &&
-               fn->getAttributes().getRetAttrs() == attrs.getRetAttrs() &&
-               ty->getNumParams() == sig.passing_modes.size() &&
+               fi.getReturnInfo().isDirect());
+  CARBON_CHECK(fn->getAttributes().getRetAttrs() == attrs.getRetAttrs());
+  CARBON_CHECK(ty->getNumParams() == sig.passing_modes.size() &&
                fi.arg_size() == ty->getNumParams() &&
                callee->getCallingConv() == llvm::CallingConv::C &&
                fn->getCallingConv() == callee->getCallingConv());
@@ -687,11 +687,8 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
     unsigned i = arg.getArgNo();
     args.push_back(&arg);
     auto param = attrs.getParamAttrs(i);
-    using Mode = SemIR::ClangDeclSignature::PassingMode;
-    if (sig.passing_modes[i] != Mode::ByPrepared) {
-      CARBON_CHECK(param == fn->getAttributes().getParamAttrs(i));
-      continue;
-    }
+    CARBON_CHECK(sig.passing_modes[i] ==
+                 SemIR::ClangDeclSignature::PassingMode::ByPrepared);
     auto type = target->getParamDecl(i)->getType();
     auto* tag = type->getAsCXXRecordDecl();
     auto* record = tag ? tag->getDefinition() : nullptr;

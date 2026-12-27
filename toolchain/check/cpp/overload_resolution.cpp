@@ -332,23 +332,24 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
          !IsCppThunkFenceRequired(context, &fn) &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
-           return isa<clang::NoInlineAttr>(attr);
+           return isa<clang::NoInlineAttr, clang::WarnUnusedResultAttr>(attr);
          });
 }
 
 // For a standard non-reference xvalue, ordinary ByValue already required
 // IsMoveEquivalentToCopy, including its implicit constructor deletion checks.
 static auto CanPrepareParameter(
-    Context& context, const clang::ParmVarDecl& param,
+    Context& context, const clang::FunctionDecl& fn,
     const clang::ImplicitConversionSequence& conversion, const clang::Expr& arg,
     SemIR::InstId id, SemIR::ClangDeclSignature::PassingMode mode) -> bool {
+  const auto& param = *fn.getParamDecl(0);
   auto type = param.getType().getCanonicalType();
+  type.removeLocalConst();
   const auto* tag = type->getAsCXXRecordDecl();
   const auto* record = tag ? tag->getDefinition() : nullptr;
   if (mode != SemIR::ClangDeclSignature::PassingMode::ByValue ||
-      !arg.isXValue() || !conversion.isStandard() || param.hasDefaultArg() ||
-      param.hasAttrs() || type.hasQualifiers() || !record ||
-      record->isInvalidDecl() ||
+      !arg.isXValue() || !conversion.isStandard() || param.hasAttrs() ||
+      type.hasQualifiers() || !record || record->isInvalidDecl() ||
       !clang::ASTContext::hasSameType(type, arg.getType())) {
     return false;
   }
@@ -394,6 +395,16 @@ static auto CanPrepareParameter(
       ir.constant_values().Get(id).is_constant() ||
       !SemIR::IsInitializerCategory(SemIR::GetExprCategory(ir, id))) {
     return false;
+  }
+  // Canonicalization erases a typedef's alignment. The selected and imported
+  // declarations can use different spellings of the same parameter.
+  const auto& layout = ir.types().GetCompleteTypeInfo(t).object_layout;
+  for (const auto* decl : fn.redecls()) {
+    auto info = ast.getTypeInfoInChars(decl->getParamDecl(0)->getType());
+    if (info.Width.getQuantity() != layout.size.bytes() ||
+        info.Align.getQuantity() != layout.alignment.bytes()) {
+      return false;
+    }
   }
   auto slot = ir.insts().TryGetAsIfValid<SemIR::TemporaryStorage>(
       SemIR::FindStorageArgForInitializer(ir, id, /*allow_transitive=*/false));
@@ -465,17 +476,14 @@ auto PerformCppOverloadResolution(
       if (!self_expr && arg_ids.size() == 1 &&
           SupportsPreparedCall(context, loc_id, *best_viable_fn)) {
         auto signature = context.clang_decl_signatures().Get(signature_id);
-        for (auto [i, id] : llvm::enumerate(arg_ids)) {
-          if (CanPrepareParameter(context,
-                                  *best_viable_fn->Function->getParamDecl(i),
-                                  best_viable_fn->Conversions[i], *arg_exprs[i],
-                                  id, signature.passing_modes[i])) {
-            signature.passing_modes[i] =
-                SemIR::ClangDeclSignature::PassingMode::ByPrepared;
-          }
+        if (CanPrepareParameter(context, *best_viable_fn->Function,
+                                best_viable_fn->Conversions[0], *arg_exprs[0],
+                                arg_ids[0], signature.passing_modes[0])) {
+          signature.passing_modes[0] =
+              SemIR::ClangDeclSignature::PassingMode::ByPrepared;
+          signature_id =
+              context.clang_decl_signatures().Add(std::move(signature));
         }
-        signature_id =
-            context.clang_decl_signatures().Add(std::move(signature));
       }
 
       SemIR::InstId result_id = ImportCppFunctionDecl(

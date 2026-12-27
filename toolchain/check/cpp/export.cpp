@@ -1875,8 +1875,8 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
           SemIR::BuiltinFunctionKind::None) {
     SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
                            context.mangle_string_fingerprint());
-    auto name = mangler.MangleWithPlatform(target.function_id,
-                                           SemIR::SpecificId::None);
+    auto name =
+        mangler.MangleWithPlatform(target.function_id, SemIR::SpecificId::None);
     thunk_function_decl->addAttr(
         clang::AsmLabelAttr::Create(ast_context, name + ":cpp_callback"));
   }

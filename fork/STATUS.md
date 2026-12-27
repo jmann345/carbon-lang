@@ -21,18 +21,31 @@ print. `git log` holds the history.
 
 ## Next Actions, in Order
 
-1.  **Wrong results without an error.** Known failures with `RUN-FAIL` or
+1.  **Shared causes before single cases.** Many known failures come from a few
+    places in the compiler. A fix there closes several, and a fix for one case
+    beside it has to be redone. Before other known failures, take:
+    -   **Assignment** doesn't destroy the old value, in plain Carbon too
+        (`types/class_assign_destroys_old_value`). PR 264 has the analysis;
+        its first step is small and follows `docs/design/assignment.md`. The
+        gate rejected the design of the rest.
+    -   **Copy and destruction** where Carbon and C++ meet: PRs 263 and 265,
+        then the copy of adapters in the order that the gate of PR 276 gives.
+    -   **One vtable format** for both languages: PR 250, an approved design.
+    -   **The same entity in several files:** names, `impl`s and types that an
+        importing file sees differently. PR 238, and PR 246, an approved
+        design.
+2.  **Wrong results without an error.** Known failures with `RUN-FAIL` or
     `OUTPUT-MISMATCH` first: such a program compiles, runs and lies. The open
     pull requests show which are in work.
-2.  **Crashes and rejected programs:** the other known failures.
-3.  **Upstream sync** at least every two weeks. A sync goes before other work.
+3.  **Crashes and rejected programs:** the other known failures.
+4.  **Upstream sync** at least every two weeks. A sync goes before other work.
     Differences that it has to keep are named in the messages of the earlier
     merge commits (`git log --merges --grep=Upstream`). Take upstream's #8298 as
     soon as it lands: until then C++ does not destroy a field of a generic class
     in an exported Carbon class (`interop/cpp_destroys_generic_field`).
-4.  **Milestone bullets that no program covers yet**, below.
-5.  **macOS:** run `deep-verify` until its macOS job gets a runner. The last
-    result is from 2026-12-14, on `1e8949210`.
+5.  **Milestone bullets that no program covers yet**, below.
+6.  **macOS**, after Linux works: run `deep-verify` until its macOS job gets a
+    runner. The last result is from 2026-12-14, on `1e8949210`.
 
 ## Open Milestone Work
 

@@ -5,28 +5,29 @@
 // CONFORMANCE-BULLET: Generics: generic functions and types
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   7
-//   8
+//   12
+//   21
 //
 // The library "outer" defines a generic function whose constraint names two
 // specifics of a named constraint with parameters nested in a generic class,
-// `Outer(T).Both(U)` and `Outer(U).Both(T)`. This file calls it both ways.
+// `Outer(T).C(U)` and `Outer(U).C(T)`, which require different interfaces.
+// This file calls it both ways.
 
 import Core library "io";
 import library "outer";
 
 class X {}
 
-impl X as Get(i32) {
-  fn F() -> i32 { return 7; }
+impl X as P(i32, bool) {
+  fn F() -> i32 { return 1; }
 }
 
-impl X as Get(i64) {
-  fn F() -> i64 { return 8; }
+impl X as P(bool, i32) {
+  fn F() -> i32 { return 2; }
 }
 
 fn Run() -> i32 {
-  Core.Print(First(i32, i64, X));
-  Core.Print(First(i64, i32, X) as i32);
+  Core.Print(Both(i32, bool, X));
+  Core.Print(Both(bool, i32, X));
   return 0;
 }

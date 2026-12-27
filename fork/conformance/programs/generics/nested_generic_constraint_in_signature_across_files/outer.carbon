@@ -4,18 +4,17 @@
 
 library "outer";
 
-interface Get(U: type) {
-  fn F() -> U;
+interface P(A: type, B: type) {
+  fn F() -> i32;
 }
 
 class Outer(T: type) {
-  constraint Both(U: type) {
-    extend require impls Get(T);
-    extend require impls Get(U);
+  constraint C(U: type) {
+    extend require impls P(T, U);
   }
 }
 
-fn First(generic T: type, generic U: type,
-         generic V: Outer(T).Both(U) & Outer(U).Both(T)) -> T {
-  return V.(Get(T).F)();
+fn Both(generic T: type, generic U: type,
+        generic V: Outer(T).C(U) & Outer(U).C(T)) -> i32 {
+  return V.(P(T, U).F)() * 10 + V.(P(U, T).F)();
 }

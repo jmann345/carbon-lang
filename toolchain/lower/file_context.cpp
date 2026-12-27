@@ -225,7 +225,15 @@ auto FileContext::FinalizeCppCallbacks() -> void {
   // callback can be called from other files, including a specific of a
   // generic defined here. Keep one address even when several files export
   // the same function, and keep the definition even if unused in this file.
-  for (auto [id, callback] : cpp_callbacks_.entries()) {
+  for (auto [id, decl] : cpp_callbacks_.entries()) {
+    // C++ can also take the address by name in a file that has no Carbon
+    // conversion. Leave a wrapper used only in direct calls internal.
+    auto name =
+        context().cpp_code_generator()->GetMangledName(CreateGlobalDecl(decl));
+    auto* callback = llvm_module().getFunction(name);
+    if (!callback || !callback->hasAddressTaken()) {
+      continue;
+    }
     callback->setName(GetFunction(id)->getName() + ":cpp_callback");
     if (!callback->isDeclaration()) {
       callback->setLinkage(llvm::Function::WeakODRLinkage);
@@ -562,7 +570,7 @@ auto FileContext::GetCppFunctionPointer(SemIR::FunctionId function_id)
   // checked. For a Carbon function this is the C++ entry point. For example,
   // it can return a struct in registers that Carbon returns through a pointer.
   if (auto callback = cpp_callbacks_.Lookup(function_id)) {
-    return callback.value();
+    return HandleReferencedCppFunction(callback.value());
   }
   // TODO: Member pointers can encode a `this` adjustment or a virtual slot.
   // Leave their existing representation alone.
@@ -656,10 +664,12 @@ auto FileContext::GetOrCreateLLVMFunction(
         return GetCppThunkLLVMFunction(function_type_info,
                                        clang_decl->decl()->getAsFunction());
       }
-      if (clang_decl->decl()->hasAttr<clang::UsedAttr>()) {
-        auto* callback = clang_decl->decl()->getAsFunction();
-        cpp_callbacks_.Insert(function_id,
-                              HandleReferencedCppFunction(callback));
+      if (auto* decl = llvm::dyn_cast<clang::FunctionDecl>(clang_decl->decl());
+          decl && decl->isUsed() && !decl->isCXXInstanceMember()) {
+        cpp_callbacks_.Insert(function_id, decl);
+        if (decl->hasAttr<clang::UsedAttr>()) {
+          HandleReferencedCppFunction(decl);
+        }
       }
     }
   }
@@ -889,7 +899,8 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     const auto& thunk =
         sem_ir().thunks().Get(declaration_function.cpp_thunk_id());
     auto callee = sem_ir().insts().GetAs<SemIR::FunctionDecl>(thunk.callee_id);
-    linkage = cpp_callbacks_.Contains(callee.function_id)
+    auto callback = cpp_callbacks_.Lookup(callee.function_id);
+    linkage = callback && callback.value()->hasAttr<clang::UsedAttr>()
                   ? llvm::Function::WeakODRLinkage
                   : llvm::Function::LinkOnceODRLinkage;
   } else if (declaration_function.special_function_kind ==

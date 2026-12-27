@@ -358,8 +358,8 @@ class FileContext {
                           Tag<SemIR::CheckIRId>>;
   LoweredFunctionStore functions_;
 
-  // C++ entry points of Carbon functions converted to function pointers.
-  Map<SemIR::FunctionId, llvm::Function*> cpp_callbacks_;
+  // Exported functions whose C++ entry point may have its address taken.
+  Map<SemIR::FunctionId, clang::FunctionDecl*> cpp_callbacks_;
 
   // Maps specific callables to lowered functions.
   FixedSizeValueStore<SemIR::SpecificId, std::optional<FunctionInfo>,

@@ -22,6 +22,7 @@
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
 #include "clang/Sema/Template.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Support/Casting.h"
@@ -714,6 +715,7 @@ static auto GetCppParameterPatternWithMultiplePacks(
     return {};
   }
 
+  llvm::SmallDenseMap<const clang::NamedDecl*, unsigned> local_widths;
   clang::QualType result;
   unsigned offset = 0;
   for (const auto* param : primary->getTemplatedDecl()->parameters()) {
@@ -722,18 +724,35 @@ static auto GetCppParameterPatternWithMultiplePacks(
     if (const auto* expansion = pattern->getAs<clang::PackExpansionType>()) {
       auto count = expansion->getNumExpansions();
       if (!count) {
-        // A pack of local declarations needs the function's instantiation
-        // scope. We have only the specialization's template arguments here.
+        // An expansion like decltype(g)... refers to a preceding function
+        // parameter pack. Its instantiation scope is gone, but we have
+        // already counted that pack, including when it was empty.
         llvm::SmallVector<clang::UnexpandedParameterPack, 2> packs;
         sema.collectUnexpandedParameterPacks(expansion->getPattern(), packs);
+        llvm::SmallVector<clang::UnexpandedParameterPack, 2> template_packs;
         for (const auto& pack : packs) {
           const auto* decl =
               llvm::dyn_cast_if_present<clang::NamedDecl*>(pack.first);
-          if (decl && !decl->isTemplateParameter()) {
+          if (!decl || decl->isTemplateParameter()) {
+            template_packs.push_back(pack);
+            continue;
+          }
+          auto it = local_widths.find(decl);
+          if (it == local_widths.end() || (count && *count != it->second)) {
+            return {};
+          }
+          count = it->second;
+        }
+        if (!count) {
+          count = sema.getNumArgumentsInExpansion(pattern, template_args);
+        } else if (!template_packs.empty()) {
+          // Never pass local declarations to Sema outside their scope.
+          auto other = sema.getNumArgumentsInExpansionFromUnexpanded(
+              template_packs, template_args);
+          if (other != count) {
             return {};
           }
         }
-        count = sema.getNumArgumentsInExpansion(pattern, template_args);
         if (!count) {
           return {};
         }
@@ -746,6 +765,9 @@ static auto GetCppParameterPatternWithMultiplePacks(
 
     if (width > fn.getNumParams() - offset) {
       return {};
+    }
+    if (param->isParameterPack()) {
+      local_widths.try_emplace(param, width);
     }
     if (index >= offset && index - offset < width) {
       result = pattern;

@@ -259,8 +259,7 @@ enum class DestroyOldValue : int8_t {
 // This is called after the right operand is converted, so the type is complete
 // if it can be.
 static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
-                               SemIR::TypeId type_id)
-    -> DestroyOldValue {
+                               SemIR::TypeId type_id) -> DestroyOldValue {
   // A symbolic type can already have a fixed layout, for example a class
   // containing a T*. An unknown layout cannot tell us how the object moves.
   if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {

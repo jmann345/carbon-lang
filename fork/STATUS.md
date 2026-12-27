@@ -89,8 +89,9 @@ program. A closed pull request named here is a reference and not a base.
 -   **Matching:** `match` and refutable bindings on a choice or an `Int(N)` that
     depends on a template (PR 87), the `Core.Match` protocol and
     `Core.Optional` (PR 88).
--   **Templates:** temporaries that upstream's other delayed actions make while
-    a specific is formed are never destroyed, for one in a pack expansion.
+-   **Templates:** destroy temporaries in expanded arguments and conditional
+    arms. Match the cleanup order of nested calls to their initialization.
+    Expanded statements with concrete cleanups still need PR 257.
 -   **Library and packaging:** building, caching and linking the Core library in
     `carbon link` (PR 74), the CMake modules and `CarbonConfig.cmake` (PR 75).
 -   **Safety:** the design of safe Carbon at the C++ boundary (`F-013`), the one

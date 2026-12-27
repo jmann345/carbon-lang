@@ -302,12 +302,10 @@ static auto AddCleanupsFor(
 }
 
 // Adds cleanups for variables added after `depth`; see `AddCleanupsFor`.
-static auto AddCleanups(
-    Context& context, ScopeStack::CleanupScopeDepth depth,
-    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
-    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+static auto AddCleanups(Context& context, ScopeStack::CleanupScopeDepth depth)
+    -> void {
   auto cleanups = GetOrderedCleanups(context, depth);
-  AddCleanupsFor(context, cleanups, value_type_inst_id, loc_id);
+  AddCleanupsFor(context, cleanups);
 }
 
 // Adds instructions that destroy the given object. `node_id` is the location of
@@ -454,15 +452,29 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
     return true;
   }
   auto depth = context.scope_stack().ambient_cleanup_scope_depth();
-  auto cleanup_ids = context.scope_stack().GetCleanupsSince(depth);
+  auto cleanups = GetOrderedCleanups(context, depth);
+  // TODO: A value leaving an `if` arm can refer to a temporary even when
+  // passed by copy, for example a handle. Keep leaving delayed actions in
+  // these arms of a pack expansion untracked until the full expression can
+  // destroy their temporaries conditionally. The right operand of `and` and
+  // `or` yields a bool, which never refers to a temporary.
+  if (!context.pack_expansion_stack().empty()) {
+    auto kind = context.parse_tree().node_kind(node_id);
+    if (kind == Parse::NodeKind::IfExprThen ||
+        kind == Parse::NodeKind::IfExprElse) {
+      llvm::erase_if(cleanups, [&](OrderedCleanup cleanup) {
+        return IsActionCleanup(context, cleanup.id);
+      });
+    }
+  }
   // The operand's value must not refer into the temporaries that are
   // destroyed at the end of the operand.
   auto value_type_inst_id = SemIR::TypeInstId::None;
-  if (!cleanup_ids.empty() && value_id != SemIR::ErrorInst::InstId) {
+  if (!cleanups.empty() && value_id != SemIR::ErrorInst::InstId) {
     auto value_type_id = context.insts().Get(value_id).type_id();
     if (!IsValuePassedByCopy(context, value_type_id)) {
-      if (!llvm::all_of(cleanup_ids, [&](SemIR::InstId cleanup_id) {
-            return IsActionCleanup(context, cleanup_id);
+      if (!llvm::all_of(cleanups, [&](OrderedCleanup cleanup) {
+            return IsActionCleanup(context, cleanup.id);
           })) {
         // The scopes are left unbalanced: a `false` return ends checking of
         // this file before anything verifies them.
@@ -477,7 +489,7 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
       value_type_inst_id = context.types().GetTypeInstId(value_type_id);
     }
   }
-  AddCleanups(context, depth, value_type_inst_id, SemIR::LocId(node_id));
+  AddCleanupsFor(context, cleanups, value_type_inst_id, SemIR::LocId(node_id));
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();
   return true;

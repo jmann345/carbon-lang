@@ -1231,8 +1231,7 @@ static auto HasUserCopyImplForAggregates(Context& context, bool want_struct)
 
 auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId type_id) -> bool {
-  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id) ||
-      !context.types().GetConstantId(type_id).is_concrete()) {
+  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id)) {
     return false;
   }
   // Most programs declare no such impl, and need no lookup.
@@ -1251,6 +1250,12 @@ auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
       /*diagnose=*/false);
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
     return false;
+  }
+  // For a symbolic type, the `impl` is chosen for each specific, and may be
+  // the user's `impl`, so copy by `Core.Copy`. In a specific without such an
+  // `impl`, that is the language's own copy, field by field.
+  if (!context.types().GetConstantId(type_id).is_concrete()) {
+    return true;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
       context.constant_values().GetConstantInstId(

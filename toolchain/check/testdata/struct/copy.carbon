@@ -111,6 +111,26 @@ fn InitFromValue(s: {.c: C*}) -> C* {
 }
 //@dump-sem-ir-end
 
+// --- generic_init_from_value_user_impl.carbon
+library "[[@TEST_NAME]]";
+
+// In a generic function, `t` is initialized by a call of `Core.Copy.Op`, whose
+// `impl` is chosen for each specific: the one below for `{.a: C, .g: Tag}`,
+// and the field-wise copy for a struct type that it doesn't match.
+class Tag {}
+
+impl Tag as Core.Copy {
+  fn Op(unused self) -> Tag { return {}; }
+}
+
+impl forall [T: Core.Copy] {.a: T, .g: Tag} as Core.Copy {
+  fn Op(self) -> {.a: T, .g: Tag} { return {.a = self.a, .g = {}}; }
+}
+
+fn G[T: Core.Copy & Core.Destroy](s: {.a: T, .g: Tag}) {
+  var unused t: {.a: T, .g: Tag} = s;
+}
+
 // --- todo_user_impl_after_value_copy.carbon
 library "[[@TEST_NAME]]";
 

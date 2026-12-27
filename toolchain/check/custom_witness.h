@@ -84,8 +84,10 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
 
 // Returns whether a value of the struct or tuple type `type_id` is copied by
 // an `impl` of `Core.Copy` that is declared outside package `Core`, which is
-// then more specific than the field-wise copy. Returns false for every other
-// type, and for a symbolic type.
+// then more specific than the field-wise copy. For a symbolic type, returns
+// whether such an `impl` could be chosen in a specific: the program declares
+// one for an aggregate of that kind, and the type implements `Core.Copy`.
+// Returns false for every other type.
 auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId type_id) -> bool;
 

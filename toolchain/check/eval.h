@@ -13,6 +13,11 @@
 
 namespace Carbon::Check {
 
+// Returns whether a call to the function can be constant. Only `eval` and
+// `musteval` functions and builtin functions are evaluated during compilation.
+auto IsEvaluatedDuringCompilation(const SemIR::File& sem_ir,
+                                  const SemIR::Function& function) -> bool;
+
 // Adds a `ConstantId` for a constant that has been imported from another IR.
 // Does not evaluate the instruction, instead trusting that it is already in a
 // suitable form, but does canonicalize the operands if necessary.

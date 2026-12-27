@@ -224,23 +224,6 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
 }
 
-// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
-// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`, a class that adapts a
-// type with the `MaybeUnformed` qualifier. Such an assignment initializes the
-// object: there is no old value to destroy.
-static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
-  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
-    lhs_id = converted->result_id;
-  }
-  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
-  if (!as_compatible) {
-    return false;
-  }
-  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
-      context.insts().Get(as_compatible->source_id).type_id());
-  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
-}
-
 // Where an assignment to an object of `type_id` destroys the old value of the
 // left operand: after the right operand is evaluated and while the old value is
 // still there.

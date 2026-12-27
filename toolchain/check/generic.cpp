@@ -406,6 +406,21 @@ auto AttachDependentInstToCurrentGeneric(Context& context,
   }
 }
 
+auto AttachDependentConstantToCurrentGeneric(Context& context,
+                                             SemIR::InstId inst_id) -> void {
+  if (context.generic_region_stack().Empty()) {
+    return;
+  }
+  // The instruction is already listed, last, if its type is symbolic: callers
+  // set its constant value right after adding it.
+  auto dependent_insts = context.generic_region_stack().PeekDependentInsts();
+  if (dependent_insts.empty() || dependent_insts.back() != inst_id) {
+    context.generic_region_stack().AddDependentInst(inst_id);
+  }
+  context.constant_values().Set(
+      inst_id, AddGenericConstantToEvalBlock(context, inst_id));
+}
+
 // Builds and returns a block of instructions whose constant values need to be
 // evaluated in order to resolve a generic to a specific.
 static auto MakeGenericEvalBlock(Context& context) -> SemIR::InstBlockId {

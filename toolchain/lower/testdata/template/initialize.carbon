@@ -1129,20 +1129,20 @@ fn Use() {
 // CHECK:STDOUT: define linkonce_odr { i64 } @_CF.Main.9489abf6b21a0a30({ i32 } %x) #0 !dbg !143 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.d75.a = extractvalue { i32 } %x, 0, !dbg !148
-// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %.d75.a), !dbg !148
-// CHECK:STDOUT:   %.8ba.struct.init = insertvalue { i64 } poison, i64 %From.as_type.as.ImplicitAs.impl.Convert.call, 0, !dbg !148
-// CHECK:STDOUT:   ret { i64 } %.8ba.struct.init, !dbg !149
+// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd"(i32 %.d75.a), !dbg !148
+// CHECK:STDOUT:   %.334.struct.init = insertvalue { i64 } poison, i64 %From.as_type.as.ImplicitAs.impl.Convert.call, 0, !dbg !148
+// CHECK:STDOUT:   ret { i64 } %.334.struct.init, !dbg !149
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef"(i32 %self) #0 !dbg !154 {
-// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self), !dbg !159
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd"(i32 %self) #0 !dbg !154 {
+// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !159
 // CHECK:STDOUT:   %2 = sext i32 %1 to i64, !dbg !160
 // CHECK:STDOUT:   ret i64 %2, !dbg !161
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !163 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !163 {
 // CHECK:STDOUT:   ret i32 %self, !dbg !169
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1175,13 +1175,13 @@ fn Use() {
 // CHECK:STDOUT: !151 = !DISubroutineType(types: !150)
 // CHECK:STDOUT: !152 = !{!144}
 // CHECK:STDOUT: !153 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !154 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.c5d596bc9bfe9392:ImplicitAs.c95da57eee1d2d0f.Core.ec7e2750cb7b92ef", scope: null, file: !153, line: 64, type: !151, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !162)
+// CHECK:STDOUT: !154 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.b62afc135ca3c0cd", scope: null, file: !153, line: 64, type: !151, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !162)
 // CHECK:STDOUT: !155 = !DILocalVariable(arg: 1, scope: !154, type: !6)
 // CHECK:STDOUT: !159 = !DILocation(line: 66, column: 17, scope: !154)
 // CHECK:STDOUT: !160 = !DILocation(line: 66, column: 12, scope: !154)
 // CHECK:STDOUT: !161 = !DILocation(line: 66, column: 5, scope: !154)
 // CHECK:STDOUT: !162 = !{!155}
-// CHECK:STDOUT: !163 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.Core.be1e879c1ad406d8", scope: null, file: !153, line: 59, type: !104, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !170)
+// CHECK:STDOUT: !163 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !153, line: 59, type: !104, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !170)
 // CHECK:STDOUT: !164 = !DILocalVariable(arg: 1, scope: !163, type: !6)
 // CHECK:STDOUT: !169 = !DILocation(line: 59, column: 28, scope: !163)
 // CHECK:STDOUT: !170 = !{!164}
@@ -2439,7 +2439,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.b23 = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.ba4 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !637 {
@@ -2454,9 +2454,10 @@ fn Use() {
 // CHECK:STDOUT:   %.ac9.temp = alloca { i32, i32 }, align 4, !dbg !647
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac9.temp), !dbg !647
 // CHECK:STDOUT:   %.edf.item = getelementptr inbounds nuw i8, ptr %.ac9.temp, i64 0, !dbg !647
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.ac9.temp, ptr align 4 @Box.val.b23, i64 8, i1 false), !dbg !647
-// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.b23, align 4, !dbg !650
-// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.b23, i64 4), align 4, !dbg !651
+// CHECK:STDOUT:   %.180.n = getelementptr inbounds nuw i8, ptr %.ac9.temp, i64 4, !dbg !647
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.ac9.temp, ptr align 4 @Box.val.ba4, i64 8, i1 false), !dbg !647
+// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.ba4, align 4, !dbg !650
+// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.ba4, i64 4), align 4, !dbg !651
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.e04, %.560, !dbg !650
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !652
 // CHECK:STDOUT: }
@@ -2500,7 +2501,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @C.val.408 = internal constant { i32, i32 } { i32 3, i32 5 }
-// CHECK:STDOUT: @C.val.408.loc9_21.6 = internal constant { i32, i32 } { i32 3, i32 5 }
+// CHECK:STDOUT: @C.val.408.loc9_21.8 = internal constant { i32, i32 } { i32 3, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !656 {
@@ -2516,9 +2517,10 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_21.2.temp), !dbg !664
 // CHECK:STDOUT:   %.loc9_21.3.a = getelementptr inbounds nuw i8, ptr %.loc9_21.2.temp, i64 0, !dbg !664
 // CHECK:STDOUT:   %.e04.a = getelementptr inbounds nuw i8, ptr %.loc9_21.2.temp, i64 0, !dbg !664
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc9_21.2.temp, ptr align 4 @C.val.408.loc9_21.6, i64 8, i1 false), !dbg !664
-// CHECK:STDOUT:   %.loc10_11.2 = load i32, ptr @C.val.408.loc9_21.6, align 4, !dbg !667
-// CHECK:STDOUT:   %.loc10_17.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @C.val.408.loc9_21.6, i64 4), align 4, !dbg !668
+// CHECK:STDOUT:   %.loc9_21.5.b = getelementptr inbounds nuw i8, ptr %.loc9_21.2.temp, i64 4, !dbg !664
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc9_21.2.temp, ptr align 4 @C.val.408.loc9_21.8, i64 8, i1 false), !dbg !664
+// CHECK:STDOUT:   %.loc10_11.2 = load i32, ptr @C.val.408.loc9_21.8, align 4, !dbg !667
+// CHECK:STDOUT:   %.loc10_17.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @C.val.408.loc9_21.8, i64 4), align 4, !dbg !668
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc10_11.2, %.loc10_17.2, !dbg !667
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !669
 // CHECK:STDOUT: }
@@ -3138,6 +3140,7 @@ fn Use() {
 // CHECK:STDOUT:   %b.var = alloca { i32, i32 }, align 4, !dbg !907
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !907
 // CHECK:STDOUT:   %.115.item = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !908
+// CHECK:STDOUT:   %.b77.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !908
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %b.var, ptr align 4 @Box.val.loc17_3.1, i64 8, i1 false), !dbg !907
 // CHECK:STDOUT:   %.6d9.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !910
 // CHECK:STDOUT:   %.9e8 = load i32, ptr %.6d9.n, align 4, !dbg !910
@@ -3197,7 +3200,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.69c = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.4f2 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %h) #0 !dbg !922 {
@@ -3212,8 +3215,9 @@ fn Use() {
 // CHECK:STDOUT:   %.20b8.temp = alloca { i32, i32 }, align 4, !dbg !936
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.20b8.temp), !dbg !936
 // CHECK:STDOUT:   %.4a1.item = getelementptr inbounds nuw i8, ptr %.20b8.temp, i64 0, !dbg !936
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.20b8.temp, ptr align 4 @Box.val.69c, i64 8, i1 false), !dbg !936
-// CHECK:STDOUT:   %.3bb = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.69c, i64 4), align 4, !dbg !939
+// CHECK:STDOUT:   %.3b8.n = getelementptr inbounds nuw i8, ptr %.20b8.temp, i64 4, !dbg !936
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.20b8.temp, ptr align 4 @Box.val.4f2, i64 8, i1 false), !dbg !936
+// CHECK:STDOUT:   %.3bb = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.4f2, i64 4), align 4, !dbg !939
 // CHECK:STDOUT:   ret i32 %.3bb, !dbg !940
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3269,7 +3273,8 @@ fn Use() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %d.var = alloca { i32, i32 }, align 4, !dbg !952
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !952
-// CHECK:STDOUT:   %.306.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !953
+// CHECK:STDOUT:   %.3068.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !953
+// CHECK:STDOUT:   %.306e.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !953
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @D.val.loc9_3.1, i64 8, i1 false), !dbg !952
 // CHECK:STDOUT:   %.bfa.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !955
 // CHECK:STDOUT:   %.d7a.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !956
@@ -3329,7 +3334,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 7 }
-// CHECK:STDOUT: @D.val.0b0 = internal constant { i32, i32 } { i32 4, i32 7 }
+// CHECK:STDOUT: @D.val.96c = internal constant { i32, i32 } { i32 4, i32 7 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !967 {
@@ -3344,9 +3349,10 @@ fn Use() {
 // CHECK:STDOUT:   %.685.temp = alloca { i32, i32 }, align 4, !dbg !975
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.685.temp), !dbg !975
 // CHECK:STDOUT:   %.803.a = getelementptr inbounds nuw i8, ptr %.685.temp, i64 0, !dbg !975
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.685.temp, ptr align 4 @D.val.0b0, i64 8, i1 false), !dbg !975
-// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.0b0, align 4, !dbg !978
-// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.0b0, i64 4), align 4, !dbg !979
+// CHECK:STDOUT:   %.8e1.k = getelementptr inbounds nuw i8, ptr %.685.temp, i64 4, !dbg !975
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.685.temp, ptr align 4 @D.val.96c, i64 8, i1 false), !dbg !975
+// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.96c, align 4, !dbg !978
+// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.96c, i64 4), align 4, !dbg !979
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.422, %.fe5, !dbg !978
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !980
 // CHECK:STDOUT: }
@@ -3386,7 +3392,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
-// CHECK:STDOUT: @Outer.val.ee8 = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
+// CHECK:STDOUT: @Outer.val.33d = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !983 {
@@ -3402,9 +3408,10 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.e60.temp), !dbg !991
 // CHECK:STDOUT:   %.694.inner = getelementptr inbounds nuw i8, ptr %.e60.temp, i64 0, !dbg !991
 // CHECK:STDOUT:   %.ff0.a = getelementptr inbounds nuw i8, ptr %.694.inner, i64 0, !dbg !992
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.e60.temp, ptr align 4 @Outer.val.ee8, i64 8, i1 false), !dbg !991
-// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.ee8, align 4, !dbg !995
-// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.ee8, i64 4), align 4, !dbg !996
+// CHECK:STDOUT:   %.4c1.b = getelementptr inbounds nuw i8, ptr %.694.inner, i64 4, !dbg !992
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.e60.temp, ptr align 4 @Outer.val.33d, i64 8, i1 false), !dbg !991
+// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.33d, align 4, !dbg !995
+// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.33d, i64 4), align 4, !dbg !996
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc14_17.2, %.loc14_29.2, !dbg !995
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !997
 // CHECK:STDOUT: }
@@ -3445,7 +3452,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 3 }
-// CHECK:STDOUT: @D.val.f3f7 = internal constant { i32, i32 } { i32 4, i32 3 }
+// CHECK:STDOUT: @D.val.b86 = internal constant { i32, i32 } { i32 4, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !1000 {
@@ -3460,9 +3467,10 @@ fn Use() {
 // CHECK:STDOUT:   %.7d3.temp = alloca { i32, i32 }, align 4, !dbg !1008
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7d3.temp), !dbg !1008
 // CHECK:STDOUT:   %.e11.a = getelementptr inbounds nuw i8, ptr %.7d3.temp, i64 0, !dbg !1008
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7d3.temp, ptr align 4 @D.val.f3f7, i64 8, i1 false), !dbg !1008
-// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.f3f7, align 4, !dbg !1011
-// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.f3f7, i64 4), align 4, !dbg !1012
+// CHECK:STDOUT:   %.d06.k = getelementptr inbounds nuw i8, ptr %.7d3.temp, i64 4, !dbg !1008
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7d3.temp, ptr align 4 @D.val.b86, i64 8, i1 false), !dbg !1008
+// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.b86, align 4, !dbg !1011
+// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.b86, i64 4), align 4, !dbg !1012
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.b9b, %.eb5, !dbg !1011
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !1013
 // CHECK:STDOUT: }

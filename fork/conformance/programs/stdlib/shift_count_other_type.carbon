@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: fundamental types (bool, iN, fN)
-// KNOWN-FAIL: COMPILE-FAIL a shift is rejected when its two operands have different integer types
 // EXPECT-EXIT: 32
 //
 // The count of a shift may have another integer type than the shifted value: a

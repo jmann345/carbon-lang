@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: OUTPUT-MISMATCH the name of a function in a namespace of an indirectly imported library lacks the package, so a function of a package with the name of the namespace is called
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1006

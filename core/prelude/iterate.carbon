@@ -21,7 +21,9 @@ interface Iterate {
   fn Next(self, ref cursor: CursorType) -> Optional(ElementType);
 }
 
-impl forall [T: Copy & Destroy, N: IntLiteral]
+// `final`, as the `Slice(T)` impl below is: a generic body iterating an
+// `array(T, N)` gets `T`, not `array(T, N).(Iterate.ElementType)`.
+final impl forall [T: Copy & Destroy, N: IntLiteral]
     array(T, N) as Iterate
     where .ElementType = T and .CursorType = i32 {
   fn NewCursor(unused self) -> i32 { return 0; }

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a file uses a string constant of a library
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

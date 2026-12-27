@@ -17,7 +17,8 @@
 // the synthesized primitive-copy builtin (custom_witness.cpp
 // `LookupChoiceCopyWitness`). These are the P-1 flips of the shapes that
 // diagnosed `CopyOfUncopyableType` before the witness landed, plus the
-// boundary shapes that never copied and the SF-1 shadowing pin.
+// boundary shapes that never copied, and a user impl that is preferred over the
+// synthesized witness.
 
 // --- payload_free.carbon
 library "[[@TEST_NAME]]";
@@ -118,32 +119,69 @@ fn Make(generic T: type) -> Opt(T) { return Opt(T).None; }
 fn UseConcrete() -> Opt(i32) { return Make(i32); }
 //@dump-sem-ir-end
 
-// --- shadowed_user_impl.carbon
+// --- user_impl.carbon
 library "[[@TEST_NAME]]";
 
 choice Flag {
   Off,
-  On
+  On(n: i32)
 }
 
-// sum_types.md:95-98 sanctions extending a choice with an out-of-line impl,
-// but the custom-witness dispatch PRECEDES candidate-impl iteration
-// (impl_lookup.cpp: "Only consider candidates when a custom witness didn't
-// apply"), so this user `Core.Copy` impl is SHADOWED for choice selves: the
-// copy below binds the synthesized primitive-copy `Copy.Op`, never `Op`
-// declared here — the declared SF-1 consequence (fork/w075/plan.md review
-// amendment 1), the same posture `Destroy` already has for choices. No
-// diagnostic; deterministic.
+// sum_types.md:95-98 sanctions extending a choice with an out-of-line impl.
+// The synthesized copy witness is the least specific candidate
+// (`IsFallbackCustomWitness`), so this user `Core.Copy` impl, which is more
+// specific, serves the copy below (docs/design/generics/details.md, "Lookup
+// resolution and specialization").
 impl Flag as Core.Copy {
-  // `return self` is itself a value copy; it compiles without diagnostic and
-  // keeps `self` used — the dump below pins which witness serves the call
-  // site OUTSIDE the impl.
-  fn Op(self) -> Self { return self; }
+  // Constructs the result in place, so the body itself copies nothing.
+  fn Op(self) -> Self {
+    match (self) {
+      case .On(n: i32) => { return Flag.On(n + 1); }
+      default => { return Flag.On(1); }
+    }
+  }
 }
 
 //@dump-sem-ir-begin
 fn CopyIt(f: Flag) -> Flag { return f; }
 //@dump-sem-ir-end
+
+// --- fail_user_impl_after_use.carbon
+library "[[@TEST_NAME]]";
+
+choice Flag {
+  Off,
+  On(n: i32)
+}
+
+// This copy uses the synthesized witness. The `impl` below would change that
+// result, so it is diagnosed.
+fn CopyIt(f: Flag) -> Flag { return f; }
+
+impl Flag as Core.Copy {
+  // CHECK:STDERR:        ╭─┤ fail_user_impl_after_use.carbon:[[@LINE+21]]:9
+  // CHECK:STDERR: ->     │   fn Op(self) -> Self { return Flag.On(1); }
+  // CHECK:STDERR:        ·         ━━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_user_impl_after_use.carbon:[[@LINE-9]]:37
+  // CHECK:STDERR: ->     │ fn CopyIt(f: Flag) -> Flag { return f; }
+  // CHECK:STDERR:        ·                                     ┳
+  // CHECK:STDERR:        ·                                     ┗━━┫ error: found `impl` that would change
+  // CHECK:STDERR:        ·                                        ┃        the result of an earlier use of
+  // CHECK:STDERR:        ·                                        ┃        `Flag as Copy`, which used the
+  // CHECK:STDERR:        ·                                        ┃        language's own implementation
+  // CHECK:STDERR:        ·                                        ┃        [PoisonedImplLookupFallbackResult]
+  // CHECK:STDERR:        │
+  // CHECK:STDERR:        │ impl Flag as Core.Copy {
+  // CHECK:STDERR:        · ────────────┬───────────
+  // CHECK:STDERR:        ·             ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·                │ [PoisonedImplLookupFallbackResultNoteBadImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Op(self) -> Self { return Flag.On(1); }
+}
 
 // CHECK:STDOUT: --- payload_free.carbon = $payload_free
 // CHECK:STDOUT:
@@ -246,13 +284,13 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   return %Copy.WithSelf.Op.call.loc19 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.3(%self.param: ref %struct_type.discriminant) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.3(%self.param: ref %struct_type.discriminant) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.4(%self.param: ref %Flag) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.4(%self.param: ref %Flag) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- doc_shape.carbon = $doc_shape
 // CHECK:STDOUT:
@@ -403,21 +441,21 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   return %Copy.WithSelf.Op.call.loc19 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.1(%self.param: ref %u1.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.4(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.5(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.5(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.6(%self.param: ref %.ece) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.6(%self.param: ref %.ece) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.7(%self.param: ref %struct_type.discriminant.payload.023) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.7(%self.param: ref %struct_type.discriminant.payload.023) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.8(%self.param: ref %Optional.4ff) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.8(%self.param: ref %Optional.4ff) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- payload_free_of_payload_choice.carbon = $payload_free_of_payload_choice
 // CHECK:STDOUT:
@@ -714,26 +752,26 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT:   %bound_method.loc13_51.4 => constants.%Copy.WithSelf.Op.bound
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- shadowed_user_impl.carbon = $shadowed_user_impl
+// CHECK:STDOUT: --- user_impl.carbon = $user_impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Flag: type = class_type @Flag [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %pattern_type.5bc: type = pattern_type %Flag [concrete]
 // CHECK:STDOUT:   %.97d: Core.Form = init_form %Flag [concrete]
+// CHECK:STDOUT:   %pattern_type.5bc: type = pattern_type %Flag [concrete]
 // CHECK:STDOUT:   %return.param_patt.f50: %pattern_type.5bc = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.aa2: %pattern_type.5bc = return_slot_pattern %return.param_patt.f50, %Flag [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.77d: %Copy.type = facet_value %Flag, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f4c: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.77d) [concrete]
-// CHECK:STDOUT:   %.22b: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f4c, %Copy.facet.77d [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.d1f: <witness> = impl_witness @Flag.as.Copy.impl.%Copy.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Flag.as.Copy.impl.Op.type: type = fn_type @Flag.as.Copy.impl.Op [concrete]
+// CHECK:STDOUT:   %Flag.as.Copy.impl.Op: %Flag.as.Copy.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.f3d: %Copy.type = facet_value %Flag, (%Copy.impl_witness.d1f) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.6ff: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.f3d) [concrete]
 // CHECK:STDOUT:   %f.param_patt: %pattern_type.5bc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %f.patt: %pattern_type.5bc = wrapper_binding_pattern f, %f.param_patt [concrete]
 // CHECK:STDOUT:   %CopyIt.type: type = fn_type @CopyIt [concrete]
 // CHECK:STDOUT:   %CopyIt: %CopyIt.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.f9f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.6ff, %Copy.facet.f3d [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -756,10 +794,10 @@ fn CopyIt(f: Flag) -> Flag { return f; }
 // CHECK:STDOUT: fn @CopyIt(%f.param: %Flag) -> out %return.param: %Flag {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
-// CHECK:STDOUT:   %impl.elem0: %.22b = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.f9f = impl_witness_access constants.%Copy.impl_witness.d1f, element0 [concrete = constants.%Flag.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %f.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc24_23.1: ref %Flag = splice_block %return.param {}
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Flag to %.loc24_23.1 = call %bound_method(%f.ref)
-// CHECK:STDOUT:   return %Copy.WithSelf.Op.call to %return.param
+// CHECK:STDOUT:   %Flag.as.Copy.impl.Op.call: init %Flag to %.loc24_23.1 = call %bound_method(%f.ref)
+// CHECK:STDOUT:   return %Flag.as.Copy.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

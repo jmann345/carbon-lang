@@ -926,7 +926,7 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `docs/design/classes.md` has the conversion in "Partial class type" and says
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not say what a generic does. Upstream at
-    `9a5a45307` stores the pointer only for a variable and a `return`, and none
+    `410bd59b0` stores the pointer only for a variable and a `return`, and none
     for an adapter.
 -   Prune when upstream completes such objects: adopt its rule for generics.
 

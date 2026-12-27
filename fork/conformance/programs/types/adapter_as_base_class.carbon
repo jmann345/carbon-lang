@@ -15,6 +15,10 @@
 //   6
 //   7
 //   8
+//   10
+//   11
+//   -11
+//   -10
 //   -8
 //   -9
 //   -7
@@ -75,6 +79,18 @@ fn MakeOnAdapterOf[T: Maker & Core.Destroy](unused source: T*) -> OnAdapterOf(T)
   return {.base = T.(Maker.New)() as AdapterOf(T)};
 }
 
+// An object of an abstract class is only ever the base of another one.
+abstract class AbstractAdapter {
+  adapt Shape;
+  fn Make(n: i32) -> partial Self { return Shape.Make(n) as (partial Self); }
+}
+base class OnAbstract {
+  extend base: AbstractAdapter;
+  fn MakeOnAbstract(n: i32) -> partial Self {
+    return {.base = AbstractAdapter.Make(n)};
+  }
+}
+
 fn Print(adapter: Adapter*) { Core.Print((*adapter as Shape).Get()); }
 fn PrintOwn(dynamic: Dynamic*) { Core.Print(dynamic->Own()); }
 
@@ -98,5 +114,9 @@ fn Run() -> i32 {
   var shape: Shape = Shape.Make(9);
   var in_generic: OnAdapterOf(Shape) = MakeOnAdapterOf(&shape);
   Core.Print((in_generic.base as Shape).Get());
+  var on_abstract: OnAbstract = {.base = AbstractAdapter.Make(10)};
+  Core.Print((on_abstract.base as Shape).Get());
+  var from_partial_on_abstract: OnAbstract = OnAbstract.MakeOnAbstract(11);
+  Core.Print((from_partial_on_abstract.base as Shape).Get());
   return 0;
 }

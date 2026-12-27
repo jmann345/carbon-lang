@@ -83,6 +83,99 @@ union Copied {
   var has_copy: HasCopy;
 }
 
+
+// --- generic_class.carbon
+library "[[@TEST_NAME]]";
+
+class Box(T: type) { var t: T; }
+
+// --- impls_for_specifics.carbon
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+
+class File { var n: i32; }
+impl Box(File) as Core.DestroyImpl { fn Op(ref self); }
+
+class Page { var n: i32; }
+impl Box(Page) as Core.Copy { fn Op(self) -> Self; }
+
+// --- import_impls_for_specifics.carbon
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+import library "impls_for_specifics";
+
+// The impls are for other specifics of the class.
+union HasBox {
+  var box: Box(i32);
+  var word: i32;
+}
+
+// --- fail_fields_with_impls.carbon
+library "[[@TEST_NAME]]";
+
+import library "generic_class";
+import library "impls_for_specifics";
+
+union HasFile {
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(File);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(File)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var box: Box(File);
+  var word: i32;
+}
+
+union HasPage {
+  // CHECK:STDERR:        ╭─┤ fail_fields_with_impls.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var box: Box(Page);
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `box` has type `Box(Page)`, which is not trivially
+  // CHECK:STDERR:        ·          ┃        copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var box: Box(Page);
+  var word: i32;
+}
+
+// --- fail_destroy_impl_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+
+// The union never destroys its fields, so they must not need it.
+union HasC {
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_after_union.carbon:[[@LINE+19]]:7
+  // CHECK:STDERR: ->     │   var c: C;
+  // CHECK:STDERR:        ·       ┳━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: found `impl` that would change the result of an earlier use of
+  // CHECK:STDERR:        ·          ┃        `C as DestroyImpl`
+  // CHECK:STDERR:        ·          ┃        [PoisonedImplLookupConcreteResult]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl C as Core.DestroyImpl { fn Op(ref self); }
+  // CHECK:STDERR:        · ──────────────┬─────────────
+  // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
+  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
+  // CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var c: C;
+  var word: i32;
+}
+
+impl C as Core.DestroyImpl { fn Op(ref self); }
+
 // CHECK:STDOUT: --- use.carbon = $use
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

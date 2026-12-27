@@ -992,6 +992,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       // without a C++ use of the destructor that would define it.
       sema.DefineImplicitDestructor(class_decl->getLocation(), implicit_dtor);
     }
+    // Declaring the destructor in an incomplete class queued the comparison of
+    // its exception specification with the one it overrides. Like the end of a
+    // class in C++, diagnose that now: after checking, an error no longer stops
+    // lowering.
+    sema.CheckDelayedMemberExceptionSpecs();
   }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,

@@ -151,19 +151,13 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
-  // Clang has finished emitting deferred definitions. The call's operand
-  // follows any replacements. A symbol can also name a different declaration
-  // with its own type and calling convention. Only a matching direct function
-  // has parameter attributes for this call.
+  // Clang has finished emitting deferred definitions. Follow replacements
+  // of the call to find our helper. Even with an identical LLVM type, the
+  // global at the far end can belong to a different C++ declaration.
   for (auto& handle : prepared_calls_) {
     auto* call = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
     auto* helper = call->getFunction();
     CARBON_CHECK(!helper->hasComdat());
-    if (auto* def = call->getCalledFunction()) {
-      for (auto& arg : def->args()) {
-        CARBON_CHECK(!arg.hasAttribute(llvm::Attribute::DeadOnReturn));
-      }
-    }
     helper->setLinkage(llvm::GlobalValue::InternalLinkage);
   }
 

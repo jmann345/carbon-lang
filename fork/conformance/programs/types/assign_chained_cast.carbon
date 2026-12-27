@@ -24,6 +24,12 @@ class Alias {
   }
 }
 
+impl Alias as Core.Copy {
+  fn Op(self) -> Self {
+    return ({.n = (self as Item).n} as Item) as Alias;
+  }
+}
+
 fn Set[template T: type](ref slot: Core.MaybeUnformed(T), v: Alias) {
   (slot unsafe as T) as Alias = v;
 }

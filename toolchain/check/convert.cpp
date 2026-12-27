@@ -1313,11 +1313,13 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
   while (class_ref_id.has_value()) {
-    // The type of `ref_id` must be a class type.
+    // The type of `ref_id` must be a class type, possibly qualified, as for a
+    // `const` object.
     if (class_type_id == SemIR::ErrorInst::TypeId) {
       return SemIR::ErrorInst::InstId;
     }
-    auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+    auto class_type = context.types().GetAs<SemIR::ClassType>(
+        context.types().GetUnqualifiedType(class_type_id));
     auto& class_info = context.classes().Get(class_type.class_id);
 
     // Get the object representation.

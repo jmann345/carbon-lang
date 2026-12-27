@@ -294,12 +294,7 @@ struct Worklist {
         AddInteger(entity_name.is_frozen_period_self);
       }
     }
-    Add(entity_name.parent_scope_id);
-
-    if (sem_ir->name_scopes().IsPrivateWithinNamespace(
-            entity_name.name_id, entity_name.parent_scope_id)) {
-      AddLibrary(sem_ir);
-    }
+    AddEntityParent(entity_name.name_id, entity_name.parent_scope_id);
   }
 
   auto AddInFile(const File* file, InstId inner_id) -> void {
@@ -413,15 +408,19 @@ struct Worklist {
     }
   }
 
-  template <typename EntityT = EntityWithParamsBase>
-  auto AddEntity(const std::type_identity_t<EntityT>& entity) -> void {
-    Add(entity.name_id);
-    Add(entity.parent_scope_id);
-
-    if (sem_ir->name_scopes().IsPrivateWithinNamespace(
-            entity.name_id, entity.parent_scope_id)) {
-      AddLibrary(sem_ir);
+  auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
+                       InstId decl_id = InstId::None) -> void {
+    Add(parent_scope_id);
+    if (const auto* owner = sem_ir->name_scopes().GetPrivateLibrary(
+            name_id, parent_scope_id, decl_id)) {
+      AddLibrary(owner);
     }
+  }
+
+  auto AddEntity(const EntityWithParamsBase& entity) -> void {
+    Add(entity.name_id);
+    AddEntityParent(entity.name_id, entity.parent_scope_id,
+                    entity.first_owning_decl_id);
   }
 
   auto Add(FunctionId function_id) -> void {
@@ -560,8 +559,9 @@ struct Worklist {
   }
 
   auto Add(AssociatedConstantId assoc_const_id) -> void {
-    AddEntity<AssociatedConstant>(
-        sem_ir->associated_constants().Get(assoc_const_id));
+    const auto& constant = sem_ir->associated_constants().Get(assoc_const_id);
+    Add(constant.name_id);
+    AddEntityParent(constant.name_id, constant.parent_scope_id);
   }
 
   auto Add(ImplId impl_id) -> void {

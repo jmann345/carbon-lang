@@ -1479,6 +1479,12 @@ struct InitializeAction {
 // initializing expression that initializes the storage at `dest_id`, by
 // performing a final copy from source to destination for types whose
 // initialization is not in-place.
+//
+// One exception: a choice's constructor uses its value parameter as `src_id`
+// to initialize a payload element (check/handle_choice.cpp). The payload's
+// type is trivially copyable, and lowering copies the value's bytes even where
+// that type is initialized in place (`FunctionContext::InitializeStorage`).
+// Nothing else may rely on that.
 struct InPlaceInit {
   // Note this Parse::NodeId is unused. InPlaceInit is only constructed by
   // reusing locations.

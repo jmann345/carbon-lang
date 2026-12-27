@@ -118,8 +118,8 @@ fn Or(c: bool) -> bool {
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc29_25.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Make.call: init %C to %.loc29_25.1 = call %Make.ref(%true)
-// CHECK:STDOUT:   %.loc29_25.2: ref %C = temporary %.loc29_25.1, %Make.call
 // CHECK:STDOUT:   %b.ref: %C.elem = name_ref b, @C.%field_decl [concrete = @C.%field_decl]
+// CHECK:STDOUT:   %.loc29_25.2: ref %C = temporary %.loc29_25.1, %Make.call
 // CHECK:STDOUT:   %.loc29_26.1: ref bool = class_element_access %.loc29_25.2, element0
 // CHECK:STDOUT:   %.loc29_26.2: bool = acquire_value %.loc29_26.1
 // CHECK:STDOUT:   %Destroy.facet.loc29_25.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.505, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet]
@@ -156,8 +156,8 @@ fn Or(c: bool) -> bool {
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:   %.loc33_25.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Make.call: init %C to %.loc33_25.1 = call %Make.ref(%false)
-// CHECK:STDOUT:   %.loc33_25.2: ref %C = temporary %.loc33_25.1, %Make.call
 // CHECK:STDOUT:   %b.ref: %C.elem = name_ref b, @C.%field_decl [concrete = @C.%field_decl]
+// CHECK:STDOUT:   %.loc33_25.2: ref %C = temporary %.loc33_25.1, %Make.call
 // CHECK:STDOUT:   %.loc33_26.1: ref bool = class_element_access %.loc33_25.2, element0
 // CHECK:STDOUT:   %.loc33_26.2: bool = acquire_value %.loc33_26.1
 // CHECK:STDOUT:   %Destroy.facet.loc33_25.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.505, constants.%custom_witness.b80ef6.3) [concrete = constants.%Destroy.facet]

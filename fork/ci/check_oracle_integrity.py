@@ -137,11 +137,13 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
     compile_args: list[str] = []
     bullet: str | None = None
     in_stdout = False
-    lines = text.splitlines()
+    # git_show_file normalizes source newlines. Keep all other separators
+    # and trailing whitespace in EXPECT-STDOUT, as the runner does.
+    lines = text.split("\n")
     body_start = len(lines)
 
     for idx, line in enumerate(lines):
-        stripped = line.strip()
+        stripped = line.lstrip()
         if not stripped:
             in_stdout = False
             continue
@@ -1138,6 +1140,19 @@ def run_self_test() -> int:
         commit("add compile args")
         errs, _ = check_diff(repo, base_sha, "HEAD")
         check_case(len(errs) == 1, f"COMPILE-ARGS missed: {errs}")
+
+        # Both splitlines and strip used to hide this oracle change.
+        reset()
+        prog.write_text(
+            base_prog_txt.replace("//   42\n", "//   42\u2028\x85\f\n"),
+            encoding="utf-8",
+        )
+        commit("append literal separators to expected stdout")
+        errs, _ = check_diff(repo, base_sha, "HEAD")
+        check_case(
+            len(errs) == 1 and "EXPECT-STDOUT" in errs[0],
+            f"literal output change missed: {errs}",
+        )
 
         # 7. Symlink swap (git status T) -> MUST FAIL.
         reset()

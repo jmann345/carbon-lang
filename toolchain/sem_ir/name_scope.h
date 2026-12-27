@@ -432,10 +432,11 @@ class NameScopeStore {
   auto GetScopeNameAndParent(NameScopeId scope_id) const
       -> std::pair<NameId, NameScopeId>;
 
-  // Returns true if the entity is private to its library. This is the case if
-  // the entity or an enclosing scope is private within a namespace.
-  auto IsPrivateToLibrary(NameId name_id, NameScopeId parent_scope_id) const
-      -> bool;
+  // Returns nullptr for a public identity. For a private namespace member
+  // or its contents, return this file. For an imported class or interface,
+  // use its declaration to return its defining library instead.
+  auto GetPrivateLibrary(NameId name_id, NameScopeId parent_scope_id,
+                         InstId decl_id = InstId::None) const -> const File*;
 
   auto OutputYaml() const -> Yaml::OutputMapping {
     return values_.OutputYaml();

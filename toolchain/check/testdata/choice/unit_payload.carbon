@@ -81,7 +81,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %pattern_type.cb15: type = pattern_type %empty_tuple.type [concrete]
+// CHECK:STDOUT:   %pattern_type.cb1: type = pattern_type %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %Sink.type: type = fn_type @Sink [concrete]
 // CHECK:STDOUT:   %Sink: %Sink.type = struct_value () [concrete]
 // CHECK:STDOUT:   %U.951: type = class_type @U [concrete]
@@ -96,8 +96,8 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   %.9a9: type = custom_layout_type {size=4, align=4, .A@0: %tuple.type.9fb, .B@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.915: type = struct_type {.discriminant: %u1, .payload: %.9a9} [concrete]
 // CHECK:STDOUT:   %complete_type.cb8: <witness> = complete_type_witness %struct_type.discriminant.payload.915 [concrete]
-// CHECK:STDOUT:   %_.param_patt.e01: %pattern_type.cb15 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %_.patt.a40: %pattern_type.cb15 = wrapper_binding_pattern _, %_.param_patt.e01 [concrete]
+// CHECK:STDOUT:   %_.param_patt.e01: %pattern_type.cb1 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %_.patt.a40: %pattern_type.cb1 = wrapper_binding_pattern _, %_.param_patt.e01 [concrete]
 // CHECK:STDOUT:   %.0f7: Core.Form = init_form %U.951 [concrete]
 // CHECK:STDOUT:   %pattern_type.3db: type = pattern_type %U.951 [concrete]
 // CHECK:STDOUT:   %return.param_patt.818: %pattern_type.3db = out_param_pattern [concrete]
@@ -151,7 +151,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Classify.type: type = fn_type @Classify [concrete]
 // CHECK:STDOUT:   %Classify: %Classify.type = struct_value () [concrete]
-// CHECK:STDOUT:   %x.patt.e8b: %pattern_type.cb15 = value_binding_pattern x [concrete]
+// CHECK:STDOUT:   %x.patt.e8b: %pattern_type.cb1 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %pattern_type.559: type = pattern_type %tuple.type.9fb [concrete]
 // CHECK:STDOUT:   %.59f: %pattern_type.559 = tuple_pattern (%x.patt.e8b) [concrete]
 // CHECK:STDOUT:   %EqWith.type.ddb: type = facet_type <@EqWith, @EqWith(%u1)> [concrete]
@@ -216,8 +216,8 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generated {
 // CHECK:STDOUT:   %U.A.decl: %U.A.type = fn_decl @U.A [concrete = constants.%U.A] {
-// CHECK:STDOUT:     %_.param_patt: %pattern_type.cb15 = value_param_pattern [concrete = constants.%_.param_patt.e01]
-// CHECK:STDOUT:     %_.patt: %pattern_type.cb15 = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.a40]
+// CHECK:STDOUT:     %_.param_patt: %pattern_type.cb1 = value_param_pattern [concrete = constants.%_.param_patt.e01]
+// CHECK:STDOUT:     %_.patt: %pattern_type.cb1 = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.a40]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.3db = out_param_pattern [concrete = constants.%return.param_patt.818]
 // CHECK:STDOUT:     %return.patt: %pattern_type.3db = return_slot_pattern %return.param_patt, constants.%U.951 [concrete = constants.%return.patt.460]
 // CHECK:STDOUT:   } {
@@ -378,7 +378,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %u.ref: %U.951 = name_ref u, %u
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %x.patt: %pattern_type.cb15 = value_binding_pattern x [concrete = constants.%x.patt.e8b]
+// CHECK:STDOUT:     %x.patt: %pattern_type.cb1 = value_binding_pattern x [concrete = constants.%x.patt.e8b]
 // CHECK:STDOUT:     %.loc16_14: %pattern_type.559 = tuple_pattern (%x.patt) [concrete = constants.%.59f]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_0.loc16: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
@@ -487,7 +487,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %pattern_type.cb15: type = pattern_type %empty_tuple.type [concrete]
+// CHECK:STDOUT:   %pattern_type.cb1: type = pattern_type %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %Sink.type: type = fn_type @Sink [concrete]
 // CHECK:STDOUT:   %Sink: %Sink.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ControlFlow.type: type = parameterized_class_name_type @ControlFlow [concrete]
@@ -579,7 +579,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
-// CHECK:STDOUT:   %b.patt.c36: %pattern_type.cb15 = value_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.patt.c36: %pattern_type.cb1 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %pattern_type.559: type = pattern_type %tuple.type.9fb [concrete]
 // CHECK:STDOUT:   %.c3c: %pattern_type.559 = tuple_pattern (%b.patt.c36) [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.50f: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.761 [concrete]
@@ -785,7 +785,7 @@ fn Classify(c: Core.ControlFlow(i32, ())) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc16:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %b.patt: %pattern_type.cb15 = value_binding_pattern b [concrete = constants.%b.patt.c36]
+// CHECK:STDOUT:     %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete = constants.%b.patt.c36]
 // CHECK:STDOUT:     %.loc17_18: %pattern_type.559 = tuple_pattern (%b.patt) [concrete = constants.%.c3c]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_1.loc17: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]

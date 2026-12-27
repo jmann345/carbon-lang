@@ -224,6 +224,55 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
 }
 
+// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
+// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`, a class that adapts a
+// type with the `MaybeUnformed` qualifier. Such an assignment initializes the
+// object: there is no old value to destroy.
+static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
+    lhs_id = converted->result_id;
+  }
+  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
+  if (!as_compatible) {
+    return false;
+  }
+  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
+      context.insts().Get(as_compatible->source_id).type_id());
+  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
+}
+
+// Where an assignment to an object of `type_id` destroys the old value of the
+// left operand: after the right operand is evaluated and while the old value is
+// still there.
+enum class DestroyOldValue : int8_t {
+  // Not at all: the type is symbolic, and so decided only in each specific, or
+  // the right operand initializes the left operand in place.
+  Never,
+  // Before the `Assign`, which stores the value of a by-copy initializer.
+  BeforeAssign,
+  // Before the `FinishAssign`, which moves the object from a temporary.
+  BeforeFinishAssign,
+};
+
+// Returns where an assignment to an object of `type_id` destroys the old value.
+// This is called after the right operand is converted, so the type is complete
+// if it can be.
+static auto GetDestroyOldValue(Context& context, SemIR::TypeId type_id)
+    -> DestroyOldValue {
+  if (context.types().GetConstantId(type_id).is_symbolic() ||
+      !context.types().IsComplete(type_id)) {
+    return DestroyOldValue::Never;
+  }
+  if (SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+      SemIR::InitRepr::ByCopy) {
+    return DestroyOldValue::BeforeAssign;
+  }
+  if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
+    return DestroyOldValue::BeforeFinishAssign;
+  }
+  return DestroyOldValue::Never;
+}
+
 // Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
 // left operand, which is the result of the assignment, or `ErrorInst` if the
 // right operand can't initialize it. `lhs_block` holds the pending instructions
@@ -254,14 +303,30 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (init.init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
+  // The old value of the left operand is destroyed after the right operand is
+  // evaluated and before the new value is stored (docs/design/assignment.md).
+  // If the right operand initialized the left operand in place, the old value
+  // is gone already.
+  // TODO: Destroy the old value in a checked generic, and for a type whose
+  // object is not moved by a copy of its bytes, once such an object can be
+  // moved. Before the first, `Core.Buf(T).Make` has to initialize its elements
+  // rather than assign to uninitialized memory.
+  // The initializing representation is decided now: the type can have been
+  // incomplete when `needs_storage` was computed.
+  auto destroy = IsRawStorage(context, lhs_id)
+                     ? DestroyOldValue::Never
+                     : GetDestroyOldValue(context, type_id);
+  if (destroy == DestroyOldValue::BeforeAssign) {
+    BuildSelfDestructCall(context, lhs_id);
+  }
   AddInst<SemIR::Assign>(context, loc_id,
                          {.lhs_id = init.storage_id, .rhs_id = init.init_id});
   if (!needs_storage) {
     return init.storage_id;
   }
-  // TODO: Destroy the old value of the left operand here, if the storage is a
-  // temporary. If lowering chose the left operand itself, the old value is gone
-  // already.
+  if (destroy == DestroyOldValue::BeforeFinishAssign) {
+    BuildSelfDestructCall(context, lhs_id);
+  }
   AddInst<SemIR::FinishAssign>(
       context, loc_id, {.lhs_id = lhs_id, .storage_id = init.storage_id});
   return lhs_id;

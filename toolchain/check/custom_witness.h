@@ -119,6 +119,20 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::SpecificInterface query_specific_interface,
                          bool build_witness) -> std::optional<SemIR::InstId>;
 
+// Returns whether the custom witness for `core_interface` and the query self
+// is the least specific candidate: impl lookup tries the candidate `impl`s
+// first and uses the custom witness only when none matches. Such a witness
+// stands for an operation that the language provides for every type of a
+// kind, so an `impl` that a user declares for one type is more specific and
+// wins (docs/design/generics/details.md, "Lookup resolution and
+// specialization"). This is the case for `Core.Copy` of a choice type, which a
+// user can extend with an out-of-line `impl` (docs/design/sum_types.md). It is
+// not the case for a native `union`, whose copy is always a copy of its bytes
+// (docs/design/unions.md, "Initialization and assignment").
+auto IsFallbackCustomWitness(Context& context,
+                             SemIR::CoreInterface core_interface,
+                             SemIR::ConstantId query_self_const_id) -> bool;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_

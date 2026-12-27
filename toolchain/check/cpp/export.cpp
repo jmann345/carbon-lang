@@ -9,9 +9,12 @@
 
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/CXXInheritance.h"
+#include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
+#include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
@@ -40,6 +43,7 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -1761,6 +1765,68 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
+// An override can resolve a name shared by unrelated public bases. Clang
+// records ambiguous declarations without merging in the access of each path.
+// Use those declarations only if every path and declaration is public.
+static auto HasPublicBasePaths(const clang::LookupResult& lookup) -> bool {
+  const auto* paths = lookup.getBasePaths();
+  if (!paths || lookup.getAmbiguityKind() !=
+                    clang::LookupAmbiguityKind::AmbiguousBaseSubobjectTypes) {
+    return false;
+  }
+  for (const auto& path : *paths) {
+    if (path.Access != clang::AS_public) {
+      return false;
+    }
+    for (auto it = path.Decls; it != it.end(); ++it) {
+      if ((*it)->getAccess() != clang::AS_public) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Carbon exports a single public base. Walk those edges up to the signature
+// itself or the first C++ class, where inheritance and using can change access.
+static auto GetCppOverrideAccess(Context& context, clang::FunctionDecl* method,
+                                 const clang::NamedDecl* signature)
+    -> clang::AccessSpecifier {
+  auto* parent = cast<clang::CXXRecordDecl>(method->getDeclContext());
+  while (parent->hasDefinition() && parent->getNumBases() == 1) {
+    auto* base = parent->bases_begin()->getType()->getAsCXXRecordDecl();
+    if (!base || !base->hasDefinition()) {
+      break;
+    }
+    if (signature->getDeclContext()->Equals(base)) {
+      return signature->getAccess();
+    }
+    if (SemIR::GetAsCarbonOwnedClass(context.sem_ir(), base)) {
+      parent = base;
+      continue;
+    }
+
+    auto& sema = context.clang_sema();
+    clang::LookupResult lookup(sema, signature->getDeclName(),
+                               method->getLocation(),
+                               clang::Sema::LookupNameKind::LookupOrdinaryName);
+    lookup.suppressDiagnostics();
+    if (sema.LookupQualifiedName(lookup, base) &&
+        (!lookup.isAmbiguous() || HasPublicBasePaths(lookup))) {
+      for (auto found : lookup.asUnresolvedSet().pairs()) {
+        // Match through a using shadow, but keep its lookup access.
+        if (found->getUnderlyingDecl()->getCanonicalDecl() ==
+            signature->getCanonicalDecl()) {
+          return MapToCppAccess(MapCppAccess(found));
+        }
+      }
+    }
+    break;
+  }
+  // Keep the override private if lookup cannot establish its access.
+  return clang::AS_private;
+}
+
 static auto SetCppMethodAccess(Context& context,
                                const SemIR::Function& function,
                                clang::FunctionDecl* method) -> void {
@@ -1776,9 +1842,8 @@ static auto SetCppMethodAccess(Context& context,
     source = &context.functions().Get(thunk.signature_id);
     if (const auto* clang_decl =
             context.clang_decls().Lookup(source->first_decl_id())) {
-      // Use the exact method, including for an overload or a C++ override
-      // whose access differs from the method it overrides.
-      method->setAccess(clang_decl->decl()->getAccess());
+      method->setAccess(GetCppOverrideAccess(
+          context, method, cast<clang::NamedDecl>(clang_decl->decl())));
       return;
     }
   }

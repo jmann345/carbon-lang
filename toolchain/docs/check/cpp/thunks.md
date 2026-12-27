@@ -221,11 +221,14 @@ This is implemented by combining three other kinds of thunk, as follows:
     adaptation thunk, and a C++-side definition.
 -   The Carbon-side thunk's call to the signature adaptation thunk is inlined in
     SemIR.
--   The C++-side function definition uses the exact signature and access of
-    the overridden C++ method. The signature adaptation thunk identifies that
-    method. The Carbon `override fn` is hidden from Carbon lookup so calls use
-    the base signature. That lookup rule does not make the C++ override
-    private.
+-   The C++-side definition uses the signature of the overridden method.
+    The signature adaptation thunk identifies the method even when Carbon
+    lookup hides the `override fn`. To determine access, follow the chain of
+    Carbon overrides and look up the signature in the C++ base. A `using`
+    declaration can make a protected method public, and a private base
+    can hide a public method. An override can resolve a name shared by
+    unrelated public bases. If lookup is ambiguous and any path or
+    declaration is non-public, keep the override private.
 
 In `clang_decls`, the signature adaptation thunk corresponds to the C++ virtual
 override function.

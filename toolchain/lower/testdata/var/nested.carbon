@@ -32,22 +32,15 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %b.var = alloca i32, align 4, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !28
 // CHECK:STDOUT:   store i32 1, ptr %a.var, align 4, !dbg !28
-// CHECK:STDOUT:   br label %while.cond, !dbg !30
+// CHECK:STDOUT:   br label %while.body, !dbg !30
 // CHECK:STDOUT:
-// CHECK:STDOUT: while.cond:                                       ; preds = %while.body, %entry
-// CHECK:STDOUT:   br i1 true, label %while.body, label %while.done, !dbg !30
-// CHECK:STDOUT:
-// CHECK:STDOUT: while.body:                                       ; preds = %while.cond
+// CHECK:STDOUT: while.body:                                       ; preds = %while.body, %entry
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !31
 // CHECK:STDOUT:   %.loc16 = load i32, ptr %a.var, align 4, !dbg !32
 // CHECK:STDOUT:   store i32 %.loc16, ptr %b.var, align 4, !dbg !31
 // CHECK:STDOUT:   %.loc17 = load i32, ptr %b.var, align 4, !dbg !35
 // CHECK:STDOUT:   store i32 %.loc17, ptr %a.var, align 4, !dbg !34
-// CHECK:STDOUT:   br label %while.cond, !dbg !36
-// CHECK:STDOUT:
-// CHECK:STDOUT: while.done:                                       ; preds = %while.cond
-// CHECK:STDOUT:   %.loc19 = load i32, ptr %a.var, align 4, !dbg !37
-// CHECK:STDOUT:   ret i32 %.loc19, !dbg !38
+// CHECK:STDOUT:   br label %while.body, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -77,6 +70,4 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !34 = !DILocation(line: 17, column: 5, scope: !25)
 // CHECK:STDOUT: !35 = !DILocation(line: 17, column: 9, scope: !25)
 // CHECK:STDOUT: !36 = !DILocation(line: 15, column: 3, scope: !25)
-// CHECK:STDOUT: !37 = !DILocation(line: 19, column: 10, scope: !25)
-// CHECK:STDOUT: !38 = !DILocation(line: 19, column: 3, scope: !25)
 // CHECK:STDOUT:

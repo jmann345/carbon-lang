@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL in a generic function, `for` over an `array(i32, N)` does not find the element type
 // EXPECT-EXIT: 42
 //
 // A function generic over the length of an array loops over its elements, which

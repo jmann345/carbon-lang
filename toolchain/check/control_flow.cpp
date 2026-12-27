@@ -10,6 +10,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
@@ -125,6 +126,11 @@ auto SetBlockArgResultBeforeConstantUse(Context& context,
                    context.insts().Get(select_id),
                    context.constant_values().GetInstId(const_id));
     context.constant_values().Set(select_id, const_id);
+    // `AddInst` attached the result before it had a constant value, so attach
+    // a symbolic one now, as `AddInst` does, for each specific to evaluate.
+    if (context.constant_values().DependsOnGenericParameter(const_id)) {
+      AttachDependentConstantToCurrentGeneric(context, select_id);
+    }
   }
 }
 
@@ -334,7 +340,12 @@ auto AddAndDiscardTemporaryCleanups(Context& context) -> void {
 
 auto AddAndDiscardScopeCleanups(Context& context) -> void {
   auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
-  AddCleanups(context, depth);
+  // When the end of the scope can't be reached, nothing is destroyed there, so
+  // the destroy operations aren't looked up there either. Every path that
+  // does leave the scope has cleanups of its own.
+  if (context.inst_block_stack().is_current_block_reachable()) {
+    AddCleanups(context, depth);
+  }
   context.scope_stack().DiscardCleanupsSince(depth);
 }
 
@@ -462,7 +473,15 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
                    storage_id)) {
       storage_id = access->aggregate_id;
     }
-    llvm::erase(cleanup_storage, storage_id);
+    // Its cleanup is the storage itself, or a reference to the return slot
+    // that is located at the declaration (`GetOrAddVarStorage`).
+    llvm::erase_if(cleanup_storage, [&](SemIR::InstId cleanup_id) {
+      if (cleanup_id == storage_id) {
+        return true;
+      }
+      auto ref = context.insts().TryGetAsIfValid<SemIR::NameRef>(cleanup_id);
+      return ref && ref->value_id == storage_id;
+    });
   }
   // An object is destroyed before those that were made before it.
   llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;

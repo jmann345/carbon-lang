@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: OUTPUT-MISMATCH an `impl` for a nested class of a generic class is not found from another file, which uses the blanket `impl`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

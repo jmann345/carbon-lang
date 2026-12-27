@@ -4,6 +4,8 @@
 
 package Core library "prelude/operators/arithmetic";
 
+import library "prelude/destroy";
+import library "prelude/operators/assign";
 import library "prelude/types/char_literal";
 import library "prelude/types/int_literal";
 import library "prelude/types/float_literal";
@@ -183,4 +185,34 @@ impl FloatLiteral as Negate where .Result = Self {
 
 impl FloatLiteral as SubWith(Self) where .Result = Self {
   fn Op(self, other: Self) -> Self = "float.sub";
+}
+
+// Compound assignment defaults: when a type provides both an assignment and a
+// binary operator `$`, so that `a = a $ b;` is valid, `a $= b;` has the same
+// meaning (docs/design/assignment.md, "Defaults"). A more specific `impl` of
+// the compound assignment interface takes precedence.
+
+impl forall [U: type, T: AddWith(U) where .Self impls AssignWith(.Self.Result) and .Result impls Destroy]
+    T as AddAssignWith(U) {
+  fn Op(ref self, other: U) { self = self + other; }
+}
+
+impl forall [U: type, T: SubWith(U) where .Self impls AssignWith(.Self.Result) and .Result impls Destroy]
+    T as SubAssignWith(U) {
+  fn Op(ref self, other: U) { self = self - other; }
+}
+
+impl forall [U: type, T: MulWith(U) where .Self impls AssignWith(.Self.Result) and .Result impls Destroy]
+    T as MulAssignWith(U) {
+  fn Op(ref self, other: U) { self = self * other; }
+}
+
+impl forall [U: type, T: DivWith(U) where .Self impls AssignWith(.Self.Result) and .Result impls Destroy]
+    T as DivAssignWith(U) {
+  fn Op(ref self, other: U) { self = self / other; }
+}
+
+impl forall [U: type, T: ModWith(U) where .Self impls AssignWith(.Self.Result) and .Result impls Destroy]
+    T as ModAssignWith(U) {
+  fn Op(ref self, other: U) { self = self % other; }
 }

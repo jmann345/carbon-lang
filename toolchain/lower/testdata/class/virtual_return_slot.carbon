@@ -178,7 +178,7 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT:   ret i32 %2, !dbg !77
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CGet.Base.Main()
+// CHECK:STDOUT: declare void @_CGet.Base.Main(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1

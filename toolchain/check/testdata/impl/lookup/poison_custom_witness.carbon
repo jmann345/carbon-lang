@@ -6,9 +6,9 @@
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
-// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/impl/lookup/poison_custom_witness.carbon
 // TIP: To dump output, run:
-// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/impl/lookup/poison_custom_witness.carbon
 
 // --- destroy.carbon
 
@@ -45,7 +45,7 @@ interface TrivialDestroyImpl {}
 
 fn SelfDestruct[T: DestroyImpl](unused ref t: T) {}
 
-// --- fail_poison_custom_witness.carbon
+// --- poison_custom_witness.carbon
 
 library "[[@TEST_NAME]]";
 import Core library "destroy";
@@ -59,21 +59,6 @@ struct A {
 };
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_poison_custom_witness.carbon:[[@LINE+15]]:1
-// CHECK:STDERR: ->     │ class B {
-// CHECK:STDERR:        · ┳━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: found `impl` for Cpp.A as SubobjectDestroy, which has a custom
-// CHECK:STDERR:        ·    ┃        witness
-// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupCustomResult]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ destroy.carbon
-// CHECK:STDERR:        │ impl forall [T: type] T as SubobjectDestroy {
-// CHECK:STDERR:        · ┬────────────────────────────────────────────
-// CHECK:STDERR:        · ╰──┤ the use tried to select the `impl` here, but a custom witness was already
-// CHECK:STDERR:        ·    │ chosen
-// CHECK:STDERR:        ·    │ [PoisonedImplLookupCustomResultNoteBadImpl]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 class B {
   extend base: Cpp.A;
   override fn f(unused self, unused x: Cpp.X) {}

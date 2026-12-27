@@ -1398,6 +1398,10 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   bool used_custom_witness =
       !is_fallback_custom_witness && try_custom_witness();
 
+  // Where this query was poisoned with the `impl` it selected, so that a C++
+  // candidate chosen below can drop that poisoning.
+  std::optional<size_t> poisoned_index;
+
   // Only consider candidates when a custom witness didn't apply.
   if (!used_custom_witness) {
     for (const auto& candidate : candidates.impls) {
@@ -1415,8 +1419,14 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
           context, loc_id, query_self_const_id, query_specific_interface,
           impl_id, impl);
       if (witness_id.has_value()) {
+        auto num_poisoned =
+            context.poisoned_concrete_impl_lookup_queries().size();
         PoisonImplLookupQuery(context, loc_id, mode, eval_query, witness_id,
                               impl);
+        if (context.poisoned_concrete_impl_lookup_queries().size() >
+            num_poisoned) {
+          poisoned_index = num_poisoned;
+        }
         lookup_result = {.witness_id = witness_id,
                          .impl_type_structure = &candidate.type_structure,
                          .impl_loc_id = SemIR::LocId(impl.definition_id)};
@@ -1449,6 +1459,12 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     if (cpp_witness_id.has_value()) {
       lookup_result = {.witness_id =
                            context.constant_values().Get(cpp_witness_id)};
+      // The result doesn't come from the `impl` that the query was poisoned
+      // with, so drop that poisoning, as when no `impl` was a candidate.
+      if (poisoned_index) {
+        auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+        poisoned.erase(poisoned.begin() + *poisoned_index);
+      }
     }
   }
 

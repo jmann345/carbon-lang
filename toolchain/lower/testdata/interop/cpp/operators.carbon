@@ -1012,13 +1012,13 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %agg.tmp1 = alloca %struct.AddA, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %x, ptr %x.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   store ptr %y, ptr %y.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   %1 = load ptr, ptr %x.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   store ptr %x, ptr %x.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   store ptr %y, ptr %y.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   %1 = load ptr, ptr %x.addr, align 8, !tbaa !201
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !201
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
@@ -1070,6 +1070,26 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef nonnull align 4 dereferenceable(4) ptr @_ZN4AddAaSERKS_.carbon_thunk.r_(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca ptr, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !201, !nonnull !204, !align !205
+// CHECK:STDOUT:   %2 = load ptr, ptr %.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
+// CHECK:STDOUT:   ret ptr %1
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AssignWith.da4ae7318d61440c.Core:AddA.Cpp"(ptr %self, ptr %other) #2 !dbg !175 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call = call ptr @_ZN4AddAaSERKS_.carbon_thunk.r_(ptr %self, ptr %other), !dbg !179
+// CHECK:STDOUT:   ret void, !dbg !179
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN4AddApLES_.carbon_thunk.r_(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef %other) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -1077,10 +1097,10 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %agg.tmp = alloca %struct.AddA, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   store ptr %other, ptr %other.addr, align 8, !tbaa !195
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !195, !nonnull !198, !align !199
-// CHECK:STDOUT:   %1 = load ptr, ptr %other.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   store ptr %other, ptr %other.addr, align 8, !tbaa !201
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !201, !nonnull !204, !align !205
+// CHECK:STDOUT:   %1 = load ptr, ptr %other.addr, align 8, !tbaa !201
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
@@ -1121,18 +1141,18 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %self, ptr %other) #2 !dbg !175 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %self, ptr %other) #2 !dbg !181 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN4AddApLES_.carbon_thunk.r_(ptr %self, ptr %other), !dbg !179
-// CHECK:STDOUT:   ret void, !dbg !179
+// CHECK:STDOUT:   call void @_ZN4AddApLES_.carbon_thunk.r_(ptr %self, ptr %other), !dbg !185
+// CHECK:STDOUT:   ret void, !dbg !185
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.f56f76d97f9aa575(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !181 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.f56f76d97f9aa575(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !187 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %x, ptr %y), !dbg !188
-// CHECK:STDOUT:   call void @"_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp"(ptr %return, ptr %x, ptr %y), !dbg !190
-// CHECK:STDOUT:   ret void, !dbg !192
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %x, ptr %y), !dbg !194
+// CHECK:STDOUT:   call void @"_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp"(ptr %return, ptr %x, ptr %y), !dbg !196
+// CHECK:STDOUT:   ret void, !dbg !198
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
@@ -1147,11 +1167,11 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %x, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %value2, align 4, !tbaa !197
+// CHECK:STDOUT:   %0 = load i32, ptr %value2, align 4, !tbaa !203
 // CHECK:STDOUT:   %value3 = getelementptr inbounds nuw i8, ptr %y, i64 0
-// CHECK:STDOUT:   %1 = load i32, ptr %value3, align 4, !tbaa !197
+// CHECK:STDOUT:   %1 = load i32, ptr %value3, align 4, !tbaa !203
 // CHECK:STDOUT:   %add = add nsw i32 %0, %1
-// CHECK:STDOUT:   store i32 %add, ptr %value, align 4, !tbaa !197
+// CHECK:STDOUT:   store i32 %add, ptr %value, align 4, !tbaa !203
 // CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   ret i32 %2
@@ -1185,19 +1205,19 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %other, i64 0
 // CHECK:STDOUT:   store i32 %other.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !201
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %other, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !197
+// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !203
 // CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %this1, i64 0
-// CHECK:STDOUT:   %1 = load i32, ptr %value2, align 4, !tbaa !197
+// CHECK:STDOUT:   %1 = load i32, ptr %value2, align 4, !tbaa !203
 // CHECK:STDOUT:   %add = add nsw i32 %1, %0
-// CHECK:STDOUT:   store i32 %add, ptr %value2, align 4, !tbaa !197
+// CHECK:STDOUT:   store i32 %add, ptr %value2, align 4, !tbaa !203
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
@@ -1250,22 +1270,27 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !171 = !DILocalVariable(arg: 2, scope: !169, type: !7)
 // CHECK:STDOUT: !173 = !DILocation(line: 8, column: 15, scope: !169)
 // CHECK:STDOUT: !174 = !{!170, !171}
-// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp", scope: null, file: !154, line: 12, type: !9, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !180)
+// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AssignWith.da4ae7318d61440c.Core:AddA.Cpp", scope: null, file: !154, line: 5, type: !9, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !180)
 // CHECK:STDOUT: !176 = !DILocalVariable(arg: 1, scope: !175, type: !7)
 // CHECK:STDOUT: !177 = !DILocalVariable(arg: 2, scope: !175, type: !7)
-// CHECK:STDOUT: !179 = !DILocation(line: 12, column: 8, scope: !175)
+// CHECK:STDOUT: !179 = !DILocation(line: 5, column: 8, scope: !175)
 // CHECK:STDOUT: !180 = !{!176, !177}
-// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.f56f76d97f9aa575", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !193)
+// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp", scope: null, file: !154, line: 12, type: !9, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !186)
 // CHECK:STDOUT: !182 = !DILocalVariable(arg: 1, scope: !181, type: !7)
 // CHECK:STDOUT: !183 = !DILocalVariable(arg: 2, scope: !181, type: !7)
-// CHECK:STDOUT: !188 = !DILocation(line: 19, column: 3, scope: !181)
-// CHECK:STDOUT: !190 = !DILocation(line: 20, column: 10, scope: !181)
-// CHECK:STDOUT: !192 = !DILocation(line: 20, column: 3, scope: !181)
-// CHECK:STDOUT: !193 = !{!182, !183}
-// CHECK:STDOUT: !194 = !{!"p1 _ZTS4AddA", !63, i64 0}
-// CHECK:STDOUT: !195 = !{!194, !194, i64 0}
-// CHECK:STDOUT: !196 = !{!"_ZTS4AddA", !69, i64 0}
-// CHECK:STDOUT: !197 = !{!196, !69, i64 0}
-// CHECK:STDOUT: !198 = !{}
-// CHECK:STDOUT: !199 = !{i64 4}
+// CHECK:STDOUT: !185 = !DILocation(line: 12, column: 8, scope: !181)
+// CHECK:STDOUT: !186 = !{!182, !183}
+// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.f56f76d97f9aa575", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !199)
+// CHECK:STDOUT: !188 = !DILocalVariable(arg: 1, scope: !187, type: !7)
+// CHECK:STDOUT: !189 = !DILocalVariable(arg: 2, scope: !187, type: !7)
+// CHECK:STDOUT: !194 = !DILocation(line: 19, column: 3, scope: !187)
+// CHECK:STDOUT: !196 = !DILocation(line: 20, column: 10, scope: !187)
+// CHECK:STDOUT: !198 = !DILocation(line: 20, column: 3, scope: !187)
+// CHECK:STDOUT: !199 = !{!188, !189}
+// CHECK:STDOUT: !200 = !{!"p1 _ZTS4AddA", !63, i64 0}
+// CHECK:STDOUT: !201 = !{!200, !200, i64 0}
+// CHECK:STDOUT: !202 = !{!"_ZTS4AddA", !69, i64 0}
+// CHECK:STDOUT: !203 = !{!202, !69, i64 0}
+// CHECK:STDOUT: !204 = !{}
+// CHECK:STDOUT: !205 = !{i64 4}
 // CHECK:STDOUT:

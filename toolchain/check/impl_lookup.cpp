@@ -1378,16 +1378,25 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   // Consider a custom witness for core interfaces.
   // TODO: This needs to expand to more interfaces, and we might want to have
   // that dispatch in custom_witness.cpp instead of here.
-  bool used_custom_witness = false;
-  if (auto witness_inst_id = LookupCustomWitness(
-          context, loc_id, core_interface, query_self_const_id,
-          query_specific_interface, true)) {
-    if (witness_inst_id->has_value()) {
-      lookup_result = {.witness_id =
-                           context.constant_values().Get(*witness_inst_id)};
-      used_custom_witness = true;
+  //
+  // A fallback custom witness (`IsFallbackCustomWitness`) is the least specific
+  // candidate, and is considered only after the candidate `impl`s.
+  bool is_fallback_custom_witness =
+      IsFallbackCustomWitness(context, core_interface, query_self_const_id);
+  auto try_custom_witness = [&]() -> bool {
+    auto witness_inst_id =
+        LookupCustomWitness(context, loc_id, core_interface,
+                            query_self_const_id, query_specific_interface,
+                            /*build_witness=*/true);
+    if (!witness_inst_id || !witness_inst_id->has_value()) {
+      return false;
     }
-  }
+    lookup_result = {.witness_id =
+                         context.constant_values().Get(*witness_inst_id)};
+    return true;
+  };
+  bool used_custom_witness =
+      !is_fallback_custom_witness && try_custom_witness();
 
   // Only consider candidates when a custom witness didn't apply.
   if (!used_custom_witness) {
@@ -1413,6 +1422,19 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
                          .impl_loc_id = SemIR::LocId(impl.definition_id)};
         break;
       }
+    }
+    // An `impl` declared later that matches the query would be more specific
+    // than the fallback witness, and would change this result, so the query
+    // is poisoned.
+    bool used_fallback_custom_witness = is_fallback_custom_witness &&
+                                        !lookup_result.witness_id.has_value() &&
+                                        try_custom_witness();
+    if (used_fallback_custom_witness && query_is_concrete &&
+        mode != EvalImplLookupMode::RecheckPoisonedLookup) {
+      context.poisoned_concrete_impl_lookup_queries().push_back(
+          {.loc_id = loc_id,
+           .query = eval_query,
+           .witness_id = lookup_result.witness_id});
     }
   }
 

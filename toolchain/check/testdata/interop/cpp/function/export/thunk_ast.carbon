@@ -56,14 +56,14 @@ fn F(i: i32, wide: i64, narrow: i16, ptr: i32*, ref out: i32) -> i32 {
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:69:1, line:71:1> line:69:5 in thunk_with_args_and_return.carbon hidden G 'int (int, long long, short, int * _Nonnull, int &)' external-linkage
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:70:1, line:72:1> line:70:5 in thunk_with_args_and_return.carbon hidden G 'int (int, long long, short, int * _Nonnull, int &)' external-linkage
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:7, col:11> col:11 in thunk_with_args_and_return.carbon hidden used i 'int'
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:14, col:24> col:24 in thunk_with_args_and_return.carbon hidden used wide 'long long'
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:30, col:36> col:36 in thunk_with_args_and_return.carbon hidden used narrow 'short'
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:44, col:58> col:58 in thunk_with_args_and_return.carbon hidden used ptr 'int * _Nonnull':'int *'
 // CHECK:STDOUT: | |-ParmVarDecl {{0x[a-f0-9]+}} <col:63, col:68> col:68 in thunk_with_args_and_return.carbon hidden used out 'int &'
-// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:73, line:71:1>
-// CHECK:STDOUT: |   `-ReturnStmt {{0x[a-f0-9]+}} <line:70:3, col:45>
+// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:73, line:72:1>
+// CHECK:STDOUT: |   `-ReturnStmt {{0x[a-f0-9]+}} <line:71:3, col:45>
 // CHECK:STDOUT: |     `-CallExpr {{0x[a-f0-9]+}} <col:10, col:45> 'int'
 // CHECK:STDOUT: |       |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:10, col:18> 'int (*)(int, long, short, int * _Nonnull, int &)' <FunctionToPointerDecay>
 // CHECK:STDOUT: |       | `-DeclRefExpr {{0x[a-f0-9]+}} <col:10, col:18> 'int (int, long, short, int * _Nonnull, int &)' lvalue Function {{0x[a-f0-9]+}} 'F' 'int (int, long, short, int * _Nonnull, int &)'
@@ -78,7 +78,7 @@ fn F(i: i32, wide: i64, narrow: i16, ptr: i32*, ref out: i32) -> i32 {
 // CHECK:STDOUT: |       |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:37> 'int * _Nonnull':'int *' <LValueToRValue>
 // CHECK:STDOUT: |       | `-DeclRefExpr {{0x[a-f0-9]+}} <col:37> 'int * _Nonnull':'int *' lvalue ParmVar {{0x[a-f0-9]+}} 'ptr' 'int * _Nonnull':'int *'
 // CHECK:STDOUT: |       `-DeclRefExpr {{0x[a-f0-9]+}} <col:42> 'int' lvalue ParmVar {{0x[a-f0-9]+}} 'out' 'int &'
-// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:72:4> col:4 in thunk_with_args_and_return.carbon implicit thunk_with_args_and_return.carbon
+// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:73:4> col:4 in thunk_with_args_and_return.carbon implicit thunk_with_args_and_return.carbon
   wide;
   narrow;
   out = *ptr;

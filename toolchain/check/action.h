@@ -130,8 +130,8 @@ auto AddDependentActionInst(Context& context, LocT loc, InstT inst)
 // registered actions into a `DestroyTemporariesAction`. Every action so
 // registered has a splice in the body that dominates the places where its
 // cleanups are added. Does nothing for a type-valued result, outside a function
-// scope or a cleanup scope, outside a template's definition region, inside a
-// pack expansion, or while a delayed action is performed.
+// scope or a cleanup scope, outside a template's definition region, inside
+// a pack expansion expression or pattern, or during a delayed action.
 auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)
     -> void;

@@ -205,3 +205,101 @@ fn F(c: C) -> C {
   var d: C = c;
   return d;
 }
+
+// --- fail_bool_union_in_payload_dead.carbon
+library "[[@TEST_NAME]]";
+
+choice Flag { Set(on: bool), Unset }
+
+// `true` and `false` together cover the payload, so the third arm is dead.
+fn F(f: Flag) -> i32 {
+  match (f) {
+    case .Set(true) => { return 1; }
+    case .Set(false) => { return 2; }
+    // CHECK:STDERR:        ╭─┤ fail_bool_union_in_payload_dead.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │   match (f) {
+    // CHECK:STDERR:        ·          ┬
+    // CHECK:STDERR:        ·          ╰──┤ the prior arms together match every value the pattern can match
+    // CHECK:STDERR:        ·             │ [MatchCaseNeverMatchesPriorArms]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     case .Set(_: bool) => { return 3; }
+    // CHECK:STDERR:        ·     ┳━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is
+    // CHECK:STDERR:        ·        ┃        matched by a prior arm
+    // CHECK:STDERR:        ·        ┃        [MatchCaseNeverMatches]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    case .Set(_: bool) => { return 3; }
+    case .Unset => { return 4; }
+  }
+  return -1;
+}
+
+// --- fail_bool_union_in_tuple_dead_default.carbon
+library "[[@TEST_NAME]]";
+
+fn F(p: (u8, bool)) -> i32 {
+  match (p) {
+    case (_: u8, true) => { return 1; }
+    case (_: u8, false) => { return 2; }
+    // CHECK:STDERR:        ╭─┤ fail_bool_union_in_tuple_dead_default.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │   match (p) {
+    // CHECK:STDERR:        ·          ┬
+    // CHECK:STDERR:        ·          ╰──┤ the prior arms together match every value of `(u8, bool)`
+    // CHECK:STDERR:        ·             │ [MatchDefaultNeverMatchesPriorArms]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     default => { return 3; }
+    // CHECK:STDERR:        ·     ┳━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `default` arm never matches; every value of the scrutinee is
+    // CHECK:STDERR:        ·        ┃        matched by prior arms
+    // CHECK:STDERR:        ·        ┃        [MatchDefaultNeverMatches]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    default => { return 3; }
+  }
+  return -1;
+}
+
+// --- int_in_tuple_stays_open.carbon
+library "[[@TEST_NAME]]";
+
+// An integer position is never covered by constants, so a `default` after
+// them stays live, and a later arm with a binding there is useful.
+fn F(p: (bool, u8)) -> i32 {
+  match (p) {
+    case (true, 0) => { return 1; }
+    case (false, 0) => { return 2; }
+    // CHECK:STDERR:        ╭─┤ int_in_tuple_stays_open.carbon:[[@LINE+6]]:17
+    // CHECK:STDERR: ->     │     case (true, n: u8) => { return 3; }
+    // CHECK:STDERR:        ·                 ━━┳━━
+    // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `n` unused [UnusedBinding]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    case (true, n: u8) => { return 3; }
+    default => { return 4; }
+  }
+  return -1;
+}
+
+// --- fail_bool_union_nonexhaustive.carbon
+library "[[@TEST_NAME]]";
+
+choice Flag { Set(on: bool), Unset }
+
+// `.Set(false)` is not covered, so the match without `default` is
+// diagnosed.
+fn F(f: Flag) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_bool_union_nonexhaustive.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (f) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `Flag` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.Set`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  match (f) {
+    case .Set(true) => { return 1; }
+    case .Unset => { return 2; }
+  }
+  return -1;
+}

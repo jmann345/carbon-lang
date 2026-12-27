@@ -493,6 +493,10 @@ class Context {
       // The number of child slots following this node in preorder.
       // `Alternative`, `Tuple`, and `Struct` only; leaves have none.
       int32_t arity = 0;
+      // The number of alternatives of the position's choice type, so the
+      // usefulness analysis can tell when a set of alternatives covers the
+      // type. `Alternative` only; zero means unknown, never complete.
+      int32_t domain = 0;
     };
     // A `case` arm's whole usefulness key: the key tree in preorder. Never
     // empty when the arm has a key at all.

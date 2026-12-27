@@ -829,6 +829,13 @@ auto BuildMatchCaseUsefulnessKey(
   // `TuplePattern` is the alternative's slot list, not a `Tuple` position
   // of its own; the bare spelling has zero slots.
   if (alternative) {
+    int32_t domain = 0;
+    if (auto class_type = context.types().TryGetAsIfValid<SemIR::ClassType>(
+            context.types().GetUnqualifiedType(scrutinee_type_id))) {
+      domain = context.classes()
+                   .Get(class_type->class_id)
+                   .choice_alternatives.size();
+    }
     if (alternative->payload_pattern_id.has_value()) {
       if (alternative->payload_pattern_id != pattern_id) {
         // Defensive: the resolved alternative does not describe this
@@ -854,7 +861,8 @@ auto BuildMatchCaseUsefulnessKey(
       }
       key.push_back({.kind = Node::Kind::Alternative,
                      .index = alternative->index,
-                     .arity = static_cast<int32_t>(element_ids.size())});
+                     .arity = static_cast<int32_t>(element_ids.size()),
+                     .domain = domain});
       for (auto [element_id, type_inst_id] :
            llvm::reverse(llvm::zip_equal(element_ids, payload_type_inst_ids))) {
         worklist.push_back(
@@ -863,8 +871,9 @@ auto BuildMatchCaseUsefulnessKey(
                  context.types().GetTypeIdForTypeInstId(type_inst_id)});
       }
     } else {
-      key.push_back(
-          {.kind = Node::Kind::Alternative, .index = alternative->index});
+      key.push_back({.kind = Node::Kind::Alternative,
+                     .index = alternative->index,
+                     .domain = domain});
     }
   } else {
     worklist.push_back(

@@ -215,8 +215,8 @@ auto GetCallCleanupIndex(Context& context, SemIR::InstId id)
 }
 
 auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
-  return GetCallCleanupIndex(context, id).value_or(
-      context.insts().GetRawIndex(id));
+  return GetCallCleanupIndex(context, id)
+      .value_or(context.insts().GetRawIndex(id));
 }
 
 struct OrderedCleanup {

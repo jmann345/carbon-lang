@@ -78,10 +78,14 @@ class ConstantContext {
                : nullptr;
   }
 
-  // Returns a lowered vtable, or nullptr if this file can't use it.
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
     return file_context_->GetVtable(vtable_id, specific_id);
+  }
+
+  auto IsCppVtableOfOtherFile(SemIR::VtableId vtable_id) const -> bool {
+    return file_context_->IsCppVtableOfOtherFile(
+        sem_ir().vtables().Get(vtable_id));
   }
 
   // Returns a lowered type for the given type_id.
@@ -302,6 +306,11 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
       specifics.Get(inst.specific_id).definition_block_is_imported) {
     // The class isn't complete in this file, so we imported this constant but
     // didn't actually use it.
+    return nullptr;
+  }
+  if (context.IsCppVtableOfOtherFile(inst.vtable_id)) {
+    // `FileContext::GetConstant` declares this if it is used. It isn't a part
+    // of another constant: only a C++ constructor makes an object that has it.
     return nullptr;
   }
   return context.GetVtable(inst.vtable_id, inst.specific_id);

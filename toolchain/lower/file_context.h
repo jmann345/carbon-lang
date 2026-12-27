@@ -183,7 +183,6 @@ class FileContext {
 
   // Returns the vtable of a class, or of a specific of a generic class. If each
   // file that uses the vtable defines it, the first call adds the definition.
-  // Returns nullptr for a C++ vtable if there is no code generator for C++.
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant*;
 
@@ -203,6 +202,12 @@ class FileContext {
     auto* code_generator = context().cpp_code_generator();
     return code_generator && cpp_file() &&
            cpp_file()->code_generator() == code_generator;
+  }
+
+  // Returns whether only Clang can declare `vtable`, and it is in the C++ AST
+  // of another file.
+  auto IsCppVtableOfOtherFile(const SemIR::Vtable& vtable) -> bool {
+    return !vtable.carbon_native_vtable && !OwnsCppCodeGenerator();
   }
 
   auto inst_namer() -> const SemIR::InstNamer* { return inst_namer_; }
@@ -322,8 +327,7 @@ class FileContext {
 
   // Builds the declaration of a vtable, which should then be cached by the
   // caller, or returns an existing one if we've already lowered another
-  // declaration of the same vtable. Returns nullptr for a C++ vtable if there
-  // is no code generator for C++.
+  // declaration of the same vtable.
   auto BuildVtableDecl(const SemIR::Vtable& vtable,
                        SemIR::SpecificId specific_id) -> llvm::Constant*;
 

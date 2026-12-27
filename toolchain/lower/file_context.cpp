@@ -121,9 +121,10 @@ auto FileContext::PrepareToLower() -> void {
   }
 
   // Lower vtable declarations. The vtables that aren't owned by the file that
-  // defines the class are built when they are used.
+  // defines the class are built when they are used, and so are those that only
+  // Clang can declare, from the C++ AST of another file.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    if ((OwnsCppCodeGenerator() || vtable.carbon_native_vtable) &&
+    if (!IsCppVtableOfOtherFile(vtable) &&
         GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
       vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
@@ -245,6 +246,13 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
                               SemIR::InstId use_inst_id) -> llvm::Value* {
   auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
   auto* const_value = constants_.Get(const_inst_id);
+  if (!const_value) {
+    if (auto vtable_ptr =
+            sem_ir().insts().TryGetAs<SemIR::VtablePtr>(const_inst_id)) {
+      // `LowerConstants` leaves out the C++ vtables of other files.
+      return GetVtable(vtable_ptr->vtable_id, vtable_ptr->specific_id);
+    }
+  }
 
   // For value expressions and initializing expressions, the value produced by
   // a constant instruction is a value representation of the constant. For
@@ -1314,14 +1322,9 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
     auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->decl());
-    auto* code_generator = context().cpp_code_generator();
-    if (!code_generator) {
-      // This is a C++ vtable of another file, and this file has no C++.
-      return nullptr;
-    }
     // TODO: This code generator can be for the wrong AST if we're not using
     // --share-cpp-ast.
-    return code_generator->GetAddrOfVTable(
+    return context().cpp_code_generator()->GetAddrOfVTable(
         clang::BaseSubobject(cxx_record_decl,
                              clang::CharUnits::fromQuantity(0)),
         cxx_record_decl);

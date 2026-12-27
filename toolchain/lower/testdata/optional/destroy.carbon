@@ -150,7 +150,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ae7f8e1f06ca6100(ptr %t) #0 !dbg !91 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.26d1d7aad5a917e2"(ptr %t), !dbg !94
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.26d1d7aad5a917e2"(ptr %t), !dbg !94
 // CHECK:STDOUT:   call void @"_COp.af67b19ac2673c55:core.SubobjectDestroy.Core"(ptr %t), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !96
 // CHECK:STDOUT: }
@@ -174,7 +174,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.26d1d7aad5a917e2"(ptr %self) #0 !dbg !120 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.26d1d7aad5a917e2"(ptr %self) #0 !dbg !120 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !123
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !123
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !123
@@ -304,7 +304,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT: !117 = !DILocation(line: 161, column: 5, scope: !106)
 // CHECK:STDOUT: !118 = !DILocation(line: 162, column: 5, scope: !106)
 // CHECK:STDOUT: !119 = !{!107}
-// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.26d1d7aad5a917e2", scope: null, file: !35, line: 352, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !130)
+// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.26d1d7aad5a917e2", scope: null, file: !35, line: 352, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !130)
 // CHECK:STDOUT: !121 = !DILocalVariable(arg: 1, scope: !120, type: !7)
 // CHECK:STDOUT: !123 = !DILocation(line: 353, column: 9, scope: !120)
 // CHECK:STDOUT: !124 = !DILocation(line: 353, column: 8, scope: !120)

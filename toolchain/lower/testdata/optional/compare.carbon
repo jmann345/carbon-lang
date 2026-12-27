@@ -90,7 +90,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 true, !dbg !96
 // CHECK:STDOUT:
 // CHECK:STDOUT: 9:                                                ; preds = %5
-// CHECK:STDOUT:   %10 = call i1 @"_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %self, ptr %other), !dbg !99
+// CHECK:STDOUT:   %10 = call i1 @"_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %self, ptr %other), !dbg !99
 // CHECK:STDOUT:   ret i1 %10, !dbg !100
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -113,7 +113,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 false, !dbg !116
 // CHECK:STDOUT:
 // CHECK:STDOUT: 9:                                                ; preds = %5
-// CHECK:STDOUT:   %10 = call i1 @"_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %self, ptr %other), !dbg !119
+// CHECK:STDOUT:   %10 = call i1 @"_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %self, ptr %other), !dbg !119
 // CHECK:STDOUT:   ret i1 %10, !dbg !120
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -135,7 +135,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 true, !dbg !136
 // CHECK:STDOUT:
 // CHECK:STDOUT: 8:                                                ; preds = %4
-// CHECK:STDOUT:   %9 = call i1 @"_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !139
+// CHECK:STDOUT:   %9 = call i1 @"_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !139
 // CHECK:STDOUT:   ret i1 %9, !dbg !140
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -157,7 +157,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 false, !dbg !156
 // CHECK:STDOUT:
 // CHECK:STDOUT: 8:                                                ; preds = %4
-// CHECK:STDOUT:   %9 = call i1 @"_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !159
+// CHECK:STDOUT:   %9 = call i1 @"_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !159
 // CHECK:STDOUT:   ret i1 %9, !dbg !160
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -179,7 +179,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 true, !dbg !176
 // CHECK:STDOUT:
 // CHECK:STDOUT: 8:                                                ; preds = %4
-// CHECK:STDOUT:   %9 = call i1 @"_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !179
+// CHECK:STDOUT:   %9 = call i1 @"_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !179
 // CHECK:STDOUT:   ret i1 %9, !dbg !180
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -201,7 +201,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT:   ret i1 false, !dbg !196
 // CHECK:STDOUT:
 // CHECK:STDOUT: 8:                                                ; preds = %4
-// CHECK:STDOUT:   %9 = call i1 @"_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !199
+// CHECK:STDOUT:   %9 = call i1 @"_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %self, ptr %other), !dbg !199
 // CHECK:STDOUT:   ret i1 %9, !dbg !200
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -212,7 +212,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %a, ptr %b) #0 !dbg !211 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %a, ptr %b) #0 !dbg !211 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !218
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !218
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !219
@@ -222,7 +222,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %a, ptr %b) #0 !dbg !223 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe"(ptr %a, ptr %b) #0 !dbg !223 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !230
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !230
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !231
@@ -232,7 +232,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !235 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !235 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !242
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !242
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !243
@@ -242,7 +242,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !247 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !247 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !254
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !254
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !255
@@ -252,7 +252,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !259 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !259 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !266
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !266
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !267
@@ -262,7 +262,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !271 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c"(ptr %a, ptr %b) #0 !dbg !271 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !278
 // CHECK:STDOUT:   %1 = load i32, ptr %value, align 4, !dbg !278
 // CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !279
@@ -422,7 +422,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !208 = !DILocation(line: 38, column: 12, scope: !202)
 // CHECK:STDOUT: !209 = !DILocation(line: 38, column: 5, scope: !202)
 // CHECK:STDOUT: !210 = !{!203}
-// CHECK:STDOUT: !211 = distinct !DISubprogram(name: "PayloadEqual", linkageName: "_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe", scope: null, file: !79, line: 233, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !222)
+// CHECK:STDOUT: !211 = distinct !DISubprogram(name: "PayloadEqual", linkageName: "_CPayloadEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe", scope: null, file: !79, line: 233, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !222)
 // CHECK:STDOUT: !212 = !DILocalVariable(arg: 1, scope: !211, type: !7)
 // CHECK:STDOUT: !213 = !DILocalVariable(arg: 2, scope: !211, type: !7)
 // CHECK:STDOUT: !218 = !DILocation(line: 234, column: 13, scope: !211)
@@ -430,7 +430,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !220 = !DILocation(line: 234, column: 12, scope: !211)
 // CHECK:STDOUT: !221 = !DILocation(line: 234, column: 5, scope: !211)
 // CHECK:STDOUT: !222 = !{!212, !213}
-// CHECK:STDOUT: !223 = distinct !DISubprogram(name: "PayloadNotEqual", linkageName: "_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe", scope: null, file: !79, line: 236, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !234)
+// CHECK:STDOUT: !223 = distinct !DISubprogram(name: "PayloadNotEqual", linkageName: "_CPayloadNotEqual.DefaultOptionalStorage.ba9ae71f9ee993f1.68f9170c4cf15aab.Core:OptionalStorageEq.222eb21a0da466a7.Core.f45886beab2fecbe", scope: null, file: !79, line: 236, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !234)
 // CHECK:STDOUT: !224 = !DILocalVariable(arg: 1, scope: !223, type: !7)
 // CHECK:STDOUT: !225 = !DILocalVariable(arg: 2, scope: !223, type: !7)
 // CHECK:STDOUT: !230 = !DILocation(line: 237, column: 13, scope: !223)
@@ -438,7 +438,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !232 = !DILocation(line: 237, column: 12, scope: !223)
 // CHECK:STDOUT: !233 = !DILocation(line: 237, column: 5, scope: !223)
 // CHECK:STDOUT: !234 = !{!224, !225}
-// CHECK:STDOUT: !235 = distinct !DISubprogram(name: "PayloadLess", linkageName: "_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 263, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !246)
+// CHECK:STDOUT: !235 = distinct !DISubprogram(name: "PayloadLess", linkageName: "_CPayloadLess.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 263, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !246)
 // CHECK:STDOUT: !236 = !DILocalVariable(arg: 1, scope: !235, type: !7)
 // CHECK:STDOUT: !237 = !DILocalVariable(arg: 2, scope: !235, type: !7)
 // CHECK:STDOUT: !242 = !DILocation(line: 264, column: 13, scope: !235)
@@ -446,7 +446,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !244 = !DILocation(line: 264, column: 12, scope: !235)
 // CHECK:STDOUT: !245 = !DILocation(line: 264, column: 5, scope: !235)
 // CHECK:STDOUT: !246 = !{!236, !237}
-// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "PayloadLessOrEquivalent", linkageName: "_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 266, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !258)
+// CHECK:STDOUT: !247 = distinct !DISubprogram(name: "PayloadLessOrEquivalent", linkageName: "_CPayloadLessOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 266, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !258)
 // CHECK:STDOUT: !248 = !DILocalVariable(arg: 1, scope: !247, type: !7)
 // CHECK:STDOUT: !249 = !DILocalVariable(arg: 2, scope: !247, type: !7)
 // CHECK:STDOUT: !254 = !DILocation(line: 267, column: 13, scope: !247)
@@ -454,7 +454,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !256 = !DILocation(line: 267, column: 12, scope: !247)
 // CHECK:STDOUT: !257 = !DILocation(line: 267, column: 5, scope: !247)
 // CHECK:STDOUT: !258 = !{!248, !249}
-// CHECK:STDOUT: !259 = distinct !DISubprogram(name: "PayloadGreater", linkageName: "_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 269, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !270)
+// CHECK:STDOUT: !259 = distinct !DISubprogram(name: "PayloadGreater", linkageName: "_CPayloadGreater.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 269, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !270)
 // CHECK:STDOUT: !260 = !DILocalVariable(arg: 1, scope: !259, type: !7)
 // CHECK:STDOUT: !261 = !DILocalVariable(arg: 2, scope: !259, type: !7)
 // CHECK:STDOUT: !266 = !DILocation(line: 270, column: 13, scope: !259)
@@ -462,7 +462,7 @@ fn IsGe(a: Core.Optional(i32), b: Core.Optional(i32)) -> bool { return a >= b; }
 // CHECK:STDOUT: !268 = !DILocation(line: 270, column: 12, scope: !259)
 // CHECK:STDOUT: !269 = !DILocation(line: 270, column: 5, scope: !259)
 // CHECK:STDOUT: !270 = !{!260, !261}
-// CHECK:STDOUT: !271 = distinct !DISubprogram(name: "PayloadGreaterOrEquivalent", linkageName: "_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 272, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !282)
+// CHECK:STDOUT: !271 = distinct !DISubprogram(name: "PayloadGreaterOrEquivalent", linkageName: "_CPayloadGreaterOrEquivalent.DefaultOptionalStorage.0ad72bac8df3f492.68f9170c4cf15aab.Core:OptionalStorageOrdered.18dc60988d6b78d0.Core.ed8b7eda9dace28c", scope: null, file: !79, line: 272, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !282)
 // CHECK:STDOUT: !272 = !DILocalVariable(arg: 1, scope: !271, type: !7)
 // CHECK:STDOUT: !273 = !DILocalVariable(arg: 2, scope: !271, type: !7)
 // CHECK:STDOUT: !278 = !DILocation(line: 273, column: 13, scope: !271)

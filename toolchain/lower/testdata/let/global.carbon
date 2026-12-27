@@ -466,7 +466,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4594fdd5aff444a0(ptr %t) #0 !dbg !183 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !186
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %t), !dbg !186
 // CHECK:STDOUT:   ret void, !dbg !188
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -517,7 +517,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %self) #0 !dbg !228 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9"(ptr %self) #0 !dbg !228 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !231
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !231
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !231
@@ -697,7 +697,7 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: !225 = !DILocation(line: 168, column: 12, scope: !220)
 // CHECK:STDOUT: !226 = !DILocation(line: 168, column: 5, scope: !220)
 // CHECK:STDOUT: !227 = !{!221}
-// CHECK:STDOUT: !228 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 352, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !238)
+// CHECK:STDOUT: !228 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.f9b27ffdc70382a9", scope: null, file: !151, line: 352, type: !8, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !238)
 // CHECK:STDOUT: !229 = !DILocalVariable(arg: 1, scope: !228, type: !6)
 // CHECK:STDOUT: !231 = !DILocation(line: 353, column: 9, scope: !228)
 // CHECK:STDOUT: !232 = !DILocation(line: 353, column: 8, scope: !228)

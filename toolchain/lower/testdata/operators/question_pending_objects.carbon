@@ -247,7 +247,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b3b9d6c67eb74cca(ptr %t) #0 !dbg !81 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.e73fe3d5e3da6b68"(ptr %t), !dbg !84
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.e73fe3d5e3da6b68"(ptr %t), !dbg !84
 // CHECK:STDOUT:   ret void, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -299,7 +299,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.e73fe3d5e3da6b68"(ptr %self) #0 !dbg !135 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.e73fe3d5e3da6b68"(ptr %self) #0 !dbg !135 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !138
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !138
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !138
@@ -527,7 +527,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: !132 = !DILocation(line: 34, column: 5, scope: !128)
 // CHECK:STDOUT: !133 = !DILocation(line: 32, column: 1, scope: !128)
 // CHECK:STDOUT: !134 = !{!129}
-// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.e73fe3d5e3da6b68", scope: null, file: !90, line: 352, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !145)
+// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.e73fe3d5e3da6b68", scope: null, file: !90, line: 352, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !145)
 // CHECK:STDOUT: !136 = !DILocalVariable(arg: 1, scope: !135, type: !8)
 // CHECK:STDOUT: !138 = !DILocation(line: 353, column: 9, scope: !135)
 // CHECK:STDOUT: !139 = !DILocation(line: 353, column: 8, scope: !135)

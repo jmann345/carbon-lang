@@ -115,6 +115,13 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .prefix = '.'});
 
             MangleUnqualifiedName(os, class_info, class_type.specific_id);
+            // An out-of-line impl's lexical scope need not enclose Self.
+            if (sem_ir().name_scopes().GetPrivateLibrary(
+                    class_info.name_id, class_info.parent_scope_id,
+                    class_info.first_owning_decl_id)) {
+              os << ".";
+              MangleFingerprint(os, &sem_ir(), class_info.first_decl_id());
+            }
             break;
           }
           case SemIR::AutoType::Kind:

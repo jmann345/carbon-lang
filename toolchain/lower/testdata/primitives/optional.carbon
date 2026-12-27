@@ -259,13 +259,13 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.5a20a80c41c2ab4b(ptr %t) #0 !dbg !208 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.d019171404fe18f2"(ptr %t), !dbg !211
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.d019171404fe18f2"(ptr %t), !dbg !211
 // CHECK:STDOUT:   ret void, !dbg !213
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.06fc52976fad94e5(ptr %t) #0 !dbg !215 {
-// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.aa25305c681a8dd8"(ptr %t), !dbg !218
+// CHECK:STDOUT:   call void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.aa25305c681a8dd8"(ptr %t), !dbg !218
 // CHECK:STDOUT:   ret void, !dbg !220
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -317,7 +317,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.d019171404fe18f2"(ptr %self) #0 !dbg !283 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.d019171404fe18f2"(ptr %self) #0 !dbg !283 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !286
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !286
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !286
@@ -333,7 +333,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.aa25305c681a8dd8"(ptr %self) #0 !dbg !294 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.aa25305c681a8dd8"(ptr %self) #0 !dbg !294 {
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !297
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !297
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !297
@@ -606,7 +606,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !268 = !DILocalVariable(arg: 1, scope: !267, type: !7)
 // CHECK:STDOUT: !273 = !DILocation(line: 67, column: 5, scope: !267)
 // CHECK:STDOUT: !274 = !{!268}
-// CHECK:STDOUT: !283 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.d019171404fe18f2", scope: null, file: !81, line: 352, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !293)
+// CHECK:STDOUT: !283 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.d019171404fe18f2", scope: null, file: !81, line: 352, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !293)
 // CHECK:STDOUT: !284 = !DILocalVariable(arg: 1, scope: !283, type: !7)
 // CHECK:STDOUT: !286 = !DILocation(line: 353, column: 9, scope: !283)
 // CHECK:STDOUT: !287 = !DILocation(line: 353, column: 8, scope: !283)
@@ -615,7 +615,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !291 = !DILocation(line: 353, column: 5, scope: !283)
 // CHECK:STDOUT: !292 = !DILocation(line: 352, column: 3, scope: !283)
 // CHECK:STDOUT: !293 = !{!284}
-// CHECK:STDOUT: !294 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.Core:DestroyImpl.Core.aa25305c681a8dd8", scope: null, file: !81, line: 352, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !306)
+// CHECK:STDOUT: !294 = distinct !DISubprogram(name: "Op", linkageName: "_COp.DefaultOptionalStorage.535cb57531807375.68f9170c4cf15aab.Core:DestroyImpl.Core.aa25305c681a8dd8", scope: null, file: !81, line: 352, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !306)
 // CHECK:STDOUT: !295 = !DILocalVariable(arg: 1, scope: !294, type: !7)
 // CHECK:STDOUT: !297 = !DILocation(line: 353, column: 9, scope: !294)
 // CHECK:STDOUT: !298 = !DILocation(line: 353, column: 8, scope: !294)

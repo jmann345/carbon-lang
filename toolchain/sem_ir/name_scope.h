@@ -432,9 +432,9 @@ class NameScopeStore {
   auto GetScopeNameAndParent(NameScopeId scope_id) const
       -> std::pair<NameId, NameScopeId>;
 
-  // Returns the file that owns the private namespace member enclosing or
-  // naming this entity, or nullptr for a public identity. For a class, pass
-  // its declaration to check access in the defining file after import.
+  // Returns nullptr for a public identity. For a private namespace member
+  // or its contents, return this file, except that an imported class's
+  // declaration lets us find the defining library of that class.
   auto GetPrivateLibrary(NameId name_id, NameScopeId parent_scope_id,
                          InstId decl_id = InstId::None) const -> const File*;
 

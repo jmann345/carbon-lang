@@ -980,8 +980,8 @@ deliberations are archived in git history at commit `cb7821735`.
     2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
         (`interop/cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
-        `cpp_adapter_of_destructible_abstract_base`, `cpp_adapter_with_own_copy`,
-        `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_destructible_abstract_base`,
+        `cpp_adapter_with_own_copy`, `cpp_adapter_of_tuple_with_destructor`,
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.

@@ -663,10 +663,18 @@ auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
       auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
       if (fn && context.functions().Get(fn->function_id).evaluation_mode ==
                     SemIR::Function::EvaluationMode::MustEval) {
+        // Return storage belongs to the delayed conversion. It follows the
+        // splice to the temporary for this specific, so don't hide that
+        // splice inside a SpecificInst.
+        auto ranges = context.functions().Get(fn->function_id).call_param_ranges;
         llvm::SmallVector<SemIR::InstId> args;
         for (auto arg_id : context.inst_blocks().Get(call->args_id)) {
-          args.push_back(arg_id.has_value() ? add_specific_inst(arg_id)
-                                            : arg_id);
+          auto index = static_cast<int>(args.size());
+          if (arg_id.has_value() && (index < ranges.return_begin().index ||
+                                     index >= ranges.return_end().index)) {
+            arg_id = add_specific_inst(arg_id);
+          }
+          args.push_back(arg_id);
         }
         // A bound method already has its receiver in the argument list.
         auto callee_id = call->callee_id;
@@ -674,6 +682,8 @@ auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
                 context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
           callee_id = bound->function_decl_id;
         }
+        // If projection fails, keep the concrete musteval call. Lowering
+        // recognizes it as a constant and copies it into the return storage.
         return AddInst<SemIR::Call>(
             context, SemIR::LocId(inst_id),
             {.type_id = GetTypeOfInstInSpecific(context.sem_ir(), specific_id,

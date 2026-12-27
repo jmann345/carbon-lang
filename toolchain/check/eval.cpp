@@ -3384,6 +3384,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
                               .result_id = result_id};
   }
 
+  // Like TryEvalCall, re-entering SubstInst for nested calls and their
+  // enclosing parameters uses stack space proportional to the call depth.
   auto Subst(SemIR::InstId& id) -> SubstResult override {
     if (failed_) {
       return FullySubstituted;

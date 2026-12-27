@@ -580,8 +580,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r.var), !dbg !84
 // CHECK:STDOUT:   store i32 0, ptr %r.var, align 4, !dbg !84
-// CHECK:STDOUT:   %.loc20_17 = load i32, ptr %r.var, align 4, !dbg !85
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.bce8a5c8b034fb0b(ptr %.loc16_29.1.temp), !dbg !77
+// CHECK:STDOUT:   %.loc20_17 = load i32, ptr %r.var, align 4, !dbg !85
 // CHECK:STDOUT:   ret i32 %.loc20_17, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

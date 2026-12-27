@@ -61,9 +61,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CReturnedVar.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !48 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc27_38.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !50
-// CHECK:STDOUT:   %.loc27_38.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !50
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.7af.loc27_12, i64 8, i1 false), !dbg !51
+// CHECK:STDOUT:   %.loc27_38.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !51
+// CHECK:STDOUT:   %.loc27_38.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !51
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.7af.loc27_12, i64 8, i1 false), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -112,8 +112,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !46 = !DILocation(line: 23, column: 10, scope: !45)
 // CHECK:STDOUT: !47 = !DILocation(line: 23, column: 3, scope: !45)
 // CHECK:STDOUT: !48 = distinct !DISubprogram(name: "ReturnedVar", linkageName: "_CReturnedVar.Main", scope: null, file: !35, line: 26, type: !41, spFlags: DISPFlagDefinition, unit: !36)
-// CHECK:STDOUT: !50 = !DILocation(line: 27, column: 23, scope: !48)
-// CHECK:STDOUT: !51 = !DILocation(line: 27, column: 12, scope: !48)
+// CHECK:STDOUT: !50 = !DILocation(line: 27, column: 12, scope: !48)
+// CHECK:STDOUT: !51 = !DILocation(line: 27, column: 23, scope: !48)
 // CHECK:STDOUT: !54 = !DILocation(line: 28, column: 3, scope: !48)
 // CHECK:STDOUT: !55 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !35, line: 31, type: !38, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !58 = !DILocation(line: 32, column: 21, scope: !55)

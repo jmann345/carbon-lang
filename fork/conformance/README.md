@@ -317,9 +317,12 @@ when match semantics (workstream W4) and choice payloads (W5) land.
 ## Adding programs
 
 1.  Copy the bullet text exactly from the gap-analysis table.
-2.  Derive syntax from working code in the repository (`examples/advent2024/`,
-    `examples/*.carbon`, `toolchain/*/testdata/`,
-    `toolchain/install/install_test.py`) — never from design docs alone.
+2.  Take the syntax and the expected result from the design pages
+    (`docs/design/`). When the toolchain rejects a program that the design
+    allows, or gives another result, that is a `KNOWN-FAIL` and not a reason to
+    rewrite the program. Working code (`examples/`, `toolchain/*/testdata/`)
+    helps where the design is silent, has a `TODO`, is marked as provisional, or
+    is older than an accepted proposal that replaces it.
 3.  Keep one concept per program; make output observable by way of
     `Core.Print`/`Core.PrintChar`/exit codes (or `Cpp.std.cout` for interop
     programs).

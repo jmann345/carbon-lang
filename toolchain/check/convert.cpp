@@ -1313,11 +1313,13 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
   while (class_ref_id.has_value()) {
-    // The type of `ref_id` must be a class type.
+    // The type of `ref_id` must be a class type, possibly qualified, as for a
+    // `const` object.
     if (class_type_id == SemIR::ErrorInst::TypeId) {
       return SemIR::ErrorInst::InstId;
     }
-    auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+    auto class_type = context.types().GetAs<SemIR::ClassType>(
+        context.types().GetUnqualifiedType(class_type_id));
     auto& class_info = context.classes().Get(class_type.class_id);
 
     // Get the object representation.
@@ -1576,6 +1578,23 @@ static auto ConvertStructToStructOrClass(
           target.diagnose);
     } else {
       init_id = get_default(dest_field.name_id);
+      if (init_id.has_value() && init_id != SemIR::ErrorInst::InstId &&
+          target.is_initializer() && target.storage_id.has_value()) {
+        // The default is the constant value of the field's initializer.
+        // Initialize the field's storage from it, as the vptr is above, so that
+        // the class's initializer has an initializer for each field even when
+        // another field is not constant.
+        auto dest_field_type_id =
+            context.types().GetTypeIdForTypeInstId(dest_field_type_inst_id);
+        target.storage_access_block->InsertHere();
+        auto dest_id = MakeElementAccessInst<TargetAccessInstT>(
+            context, value_loc_id, target.storage_id, dest_field_type_id,
+            context, dest_field_index);
+        init_id = AddInst<SemIR::InPlaceInit>(context, value_loc_id,
+                                              {.type_id = dest_field_type_id,
+                                               .src_id = init_id,
+                                               .dest_id = dest_id});
+      }
     }
 
     if (init_id == SemIR::ErrorInst::InstId) {
@@ -3045,6 +3064,44 @@ static auto TryMakeValueAsRef(Context& context, SemIR::LocId loc_id,
   return SemIR::InstId::None;
 }
 
+// If `expr_id` is a bound method whose object is an initializing expression,
+// or a literal with initializing elements, returns a bound method of the same
+// function on a temporary holding that object, or on the literal's value.
+// Otherwise returns `expr_id`. In a template instantiation, the bound method is
+// the result of a `SpliceBlock`, which still computes the object.
+static auto MaterializeBoundMethodObject(Context& context,
+                                         SemIR::InstId expr_id)
+    -> SemIR::InstId {
+  auto bound_method_id = expr_id;
+  while (auto splice_block =
+             context.insts().TryGetAs<SemIR::SpliceBlock>(bound_method_id)) {
+    bound_method_id = splice_block->result_id;
+  }
+  auto bound_method =
+      context.insts().TryGetAs<SemIR::BoundMethod>(bound_method_id);
+  if (!bound_method) {
+    return expr_id;
+  }
+  auto category =
+      SemIR::GetExprCategory(context.sem_ir(), bound_method->object_id);
+  auto object_id = SemIR::InstId::None;
+  if (SemIR::IsInitializerCategory(category)) {
+    object_id =
+        MaterializeTemporary(context, SemIR::LocId(bound_method->object_id),
+                             bound_method->object_id);
+  } else if (category == SemIR::ExprCategory::Mixed) {
+    // A literal with initializing elements, as in `(F(), G()).(I.M)`.
+    object_id = ConvertToValueOrRefExpr(context, bound_method->object_id);
+  } else {
+    return expr_id;
+  }
+  return AddInst<SemIR::BoundMethod>(
+      context, SemIR::LocId(expr_id),
+      {.type_id = bound_method->type_id,
+       .object_id = object_id,
+       .function_decl_id = bound_method->function_decl_id});
+}
+
 // Returns the Core interface name to use for a given kind of conversion.
 static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
     -> CoreIdentifier {
@@ -3692,8 +3749,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                                  target_bundle.target_type_inst_id),
                              .storage_access_block = &target_block};
 
-  auto expr_id =
-      PerformBuiltinConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   expr_id = CheckRefBindingConversion(context, loc_id, action.inst_id, expr_id,
                                       target);
@@ -3716,8 +3773,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       .type_id = context.insts().Get(action.inst_id).type_id(),
       .storage_access_block = &target_block};
 
-  auto expr_id =
-      PerformCategoryConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;
 }
@@ -3733,8 +3790,8 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
                              .type_id = context.types().GetTypeIdForTypeInstId(
                                  action.target_type_inst_id)};
 
-  auto expr_id =
-      PerformBuiltinConversion(context, loc_id, action.inst_id, target);
+  auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformUserDefinedConversion(context, loc_id, expr_id, target);
   return PerformCategoryConversion(context, loc_id, expr_id, target);
 }
@@ -3814,6 +3871,13 @@ static auto ConversionNeedsCompleteTarget(Context& context,
 
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId {
+  // A bound method's object can be an initializing expression, which only a
+  // call consumes (see `PerformMemberAccess`). Any other use of the bound
+  // method, such as discarding it or putting it in a tuple, materializes the
+  // object, so that it is initialized and destroyed. The conversion actions
+  // that replay this in a template instantiation do the same.
+  expr_id = MaterializeBoundMethodObject(context, expr_id);
+
   auto& sem_ir = context.sem_ir();
   auto orig_expr_id = expr_id;
 
@@ -3982,6 +4046,57 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
           AddConvertActionIfDependent(context, loc_id, expr_id, target);
       splice_inst_id.has_value()) {
     return splice_inst_id;
+  }
+
+  // A conversion from `U` to `const T` that uses the prelude's
+  // `impl forall [T: type, U: ImplicitAs(T)] U as ImplicitAs(const T)`, whose
+  // `Convert` calls `U`'s `ImplicitAs(T)`, does that here: it converts to `T`
+  // through `U as ImplicitAs(T)` and then adds `const`. This keeps a
+  // conversion that only the compiler can evaluate, such as one from an
+  // integer literal, at the caller, where its operand is still a constant. An
+  // `as` or `unsafe as` conversion gets there through the prelude's blanket
+  // impls of `As(U)` from `ImplicitAs(U)` and of `UnsafeAs(U)` from `As(U)`.
+  // This is done only for a `T` that is passed by copy, where the value and the
+  // initializer are the same, so the impl's result is no different.
+  if (auto const_type =
+          context.types().TryGetAs<SemIR::ConstType>(target.type_id)) {
+    auto inner_type_id =
+        context.types().GetTypeIdForTypeInstId(const_type->inner_id);
+    auto value_type_id = context.insts().Get(expr_id).type_id();
+    auto uses_blanket = [&](CoreIdentifier interface_name) {
+      return IsOperatorImplCoreBlanket(context, loc_id, interface_name,
+                                       value_type_id, target.type_id);
+    };
+    // The impl lookups below can diagnose an incomplete source type, which the
+    // conversion after them would then diagnose again.
+    if (value_type_id != inner_type_id && value_type_id != target.type_id &&
+        context.types().IsComplete(value_type_id) &&
+        context.types().IsComplete(inner_type_id) &&
+        SemIR::ValueRepr::ForType(sem_ir, inner_type_id).kind ==
+            SemIR::ValueRepr::Copy &&
+        (target.kind != ConversionTarget::Kind::ExplicitUnsafeAs ||
+         uses_blanket(CoreIdentifier::UnsafeAs)) &&
+        (!target.is_explicit_as() || uses_blanket(CoreIdentifier::As)) &&
+        uses_blanket(CoreIdentifier::ImplicitAs)) {
+      auto inner_id = PerformUserDefinedConversion(
+          context, loc_id, expr_id,
+          {.kind = target.is_initializer()
+                       ? ConversionTarget::Kind::Initializing
+                       : ConversionTarget::Kind::Value,
+           .type_id = inner_type_id,
+           .diagnose = target.diagnose});
+      if (inner_id == SemIR::ErrorInst::InstId) {
+        return inner_id;
+      }
+      auto result_id = Convert(context, loc_id, inner_id, target);
+      if (result_id == SemIR::ErrorInst::InstId) {
+        return result_id;
+      }
+      return AddInst<SemIR::Converted>(context, loc_id,
+                                       {.type_id = target.type_id,
+                                        .original_id = orig_expr_id,
+                                        .result_id = result_id});
+    }
   }
 
   // If this is not a builtin conversion, try an `ImplicitAs` conversion.

@@ -234,10 +234,16 @@ auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
 auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
 
+// Returns whether `type_id` is a complete `choice` none of whose alternatives
+// has a payload: its object representation is only its discriminant, so it is
+// trivially copyable and trivially destructible, like a C++ enum.
+auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool;
+
 // The 0.1 choice-payload restriction: payload types must be trivially copyable
 // and trivially destructible. This accepts the scalar types for which that
 // property is structural — integer, float, bool, and pointer types, including
-// adapters over them such as `i32` — and rejects everything else; callers
+// adapters over them such as `i32` — and a choice without payloads
+// (`IsPayloadFreeChoice`), and rejects everything else; callers
 // diagnose. Deliberately conservative: relaxing it is recorded post-0.1 work,
 // and the match scrutinee gate relies on completed choices having only trivial
 // payloads (a type property, not a syntactic test). Checked at the choice

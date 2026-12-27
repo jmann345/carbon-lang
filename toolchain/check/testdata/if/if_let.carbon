@@ -2848,8 +2848,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %.loc21_38.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc21_38 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc21_38.2: %i32 = converted %int_1.loc21, %.loc21_38.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %Owner.Make.call: init %Owner to %.loc21_39.1 = call %Make.ref(%.loc21_38.2)
-// CHECK:STDOUT:   %.loc21_39.2: ref %Owner = temporary %.loc21_39.1, %Owner.Make.call
 // CHECK:STDOUT:   %Get.ref: %Owner.Get.type = name_ref Get, @Owner.%Owner.Get.decl [concrete = constants.%Owner.Get]
+// CHECK:STDOUT:   %.loc21_39.2: ref %Owner = temporary %.loc21_39.1, %Owner.Make.call
 // CHECK:STDOUT:   %Owner.Get.bound: <bound method> = bound_method %.loc21_39.2, %Get.ref
 // CHECK:STDOUT:   %.loc21_45.1: ref %OptInt = temporary_storage
 // CHECK:STDOUT:   %.loc21_39.3: %Owner = acquire_value %.loc21_39.2

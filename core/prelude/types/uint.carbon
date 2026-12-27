@@ -386,6 +386,31 @@ impl forall [N: IntLiteral, T: ImplicitAs(UInt(N))]
   fn Op(self: UInt(N), other: UInt(N)) -> UInt(N) = "int.right_shift";
 }
 
+// - A shift count of the other signedness. The result has the type of the
+//   shifted value (docs/design/expressions/bitwise.md, "Integer types"), which
+//   the impls above do not give when neither operand converts to the other's
+//   type, or when only the shifted value converts.
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    UInt(N) as LeftShiftWith(Int(M)) where .Result = UInt(N) {
+  fn Op(self: UInt(N), other: Int(M)) -> UInt(N) = "int.left_shift";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    UInt(N) as RightShiftWith(Int(M)) where .Result = UInt(N) {
+  fn Op(self: UInt(N), other: Int(M)) -> UInt(N) = "int.right_shift";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    Int(N) as LeftShiftWith(UInt(M)) where .Result = Int(N) {
+  fn Op(self: Int(N), other: UInt(M)) -> Int(N) = "int.left_shift";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    Int(N) as RightShiftWith(UInt(M)) where .Result = Int(N) {
+  fn Op(self: Int(N), other: UInt(M)) -> Int(N) = "int.right_shift";
+}
+
 // Compound assignments.
 
 impl forall [N: IntLiteral, U: ImplicitAs(UInt(N))]
@@ -438,6 +463,28 @@ impl forall [N: IntLiteral, U: ImplicitAs(UInt(N))]
   fn Op(ref self, other: Self) = "int.usub_assign";
 }
 
+
+// - A shift count of the other signedness.
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    UInt(N) as LeftShiftAssignWith(Int(M)) {
+  fn Op(ref self, other: Int(M)) = "int.left_shift_assign";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    UInt(N) as RightShiftAssignWith(Int(M)) {
+  fn Op(ref self, other: Int(M)) = "int.right_shift_assign";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    Int(N) as LeftShiftAssignWith(UInt(M)) {
+  fn Op(ref self, other: UInt(M)) = "int.left_shift_assign";
+}
+
+impl forall [N: IntLiteral, M: IntLiteral]
+    Int(N) as RightShiftAssignWith(UInt(M)) {
+  fn Op(ref self, other: UInt(M)) = "int.right_shift_assign";
+}
 
 // Increment and decrement.
 

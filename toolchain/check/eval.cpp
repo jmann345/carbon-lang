@@ -54,6 +54,7 @@
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
+#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -3372,12 +3373,18 @@ class ProjectCallResult final : public SubstInstCallbacks {
   auto TryBuild(SemIR::ConstantId value_id)
       -> std::optional<SemIR::SpliceBlock> {
     auto result_id = SubstInst(context(), trace_->return_id, *this);
-    auto type_id = context().insts().Get(call_id_).type_id();
+    const auto& ir = context().sem_ir();
+    auto type_id = ir.insts().Get(call_id_).type_id();
+    auto category = SemIR::GetExprCategory(ir, call_id_);
     if (failed_ || !used_argument_ ||
-        context().insts().Get(result_id).type_id() != type_id ||
-        context().constant_values().Get(result_id) != value_id ||
-        SemIR::GetExprCategory(context().sem_ir(), result_id) !=
-            SemIR::GetExprCategory(context().sem_ir(), call_id_)) {
+        ir.insts().Get(result_id).type_id() != type_id ||
+        ir.constant_values().Get(result_id) != value_id ||
+        SemIR::GetExprCategory(ir, result_id) != category ||
+        // A constant describes only the value. The replacement must initialize
+        // the same storage that the caller supplied, if any.
+        (SemIR::IsInitializerCategory(category) &&
+         SemIR::FindStorageArgForInitializer(ir, result_id) !=
+             SemIR::FindStorageArgForInitializer(ir, call_id_))) {
       return std::nullopt;
     }
     return SemIR::SpliceBlock{.type_id = type_id,
@@ -3406,6 +3413,13 @@ class ProjectCallResult final : public SubstInstCallbacks {
         id = binding->value_id;
       } else if (auto converted = inst.TryAs<SemIR::Converted>()) {
         id = converted->result_id;
+      } else if (auto splice = inst.TryAs<SemIR::SpliceBlock>();
+                 splice && splice->result_id.has_value()) {
+        // A nested call can forward its return slot through a splice. Follow
+        // the source reference past the evaluator's opaque storage value.
+        id = splice->result_id;
+      } else if (auto slot = inst.TryAs<SemIR::ReturnSlot>()) {
+        id = slot->storage_id;
       } else {
         break;
       }
@@ -3415,17 +3429,15 @@ class ProjectCallResult final : public SubstInstCallbacks {
     // particular the caller owns the storage denoted by an out parameter.
     if (auto param = inst.TryAs<SemIR::AnyParam>()) {
       auto index = static_cast<size_t>(param->index.index);
-      if (index < args_.size() && args_[index].has_value()) {
+      if (index >= args_.size() || !args_[index].has_value()) {
+        failed_ = true;
+      } else if (parent_) {
+        id = SubstInst(context(), args_[index], *parent_);
+        failed_ = parent_->failed_;
+      } else {
         id = args_[index];
-        if (parent_) {
-          id = SubstInst(context(), id, *parent_);
-          failed_ |= parent_->failed_;
-        } else {
-          used_argument_ |= !inst.Is<SemIR::OutParam>();
-        }
-        return FullySubstituted;
+        used_argument_ |= !inst.Is<SemIR::OutParam>();
       }
-      failed_ = true;
       return FullySubstituted;
     }
 
@@ -3434,7 +3446,7 @@ class ProjectCallResult final : public SubstInstCallbacks {
     if (inst.IsOneOf<SemIR::AddrOf, SemIR::AnyAggregateAccess,
                      SemIR::AnyAggregateInit, SemIR::AnyAggregateValue,
                      SemIR::InPlaceInit, SemIR::BoundMethod,
-                     SemIR::ValueOfInitializer>()) {
+                     SemIR::ValueOfInitializer, SemIR::AsCompatible>()) {
       return SubstOperandsSkipType;
     }
     if (auto call = inst.TryAs<SemIR::Call>()) {
@@ -3451,28 +3463,36 @@ class ProjectCallResult final : public SubstInstCallbacks {
         return FullySubstituted;
       }
       // A symbolic Copy.Op can select a primitive copy in this specific.
-      auto callee_id = call->callee_id;
-      if (auto value = GetValue(callee_id); value.is_concrete()) {
-        callee_id = context().constant_values().GetInstId(value);
-      }
-      auto callee = SemIR::GetCallee(context().sem_ir(), callee_id);
-      if (auto* fn = std::get_if<SemIR::CalleeFunction>(&callee)) {
-        const auto& function = context().functions().Get(fn->function_id);
-        if (function.GetBuiltinFunctionKind(context().sem_ir()) ==
-            SemIR::BuiltinFunctionKind::PrimitiveCopy) {
-          return SubstOperandsSkipType;
+      const auto& ir = context().sem_ir();
+      auto callee_id = GetValue(call->callee_id);
+      auto callee = SemIR::GetCallee(
+          ir, callee_id.has_value() ? callee_id : call->callee_id);
+      if (auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+          fn &&
+          ir.functions().Get(fn->function_id).GetBuiltinFunctionKind(ir) ==
+              SemIR::BuiltinFunctionKind::PrimitiveCopy) {
+        // A generic copy has a slot even if the specific returns by copy.
+        auto args = ir.inst_blocks().Get(call->args_id);
+        auto type_id =
+            SemIR::GetTypeOfInstInSpecific(ir, trace_->specific_id, id);
+        if (args.size() == 2 &&
+            SemIR::InitRepr::ForType(ir, type_id).IsCopyOfObjectRepr()) {
+          call->callee_id = SubstInst(context(), call->callee_id, *this);
+          call->args_id = context().inst_blocks().Add(
+              {SubstInst(context(), args.front(), *this)});
+          id = Rebuild(id, *call);
+          return FullySubstituted;
         }
+        return SubstOperandsSkipType;
       }
     }
-    auto const_id = GetValue(id);
-    if (const_id.is_concrete() && const_id != SemIR::ErrorInst::ConstantId &&
-        !SemIR::RefersToTemporary(
-            context().sem_ir(),
-            context().constant_values().GetInstId(const_id))) {
-      id = context().constant_values().GetInstId(const_id);
-      return FullySubstituted;
+    auto value_id = GetValue(id);
+    if (!value_id.has_value() || value_id == SemIR::ErrorInst::InstId ||
+        SemIR::RefersToTemporary(context().sem_ir(), value_id)) {
+      failed_ = true;
+    } else {
+      id = value_id;
     }
-    failed_ = true;
     return FullySubstituted;
   }
 
@@ -3486,15 +3506,13 @@ class ProjectCallResult final : public SubstInstCallbacks {
     }
     // InstStore::Get returns an unattached type. Ask for the type of
     // the original instruction in the specific that executed this call.
-    if (inst.type_id().is_symbolic()) {
-      auto type_id = SemIR::GetTypeOfInstInSpecific(context().sem_ir(),
-                                                    trace_->specific_id, id);
-      if (!type_id.is_concrete() || type_id == SemIR::ErrorInst::TypeId) {
-        failed_ = true;
-        return id;
-      }
-      inst.SetType(type_id);
+    auto type_id = SemIR::GetTypeOfInstInSpecific(context().sem_ir(),
+                                                  trace_->specific_id, id);
+    if (!type_id.is_concrete() || type_id == SemIR::ErrorInst::TypeId) {
+      failed_ = true;
+      return id;
     }
+    inst.SetType(type_id);
     // Destinations are not value operands. Redirect the initializations to the
     // return slot in the caller, including the slots for nested elements.
     if (auto init = inst.TryAs<SemIR::AnyAggregateInit>();
@@ -3519,15 +3537,16 @@ class ProjectCallResult final : public SubstInstCallbacks {
   }
 
  private:
-  auto GetValue(SemIR::InstId id) -> SemIR::ConstantId {
+  auto GetValue(SemIR::InstId id) -> SemIR::InstId {
     auto value = SemIR::GetConstantValueInSpecific(context().sem_ir(),
                                                    trace_->specific_id, id);
-    if (!value.is_constant()) {
-      if (auto local = trace_->locals.Lookup(id)) {
-        return local.value();
-      }
+    if (auto local = trace_->locals.Lookup(id);
+        local && (!value.has_value() || !value.is_constant())) {
+      value = local.value();
     }
-    return value;
+    return value.has_value() && value.is_concrete()
+               ? context().constant_values().GetInstId(value)
+               : SemIR::InstId::None;
   }
 
   SemIR::InstId call_id_;

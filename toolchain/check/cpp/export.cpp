@@ -2248,6 +2248,17 @@ static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
     return;
   }
 
+  // A builtin has no native symbol. Use the generated Carbon thunk's name
+  // to distinguish C++ callbacks for private builtins in different libraries.
+  if (!target.function.generic_id.has_value() &&
+      !thunk_function_decl->isCXXInstanceMember() &&
+      target.function.GetBuiltinFunctionKind(context.sem_ir()) !=
+          SemIR::BuiltinFunctionKind::None) {
+    auto* label = carbon_function_decl->getAttr<clang::AsmLabelAttr>();
+    thunk_function_decl->addAttr(clang::AsmLabelAttr::Create(
+        context.ast_context(), label->getLabel().str() + ":cpp_callback"));
+  }
+
   // Map the Carbon thunk to its C++ declaration, so that lowering can define
   // the thunk in the same LLVM function that Clang uses to call it.
   SemIR::ClangDeclSignature carbon_function_signature{

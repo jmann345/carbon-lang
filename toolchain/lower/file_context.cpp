@@ -75,6 +75,27 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
+// Find the C++ entry point for a Carbon function used from C++ or converted
+// to a C++ function pointer. The generated Carbon thunk has a different ABI.
+static auto GetCppCallback(const SemIR::File& sem_ir,
+                           const SemIR::Function& function)
+    -> clang::FunctionDecl* {
+  if (function.generic_id.has_value() ||
+      function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::CppThunk) {
+    return nullptr;
+  }
+  const auto* clang_decl = sem_ir.clang_decls().Lookup(function.first_decl_id());
+  if (!clang_decl || clang_decl->is_imported) {
+    return nullptr;
+  }
+  auto* decl = llvm::dyn_cast<clang::FunctionDecl>(clang_decl->decl());
+  if (!decl || !decl->isUsed() || decl->isCXXInstanceMember()) {
+    return nullptr;
+  }
+  return decl;
+}
+
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
@@ -91,6 +112,11 @@ auto FileContext::PrepareToLower() -> void {
       // The global constructor is only lowered when we generate its definition.
       // LLVM doesn't allow an internal linkage function to be undefined.
       continue;
+    }
+    // A builtin or a folded musteval call can have a C++ wrapper even
+    // though the function itself has no native declaration.
+    if (auto* decl = GetCppCallback(sem_ir(), function)) {
+      cpp_callbacks_.Insert(id, HandleReferencedCppFunction(decl));
     }
     if (function.evaluation_mode == SemIR::Function::EvaluationMode::MustEval) {
       // musteval functions are never lowered.
@@ -665,10 +691,6 @@ auto FileContext::GetOrCreateLLVMFunction(
                      "Specific functions cannot be C++ thunks");
         return GetCppThunkLLVMFunction(function_type_info,
                                        clang_decl->decl()->getAsFunction());
-      }
-      if (auto* decl = llvm::dyn_cast<clang::FunctionDecl>(clang_decl->decl());
-          decl && decl->isUsed() && !decl->isCXXInstanceMember()) {
-        cpp_callbacks_.Insert(function_id, HandleReferencedCppFunction(decl));
       }
     }
   }

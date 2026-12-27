@@ -1761,7 +1761,8 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
-static auto SetCppMethodAccess(Context& context, const SemIR::Function& function,
+static auto SetCppMethodAccess(Context& context,
+                               const SemIR::Function& function,
                                clang::FunctionDecl* method) -> void {
   // Carbon hides an `override fn` from lookup so that calls use the base
   // signature. Export its vtable thunk with the access of that signature.
@@ -1785,10 +1786,9 @@ static auto SetCppMethodAccess(Context& context, const SemIR::Function& function
   // TODO: Support exporting member functions whose parent scope is not a
   // class, such as a function in an `impl`.
   auto parent_scope_id = source->parent_scope_id;
-  CARBON_CHECK(
-      context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
-      "Parent scope of member function is non-class {0}",
-      context.name_scopes().GetInstIfValid(parent_scope_id).second);
+  CARBON_CHECK(context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+               "Parent scope of member function is non-class {0}",
+               context.name_scopes().GetInstIfValid(parent_scope_id).second);
   SetCppClassMemberAccess(context.name_scopes().Get(parent_scope_id),
                           source->name_id, method);
 }

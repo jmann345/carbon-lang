@@ -68,18 +68,25 @@ auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
                              SemIR::TypeId type_id) -> bool;
 
 // Returns true if a value of the given concrete, complete type contains,
-// anywhere in its object representation, a class covered by an `impl` of
-// `Core.Copy` that is declared outside package `Core` — the "user-provided
-// copy operation" half of the union field rule (docs/design/unions.md,
-// "Trivially destructible and trivially copyable types"). The prelude's own
+// anywhere in its object representation, a class that an `impl` of `Core.Copy`
+// copies which is declared outside package `Core` — the "user-provided copy
+// operation" half of the union field rule (docs/design/unions.md, "Trivially
+// destructible and trivially copyable types"). Impl lookup decides, and an
+// `impl` that follows and changes the answer is an error. The prelude's own
 // `Copy` impls are trusted as bitwise over trivially destructible shapes, so
 // `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
 // Non-class kinds answer false; the destructible half
 // (`IsTriviallyDestructible`) already rejects the kinds this walk does not
-// know. Consumer: the union field rule (`ComputeUnionObjectRepr`,
-// check/class.cpp).
+// know. Consumers: the union field rule (`ComputeUnionObjectRepr`,
+// check/class.cpp) and the way C++ passes an object
+// (`CarbonExternalASTSource::CompleteType`, check/cpp/generate_ast.cpp).
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool;
+
+// Returns the `impl` of `Core.Copy` that copies an object of the class, if it is
+// declared outside of package `Core`, or `None`.
+auto GetUserCopyImpl(Context& context, SemIR::LocId loc_id,
+                     SemIR::ClassType class_type) -> SemIR::ImplId;
 
 // Returns true if copying the bytes of an object of the given concrete,
 // complete type copies the object, and destroying the object does nothing: the

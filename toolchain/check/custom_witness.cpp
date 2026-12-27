@@ -664,134 +664,12 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
   }
 }
 
-// Returns true if the interface is the given core interface (such as
-// `Core.Destroy`) in the given (possibly imported) IR: the read-only, per-file
-// mirror of `GetCoreInterface` — the `core_interface` tag is assigned only to
-// interfaces declared in package Core (handle_interface.cpp) and propagates
-// through import (import_ref.cpp), and the Core-package parent-scope and
-// identifier checks match `GetCoreInterface`'s.
-static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
-                                  SemIR::InterfaceId interface_id,
-                                  SemIR::CoreInterface core_interface) -> bool {
-  if (!interface_id.has_value()) {
-    // An error occurred when type-checking the impl (the same skip
-    // `ImportImplFilter::IsRelevantImpl` applies).
-    return false;
-  }
-  const auto& interface = sem_ir.interfaces().Get(interface_id);
-  return interface.core_interface == core_interface &&
-         sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id) &&
-         interface.name_id.AsIdentifierId().has_value();
-}
-
 // Returns true if the given impl of `sem_ir` is declared in package `Core`. Any
 // file can hold impls of the prelude, as imports.
 static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
     -> bool {
   return SemIR::GetCanonicalFileAndInstId(&sem_ir, impl.first_decl_id())
              .first->package_id() == PackageNameId::Core;
-}
-
-// Returns true if a declared `impl` of the given core interface covers the
-// given class: an impl whose self is a `ClassType` of the same class —
-// concrete, or a symbolic specific of it (`impl forall [T] MyBox(T) as Copy`
-// covers a `MyBox(i32)` field; `impl as Destroy` inside `class Buf(T)` covers
-// `Buf(i32)`).
-//
-// With `outside_core_only`, impls declared in package `Core` do not count —
-// the package of the DECLARING file is the trust boundary of the union field
-// rule (docs/design/unions.md, "Trivially destructible and trivially copyable
-// types", 0.1 note): the prelude's `Copy` impls over trivially destructible
-// shapes are bitwise by construction, so only impls declared by the program
-// count as user-provided, bodied or builtin alike. Otherwise the prelude's
-// impls count too, such as the one through which `Core.Buf(T)` frees its
-// block. Walks two impl populations: the local store, where an impl that
-// import materialized here (its first declaration has an import source; its
-// `parent_scope_id` is `None`, so a scope-based test would misclassify it)
-// is skipped because its defining file classifies it in the imported leg; and
-// every imported IR's store, matched in place by canonical defining
-// declaration — read-only, materializing nothing (`ImportId` would add
-// `import_ref`s to every file that destroys a class).
-static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
-                              SemIR::CoreInterface core_interface,
-                              bool outside_core_only) -> bool {
-  const auto& class_info = context.classes().Get(class_type.class_id);
-
-  // The local store: impls declared in this file.
-  if (!outside_core_only ||
-      context.sem_ir().package_id() != PackageNameId::Core) {
-    for (auto [_, impl] : context.impls().enumerate()) {
-      if (!impl.interface.interface_id.has_value() ||
-          GetCoreInterface(context, impl.interface.interface_id) !=
-              core_interface) {
-        continue;
-      }
-      if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
-        // Materialized from an import; classified by its defining file below.
-        continue;
-      }
-      auto impl_self_const_id = context.constant_values().Get(impl.self_id);
-      if (!impl_self_const_id.has_value()) {
-        continue;
-      }
-      auto impl_self_class_type = context.insts().TryGetAs<SemIR::ClassType>(
-          context.constant_values().GetInstId(impl_self_const_id));
-      if (impl_self_class_type &&
-          impl_self_class_type->class_id == class_type.class_id) {
-        return true;
-      }
-    }
-  }
-
-  // The imported stores, matched in place. The queried class's canonical
-  // identity is its defining file and declaration.
-  if (!class_info.first_owning_decl_id.has_value()) {
-    // A class without an owning declaration cannot be named by an imported
-    // impl.
-    return false;
-  }
-  auto class_canonical = SemIR::GetCanonicalFileAndInstId(
-      &context.sem_ir(), class_info.first_owning_decl_id);
-  for (const auto& import_ir : context.import_irs().values()) {
-    // Skips the `Local` slot, whose impls are the local store above, and the
-    // slots without a file, such as `Cpp`; C++ code cannot declare an impl of
-    // a `Core` interface.
-    if (import_ir.sem_ir == nullptr || import_ir.sem_ir == &context.sem_ir()) {
-      continue;
-    }
-    const auto& import_sem_ir = *import_ir.sem_ir;
-    for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
-      if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
-                                 core_interface)) {
-        continue;
-      }
-      if (outside_core_only && IsDeclaredInCore(import_sem_ir, impl)) {
-        // The prelude's impls are inside the trust boundary.
-        continue;
-      }
-      auto impl_self_const_id =
-          import_sem_ir.constant_values().Get(impl.self_id);
-      if (!impl_self_const_id.has_value()) {
-        continue;
-      }
-      auto self_class_type = import_sem_ir.insts().TryGetAs<SemIR::ClassType>(
-          import_sem_ir.constant_values().GetInstId(impl_self_const_id));
-      if (!self_class_type) {
-        continue;
-      }
-      const auto& impl_class =
-          import_sem_ir.classes().Get(self_class_type->class_id);
-      if (!impl_class.first_owning_decl_id.has_value()) {
-        continue;
-      }
-      if (SemIR::GetCanonicalFileAndInstId(&import_sem_ir,
-                                           impl_class.first_owning_decl_id) ==
-          class_canonical) {
-        return true;
-      }
-    }
-  }
-  return false;
 }
 
 // If `type_id` is an aggregate that is not a class, adds the types of its parts
@@ -856,21 +734,17 @@ static auto GetAdaptedTypeOrObjectRepr(Context& context,
                                         class_type.specific_id);
 }
 
-// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
-// that is declared outside of package `Core`.
-static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
-                               SemIR::ClassType class_type) -> bool {
-  // Most classes have no such impl, and need no lookup.
-  if (!HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
-                         /*outside_core_only=*/true)) {
-    return false;
+auto GetUserCopyImpl(Context& context, SemIR::LocId loc_id,
+                     SemIR::ClassType class_type) -> SemIR::ImplId {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::Copy).has_value()) {
+    // Without the interface of the prelude, there is no such `impl`.
+    return SemIR::ImplId::None;
   }
-
-  // The impl can be for another specific of the class.
   auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
   if (!copy_id.has_value()) {
-    return false;
+    return SemIR::ImplId::None;
   }
+  context.inst_block_stack().Push();
   auto witnesses_id = LookupImplWitness(
       context, loc_id,
       context.types().GetConstantId(
@@ -878,19 +752,36 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
       GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
           .AsConstantId(),
       /*diagnose=*/false);
+  context.inst_block_stack().PopAndDiscard();
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return false;
+    return SemIR::ImplId::None;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
       context.constant_values().GetConstantInstId(
           context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
   if (!witness) {
-    return false;
+    return SemIR::ImplId::None;
   }
   auto impl_id = context.insts()
                      .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
                      .impl_id;
-  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+  return IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id))
+             ? SemIR::ImplId::None
+             : impl_id;
+}
+
+// Returns whether an `impl` that is declared outside of package `Core` copies an
+// object of the class. If not, an `impl` that follows is an error.
+static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::ClassType class_type) -> bool {
+  if (GetUserCopyImpl(context, loc_id, class_type).has_value()) {
+    return true;
+  }
+  context.uses_without_copy_impl().push_back(
+      {.loc_id = loc_id,
+       .class_type = class_type,
+       .num_impls = context.impls().size()});
+  return false;
 }
 
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,

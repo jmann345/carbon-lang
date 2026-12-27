@@ -407,3 +407,57 @@ impl C as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.7(%self.param: ref %IntOrBytes) = "no_op";
 // CHECK:STDOUT:
+
+// --- fail_copy_impl_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+
+union HasC {
+  var c: C;
+  var word: i32;
+}
+
+impl C as Core.Copy { fn Op(self) -> Self; }
+
+// --- fail_blanket_copy_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface Copied {}
+class C { var n: i32; }
+impl C as Copied {}
+impl forall [T: Copied] T as Core.Copy { fn Op(self) -> Self; }
+
+union HasC {
+  var c: C;
+  var word: i32;
+}
+
+// --- fail_todo_copy_impl_requires_later_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface Copied {}
+class C { var n: i32; }
+class Box(T: type) { var p: T*; }
+impl forall [T: Copied] Box(T) as Core.Copy { fn Op(self) -> Self; }
+
+union HasBox {
+  var box: Box(C);
+  var word: i32;
+}
+
+impl C as Copied {}
+
+// --- fail_todo_copy_impl_requires_later_class.carbon
+library "[[@TEST_NAME]]";
+
+class C;
+class Box(T: type) { var p: T*; }
+impl forall [T: Core.Destroy] Box(T) as Core.Copy { fn Op(self) -> Self; }
+
+union HasBox {
+  var box: Box(C);
+  var word: i32;
+}
+
+class C { var n: i32; }

@@ -13,6 +13,7 @@
 #include "clang/Sema/Sema.h"
 #include "common/growing_range.h"
 #include "common/pretty_stack_trace_function.h"
+#include "common/set.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/VirtualFileSystem.h"
@@ -21,6 +22,7 @@
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
@@ -615,6 +617,62 @@ auto CheckUnit::CheckRequiredDefinitions() -> bool {
   return new_resolution_occurred;
 }
 
+auto CheckUnit::DiagnoseLateImpl(
+    SemIR::LocId loc_id, SemIR::InstId self_inst_id,
+    SemIR::SpecificInterfaceId specific_interface_id, SemIR::ImplId bad_impl_id,
+    SemIR::ImplId prev_impl_id) -> void {
+  CARBON_DIAGNOSTIC(PoisonedImplLookupConcreteResult, Error,
+                    "found `impl` that would change the result of an earlier "
+                    "use of `{0} as {1}`",
+                    InstIdAsRawType, SpecificInterfaceIdAsRawType);
+  CARBON_DIAGNOSTIC_LABEL(
+      PoisonedImplLookupConcreteResultNoteBadImpl,
+      "the use would select the `impl` here but it was not found yet");
+  auto builder = emitter_.Build(loc_id, PoisonedImplLookupConcreteResult,
+                                self_inst_id, specific_interface_id);
+  builder.Attach(context_.impls().Get(bad_impl_id).first_decl_id(),
+                 PoisonedImplLookupConcreteResultNoteBadImpl);
+  if (prev_impl_id.has_value()) {
+    CARBON_DIAGNOSTIC_LABEL(PoisonedImplLookupConcreteResultNotePreviousImpl,
+                            "the use had selected the `impl` here");
+    builder.Attach(context_.impls().Get(prev_impl_id).first_decl_id(),
+                   PoisonedImplLookupConcreteResultNotePreviousImpl);
+  }
+  builder.Emit();
+}
+
+auto CheckUnit::CheckUsesWithoutCopyImpl() -> void {
+  // As in `CheckPoisonedConcreteImplLookupQueries`.
+  context_.inst_block_stack().Push();
+  auto uses = std::exchange(context_.uses_without_copy_impl(), {});
+  Set<SemIR::TypeId> diagnosed;
+  for (auto [loc_id, class_type, num_impls] : uses) {
+    auto impl_id = GetUserCopyImpl(context_, loc_id, class_type);
+    if (!impl_id.has_value()) {
+      continue;
+    }
+    // One error for each class is enough.
+    auto type_id =
+        GetClassType(context_, class_type.class_id, class_type.specific_id);
+    if (!diagnosed.Insert(type_id).is_inserted()) {
+      continue;
+    }
+    if (static_cast<size_t>(context_.impls().GetRawIndex(impl_id)) <
+        num_impls) {
+      // The `impl` is not late, but something that it requires is.
+      context_.TODO(loc_id,
+                    "use of a class before all that its `Core.Copy` impl "
+                    "requires");
+      continue;
+    }
+    DiagnoseLateImpl(loc_id, context_.types().GetTypeInstId(type_id),
+                     context_.specific_interfaces().Add(
+                         context_.impls().Get(impl_id).interface),
+                     impl_id, /*prev_impl_id=*/SemIR::ImplId::None);
+  }
+  context_.inst_block_stack().PopAndDiscard();
+}
+
 auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
   // Impl lookup can generate instructions (via deduce) which we don't use, as
   // we're only generating diagnostics here, so we catch and discard them.
@@ -655,29 +713,10 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
       auto prev_impl_id = witness_to_impl_id(poison.witness_id);
       CARBON_CHECK(prev_impl_id.has_value(),
                    "previous implementation should always have a value");
-      const auto& prev_impl = context_.impls().Get(prev_impl_id);
       if (bad_impl_id.has_value()) {
-        const auto& bad_impl = context_.impls().Get(bad_impl_id);
-        CARBON_DIAGNOSTIC(
-            PoisonedImplLookupConcreteResult, Error,
-            "found `impl` that would change the result of an earlier "
-            "use of `{0} as {1}`",
-            InstIdAsRawType, SpecificInterfaceIdAsRawType);
-        CARBON_DIAGNOSTIC_LABEL(
-            PoisonedImplLookupConcreteResultNoteBadImpl,
-            "the use would select the `impl` here but it was not found yet");
-        CARBON_DIAGNOSTIC_LABEL(
-            PoisonedImplLookupConcreteResultNotePreviousImpl,
-            "the use had selected the `impl` here");
-        emitter_
-            .Build(poison.loc_id, PoisonedImplLookupConcreteResult,
-                   poison.query.query_self_inst_id,
-                   poison.query.query_specific_interface_id)
-            .Attach(bad_impl.first_decl_id(),
-                    PoisonedImplLookupConcreteResultNoteBadImpl)
-            .Attach(prev_impl.first_decl_id(),
-                    PoisonedImplLookupConcreteResultNotePreviousImpl)
-            .Emit();
+        DiagnoseLateImpl(poison.loc_id, poison.query.query_self_inst_id,
+                         poison.query.query_specific_interface_id, bad_impl_id,
+                         prev_impl_id);
       } else {
         CARBON_DIAGNOSTIC(
             PoisonedImplLookupCustomResult, Error,
@@ -692,7 +731,7 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
             .Build(poison.loc_id, PoisonedImplLookupCustomResult,
                    poison.query.query_self_inst_id,
                    poison.query.query_specific_interface_id)
-            .Attach(prev_impl.first_decl_id(),
+            .Attach(context_.impls().Get(prev_impl_id).first_decl_id(),
                     PoisonedImplLookupCustomResultNoteBadImpl)
             .Emit();
       }
@@ -749,6 +788,7 @@ auto CheckUnit::FinishRun() -> void {
 
   CheckRequiredDeclarations();
   CheckPoisonedConcreteImplLookupQueries();
+  CheckUsesWithoutCopyImpl();
   CheckImpls();
 
   // Disconnects AST generation from the context before popping the file-level

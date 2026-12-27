@@ -951,7 +951,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   // C++ passes and returns an object in registers, or as bytes on the stack,
   // only if that can't matter to it: it consists of scalars and pointers, and
-  // nothing destroys it. Any other object goes by address, which is always
+  // no `impl` copies or destroys it. Any other object goes by address, which is always
   // right, because both sides of a call ask the same question here.
   //
   // This is not the whole rule of the C++ ABI, which also asks what the copy
@@ -959,13 +959,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // need any member of any class. So a class whose C++ field is trivial to copy
   // goes by address too, and a class with a copy constructor in Carbon, a
   // function `fn C(ref other: Self)`, can go in registers.
-  //
-  // TODO: So can a class with a `Core.Copy` impl. Send it by address once an
-  // impl of `Core.Copy` that follows this question is an error, as one of
-  // `Core.DestroyImpl` is. Until then, the file with the class could say here
-  // that there is no impl, and another file that there is one.
   class_decl->setArgPassingRestrictions(
-      IsTriviallyDestructible(*context_, loc_id, class_type_id)
+      IsTriviallyDestructible(*context_, loc_id, class_type_id) &&
+              !HasNonTrivialUserCopyImpl(*context_, loc_id, class_type_id)
           ? clang::RecordArgPassingKind::CanPassInRegs
           : clang::RecordArgPassingKind::CannotPassInRegs);
 

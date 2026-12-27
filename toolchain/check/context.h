@@ -616,6 +616,18 @@ class Context {
     return poisoned_concrete_impl_lookup_queries_;
   }
 
+  // A decision that relies on a class without an `impl` of `Core.Copy`, such as
+  // how C++ passes its objects.
+  struct UseWithoutCopyImpl {
+    SemIR::LocId loc_id;
+    SemIR::ClassType class_type;
+    // The number of impls that the file had then.
+    size_t num_impls;
+  };
+  auto uses_without_copy_impl() -> llvm::SmallVector<UseWithoutCopyImpl>& {
+    return uses_without_copy_impl_;
+  }
+
   // A stack that tracks constraints from a `where` expression being checked.
   // The back of the stack is the currently checked `where` expression.
   struct WhereStackEntry {
@@ -1078,6 +1090,9 @@ class Context {
   // results at the end of the file. Any difference is diagnosed.
   llvm::SmallVector<PoisonedConcreteImplLookupQuery>
       poisoned_concrete_impl_lookup_queries_;
+
+  // Used to diagnose an `impl` of `Core.Copy` that follows such a use.
+  llvm::SmallVector<UseWithoutCopyImpl> uses_without_copy_impl_;
 
   // Tracks information about constraints in the current `where` expression
   // being checked so that they can be used by later constraints.

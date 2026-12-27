@@ -189,6 +189,17 @@ class CheckUnit {
   // same witnesses.
   auto CheckPoisonedConcreteImplLookupQueries() -> void;
 
+  // Diagnose an `impl` of `Core.Copy` that follows a use of the class which
+  // relies on having none.
+  auto CheckUsesWithoutCopyImpl() -> void;
+
+  // Diagnose that `bad_impl_id` changes the result of the use at `loc_id`, which
+  // selected `prev_impl_id`, or none.
+  auto DiagnoseLateImpl(SemIR::LocId loc_id, SemIR::InstId self_inst_id,
+                        SemIR::SpecificInterfaceId specific_interface_id,
+                        SemIR::ImplId bad_impl_id, SemIR::ImplId prev_impl_id)
+      -> void;
+
   // Look for `impl` declarations that are invalid.
   auto CheckImpls() -> void;
 

@@ -200,9 +200,11 @@ static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
 static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
                               SemIR::FunctionId signature_id,
                               SemIR::SpecificId signature_specific_id,
-                              SemIR::FunctionId callee_id)
+                              SemIR::FunctionId callee_id, bool build_generic)
     -> std::pair<SemIR::FunctionId, SemIR::InstId> {
-  StartGenericDecl(context);
+  if (build_generic) {
+    StartGenericDecl(context);
+  }
 
   const auto& signature = context.functions().Get(signature_id);
 
@@ -231,7 +233,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
   // Create the `FunctionDecl` instruction.
   auto& callee = context.functions().Get(callee_id);
   auto [decl_id, function_id] = MakeFunctionDecl(
-      context, loc_id, decl_block_id, /*build_generic=*/true,
+      context, loc_id, decl_block_id, build_generic,
       /*is_definition=*/true,
       SemIR::Function{
           {
@@ -593,9 +595,23 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   // that would fail. Diagnostics emitted while building the thunk aren't
   // meaningful to users, because they point to errors in code that the user
   // didn't write (and doesn't have a correct location).
-  auto [function_id, thunk_inst_id] =
-      CloneFunctionDecl(context, SemIR::LocId(callee_id), signature_id,
-                        signature_specific_id, callee.function_id);
+  // A thunk whose signature and callee depend on no generic parameter is
+  // concrete, though it may be built in a generic, such as for a witness of a
+  // concrete type that a generic function looks up. That witness is cached
+  // and used by concrete code too, so the thunk is not made generic over the
+  // enclosing generic's parameters.
+  bool build_generic =
+      !context.constant_values().Get(callee_id).is_concrete() ||
+      (signature_specific_id.has_value() &&
+       llvm::any_of(
+           context.inst_blocks().Get(
+               context.specifics().Get(signature_specific_id).args_id),
+           [&](SemIR::InstId arg_id) {
+             return !context.constant_values().Get(arg_id).is_concrete();
+           }));
+  auto [function_id, thunk_inst_id] = CloneFunctionDecl(
+      context, SemIR::LocId(callee_id), signature_id, signature_specific_id,
+      callee.function_id, build_generic);
 
   auto thunk_id = context.sem_ir().thunks().Add(
       {.callee_id = callee_id,

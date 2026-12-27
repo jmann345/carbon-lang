@@ -5264,10 +5264,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.import_name_scopes().Get(inst.name_scope_id);
   // A package from a different file becomes a child of the package here, as it
   // would be if it were imported.
+  bool is_package = resolver.import_name_scopes().IsPackage(inst.name_scope_id);
   auto parent_scope_id =
-      resolver.import_name_scopes().IsPackage(inst.name_scope_id)
-          ? SemIR::NameScopeId::Package
-          : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
+      is_package ? SemIR::NameScopeId::Package
+                 : GetLocalNameScopeId(resolver, name_scope.parent_scope_id());
 
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
@@ -5285,9 +5285,18 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.local_name_scopes().Add(inst_id, name_id, parent_scope_id);
   auto& local_scope =
       resolver.local_name_scopes().Get(namespace_decl.name_scope_id);
-  // Namespaces from this package are eagerly imported, so anything we load here
-  // must be a closed import.
-  local_scope.set_is_closed_import(true);
+  // Namespaces from this package are eagerly imported from the libraries that
+  // this file imports, so a namespace loaded here is a closed import: a
+  // package, or a namespace in one. A namespace of this package that only an
+  // indirectly imported library declares is the exception. It is loaded here
+  // too, as a child of this package, and is not a package, so it is not a
+  // closed import: that would make it look like an imported package to
+  // `IsPackage` and to mangling, which would then leave out the name of this
+  // package. A namespace nested in it keeps the flag; nothing finds these
+  // scopes by name lookup, and only a child of this package can look like a
+  // package.
+  local_scope.set_is_closed_import(
+      is_package || parent_scope_id != SemIR::NameScopeId::Package);
 
   // If this was a C++ namespace, connect it to the corresponding C++
   // declaration in this file.

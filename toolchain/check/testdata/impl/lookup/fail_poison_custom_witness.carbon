@@ -45,7 +45,7 @@ interface TrivialDestroyImpl {}
 
 fn SelfDestruct[T: DestroyImpl](unused ref t: T) {}
 
-// --- fail_poison_custom_witness.carbon
+// --- cpp_witness_preferred_over_impl.carbon
 
 library "[[@TEST_NAME]]";
 import Core library "destroy";
@@ -59,12 +59,33 @@ struct A {
 };
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_poison_custom_witness.carbon:[[@LINE+15]]:1
-// CHECK:STDERR: ->     │ class B {
-// CHECK:STDERR:        · ┳━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: found `impl` for Cpp.A as SubobjectDestroy, which has a custom
-// CHECK:STDERR:        ·    ┃        witness
-// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupCustomResult]
+class B {
+  extend base: Cpp.A;
+  override fn f(unused self, unused x: Cpp.X) {}
+}
+
+inline Cpp '''
+Carbon::B b;
+''';
+
+// --- fail_cpp_class_completed_later.carbon
+
+library "[[@TEST_NAME]]";
+import Core library "destroy";
+import Cpp;
+
+inline Cpp '''
+struct A;
+''';
+
+fn F[T: Core.SubobjectDestroy](unused p: T*) {}
+
+// CHECK:STDERR:        ╭─┤ fail_cpp_class_completed_later.carbon:[[@LINE+15]]:19
+// CHECK:STDERR: ->     │ fn G(p: Cpp.A*) { F(p); }
+// CHECK:STDERR:        ·                   ┳━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found `impl` for Cpp.A as SubobjectDestroy, which
+// CHECK:STDERR:        ·                      ┃        has a custom witness
+// CHECK:STDERR:        ·                      ┃        [PoisonedImplLookupCustomResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ destroy.carbon
 // CHECK:STDERR:        │ impl forall [T: type] T as SubobjectDestroy {
@@ -74,11 +95,8 @@ struct A {
 // CHECK:STDERR:        ·    │ [PoisonedImplLookupCustomResultNoteBadImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-class B {
-  extend base: Cpp.A;
-  override fn f(unused self, unused x: Cpp.X) {}
-}
+fn G(p: Cpp.A*) { F(p); }
 
 inline Cpp '''
-Carbon::B b;
+struct A { ~A() {} };
 ''';

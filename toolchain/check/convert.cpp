@@ -22,6 +22,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -2480,6 +2481,10 @@ static auto DiagnoseConversionFailureToConstraintValue(
   }
 }
 
+static auto PerformCopy(Context& context, SemIR::LocId loc_id,
+                        SemIR::InstId expr_id, const ConversionTarget& target)
+    -> SemIR::InstId;
+
 static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId value_id,
                                      ConversionTarget target) -> SemIR::InstId {
@@ -2709,6 +2714,31 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // this conversion due to the change in qualifiers and/or the expression
         // category.
       }
+    }
+  }
+
+  // Initializing from a struct or tuple value of the same type copies it. When
+  // an `impl` of `Core.Copy` that the program declares for the type copies it,
+  // that `impl` is more specific than the field-wise copy below, so it is used
+  // (docs/design/generics/details.md, "Lookup resolution and specialization").
+  // For a symbolic type, the `impl` is chosen for each specific, so the copy
+  // calls `Core.Copy.Op`, which is the field-wise copy in a specific that no
+  // such `impl` matches. A struct or tuple literal makes a new value and copies
+  // nothing.
+  if (value_type_id == target.type_id && target.is_initializer() &&
+      !sem_ir.insts().IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
+          value_id)) {
+    auto category = SemIR::GetExprCategory(sem_ir, value_id);
+    if ((category == SemIR::ExprCategory::Value ||
+         category == SemIR::ExprCategory::DurableRef ||
+         category == SemIR::ExprCategory::EphemeralRef) &&
+        IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
+      auto copy_id = PerformCopy(context, loc_id, value_id, target);
+      // An ill-formed `Op` was diagnosed at the `impl`.
+      if (sem_ir.insts().Get(copy_id).type_id() != target.type_id) {
+        return SemIR::ErrorInst::InstId;
+      }
+      return copy_id;
     }
   }
 
@@ -3233,9 +3263,8 @@ static auto CheckRefBindingConversion(Context& context, SemIR::LocId loc_id,
 
   // TODO: Don't allow passing a copy of a pointer variable to a C++ function
   // that takes a reference to a pointer that can be null: what the function
-  // writes there is lost. The importer can't tell yet whether the declaration
-  // says `int*&`, or whether Clang deduced that for a forwarding reference
-  // `T&&` from this argument, which loses that the pointer is never null.
+  // writes there is lost. Forwarding references that lost non-nullability
+  // during deduction are handled separately in caller pattern matching.
   auto pointer_id = is_ref() ? expr_id : source_id;
   auto target_class =
       context.types().TryGetAs<SemIR::ClassType>(target.type_id);
@@ -4272,11 +4301,11 @@ auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
       "Return argument provided for a callee with no return parameter");
 
   const auto* clang_decl = context.clang_decls().Lookup(callee.first_decl_id());
-  bool is_cpp_callee = clang_decl && clang_decl->is_imported;
-  return CallerPatternMatch(context, loc_id, callee_specific_id,
-                            callee.self_param_id, callee.param_patterns_id,
-                            callee.return_pattern_id, self_id, arg_refs,
-                            return_arg_id, is_desugared, is_cpp_callee);
+  return CallerPatternMatch(
+      context, loc_id, callee_specific_id, callee.self_param_id,
+      callee.param_patterns_id, callee.return_pattern_id, self_id, arg_refs,
+      return_arg_id, is_desugared,
+      clang_decl && clang_decl->is_imported ? clang_decl : nullptr);
 }
 
 auto TypeExpr::ForUnsugared(Context& context, SemIR::TypeId type_id)

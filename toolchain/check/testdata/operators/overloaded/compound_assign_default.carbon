@@ -115,4 +115,3 @@ fn F(ref a: C, b: C) {
   // CHECK:STDERR:
   a += b;
 }
-

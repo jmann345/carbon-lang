@@ -1030,3 +1030,18 @@ deliberations are archived in git history at commit `cb7821735`.
     `while.body`, and an exit made by a `break` is `while.done`
     (`BranchNames` in `toolchain/sem_ir/inst_namer.cpp`).
 -   Prune when upstream decides it: adopt its rule and its tests.
+
+### F-067: The default compound assignment also requires that the result can be destroyed (2026-12-27)
+
+-   Decision: the prelude's five default compound assignments (`+=`, `-=`,
+    `*=`, `/=`, `%=`, in `core/prelude/operators/arithmetic.carbon`) are the
+    impl that `docs/design/assignment.md`, "Defaults", gives, with one more
+    requirement: `.Result impls Destroy`.
+-   Why: the body `self = self $ other;` makes a temporary of the operator's
+    result and destroys it after the assignment, and in a generic body that
+    needs the type to implement `Destroy`; without the requirement the impl
+    does not check. The design's sketch was written before the toolchain
+    required `Destroy` for a temporary of a generic type.
+-   Effect: a type whose operator result cannot be destroyed gets no default,
+    so `a $= b` stays an error for it, as before this decision.
+-   Prune when upstream adds the defaults: adopt its impls.

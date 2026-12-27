@@ -88,6 +88,61 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
   }
 }
 
+auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  // T may itself adapt a MaybeUnformed type. In that case, looking for
+  // the qualifier on both sides cannot distinguish MaybeUnformed(T) from T.
+  auto count_layers = [&](SemIR::TypeId type_id) {
+    int count = 0;
+    while (true) {
+      type_id = context.types().GetTransitiveAdaptedType(type_id);
+      auto qual = context.types().TryGetAs<SemIR::AnyQualifiedType>(type_id);
+      if (!qual) {
+        return count;
+      }
+      if (qual->kind == SemIR::MaybeUnformedType::Kind) {
+        ++count;
+      }
+      type_id = context.types().GetTypeIdForTypeInstId(qual->inner_id);
+    }
+  };
+
+  // An instruction of a template's body has a type that can be symbolic in the
+  // parameters of the template, which hides the layers that they add.
+  auto type_in_specific = [&](SemIR::InstId inst_id) {
+    return SemIR::GetTypeOfInstInSpecific(
+        context.sem_ir(), context.delayed_action_specific().specific_id,
+        inst_id);
+  };
+
+  // Compatible casts are views of the same storage. A live object can be
+  // viewed as MaybeUnformed and back, so compare only the endpoints.
+  auto view_type_id = SemIR::TypeId::None;
+  auto source_type_id = SemIR::TypeId::None;
+  // In an assignment action the cast can itself be the result of a
+  // conversion action in this specific. Inspect it without changing the
+  // pending instructions that evaluate the left operand.
+  while (true) {
+    lhs_id = ResolveStorageArg(context, lhs_id);
+    auto inst = context.insts().Get(lhs_id);
+    if (auto converted = inst.TryAs<SemIR::Converted>()) {
+      lhs_id = converted->result_id;
+    } else if (auto specific = inst.TryAs<SemIR::SpecificInst>();
+               specific && specific->specific_id ==
+                               context.delayed_action_specific().specific_id) {
+      lhs_id = specific->inst_id;
+    } else if (auto cast = inst.TryAs<SemIR::AsCompatible>()) {
+      if (!view_type_id.has_value()) {
+        view_type_id = type_in_specific(lhs_id);
+      }
+      lhs_id = cast->source_id;
+      source_type_id = type_in_specific(lhs_id);
+    } else {
+      return source_type_id.has_value() &&
+             count_layers(source_type_id) > count_layers(view_type_id);
+    }
+  }
+}
+
 // Updates the storage argument of an initializer to refer to the storage of the
 // given conversion target. Consumes the target's `storage_id` instruction and
 // returns a reference instruction that should be used to refer to the storage

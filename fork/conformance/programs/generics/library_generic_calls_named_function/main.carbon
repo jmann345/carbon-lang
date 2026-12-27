@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes if a generic of a library calls a function that this file only names, and nothing here completes the type of its parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

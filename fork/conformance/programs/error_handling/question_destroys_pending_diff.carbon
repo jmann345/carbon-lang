@@ -111,7 +111,7 @@ fn MethodInResult(id: i32) -> Outcome {
   return {.object = Make(1), .k = Make(2).Get(Find(id)?)};
 }
 
-// Calls the functions that destroy in the order of C++ without a failure too.
+// Compare normal completion and early return for the same expressions.
 fn Common(id: i32) {
   Core.Print(100);
   Arguments(id);
@@ -131,18 +131,19 @@ fn Common(id: i32) {
   CallInResult(id);
   Core.Print(108);
   MethodInResult(id);
+  // The inner call can materialize its argument before the outer call
+  // materializes earlier arguments. Both paths destroy the newest object first.
+  Core.Print(109);
+  NestedCalls(id);
+  Core.Print(110);
+  Operand(id);
 }
 
 fn Run() -> i32 {
   Common(5);
   Common(2);
-  // Without a failure, the temporaries of nested calls are destroyed in another
-  // order than in C++, and an assignment does not destroy the old value yet
+  // An assignment does not destroy the old value yet
   // (types/class_assign_destroys_old_value.carbon).
-  Core.Print(109);
-  NestedCalls(2);
-  Core.Print(110);
-  Operand(2);
   Core.Print(111);
   Assigned(2);
   return 0;

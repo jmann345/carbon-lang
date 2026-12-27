@@ -4,8 +4,10 @@
 
 #include "toolchain/check/control_flow.h"
 
+#include <algorithm>
 #include <initializer_list>
 
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
@@ -183,19 +185,85 @@ static auto AddDestroyTemporariesAction(
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
-// Adds cleanups for `cleanup_ids`, which are in the order in which they were
-// registered. Delayed actions among them are destroyed by
-// `DestroyTemporariesAction`s, given `value_type_inst_id` and located at
-// `loc_id` if it has a value.
+// A temporary can be materialized long after its initializer, for example
+// when an outer call converts an argument after checking an inner call.
+static auto GetCleanupIndex(Context& context, SemIR::InstId id) -> int32_t {
+  if (auto temp = context.insts().TryGetAs<SemIR::Temporary>(id)) {
+    id = temp->init_id;
+  }
+  return context.insts().GetRawIndex(id);
+}
+
+struct OrderedCleanup {
+  SemIR::InstId id;
+  int32_t index;
+};
+
+// Order a run of ordinary cleanups within one lifetime.
+static auto OrderCleanups(Context& context,
+                          llvm::MutableArrayRef<OrderedCleanup> range) -> void {
+  int32_t last_index = -1;
+  for (auto& cleanup : range) {
+    // A `var` parameter or cursor is registered after its initializer's
+    // temporaries, even if it reuses an earlier storage instruction. Keep
+    // it after them. A local variable is registered before its initializer.
+    last_index = std::max(last_index, cleanup.index);
+    if (!context.insts().Is<SemIR::Temporary>(cleanup.id)) {
+      cleanup.index = last_index;
+    }
+  }
+  auto earlier = [](OrderedCleanup a, OrderedCleanup b) {
+    return a.index < b.index;
+  };
+  if (!std::is_sorted(range.begin(), range.end(), earlier)) {
+    llvm::stable_sort(range, earlier);
+  }
+}
+
+// Take a snapshot before emitting any destructor calls. The live stack has to
+// stay in registration order for rollback and the other edges of a branch.
+static auto GetOrderedCleanups(Context& context,
+                               ScopeStack::CleanupScopeDepth depth)
+    -> llvm::SmallVector<OrderedCleanup> {
+  auto ids = context.scope_stack().GetCleanupsSince(depth);
+  llvm::SmallVector<OrderedCleanup> cleanups;
+  cleanups.reserve(ids.size());
+  for (auto id : ids) {
+    cleanups.push_back({id, GetCleanupIndex(context, id)});
+  }
+  if (cleanups.size() < 2) {
+    return cleanups;
+  }
+
+  auto range = llvm::MutableArrayRef(cleanups);
+  size_t begin = 0;
+  for (auto end : context.scope_stack().GetCleanupRangeEnds(depth)) {
+    for (size_t i = begin; i < end; ++i) {
+      // A delayed action's temporaries are only known in a specific.
+      if (IsActionCleanup(context, cleanups[i].id)) {
+        OrderCleanups(context, range.slice(begin, i - begin));
+        begin = i + 1;
+      }
+    }
+    OrderCleanups(context, range.slice(begin, end - begin));
+    begin = end;
+  }
+  return cleanups;
+}
+
+// Adds cleanups in reverse order of initialization. For delayed actions,
+// emit `DestroyTemporariesAction`s with `value_type_inst_id` and, if given,
+// the location `loc_id`.
 static auto AddCleanupsFor(
-    Context& context, llvm::ArrayRef<SemIR::InstId> cleanup_ids,
+    Context& context, llvm::ArrayRef<OrderedCleanup> cleanups,
     SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
     SemIR::LocId loc_id = SemIR::LocId::None) -> void {
   // The delayed actions met since the last instruction destroyed, in the order
   // in which their temporaries are destroyed. One `DestroyTemporariesAction`
   // destroys the temporaries of a run of actions.
   llvm::SmallVector<SemIR::InstId> action_ids;
-  for (auto destroy_id : llvm::reverse(cleanup_ids)) {
+  for (auto cleanup : llvm::reverse(cleanups)) {
+    auto destroy_id = cleanup.id;
     if (IsActionCleanup(context, destroy_id)) {
       action_ids.push_back(destroy_id);
       continue;
@@ -221,11 +289,8 @@ static auto AddCleanups(
     Context& context, ScopeStack::CleanupScopeDepth depth,
     SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
     SemIR::LocId loc_id = SemIR::LocId::None) -> void {
-  // Adding a `DestroyTemporariesAction` changes the instructions of the file,
-  // so the cleanups are copied first.
-  llvm::SmallVector<SemIR::InstId> cleanup_ids(
-      context.scope_stack().GetCleanupsSince(depth));
-  AddCleanupsFor(context, cleanup_ids, value_type_inst_id, loc_id);
+  auto cleanups = GetOrderedCleanups(context, depth);
+  AddCleanupsFor(context, cleanups, value_type_inst_id, loc_id);
 }
 
 // Adds instructions that destroy the given object. `node_id` is the location of
@@ -445,19 +510,20 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
                             const EarlyReturn& early_return, bool before_result)
     -> void {
   auto is_excluded = [&](SemIR::InstId inst_id) {
-    int32_t index = context.insts().GetRawIndex(inst_id);
+    int32_t index = GetCleanupIndex(context, inst_id);
     return before_result != (index >= early_return.first_part_index &&
                              index <= early_return.last_index);
   };
 
-  llvm::SmallVector<SemIR::InstId> cleanup_storage(
-      context.scope_stack().GetCleanupsSince(
-          context.scope_stack().function_cleanup_scope_depth()));
-  llvm::erase_if(cleanup_storage, is_excluded);
+  auto cleanup_storage = GetOrderedCleanups(
+      context, context.scope_stack().function_cleanup_scope_depth());
+  llvm::erase_if(cleanup_storage,
+                 [&](OrderedCleanup c) { return is_excluded(c.id); });
   // A variable whose initializer holds the early return is not complete. Those
   // of its parts that are initialized are pending objects.
   for (auto var : context.full_pattern_stack().PeekUninitializedVars()) {
-    llvm::erase(cleanup_storage, var.storage_id);
+    llvm::erase_if(cleanup_storage,
+                   [&](OrderedCleanup c) { return c.id == var.storage_id; });
   }
   // `return var` gives the object of the `returned var` to the caller. If that
   // is passed by copy, it has storage of its own here. All of the storage is
@@ -475,31 +541,30 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
     }
     // Its cleanup is the storage itself, or a reference to the return slot
     // that is located at the declaration (`GetOrAddVarStorage`).
-    llvm::erase_if(cleanup_storage, [&](SemIR::InstId cleanup_id) {
-      if (cleanup_id == storage_id) {
+    llvm::erase_if(cleanup_storage, [&](OrderedCleanup cleanup) {
+      if (cleanup.id == storage_id) {
         return true;
       }
-      auto ref = context.insts().TryGetAsIfValid<SemIR::NameRef>(cleanup_id);
+      auto ref = context.insts().TryGetAsIfValid<SemIR::NameRef>(cleanup.id);
       return ref && ref->value_id == storage_id;
     });
   }
   // An object is destroyed before those that were made before it.
-  llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;
+  llvm::ArrayRef<OrderedCleanup> cleanups = cleanup_storage;
   for (auto object : llvm::reverse(early_return.pending)) {
     if (is_excluded(object.init_id)) {
       continue;
     }
-    size_t num_before = cleanup_ids.size();
-    while (num_before > 0 &&
-           context.insts().GetRawIndex(cleanup_ids[num_before - 1]) >
-               context.insts().GetRawIndex(object.init_id)) {
+    size_t num_before = cleanups.size();
+    auto index = GetCleanupIndex(context, object.init_id);
+    while (num_before > 0 && cleanups[num_before - 1].index > index) {
       --num_before;
     }
-    AddCleanupsFor(context, cleanup_ids.drop_front(num_before));
-    cleanup_ids = cleanup_ids.take_front(num_before);
+    AddCleanupsFor(context, cleanups.drop_front(num_before));
+    cleanups = cleanups.take_front(num_before);
     DestroyPendingObject(context, loc_id.node_id(), object);
   }
-  AddCleanupsFor(context, cleanup_ids);
+  AddCleanupsFor(context, cleanups);
 }
 
 auto AddReturnInstWithCleanups(Context& context,

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: COMPILE-FAIL a struct type does not satisfy `Core.Copy`
 // EXPECT-EXIT: 42
 //
 // A struct value whose fields can be copied can itself be copied, so a

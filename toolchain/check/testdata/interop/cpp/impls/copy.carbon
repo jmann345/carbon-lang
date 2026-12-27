@@ -83,50 +83,33 @@ library "[[@TEST_NAME]]";
 import Cpp library "types.h";
 
 fn CopyDeletedCopy(c: Cpp.DeletedCopy) -> Cpp.DeletedCopy {
-  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./types.h
-  // CHECK:STDERR:        │   DeletedCopy(const DeletedCopy&) = delete;
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ 'DeletedCopy' has been explicitly marked deleted here
-  // CHECK:STDERR:        ·      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.DeletedCopy`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c;
 }
 
 fn CopyMoveOnly(c: Cpp.MoveOnly) -> Cpp.MoveOnly {
-  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./types.h
-  // CHECK:STDERR:        │   MoveOnly(MoveOnly&&);
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'MoveOnly' has a
-  // CHECK:STDERR:        ·      │ user-declared move constructor
-  // CHECK:STDERR:        ·      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.MoveOnly`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c;
 }
 
 fn CopyDeletedMove(c: Cpp.DeletedMove) -> Cpp.DeletedMove {
-  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./types.h
-  // CHECK:STDERR:        │   DeletedMove(DeletedMove&&) = delete;
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ copy constructor is implicitly deleted because 'DeletedMove' has a
-  // CHECK:STDERR:        ·      │ user-declared move constructor
-  // CHECK:STDERR:        ·      │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.DeletedMove`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c;
@@ -157,39 +140,58 @@ fn CopyAmbiguousCopy(c: Cpp.AmbiguousCopy) -> Cpp.AmbiguousCopy {
 }
 
 fn CopyPrivateCopy(c: Cpp.PrivateCopy) -> Cpp.PrivateCopy {
-  // TODO: Note is missing location.
-  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access private member `PrivateCopy` of type
-  // CHECK:STDERR:        ·             ┃        `Cpp.PrivateCopy`
-  // CHECK:STDERR:        ·             ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./types.h
-  // CHECK:STDERR:        │   PrivateCopy(const PrivateCopy&);
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.PrivateCopy`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c;
 }
 
 fn CopyProtectedCopy(c: Cpp.ProtectedCopy) -> Cpp.ProtectedCopy {
-  // TODO: Note is missing location.
-  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot access protected member `ProtectedCopy` of type
-  // CHECK:STDERR:        ·             ┃        `Cpp.ProtectedCopy`
-  // CHECK:STDERR:        ·             ┃        [ClassInvalidMemberAccess]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ ./types.h
-  // CHECK:STDERR:        │   ProtectedCopy(const ProtectedCopy&);
-  // CHECK:STDERR:        ·   ┬
-  // CHECK:STDERR:        ·   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.ProtectedCopy`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c;
+}
+
+// --- fail_copy_from_derived.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+// Copying a base into an independent result is not base initialization.
+// Checking Get first must not make the constructor available to Outside.
+class Derived {
+  extend base: Cpp.ProtectedCopy;
+  fn Get(self) -> Cpp.ProtectedCopy {
+    // CHECK:STDERR:        ╭─┤ fail_copy_from_derived.carbon:[[@LINE+7]]:12
+    // CHECK:STDERR: ->     │     return self.base;
+    // CHECK:STDERR:        ·            ━━━━┳━━━━
+    // CHECK:STDERR:        ·                ┗━━┫ error: cannot copy value of type `Cpp.ProtectedCopy`
+    // CHECK:STDERR:        ·                   ┃        [CopyOfUncopyableType]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    return self.base;
+  }
+}
+
+fn Outside(x: Cpp.ProtectedCopy) -> Cpp.ProtectedCopy {
+  // CHECK:STDERR:        ╭─┤ fail_copy_from_derived.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.ProtectedCopy`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return x;
 }
 
 // --- copy_generically.carbon

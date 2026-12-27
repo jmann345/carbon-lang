@@ -753,38 +753,23 @@ static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
              .first->package_id() == PackageNameId::Core;
 }
 
-// Returns true if a declared `impl` of the given core interface covers the
-// given class: an impl whose self is a `ClassType` of the same class —
-// concrete, or a symbolic specific of it (`impl forall [T] MyBox(T) as Copy`
-// covers a `MyBox(i32)` field; `impl as Destroy` inside `class Buf(T)` covers
-// `Buf(i32)`).
+// Checks whether the program declares a Copy impl for any specific of
+// this class. Only a class with such an impl needs the full lookup. Core's
+// impls for trivially destructible shapes copy their bytes, so they do not
+// count as user-provided copies under the union field rule.
 //
-// With `outside_core_only`, impls declared in package `Core` do not count —
-// the package of the DECLARING file is the trust boundary of the union field
-// rule (docs/design/unions.md, "Trivially destructible and trivially copyable
-// types", 0.1 note): the prelude's `Copy` impls over trivially destructible
-// shapes are bitwise by construction, so only impls declared by the program
-// count as user-provided, bodied or builtin alike. Otherwise the prelude's
-// impls count too, such as the one through which `Core.Buf(T)` frees its
-// block. Walks two impl populations: the local store, where an impl that
-// import materialized here (its first declaration has an import source; its
-// `parent_scope_id` is `None`, so a scope-based test would misclassify it)
-// is skipped because its defining file classifies it in the imported leg; and
-// every imported IR's store, matched in place by canonical defining
-// declaration — read-only, materializing nothing (`ImportId` would add
-// `import_ref`s to every file that destroys a class).
-static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
-                              SemIR::CoreInterface core_interface,
-                              bool outside_core_only) -> bool {
+// Check imported impls in their declaring files without materializing them
+// in the local store.
+static auto HasUserCopyImplForClass(Context& context,
+                                    SemIR::ClassType class_type) -> bool {
   const auto& class_info = context.classes().Get(class_type.class_id);
 
   // The local store: impls declared in this file.
-  if (!outside_core_only ||
-      context.sem_ir().package_id() != PackageNameId::Core) {
+  if (context.sem_ir().package_id() != PackageNameId::Core) {
     for (auto [_, impl] : context.impls().enumerate()) {
       if (!impl.interface.interface_id.has_value() ||
           GetCoreInterface(context, impl.interface.interface_id) !=
-              core_interface) {
+              SemIR::CoreInterface::Copy) {
         continue;
       }
       if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
@@ -823,10 +808,10 @@ static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
     const auto& import_sem_ir = *import_ir.sem_ir;
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
-                                 core_interface)) {
+                                 SemIR::CoreInterface::Copy)) {
         continue;
       }
-      if (outside_core_only && IsDeclaredInCore(import_sem_ir, impl)) {
+      if (IsDeclaredInCore(import_sem_ir, impl)) {
         // The prelude's impls are inside the trust boundary.
         continue;
       }
@@ -922,8 +907,7 @@ static auto GetAdaptedTypeOrObjectRepr(Context& context,
 static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::ClassType class_type) -> bool {
   // Most classes have no such impl, and need no lookup.
-  if (!HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
-                         /*outside_core_only=*/true)) {
+  if (!HasUserCopyImplForClass(context, class_type)) {
     return false;
   }
 

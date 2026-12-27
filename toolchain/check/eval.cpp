@@ -3363,7 +3363,9 @@ class ProjectCallResult final : public SubstInstCallbacks {
         args_(context().inst_blocks().Get(call.args_id)),
         trace_(trace),
         block_(block),
-        parent_(parent) {}
+        parent_(parent),
+        depth_(parent ? parent->depth_ + 1 : 0),
+        failed_(depth_ > 256) {}
 
   auto TryBuild(SemIR::ConstantId value_id)
       -> std::optional<SemIR::SpliceBlock> {
@@ -3387,8 +3389,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
                               .result_id = result_id};
   }
 
-  // Like TryEvalCall, re-entering SubstInst for nested calls and their
-  // enclosing parameters uses stack space proportional to the call depth.
+  // Nested calls and their arguments re-enter SubstInst. Bound projection
+  // separately from evaluation and keep the constant for deeper calls.
   auto Subst(SemIR::InstId& id) -> SubstResult override {
     if (failed_) {
       return FullySubstituted;
@@ -3552,7 +3554,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
   PendingBlock* block_;
   ProjectCallResult* parent_;
   Map<SemIR::InstId, SemIR::InstId> projected_;
-  bool failed_ = false;
+  int depth_;
+  bool failed_;
   bool used_argument_ = false;
 };
 

@@ -348,9 +348,9 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
     return SemIR::FunctionId::None;
   }
 
-  auto member_id = AccessNamedMemberOfImplWitness(
-      context, loc_id, type_inst_id, specific_interface, witness_id,
-      assoc_fn_name_id);
+  auto member_id = AccessNamedMemberOfImplWitness(context, loc_id, type_inst_id,
+                                                  specific_interface,
+                                                  witness_id, assoc_fn_name_id);
   if (!member_id.has_value()) {
     return SemIR::FunctionId::None;
   }

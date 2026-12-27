@@ -323,8 +323,7 @@ named by other instructions. These instructions do not have a `TypeId type_id`
 field, like the `AdaptDecl` instruction:
 
 ```cpp
-// An adapted type declaration in a class, either `adapt T;` or `extend adapt
-// T;`.
+// An adapted type declaration, either `adapt T;` or `extend adapt T;`.
 struct AdaptDecl {
   static constexpr auto Kind = InstKind::AdaptDecl.Define<Parse::AdaptDeclId>(
       {.ir_name = "adapt_decl",
@@ -341,7 +340,7 @@ The second operand records whether the declaration includes `extend`. For
 `adapt SomeClass;`, the formatted instruction looks like this.
 
 ```
-adapt_decl %SomeClass, false [concrete]
+adapt_decl %SomeClass.ref, false [concrete]
 ```
 
 Some instructions have special argument handling. For example, some invalid

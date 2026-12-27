@@ -100,11 +100,13 @@ static auto FindAssociatedImportIRs(
   return result;
 }
 
-// Returns true if a cycle was found and diagnosed.
-static auto FindAndDiagnoseImplLookupCycle(
-    Context& context, llvm::SmallVector<Context::ImplLookupStackEntry>& stack,
-    SemIR::LocId loc_id, SemIR::ConstantId query_self_const_id,
-    SemIR::ConstantId query_facet_type_const_id, bool diagnose) -> bool {
+// Push a lookup unless it forms a cycle. Diagnose cycles even when other
+// diagnostics are suppressed (such as during deduction).
+static auto TryPushImplLookup(Context& context, SemIR::LocId loc_id,
+                              SemIR::ConstantId query_self_const_id,
+                              SemIR::ConstantId query_facet_type_const_id)
+    -> bool {
+  auto& stack = context.impl_lookup_stack();
   // Deduction of the interface parameters can do further impl lookups, and we
   // need to ensure we terminate.
   //
@@ -120,7 +122,7 @@ static auto FindAndDiagnoseImplLookupCycle(
   for (auto [i, entry] : llvm::enumerate(stack)) {
     if (entry.query_self_const_id == query_self_const_id &&
         entry.query_facet_type_const_id == query_facet_type_const_id) {
-      if (diagnose && !stack.back().diagnosed_cycle) {
+      if (!stack.back().diagnosed_cycle) {
         auto facet_type_type_id = context.types().GetTypeIdForTypeConstantId(
             query_facet_type_const_id);
         CARBON_DIAGNOSTIC(ImplLookupCycle, Error,
@@ -141,10 +143,25 @@ static auto FindAndDiagnoseImplLookupCycle(
       }
 
       stack.back().diagnosed_cycle = true;
-      return true;
+      return false;
     }
   }
-  return false;
+  stack.push_back({
+      .query_self_const_id = query_self_const_id,
+      .query_facet_type_const_id = query_facet_type_const_id,
+      .diagnosed_cycle = !stack.empty() && stack.back().diagnosed_cycle,
+  });
+  return true;
+}
+
+// Propagate a cycle to the enclosing lookup, if any.
+static auto PopImplLookup(Context& context) -> bool {
+  auto& stack = context.impl_lookup_stack();
+  auto entry = stack.pop_back_val();
+  if (entry.diagnosed_cycle && !stack.empty()) {
+    stack.back().diagnosed_cycle = true;
+  }
+  return entry.diagnosed_cycle;
 }
 
 static auto TreatImplAsFinal(Context& context, const SemIR::Impl& impl)
@@ -924,6 +941,48 @@ static auto FindNonFinalWitness(
   return false;
 }
 
+// Follow one extending adaptation. An intermediate class may have its own
+// Copy impl, or a plain adaptation that ends the search.
+static auto GetExtendingCopyType(Context& context, SemIR::LocId loc_id,
+                                 SemIR::ConstantId self) -> SemIR::TypeId {
+  auto class_type = context.constant_values().TryGetInstAs<SemIR::ClassType>(
+      GetCanonicalQuerySelfForLookupImplWitness(context, self));
+  if (!class_type) {
+    return SemIR::TypeId::None;
+  }
+  const auto& info = context.classes().Get(class_type->class_id);
+  auto adapt = context.insts().TryGetAsIfValid<SemIR::AdaptDecl>(info.adapt_id);
+  if (!info.is_complete() || !adapt || !adapt->is_extending.ToBool()) {
+    return SemIR::TypeId::None;
+  }
+  auto& stack = context.impl_lookup_stack();
+  if (!stack.empty() && stack.back().diagnosed_cycle) {
+    return SemIR::ErrorInst::TypeId;
+  }
+  auto specific_id = class_type->specific_id;
+  if (specific_id.has_value()) {
+    if (context.specifics().Get(specific_id).IsUnresolved() ||
+        ResolveSpecificDefinition(context, loc_id, specific_id) ==
+            DefinitionResolution::NotDefinedYet) {
+      return SemIR::TypeId::None;
+    }
+    if (context.specifics().HasError(specific_id) ||
+        (!stack.empty() && stack.back().diagnosed_cycle)) {
+      return SemIR::ErrorInst::TypeId;
+    }
+  }
+  // During resolution the value block may not yet contain the adapted type.
+  auto adapted = info.GetAdaptedType(context.sem_ir(), specific_id);
+  if (!adapted.has_value() || !adapted.AsConstantId().is_constant() ||
+      (self.is_concrete() && !adapted.is_concrete())) {
+    return SemIR::TypeId::None;
+  }
+  return adapted;
+}
+
+// A checked generic can need a further lookup through each extending adapter.
+// Each lookup participates in the cycle check below.
+// NOLINTNEXTLINE(misc-no-recursion)
 auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                        SemIR::ConstantId query_self_const_id,
                        SemIR::ConstantId query_facet_type_const_id,
@@ -1014,20 +1073,10 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   auto witness_sources = CollectFacetWitnessSources(
       context, loc_id, query_self_const_id, query_facet_type_const_id);
 
-  // Cycles are diagnosed even if they are found when diagnostics are otherwise
-  // being suppressed (such as during deduce).
-  if (FindAndDiagnoseImplLookupCycle(context, context.impl_lookup_stack(),
-                                     loc_id, query_self_const_id,
-                                     query_facet_type_const_id, true)) {
+  if (!TryPushImplLookup(context, loc_id, query_self_const_id,
+                         query_facet_type_const_id)) {
     return SemIR::InstBlockIdOrError::MakeError();
   }
-
-  auto& stack = context.impl_lookup_stack();
-  stack.push_back({
-      .query_self_const_id = query_self_const_id,
-      .query_facet_type_const_id = query_facet_type_const_id,
-      .diagnosed_cycle = stack.empty() ? false : stack.back().diagnosed_cycle,
-  });
 
   // We need to find a witness for each self+interface pair in `req_impls`.
   //
@@ -1036,6 +1085,7 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   // IdentifiedFacetType of the query facet type, and this is represented in the
   // order of the interfaces in `req_impls`.
   llvm::SmallVector<SemIR::InstId> result_witness_ids;
+  bool proof_error = false;
   for (auto& req_impl : req_impls) {
     // TODO: Subst in witnesses from `result_witness_ids` when they match
     // instead of evaluating and doing another impl lookup.
@@ -1092,18 +1142,44 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
     // produce a final witness later.
     if (!FindNonFinalWitness(context, loc_id, witness_sources, req_self_facet,
                              req_interface)) {
-      // At least one queried interface in the facet type has no witness for the
-      // given type, we can stop looking for more.
-      break;
+      // Only prove that Copy is available. Keep the outer LookupImplWitness
+      // so a specific can select an impl of its own, even for an adapter of
+      // a fixed concrete type.
+      if (GetCoreInterface(context, req_interface.interface_id) !=
+          SemIR::CoreInterface::Copy) {
+        break;
+      }
+      auto adapted = GetExtendingCopyType(context, loc_id, req_self_facet);
+      if (!adapted.has_value()) {
+        break;
+      }
+      auto facet = GetInterfaceType(context, req_interface.interface_id,
+                                    req_interface.specific_id);
+      auto proof = LookupImplWitness(context, loc_id, adapted.AsConstantId(),
+                                     facet.AsConstantId(), /*diagnose=*/false);
+      if (proof.has_error_value() ||
+          context.impl_lookup_stack().back().diagnosed_cycle) {
+        proof_error = true;
+        break;
+      }
+      if (!proof.has_value()) {
+        break;
+      }
+      auto witnesses = context.inst_blocks().Get(proof.inst_block_id());
+      CARBON_CHECK(witnesses.size() == 1);
+      if (witnesses.front() == SemIR::ErrorInst::InstId) {
+        proof_error = true;
+        break;
+      }
     }
 
     // Save the non-final witness, which will eventually resolve to a final
     // witness as specifics are applied to make the query more concrete.
     result_witness_ids.push_back(result_witness_id);
   }
-  auto pop = stack.pop_back_val();
-  if (pop.diagnosed_cycle && !stack.empty()) {
-    stack.back().diagnosed_cycle = true;
+  PopImplLookup(context);
+  if (proof_error) {
+    return SemIR::InstBlockIdOrError::MakeError();
   }
 
   // All interfaces in the query facet type must have been found to be available
@@ -1243,6 +1319,42 @@ static auto FacetTypeIsSingleInterface(
   return false;
 }
 
+// Repeat final lookup on the immediate adapted type. Monomorphization can
+// start with an empty stack and cannot identify facets as checked lookup does.
+// NOLINTNEXTLINE(misc-no-recursion)
+static auto LookupFinalAdaptedCopy(Context& context, SemIR::LocId loc_id,
+                                   SemIR::LookupImplWitness query,
+                                   SemIR::SpecificInterface copy,
+                                   SemIR::TypeId adapted) -> SemIR::InstId {
+  if (adapted == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto facet_value = SemIR::InstId::None;
+  auto self = GetCanonicalQuerySelfForLookupImplWitness(
+      context, adapted.AsConstantId(), &facet_value);
+  auto facet = GetInterfaceType(context, copy.interface_id, copy.specific_id);
+  if (!TryPushImplLookup(context, loc_id, self, facet.AsConstantId())) {
+    return SemIR::ErrorInst::InstId;
+  }
+  query.query_self_inst_id = context.constant_values().GetInstId(self);
+  auto result = EvalLookupSingleFinalWitness(
+      context, loc_id, query, facet_value, EvalImplLookupMode::Normal);
+  if (PopImplLookup(context) || result == SemIR::ErrorInst::ConstantId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (!result.has_value()) {
+    return SemIR::InstId::None;
+  }
+  // An ImplSelfWitness during an impl declaration has no method to bind yet.
+  auto id = context.constant_values().GetInstId(result);
+  if (!context.insts().IsOneOf<SemIR::ImplWitness, SemIR::CustomWitness>(id)) {
+    return SemIR::InstId::None;
+  }
+  return id;
+}
+
+// Recursion through extending adapters is guarded by TryPushImplLookup.
+// NOLINTNEXTLINE(misc-no-recursion)
 auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
                                   SemIR::LookupImplWitness eval_query,
                                   SemIR::InstId self_facet_value_inst_id,
@@ -1458,6 +1570,46 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
            .query = eval_query,
            .witness_id = lookup_result.witness_id});
     }
+  }
+
+  // Look through an extending adapter only after ordinary lookup has failed.
+  // Rechecking the direct miss below must consider only direct candidates.
+  if (core_interface == SemIR::CoreInterface::Copy && query_is_concrete &&
+      mode == EvalImplLookupMode::Normal &&
+      !lookup_result.witness_id.has_value()) {
+    auto adapted = GetExtendingCopyType(context, loc_id, query_self_const_id);
+    if (!adapted.has_value()) {
+      return SemIR::ConstantId::None;
+    }
+    auto inner = LookupFinalAdaptedCopy(context, loc_id, eval_query,
+                                        query_specific_interface, adapted);
+    if (inner == SemIR::ErrorInst::InstId) {
+      return SemIR::ErrorInst::ConstantId;
+    }
+    if (!inner.has_value()) {
+      return SemIR::ConstantId::None;
+    }
+    auto self_type_id =
+        GetFacetAccessType(context, eval_query.query_self_inst_id);
+    if (!TryToCompleteType(context, self_type_id, loc_id)) {
+      return SemIR::ConstantId::None;
+    }
+    // Resolving a specific or completing the class can repeat this query.
+    if (auto result =
+            context.impl_lookup_cache().Lookup(impl_lookup_cache_key)) {
+      return result.value();
+    }
+    auto witness_id =
+        BuildExtendingCopyWitness(context, loc_id, query_self_const_id,
+                                  query_specific_interface, adapted, inner);
+    if (!witness_id.has_value() || witness_id == SemIR::ErrorInst::InstId) {
+      return SemIR::ErrorInst::ConstantId;
+    }
+    lookup_result.witness_id = context.constant_values().Get(witness_id);
+    context.poisoned_concrete_impl_lookup_queries().push_back(
+        {.loc_id = loc_id,
+         .query = eval_query,
+         .witness_id = SemIR::ConstantId::None});
   }
 
   if (mode != EvalImplLookupMode::RecheckPoisonedLookup &&

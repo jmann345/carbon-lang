@@ -90,7 +90,8 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
 
 // Returns whether the impl that `self_type_id` uses for
 // `Core.<interface_name>(arg_type_id)` is a blanket impl in `Core` whose self
-// type is a bare binding, as in `impl forall [T: X] T as Y`. Like
+// type is a bare binding, as in `impl forall [T: X] T as Y`, or a const
+// binding, as in `const T as Y`, if `const_self` is set. Like
 // `ProbeBinaryOperatorImpl`, this adds nothing to any block. It passes
 // `diagnose=false` to impl lookup, but a custom witness built during the lookup
 // can still diagnose an incomplete `self_type_id`, so callers check that it is
@@ -99,7 +100,8 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
 auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
                                CoreIdentifier interface_name,
                                SemIR::TypeId self_type_id,
-                               SemIR::TypeId arg_type_id) -> bool;
+                               SemIR::TypeId arg_type_id,
+                               bool const_self = false) -> bool;
 
 // Returns whether the destruction of an object of type `type_id` does nothing.
 // It is not known to be so for a symbolic type. Returns nullopt after

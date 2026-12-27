@@ -666,7 +666,8 @@ auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
         // Return storage belongs to the delayed conversion. It follows the
         // splice to the temporary for this specific, so don't hide that
         // splice inside a SpecificInst.
-        auto ranges = context.functions().Get(fn->function_id).call_param_ranges;
+        auto ranges =
+            context.functions().Get(fn->function_id).call_param_ranges;
         llvm::SmallVector<SemIR::InstId> args;
         for (auto arg_id : context.inst_blocks().Get(call->args_id)) {
           auto index = static_cast<int>(args.size());

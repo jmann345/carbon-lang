@@ -243,8 +243,9 @@ approach is more efficient. No proposal incorporates that answer yet (proposal
 2511 does not;
 [issue 2489](https://github.com/carbon-language/carbon-lang/issues/2489) tracks
 one). The 0.1 toolchain differs in two ways. It destroys the old value of the
-destination only when the type is known and a copy of its bytes moves the
-object, so not in a checked generic (fork work item W-160). An object with a C++
+destination when its layout is known and a copy of its bytes moves the object,
+including in a checked generic with a fixed layout. Assignment to a bare type
+parameter still skips destruction (fork work item W-160). An object with a C++
 subobject whose class is not trivially relocatable, such as a tuple of
 `Cpp.std.string`, is not moved from a temporary: the right-hand side initializes
 it in place, and so must not read it, and its old value is not destroyed.

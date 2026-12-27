@@ -438,7 +438,8 @@ class NameScopeStore {
     const EntityWithParamsBase* entity;
   };
 
-  // Returns the original class or interface and the file owning its IDs.
+  // Returns the original class or interface and the file owning its IDs, or
+  // nullopt if the declaration is not imported or is of something else.
   auto GetImportedTypeDecl(InstId decl_id) const
       -> std::optional<ImportedTypeDecl>;
 

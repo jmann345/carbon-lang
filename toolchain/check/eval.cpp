@@ -4087,8 +4087,8 @@ class SpecificEvalCleanupScope {
  private:
   Context* context_;
   bool pushed_;
-  Map<SemIR::InstId, SemIR::InstBlockId>* outer_cleanups_;
-  Map<SemIR::InstId, SemIR::InstBlockId> cleanups_;
+  Context::DelayedActionCleanups* outer_cleanups_;
+  Context::DelayedActionCleanups cleanups_;
 };
 }  // namespace
 

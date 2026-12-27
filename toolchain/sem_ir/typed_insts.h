@@ -871,8 +871,9 @@ struct DestroyTemporariesAction {
            .is_lowered = false});
 
   TypeId type_id;
-  // The actions whose temporaries are destroyed, in the order they are
-  // destroyed, which is the reverse of the order they were added. These are
+  // The actions whose temporaries are destroyed, in reverse registration
+  // order. A temporary materialized by a later action in this run is
+  // destroyed with the action that produced its initializer. These are
   // not operands whose values are used, so they are not refined when the
   // action is added (`RefineOperands` in `check/action.cpp`), and they are not
   // required to dominate this action. They are the keys under which the

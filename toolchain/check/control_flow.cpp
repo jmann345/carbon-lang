@@ -6,6 +6,8 @@
 
 #include <initializer_list>
 
+#include "common/map.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
@@ -162,8 +164,8 @@ auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool {
   return context.insts().Get(cleanup_id).kind().is_action();
 }
 
-// Adds a `DestroyTemporariesAction` for `action_ids`, which are in the order in
-// which their temporaries are destroyed. `value_type_inst_id` is as in the
+// Adds a `DestroyTemporariesAction` for `action_ids`, which are in reverse
+// registration order. `value_type_inst_id` is as in the
 // action. Its location is `loc_id`, or that of the last action added if none.
 static auto AddDestroyTemporariesAction(
     Context& context, llvm::ArrayRef<SemIR::InstId> action_ids,
@@ -191,8 +193,8 @@ static auto AddCleanupsFor(
     Context& context, llvm::ArrayRef<SemIR::InstId> cleanup_ids,
     SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
     SemIR::LocId loc_id = SemIR::LocId::None) -> void {
-  // The delayed actions met since the last instruction destroyed, in the order
-  // in which their temporaries are destroyed. One `DestroyTemporariesAction`
+  // The delayed actions met since the last instruction destroyed, in reverse
+  // registration order. One `DestroyTemporariesAction`
   // destroys the temporaries of a run of actions.
   llvm::SmallVector<SemIR::InstId> action_ids;
   for (auto destroy_id : llvm::reverse(cleanup_ids)) {
@@ -290,19 +292,34 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
   if (!records) {
     return unit_value();
   }
-  llvm::SmallVector<SemIR::InstId> destroy_ids;
-  for (auto action_id : context.inst_blocks().Get(action.actions_id)) {
-    // An action that failed, or made nothing to destroy, has no record.
-    auto cleanups = records->Lookup(action_id);
-    if (!cleanups) {
+  // In F(Make(1), G(Make(2))), G materializes 2 before F materializes 1.
+  // Each temporary belongs at the end of the action that initialized it.
+  // Match only results in this run. A different exit can materialize the
+  // same initializer in another temporary, so leave the records unchanged.
+  struct Cleanup {
+    SemIR::InstId inst_id;
+    size_t action_index;
+  };
+  llvm::SmallVector<Cleanup> cleanups;
+  Map<SemIR::InstId, size_t> results;
+  auto action_ids = context.inst_blocks().Get(action.actions_id);
+  for (auto [index, action_id] : llvm::enumerate(llvm::reverse(action_ids))) {
+    auto record = records->Lookup(action_id);
+    if (!record) {
       continue;
     }
-    for (auto destroy_id :
-         llvm::reverse(context.inst_blocks().Get(cleanups.value()))) {
-      destroy_ids.push_back(destroy_id);
+    for (auto id : context.inst_blocks().Get(record.value().cleanups_id)) {
+      auto position = index;
+      if (auto temp = context.insts().TryGetAs<SemIR::Temporary>(id)) {
+        if (auto producer = results.Lookup(temp->init_id)) {
+          position = producer.value();
+        }
+      }
+      cleanups.push_back({.inst_id = id, .action_index = position});
     }
+    results.Insert(record.value().result_id, index);
   }
-  if (destroy_ids.empty()) {
+  if (cleanups.empty()) {
     return unit_value();
   }
   if (action.value_type_inst_id.has_value()) {
@@ -319,10 +336,14 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
       return unit_value();
     }
   }
-  // There is no call for a temporary whose type has trivial destruction.
+  // Preserve the order within an action. Its result was initialized last,
+  // after the temporaries of its arguments, so destroy it first.
+  llvm::stable_sort(cleanups, [](const Cleanup& lhs, const Cleanup& rhs) {
+    return lhs.action_index < rhs.action_index;
+  });
   auto result_id = SemIR::InstId::None;
-  for (auto destroy_id : destroy_ids) {
-    auto self_destruct_call = BuildSelfDestructCall(context, destroy_id);
+  for (auto cleanup : llvm::reverse(cleanups)) {
+    auto self_destruct_call = BuildSelfDestructCall(context, cleanup.inst_id);
     if (self_destruct_call.has_value()) {
       result_id = self_destruct_call;
     }

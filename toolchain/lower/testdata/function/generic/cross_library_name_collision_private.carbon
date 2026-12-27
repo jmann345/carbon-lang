@@ -35,9 +35,10 @@ fn Lib2CallF[T: Core.Copy](a: T, b: T) -> T {
   return F(a, b);
 }
 
-// --- use.carbon
+// --- todo_use.carbon
 
-// Instantiating both callers in one file must keep both callees.
+// Instantiating both callers in one file must keep both callees. The split
+// keeps the name that it has upstream, where it calls one function twice.
 
 import library "lib1";
 import library "lib2";
@@ -76,8 +77,8 @@ fn Run() {
 // CHECK:STDOUT: !23 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !22, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
-// CHECK:STDOUT: ; ModuleID = 'use.carbon'
-// CHECK:STDOUT: source_filename = "use.carbon"
+// CHECK:STDOUT: ; ModuleID = 'todo_use.carbon'
+// CHECK:STDOUT: source_filename = "todo_use.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
@@ -120,17 +121,17 @@ fn Run() {
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !20 = !DIFile(filename: "lib1.carbon", directory: "")
 // CHECK:STDOUT: !22 = !DIFile(filename: "lib2.carbon", directory: "")
-// CHECK:STDOUT: !24 = !DIFile(filename: "use.carbon", directory: "")
+// CHECK:STDOUT: !24 = !DIFile(filename: "todo_use.carbon", directory: "")
 // CHECK:STDOUT: !25 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !24, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !26 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !27 = !{!26}
 // CHECK:STDOUT: !28 = !DISubroutineType(types: !27)
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !24, line: 7, type: !28, spFlags: DISPFlagDefinition, unit: !25)
-// CHECK:STDOUT: !30 = !DILocation(line: 8, column: 16, scope: !29)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !24, line: 8, type: !28, spFlags: DISPFlagDefinition, unit: !25)
+// CHECK:STDOUT: !30 = !DILocation(line: 9, column: 16, scope: !29)
 // CHECK:STDOUT: !31 = !{!26, !26, !26}
 // CHECK:STDOUT: !32 = !DISubroutineType(types: !31)
-// CHECK:STDOUT: !35 = !DILocation(line: 9, column: 16, scope: !29)
-// CHECK:STDOUT: !38 = !DILocation(line: 7, column: 1, scope: !29)
+// CHECK:STDOUT: !35 = !DILocation(line: 10, column: 16, scope: !29)
+// CHECK:STDOUT: !38 = !DILocation(line: 8, column: 1, scope: !29)
 // CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Lib1CallF", linkageName: "_CLib1CallF.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 8, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !50)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !26)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 2, scope: !39, type: !26)

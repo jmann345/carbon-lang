@@ -35,6 +35,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/context.h"
@@ -45,7 +46,7 @@
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
-#include "toolchain/check/import_ref.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
@@ -174,9 +175,8 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
  private:
-  // The result of a name lookup that finds more than one C++ declaration: the
-  // members of a Carbon `overload fn` set, in declaration order, or what
-  // `MakeUnsupportedDecls` returns.
+  // The declarations of an overload set, or what `MakeUnsupportedDecls`
+  // returns.
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
 
   // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
@@ -196,8 +196,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                             clang::SourceLocation loc) -> NamedDeclList;
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
-  // currently be represented in C++. A Carbon `overload fn` set maps to the
-  // list of its exportable members' declarations.
+  // currently be represented in C++. A Carbon overload set maps to the
+  // declarations of its exportable members. A C++ overload set maps to all
+  // the original candidates, or to null if any candidate is unsupported.
   auto MapInstIdToClangDeclOrType(LookupResult lookup,
                                   clang::DeclContext* decl_context,
                                   SemIR::InstId scope_inst_id,
@@ -335,6 +336,28 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     }
     case CARBON_KIND(SemIR::VarStorage var_storage): {
       return ExportVarToCpp(*context_, target_inst_id, var_storage);
+    }
+    case CARBON_KIND(SemIR::CppOverloadSetValue set_value): {
+      // A namespace-scope alias of a C++ function can make the original
+      // declarations visible again, just like a C++ using-declaration.
+      // Keep the whole overload set so that Clang resolves the call.
+      const auto& set =
+          context_->cpp_overload_sets().Get(set_value.overload_set_id);
+      if (set.naming_class || !isa<clang::NamespaceDecl>(decl_context) ||
+          set.candidate_functions.empty()) {
+        return nullptr;
+      }
+      NamedDeclList candidates;
+      for (auto* candidate : set.candidate_functions) {
+        // Clang uses the declaration's own name when another using-declaration
+        // imports it. Under a different spelling this could silently call a
+        // function of the alias's name from an enclosing scope.
+        if (candidate->getIdentifier() != identifier) {
+          return nullptr;
+        }
+        candidates.push_back(candidate);
+      }
+      return candidates;
     }
     case CARBON_KIND(SemIR::OverloadSetValue set_value): {
       // Every member of a Carbon `overload fn` set is exported as its own C++
@@ -766,10 +789,9 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     }
 
     case CARBON_KIND(NamedDeclList member_decls): {
-      // The members of a Carbon `overload fn` set, which C++ name lookup
-      // receives as one overload set.
+      // C++ name lookup receives all candidates as one overload set.
       CARBON_CHECK(!member_decls.empty());
-      // Every member is declared in the scope of the set.
+      // Every member of a Carbon overload set is declared in its scope.
       if (isa<clang::CXXRecordDecl>(decl_context) &&
           member_decls.front()->getDeclContext()->getPrimaryContext() !=
               decl_context->getPrimaryContext()) {
@@ -860,6 +882,13 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                        context_->types().GetTypeInstId(class_type_id));
   ExportObjectBytesToCpp(*context_, class_type_id, class_decl);
 
+  // From here on, C++ relies on whether the class needs destruction. That is a
+  // use at the C++ code, or at the class if no C++ is being parsed.
+  auto& parser = context_->cpp_context()->parser();
+  auto loc_id = parser.getCurToken().is(clang::tok::eof)
+                    ? SemIR::LocId(class_info.first_decl_id())
+                    : GetCurrentCppLocId();
+
   // TODO: support exporting destructors for generic classes.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
     // A class that is trivially copyable for export gets NO destructor
@@ -867,7 +896,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
+    if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
+                                      class_type)) {
       class_decl->addDecl(
           ExportDestructorToCpp(*context_, class_info, class_decl));
     }
@@ -887,18 +917,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
       exported_virtual_indexes;
 
-  if (class_info.vtable_decl_id.has_value()) {
-    LoadImportRef(*context_, class_info.vtable_decl_id);
-    auto canonical_vtable_decl_id =
-        context_->constant_values().GetConstantInstId(
-            class_info.vtable_decl_id);
-    auto vtable_inst_block = context_->inst_blocks().Get(
-        context_->vtables()
-            .Get(context_->insts()
-                     .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
-                     .vtable_id)
-            .virtual_functions_id);
-    for (auto vtable_entry_id : vtable_inst_block) {
+  if (auto table_id = LoadClassVtable(*context_, class_info);
+      table_id.has_value()) {
+    const auto& vtable = context_->vtables().Get(table_id);
+    auto entries = context_->inst_blocks().Get(vtable.virtual_functions_id);
+    for (auto vtable_entry_id : entries) {
       if (!vtable_entry_id.has_value()) {
         continue;
       }
@@ -939,6 +962,26 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
   class_decl->completeDefinition();
+
+  // C++ passes and returns an object in registers, or as bytes on the stack,
+  // only if that can't matter to it: it consists of scalars and pointers, and
+  // nothing destroys it. Any other object goes by address, which is always
+  // right, because both sides of a call ask the same question here.
+  //
+  // This is not the whole rule of the C++ ABI, which also asks what the copy
+  // and move constructors do. They are not declared yet, and declaring them can
+  // need any member of any class. So a class whose C++ field is trivial to copy
+  // goes by address too, and a class with a copy constructor in Carbon, a
+  // function `fn C(ref other: Self)`, can go in registers.
+  //
+  // TODO: So can a class with a `Core.Copy` impl. Send it by address once an
+  // impl of `Core.Copy` that follows this question is an error, as one of
+  // `Core.DestroyImpl` is. Until then, the file with the class could say here
+  // that there is no impl, and another file that there is one.
+  class_decl->setArgPassingRestrictions(
+      IsTriviallyDestructible(*context_, loc_id, class_type_id)
+          ? clang::RecordArgPassingKind::CanPassInRegs
+          : clang::RecordArgPassingKind::CannotPassInRegs);
 
   // Carbon calls a virtual function through the slot Carbon numbered, and C++
   // through the slot Clang numbered, so the two must agree. Computing Clang's

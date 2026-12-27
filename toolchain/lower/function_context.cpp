@@ -23,7 +23,7 @@ FunctionContext::FunctionContext(
     FileContext& file_context, llvm::Function* function,
     FileContext& specific_file_context,
     SemIR::FunctionId specific_sem_ir_function_id,
-    SemIR::SpecificId specific_id,
+    SemIR::SpecificId specific_id, SemIR::GenericId generic_id,
     SpecificCoalescer::SpecificFunctionFingerprint* function_fingerprint,
     llvm::DISubprogram* di_subprogram, llvm::raw_ostream* vlog_stream)
     : file_context_(&file_context),
@@ -31,6 +31,7 @@ FunctionContext::FunctionContext(
       specific_file_context_(&specific_file_context),
       specific_sem_ir_function_id_(specific_sem_ir_function_id),
       specific_id_(specific_id),
+      generic_id_(generic_id),
       builder_(file_context.llvm_module(), llvm::ConstantFolder(),
                Inserter(file_context.inst_namer())),
       di_subprogram_(di_subprogram),
@@ -227,6 +228,15 @@ static auto LowerStorageInConstantSplice(FunctionContext& context,
 // in `requires`-style overloads.
 // NOLINTNEXTLINE(misc-no-recursion)
 auto FunctionContext::LowerInst(SemIR::InstId inst_id) -> void {
+  // The declaration block of a member's definition outside of its generic
+  // class repeats the parameters of the class, as in `fn C(T: type).F()`.
+  // Those instructions are constants of the class's generic, not of the
+  // function's, so they have no value in this function's specific and are
+  // never used at run time.
+  if (IsConstantOfOtherGeneric(inst_id)) {
+    return;
+  }
+
   // Skip over constants. `FileContext::GetConstant` lowers them as needed.
   if (IsConstant(inst_id)) {
     LowerStorageInConstantSplice(*this, inst_id);
@@ -277,6 +287,19 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
                                     NumReservedPredecessors);
   phi->insertInto(block, block->begin());
   return phi;
+}
+
+auto FunctionContext::IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool {
+  if (!specific_id_.has_value()) {
+    return false;
+  }
+  auto const_id = sem_ir().constant_values().GetAttached(inst_id);
+  if (!const_id.is_symbolic()) {
+    return false;
+  }
+  auto generic_id =
+      sem_ir().constant_values().GetSymbolicConstant(const_id).generic_id;
+  return generic_id.has_value() && generic_id != generic_id_;
 }
 
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
@@ -510,10 +533,17 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
     case SemIR::InitRepr::None:
       break;
     case SemIR::InitRepr::InPlace:
-      if (is_constant) {
+      if (is_constant || IsValueParamSource(source_id)) {
         // When initializing from a constant, emission of the source doesn't
         // initialize the destination. Copy the constant value instead.
         // TODO: If the type is small, emit a store rather than a memcpy.
+        //
+        // A value parameter initializes nothing either. A choice's
+        // constructor initializes a payload from its parameter so
+        // (handle_choice.cpp), and a payload's type is trivially copyable, so
+        // its bytes are the copy. For a symbolic payload type the constructor
+        // is checked once for every specific, also those where the type is in
+        // place, such as a choice without payloads.
         CopyValue(type, source_id, dest_id);
       }
       break;
@@ -530,6 +560,12 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
       CARBON_FATAL("Lowering aggregate initialization of dependent type {0}",
                    type.file->types().GetAsInst(type.type_id));
   }
+}
+
+auto FunctionContext::IsValueParamSource(SemIR::InstId source_id) -> bool {
+  bool result = sem_ir().insts().Is<SemIR::ValueParam>(source_id);
+  AddIntToCurrentFingerprint(result);
+  return result;
 }
 
 auto FunctionContext::InitializeStorage(SemIR::InstId init_id) -> void {
@@ -566,10 +602,7 @@ auto FunctionContext::GetInitRepr(TypeInFile type) -> SemIR::InitRepr {
 auto FunctionContext::IsAssignedThroughTemporary(TypeInFile type) -> bool {
   auto init_repr = GetInitRepr(type);
   CARBON_CHECK(init_repr.kind != SemIR::InitRepr::Incomplete);
-  bool result = init_repr.kind == SemIR::InitRepr::InPlace &&
-                !type.file->types()
-                     .GetCompleteTypeInfo(type.type_id)
-                     .object_layout.has_nontrivial_move;
+  bool result = SemIR::IsAssignedThroughTemporary(*type.file, type.type_id);
   AddIntToCurrentFingerprint(result);
   return result;
 }

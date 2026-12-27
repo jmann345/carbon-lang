@@ -608,7 +608,7 @@ class Context {
     SemIR::LocId loc_id;
     // The query for a witness of an impl for an interface.
     SemIR::LookupImplWitness query;
-    // The resulting final witness.
+    // The resulting final witness, or `None` if the query found no impl.
     SemIR::ConstantId witness_id;
   };
   auto poisoned_concrete_impl_lookup_queries()

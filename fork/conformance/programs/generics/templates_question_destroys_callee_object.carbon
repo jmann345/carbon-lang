@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH in a template, the object that a method is bound to by a compound member access is not destroyed when `?` in the arguments returns early
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

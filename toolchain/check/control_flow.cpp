@@ -10,6 +10,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
@@ -125,6 +126,11 @@ auto SetBlockArgResultBeforeConstantUse(Context& context,
                    context.insts().Get(select_id),
                    context.constant_values().GetInstId(const_id));
     context.constant_values().Set(select_id, const_id);
+    // `AddInst` attached the result before it had a constant value, so attach
+    // a symbolic one now, as `AddInst` does, for each specific to evaluate.
+    if (context.constant_values().DependsOnGenericParameter(const_id)) {
+      AttachDependentConstantToCurrentGeneric(context, select_id);
+    }
   }
 }
 
@@ -211,15 +217,13 @@ static auto AddCleanupsFor(
 }
 
 // Adds cleanups for variables added after `depth`; see `AddCleanupsFor`.
-static auto AddCleanups(
-    Context& context, ScopeStack::CleanupScopeDepth depth,
-    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
-    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+static auto AddCleanups(Context& context, ScopeStack::CleanupScopeDepth depth)
+    -> void {
   // Adding a `DestroyTemporariesAction` changes the instructions of the file,
   // so the cleanups are copied first.
   llvm::SmallVector<SemIR::InstId> cleanup_ids(
       context.scope_stack().GetCleanupsSince(depth));
-  AddCleanupsFor(context, cleanup_ids, value_type_inst_id, loc_id);
+  AddCleanupsFor(context, cleanup_ids);
 }
 
 // Adds instructions that destroy the given object. `node_id` is the location of
@@ -334,7 +338,12 @@ auto AddAndDiscardTemporaryCleanups(Context& context) -> void {
 
 auto AddAndDiscardScopeCleanups(Context& context) -> void {
   auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
-  AddCleanups(context, depth);
+  // When the end of the scope can't be reached, nothing is destroyed there, so
+  // the destroy operations aren't looked up there either. Every path that
+  // does leave the scope has cleanups of its own.
+  if (context.inst_block_stack().is_current_block_reachable()) {
+    AddCleanups(context, depth);
+  }
   context.scope_stack().DiscardCleanupsSince(depth);
 }
 
@@ -361,7 +370,22 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
     return true;
   }
   auto depth = context.scope_stack().ambient_cleanup_scope_depth();
-  auto cleanup_ids = context.scope_stack().GetCleanupsSince(depth);
+  llvm::SmallVector<SemIR::InstId> cleanup_ids(
+      context.scope_stack().GetCleanupsSince(depth));
+  // TODO: A value leaving an `if` arm can refer to a temporary even when
+  // passed by copy, for example a handle. Keep leaving delayed actions in
+  // these arms of a pack expansion untracked until the full expression can
+  // destroy their temporaries conditionally. The right operand of `and` and
+  // `or` yields a bool, which never refers to a temporary.
+  if (!context.pack_expansion_stack().empty()) {
+    auto kind = context.parse_tree().node_kind(node_id);
+    if (kind == Parse::NodeKind::IfExprThen ||
+        kind == Parse::NodeKind::IfExprElse) {
+      llvm::erase_if(cleanup_ids, [&](SemIR::InstId cleanup_id) {
+        return IsActionCleanup(context, cleanup_id);
+      });
+    }
+  }
   // The operand's value must not refer into the temporaries that are
   // destroyed at the end of the operand.
   auto value_type_inst_id = SemIR::TypeInstId::None;
@@ -384,7 +408,8 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
       value_type_inst_id = context.types().GetTypeInstId(value_type_id);
     }
   }
-  AddCleanups(context, depth, value_type_inst_id, SemIR::LocId(node_id));
+  AddCleanupsFor(context, cleanup_ids, value_type_inst_id,
+                 SemIR::LocId(node_id));
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();
   return true;
@@ -462,7 +487,15 @@ auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
                    storage_id)) {
       storage_id = access->aggregate_id;
     }
-    llvm::erase(cleanup_storage, storage_id);
+    // Its cleanup is the storage itself, or a reference to the return slot
+    // that is located at the declaration (`GetOrAddVarStorage`).
+    llvm::erase_if(cleanup_storage, [&](SemIR::InstId cleanup_id) {
+      if (cleanup_id == storage_id) {
+        return true;
+      }
+      auto ref = context.insts().TryGetAsIfValid<SemIR::NameRef>(cleanup_id);
+      return ref && ref->value_id == storage_id;
+    });
   }
   // An object is destroyed before those that were made before it.
   llvm::ArrayRef<SemIR::InstId> cleanup_ids = cleanup_storage;

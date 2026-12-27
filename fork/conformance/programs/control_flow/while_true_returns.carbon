@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: loops incl. range-based and C/C++ loop equivalents
-// KNOWN-FAIL: COMPILE-FAIL a function that ends in `while (true)` is said to lack a `return`
 // EXPECT-EXIT: 56
 //
 // A `while (true)` loop that only `return` leaves needs no `return` after it: a

@@ -293,12 +293,7 @@ struct Worklist {
         AddInteger(entity_name.is_frozen_period_self);
       }
     }
-    Add(entity_name.parent_scope_id);
-
-    if (sem_ir->name_scopes().IsPrivateWithinNamespace(
-            entity_name.name_id, entity_name.parent_scope_id)) {
-      AddLibrary(sem_ir);
-    }
+    AddEntityParent(entity_name.name_id, entity_name.parent_scope_id);
   }
 
   auto AddInFile(const File* file, InstId inner_id) -> void {
@@ -412,15 +407,19 @@ struct Worklist {
     }
   }
 
-  template <typename EntityT = EntityWithParamsBase>
-  auto AddEntity(const std::type_identity_t<EntityT>& entity) -> void {
-    Add(entity.name_id);
-    Add(entity.parent_scope_id);
-
-    if (sem_ir->name_scopes().IsPrivateWithinNamespace(
-            entity.name_id, entity.parent_scope_id)) {
-      AddLibrary(sem_ir);
+  auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
+                       InstId decl_id = InstId::None) -> void {
+    Add(parent_scope_id);
+    if (const auto* owner = sem_ir->name_scopes().GetPrivateLibrary(
+            name_id, parent_scope_id, decl_id)) {
+      AddLibrary(owner);
     }
+  }
+
+  auto AddEntity(const EntityWithParamsBase& entity) -> void {
+    Add(entity.name_id);
+    AddEntityParent(entity.name_id, entity.parent_scope_id,
+                    entity.first_owning_decl_id);
   }
 
   auto Add(FunctionId function_id) -> void {
@@ -466,12 +465,35 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
+  auto AddClassEntity(const EntityWithParamsBase& entity) -> void {
+    AddEntity(entity);
+    // A class scope stores no name. Include its class's name so Left.Tag
+    // and Right.Tag in the same library have different fingerprints.
+    const auto& scopes = sem_ir->name_scopes();
+    auto parent_id = entity.parent_scope_id;
+    if (auto parent = scopes.TryGetInstAs<ClassDecl>(parent_id);
+        parent && parent->class_id.has_value() &&
+        !scopes.Get(parent_id).is_cpp_scope()) {
+      Add(sem_ir->classes().Get(parent->class_id).name_id);
+    }
+  }
+
   auto Add(ClassId class_id) -> void {
-    AddEntity(sem_ir->classes().Get(class_id));
+    // A synthetic import scope can omit the name or contain a different
+    // declaration. Fingerprint the scope and its privacy in the same file.
+    const auto& cls = sem_ir->classes().Get(class_id);
+    if (auto original =
+            sem_ir->name_scopes().GetImportedTypeDecl(cls.first_owning_decl_id);
+        original && original->entity->parent_scope_id.has_value()) {
+      llvm::SaveAndRestore in_file(sem_ir, original->file);
+      AddClassEntity(*original->entity);
+    } else {
+      AddClassEntity(cls);
+    }
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++
-    // identity. Carbon classes rely on the name and scope from `AddEntity`.
+    // identity. Carbon classes use the identity from `AddClassEntity`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
     if (sem_ir->AppendCppMangledTypeName(class_id, os)) {
@@ -537,8 +559,9 @@ struct Worklist {
   }
 
   auto Add(AssociatedConstantId assoc_const_id) -> void {
-    AddEntity<AssociatedConstant>(
-        sem_ir->associated_constants().Get(assoc_const_id));
+    const auto& constant = sem_ir->associated_constants().Get(assoc_const_id);
+    Add(constant.name_id);
+    AddEntityParent(constant.name_id, constant.parent_scope_id);
   }
 
   auto Add(ImplId impl_id) -> void {

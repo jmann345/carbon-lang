@@ -55,39 +55,42 @@ auto BuildTrivialSubobjectDestroyWitness(
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool;
 
 // Returns true if destroying a value of the given concrete, complete type is
-// trivially a no-op. This is the destroy machinery's own `DestroyFormat`
-// classification (`GetDestroyFormat`, behind `LookupSubobjectDestroyWitness`)
-// extended
-// through composition: that query answers `NonTrivial` for every destroyable
-// aggregate because its synthesized `SubobjectDestroy.Op` is a placeholder, so
-// this
-// walk recurses where it would look up member witnesses and keeps its scalar
-// `Trivial` arm as the base case. C++-owned classes (destroyed by their
-// imported destructor), choice types, classes failing
-// `HasTrivialClassShapeForExport` (at any nesting depth), and classes covered
-// by a user-declared `Core.Destroy` impl — in this file or in any imported
-// IR's impl store, keyed on the class for a class-typed impl self (concrete
-// or a symbolic specific, so the prelude's `Buf(T)` impl covers only `Buf`)
-// and covering every class only for a blanket `impl forall [T] T as Destroy`
-// (see `HasUserDestroyImpl`) — are never trivially destructible. Consumers:
-// the union field rule (`ComputeUnionObjectRepr`, check/class.cpp) and the
-// C++ export triviality predicate
+// trivially a no-op, and the type has a shape that C++ can copy as bytes too.
+// C++-owned classes (destroyed by their imported destructor), choice types and
+// classes failing `HasTrivialClassShapeForExport` never have such a shape, at
+// any nesting depth. For the other types, impl lookup of `Core.TrivialDestroy`
+// decides, as for the destruction of an object in Carbon. This is a use of the
+// type at `loc_id`. Consumers: the union field rule (`ComputeUnionObjectRepr`,
+// check/class.cpp) and the C++ export triviality predicate
 // (`IsTriviallyCopyableForExport`, check/cpp/export.cpp) — the single
 // trivially-copyable predicate.
-auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool;
+auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id) -> bool;
 
-// Returns true if a value of the given concrete, complete type contains,
-// anywhere in its object representation, a class covered by an `impl` of
-// `Core.Copy` that is declared outside package `Core` — the "user-provided
-// copy operation" half of the union field rule (docs/design/unions.md,
-// "Trivially destructible and trivially copyable types"). The prelude's own
+// Returns true if impl lookup for a class type in the given field's object
+// representation selects a `Core.Copy` impl declared outside package `Core`.
+// An impl for another specific of the same class doesn't count. The field type
+// must be concrete and complete. This is the "user-provided copy operation"
+// half of the union field rule (docs/design/unions.md, "Trivially destructible
+// and trivially copyable types"). The prelude's own
 // `Copy` impls are trusted as bitwise over trivially destructible shapes, so
 // `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
 // Non-class kinds answer false; the destructible half
 // (`IsTriviallyDestructible`) already rejects the kinds this walk does not
 // know. Consumer: the union field rule (`ComputeUnionObjectRepr`,
 // check/class.cpp).
-auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
+auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> bool;
+
+// Returns whether a value of the struct or tuple type `type_id` is copied by a
+// call of `Core.Copy.Op` instead of field by field. For a concrete type, that
+// is when an `impl` of `Core.Copy` declared outside package `Core` copies it,
+// which is then more specific than the field-wise copy. For a symbolic type,
+// where such an `impl` may be chosen for a specific, it is whenever the type
+// implements `Core.Copy`. Returns false for every other type, and for a
+// template-dependent type, which a template copies field by field.
+auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> bool;
 
 // Returns true if copying the bytes of an object of the given concrete,
 // complete type copies the object, and destroying the object does nothing: the
@@ -96,9 +99,8 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id) -> bool;
 //
 // The two predicates above answer more cautiously, and the rules that use them
 // depend on that: this one also accepts choices, trivially copyable C++ types,
-// and classes with a base or with virtual functions, and it knows whether an
-// impl is for another specific of a class. As above, it trusts the `Core.Copy`
-// impls that package `Core` declares.
+// and classes with a base or with virtual functions. As above, it trusts the
+// `Core.Copy` impls that package `Core` declares.
 //
 // TODO: This doesn't look at a `Core.DestroyImpl` or `Core.Copy` impl for a
 // tuple, struct or array type itself, or for a C++ class. So the answer is
@@ -126,6 +128,23 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::ConstantId query_self_const_id,
                          SemIR::SpecificInterface query_specific_interface,
                          bool build_witness) -> std::optional<SemIR::InstId>;
+
+// Returns whether the custom witness for `core_interface` and the query self
+// is the least specific candidate: impl lookup tries the candidate `impl`s
+// first and uses the custom witness only when none matches. Such a witness
+// stands for an operation that the language provides for every type of a
+// kind, so an `impl` that a user declares for one type is more specific and
+// wins (docs/design/generics/details.md, "Lookup resolution and
+// specialization"). This is the case for `Core.Copy` of a choice type, which a
+// user can extend with an out-of-line `impl` (docs/design/sum_types.md), and
+// for `Core.Copy` and `Core.EqWith` of a struct type, which is copied and
+// compared field by field (docs/design/classes.md, "Operations performed
+// field-wise"). It is
+// not the case for a native `union`, whose copy is always a copy of its bytes
+// (docs/design/unions.md, "Initialization and assignment").
+auto IsFallbackCustomWitness(Context& context,
+                             SemIR::CoreInterface core_interface,
+                             SemIR::ConstantId query_self_const_id) -> bool;
 
 }  // namespace Carbon::Check
 

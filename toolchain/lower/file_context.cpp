@@ -18,7 +18,9 @@
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "toolchain/base/kind_switch.h"
@@ -456,12 +458,21 @@ auto FileContext::GetOrCreateFunctionInfo(
     FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
     SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
-  // TODO: If the existing declaration is inexact, and we now have a fallback,
-  // we should try again.
   auto& result = GetFunctionInfo(function_id, specific_id);
   if (!result) {
     result = BuildFunctionDecl(function_id, specific_id, fallback_file,
                                fallback_function_id, fallback_specific_id);
+  } else if (result->inexact && fallback_file) {
+    // An earlier declaration had incomplete types, such as one made for a
+    // vtable entry or a function value. Try again with the fallback;
+    // `GetOrCreateLLVMFunction` replaces the inexact `llvm::Function` when the
+    // fallback gives the exact signature.
+    auto rebuilt =
+        BuildFunctionDecl(function_id, specific_id, fallback_file,
+                          fallback_function_id, fallback_specific_id);
+    if (rebuilt && !rebuilt->inexact) {
+      result = std::move(rebuilt);
+    }
   }
   return result;
 }
@@ -639,14 +650,28 @@ auto FileContext::GetOrCreateLLVMFunction(
       coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
                                        function_type_info.sret_type);
     }
-    // TODO: If the prior function was inexact and the new one is not, we should
-    // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
     // always be able to see this problem. In theory, name collisions could
     // also occur due to fingerprint collision.
+    if (!function_type_info.inexact && existing->isDeclaration() &&
+        existing->getFunctionType() != function_type_info.type &&
+        existing->getFunctionType() ==
+            llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                                    /*isVarArg=*/false)) {
+      // The prior declaration was inexact and this one is not: lower this one
+      // and replace the existing function with it. An inexact declaration is
+      // always `void()`, and the declaring `FunctionInfo` may belong to
+      // another file, so its type is what is checked here. An exact `fn F()`
+      // has the same type as the new signature and is not replaced; a
+      // different `void()` function with this name would be a name collision,
+      // which the TODO above covers.
+      auto* exact_function = CreateLLVMFunction(function_type_info, "");
+      context().ReplaceInexactFunction(existing, exact_function);
+      return exact_function;
+    }
     return existing;
   }
 
@@ -658,11 +683,17 @@ auto FileContext::GetOrCreateLLVMFunction(
                                      function_type_info.sret_type);
   }
 
-  auto* llvm_function = llvm::Function::Create(function_type_info.type,
-                                               llvm::Function::ExternalLinkage,
-                                               mangled_name, llvm_module());
+  auto* llvm_function = CreateLLVMFunction(function_type_info, mangled_name);
   CARBON_CHECK(llvm_function->getName() == mangled_name,
                "Mangled name collision: {0}", mangled_name);
+  return llvm_function;
+}
+
+auto FileContext::CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                                     llvm::StringRef name) -> llvm::Function* {
+  auto* llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::ExternalLinkage,
+                                               name, llvm_module());
 
   // Set up parameters and the return slot.
   for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
@@ -671,12 +702,11 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
   if (function_type_info.sret_type != nullptr) {
     CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters", mangled_name);
+                 "Return slot for {0} without parameters", name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));
   }
-
   return llvm_function;
 }
 
@@ -893,8 +923,9 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   auto* subprogram = BuildDISubprogram(declaration_function, *function_info);
   FunctionContext function_lowering(
       definition_context, function_info->llvm_function, *this, function_id,
-      specific_id, coalescer_.InitializeFingerprintForSpecific(specific_id),
-      subprogram, vlog_stream_);
+      specific_id, definition_function.generic_id,
+      coalescer_.InitializeFingerprintForSpecific(specific_id), subprogram,
+      vlog_stream_);
 
   auto call_param_ids = definition_ir.inst_blocks().GetOrEmpty(
       definition_function.call_params_id);
@@ -1294,6 +1325,24 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
   return llvm_vtable;
 }
 
+auto FileContext::GetAbstractFunctionStub() -> llvm::Function* {
+  constexpr llvm::StringLiteral Name = "_C$abstract_function";
+  if (auto* existing = llvm_module().getFunction(Name)) {
+    return existing;
+  }
+  auto* stub = llvm::Function::Create(
+      llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                              /*isVarArg=*/false),
+      llvm::GlobalValue::InternalLinkage, Name, llvm_module());
+  stub->addFnAttr(llvm::Attribute::NoReturn);
+  stub->addFnAttr(llvm::Attribute::NoUnwind);
+  llvm::IRBuilder<> builder(
+      llvm::BasicBlock::Create(llvm_context(), "entry", stub));
+  builder.CreateIntrinsic(llvm::Intrinsic::trap, {});
+  builder.CreateUnreachable();
+  return stub;
+}
+
 auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                         SemIR::SpecificId specific_id,
                                         llvm::GlobalVariable* llvm_vtable)
@@ -1327,10 +1376,14 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
         definition_fn_id = definition_ir_fn_id;
       }
     }
-    auto* llvm_function =
-        GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
-                                definition_fn_id)
-            ->llvm_function;
+    // An abstract function has no definition to point to.
+    llvm::Function* llvm_function =
+        sem_ir().functions().Get(fn_id).virtual_modifier ==
+                SemIR::Function::VirtualModifier::Abstract
+            ? GetAbstractFunctionStub()
+            : GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
+                                      definition_fn_id)
+                  ->llvm_function;
 
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(
         llvm::ConstantExpr::getSub(

@@ -3104,7 +3104,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %P.Empty.type.390: type = fn_type @P.Empty, @P(bool) [concrete]
 // CHECK:STDOUT:   %P.Empty.987: %P.Empty.type.390 = struct_value () [concrete]
 // CHECK:STDOUT:   %P.val.dda: %P.69a = struct_value (%int_2.830, %uninit) [concrete]
-// CHECK:STDOUT:   %.df0: ref %P.69a = temporary invalid, %P.val.dda [concrete]
+// CHECK:STDOUT:   %.df03: ref %P.69a = temporary invalid, %P.val.dda [concrete]
 // CHECK:STDOUT:   %EqWith.type.ca6: type = facet_type <@EqWith, @EqWith(%u2)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.type.4f4: type = fn_type @UInt.as.EqWith.impl.Equal.1, @UInt.as.EqWith.impl.dc4(%N, %M) [symbolic]
@@ -3578,7 +3578,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %P => constants.%P.69a
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.26c
 // CHECK:STDOUT:   %P.val => constants.%P.val.dda
-// CHECK:STDOUT:   %.loc14_1.14 => constants.%.df0
+// CHECK:STDOUT:   %.loc14_1.14 => constants.%.df03
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @P.Tag(bool) {

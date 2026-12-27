@@ -185,12 +185,12 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr { i32 } @_CWrapReturned.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.loc15_29.return = alloca { i32 }, align 4, !dbg !81
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.elem0.loc15_29.return), !dbg !81
-// CHECK:STDOUT:   %tuple.elem0.loc15_29.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.loc15_29.return, i64 0, !dbg !81
-// CHECK:STDOUT:   %.loc15_29.2.tuple.init = insertvalue { i32 } poison, i32 %x, 0, !dbg !81
-// CHECK:STDOUT:   store { i32 } %.loc15_29.2.tuple.init, ptr %tuple.elem0.loc15_29.return, align 4, !dbg !82
-// CHECK:STDOUT:   %tuple.elem0.loc15_17.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.loc15_29.return, i64 0, !dbg !83
+// CHECK:STDOUT:   %return.ref.return = alloca { i32 }, align 4, !dbg !80
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %return.ref.return), !dbg !80
+// CHECK:STDOUT:   %tuple.elem0.loc15_29.tuple.elem = getelementptr inbounds nuw i8, ptr %return.ref.return, i64 0, !dbg !82
+// CHECK:STDOUT:   %.loc15_29.2.tuple.init = insertvalue { i32 } poison, i32 %x, 0, !dbg !82
+// CHECK:STDOUT:   store { i32 } %.loc15_29.2.tuple.init, ptr %return.ref.return, align 4, !dbg !80
+// CHECK:STDOUT:   %tuple.elem0.loc15_17.tuple.elem = getelementptr inbounds nuw i8, ptr %return.ref.return, i64 0, !dbg !83
 // CHECK:STDOUT:   %.loc15_17.1 = load i32, ptr %tuple.elem0.loc15_17.tuple.elem, align 4, !dbg !83
 // CHECK:STDOUT:   %tuple.loc15 = insertvalue { i32 } poison, i32 %.loc15_17.1, 0, !dbg !83
 // CHECK:STDOUT:   ret { i32 } %tuple.loc15, !dbg !85
@@ -199,8 +199,8 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CWrapReturned.Main.dce95c4c09e95f0e(ptr sret({ { i32, i32 } }) %return, ptr %x) #0 !dbg !87 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.loc15_29.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !93
-// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %tuple.elem0.loc15_29.tuple.elem, ptr %x), !dbg !92
+// CHECK:STDOUT:   %tuple.elem0.loc15_29.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !94
+// CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %tuple.elem0.loc15_29.tuple.elem, ptr %x), !dbg !93
 // CHECK:STDOUT:   %tuple.elem0.loc15_17.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !95
 // CHECK:STDOUT:   %tuple.loc15 = insertvalue { ptr } poison, ptr %tuple.elem0.loc15_17.tuple.elem, 0, !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !97
@@ -252,15 +252,15 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: !74 = !{!67}
 // CHECK:STDOUT: !75 = distinct !DISubprogram(name: "WrapReturned", linkageName: "_CWrapReturned.Main.c1e78edb0fdb70ce", scope: null, file: !30, line: 14, type: !42, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !86)
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !6)
-// CHECK:STDOUT: !81 = !DILocation(line: 15, column: 26, scope: !75)
-// CHECK:STDOUT: !82 = !DILocation(line: 15, column: 12, scope: !75)
+// CHECK:STDOUT: !80 = !DILocation(line: 15, column: 12, scope: !75)
+// CHECK:STDOUT: !82 = !DILocation(line: 15, column: 26, scope: !75)
 // CHECK:STDOUT: !83 = !DILocation(line: 15, column: 16, scope: !75)
 // CHECK:STDOUT: !85 = !DILocation(line: 16, column: 3, scope: !75)
 // CHECK:STDOUT: !86 = !{!76}
 // CHECK:STDOUT: !87 = distinct !DISubprogram(name: "WrapReturned", linkageName: "_CWrapReturned.Main.dce95c4c09e95f0e", scope: null, file: !30, line: 14, type: !33, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !98)
 // CHECK:STDOUT: !88 = !DILocalVariable(arg: 1, scope: !87, type: !7)
-// CHECK:STDOUT: !92 = !DILocation(line: 15, column: 27, scope: !87)
-// CHECK:STDOUT: !93 = !DILocation(line: 15, column: 26, scope: !87)
+// CHECK:STDOUT: !93 = !DILocation(line: 15, column: 27, scope: !87)
+// CHECK:STDOUT: !94 = !DILocation(line: 15, column: 26, scope: !87)
 // CHECK:STDOUT: !95 = !DILocation(line: 15, column: 16, scope: !87)
 // CHECK:STDOUT: !97 = !DILocation(line: 16, column: 3, scope: !87)
 // CHECK:STDOUT: !98 = !{!88}

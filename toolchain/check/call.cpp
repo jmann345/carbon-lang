@@ -475,6 +475,15 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   // with allowance for default argument values.
   const auto& function = context.functions().Get(callee_function.function_id);
 
+  // A `self` in the implicit parameter list was diagnosed where the function
+  // is declared. Such a parameter can be neither deduced nor passed, so the
+  // call has no arguments to give it. The call is not checked further, so a
+  // wrong number of arguments gets no diagnostic of its own.
+  if (FindSelfPattern(context, function.implicit_param_patterns_id)
+          .has_value()) {
+    return SemIR::ErrorInst::InstId;
+  }
+
   // A variadic callee matches a run of the arguments with its pack expansion
   // pattern; group that run into the pattern's single scrutinee.
   llvm::SmallVector<SemIR::InstId> grouped_arg_ids;
@@ -573,7 +582,14 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
     RequireBuiltinCallPointeeComplete(context, loc_id, callee, return_type_id,
                                       converted_args_id);
   }
-  switch (callee.special_function_kind) {
+  auto special_function_kind = callee.special_function_kind;
+  if (special_function_kind == SemIR::Function::SpecialFunctionKind::Thunk &&
+      ThunkConvertsResult(context,
+                          context.sem_ir().thunks().Get(callee.thunk_id()))) {
+    // Call the thunk like any other function: it converts the result.
+    special_function_kind = SemIR::Function::SpecialFunctionKind::None;
+  }
+  switch (special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::Thunk: {
       // If we're about to form a direct call to a thunk, inline it.
       const auto& thunk_info = context.sem_ir().thunks().Get(callee.thunk_id());

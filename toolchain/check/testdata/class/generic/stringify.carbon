@@ -205,16 +205,16 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:   %Outer.651: type = class_type @Outer, @Outer(%T.67d) [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %Inner.type.19b: type = parameterized_class_name_type @Inner, @Outer(%T.67d) [symbolic]
-// CHECK:STDOUT:   %Inner.generic.282: %Inner.type.19b = struct_value () [symbolic]
-// CHECK:STDOUT:   %Inner.b8a: type = class_type @Inner, @Inner(%T.67d, %U) [symbolic]
+// CHECK:STDOUT:   %Inner.type.c79: type = parameterized_class_name_type @Inner, @Outer(%T.67d) [symbolic]
+// CHECK:STDOUT:   %Inner.generic.ff4: %Inner.type.c79 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Inner.113: type = class_type @Inner, @Inner(%T.67d, %U) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.c28: type = ptr_type %empty_struct_type [concrete]
 // CHECK:STDOUT:   %Outer.856: type = class_type @Outer, @Outer(%ptr.c28) [concrete]
-// CHECK:STDOUT:   %Inner.type.894: type = parameterized_class_name_type @Inner, @Outer(%ptr.c28) [concrete]
-// CHECK:STDOUT:   %Inner.generic.787: %Inner.type.894 = struct_value () [concrete]
+// CHECK:STDOUT:   %Inner.type.540: type = parameterized_class_name_type @Inner, @Outer(%ptr.c28) [concrete]
+// CHECK:STDOUT:   %Inner.generic.a13: %Inner.type.540 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.dbc: type = pattern_type %Outer.856 [concrete]
 // CHECK:STDOUT:   %v.patt: %pattern_type.dbc = ref_binding_pattern v [concrete]
 // CHECK:STDOUT:   %v.var_patt: %pattern_type.dbc = var_pattern %v.patt [concrete]
@@ -232,10 +232,10 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %i32} [concrete]
 // CHECK:STDOUT:   %ptr.54f: type = ptr_type %struct_type.a [concrete]
-// CHECK:STDOUT:   %Inner.8dc: type = class_type @Inner, @Inner(%ptr.c28, %ptr.54f) [concrete]
-// CHECK:STDOUT:   %pattern_type.fe8: type = pattern_type %Inner.8dc [concrete]
-// CHECK:STDOUT:   %w.patt: %pattern_type.fe8 = ref_binding_pattern w [concrete]
-// CHECK:STDOUT:   %w.var_patt: %pattern_type.fe8 = var_pattern %w.patt [concrete]
+// CHECK:STDOUT:   %Inner.f3e: type = class_type @Inner, @Inner(%ptr.c28, %ptr.54f) [concrete]
+// CHECK:STDOUT:   %pattern_type.796: type = pattern_type %Inner.f3e [concrete]
+// CHECK:STDOUT:   %w.patt: %pattern_type.796 = ref_binding_pattern w [concrete]
+// CHECK:STDOUT:   %w.var_patt: %pattern_type.796 = var_pattern %w.patt [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -285,24 +285,24 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:     %v.patt: %pattern_type.dbc = ref_binding_pattern v [concrete = constants.%v.patt]
 // CHECK:STDOUT:     %v.var_patt: %pattern_type.dbc = var_pattern %v.patt [concrete = constants.%v.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %w.var: ref %Inner.8dc = var_storage %w.var_patt [concrete]
-// CHECK:STDOUT:   %.loc20_35: type = splice_block %Inner [concrete = constants.%Inner.8dc] {
+// CHECK:STDOUT:   %w.var: ref %Inner.f3e = var_storage %w.var_patt [concrete]
+// CHECK:STDOUT:   %.loc20_35: type = splice_block %Inner [concrete = constants.%Inner.f3e] {
 // CHECK:STDOUT:     %Outer.ref.loc20: %Outer.type = name_ref Outer, %Outer.decl [concrete = constants.%Outer.generic]
 // CHECK:STDOUT:     %.loc20_15: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %.loc20_16: type = converted %.loc20_15, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:     %ptr.loc20_16: type = ptr_type %.loc20_16 [concrete = constants.%ptr.c28]
 // CHECK:STDOUT:     %Outer.loc20: type = class_type @Outer, @Outer(constants.%ptr.c28) [concrete = constants.%Outer.856]
-// CHECK:STDOUT:     %.loc20_18: %Inner.type.894 = specific_constant @Outer.%Inner.decl, @Outer(constants.%ptr.c28) [concrete = constants.%Inner.generic.787]
-// CHECK:STDOUT:     %Inner.ref: %Inner.type.894 = name_ref Inner, %.loc20_18 [concrete = constants.%Inner.generic.787]
+// CHECK:STDOUT:     %.loc20_18: %Inner.type.540 = specific_constant @Outer.%Inner.decl, @Outer(constants.%ptr.c28) [concrete = constants.%Inner.generic.a13]
+// CHECK:STDOUT:     %Inner.ref: %Inner.type.540 = name_ref Inner, %.loc20_18 [concrete = constants.%Inner.generic.a13]
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %struct_type.a: type = struct_type {.a: %i32} [concrete = constants.%struct_type.a]
 // CHECK:STDOUT:     %ptr.loc20_34: type = ptr_type %struct_type.a [concrete = constants.%ptr.54f]
-// CHECK:STDOUT:     %Inner: type = class_type @Inner, @Inner(constants.%ptr.c28, constants.%ptr.54f) [concrete = constants.%Inner.8dc]
+// CHECK:STDOUT:     %Inner: type = class_type @Inner, @Inner(constants.%ptr.c28, constants.%ptr.54f) [concrete = constants.%Inner.f3e]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %w: ref %Inner.8dc = wrapper_binding w, %w.var [concrete = %w.var]
+// CHECK:STDOUT:   %w: ref %Inner.f3e = wrapper_binding w, %w.var [concrete = %w.var]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %w.patt: %pattern_type.fe8 = ref_binding_pattern w [concrete = constants.%w.patt]
-// CHECK:STDOUT:     %w.var_patt: %pattern_type.fe8 = var_pattern %w.patt [concrete = constants.%w.var_patt]
+// CHECK:STDOUT:     %w.patt: %pattern_type.796 = ref_binding_pattern w [concrete = constants.%w.patt]
+// CHECK:STDOUT:     %w.var_patt: %pattern_type.796 = var_pattern %w.patt [concrete = constants.%w.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -311,11 +311,11 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:   %T.loc4_14.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_14.1 (constants.%T.67d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Inner.type: type = parameterized_class_name_type @Inner, @Outer(%T.loc4_14.1) [symbolic = %Inner.type (constants.%Inner.type.19b)]
-// CHECK:STDOUT:   %Inner.generic: @Outer.%Inner.type (%Inner.type.19b) = struct_value () [symbolic = %Inner.generic (constants.%Inner.generic.282)]
+// CHECK:STDOUT:   %Inner.type: type = parameterized_class_name_type @Inner, @Outer(%T.loc4_14.1) [symbolic = %Inner.type (constants.%Inner.type.c79)]
+// CHECK:STDOUT:   %Inner.generic: @Outer.%Inner.type (%Inner.type.c79) = struct_value () [symbolic = %Inner.generic (constants.%Inner.generic.ff4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %Inner.decl: @Outer.%Inner.type (%Inner.type.19b) = class_decl @Inner [symbolic = @Outer.%Inner.generic (constants.%Inner.generic.282)] {
+// CHECK:STDOUT:     %Inner.decl: @Outer.%Inner.type (%Inner.type.c79) = class_decl @Inner [symbolic = @Outer.%Inner.generic (constants.%Inner.generic.ff4)] {
 // CHECK:STDOUT:       %U.patt.loc5_16.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc5_16.2 (constants.%U.patt)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc5_18.1: type = splice_block %.loc5_18.2 [concrete = type] {
@@ -344,7 +344,7 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Inner.b8a
+// CHECK:STDOUT:     .Self = constants.%Inner.113
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -359,7 +359,7 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.call: init %Outer.856 to %.loc9_1 = call %T.as.DefaultOrUnformed.impl.Op.specific_fn()
 // CHECK:STDOUT:   assign file.%v.var, %T.as.DefaultOrUnformed.impl.Op.call
 // CHECK:STDOUT:   %v.ref: ref %Outer.856 = name_ref v, file.%v [concrete = file.%v.var]
-// CHECK:STDOUT:   %.loc20: %Inner.8dc = converted %v.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc20: %Inner.f3e = converted %v.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:   assign file.%w.var, <error>
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
@@ -379,8 +379,8 @@ var g: E({.a = 1, .b = 2}) = {} as E({.a = 3, .b = 4} as D);
 // CHECK:STDOUT:   %T.loc4_14.1 => constants.%ptr.c28
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Inner.type => constants.%Inner.type.894
-// CHECK:STDOUT:   %Inner.generic => constants.%Inner.generic.787
+// CHECK:STDOUT:   %Inner.type => constants.%Inner.type.540
+// CHECK:STDOUT:   %Inner.generic => constants.%Inner.generic.a13
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Inner(constants.%ptr.c28, constants.%ptr.54f) {

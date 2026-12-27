@@ -3828,6 +3828,9 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       .storage_access_block = &target_block};
 
   auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  // The type is the same, but an adapter of a tuple or a struct is converted
+  // element by element if it is no new object.
+  expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
   expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;

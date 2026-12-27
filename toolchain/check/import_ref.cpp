@@ -2691,8 +2691,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     class_id = class_decl.class_id;
     const auto& local_class = resolver.local_classes().Get(class_id);
 
+    // For a class with parameters, `import_specific_id` is the enclosing
+    // specific, whose generic is the enclosing class's or function's, and
+    // `specific_data` names it. Otherwise it is the self-specific of this
+    // class's own generic, which `GetLocalIncompleteSpecificData` couldn't
+    // name.
     auto local_specific_id = GetOrAddLocalSpecific(
-        resolver, import_specific_id, specific_data, local_class.generic_id);
+        resolver, import_specific_id, specific_data,
+        import_class.has_parameters() ? SemIR::GenericId::None
+                                      : local_class.generic_id);
 
     // Finalize class_decl_id's contents and constant value.
     if (import_class.has_parameters()) {
@@ -2810,13 +2817,25 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Retry();
   }
 
-  // Find the corresponding class type. For a non-generic class, this is the
-  // type of the class declaration. For a generic class, build a class type
-  // referencing this specialization of the generic class.
+  // Find the corresponding class type. For a class without parameters that is
+  // not in a generic, this is the type of the class declaration. For one
+  // nested in a generic, and for a generic class, build a class type
+  // referencing the specific that the imported type names.
   auto class_const_inst = resolver.local_insts().Get(
       resolver.local_constant_values().GetInstId(class_const_id));
-  if (class_const_inst.Is<SemIR::ClassType>()) {
-    return ResolveResult::Done(class_const_id);
+  if (auto decl_class_type = class_const_inst.TryAs<SemIR::ClassType>()) {
+    if (!inst.specific_id.has_value()) {
+      return ResolveResult::Done(class_const_id);
+    }
+    // A class without parameters nested in a generic: the type of its
+    // declaration has the self-specific, and `inst` may name another
+    // specific, such as `Outer(A).Mid` in a generic function.
+    auto specific_id =
+        GetOrAddLocalSpecific(resolver, inst.specific_id, specific_data);
+    return ResolveResult::Deduplicated<SemIR::ClassType>(
+        resolver, {.type_id = SemIR::TypeType::TypeId,
+                   .class_id = decl_class_type->class_id,
+                   .specific_id = specific_id});
   } else {
     auto generic_class_type =
         resolver.local_types().GetAs<SemIR::ParameterizedClassType>(
@@ -2828,6 +2847,27 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                    .class_id = generic_class_type.class_id,
                    .specific_id = specific_id});
   }
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::ClassElementAccess inst)
+    -> ResolveResult {
+  auto type_id = GetLocalConstantId(resolver, inst.type_id);
+  auto base_id = GetLocalConstantInstId(resolver, inst.base_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  // As for `struct_access`, a `class_element_access` constant requires its
+  // object operand to have a complete type.
+  CompleteTypeOrCheckFail(resolver.local_context(),
+                          resolver.local_insts().Get(base_id).type_id());
+
+  return ResolveResult::Deduplicated<SemIR::ClassElementAccess>(
+      resolver,
+      {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
+       .base_id = base_id,
+       .index = inst.index});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -3804,6 +3844,11 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto class_val_id = GetLocalConstantInstId(
       resolver,
       resolver.import_classes().Get(inst.class_id).first_owning_decl_id);
+  // For a class nested in a generic, the enclosing specific says which
+  // specific of the enclosing generic the name is in, such as `Outer(U)` in
+  // `Outer(U).Inner`. It need not be the one of the class's declaration.
+  auto specific_data =
+      GetLocalSpecificData(resolver, inst.enclosing_specific_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3812,10 +3857,19 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
   }
   auto class_val = resolver.local_insts().Get(class_val_id);
-  CARBON_CHECK(resolver.local_types().Is<SemIR::ParameterizedClassType>(
-      class_val.type_id()));
-  return ResolveResult::Done(
-      resolver.local_types().GetConstantId(class_val.type_id()));
+  auto local_class_type =
+      resolver.local_types().GetAs<SemIR::ParameterizedClassType>(
+          class_val.type_id());
+  if (!inst.enclosing_specific_id.has_value()) {
+    return ResolveResult::Done(
+        resolver.local_types().GetConstantId(class_val.type_id()));
+  }
+  auto enclosing_specific_id = GetOrAddLocalSpecific(
+      resolver, inst.enclosing_specific_id, specific_data);
+  return ResolveResult::Deduplicated<SemIR::ParameterizedClassType>(
+      resolver, {.type_id = SemIR::TypeType::TypeId,
+                 .class_id = local_class_type.class_id,
+                 .enclosing_specific_id = enclosing_specific_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -5737,6 +5791,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CharLiteralValue inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::ClassElementAccess inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::ClassDecl inst): {

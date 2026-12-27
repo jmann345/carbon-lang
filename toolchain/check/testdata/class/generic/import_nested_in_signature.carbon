@@ -1,0 +1,98 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+// EXTRA-ARGS: --dump-sem-ir-ranges=only
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/class/generic/import_nested_in_signature.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/class/generic/import_nested_in_signature.carbon
+
+// A generic function's signature names classes nested in a generic class with
+// the function's own parameters, as `Outer(U).Inner(T)` and `Outer(A).Mid`.
+// The import of such a type keeps the specific that it names, and doesn't
+// take the one of the class's declaration, so each entry of the imported eval
+// block is a distinct constant.
+
+// --- lib.carbon
+
+library "[[@TEST_NAME]]";
+
+class Outer(T: type) {
+  class Mid {}
+  class Inner(U: type) {}
+}
+
+fn Swap[T: type, U: type](unused x: Outer(T).Inner(U)*,
+                          y: Outer(U).Inner(T)*) -> Outer(U).Inner(T)* {
+  return y;
+}
+
+fn TakeMid[A: type](unused x: Outer(A).Mid*) {}
+
+// --- use.carbon
+
+library "[[@TEST_NAME]]";
+
+import library "lib";
+
+fn F(p: Outer(i32).Inner(bool)*, q: Outer(bool).Inner(i32)*) {
+  //@dump-sem-ir-begin
+  Swap(p, q);
+  //@dump-sem-ir-end
+}
+
+fn G(p: Outer(i32).Mid*) {
+  //@dump-sem-ir-begin
+  TakeMid(p);
+  //@dump-sem-ir-end
+}
+
+// CHECK:STDOUT: --- use.carbon = $use
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %Mid.1cd: type = class_type @Mid, @Mid(%i32) [concrete]
+// CHECK:STDOUT:   %Inner.4a1: type = class_type @Inner, @Inner(%i32, bool) [concrete]
+// CHECK:STDOUT:   %ptr.b5b: type = ptr_type %Inner.4a1 [concrete]
+// CHECK:STDOUT:   %Inner.d7f: type = class_type @Inner, @Inner(bool, %i32) [concrete]
+// CHECK:STDOUT:   %ptr.6e5: type = ptr_type %Inner.d7f [concrete]
+// CHECK:STDOUT:   %Swap.type: type = fn_type @Swap [concrete]
+// CHECK:STDOUT:   %Swap: %Swap.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Swap.specific_fn: <specific function> = specific_function %Swap, @Swap(%i32, bool) [concrete]
+// CHECK:STDOUT:   %ptr.a66: type = ptr_type %Mid.1cd [concrete]
+// CHECK:STDOUT:   %TakeMid.type: type = fn_type @TakeMid [concrete]
+// CHECK:STDOUT:   %TakeMid: %TakeMid.type = struct_value () [concrete]
+// CHECK:STDOUT:   %TakeMid.specific_fn: <specific function> = specific_function %TakeMid, @TakeMid(%i32) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Main.Swap: %Swap.type = import_ref Main//lib, Swap, loaded [concrete = constants.%Swap]
+// CHECK:STDOUT:   %Main.TakeMid: %TakeMid.type = import_ref Main//lib, TakeMid, loaded [concrete = constants.%TakeMid]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%p.param: %ptr.b5b, %q.param: %ptr.6e5) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Swap.ref: %Swap.type = name_ref Swap, imports.%Main.Swap [concrete = constants.%Swap]
+// CHECK:STDOUT:   %p.ref: %ptr.b5b = name_ref p, %p
+// CHECK:STDOUT:   %q.ref: %ptr.6e5 = name_ref q, %q
+// CHECK:STDOUT:   %Swap.specific_fn: <specific function> = specific_function %Swap.ref, @Swap(constants.%i32, bool) [concrete = constants.%Swap.specific_fn]
+// CHECK:STDOUT:   %Swap.call: init %ptr.6e5 = call %Swap.specific_fn(%p.ref, %q.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @G(%p.param: %ptr.a66) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %TakeMid.ref: %TakeMid.type = name_ref TakeMid, imports.%Main.TakeMid [concrete = constants.%TakeMid]
+// CHECK:STDOUT:   %p.ref: %ptr.a66 = name_ref p, %p
+// CHECK:STDOUT:   %TakeMid.specific_fn: <specific function> = specific_function %TakeMid.ref, @TakeMid(constants.%i32) [concrete = constants.%TakeMid.specific_fn]
+// CHECK:STDOUT:   %TakeMid.call: init %empty_tuple.type = call %TakeMid.specific_fn(%p.ref)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:

@@ -12,21 +12,21 @@
 //   -23
 //
 // Each iteration constructs one object, in the selected arm. It should be
-// destroyed once the enclosing call has used its value.
+// destroyed once the call that takes it by address returns.
 
 import Core library "io";
 
 class Object {
   var id: i32;
   impl as Core.DestroyImpl { fn Op(ref self) { Core.Print(-self.id); } }
-  fn Get(self) -> i32 { return self.id; }
 }
+fn Use(object: Object) { Core.Print(object.id); }
 fn Make(id: i32) -> Object { return {.id = id}; }
 
 fn Pack[template T: type](x: T, ... each id: i32) {
   ... if (each id > 0) {
-    Core.Print(if each id == 1 then Make(each id + x + 10).Get()
-               else Make(each id + x + 20).Get());
+    Use(if each id == 1 then Make(each id + x + 10)
+        else Make(each id + x + 20));
   }
 }
 

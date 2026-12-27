@@ -19,7 +19,7 @@ var live: i32 = 0;
 
 class Object {
   var id: i32;
-  impl as Core.DestroyImpl { fn Op(ref self) { live = 0; } }
+  impl as Core.DestroyImpl { fn Op(unused ref self) { live = 0; } }
   fn Get(self) -> i32 { return self.id; }
 }
 fn Make(id: i32) -> Object {

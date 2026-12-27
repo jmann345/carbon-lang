@@ -227,7 +227,7 @@ fn F(ref c: Cpp.C, b: bool) -> bool {
   return Template(ref c, b);
 }
 
-// --- todo_pack_expansion_not_destroyed.carbon
+// --- destroy_after_each_expanded_statement.carbon
 
 library "[[@TEST_NAME]]";
 

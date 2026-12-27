@@ -695,7 +695,7 @@ static auto GetCppParameterPattern(const clang::FunctionDecl& fn,
   auto params = fn.getPrimaryTemplate()->getTemplatedDecl()->parameters();
   for (auto [i, param] : llvm::enumerate(params)) {
     auto type = param->getType();
-    if (auto* pack = type->getAs<clang::PackExpansionType>()) {
+    if (const auto* pack = type->getAs<clang::PackExpansionType>()) {
       auto suffix = params.drop_front(i + 1);
       if (llvm::any_of(suffix, [](auto* p) { return p->isParameterPack(); })) {
         return {};
@@ -741,7 +741,7 @@ auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
     return false;
   }
   auto type = fn->getMostRecentDecl()->getParamDecl(index)->getType();
-  auto* ref = type->getAs<clang::LValueReferenceType>();
+  const auto* ref = type->getAs<clang::LValueReferenceType>();
   if (!ref) {
     return false;
   }
@@ -757,14 +757,14 @@ auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
   if (pattern.isNull()) {
     return false;
   }
-  auto* rref = pattern->getAs<clang::RValueReferenceType>();
+  const auto* rref = pattern->getAs<clang::RValueReferenceType>();
   if (!rref || rref->getPointeeType().hasQualifiers() ||
       !rref->getPointeeType()->isTemplateTypeParmType()) {
     return false;
   }
   auto arg_type = MapToCppType(context, arg_type_id, /*diagnose=*/false);
   return !arg_type.isNull() &&
-         context.ast_context().hasSameType(arg_type, ref->getPointeeType());
+         clang::ASTContext::hasSameType(arg_type, ref->getPointeeType());
 }
 
 // Invent a primitive Clang argument given the form of the corresponding Carbon

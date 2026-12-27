@@ -2032,7 +2032,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc47_49.6 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- todo_pack_expansion_not_destroyed.carbon = $todo_pack_expansion_not_destroyed
+// CHECK:STDOUT: --- destroy_after_each_expanded_statement.carbon = $destroy_after_each_expanded_statement
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

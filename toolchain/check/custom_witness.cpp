@@ -1234,8 +1234,22 @@ auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id)) {
     return false;
   }
-  // Most programs declare no such impl, and need no lookup.
-  if (!HasUserCopyImplForAggregates(
+  // For a symbolic type, the `impl` is chosen for each specific, and may be
+  // a user's `impl` that isn't declared yet, so copy by `Core.Copy`
+  // whenever the type implements it. In a specific without such an `impl`,
+  // that is the language's own copy, field by field.
+  auto type_const_id = context.types().GetConstantId(type_id);
+  // A template-dependent type is converted again for each instantiation,
+  // where it is concrete.
+  if (context.constant_values().GetDependence(type_const_id) ==
+      SemIR::ConstantDependence::Template) {
+    return false;
+  }
+  bool is_concrete = type_const_id.is_concrete();
+  // For a concrete type, most programs declare no such `impl`, and need no
+  // lookup.
+  if (is_concrete &&
+      !HasUserCopyImplForAggregates(
           context, context.types().Is<SemIR::StructType>(type_id))) {
     return false;
   }
@@ -1251,10 +1265,7 @@ auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
     return false;
   }
-  // For a symbolic type, the `impl` is chosen for each specific, and may be
-  // the user's `impl`, so copy by `Core.Copy`. In a specific without such an
-  // `impl`, that is the language's own copy, field by field.
-  if (!context.types().GetConstantId(type_id).is_concrete()) {
+  if (!is_concrete) {
     return true;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(

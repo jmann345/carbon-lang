@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/parts/form.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -33,6 +34,23 @@ class Derived {
   override fn Take(unused self, var unused arg: Token) {}
 }
 //@dump-sem-ir-end
+
+// --- symbolic_form.carbon
+
+library "[[@TEST_NAME]]";
+
+import Core library "prelude/parts/form";
+
+base class Base {
+  virtual fn Take(unused self, var unused x: i32) {}
+}
+
+// The override's parameter pattern is still symbolic while building the
+// thunk. Leave it to the usual deferred pattern match.
+class Derived(Fm: Core.Form) {
+  extend base: Base;
+  override fn Take(unused self, unused x:? Fm) {}
+}
 
 // --- fail_call_with_lvalue.carbon
 

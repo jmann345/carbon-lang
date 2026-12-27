@@ -347,6 +347,14 @@ struct InitRepr : Printable<InitRepr> {
   }
 };
 
+// Returns whether a simple assignment of an object of the given complete,
+// concrete type evaluates its right operand into temporary storage and then
+// copies the bytes of the object to the left operand. Otherwise the right
+// operand initializes the left operand directly, after or while it is
+// evaluated. This is so when the initializing representation is in place and a
+// copy of the bytes moves the object.
+auto IsAssignedThroughTemporary(const File& file, TypeId type_id) -> bool;
+
 // Information about the numeric type literal that corresponds to a type.
 struct NumericTypeLiteralInfo {
   // The kind of a numeric type literal, as determined by the letter that

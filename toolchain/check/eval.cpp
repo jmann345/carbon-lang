@@ -779,16 +779,21 @@ static auto GetTypeOfInst(EvalContext& eval_context,
 
 // Returns a local inst block whose contents are a copy of `source_insts`, where
 // the elements with indices in the interval [`ignored_range.first`,
-// `ignored_range.second`) are set to `None`, and the remaining elements are
-// replaced with their local constant value.
+// `ignored_range.second`) are set to `None`, an element that is already `None`
+// stays `None`, and the remaining elements are replaced with their local
+// constant value.
 static auto GetConstantBlockValueIgnoringIndexRange(
     EvalContext& eval_context, llvm::ArrayRef<SemIR::InstId> source_insts,
     Phase* phase, std::pair<int, int> ignored_range) -> SemIR::InstBlockId {
   llvm::SmallVector<SemIR::InstId> local_const_insts;
   for (auto source_inst_id : source_insts) {
     auto local_const_inst_id = SemIR::InstId::None;
-    if (static_cast<int>(local_const_insts.size()) < ignored_range.first ||
-        static_cast<int>(local_const_insts.size()) >= ignored_range.second) {
+    // An element that is already `None` stays `None`, such as the return slot
+    // argument in the constant of a call to an `eval fn` that another file
+    // imports.
+    if (source_inst_id.has_value() &&
+        (static_cast<int>(local_const_insts.size()) < ignored_range.first ||
+         static_cast<int>(local_const_insts.size()) >= ignored_range.second)) {
       local_const_inst_id =
           GetConstantValue(eval_context, source_inst_id, phase);
       if (!local_const_inst_id.has_value()) {
@@ -4192,6 +4197,18 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
       specific.SetHasError(region);
     }
     result_id = context.constant_values().GetInstId(const_id);
+    // Lowering the specific can need a constant value in the representation
+    // of its type. When the generic is imported, the type may be one that this
+    // file never names, such as a class of the generic's library that a
+    // generic function makes an object of, so it is not complete here yet.
+    if (const_id.is_concrete()) {
+      auto type_id = context.insts().Get(result_id).type_id();
+      if (type_id.has_value() && type_id.is_concrete() &&
+          !context.types().IsComplete(type_id) &&
+          !context.types().Is<SemIR::PatternType>(type_id)) {
+        TryToCompleteType(context, type_id, loc_id);
+      }
+    }
   }
 
   CARBON_CHECK(

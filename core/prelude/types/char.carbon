@@ -23,6 +23,17 @@ impl Char as Copy {
   fn Op(self) -> Self = "primitive_copy";
 }
 
+// Simple assignment. As for the integer types, the impl for a right operand of
+// the same type is `final`, and the other one takes a right operand of any
+// type that implicitly converts to `Char`.
+final impl Char as AssignWith(Self) {
+  fn Op(ref self, other: Self) = "primitive_assign";
+}
+
+impl forall [U: ImplicitAs(Char)] Char as AssignWith(U) {
+  fn Op(ref self, other: Self) = "primitive_assign";
+}
+
 // Conversions.
 
 impl CharLiteral as ImplicitAs(Char) {

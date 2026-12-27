@@ -30,9 +30,8 @@
 //     adapter_of_scalar split);
 //   - destroy_lib + fail_atomic_of_imported_user_destroy: the user Destroy
 //     impl lives in the class's DEFINING library, not the importing file —
-//     the F1 falsifier for `HasUserDestroyImpl`'s imported-IR scan
-//     (check/custom_witness.cpp): a local-store-only scan would answer
-//     "trivial" here and diverge the exported record across TUs.
+//     which would answer "trivial" without the impls of other files, and
+//     diverge the exported record across TUs.
 // Every user `Destroy.Op` writes a package-scope var (plan-review strictness
 // F5 rot-guard): a future "empty destructor body = trivial" cleverness
 // cannot silently widen the predicate past these probes.
@@ -206,10 +205,8 @@ library "[[@TEST_NAME]]";
 import library "destroy_lib";
 import Cpp library "atomic.h";
 
-// The F1 falsifier (fork/f008/plan.md §2.2; check/custom_witness.cpp
-// `HasUserDestroyImpl`): this file declares NO `Core.Destroy` impl — the
-// impl is in `Remote`'s defining library only, so it is found by scanning
-// the imported IR's impl store, never the local store. The class must STILL
+// This file declares NO `Core.Destroy` impl — the
+// impl is in `Remote`'s defining library only. The class must STILL
 // keep the thunk destructor here, or the exported record's triviality would
 // diverge between the defining and importing TUs. Pins are best-effort: the
 // defined-here note points into destroy_lib.carbon, and the autoupdate

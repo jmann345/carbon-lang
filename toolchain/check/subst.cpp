@@ -187,10 +187,15 @@ static auto IsSubstitutedActionOperand(Context& context, SemIR::InstId inst_id)
 // Pushes the specified operand onto the worklist.
 static auto PushOperand(Context& context, Worklist& worklist,
                         SemIR::IdAndKind arg) -> void {
+  // An element of a block can be `None`, such as the return slot argument of
+  // the constant of a call to an `eval fn`. It is not pushed, and `PopOperand`
+  // keeps it.
   auto push_block = [&](SemIR::InstBlockId block_id) {
     for (auto inst_id :
          context.inst_blocks().Get(SemIR::InstBlockId(block_id))) {
-      worklist.Push(inst_id);
+      if (inst_id.has_value()) {
+        worklist.Push(inst_id);
+      }
     }
   };
 
@@ -254,6 +259,9 @@ static auto PushOperand(Context& context, Worklist& worklist,
     }
     case CARBON_KIND(SemIR::MetaInstBlockId inst_block_id): {
       for (auto inst_id : context.inst_blocks().Get(inst_block_id)) {
+        if (!inst_id.has_value()) {
+          continue;
+        }
         worklist.Push(inst_id,
                       /*skip=*/!IsSubstitutedActionOperand(context, inst_id));
       }
@@ -331,7 +339,10 @@ static auto PopOperand(Context& context, Worklist& worklist,
     SemIR::CopyOnWriteInstBlock new_inst_block(&context.sem_ir(),
                                                old_inst_block_id);
     for (auto i : llvm::reverse(llvm::seq(size))) {
-      new_inst_block.Set(i, worklist.Pop());
+      // `PushOperand` doesn't push a `None` element.
+      if (context.inst_blocks().Get(old_inst_block_id)[i].has_value()) {
+        new_inst_block.Set(i, worklist.Pop());
+      }
     }
     return new_inst_block.GetCanonical();
   };

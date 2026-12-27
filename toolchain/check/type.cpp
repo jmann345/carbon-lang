@@ -494,6 +494,24 @@ static auto IsCoreOptionalOfPointer(Context& context, SemIR::TypeId type_id)
       context.types().GetTransitiveUnqualifiedAdaptedType(type_id).first);
 }
 
+auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  if (!class_type) {
+    return false;
+  }
+  const auto& class_info = context.classes().Get(class_type->class_id);
+  if (!class_info.is_choice || !class_info.is_complete()) {
+    return false;
+  }
+  // A choice's object representation is a struct of its discriminant and,
+  // only when an alternative has a payload, the payload region
+  // (handle_choice.cpp).
+  auto repr_type_id =
+      class_info.GetObjectRepr(context.sem_ir(), class_type->specific_id);
+  auto repr = context.types().TryGetAs<SemIR::StructType>(repr_type_id);
+  return repr && context.struct_type_fields().Get(repr->fields_id).size() == 1;
+}
+
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool {
   auto adapted_type_id = context.types().GetTransitiveAdaptedType(
@@ -508,6 +526,9 @@ auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     // per-specific evaluation hook's pre-filter and post-completion checks
     // (eval_inst.cpp) — so no site special-cases it.
     return context.inst_blocks().Get(tuple_type->type_elements_id).empty();
+  }
+  if (IsPayloadFreeChoice(context, adapted_type_id)) {
+    return true;
   }
   return inst.Is<SemIR::IntType>() || inst.Is<SemIR::FloatType>() ||
          inst.Is<SemIR::BoolType>() || inst.Is<SemIR::PointerType>() ||

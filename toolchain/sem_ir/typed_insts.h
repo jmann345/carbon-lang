@@ -116,7 +116,8 @@ struct AcquireValue {
   InstId value_id;
 };
 
-// An adapted type declaration in a class, either `adapt T;` or `extend adapt T;`.
+// An adapted type declaration in a class, either `adapt T;` or `extend adapt
+// T;`.
 struct AdaptDecl {
   static constexpr auto Kind = InstKind::AdaptDecl.Define<Parse::AdaptDeclId>(
       {.ir_name = "adapt_decl",

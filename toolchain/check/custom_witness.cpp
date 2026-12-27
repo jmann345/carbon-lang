@@ -1725,10 +1725,12 @@ auto BuildPrimitiveCopyWitness(
 
 // For an adapter A of D, implement Op(self: A) -> A by calling D's Op once.
 // Keep its result an initializer so returning it doesn't ask A to copy again.
-static auto MakeExtendingCopyOpBody(
-    Context& context, SemIR::LocId loc_id, const SemIR::Function& function,
-    SemIR::TypeId self_type_id, SemIR::SpecificInterface copy,
-    SemIR::TypeId adapted_type_id, SemIR::InstId adapted_witness_id) -> bool {
+static auto MakeExtendingCopyOpBody(Context& context, SemIR::LocId loc_id,
+                                    const SemIR::Function& function,
+                                    SemIR::TypeId self_type_id,
+                                    SemIR::SpecificInterface copy,
+                                    SemIR::TypeId adapted_type_id,
+                                    SemIR::InstId adapted_witness_id) -> bool {
   auto repr = SemIR::InitRepr::ForType(context.sem_ir(), self_type_id);
   if (!repr.is_valid()) {
     // Checking the function signature diagnosed the invalid return type.
@@ -1783,10 +1785,11 @@ static auto MakeExtendingCopyOpBody(
   return true;
 }
 
-auto BuildExtendingCopyWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id, SemIR::SpecificInterface copy,
-    SemIR::TypeId adapted_type_id, SemIR::InstId adapted_witness_id)
+auto BuildExtendingCopyWitness(Context& context, SemIR::LocId loc_id,
+                               SemIR::ConstantId query_self_const_id,
+                               SemIR::SpecificInterface copy,
+                               SemIR::TypeId adapted_type_id,
+                               SemIR::InstId adapted_witness_id)
     -> SemIR::InstId {
   if (adapted_witness_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;

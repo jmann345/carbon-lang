@@ -951,8 +951,7 @@ static auto GetExtendingCopyType(Context& context, SemIR::LocId loc_id,
     return SemIR::TypeId::None;
   }
   const auto& info = context.classes().Get(class_type->class_id);
-  auto adapt =
-      context.insts().TryGetAsIfValid<SemIR::AdaptDecl>(info.adapt_id);
+  auto adapt = context.insts().TryGetAsIfValid<SemIR::AdaptDecl>(info.adapt_id);
   if (!info.is_complete() || !adapt || !adapt->is_extending.ToBool()) {
     return SemIR::TypeId::None;
   }
@@ -1338,8 +1337,8 @@ static auto LookupFinalAdaptedCopy(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
   query.query_self_inst_id = context.constant_values().GetInstId(self);
-  auto result = EvalLookupSingleFinalWitness(context, loc_id, query, facet_value,
-                                             EvalImplLookupMode::Normal);
+  auto result = EvalLookupSingleFinalWitness(
+      context, loc_id, query, facet_value, EvalImplLookupMode::Normal);
   if (PopImplLookup(context) || result == SemIR::ErrorInst::ConstantId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -1570,9 +1569,9 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
             context.impl_lookup_cache().Lookup(impl_lookup_cache_key)) {
       return result.value();
     }
-    auto witness_id = BuildExtendingCopyWitness(
-        context, loc_id, query_self_const_id, query_specific_interface, adapted,
-        inner);
+    auto witness_id =
+        BuildExtendingCopyWitness(context, loc_id, query_self_const_id,
+                                  query_specific_interface, adapted, inner);
     if (!witness_id.has_value() || witness_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::ConstantId;
     }

@@ -1884,9 +1884,10 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
   thunk_function_decl->setParams(param_var_decls);
 
   // A single Clang code generator can see the callbacks of several libraries
-  // when it instantiates their generics. Two private functions can have the
-  // same C++ name and signature. Give the entry point the Carbon function's
-  // identity before Clang sees a use, including a use by name from C++.
+  // when it instantiates their generics. For functions whose own name is
+  // private, Carbon includes the library in the mangling even when the C++
+  // name and signature match. Use that identity for the entry point before
+  // Clang sees a use, including a use by name from C++.
   if (!target.function.generic_id.has_value() &&
       !thunk_function_decl->isCXXInstanceMember() &&
       target.function.GetBuiltinFunctionKind(context.sem_ir()) ==

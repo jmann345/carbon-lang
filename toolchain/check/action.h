@@ -127,11 +127,13 @@ auto AddDependentActionInst(Context& context, LocT loc, InstT inst)
 // function body with type `result_type_inst_id`, on the cleanup stack, so that
 // the temporaries it makes in a specific are destroyed where concrete code
 // would destroy its own: `AddCleanups` (`control_flow.cpp`) turns each run of
-// registered actions into a `DestroyTemporariesAction`. Every action so
-// registered has a splice in the body that dominates the places where its
-// cleanups are added. Does nothing for a type-valued result, outside a function
-// scope or a cleanup scope, outside a template's definition region, inside a
-// pack expansion, or while a delayed action is performed.
+// registered actions into a `DestroyTemporariesAction`. An `if` expression in
+// a pack expansion discards its arms' delayed actions before that step (see
+// `EndConditionalExprOperand`). Every registered action has a splice in the
+// body that dominates the places where its cleanups are added. Does nothing
+// for a type-valued result, outside a function scope or a cleanup scope,
+// outside a template's definition region, inside a pack expansion expression
+// or pattern, or during a delayed action.
 auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)
     -> void;

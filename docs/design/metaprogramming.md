@@ -44,8 +44,14 @@ argument. Two function modifiers extend this to calls:
 
 -   an `eval fn` may be called during compilation when its arguments are
     constants, and may also be called at run time;
--   a `musteval fn` may only be called with constant arguments, so its result is
-    always computed during compilation.
+-   a `musteval fn` may only be called with constant arguments. Its body is
+    evaluated during compilation.
+
+If a `musteval` result includes a pointer into a temporary in the caller,
+evaluation determines which object or subobject the pointer denotes. The
+caller supplies its address at run time. Two live temporaries with equal
+initial values still have distinct addresses. Returning the pointer does
+not extend the lifetime of the temporary.
 
 No proposal designs either modifier yet. Accepted proposals 7140 and 7697 and
 the design pages on [function types](functions.md#function-types-and-values)

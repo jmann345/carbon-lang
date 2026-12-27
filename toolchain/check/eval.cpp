@@ -70,6 +70,8 @@ struct SpecificEvalInfo {
 // Address identity is lost when equal temporary initializers are interned.
 // Record the path taken to a returned reference, before reducing it to its
 // constant value. These IDs belong to a single evaluation, never to constants.
+// Replaying the path assumes each instruction has one value per evaluation.
+// An evaluator that supports mutation would need to track individual uses.
 struct CallTrace {
   SemIR::InstId return_id = SemIR::InstId::None;
   // Keep the evaluated values for parts of an aggregate that carry no

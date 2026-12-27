@@ -1021,3 +1021,10 @@ deliberations are archived in git history at commit `cb7821735`.
     `while.body`, and an exit made by a `break` is `while.done`
     (`BranchNames` in `toolchain/sem_ir/inst_namer.cpp`).
 -   Prune when upstream decides it: adopt its rule and its tests.
+
+### F-063: A `musteval` result can refer to a caller's temporary (2026-12-27)
+
+The call selects the object during compilation. The caller supplies its
+address at run time because each materialization has fresh storage
+(`docs/design/values.md`). This leaves binding and lifetime rules unchanged.
+Adopt upstream's rule when it specifies `musteval`.

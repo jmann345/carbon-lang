@@ -7,6 +7,7 @@
 #include "common/vlog.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/eval_inst.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/import.h"
 #include "toolchain/sem_ir/constant.h"
@@ -30,7 +31,17 @@ static auto FinishInst(Context& context, SemIR::InstId inst_id,
   }
 
   // If the instruction has a constant value, compute it.
-  auto const_id = TryEvalInstUnsafe(context, inst_id, inst);
+  auto const_id = SemIR::ConstantId::None;
+  if (auto call = inst.TryAs<SemIR::Call>()) {
+    auto [value_id, splice] = TryEvalNewCall(context, inst_id, *call);
+    const_id = value_id;
+    if (splice) {
+      inst = *splice;
+      context.sem_ir().insts().Set(inst_id, inst);
+    }
+  } else {
+    const_id = TryEvalInstUnsafe(context, inst_id, inst);
+  }
   context.constant_values().Set(inst_id, const_id);
   if (const_id.is_constant()) {
     CARBON_VLOG_TO(context.vlog_stream(), "Constant: {0} -> {1}\n", inst,
@@ -145,6 +156,11 @@ auto GetOrAddInst(Context& context, SemIR::LocIdAndInst loc_id_and_inst)
       case SemIR::InstConstantNeedsInstIdKind::DuringEvaluation: {
         // Evaluation temporarily needs an InstId. Add one for now.
         auto inst_id = AddInstInNoBlock(context, loc_id_and_inst);
+        // A call that became a splice also computes an address in the caller.
+        if (context.insts().Is<SemIR::SpliceBlock>(inst_id)) {
+          context.inst_block_stack().AddInstId(inst_id);
+          return inst_id;
+        }
         auto const_id = context.constant_values().Get(inst_id);
         if (auto result_inst_id = handle_constant_id(const_id);
             result_inst_id.has_value()) {

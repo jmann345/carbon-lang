@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH the address of a temporary that a `musteval` function returns is that of a read-only copy, which all temporaries with the same value share
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0

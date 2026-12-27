@@ -7,8 +7,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <optional>
 #include <utility>
+#include <variant>
 
 #include "common/checked_save_and_restore.h"
 #include "common/raw_string_ostream.h"
@@ -31,7 +33,9 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/pending_block.h"
 #include "toolchain/check/period_self.h"
+#include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
@@ -63,6 +67,16 @@ struct SpecificEvalInfo {
   llvm::ArrayRef<SemIR::InstId> values;
 };
 
+// Address identity is lost when equal temporary initializers are interned.
+// Record the path taken to a returned reference, before reducing it to its
+// constant value. These IDs belong to a single evaluation, never to constants.
+struct CallTrace {
+  SemIR::InstId return_id = SemIR::InstId::None;
+  Map<SemIR::InstId, SemIR::InstId> block_args;
+  Map<SemIR::InstId, std::unique_ptr<CallTrace>> calls;
+  bool valid = true;
+};
+
 // Information about a local scope that we're currently evaluating, such as a
 // call to an `eval fn`. In this scope, instructions with runtime phase may
 // locally have constant values, for example values that are computed from the
@@ -79,6 +93,7 @@ struct LocalEvalInfo {
   // The keys of this map will be in the source ID space, and the values will
   // be in the local ID space (see `EvalContext` for more about those).
   Map<SemIR::InstId, SemIR::ConstantId>* locals;
+  CallTrace* trace;
 };
 
 // Information about the context within which we are performing evaluation.
@@ -131,6 +146,10 @@ class EvalContext {
       }
     }
     return fallback_loc_id_;
+  }
+
+  auto trace() -> CallTrace* {
+    return local_eval_info_ ? local_eval_info_->trace : nullptr;
   }
 
   // Gets the local constant value of the specified source instruction in the
@@ -3099,7 +3118,8 @@ static auto MakeConstantForBuiltinCall(
 static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
                         const SemIR::Function& local_function,
                         SemIR::SpecificId local_specific_id,
-                        SemIR::InstBlockId local_args_id) -> SemIR::ConstantId;
+                        SemIR::InstBlockId local_args_id, CallTrace* trace)
+    -> SemIR::ConstantId;
 
 // Returns the range of parameter indexes that contain the return storage for
 // this function call.
@@ -3153,7 +3173,9 @@ static auto ReplaceCallArgsFieldWithConstantValue(
 // Makes a constant for a call instruction.
 static auto MakeConstantForCall(EvalContext& eval_context,
                                 SemIR::InstId source_inst_id,
-                                SemIR::Call source_call) -> SemIR::ConstantId {
+                                SemIR::Call source_call,
+                                std::optional<CallTrace>* new_call = nullptr)
+    -> SemIR::ConstantId {
   Phase phase = Phase::Concrete;
 
   // A call with an invalid argument list is used to represent an erroneous
@@ -3289,13 +3311,217 @@ static auto MakeConstantForCall(EvalContext& eval_context,
     // and do it non-recursively.
     auto local_callee_function = SemIR::GetCalleeAsFunction(
         eval_context.local_ir(), local_call.callee_id);
+    // Trace only musteval calls that can return a reference to a caller's
+    // temporary object, and the calls they evaluate for such arguments.
+    CallTrace* trace = nullptr;
+    auto* parent = eval_context.trace();
+    if ((parent ||
+         (new_call &&
+          evaluation_mode == SemIR::Function::EvaluationMode::MustEval)) &&
+        source_new_callee_id == source_call.callee_id &&
+        llvm::any_of(eval_context.local_inst_blocks().Get(local_call.args_id),
+                     [&](SemIR::InstId id) {
+                       return id.has_value() &&
+                              SemIR::RefersToTemporary(eval_context.local_ir(),
+                                                       id);
+                     })) {
+      if (parent) {
+        auto entry =
+            parent->calls.Insert(source_inst_id, std::make_unique<CallTrace>());
+        if (entry.is_inserted()) {
+          trace = entry.value().get();
+        } else {
+          parent->valid = false;
+        }
+      } else {
+        trace = &new_call->emplace();
+      }
+    }
     return TryEvalCall(
         eval_context, eval_context.GetDiagnosticLoc(source_inst_id),
         eval_context.local_functions().Get(local_callee_function.function_id),
-        local_callee_function.resolved_specific_id, local_call.args_id);
+        local_callee_function.resolved_specific_id, local_call.args_id, trace);
   }
 
   return SemIR::ConstantId::NotConstant;
+}
+
+namespace {
+
+// Rebuild the address computation of the selected return in the caller,
+// using its actual arguments. The constant describes the initializer and can
+// be shared or imported, so the caller's storage must stay out of it.
+class ProjectCallResult final : public SubstInstCallbacks {
+ public:
+  ProjectCallResult(Context* context, SemIR::InstId call_id, SemIR::Call call,
+                    CallTrace* trace, PendingBlock* block,
+                    ProjectCallResult* parent = nullptr)
+      : SubstInstCallbacks(context),
+        call_id_(call_id),
+        args_(context->inst_blocks().Get(call.args_id)),
+        trace_(trace),
+        block_(block),
+        parent_(parent) {}
+
+  auto TryBuild(SemIR::ConstantId value_id)
+      -> std::optional<SemIR::SpliceBlock> {
+    auto result_id = SubstInst(context(), trace_->return_id, *this);
+    auto type_id = context().insts().Get(call_id_).type_id();
+    if (failed_ || !used_argument_ ||
+        context().insts().Get(result_id).type_id() != type_id ||
+        context().constant_values().Get(result_id) != value_id ||
+        SemIR::GetExprCategory(context().sem_ir(), result_id) !=
+            SemIR::GetExprCategory(context().sem_ir(), call_id_)) {
+      return std::nullopt;
+    }
+    return SemIR::SpliceBlock{.type_id = type_id,
+                              .block_id = block_->TakeAsInstBlock(),
+                              .result_id = result_id};
+  }
+
+  auto Subst(SemIR::InstId& id) -> SubstResult override {
+    if (failed_) {
+      return FullySubstituted;
+    }
+    auto inst = context().insts().Get(id);
+    while (true) {
+      if (auto projected = projected_.Lookup(id)) {
+        id = projected.value();
+        return FullySubstituted;
+      }
+      if (auto arg = trace_->block_args.Lookup(id)) {
+        id = arg.value();
+      } else if (auto ref = inst.TryAs<SemIR::NameRef>()) {
+        id = ref->value_id;
+      } else if (auto binding = inst.TryAs<SemIR::WrapperBinding>();
+                 binding && binding->value_id.has_value()) {
+        id = binding->value_id;
+      } else if (auto converted = inst.TryAs<SemIR::Converted>()) {
+        id = converted->result_id;
+      } else {
+        break;
+      }
+      inst = context().insts().Get(id);
+    }
+    // A callee's symbolic types are not in scope in the caller.
+    if (inst.type_id().is_symbolic() ||
+        context().constant_values().Get(id).is_symbolic()) {
+      failed_ = true;
+      return FullySubstituted;
+    }
+    if (auto param = inst.TryAs<SemIR::AnyParam>()) {
+      auto index = static_cast<size_t>(param->index.index);
+      if (index < args_.size() && args_[index].has_value()) {
+        id = args_[index];
+        if (parent_) {
+          id = SubstInst(context(), id, *parent_);
+          failed_ |= parent_->failed_;
+        } else {
+          used_argument_ |= !inst.Is<SemIR::OutParam>();
+        }
+        return FullySubstituted;
+      }
+    }
+
+    // Only copy the operations that form the reference or put it into the
+    // result. In particular no user code is executed a second time.
+    if (inst.IsOneOf<SemIR::AddrOf, SemIR::AnyAggregateAccess,
+                     SemIR::AnyAggregateInit, SemIR::AnyAggregateValue,
+                     SemIR::InPlaceInit, SemIR::BoundMethod,
+                     SemIR::ValueOfInitializer>()) {
+      return SubstOperandsSkipType;
+    }
+    if (auto call = inst.TryAs<SemIR::Call>()) {
+      if (auto nested = trace_->calls.Lookup(id);
+          nested && nested.value()->valid &&
+          nested.value()->return_id.has_value()) {
+        auto* trace = nested.value().get();
+        ProjectCallResult child(&context(), call_id_, *call, trace, block_,
+                                this);
+        auto projected = SubstInst(context(), trace->return_id, child);
+        failed_ |= child.failed_;
+        projected_.Insert(id, projected);
+        id = projected;
+        return FullySubstituted;
+      }
+      auto callee = SemIR::GetCallee(context().sem_ir(), call->callee_id);
+      if (auto* fn = std::get_if<SemIR::CalleeFunction>(&callee)) {
+        const auto& function = context().functions().Get(fn->function_id);
+        if (function.GetBuiltinFunctionKind(context().sem_ir()) ==
+            SemIR::BuiltinFunctionKind::PrimitiveCopy) {
+          return SubstOperandsSkipType;
+        }
+      }
+    }
+    auto const_id = context().constant_values().Get(id);
+    if (const_id.is_concrete() &&
+        !SemIR::RefersToTemporary(
+            context().sem_ir(),
+            context().constant_values().GetInstId(const_id))) {
+      id = context().constant_values().GetInstId(const_id);
+      return FullySubstituted;
+    }
+    failed_ = true;
+    return FullySubstituted;
+  }
+
+  auto ReuseUnchanged(SemIR::InstId id) -> SemIR::InstId override {
+    return Rebuild(id, context().insts().Get(id));
+  }
+
+  auto Rebuild(SemIR::InstId id, SemIR::Inst inst) -> SemIR::InstId override {
+    if (failed_) {
+      return id;
+    }
+    // Destinations are not value operands. Redirect the initializations to the
+    // return slot in the caller, including the slots for nested elements.
+    if (auto init = inst.TryAs<SemIR::AnyAggregateInit>();
+        init && init->dest_id.has_value()) {
+      init->dest_id = SubstInst(context(), SemIR::InstId(init->dest_id), *this);
+      inst = *init;
+    } else if (auto in_place = inst.TryAs<SemIR::InPlaceInit>();
+               in_place && in_place->dest_id.has_value()) {
+      in_place->dest_id =
+          SubstInst(context(), SemIR::InstId(in_place->dest_id), *this);
+      inst = *in_place;
+    }
+    if (failed_) {
+      return id;
+    }
+    auto projected_id = AddInstInNoBlock(
+        context(), SemIR::LocIdAndInst::RuntimeVerified(
+                       context().sem_ir(), SemIR::LocId(call_id_), inst));
+    block_->AddInstId(projected_id);
+    projected_.Insert(id, projected_id);
+    return projected_id;
+  }
+
+ private:
+  SemIR::InstId call_id_;
+  llvm::ArrayRef<SemIR::InstId> args_;
+  CallTrace* trace_;
+  PendingBlock* block_;
+  ProjectCallResult* parent_;
+  Map<SemIR::InstId, SemIR::InstId> projected_;
+  bool failed_ = false;
+  bool used_argument_ = false;
+};
+
+}  // namespace
+
+auto TryEvalNewCall(Context& context, SemIR::InstId inst_id, SemIR::Call call)
+    -> std::pair<SemIR::ConstantId, std::optional<SemIR::SpliceBlock>> {
+  EvalContext eval_context(&context, SemIR::LocId(inst_id));
+  std::optional<CallTrace> trace;
+  auto const_id = MakeConstantForCall(eval_context, inst_id, call, &trace);
+  if (trace && trace->valid && trace->return_id.has_value() &&
+      SemIR::RefersToTemporary(context.sem_ir(),
+                               context.constant_values().GetInstId(const_id))) {
+    PendingBlock block(&context);
+    ProjectCallResult projection(&context, inst_id, call, &*trace, &block);
+    return {const_id, projection.TryBuild(const_id)};
+  }
+  return {const_id, std::nullopt};
 }
 
 // Given an instruction, compute its phase based on its operands.
@@ -4323,15 +4549,16 @@ class FunctionExecContext : public EvalContext {
   // A block argument passed to `BranchWithArg`.
   struct BlockArgValue {
     SemIR::InstBlockId source_block_id = SemIR::InstBlockId::None;
+    SemIR::InstId source_arg_id = SemIR::InstId::None;
     SemIR::ConstantId local_arg_id = SemIR::ConstantId::None;
   };
 
   FunctionExecContext(Context* context, SemIR::LocId loc_id,
                       SemIR::SpecificId local_specific_id,
                       Map<SemIR::InstId, SemIR::ConstantId>* locals,
-                      SemIR::InstBlockId local_args_id)
+                      SemIR::InstBlockId local_args_id, CallTrace* trace)
       : EvalContext(context, loc_id, local_specific_id,
-                    LocalEvalInfo{.locals = locals}),
+                    LocalEvalInfo{.locals = locals, .trace = trace}),
         local_args_(context->inst_blocks().Get(local_args_id)) {}
 
   // Returns the argument values supplied in the call to the function.
@@ -4479,6 +4706,15 @@ auto TryExecTypedInst<SemIR::BlockArg>(FunctionExecContext& eval_context,
   CARBON_CHECK(source_block_arg.block_id ==
                    eval_context.current_block_arg_value().source_block_id,
                "BlockArg does not refer to most recent BranchWithArg");
+  if (auto* trace = eval_context.trace()) {
+    // A repeated block argument would require a separate projection for
+    // each loop iteration.
+    trace->valid &=
+        trace->block_args
+            .Insert(source_inst_id,
+                    eval_context.current_block_arg_value().source_arg_id)
+            .is_inserted();
+  }
   eval_context.locals().Update(
       source_inst_id, eval_context.current_block_arg_value().local_arg_id);
   return SemIR::ConstantId::None;
@@ -4521,6 +4757,7 @@ auto TryExecTypedInst<SemIR::BranchWithArg>(FunctionExecContext& eval_context,
   auto source_branch = source_inst.As<SemIR::BranchWithArg>();
   eval_context.SetCurrentBlockArgValue(
       {.source_block_id = source_branch.target_id,
+       .source_arg_id = source_branch.arg_id,
        .local_arg_id = eval_context.GetConstantValue(source_branch.arg_id)});
   eval_context.BranchTo(source_branch.target_id);
   return SemIR::ConstantId::None;
@@ -4676,7 +4913,8 @@ static auto TryExecInst(FunctionExecContext& eval_context,
 static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
                         const SemIR::Function& local_function,
                         SemIR::SpecificId local_specific_id,
-                        SemIR::InstBlockId local_args_id) -> SemIR::ConstantId {
+                        SemIR::InstBlockId local_args_id, CallTrace* trace)
+    -> SemIR::ConstantId {
   const auto* local_clang_decl =
       outer_eval_context.local_ir().clang_decls().Lookup(
           local_function.first_decl_id());
@@ -4706,7 +4944,8 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
   Map<SemIR::InstId, SemIR::ConstantId> locals;
 
   FunctionExecContext eval_context(&outer_eval_context.context(), loc_id,
-                                   local_specific_id, &locals, local_args_id);
+                                   local_specific_id, &locals, local_args_id,
+                                   trace);
 
   Diagnostics::ContextScope diagnostic_context(
       &eval_context.emitter(), [&](auto& builder) {
@@ -4729,6 +4968,12 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
     auto inst = eval_context.context().insts().Get(inst_id);
     if (auto result = TryExecInst(eval_context, inst_id, inst);
         result.has_value()) {
+      if (trace && result.is_concrete() &&
+          result != SemIR::ErrorInst::ConstantId) {
+        if (auto ret = inst.TryAs<SemIR::ReturnExpr>()) {
+          trace->return_id = ret->expr_id;
+        }
+      }
       return result;
     }
   }

@@ -13,6 +13,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/copy_on_write_block.h"
+#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/id_kind.h"
@@ -646,6 +647,42 @@ auto AddSpecificInst(Context& context, SemIR::InstId inst_id,
          .inst_id = id,
          .specific_id = specific_id});
   };
+
+  // A symbolic musteval call has been checked, but its selected return
+  // expression isn't known until we have the specific. Evaluate it with
+  // the actual arguments, so a reference in the result can still name them.
+  if (auto call = context.insts().TryGetAs<SemIR::Call>(inst_id);
+      call && context.constant_values().Get(inst_id).is_symbolic()) {
+    auto value_id = SemIR::GetConstantValueInSpecific(context.sem_ir(),
+                                                      specific_id, inst_id);
+    if (value_id.is_concrete() &&
+        SemIR::RefersToTemporary(
+            context.sem_ir(), context.constant_values().GetInstId(value_id))) {
+      auto callee =
+          SemIR::GetCallee(context.sem_ir(), call->callee_id, specific_id);
+      auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+      if (fn && context.functions().Get(fn->function_id).evaluation_mode ==
+                    SemIR::Function::EvaluationMode::MustEval) {
+        llvm::SmallVector<SemIR::InstId> args;
+        for (auto arg_id : context.inst_blocks().Get(call->args_id)) {
+          args.push_back(arg_id.has_value() ? add_specific_inst(arg_id)
+                                            : arg_id);
+        }
+        // A bound method already has its receiver in the argument list.
+        auto callee_id = call->callee_id;
+        if (auto bound = SemIR::TryGetCalleeAsBoundMethod(
+                context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
+          callee_id = bound->function_decl_id;
+        }
+        return AddInst<SemIR::Call>(
+            context, SemIR::LocId(inst_id),
+            {.type_id = GetTypeOfInstInSpecific(context.sem_ir(), specific_id,
+                                                inst_id),
+             .callee_id = add_specific_inst(callee_id),
+             .args_id = context.inst_blocks().Add(args)});
+      }
+    }
+  }
 
   // A call takes the object and the function from the `BoundMethod` itself
   // (`GetCallee`), so refer to each of them in the specific and bind them

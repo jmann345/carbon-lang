@@ -5,10 +5,19 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_EVAL_INST_H_
 #define CARBON_TOOLCHAIN_CHECK_EVAL_INST_H_
 
+#include <optional>
+#include <utility>
+
 #include "toolchain/check/eval.h"
 #include "toolchain/sem_ir/inst_kind.h"
 
 namespace Carbon::Check {
+
+// Evaluates a new call and, if needed, builds a splice to compute references
+// into the caller's temporary objects. The constant describes just their
+// values.
+auto TryEvalNewCall(Context& context, SemIR::InstId inst_id, SemIR::Call call)
+    -> std::pair<SemIR::ConstantId, std::optional<SemIR::SpliceBlock>>;
 
 // The result of constant evaluation of an instruction.
 class ConstantEvalResult {

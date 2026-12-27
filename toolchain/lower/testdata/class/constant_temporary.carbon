@@ -127,8 +127,8 @@ class C {
 
 fn Take(p: C*);
 
-// A `musteval` function is not called at run time, so its result is the address
-// of a copy of the object.
+// The result names the caller's object even though the call is evaluated
+// at compile time.
 fn TakeAddress() {
   Take(({.n = 6} as C).Address());
 }
@@ -440,7 +440,7 @@ fn TakeAddress() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_16.3.temp)
 // CHECK:STDOUT:   %.loc14_16.4.n = getelementptr inbounds nuw i8, ptr %.loc14_16.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc14_16.3.temp, ptr align 4 @C.val.loc14_18.1, i64 4, i1 false)
-// CHECK:STDOUT:   call void @_CTake.Main(ptr @C.val)
+// CHECK:STDOUT:   call void @_CTake.Main(ptr %.loc14_16.3.temp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -260,7 +260,7 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
     AppendPendingObjects(context, operand_ids, lhs_id, early_return.pending);
     if (in_return && !early_return.pending.empty()) {
       early_return.first_part_index =
-          context.insts().GetRawIndex(early_return.pending.front().init_id);
+          GetCleanupIndex(context, early_return.pending.front().init_id);
     }
     llvm::for_each(operand_ids, set_last);
     // Only a durable reference can be assigned to.

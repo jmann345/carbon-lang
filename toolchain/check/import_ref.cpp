@@ -3853,6 +3853,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto interface_val_id = GetLocalConstantInstId(
       resolver,
       resolver.import_interfaces().Get(inst.interface_id).first_owning_decl_id);
+  // As for `ParameterizedClassType`, keep the enclosing specific that the
+  // imported type names, such as `Outer(U)` in `Outer(U).I`.
+  auto specific_data =
+      GetLocalSpecificData(resolver, inst.enclosing_specific_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3861,10 +3865,19 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
   }
   auto interface_val = resolver.local_insts().Get(interface_val_id);
-  CARBON_CHECK(resolver.local_types().Is<SemIR::GenericInterfaceType>(
-      interface_val.type_id()));
-  return ResolveResult::Done(
-      resolver.local_types().GetConstantId(interface_val.type_id()));
+  auto local_interface_type =
+      resolver.local_types().GetAs<SemIR::GenericInterfaceType>(
+          interface_val.type_id());
+  if (!inst.enclosing_specific_id.has_value()) {
+    return ResolveResult::Done(
+        resolver.local_types().GetConstantId(interface_val.type_id()));
+  }
+  auto enclosing_specific_id = GetOrAddLocalSpecific(
+      resolver, inst.enclosing_specific_id, specific_data);
+  return ResolveResult::Deduplicated<SemIR::GenericInterfaceType>(
+      resolver, {.type_id = SemIR::TypeType::TypeId,
+                 .interface_id = local_interface_type.interface_id,
+                 .enclosing_specific_id = enclosing_specific_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -3875,6 +3888,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       GetLocalConstantInstId(resolver, resolver.import_named_constraints()
                                            .Get(inst.named_constraint_id)
                                            .first_owning_decl_id);
+  // As for `ParameterizedClassType`, keep the enclosing specific that the
+  // imported type names.
+  auto specific_data =
+      GetLocalSpecificData(resolver, inst.enclosing_specific_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3884,10 +3901,20 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
   }
   auto constraint_val = resolver.local_insts().Get(constraint_val_id);
-  CARBON_CHECK(resolver.local_types().Is<SemIR::GenericNamedConstraintType>(
-      constraint_val.type_id()));
-  return ResolveResult::Done(
-      resolver.local_types().GetConstantId(constraint_val.type_id()));
+  auto local_constraint_type =
+      resolver.local_types().GetAs<SemIR::GenericNamedConstraintType>(
+          constraint_val.type_id());
+  if (!inst.enclosing_specific_id.has_value()) {
+    return ResolveResult::Done(
+        resolver.local_types().GetConstantId(constraint_val.type_id()));
+  }
+  auto enclosing_specific_id = GetOrAddLocalSpecific(
+      resolver, inst.enclosing_specific_id, specific_data);
+  return ResolveResult::Deduplicated<SemIR::GenericNamedConstraintType>(
+      resolver,
+      {.type_id = SemIR::TypeType::TypeId,
+       .named_constraint_id = local_constraint_type.named_constraint_id,
+       .enclosing_specific_id = enclosing_specific_id});
 }
 
 // Make a declaration of an impl. This is done as a separate step from

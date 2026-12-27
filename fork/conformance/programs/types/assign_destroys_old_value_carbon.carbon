@@ -67,7 +67,7 @@ class Obj {
   }
 }
 
-fn AssignT[template T: type](ref a: T, b: T) { a = b; }
+fn AssignTemplate[template T: type](ref a: T, b: T) { a = b; }
 
 fn Run() -> i32 {
   var a: Obj = Obj.Make(1);
@@ -84,7 +84,7 @@ fn Run() -> i32 {
   var p: {.x: Obj, .y: Obj} = {.x = Obj.Make(6), .y = Obj.Make(7)};
   p = {.x = Obj.Make(8), .y = Obj.Make(9)};
   Core.Print(5000);
-  AssignT(ref a, Obj.Make(10));
+  AssignTemplate(ref a, Obj.Make(10));
   Core.Print(6000);
   return 0;
 }

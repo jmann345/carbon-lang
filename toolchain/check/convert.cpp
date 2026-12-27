@@ -88,6 +88,15 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
 }
 
 auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  auto is_unformed = [&](SemIR::TypeId type_id) {
+    auto [_, quals] =
+        context.types().GetTransitiveUnqualifiedAdaptedType(type_id);
+    return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
+  };
+  // Compatible casts are views of the same storage. Only the original
+  // storage type and the final view tell us whether we removed the qualifier.
+  // A live object can be viewed as MaybeUnformed and back in between.
+  auto source_type_id = SemIR::TypeId::None;
   // In an assignment action the cast can itself be the result of a
   // conversion action in this specific. Inspect it without changing the
   // pending instructions that evaluate the left operand.
@@ -100,17 +109,16 @@ auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
                specific && specific->specific_id ==
                                context.delayed_action_specific().specific_id) {
       lhs_id = specific->inst_id;
+    } else if (auto cast = inst.TryAs<SemIR::AsCompatible>()) {
+      if (!source_type_id.has_value() && is_unformed(cast->type_id)) {
+        return false;
+      }
+      lhs_id = cast->source_id;
+      source_type_id = context.insts().Get(lhs_id).type_id();
     } else {
-      break;
+      return source_type_id.has_value() && is_unformed(source_type_id);
     }
   }
-  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
-  if (!as_compatible) {
-    return false;
-  }
-  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
-      context.insts().Get(as_compatible->source_id).type_id());
-  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
 }
 
 // Updates the storage argument of an initializer to refer to the storage of the

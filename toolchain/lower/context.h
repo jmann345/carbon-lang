@@ -143,7 +143,7 @@ class Context {
     return cpp_code_generator_;
   }
   auto EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
-                     clang::FunctionDecl* bridge) -> void;
+                        clang::FunctionDecl* bridge) -> void;
   auto opt_level() -> Lower::OptimizationLevel { return opt_level_; }
   auto di_builder() -> llvm::DIBuilder& { return di_builder_; }
   auto di_compile_unit() -> llvm::DICompileUnit* { return di_compile_unit_; }

@@ -634,7 +634,7 @@ auto FileContext::HandleReferencedSpecificFunction(
 // The wrapper has a pointer signature. Use the original callee's passing
 // modes to check the ABI before forwarding the actual parameter storage.
 auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
-                            clang::FunctionDecl* bridge) -> void {
+                               clang::FunctionDecl* bridge) -> void {
   const auto& ir = file.sem_ir();
   CARBON_CHECK(id.has_value() && cpp_code_generator_ && file.cpp_file() &&
                file.cpp_file()->code_generator() == cpp_code_generator_);
@@ -657,8 +657,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   auto* ty = clang::CodeGen::convertFreeFunctionType(gen.CGM(), target);
   auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
       gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
-  CARBON_CHECK(fn && callee && fn != callee &&
-               fn->getParent() == llvm_module_);
+  CARBON_CHECK(fn && callee && fn != callee && fn->getParent() == llvm_module_);
   if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
   }

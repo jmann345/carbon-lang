@@ -150,6 +150,14 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
+  // A deferred C++ definition in another file can take the address of a
+  // callback, so inspect its uses only after all definitions are emitted.
+  for (auto& file_context : file_contexts_.values()) {
+    if (file_context) {
+      file_context->FinalizeCppCallbacks();
+    }
+  }
+
   // Clang expects that there is no list of constructors before it finishes the
   // translation unit, so this has to wait until then.
   if (global_init_) {

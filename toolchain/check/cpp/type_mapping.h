@@ -13,6 +13,7 @@
 
 namespace clang {
 class ClassTemplateDecl;
+class FunctionDecl;
 }  // namespace clang
 
 namespace Carbon::Check {
@@ -28,6 +29,13 @@ namespace Carbon::Check {
 // that one, and errors in its fields, base, destructor and virtual functions
 // are reported in any case.
 auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose = true)
+    -> clang::QualType;
+
+// Returns the type of a pointer to an exported function. Only instance
+// methods need a pointer to member. Overload resolution and the conversion
+// of the argument must agree on the pointer type.
+auto GetExportedFunctionPointerType(Context& context,
+                                    const clang::FunctionDecl& decl)
     -> clang::QualType;
 
 // Looks up a C++ class template by name, and returns its declaration, or

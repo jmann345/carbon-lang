@@ -267,12 +267,12 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define dso_local void @_Z11CallStaticFv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN6Carbon4Main7StaticA1FEv()
+// CHECK:STDOUT:   call void @"_CF.StaticA.Main:cpp_callback"()
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon4Main7StaticA1FEv() #1 align 2 {
+// CHECK:STDOUT: define internal void @"_CF.StaticA.Main:cpp_callback"() #1 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF:cpp_thunk.StaticA.Main"()
 // CHECK:STDOUT:   ret void

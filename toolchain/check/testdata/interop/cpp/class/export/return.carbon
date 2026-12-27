@@ -41,7 +41,7 @@ class C {};
 // CHECK:STDOUT: |   | |-CXXMethodDecl {{0x[a-f0-9]+}} <col:9> col:9 implicit constexpr operator= 'C &(C &&)' inline default trivial noexcept-unevaluated {{0x[a-f0-9]+}} external-linkage
 // CHECK:STDOUT: |   | | `-ParmVarDecl {{0x[a-f0-9]+}} <col:9> col:9 'C &&'
 // CHECK:STDOUT: |   | `-CXXDestructorDecl {{0x[a-f0-9]+}} <col:9> col:9 implicit referenced ~C 'void () noexcept' inline default trivial external-linkage
-// CHECK:STDOUT: |   `-FunctionDecl {{0x[a-f0-9]+}} <line:47:16> col:16 used Make 'Carbon::Main::C ()' inline internal-linkage
+// CHECK:STDOUT: |   `-FunctionDecl {{0x[a-f0-9]+}} <line:48:16> col:16 used Make 'Carbon::Main::C ()' inline internal-linkage
 // CHECK:STDOUT: |     |-CompoundStmt {{0x[a-f0-9]+}} <col:16>
 // CHECK:STDOUT: |     | |-DeclStmt {{0x[a-f0-9]+}} <col:16>
 // CHECK:STDOUT: |     | | `-VarDecl {{0x[a-f0-9]+}} <col:16> col:16 used return_storage 'Carbon::Main::C' nrvo
@@ -53,16 +53,17 @@ class C {};
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:16> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C')
 // CHECK:STDOUT: |     |   `-CXXConstructExpr {{0x[a-f0-9]+}} <col:16> 'Carbon::Main::C' 'void (C &&)'
 // CHECK:STDOUT: |     |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:16> 'Carbon::Main::C' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C'
+// CHECK:STDOUT: |     |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CMake.Main:cpp_callback"
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage
-// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:52:1, line:54:1> line:52:6 in return_move_constructor.carbon hidden F 'void ()' external-linkage
-// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:10, line:54:1>
-// CHECK:STDOUT: |   `-CallExpr {{0x[a-f0-9]+}} <line:53:3, col:16> 'Carbon::Main::C'
+// CHECK:STDOUT: |-FunctionDecl {{0x[a-f0-9]+}} <line:53:1, line:55:1> line:53:6 in return_move_constructor.carbon hidden F 'void ()' external-linkage
+// CHECK:STDOUT: | `-CompoundStmt {{0x[a-f0-9]+}} <col:10, line:55:1>
+// CHECK:STDOUT: |   `-CallExpr {{0x[a-f0-9]+}} <line:54:3, col:16> 'Carbon::Main::C'
 // CHECK:STDOUT: |     `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:3, col:11> 'Carbon::Main::C (*)()' <FunctionToPointerDecay>
 // CHECK:STDOUT: |       `-DeclRefExpr {{0x[a-f0-9]+}} <col:3, col:11> 'Carbon::Main::C ()' lvalue Function {{0x[a-f0-9]+}} 'Make' 'Carbon::Main::C ()'
 // CHECK:STDOUT: |         `-NestedNameSpecifier Namespace {{0x[a-f0-9]+}} 'Carbon'
-// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:55:4> col:4 in return_move_constructor.carbon implicit return_move_constructor.carbon
+// CHECK:STDOUT: `-ImportDecl {{0x[a-f0-9]+}} <line:56:4> col:4 in return_move_constructor.carbon implicit return_move_constructor.carbon
 
 fn Make() -> C {
     return {};

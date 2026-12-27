@@ -206,8 +206,9 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::CppAddrOfFunction inst) -> void {
-  context.SetLocal(
-      inst_id, context.specific_file_context().GetFunction(inst.function_id));
+  auto& file_context = context.GetFileContext(&context.sem_ir());
+  context.SetLocal(inst_id,
+                   file_context.GetCppFunctionPointer(inst.function_id));
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,

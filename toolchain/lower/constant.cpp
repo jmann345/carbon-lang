@@ -62,9 +62,8 @@ class ConstantContext {
     return file_context_->GetLiteralAsValue();
   }
 
-  // Gets a callable's function. Returns nullptr for a builtin.
-  auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
-    return file_context_->GetFunction(function_id);
+  auto GetCppFunctionPointer(SemIR::FunctionId function_id) -> llvm::Function* {
+    return file_context_->GetCppFunctionPointer(function_id);
   }
 
   // Returns the address of the value constant `const_id`, as function lowering
@@ -290,7 +289,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::AddrOf inst)
 
 static auto EmitAsConstant(ConstantContext& context,
                            SemIR::CppAddrOfFunction inst) -> llvm::Constant* {
-  return context.GetFunction(inst.function_id);
+  return context.GetCppFunctionPointer(inst.function_id);
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)

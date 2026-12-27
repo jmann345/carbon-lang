@@ -1,0 +1,14 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+library "a";
+import Cpp;
+
+private fn Step(a: i32, b: i32) -> i32 = "int.sadd";
+
+inline Cpp '''c++
+extern "C" int Apply(int (*op)(int, int)) noexcept;
+''';
+
+fn InvokeA[T: type](unused x: T) -> i32 { return Cpp.Apply(Step); }

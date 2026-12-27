@@ -564,12 +564,12 @@ void Call() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %result.ptr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %agg.result, ptr %result.ptr, align 8
-// CHECK:STDOUT:   call void @_ZN6Carbon4MainL9MakeNamedEv(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.result)
+// CHECK:STDOUT:   call void @"_CMakeNamed.Main:cpp_callback"(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.result)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon4MainL9MakeNamedEv(ptr dead_on_unwind noalias writable sret(%"class.Carbon::Main::Named") align 8 %agg.result) #1 {
+// CHECK:STDOUT: define internal void @"_CMakeNamed.Main:cpp_callback"(ptr dead_on_unwind noalias writable sret(%"class.Carbon::Main::Named") align 8 %agg.result) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %result.ptr = alloca ptr, align 8
 // CHECK:STDOUT:   %nrvo = alloca i1, align 1
@@ -594,16 +594,16 @@ void Call() {
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.Carbon::Main::Named", align 8
 // CHECK:STDOUT:   %agg.tmp1 = alloca %"class.Carbon::Main::Named", align 8
 // CHECK:STDOUT:   %agg.tmp2 = alloca %"class.Carbon::Main::Point", align 4
-// CHECK:STDOUT:   call void @_ZN6Carbon4MainL9MakeNamedEv(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.tmp)
+// CHECK:STDOUT:   call void @"_CMakeNamed.Main:cpp_callback"(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.tmp)
 // CHECK:STDOUT:   call void @_Z4TakeN6Carbon4Main5NamedE(ptr nofreeobj noundef align 8 dereferenceable(8) %agg.tmp)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main5NamedD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %agg.tmp) #6
-// CHECK:STDOUT:   call void @_ZN6Carbon4MainL9MakeNamedEv(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.tmp1)
-// CHECK:STDOUT:   call void @_ZN6Carbon4MainL3UseENS0_5NamedE(ptr nofreeobj noundef align 8 dereferenceable(8) %agg.tmp1)
+// CHECK:STDOUT:   call void @"_CMakeNamed.Main:cpp_callback"(ptr dead_on_unwind writable sret(%"class.Carbon::Main::Named") align 8 %agg.tmp1)
+// CHECK:STDOUT:   call void @"_CUse.Main:cpp_callback"(ptr nofreeobj noundef align 8 dereferenceable(8) %agg.tmp1)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main5NamedD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %agg.tmp1) #6
-// CHECK:STDOUT:   %call = call i64 @_ZN6Carbon4MainL9MakePointEv()
+// CHECK:STDOUT:   %call = call i64 @"_CMakePoint.Main:cpp_callback"()
 // CHECK:STDOUT:   store i64 %call, ptr %agg.tmp2, align 4
 // CHECK:STDOUT:   %0 = load i64, ptr %agg.tmp2, align 4
-// CHECK:STDOUT:   %call3 = call noundef i32 @_ZN6Carbon4MainL4GetXENS0_5PointE(i64 %0)
+// CHECK:STDOUT:   %call3 = call noundef i32 @"_CGetX.Main:cpp_callback"(i64 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -622,7 +622,7 @@ void Call() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon4MainL3UseENS0_5NamedE(ptr nofreeobj noundef align 8 dereferenceable(8) %0) #1 {
+// CHECK:STDOUT: define internal void @"_CUse.Main:cpp_callback"(ptr nofreeobj noundef align 8 dereferenceable(8) %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.indirect_addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %0, ptr %.indirect_addr, align 8, !tbaa !31
@@ -631,7 +631,7 @@ void Call() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL4GetXENS0_5PointE(i64 %.coerce) #1 {
+// CHECK:STDOUT: define internal noundef i32 @"_CGetX.Main:cpp_callback"(i64 %.coerce) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::Point", align 4
@@ -642,7 +642,7 @@ void Call() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i64 @_ZN6Carbon4MainL9MakePointEv() #1 {
+// CHECK:STDOUT: define internal i64 @"_CMakePoint.Main:cpp_callback"() #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Point", align 4
 // CHECK:STDOUT:   call void @"_CMakePoint:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %retval)

@@ -1882,9 +1882,27 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     param_var_decls.push_back(thunk_param);
   }
   thunk_function_decl->setParams(param_var_decls);
+
+  // A single Clang code generator can see the callbacks of several libraries
+  // when it instantiates their generics. For functions whose own name is
+  // private, Carbon includes the library in the mangling even when the C++
+  // name and signature match. Use that identity for the entry point before
+  // Clang sees a use, including a use by name from C++.
+  if (!target.function.generic_id.has_value() &&
+      !thunk_function_decl->isCXXInstanceMember() &&
+      target.function.GetBuiltinFunctionKind(context.sem_ir()) ==
+          SemIR::BuiltinFunctionKind::None) {
+    SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                           context.mangle_string_fingerprint());
+    auto name =
+        mangler.MangleWithPlatform(target.function_id, SemIR::SpecificId::None);
+    thunk_function_decl->addAttr(
+        clang::AsmLabelAttr::Create(ast_context, name + ":cpp_callback"));
+  }
   target.decl_context->addHiddenDecl(thunk_function_decl);
 
-  // Force the thunk to be inlined and discarded.
+  // Direct calls can be inlined and the wrapper discarded. Lowering keeps
+  // address-taken wrappers available across files.
   thunk_function_decl->addAttr(
       clang::AlwaysInlineAttr::CreateImplicit(ast_context));
   thunk_function_decl->addAttr(
@@ -2230,6 +2248,17 @@ static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
     return;
   }
 
+  // A builtin has no native symbol. Use the generated Carbon thunk's name
+  // to distinguish C++ callbacks for private builtins in different libraries.
+  if (!target.function.generic_id.has_value() &&
+      !thunk_function_decl->isCXXInstanceMember() &&
+      target.function.GetBuiltinFunctionKind(context.sem_ir()) !=
+          SemIR::BuiltinFunctionKind::None) {
+    auto* label = carbon_function_decl->getAttr<clang::AsmLabelAttr>();
+    thunk_function_decl->addAttr(clang::AsmLabelAttr::Create(
+        context.ast_context(), label->getLabel().str() + ":cpp_callback"));
+  }
+
   // Map the Carbon thunk to its C++ declaration, so that lowering can define
   // the thunk in the same LLVM function that Clang uses to call it.
   SemIR::ClangDeclSignature carbon_function_signature{
@@ -2545,7 +2574,8 @@ auto ExportFunctionToCppPointerConversion(
   // `clang::FunctionTemplateDecl`, which has no function type to point to (a
   // generic with a non-type binding fails inside the export above instead).
   // Diagnose rather than assert, as the `specific_id` case does.
-  if (!llvm::isa<clang::FunctionDecl>(src_clang_decl)) {
+  auto* decl = llvm::dyn_cast<clang::FunctionDecl>(src_clang_decl);
+  if (!decl) {
     if (diagnose) {
       context.TODO(src_id,
                    "can't convert generic function to a C++ function pointer");
@@ -2553,16 +2583,7 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
-  clang::QualType src_fn_type(src_clang_decl->getFunctionType(), /*Quals=*/0);
-  clang::QualType src_ptr_type;
-  if (const auto* src_method_decl =
-          llvm::dyn_cast<clang::CXXMethodDecl>(src_clang_decl);
-      src_method_decl != nullptr && src_method_decl->isInstance()) {
-    src_ptr_type = context.ast_context().getMemberPointerType(
-        src_fn_type, std::nullopt, src_method_decl->getParent());
-  } else {
-    src_ptr_type = context.ast_context().getPointerType(src_fn_type);
-  }
+  auto src_ptr_type = GetExportedFunctionPointerType(context, *decl);
 
   // TODO: consider directly diagnosing things like function pointer/method
   // pointer mismatch, or parent type mismatch, rather than deferring them to
@@ -2592,6 +2613,12 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
+  // A generic body may take the address only when another file instantiates
+  // it. Keep the C++ entry point in the file that defines that body.
+  if (src_ptr_type->isFunctionPointerType() &&
+      !decl->hasAttr<clang::UsedAttr>()) {
+    decl->addAttr(clang::UsedAttr::CreateImplicit(context.ast_context()));
+  }
   return true;
 }
 

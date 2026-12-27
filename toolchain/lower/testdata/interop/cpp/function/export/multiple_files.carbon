@@ -78,12 +78,12 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local noundef i32 @_Z4UseAv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon5OtherL8IdentityEi(i32 noundef 3)
+// CHECK:STDOUT:   %call = call noundef i32 @"_CIdentity.Other:cpp_callback"(i32 noundef 3)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon5OtherL8IdentityEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: define internal noundef i32 @"_CIdentity.Other:cpp_callback"(i32 noundef %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
@@ -145,12 +145,12 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local noundef i32 @_Z4UseBv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon5OtherL8IdentityEi(i32 noundef 4)
+// CHECK:STDOUT:   %call = call noundef i32 @"_CIdentity.Other:cpp_callback"(i32 noundef 4)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon5OtherL8IdentityEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: define internal noundef i32 @"_CIdentity.Other:cpp_callback"(i32 noundef %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4

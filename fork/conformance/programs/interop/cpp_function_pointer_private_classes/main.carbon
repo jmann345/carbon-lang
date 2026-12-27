@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: LINK-FAIL methods of different private classes have the same Carbon symbol
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   71

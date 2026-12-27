@@ -178,34 +178,42 @@ auto NameScopeStore::GetPrivateLibrary(NameId name_id,
   if (!name_id.has_value()) {
     return nullptr;
   }
+  const auto* file = file_;
   while (parent_scope_id.has_value()) {
+    const auto& scopes = file->name_scopes();
     // A public signature can refer to a private class or interface absent
     // from the importer's namespace. Check access with the name and scope
     // IDs of its defining library.
-    if (decl_id.has_value() && InstIs<Namespace>(parent_scope_id) &&
-        file_->insts().GetImportSource(decl_id).has_value()) {
-      auto [owner, id] = GetCanonicalFileAndInstId(file_, decl_id);
-      if (owner != file_) {
-        if (auto decl = owner->insts().TryGetAs<ClassDecl>(id)) {
-          const auto& cls = owner->classes().Get(decl->class_id);
-          return owner->name_scopes().GetPrivateLibrary(cls.name_id,
-                                                        cls.parent_scope_id);
+    if (decl_id.has_value() && scopes.InstIs<Namespace>(parent_scope_id) &&
+        file->insts().GetImportSource(decl_id).has_value()) {
+      auto [owner, id] = GetCanonicalFileAndInstId(file, decl_id);
+      if (owner != file) {
+        if (auto class_decl = owner->insts().TryGetAs<ClassDecl>(id)) {
+          const auto& cls = owner->classes().Get(class_decl->class_id);
+          file = owner;
+          name_id = cls.name_id;
+          parent_scope_id = cls.parent_scope_id;
+          decl_id = InstId::None;
+          continue;
         }
-        if (auto decl = owner->insts().TryGetAs<InterfaceDecl>(id)) {
-          const auto& iface = owner->interfaces().Get(decl->interface_id);
-          return owner->name_scopes().GetPrivateLibrary(iface.name_id,
-                                                        iface.parent_scope_id);
+        if (auto iface_decl = owner->insts().TryGetAs<InterfaceDecl>(id)) {
+          const auto& iface = owner->interfaces().Get(iface_decl->interface_id);
+          file = owner;
+          name_id = iface.name_id;
+          parent_scope_id = iface.parent_scope_id;
+          decl_id = InstId::None;
+          continue;
         }
       }
     }
-    if (IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-      return file_;
+    if (scopes.IsPrivateWithinNamespace(name_id, parent_scope_id)) {
+      return file;
     }
-    if (IsPackage(parent_scope_id)) {
+    if (scopes.IsPackage(parent_scope_id)) {
       break;
     }
-    decl_id = Get(parent_scope_id).inst_id();
-    auto [name, parent] = GetScopeNameAndParent(parent_scope_id);
+    decl_id = scopes.Get(parent_scope_id).inst_id();
+    auto [name, parent] = scopes.GetScopeNameAndParent(parent_scope_id);
     name_id = name;
     parent_scope_id = parent;
   }

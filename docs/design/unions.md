@@ -255,10 +255,10 @@ shape of an _imported_ C++ union is governed by C++'s own rules, as specified in
 [Importing C++ unions](#importing-c-unions).
 
 > **Amendment (2026-09-27, UN-1 — fork/unions/plan.md D-UN-2):** the 0.1
-> predicate is the toolchain's `IsTriviallyDestructible` walk (the F8b
-> single-owner predicate, extended with a `CustomLayoutType` arm for nested
-> unions) plus a class-keyed check for a `Core.Copy` impl declared outside
-> package `Core` anywhere in the field's type; every offending field is
+> predicate walks the field's type, including nested unions. Impl lookup
+> decides whether destruction does work and whether a class in the field's
+> type uses a `Core.Copy` impl declared outside package `Core`. An impl for
+> another specific of the same class does not count. Every offending field is
 > diagnosed `UnionFieldNotTriviallyCopyable`. Two field types the design
 > permits are conservatively rejected in 0.1, each a filed residue rather than
 > a silent narrowing: a field of `choice` type (the predicate defers choices to

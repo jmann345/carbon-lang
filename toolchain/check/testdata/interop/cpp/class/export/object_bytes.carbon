@@ -30,6 +30,9 @@ struct CppCopy {
 
 class Empty {}
 class Data { var a: i64; var b: i32; }
+abstract class Root { var a: i64; }
+class Leaf { extend base: Root; var n: i32; }
+class OfLeaf { adapt Leaf; }
 
 choice Letters { A, B, C }
 choice Payload { None, Some(a: i64) }
@@ -90,6 +93,8 @@ static_assert(alignof(Carbon::Payload) == 8);
 static_assert(!IsShared<Carbon::Payload>());
 
 static_assert(!IsShared<Carbon::OfData>());
+static_assert(!__is_empty(Carbon::OfLeaf));
+static_assert(!IsShared<Carbon::OfLeaf>());
 static_assert(!IsShared<Carbon::OfTuple>());
 static_assert(!IsShared<Carbon::OfChoice>());
 static_assert(!IsShared<Carbon::OfAdapter>());
@@ -133,6 +138,7 @@ import Cpp;
 inline Cpp '''c++
 // Another file sees the same classes.
 static_assert(!__is_empty(Carbon::Payload));
+static_assert(!__is_empty(Carbon::OfLeaf));
 static_assert(!__is_empty(Carbon::OfTuple));
 static_assert(!__is_empty(Carbon::OfAdapter));
 static_assert(__is_empty(Carbon::OwnDestroy));

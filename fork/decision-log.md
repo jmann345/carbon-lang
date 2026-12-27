@@ -922,11 +922,13 @@ deliberations are archived in git history at commit `cb7821735`.
     failure: `interop/cpp_hidden_name_found_by_argument`).
 -   This holds for each name that is declared in the class or namespace, and for
     an alias of a function, a type or an interface in Carbon. Another alias can
-    be of a field, or of something that C++ declares, such as a function, a
-    template or an enumerator. Until an alias is exported as what it names, C++
+    be of a field, or of something that C++ declares. A namespace-scope alias
+    of a C++ free function under its own name now gives C++ the declarations
+    that Carbon found, including overloads and function templates. For other
+    aliases, until an alias is exported as what it names, C++
     goes on after it, as before. It finds the same thing if that has the same
     name in a base class or an enclosing scope, and otherwise can silently use
-    something else (known failures: `interop/cpp_alias_of_other_cpp_name`,
+    something else (known failures: `interop/cpp_alias_renamed_cpp_function`,
     `cpp_alias_of_other_field`, `cpp_alias_of_carbon_constant`).
 -   Operators are not names of members in Carbon. They follow F-035.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it

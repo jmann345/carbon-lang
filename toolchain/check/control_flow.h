@@ -135,6 +135,10 @@ auto BeginConditionalExprOperand(Context& context) -> void;
 // action's, whose temporaries are known only in a specific, that question is
 // left to the specific: its `DestroyTemporariesAction` carries the value's type
 // and reports the same `TODO` there, and this returns true.
+//
+// In an `if` expression inside a pack expansion, an arm's delayed actions are
+// instead discarded without a diagnostic. Their temporaries can still be used
+// after the arm ends, even through a value passed by copy.
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
 

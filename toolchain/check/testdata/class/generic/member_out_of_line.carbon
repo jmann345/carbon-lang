@@ -452,16 +452,16 @@ fn Generic(unused T: ()).WrongType() {}
 // CHECK:STDOUT:   %B.type: type = parameterized_class_name_type @B, @A(%T) [symbolic]
 // CHECK:STDOUT:   %B.generic: %B.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %B: type = class_type @B, @B(%T, %_) [symbolic]
-// CHECK:STDOUT:   %pattern_type.1e0: type = pattern_type %B [symbolic]
-// CHECK:STDOUT:   %self.param_patt: %pattern_type.1e0 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt: %pattern_type.1e0 = wrapper_binding_pattern self, %self.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.d97: type = pattern_type %B [symbolic]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type.d97 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt: %pattern_type.d97 = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.51d = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %a.patt: %pattern_type.51d = wrapper_binding_pattern a, %a.param_patt [symbolic]
 // CHECK:STDOUT:   %B.F.type: type = fn_type @B.F, @B(%T, %_) [symbolic]
 // CHECK:STDOUT:   %B.F: %B.F.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %require_complete.f9a: <witness> = require_complete_type %B [symbolic]
+// CHECK:STDOUT:   %require_complete.1c9: <witness> = require_complete_type %B [symbolic]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -476,8 +476,8 @@ fn Generic(unused T: ()).WrongType() {}
 // CHECK:STDOUT:     %T.loc5_10.2: type = symbolic_binding T, 0 [symbolic = %T.loc5_10.1 (constants.%T)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %B.F.decl: %B.F.type = fn_decl @B.F [symbolic = constants.%B.F] {
-// CHECK:STDOUT:     %self.param_patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
-// CHECK:STDOUT:     %self.patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = wrapper_binding_pattern self, %self.param_patt.loc11 [symbolic = %self.patt.loc7 (constants.%self.patt)]
+// CHECK:STDOUT:     %self.param_patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
+// CHECK:STDOUT:     %self.patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = wrapper_binding_pattern self, %self.param_patt.loc11 [symbolic = %self.patt.loc7 (constants.%self.patt)]
 // CHECK:STDOUT:     %a.param_patt.loc11: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = value_param_pattern [symbolic = %a.param_patt.loc7 (constants.%a.param_patt)]
 // CHECK:STDOUT:     %a.patt.loc11: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = wrapper_binding_pattern a, %a.param_patt.loc11 [symbolic = %a.patt.loc7 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
@@ -548,8 +548,8 @@ fn Generic(unused T: ()).WrongType() {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %B.F.decl: @B.%B.F.type (%B.F.type) = fn_decl @B.F [symbolic = @B.%B.F (constants.%B.F)] {
-// CHECK:STDOUT:       %self.param_patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
-// CHECK:STDOUT:       %self.patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = wrapper_binding_pattern self, %self.param_patt.loc11 [symbolic = %self.patt.loc7 (constants.%self.patt)]
+// CHECK:STDOUT:       %self.param_patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
+// CHECK:STDOUT:       %self.patt.loc11: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = wrapper_binding_pattern self, %self.param_patt.loc11 [symbolic = %self.patt.loc7 (constants.%self.patt)]
 // CHECK:STDOUT:       %a.param_patt.loc11: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = value_param_pattern [symbolic = %a.param_patt.loc7 (constants.%a.param_patt)]
 // CHECK:STDOUT:       %a.patt.loc11: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = wrapper_binding_pattern a, %a.param_patt.loc11 [symbolic = %a.patt.loc7 (constants.%a.patt)]
 // CHECK:STDOUT:     } {
@@ -580,15 +580,15 @@ fn Generic(unused T: ()).WrongType() {}
 // CHECK:STDOUT:   %T.loc7: type = symbolic_binding T, 0 [symbolic = %T.loc7 (constants.%T)]
 // CHECK:STDOUT:   %_.loc7: @B.F.%T.loc7 (%T) = symbolic_binding _, 1 [symbolic = %_.loc7 (constants.%_)]
 // CHECK:STDOUT:   %B: type = class_type @B, @B(%T.loc7, %_.loc7) [symbolic = %B (constants.%B)]
-// CHECK:STDOUT:   %pattern_type.loc7_10: type = pattern_type %B [symbolic = %pattern_type.loc7_10 (constants.%pattern_type.1e0)]
-// CHECK:STDOUT:   %self.param_patt.loc7: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
-// CHECK:STDOUT:   %self.patt.loc7: @B.F.%pattern_type.loc7_10 (%pattern_type.1e0) = wrapper_binding_pattern self, %self.param_patt.loc7 [symbolic = %self.patt.loc7 (constants.%self.patt)]
+// CHECK:STDOUT:   %pattern_type.loc7_10: type = pattern_type %B [symbolic = %pattern_type.loc7_10 (constants.%pattern_type.d97)]
+// CHECK:STDOUT:   %self.param_patt.loc7: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = value_param_pattern [symbolic = %self.param_patt.loc7 (constants.%self.param_patt)]
+// CHECK:STDOUT:   %self.patt.loc7: @B.F.%pattern_type.loc7_10 (%pattern_type.d97) = wrapper_binding_pattern self, %self.param_patt.loc7 [symbolic = %self.patt.loc7 (constants.%self.patt)]
 // CHECK:STDOUT:   %pattern_type.loc7_17: type = pattern_type %T.loc7 [symbolic = %pattern_type.loc7_17 (constants.%pattern_type.51d)]
 // CHECK:STDOUT:   %a.param_patt.loc7: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = value_param_pattern [symbolic = %a.param_patt.loc7 (constants.%a.param_patt)]
 // CHECK:STDOUT:   %a.patt.loc7: @B.F.%pattern_type.loc7_17 (%pattern_type.51d) = wrapper_binding_pattern a, %a.param_patt.loc7 [symbolic = %a.patt.loc7 (constants.%a.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc11_32: <witness> = require_complete_type %B [symbolic = %require_complete.loc11_32 (constants.%require_complete.f9a)]
+// CHECK:STDOUT:   %require_complete.loc11_32: <witness> = require_complete_type %B [symbolic = %require_complete.loc11_32 (constants.%require_complete.1c9)]
 // CHECK:STDOUT:   %require_complete.loc11_46: <witness> = require_complete_type %T.loc7 [symbolic = %require_complete.loc11_46 (constants.%require_complete.944)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param.loc11: @B.F.%B (%B), %a.param.loc11: @B.F.%T.loc7 (%T)) {
@@ -621,7 +621,7 @@ fn Generic(unused T: ()).WrongType() {}
 // CHECK:STDOUT:   %T.loc7 => constants.%T
 // CHECK:STDOUT:   %_.loc7 => constants.%_
 // CHECK:STDOUT:   %B => constants.%B
-// CHECK:STDOUT:   %pattern_type.loc7_10 => constants.%pattern_type.1e0
+// CHECK:STDOUT:   %pattern_type.loc7_10 => constants.%pattern_type.d97
 // CHECK:STDOUT:   %self.param_patt.loc7 => constants.%self.param_patt
 // CHECK:STDOUT:   %self.patt.loc7 => constants.%self.patt
 // CHECK:STDOUT:   %pattern_type.loc7_17 => constants.%pattern_type.51d

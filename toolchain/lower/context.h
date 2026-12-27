@@ -188,9 +188,9 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
-  // The call keeps the selected function type even if Clang later replaces
-  // the symbol's declaration with another definition, alias or ifunc.
-  llvm::SmallVector<llvm::WeakVH, 0> prepared_calls_;
+  // When a late definition changes a symbol's prototype, Clang can
+  // replace the call itself. Follow its returned i32 to the new call.
+  llvm::SmallVector<llvm::WeakTrackingVH, 0> prepared_calls_;
 
   // The filesystem for source code.
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> file_system_;

@@ -25,9 +25,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# The path that `build` prints is there until the next run for DIR, so that a
-# script can't go on with an old compiler. `test` and `update` don't link
-# `carbon`; each other command puts the path back.
+# `test` and `update` don't link `carbon`. So after a change or a merge, run
+# `build` again before you use the path that it printed: until then, the old
+# compiler is there.
 #
 # What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT: 1.6
 # GB for the first kit, and less for each other one, because equal files are
@@ -48,7 +48,6 @@ import subprocess
 import sys
 import tarfile
 import zipfile
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -61,8 +60,6 @@ TEST_LIST = f"{BIN}/toolchain/testing/file_test_autogen_manifest.cpp"
 # Holds a list of the prelude's files, from which `carbon` builds its runtimes.
 RUNTIMES = f"{BIN}/toolchain/base/runtimes_build_info.h"
 ENV = {"PATH": "/bin:/usr/bin", "PWD": "/proc/self/cwd", "LANG": "C.UTF-8"}
-# In a workspace, the path of the compiler that the user gets.
-CARBON = "toolchain/bin/carbon"
 UPDATE_PASSES = 4
 # Smaller files take little space, and there are many of them.
 SHARED_SIZE = 1 << 16
@@ -148,30 +145,15 @@ def share(kit: Path) -> None:
                 break
 
 
-def workspaces() -> Iterator[tuple[Path, Path]]:
-    """Yield each workspace and its checkout."""
-    for note in CACHE.glob("work/*/checkout"):
-        yield note.parent, Path(note.read_text("utf-8"))
-
-
 def prune() -> None:
     """Delete what was built for checkouts that are gone."""
     # What is left of a deletion or of a download that was stopped.
     for rest in [*CACHE.glob("work/*.gone"), *CACHE.glob("kits/*.part")]:
         shutil.rmtree(rest)
-    for root, repo in list(workspaces()):
-        if not repo.exists():
+    for note in list(CACHE.glob("work/*/checkout")):
+        if not Path(note.read_text("utf-8")).exists():
+            root = note.parent
             shutil.rmtree(root.rename(root.with_name(f"{root.name}.gone")))
-
-
-def withdraw(repo: Path) -> None:
-    """Take away the path of each `carbon` that was built for a checkout.
-
-    The binary stays until it is linked again: something may still run it.
-    """
-    for root, checkout in workspaces():
-        if checkout == repo:
-            (root / CARBON).unlink(missing_ok=True)
 
 
 class Workspace:
@@ -290,6 +272,8 @@ class Workspace:
                 self.link(main / "toolchain" / entry.name, entry)
         self.link(main / "toolchain/install", install)
         self.link(self.root / "run/carbon", main)
+        carbon = self.root / "toolchain/bin/carbon"
+        self.link(carbon, Path("../lib/carbon/carbon-busybox"))
 
     def steps(self) -> dict[str, Step]:
         """Return the steps for the checkout's files, by output."""
@@ -478,18 +462,14 @@ def main() -> int:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
         prune()
-        withdraw(repo)
         workspace = Workspace(repo, fetch(repo, options.pr), lock.fileno())
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)
         if options.command not in ("test", "update"):
             workspace.build(BUSYBOX)
-            path = workspace.root / CARBON
-            workspace.link(path, Path("../lib/carbon/carbon-busybox"))
-            # Another run can take the path away.
-            carbon = str(path.resolve())
+    carbon = str(workspace.root / "toolchain/bin/carbon")
     if options.command == "build":
-        print(path)
+        print(carbon)
         return 0
     if options.command in ("test", "update"):
         flags = {"test": "--gtest_brief=1", "update": "--autoupdate"}

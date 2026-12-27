@@ -473,11 +473,8 @@ class KitTest(unittest.TestCase):
         self.assertIn("kit toolchain/base/a.cpp", self.binary)
 
     def call_main(self, *args: str) -> int:
-        def fetch(*_: Any) -> Path:
-            return self.kit if self.kit.exists() else sys.exit("No kit")
-
         command = ["kit.py", "--repo", str(self.repo), *args]
-        with mock.patch.object(kit, "fetch", fetch):
+        with mock.patch.object(kit, "fetch", lambda *_: self.kit):
             with mock.patch.object(sys, "argv", command):
                 with contextlib.redirect_stderr(io.StringIO()):
                     return kit.main()
@@ -497,61 +494,6 @@ class KitTest(unittest.TestCase):
             self.make_test_binary(f'echo "$@" > {note}\nexit 3\n')
             self.assertEqual(self.call_main(command), 3)
             self.assertEqual(note.read_text("utf-8"), f"{flag}\n")
-
-    def test_old_compiler_loses_its_path(self) -> None:
-        def build() -> Path:
-            printed = io.StringIO()
-            with contextlib.redirect_stdout(printed):
-                self.call_main("build")
-            path = Path(printed.getvalue().strip())
-            self.assertTrue(path.exists())
-            return path
-
-        tests = mock.patch.object(
-            kit.Workspace, "test_command", lambda *_: ["true"]
-        )
-        tests.start()
-        self.addCleanup(tests.stop)
-        path = build()
-        binary = path.resolve()
-        for command in ("test", "update"):
-            self.call_main(command)
-            self.assertFalse(path.exists())
-            # A program that has started with it goes on.
-            self.assertTrue(binary.exists())
-            self.assertEqual(build(), path)
-        # A merge brings another kit, and with it another workspace. The path
-        # goes before the kit is there.
-        merged = self.kit.with_name("2")
-        self.kit = merged
-        with self.assertRaises(SystemExit):
-            self.call_main("test")
-        self.assertFalse(path.exists())
-        shutil.copytree(merged.with_name("1"), merged)
-        # Another checkout keeps its own.
-        path = build()
-        self.repo = shutil.copytree(self.repo, self.root / "other")
-        self.call_main("test")
-        self.assertTrue(path.exists())
-
-    def test_running_command_needs_no_path(self) -> None:
-        """Another run can start as soon as the compiler is linked."""
-        real = subprocess.run
-        used = []
-
-        def run(command: list[Any], **options: Any) -> Any:
-            if command[-1] != "here":
-                return real(command, **options)
-            kit.withdraw(self.repo)
-            place = command.index("--toolchain") + 1 if "-B" in command else 0
-            used.append(Path(command[place]))
-            self.assertTrue(used[-1].exists())
-            return subprocess.CompletedProcess(command, 0)
-
-        with mock.patch.object(subprocess, "run", run):
-            self.call_main("carbon", "here")
-            self.call_main("conformance", "here")
-        self.assertEqual(len(used), 2)
 
     def test_update_runs_until_nothing_changes(self) -> None:
         one = "toolchain/check/testdata/one.carbon"

@@ -304,9 +304,10 @@ Given `var x: T` and `y: U`:
 > and every pointer type implement `AssignWith(Self)`, with a `final` impl, and
 > `AssignWith(U)` for every `U` that implicitly converts to them, so they
 > satisfy `Assign`. Other built-in types, such as the literal types, and
-> tuples, structs and choice types have no impl and are assigned directly. Three consequences differ from the rule above and are pinned by
-> tests: a type with an impl for one `U` is still assigned directly from any
-> other right-hand type that converts to it; a checked generic that does not
+> tuples, structs and choice types have no impl and are assigned directly.
+> Three consequences differ from the rule above and are pinned by tests: a
+> type with an impl for one `U` is still assigned directly from any other
+> right-hand type that converts to it; a checked generic that does not
 > require `AssignWith` assigns directly whatever type it is given; and an
 > assignment above the declaration of its impl in the same file is direct and is
 > not diagnosed. The first includes a right operand of type `const C` where the

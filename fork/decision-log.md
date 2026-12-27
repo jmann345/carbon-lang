@@ -196,8 +196,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Amended 2026-12-27: `Core.Char` implements them the same way, so that
     `c += k` gets the default compound assignment of F-067 where `c = c + k`
     is valid (conformance types/char_compound_assign_default).
--   Still assigned directly: the C++-compatibility integer classes, the literal types and `type`; tuples, structs, choice types and
-    classes without an impl, for which no accepted proposal states the rules
+-   Still assigned directly: the C++-compatibility integer classes, the
+    literal types and `type`; tuples, structs, choice types and classes
+    without an impl, for which no accepted proposal states the rules
     (leads issue 686); and for the five families, a right operand that only a
     conversion built into the compiler accepts (`Base* = Derived*`), and code
     checked against a `Core` without `AssignWith` (the minimal preludes that

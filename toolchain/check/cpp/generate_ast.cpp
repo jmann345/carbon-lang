@@ -986,12 +986,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
     } else if (implicit_dtor->isVirtual()) {
       // The vtable refers to a virtual destructor. Lowering uses that vtable
-      // without a C++ use of the destructor that would define it. Whether
-      // lowering will need the vtable is not known here, so this also defines
-      // the destructor of a class that C++ only refers to, as for a class that
-      // is not generic. See `interop/cpp_virtual_dtor_generic_incomplete` in
-      // the conformance suite.
-      sema.DefineImplicitDestructor(class_decl->getLocation(), implicit_dtor);
+      // without a C++ use of the destructor that would define it. A C++ class
+      // around this one can still be incomplete, so it is defined later.
+      context_->cpp_context()->pending_virtual_destructors().push_back(
+          implicit_dtor);
     }
     // Declaring the destructor in an incomplete class queued the comparison of
     // its exception specification with the one it overrides. Like the end of a
@@ -1598,6 +1596,26 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
+// Defines the virtual destructors that were declared for generic classes. All
+// C++ classes that the C++ code completes are complete now.
+//
+// Whether lowering will need the vtable is not known here, so this also defines
+// the destructor of a class that C++ only refers to, as for a class that is not
+// generic. See `interop/cpp_virtual_dtor_generic_incomplete` in the conformance
+// suite.
+static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
+  auto& pending = cpp_context.pending_virtual_destructors();
+  // Defining a destructor can complete another generic class.
+  while (!pending.empty()) {
+    auto* dtor = pending.pop_back_val();
+    // A use in C++ can have defined it.
+    if (!dtor->doesThisDeclarationHaveABody()) {
+      cpp_context.sema().DefineImplicitDestructor(
+          dtor->getParent()->getLocation(), dtor);
+    }
+  }
+}
+
 auto FinalizeCppAstFragment(Context& context) -> void {
   // `FinalizeCppAst` operates very close to where AST fragment is
   // nullified. Builds may call this function with a null AST fragment,
@@ -1612,8 +1630,13 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   // Finalize the per-Context AST fragment. The final ActOnEndOfTranslationUnit
   // call for the CppDomain is performed in FinalizeCppDomain once all files
   // sharing the domain have been checked.
-  context.cpp_context()->sema().ActOnEndOfTranslationUnitFragment(
-      clang::TUFragmentKind::Normal);
+  auto& cpp_context = *context.cpp_context();
+  do {
+    DefinePendingVirtualDestructors(cpp_context);
+    // This can instantiate templates, which complete generic classes.
+    cpp_context.sema().ActOnEndOfTranslationUnitFragment(
+        clang::TUFragmentKind::Normal);
+  } while (!cpp_context.pending_virtual_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();

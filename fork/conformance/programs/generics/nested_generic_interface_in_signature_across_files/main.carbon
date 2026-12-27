@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a file calls a generic function of a library whose signature names an interface with parameters nested in a generic class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   78

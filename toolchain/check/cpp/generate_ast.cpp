@@ -969,14 +969,17 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
 
   // A generic specialization still uses Clang's implicit destructor.
-  // Declare it before a derived class looks for its nearest override.
+  // Declare it before a derived class looks for its nearest override. The
+  // checks below need the layout of the class, which is not supported with a
+  // virtual base. Carbon has rejected such a class already.
   //
   // TODO: Run a `Core.DestroyImpl` of the class here too. See
   // `interop/cpp_destroys_generic_base` in the conformance suite.
   auto& sema = context_->clang_sema();
   clang::CXXDestructorDecl* implicit_dtor = nullptr;
   if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
-      class_decl->isDynamicClass() && !class_decl->isDependentContext() &&
+      class_decl->isDynamicClass() && class_decl->getNumVBases() == 0 &&
+      !class_decl->isDependentContext() &&
       class_decl->needsImplicitDestructor()) {
     implicit_dtor = sema.DeclareImplicitDestructor(class_decl);
   }
@@ -989,7 +992,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
     } else if (implicit_dtor->isVirtual()) {
       // The vtable refers to a virtual destructor. Lowering uses that vtable
-      // without a C++ use of the destructor that would define it.
+      // without a C++ use of the destructor that would define it. Whether
+      // lowering will need the vtable is not known here, so this also defines
+      // the destructor of a class that C++ only refers to, as for a class that
+      // is not generic. See `interop/cpp_virtual_dtor_generic_incomplete` in
+      // the conformance suite.
       sema.DefineImplicitDestructor(class_decl->getLocation(), implicit_dtor);
     }
     // Declaring the destructor in an incomplete class queued the comparison of

@@ -81,11 +81,6 @@ base class AdapterOfPartial {
 base class AdapterOfTuple(T: type) {
   adapt (T*, Base);
 }
-fn MaybeUnformed(T: type) -> type = "maybe_unformed.make_type";
-base class AdapterOfUnformed(T: Core.Destroy) {
-  adapt MaybeUnformed(T);
-  fn Make() -> partial Self;
-}
 
 // The vtable pointer is that of the class at the end of the chain of adapters.
 fn Complete() {
@@ -112,11 +107,6 @@ fn MakeTuple[T: type](p: T*) -> (T*, Base) {
 // Whatever `T` is, a tuple has no vtable pointer, and its elements are complete.
 fn CompleteTuple[T: type](p: T*) -> AdapterOfTuple(T) {
   return MakeTuple(p) as (partial AdapterOfTuple(T));
-}
-
-// This has no vtable pointer of its own either.
-fn CompleteUnformed[T: Core.Destroy](unused p: T*) -> AdapterOfUnformed(T) {
-  return AdapterOfUnformed(T).Make();
 }
 
 // --- adapter_as_base_class.carbon

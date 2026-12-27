@@ -111,6 +111,30 @@ fn InitFromValue(s: {.c: C*}) -> C* {
 }
 //@dump-sem-ir-end
 
+// --- todo_user_impl_after_value_copy.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: `Early` copies `{.c: C*}` field by field, and the `impl` declared
+// after it would change that copy, so the `impl` should be diagnosed as in
+// `fail_user_impl_after_use`. When the program declares no earlier `impl` of
+// `Core.Copy` for a struct type, the copy does no impl lookup and nothing is
+// diagnosed, while `Late` uses the `impl`.
+class C {}
+
+fn Early(s: {.c: C*}) -> C* {
+  var t: {.c: C*} = s;
+  return t.c;
+}
+
+impl {.c: C*} as Core.Copy {
+  fn Op(self) -> {.c: C*} { return {.c = self.c}; }
+}
+
+fn Late(s: {.c: C*}) -> C* {
+  var t: {.c: C*} = s;
+  return t.c;
+}
+
 // --- fail_user_impl_after_use.carbon
 library "[[@TEST_NAME]]";
 

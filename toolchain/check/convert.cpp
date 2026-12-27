@@ -2730,7 +2730,12 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
          category == SemIR::ExprCategory::DurableRef ||
          category == SemIR::ExprCategory::EphemeralRef) &&
         IsAggregateCopiedByUserImpl(context, loc_id, value_type_id)) {
-      return PerformCopy(context, loc_id, value_id, target);
+      auto copy_id = PerformCopy(context, loc_id, value_id, target);
+      // An ill-formed `Op` was diagnosed at the `impl`.
+      if (sem_ir.insts().Get(copy_id).type_id() != target.type_id) {
+        return SemIR::ErrorInst::InstId;
+      }
+      return copy_id;
     }
   }
 

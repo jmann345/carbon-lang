@@ -78,6 +78,14 @@ impl Slow as Core.ImplicitAs(Core.IntLiteral) {
 }
 
 fn Add[T: Core.ImplicitAs(Core.IntLiteral)](
+    // CHECK:STDERR:        ╭─┤ fail_generic_conversion.carbon:[[@LINE+8]]:42
+    // CHECK:STDERR: ->     │     generic width: T, values: array(i32, width)) -> i32 {
+    // CHECK:STDERR:        ·                                          ┳━━━━
+    // CHECK:STDERR:        ·                                          ┗━━┫ error: array bound is not a
+    // CHECK:STDERR:        ·                                             ┃        constant
+    // CHECK:STDERR:        ·                                             ┃        [InvalidArrayExpr]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     generic width: T, values: array(i32, width)) -> i32 {
   return values[0] + values[1];
 }

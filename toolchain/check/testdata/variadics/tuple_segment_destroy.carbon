@@ -137,14 +137,16 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   %require_complete.ec4: <witness> = require_complete_type %tuple.type.fa8 [symbolic]
 // CHECK:STDOUT:   %u.patt.237: %pattern_type.6df = ref_binding_pattern u [symbolic]
 // CHECK:STDOUT:   %u.var_patt.d24: %pattern_type.6df = var_pattern %u.patt.237 [symbolic]
-// CHECK:STDOUT:   %as_type.ab0: type = facet_access_type %.af6 [symbolic]
-// CHECK:STDOUT:   %require_complete.e15: <witness> = require_complete_type %as_type.ab0 [symbolic]
-// CHECK:STDOUT:   %Copy.lookup_impl_witness.0f3: <witness> = lookup_impl_witness %.af6, @Copy [symbolic]
-// CHECK:STDOUT:   %Copy.facet.2b9: %Copy.type = facet_value %as_type.ab0, (%Copy.lookup_impl_witness.0f3) [symbolic]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.9f3: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.2b9) [symbolic]
-// CHECK:STDOUT:   %.b57: type = fn_type_with_self_type %Copy.WithSelf.Op.type.9f3, %Copy.facet.2b9 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.1b1: %.b57 = impl_witness_access %Copy.lookup_impl_witness.0f3, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.e4a: <specific function> = specific_impl_function %impl.elem0.1b1, @Copy.WithSelf.Op(%Copy.facet.2b9) [symbolic]
+// CHECK:STDOUT:   %pack_type.508: type = pack_type %Copy.type, %arity [symbolic]
+// CHECK:STDOUT:   %T.209: %pack_type.508 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %tuple.type.as.Copy.impl.Op.type.e95: type = fn_type @tuple.type.as.Copy.impl.Op, @tuple.type.as.Copy.impl(%arity, %T.209) [symbolic]
+// CHECK:STDOUT:   %tuple.type.as.Copy.impl.Op.99e: %tuple.type.as.Copy.impl.Op.type.e95 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.lookup_impl_witness.fac: <witness> = lookup_impl_witness %tuple.type.fa8, @Copy [symbolic]
+// CHECK:STDOUT:   %Copy.facet.3f1: %Copy.type = facet_value %tuple.type.fa8, (%Copy.lookup_impl_witness.fac) [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7e7: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.3f1) [symbolic]
+// CHECK:STDOUT:   %.556: type = fn_type_with_self_type %Copy.WithSelf.Op.type.7e7, %Copy.facet.3f1 [symbolic]
+// CHECK:STDOUT:   %impl.elem0.7c1: %.556 = impl_witness_access %Copy.lookup_impl_witness.fac, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.f23: <specific function> = specific_impl_function %impl.elem0.7c1, @Copy.WithSelf.Op(%Copy.facet.3f1) [symbolic]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
@@ -215,14 +217,17 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   %complete_type.7cb: <witness> = complete_type_witness %tuple.type.2e0 [concrete]
 // CHECK:STDOUT:   %u.patt.4eb: %pattern_type.e6a = ref_binding_pattern u [concrete]
 // CHECK:STDOUT:   %u.var_patt.c3e: %pattern_type.e6a = var_pattern %u.patt.4eb [concrete]
-// CHECK:STDOUT:   %as_type.f50: type = facet_access_type %.399 [symbolic]
-// CHECK:STDOUT:   %require_complete.750: <witness> = require_complete_type %as_type.f50 [symbolic]
-// CHECK:STDOUT:   %Copy.lookup_impl_witness.884: <witness> = lookup_impl_witness %.399, @Copy [symbolic]
-// CHECK:STDOUT:   %Copy.facet.b3b: %Copy.type = facet_value %as_type.f50, (%Copy.lookup_impl_witness.884) [symbolic]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.a1e: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b3b) [symbolic]
-// CHECK:STDOUT:   %.6c7: type = fn_type_with_self_type %Copy.WithSelf.Op.type.a1e, %Copy.facet.b3b [symbolic]
-// CHECK:STDOUT:   %impl.elem0.1f4: %.6c7 = impl_witness_access %Copy.lookup_impl_witness.884, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.351: <specific function> = specific_impl_function %impl.elem0.1f4, @Copy.WithSelf.Op(%Copy.facet.b3b) [symbolic]
+// CHECK:STDOUT:   %pack_type.6fe: type = pack_type %Copy.type, %int_2 [concrete]
+// CHECK:STDOUT:   %Copy.facet.b1b: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Copy.facet.767: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
+// CHECK:STDOUT:   %.f3f3: %pack_type.6fe = pack_value (%Copy.facet.b1b, %Copy.facet.767) [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.ae7: <witness> = impl_witness imports.%Copy.impl_witness_table.46f, @tuple.type.as.Copy.impl(%int_2, %.f3f3) [concrete]
+// CHECK:STDOUT:   %Copy.facet.ad9: %Copy.type = facet_value %tuple.type.2e0, (%Copy.impl_witness.ae7) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f29: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.ad9) [concrete]
+// CHECK:STDOUT:   %.240: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f29, %Copy.facet.ad9 [concrete]
+// CHECK:STDOUT:   %tuple.type.as.Copy.impl.Op.type.d32: type = fn_type @tuple.type.as.Copy.impl.Op, @tuple.type.as.Copy.impl(%int_2, %.f3f3) [concrete]
+// CHECK:STDOUT:   %tuple.type.as.Copy.impl.Op.b31: %tuple.type.as.Copy.impl.Op.type.d32 = struct_value () [concrete]
+// CHECK:STDOUT:   %tuple.type.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %tuple.type.as.Copy.impl.Op.b31, @tuple.type.as.Copy.impl.Op(%int_2, %.f3f3) [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc5 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.4: %SubobjectDestroy.WithSelf.Op.type.6870fd.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.4), @SubobjectDestroy [concrete]
@@ -254,6 +259,8 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   %Core.import_ref.992 = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.9c3475.1: %type.as.BitAndWith.impl.Op.type = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table = impl_witness_table (%Core.import_ref.992, %Core.import_ref.9c3475.1), @type.as.BitAndWith.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.dc3: @tuple.type.as.Copy.impl.%tuple.type.as.Copy.impl.Op.type (%tuple.type.as.Copy.impl.Op.type.e95) = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [symbolic = @tuple.type.as.Copy.impl.%tuple.type.as.Copy.impl.Op (constants.%tuple.type.as.Copy.impl.Op.99e)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.46f = impl_witness_table (%Core.import_ref.dc3), @tuple.type.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
@@ -320,17 +327,15 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   %t.patt.loc4_45.2: @F.%pattern_type.loc4_45 (%pattern_type.6df) = wrapper_binding_pattern t, %t.param_patt.loc4_45.2 [symbolic = %t.patt.loc4_45.2 (constants.%t.patt.e3a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc4: <witness> = require_complete_type %tuple.type.loc4_58.2 [symbolic = %require_complete.loc4 (constants.%require_complete.ec4)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %tuple.type.loc4_58.2 [symbolic = %require_complete (constants.%require_complete.ec4)]
 // CHECK:STDOUT:   %u.patt.loc5_15.2: @F.%pattern_type.loc4_45 (%pattern_type.6df) = ref_binding_pattern u [symbolic = %u.patt.loc5_15.2 (constants.%u.patt.237)]
 // CHECK:STDOUT:   %u.var_patt.loc5_3.2: @F.%pattern_type.loc4_45 (%pattern_type.6df) = var_pattern %u.patt.loc5_15.2 [symbolic = %u.var_patt.loc5_3.2 (constants.%u.var_patt.d24)]
-// CHECK:STDOUT:   %as_type.loc5_32.3: type = facet_access_type %.loc4_52.2 [symbolic = %as_type.loc5_32.3 (constants.%as_type.ab0)]
-// CHECK:STDOUT:   %require_complete.loc5: <witness> = require_complete_type %as_type.loc5_32.3 [symbolic = %require_complete.loc5 (constants.%require_complete.e15)]
-// CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %.loc4_52.2, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.0f3)]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %as_type.loc5_32.3, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.2b9)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.9f3)]
-// CHECK:STDOUT:   %.loc5_32.12: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc5_32.12 (constants.%.b57)]
-// CHECK:STDOUT:   %impl.elem0.loc5_32.2: @F.%.loc5_32.12 (%.b57) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_32.2 (constants.%impl.elem0.1b1)]
-// CHECK:STDOUT:   %specific_impl_fn.loc5_32.2: <specific function> = specific_impl_function %impl.elem0.loc5_32.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc5_32.2 (constants.%specific_impl_fn.e4a)]
+// CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type.loc4_58.2, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.fac)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %tuple.type.loc4_58.2, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.3f1)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.7e7)]
+// CHECK:STDOUT:   %.loc5_32: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc5_32 (constants.%.556)]
+// CHECK:STDOUT:   %impl.elem0.loc5_32.2: @F.%.loc5_32 (%.556) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_32.2 (constants.%impl.elem0.7c1)]
+// CHECK:STDOUT:   %specific_impl_fn.loc5_32.2: <specific function> = specific_impl_function %impl.elem0.loc5_32.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc5_32.2 (constants.%specific_impl_fn.f23)]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type.loc4_58.2, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.03a)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %tuple.type.loc4_58.2, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.224)]
 // CHECK:STDOUT:   %Destroy.facet.loc5_3.3: %Destroy.type = facet_value %tuple.type.loc4_58.2, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
@@ -340,27 +345,14 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %u.var: ref @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) = var_storage %u.var_patt.loc5_3.1
 // CHECK:STDOUT:     %t.ref: @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) = name_ref t, %t
-// CHECK:STDOUT:     %.loc5_32.1: init @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) to %u.var = pack_segment_init {
-// CHECK:STDOUT:       %.loc5_32.2: Core.IntLiteral = pack_index [symbolic = %.loc4_52.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc5_32.3: Core.IntLiteral = pack_index [symbolic = %.loc4_52.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc5_32.4: %facet_type.130 = pack_element constants.%T.117, %.loc5_32.3 [symbolic = %.loc4_52.2 (constants.%.af6)]
-// CHECK:STDOUT:       %as_type.loc5_32.1: type = facet_access_type %.loc5_32.4 [symbolic = %as_type.loc5_32.3 (constants.%as_type.ab0)]
-// CHECK:STDOUT:       %.loc5_32.5: type = converted %.loc5_32.4, %as_type.loc5_32.1 [symbolic = %as_type.loc5_32.3 (constants.%as_type.ab0)]
-// CHECK:STDOUT:       %.loc5_32.6: @F.%as_type.loc5_32.3 (%as_type.ab0) = pack_element %t.ref, %.loc5_32.2
-// CHECK:STDOUT:       %.loc5_32.7: Core.IntLiteral = pack_index [symbolic = %.loc4_52.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc5_32.8: %facet_type.130 = pack_element constants.%T.117, %.loc5_32.7 [symbolic = %.loc4_52.2 (constants.%.af6)]
-// CHECK:STDOUT:       %as_type.loc5_32.2: type = facet_access_type %.loc5_32.8 [symbolic = %as_type.loc5_32.3 (constants.%as_type.ab0)]
-// CHECK:STDOUT:       %.loc5_32.9: type = converted %.loc5_32.8, %as_type.loc5_32.2 [symbolic = %as_type.loc5_32.3 (constants.%as_type.ab0)]
-// CHECK:STDOUT:       %impl.elem0.loc5_32.1: @F.%.loc5_32.12 (%.b57) = impl_witness_access constants.%Copy.lookup_impl_witness.0f3, element0 [symbolic = %impl.elem0.loc5_32.2 (constants.%impl.elem0.1b1)]
-// CHECK:STDOUT:       %bound_method.loc5_32.1: <bound method> = bound_method %.loc5_32.6, %impl.elem0.loc5_32.1
-// CHECK:STDOUT:       %specific_impl_fn.loc5_32.1: <specific function> = specific_impl_function %impl.elem0.loc5_32.1, @Copy.WithSelf.Op(constants.%Copy.facet.2b9) [symbolic = %specific_impl_fn.loc5_32.2 (constants.%specific_impl_fn.e4a)]
-// CHECK:STDOUT:       %bound_method.loc5_32.2: <bound method> = bound_method %.loc5_32.6, %specific_impl_fn.loc5_32.1
-// CHECK:STDOUT:       %.loc5_32.10: ref @F.%as_type.loc5_32.3 (%as_type.ab0) = pack_element %u.var, %.loc5_32.2
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call: init @F.%as_type.loc5_32.3 (%as_type.ab0) to %.loc5_32.10 = call %bound_method.loc5_32.2(%.loc5_32.6)
-// CHECK:STDOUT:       %.loc5_32.11: init @F.%as_type.loc5_32.3 (%as_type.ab0) to %.loc5_32.10 = in_place_init %Copy.WithSelf.Op.call
-// CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc5_3.1: init @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) = converted %t.ref, %.loc5_32.1
-// CHECK:STDOUT:     assign %u.var, %.loc5_3.1
+// CHECK:STDOUT:     %impl.elem0.loc5_32.1: @F.%.loc5_32 (%.556) = impl_witness_access constants.%Copy.lookup_impl_witness.fac, element0 [symbolic = %impl.elem0.loc5_32.2 (constants.%impl.elem0.7c1)]
+// CHECK:STDOUT:     %bound_method.loc5_32.1: <bound method> = bound_method %t.ref, %impl.elem0.loc5_32.1
+// CHECK:STDOUT:     %specific_impl_fn.loc5_32.1: <specific function> = specific_impl_function %impl.elem0.loc5_32.1, @Copy.WithSelf.Op(constants.%Copy.facet.3f1) [symbolic = %specific_impl_fn.loc5_32.2 (constants.%specific_impl_fn.f23)]
+// CHECK:STDOUT:     %bound_method.loc5_32.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc5_32.1
+// CHECK:STDOUT:     %.loc5_3.1: ref @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) = splice_block %u.var {}
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) to %.loc5_3.1 = call %bound_method.loc5_32.2(%t.ref)
+// CHECK:STDOUT:     %.loc5_3.2: init @F.%tuple.type.loc4_58.2 (%tuple.type.fa8) = converted %t.ref, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     assign %u.var, %.loc5_3.2
 // CHECK:STDOUT:     %.loc5_28.1: type = splice_block %.loc5_28.3 [symbolic = %tuple.type.loc4_58.2 (constants.%tuple.type.fa8)] {
 // CHECK:STDOUT:       %.loc5_28.2: @F.%tuple.type.loc4_58.1 (%tuple.type.637) = tuple_literal (constants.%T.117) [symbolic = %tuple (constants.%tuple.fe9)]
 // CHECK:STDOUT:       %.loc5_28.3: type = converted %.loc5_28.2, constants.%tuple.type.fa8 [symbolic = %tuple.type.loc4_58.2 (constants.%tuple.type.fa8)]
@@ -371,9 +363,9 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:       %u.var_patt.loc5_3.1: @F.%pattern_type.loc4_45 (%pattern_type.6df) = var_pattern %u.patt.loc5_15.1 [symbolic = %u.var_patt.loc5_3.2 (constants.%u.var_patt.d24)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %Destroy.facet.loc5_3.1: %Destroy.type = facet_value constants.%tuple.type.fa8, (constants.%DestroyImpl.lookup_impl_witness.03a, constants.%SubobjectDestroy.lookup_impl_witness.224) [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
-// CHECK:STDOUT:     %.loc5_3.2: %Destroy.type = converted constants.%tuple.type.fa8, %Destroy.facet.loc5_3.1 [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
+// CHECK:STDOUT:     %.loc5_3.3: %Destroy.type = converted constants.%tuple.type.fa8, %Destroy.facet.loc5_3.1 [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
 // CHECK:STDOUT:     %Destroy.facet.loc5_3.2: %Destroy.type = facet_value constants.%tuple.type.fa8, (constants.%DestroyImpl.lookup_impl_witness.03a, constants.%SubobjectDestroy.lookup_impl_witness.224) [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
-// CHECK:STDOUT:     %.loc5_3.3: %Destroy.type = converted constants.%tuple.type.fa8, %Destroy.facet.loc5_3.2 [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
+// CHECK:STDOUT:     %.loc5_3.4: %Destroy.type = converted constants.%tuple.type.fa8, %Destroy.facet.loc5_3.2 [symbolic = %Destroy.facet.loc5_3.3 (constants.%Destroy.facet.330)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%u.var)
 // CHECK:STDOUT:     return
@@ -457,17 +449,15 @@ fn H[... each T: Core.Copy](t: (... each T)) {
 // CHECK:STDOUT:   %t.patt.loc4_45.2 => constants.%t.patt.15b
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc4 => constants.%complete_type.7cb
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.7cb
 // CHECK:STDOUT:   %u.patt.loc5_15.2 => constants.%u.patt.4eb
 // CHECK:STDOUT:   %u.var_patt.loc5_3.2 => constants.%u.var_patt.c3e
-// CHECK:STDOUT:   %as_type.loc5_32.3 => constants.%as_type.f50
-// CHECK:STDOUT:   %require_complete.loc5 => constants.%require_complete.750
-// CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.lookup_impl_witness.884
-// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.b3b
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.a1e
-// CHECK:STDOUT:   %.loc5_32.12 => constants.%.6c7
-// CHECK:STDOUT:   %impl.elem0.loc5_32.2 => constants.%impl.elem0.1f4
-// CHECK:STDOUT:   %specific_impl_fn.loc5_32.2 => constants.%specific_impl_fn.351
+// CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.impl_witness.ae7
+// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.ad9
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.f29
+// CHECK:STDOUT:   %.loc5_32 => constants.%.240
+// CHECK:STDOUT:   %impl.elem0.loc5_32.2 => constants.%tuple.type.as.Copy.impl.Op.b31
+// CHECK:STDOUT:   %specific_impl_fn.loc5_32.2 => constants.%tuple.type.as.Copy.impl.Op.specific_fn
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.impl_witness.43f
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%custom_witness.b80ef6.4
 // CHECK:STDOUT:   %Destroy.facet.loc5_3.3 => constants.%Destroy.facet.530

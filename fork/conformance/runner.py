@@ -193,7 +193,7 @@ class Program:
         self.units = [path]
         self.bullet = None
         self.expect_exit = 0
-        self.expect_stdout = None  # None => stdout unchecked; else exact str
+        self.expect_stdout = None  # None => stdout unchecked; else exact bytes
         self.skip_reason = None
         # From `// KNOWN-FAIL:`: which of FAILURES the program ends with until
         # the defect that it shows is fixed, and what that defect is.
@@ -214,6 +214,12 @@ class Program:
         self.build_script = None
 
 
+def source_lines(path):
+    # read_text normalizes source newlines. splitlines would also split
+    # literal output on form feeds, U+2028 and other payload characters.
+    return path.read_text(encoding="utf-8").split("\n")
+
+
 def parse_directives(path, rel):
     """Parse header directives from the leading comment block of a program.
 
@@ -227,19 +233,15 @@ def parse_directives(path, rel):
       // BUILD-SCRIPT: <repository-root-relative script> [args...]
     """
     prog = Program(path, rel)
-    lines = path.read_text(encoding="utf-8").splitlines()
-
-    i = 0
     in_stdout = False
     stdout_lines = []
-    for i, line in enumerate(lines):
-        stripped = line.rstrip("\n")
-        if stripped.strip() == "":
+    for line in source_lines(path):
+        comment = line.lstrip()
+        if not comment:
             in_stdout = False
             continue
-        if not stripped.lstrip().startswith("//"):
+        if not comment.startswith("//"):
             break  # end of leading comment block
-        comment = stripped.lstrip()
 
         if in_stdout:
             # Continuation lines: `//   <literal line>` (two-slash + 3 spaces).
@@ -279,7 +281,7 @@ def parse_directives(path, rel):
                     f"expected lines on following `//   <line>` lines"
                 )
             in_stdout = True
-            prog.expect_stdout = ""  # will be filled from stdout_lines
+            prog.expect_stdout = b""  # will be filled from stdout_lines
         elif comment.startswith("// SKIP:"):
             prog.skip_reason = (
                 comment[len("// SKIP:") :].strip() or "(no reason)"
@@ -301,7 +303,8 @@ def parse_directives(path, rel):
             prog.build_script = value.split()
 
     if prog.expect_stdout is not None:
-        prog.expect_stdout = "".join(ln + "\n" for ln in stdout_lines)
+        expected = "".join(ln + "\n" for ln in stdout_lines)
+        prog.expect_stdout = expected.encode("utf-8")
 
     if not prog.bullet:
         raise DirectiveError(
@@ -320,7 +323,7 @@ def leading_comment_directives(path):
     does).
     """
     found = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in source_lines(path):
         stripped = line.strip()
         if stripped == "":
             continue
@@ -598,26 +601,22 @@ def toolchain_root(toolchain):
 
 
 def run_cmd(cmd, timeout, cwd=None, env=None):
-    """Run a command; returns (returncode, stdout, stderr, timed_out)."""
+    """Return (returncode, stdout bytes, stderr bytes, timed_out).
+
+    Compare the bytes before any decoding or newline translation. Only
+    the failure log needs text.
+    """
     try:
         proc = subprocess.run(
             [str(c) for c in cmd],
             capture_output=True,
-            text=True,
-            errors="replace",
             timeout=timeout,
             cwd=cwd,
             env=env,
         )
         return proc.returncode, proc.stdout, proc.stderr, False
     except subprocess.TimeoutExpired as e:
-        out = e.stdout or ""
-        err = e.stderr or ""
-        if isinstance(out, bytes):
-            out = out.decode(errors="replace")
-        if isinstance(err, bytes):
-            err = err.decode(errors="replace")
-        return None, out, err, True
+        return None, e.stdout or b"", e.stderr or b"", True
 
 
 def write_log(log_dir, prog, sections):
@@ -627,6 +626,13 @@ def write_log(log_dir, prog, sections):
         f.write(f"program: {prog.rel}\n")
         f.write(f"bullet: {prog.bullet}\n\n")
         for title, body in sections:
+            if isinstance(body, bytes):
+                # A literal backslash followed by "xff" must look different
+                # from a single byte with value 255 in a mismatch report.
+                if title.endswith("stdout"):
+                    body = body.replace(b"\\", b"\\\\")
+                body = body.decode("utf-8", errors="backslashreplace")
+                body = body.replace("\r", r"\r")
             f.write(f"=== {title} ===\n{body}\n\n")
     return log_path
 
@@ -1073,7 +1079,7 @@ def discovery_self_check():
             multi.compile_args == ["--custom-flag"],
             "COMPILE-ARGS not parsed from main.carbon",
         )
-        check(multi.expect_stdout == "42\n", "EXPECT-STDOUT not parsed")
+        check(multi.expect_stdout == b"42\n", "EXPECT-STDOUT not parsed")
         check(
             multi.diff_cpp is not None and multi.diff_cpp.name == MAIN_DIFF_CPP,
             "main.diff.cpp not attached as the differential oracle",
@@ -1228,6 +1234,27 @@ def discovery_self_check():
         f"root-level main.carbon not rejected: {errors}",
     )
 
+    # Only a physical newline can start another directive. The expected
+    # output can include any of the other separators splitlines recognizes.
+    for separator in "\v\f\x1c\x1d\x1e\x85\u2028\u2029":
+        payload = f"x{separator}// SKIP: literal{separator}"
+        programs, errors = run_fixture(
+            {
+                "cat/multi/lib.carbon": f"// note{separator}// SKIP: text\n"
+                + 'library "lib";\n',
+                "cat/multi/main.carbon": bullet
+                + f"// EXPECT-STDOUT:\n//   {payload}\n//   next\n"
+                + "fn Run() {}\n",
+            }
+        )
+        check(
+            not errors
+            and len(programs) == 1
+            and programs[0].skip_reason is None
+            and programs[0].expect_stdout == f"{payload}\nnext\n".encode(),
+            f"lost literal {separator!r} in a comment: {errors}",
+        )
+
     return failures
 
 
@@ -1280,7 +1307,7 @@ def directive_sync_self_check():
         "// CONFORMANCE-BULLET:": prog.bullet == "B",
         "// COMPILE-ARGS:": prog.compile_args == ["--x"],
         "// EXPECT-EXIT:": prog.expect_exit == 7,
-        "// EXPECT-STDOUT:": prog.expect_stdout == "hi\n",
+        "// EXPECT-STDOUT:": prog.expect_stdout == b"hi\n",
         "// SKIP:": prog.skip_reason == "soon",
         "// KNOWN-FAIL:": (prog.known_failure, prog.known_failure_reason)
         == (RUN_FAIL, "a defect"),
@@ -1300,14 +1327,14 @@ def directive_sync_self_check():
     return failures
 
 
-def _write_stub_toolchain(stub_dir):
+def _write_stub_toolchain(stub_dir, stdout=b"42\n"):
     """Write an argv-recording stub `carbon` executable into stub_dir.
 
     The stub appends one JSON line per invocation to argv.jsonl next to
     itself, then fabricates outputs: `compile` writes a fake object for
     the LAST input (failing instead if that input's text contains
-    STUB-COMPILE-FAIL); `link` writes a runnable fake binary that prints
-    `42` (failing instead if the output name contains `linkfail`); the
+    STUB-COMPILE-FAIL); `link` and the C++ driver write a runnable fake binary
+    that prints stdout (failing if the output name contains `linkfail`); the
     fake binary also records itself as kind "run". Returns
     (stub_path, log_path).
     """
@@ -1318,7 +1345,7 @@ def _write_stub_toolchain(stub_dir):
         f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f:\n"
         "    f.write(json.dumps({'kind': 'run', 'argv': sys.argv[1:]})"
         " + '\\n')\n"
-        "sys.stdout.write('42\\n')\n"
+        f"sys.stdout.buffer.write({stdout!r})\n"
     )
     stub_source = f"""#!{sys.executable}
 import json
@@ -1344,6 +1371,9 @@ def main():
     if sub == "probe":
         return 0
     out = output_path(args[1:])
+    if sub == "-std=c++17":
+        out = Path(args[args.index("-o") + 1])
+        sub = "link"
     if sub == "compile":
         target = Path(args[-1])
         if "STUB-COMPILE-FAIL" in target.read_text(encoding="utf-8"):
@@ -1396,6 +1426,7 @@ def execution_self_check():
         scoreboard entry; no stub compile/link/run happens for it.
       - BUILD-SCRIPT exit 2 -> COMPILE-FAIL; stdout `bye` against an
         expected `hi` -> OUTPUT-MISMATCH.
+      - Byte-exact stdout against EXPECT-STDOUT and the C++ oracle.
       - KNOWN-FAIL: a program that fails as its directive says does not fail
         the run, but its bullet; one that passes, or fails in another way,
         fails the run.
@@ -1790,15 +1821,77 @@ def execution_self_check():
             entry.get("status") == OUTPUT_MISMATCH,
             f"exec/build_bye: {entry.get('status')}, expected OUTPUT-MISMATCH",
         )
+
+        # Text mode would fold CRLF to LF and replace different invalid
+        # bytes with the same character. Check all three sources of stdout.
+        path = root / "bytes.carbon"
+        path.write_text(
+            header + "// EXPECT-STDOUT:\n//   42\n", encoding="utf-8"
+        )
+        prog = parse_directives(path, path.name)
+        timeouts = {"compile": 30, "link": 30, "run": 30}
+        stub, _ = _write_stub_toolchain(stub_dir, b"42\r\n")
+        status, _ = execute_program(prog, stub, None, out_dir, timeouts)
+        check(status == OUTPUT_MISMATCH, f"Carbon CRLF: {status}")
+        # Run the same binary through the external build path.
+        prog.build_script = [str(out_dir / "bin" / prog.name)]
+        status, _ = execute_program(prog, stub, None, out_dir, timeouts)
+        check(status == OUTPUT_MISMATCH, f"build script CRLF: {status}")
+
+        # CRLF delimits source lines. A Unicode separator within a literal
+        # must survive, and a binary printing only the prefix must fail.
+        payload = "a\u2028b\x85c\fd"
+        source = header + f"// EXPECT-STDOUT:\n//   {payload}\nfn Run() {{}}\n"
+        path.write_bytes(source.replace("\n", "\r\n").encode("utf-8"))
+        prog = parse_directives(path, path.name)
+        check(program_body(path) == "fn Run() {}\n", "header leaked into body")
+        for output, expected in (
+            (f"{payload}\n".encode("utf-8"), PASS),
+            (b"a\n", OUTPUT_MISMATCH),
+        ):
+            stub, _ = _write_stub_toolchain(stub_dir, output)
+            status, _ = execute_program(prog, stub, None, out_dir, timeouts)
+            check(status == expected, f"{output!r}: {status}, want {expected}")
+
+        cpp_dir = root / "cpp"
+        cpp_dir.mkdir()
+        path.write_text(header + "fn Run() {}\n", encoding="utf-8")
+        prog = parse_directives(path, path.name)
+        prog.diff_cpp = path.with_suffix(".diff.cpp")
+        prog.diff_cpp.touch()
+        for carbon_out, cpp_out, expected in (
+            (b"42\r\n", b"42\n", DIFF_MISMATCH),
+            (b"\xff", b"\xfe", DIFF_MISMATCH),
+            (b"\xff\r", b"\\xff\\r", DIFF_MISMATCH),
+            (b"\xff", b"\xff", PASS),
+        ):
+            stub, _ = _write_stub_toolchain(stub_dir, carbon_out)
+            clangxx, _ = _write_stub_toolchain(cpp_dir, cpp_out)
+            status, detail = execute_program(
+                prog, stub, clangxx, out_dir, timeouts
+            )
+            check(
+                status == expected
+                and (status == PASS or "stdout differs" in detail),
+                f"{carbon_out!r} vs {cpp_out!r}: {status} {detail}",
+            )
+            if cpp_out == b"\\xff\\r":
+                report = (out_dir / "logs" / f"{prog.name}.log").read_text(
+                    encoding="utf-8"
+                )
+                check(
+                    "=== carbon stdout ===\n\\xff\\r\n" in report
+                    and "=== c++ stdout ===\n\\\\xff\\\\r\n" in report,
+                    f"indistinguishable stdout in log: {report!r}",
+                )
     return failures, None
 
 
-def leading_comment_block_end(text):
+def leading_comment_block_end(lines):
     """Index of the first code line of a file: the first non-blank line
     that does not start with `//` (parse_directives' notion of where the
     leading comment block ends). Returns len(lines) for a file of comments.
     """
-    lines = text.splitlines()
     for i, line in enumerate(lines):
         stripped = line.strip()
         if stripped == "":
@@ -1810,9 +1903,8 @@ def leading_comment_block_end(text):
 
 def program_body(path):
     """A file's text after its leading comment block."""
-    text = path.read_text(encoding="utf-8")
-    lines = text.splitlines(keepends=True)
-    return "".join(lines[leading_comment_block_end(text) :])
+    lines = source_lines(path)
+    return "\n".join(lines[leading_comment_block_end(lines) :])
 
 
 def build_script_self_check(programs, root=REPO_ROOT):

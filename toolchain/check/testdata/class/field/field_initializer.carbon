@@ -146,6 +146,7 @@ var C2: Class = {};
 // CHECK:STDOUT:   %C.var_patt: %pattern_type.f15 = var_pattern %C.patt [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
+// CHECK:STDOUT:   %.be7: ref %i32 = class_element_access file.%C.var, element0 [concrete]
 // CHECK:STDOUT:   %Class.val: %Class = struct_value (%int_123.c07) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -188,8 +189,10 @@ var C2: Class = {};
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc8_17.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc8_17.2: init %Class to file.%C.var = class_init (constants.%int_123.c07) [concrete = constants.%Class.val]
-// CHECK:STDOUT:   %.loc8_1: init %Class = converted %.loc8_17.1, %.loc8_17.2 [concrete = constants.%Class.val]
+// CHECK:STDOUT:   %.loc8_17.2: ref %i32 = class_element_access file.%C.var, element0 [concrete = constants.%.be7]
+// CHECK:STDOUT:   %.loc8_17.3: init %i32 to %.loc8_17.2 = in_place_init constants.%int_123.c07 [concrete = constants.%int_123.c07]
+// CHECK:STDOUT:   %.loc8_17.4: init %Class to file.%C.var = class_init (%.loc8_17.3) [concrete = constants.%Class.val]
+// CHECK:STDOUT:   %.loc8_1: init %Class = converted %.loc8_17.1, %.loc8_17.4 [concrete = constants.%Class.val]
 // CHECK:STDOUT:   assign file.%C.var, %.loc8_1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

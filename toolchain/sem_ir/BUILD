@@ -268,6 +268,7 @@ cc_library(
         "//common:concepts",
         "//common:ostream",
         "//common:raw_string_ostream",
+        "//common:set",
         "//common:type_enum",
         "//toolchain/base:fixed_size_value_store",
         "//toolchain/base:kind_switch",

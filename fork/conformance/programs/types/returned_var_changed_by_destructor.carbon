@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH `return var` reads an object that is passed by copy before the destructors of the other variables run
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

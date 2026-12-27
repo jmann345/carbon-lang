@@ -32,6 +32,40 @@ var a:
     = (1, 2, 3);
 let b: array(i32, 3)* = &a;
 
+// --- fail_global.carbon
+
+library "[[@TEST_NAME]]";
+
+// A global has a constant address, but its value is not constant.
+var n: i32 = 2;
+// CHECK:STDERR:        ╭─┤ fail_global.carbon:[[@LINE+7]]:22
+// CHECK:STDERR: ->     │ alias A = array(i32, n);
+// CHECK:STDERR:        ·                      ┳
+// CHECK:STDERR:        ·                      ┗━━┫ error: array bound is not a constant
+// CHECK:STDERR:        ·                         ┃        [InvalidArrayExpr]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = array(i32, n);
+
+// --- fail_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+class Count { adapt i32; }
+impl Count as Core.ImplicitAs(Core.IntLiteral) {
+  fn Convert(unused self) -> Core.IntLiteral { return 2; }
+}
+
+// The source is constant, but the result of the conversion is not.
+// CHECK:STDERR:        ╭─┤ fail_conversion.carbon:[[@LINE+7]]:22
+// CHECK:STDERR: ->     │ alias A = array(i32, (7 as i32) as Count);
+// CHECK:STDERR:        ·                      ━━━━━━━━━┳━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: array bound is not a constant
+// CHECK:STDERR:        ·                                  ┃        [InvalidArrayExpr]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = array(i32, (7 as i32) as Count);
+
 // --- fail_negative.carbon
 
 library "[[@TEST_NAME]]";

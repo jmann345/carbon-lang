@@ -87,6 +87,32 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
   }
 }
 
+auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  // In an assignment action the cast can itself be the result of a
+  // conversion action in this specific. Inspect it without changing the
+  // pending instructions that evaluate the left operand.
+  while (true) {
+    lhs_id = ResolveStorageArg(context, lhs_id);
+    auto inst = context.insts().Get(lhs_id);
+    if (auto converted = inst.TryAs<SemIR::Converted>()) {
+      lhs_id = converted->result_id;
+    } else if (auto specific = inst.TryAs<SemIR::SpecificInst>();
+               specific && specific->specific_id ==
+                               context.delayed_action_specific().specific_id) {
+      lhs_id = specific->inst_id;
+    } else {
+      break;
+    }
+  }
+  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
+  if (!as_compatible) {
+    return false;
+  }
+  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
+      context.insts().Get(as_compatible->source_id).type_id());
+  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
+}
+
 // Updates the storage argument of an initializer to refer to the storage of the
 // given conversion target. Consumes the target's `storage_id` instruction and
 // returns a reference instruction that should be used to refer to the storage

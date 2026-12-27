@@ -58,6 +58,11 @@ struct ConversionTarget {
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId;
 
+// Returns whether `lhs_id` accesses raw storage as an object, as in
+// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`. This initializes
+// the object. There is no old object to assign to or destroy.
+auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool;
+
 // Performs initialization of `storage_id` from the expression `value_id`, which
 // is converted to an initializing expression of the type of `storage_id` if
 // necessary, and returns the possibly-converted initializing expression.

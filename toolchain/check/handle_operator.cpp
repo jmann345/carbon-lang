@@ -100,8 +100,8 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // Returns whether the simple assignment `lhs_id = rhs_id` is performed by
 // `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
 // "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
-// and it is for a type that implements that interface. The caller handles every
-// other assignment directly.
+// and it is for a type that implements that interface. Initializing raw
+// storage and assignments without an impl are handled directly.
 //
 // An assignment to an imported C++ class, struct or union is performed that way
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
@@ -136,7 +136,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto rhs_type_id = context.insts().Get(rhs_id).type_id();
   if (lhs_type_id == SemIR::ErrorInst::TypeId ||
-      rhs_type_id == SemIR::ErrorInst::TypeId) {
+      rhs_type_id == SemIR::ErrorInst::TypeId ||
+      IsRawStorage(context, lhs_id)) {
     return false;
   }
   if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
@@ -222,23 +223,6 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   // it pushes inside the one that `BeginPerformDelayedAction` pushes, so it
   // would leave nothing to record.
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
-}
-
-// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
-// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`, a class that adapts a
-// type with the `MaybeUnformed` qualifier. Such an assignment initializes the
-// object: there is no old value to destroy.
-static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
-  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
-    lhs_id = converted->result_id;
-  }
-  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
-  if (!as_compatible) {
-    return false;
-  }
-  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
-      context.insts().Get(as_compatible->source_id).type_id());
-  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
 }
 
 // Where an assignment to an object of `type_id` destroys the old value of the

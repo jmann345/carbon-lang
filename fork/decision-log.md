@@ -976,3 +976,23 @@ deliberations are archived in git history at commit `cb7821735`.
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
+
+### F-062: A virtual function cannot take `var self` in 0.1 (2026-12-24)
+
+-   Shipping default: `var self` in a `virtual`, `abstract` or `override`
+    function is an error. The function takes `self` or `ref self`, and makes a
+    copy in its body where it needs one: `var copy: Self = self;`.
+-   `docs/design/classes.md`, "Virtual methods", does not name the combination.
+    Before, the caller made the copy. It knows only the class that it calls the
+    function on, so it copied that part of the object, and the vtable of this
+    copy named the function of the base class. An override never ran, without an
+    error.
+-   Only the function that the vtable names knows the class that it has to copy.
+    So for the support, the caller passes the object and the function makes the
+    copy. Loading the vtable from the object alone is wrong: the override would
+    read behind the end of a copy of the base class.
+-   C++23 forbids the same: a function with an explicit object parameter cannot
+    be virtual.
+-   What is lost: a virtual function with `var self` that no class overrides was
+    right, for an object of exactly that class.
+-   Prune when upstream supports or forbids it: adopt its rule.

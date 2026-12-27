@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: OUTPUT-MISMATCH a call of a `virtual` method with `var self` takes the vtable of the copy for `self`, so it runs the method of the base class
+// KNOWN-FAIL: COMPILE-FAIL `var self` in a virtual function is not supported yet, because only the implementation can copy the whole object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   400

@@ -136,6 +136,20 @@ static auto DiagnoseModifiers(
     }
     introducer.modifier_set.Remove(KeywordModifierSet::Method);
   }
+
+  // Only the function that the vtable names knows the class of the object, so
+  // only it can make the copy. The caller would copy the part that it knows.
+  // TODO: Pass the object, and make the copy in the function.
+  if (self_param_id.has_value() &&
+      introducer.modifier_set.HasAnyOf(KeywordModifierSet::Method) &&
+      context.insts().Is<SemIR::VarParamPattern>(self_param_id)) {
+    CARBON_DIAGNOSTIC(VirtualVarSelf, Error,
+                      "`var self` is not supported in a virtual function; take "
+                      "`self` or `ref self`, and copy it in the body, such as "
+                      "`var copy: Self = self;`");
+    context.emitter().Emit(self_param_id, VirtualVarSelf);
+    introducer.modifier_set.Remove(KeywordModifierSet::Method);
+  }
 }
 
 // Returns the virtual-family modifier as an enum.

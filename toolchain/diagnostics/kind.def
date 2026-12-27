@@ -393,6 +393,7 @@ CARBON_DIAGNOSTIC_KIND(OverrideWithoutBase)
 CARBON_DIAGNOSTIC_KIND(OverrideWithoutVirtualInBase)
 CARBON_DIAGNOSTIC_KIND(UnimplementedAbstractFunction)
 CARBON_DIAGNOSTIC_KIND(VirtualWithoutSelf)
+CARBON_DIAGNOSTIC_KIND(VirtualVarSelf)
 
 // Union checking.
 CARBON_DIAGNOSTIC_KIND(UnionFieldNotTriviallyCopyable)

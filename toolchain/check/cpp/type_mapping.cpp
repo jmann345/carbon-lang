@@ -21,6 +21,7 @@
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/int.h"
 #include "toolchain/base/kind_switch.h"
@@ -684,6 +685,86 @@ auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
       return mapped_type;
     }
   }
+}
+
+// Find the primary template's parameter corresponding to a specialization's
+// parameter. A pack can expand to zero or more parameters. If several packs
+// make the correspondence ambiguous, leave the usual mapping alone.
+static auto GetCppParameterPattern(const clang::FunctionDecl& fn,
+                                   unsigned index) -> clang::QualType {
+  auto params = fn.getPrimaryTemplate()->getTemplatedDecl()->parameters();
+  for (auto [i, param] : llvm::enumerate(params)) {
+    auto type = param->getType();
+    if (auto* pack = type->getAs<clang::PackExpansionType>()) {
+      auto suffix = params.drop_front(i + 1);
+      if (llvm::any_of(suffix, [](auto* p) { return p->isParameterPack(); })) {
+        return {};
+      }
+      unsigned remaining = fn.getNumParams() - index;
+      if (remaining > suffix.size()) {
+        return pack->getPattern();
+      }
+      return suffix[suffix.size() - remaining]->getType();
+    }
+    if (i == index) {
+      return type;
+    }
+  }
+  return {};
+}
+
+auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
+                           unsigned index, SemIR::TypeId arg_type_id,
+                           SemIR::TypeId param_type_id) -> bool {
+  if (!context.types().Is<SemIR::PointerType>(arg_type_id)) {
+    return false;
+  }
+  auto param_class = context.types().TryGetAs<SemIR::ClassType>(param_type_id);
+  if (!param_class ||
+      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *param_class).kind !=
+          SemIR::RecognizedTypeInfo::Optional) {
+    return false;
+  }
+
+  auto* fn = callee.decl()->getAsFunction();
+  if (!fn || !fn->getPrimaryTemplate()) {
+    return false;
+  }
+  if (IsObjectMemberFunction(*fn) &&
+      !fn->hasCXXExplicitFunctionObjectParameter()) {
+    if (index == 0) {
+      return false;
+    }
+    --index;
+  }
+  if (index >= fn->getNumParams()) {
+    return false;
+  }
+  auto type = fn->getMostRecentDecl()->getParamDecl(index)->getType();
+  auto* ref = type->getAs<clang::LValueReferenceType>();
+  if (!ref) {
+    return false;
+  }
+  auto nullability = ref->getPointeeType()->getNullability();
+  if (nullability && *nullability != clang::NullabilityKind::NonNull) {
+    return false;
+  }
+
+  // Look at the primary template. A forwarding reference T&& collapses
+  // to an lvalue reference, even spelled int*& in an explicit specialization.
+  // Other rvalue references can also collapse, such as Alias<int*&>&&.
+  auto pattern = GetCppParameterPattern(*fn, index);
+  if (pattern.isNull()) {
+    return false;
+  }
+  auto* rref = pattern->getAs<clang::RValueReferenceType>();
+  if (!rref || rref->getPointeeType().hasQualifiers() ||
+      !rref->getPointeeType()->isTemplateTypeParmType()) {
+    return false;
+  }
+  auto arg_type = MapToCppType(context, arg_type_id, /*diagnose=*/false);
+  return !arg_type.isNull() &&
+         context.ast_context().hasSameType(arg_type, ref->getPointeeType());
 }
 
 // Invent a primitive Clang argument given the form of the corresponding Carbon

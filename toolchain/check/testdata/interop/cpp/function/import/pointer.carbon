@@ -553,12 +553,12 @@ fn F(ref p: i32*, ref s: Cpp.S) {
   // to a converted copy of `p`.
   //@dump-sem-ir-begin
   Cpp.TakePointerRef(ref p);
-  //@dump-sem-ir-end
 
-  // TODO: The parameters should be references to an `i32*`. They are bound to
-  // a converted copy of `p`, too.
+  // A forwarding reference binds to the pointer variable itself, including
+  // through an explicit specialization and a desugared operator call.
   Cpp.Forward(ref p);
   s << p;
+  //@dump-sem-ir-end
 }
 
 // --- fail_pass_temporary_pointer.carbon

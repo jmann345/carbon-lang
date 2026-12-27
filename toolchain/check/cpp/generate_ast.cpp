@@ -970,6 +970,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
 
   // A generic specialization still uses Clang's implicit destructor.
   // Declare it before a derived class looks for its nearest override.
+  //
+  // TODO: Run a `Core.DestroyImpl` of the class here too. See
+  // `interop/cpp_destroys_generic_base` in the conformance suite.
   auto& sema = context_->clang_sema();
   clang::CXXDestructorDecl* implicit_dtor = nullptr;
   if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
@@ -978,12 +981,17 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     implicit_dtor = sema.DeclareImplicitDestructor(class_decl);
   }
   class_decl->completeDefinition();
-  // Like Sema::ActOnFields, finish the check deferred until layout is known.
-  if (implicit_dtor &&
-      sema.ShouldDeleteSpecialMember(implicit_dtor,
-                                     clang::CXXSpecialMemberKind::Destructor)) {
-    class_decl->setImplicitDestructorIsDeleted();
-    sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
+  if (implicit_dtor) {
+    // Like Sema::ActOnFields, finish the check deferred until layout is known.
+    if (sema.ShouldDeleteSpecialMember(
+            implicit_dtor, clang::CXXSpecialMemberKind::Destructor)) {
+      class_decl->setImplicitDestructorIsDeleted();
+      sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
+    } else if (implicit_dtor->isVirtual()) {
+      // The vtable refers to a virtual destructor. Lowering uses that vtable
+      // without a C++ use of the destructor that would define it.
+      sema.DefineImplicitDestructor(class_decl->getLocation(), implicit_dtor);
+    }
   }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,

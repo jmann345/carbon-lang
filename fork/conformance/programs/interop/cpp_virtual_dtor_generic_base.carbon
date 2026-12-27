@@ -6,17 +6,30 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7
+//   1
 //
 // One generic base inherits a C++ virtual destructor. The leaf only
-// overrides a C++ method. No Carbon virtual slot is introduced.
+// overrides a C++ method. No Carbon virtual slot is introduced. C++ destroys
+// the leaf through its root, which runs the destructor of the root once.
 
 import Core library "io";
 import Cpp inline '''c++
+#include <new>
+
+inline int destroyed = 0;
 struct Root {
   virtual int Id() { return 1; }
-  virtual ~Root() {}
+  virtual ~Root() { ++destroyed; }
 };
 inline int Read(Root& x) { return x.Id(); }
+inline int Destroy(Root& x) {
+  destroyed = 0;
+  x.~Root();
+  int result = destroyed;
+  // The caller owns the object and destroys it again.
+  new (&x) Root;
+  return result;
+}
 ''';
 
 base class Layer(T: type) {
@@ -31,4 +44,5 @@ class Leaf {
 fn Run() {
   var leaf: Leaf = {.base = {.base = Cpp.Root.Root()}};
   Core.Print(Cpp.Read(ref leaf));
+  Core.Print(Cpp.Destroy(ref leaf));
 }

@@ -4,7 +4,13 @@
 
 library "a";
 
-private overload fn Pick(x: i32) -> i32 { return x + 1; }
-private overload fn Pick(unused b: bool) -> i32 { return 2; }
+private overload fn Pick[T: Core.Copy](unused x: T, n: i32) -> i32 {
+  return n + 1;
+}
+private overload fn Pick[T: Core.Copy](unused x: T, unused b: bool) -> i32 {
+  return 2;
+}
 
-fn CallA(generic N: i32) -> i32 { return 10 * Pick(N) + Pick(true); }
+fn CallA[T: Core.Copy](x: T) -> i32 {
+  return 10 * Pick(x, 5) + Pick(x, true);
+}

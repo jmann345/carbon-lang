@@ -85,7 +85,8 @@ static auto GetCppCallback(const SemIR::File& sem_ir,
           SemIR::Function::SpecialFunctionKind::CppThunk) {
     return nullptr;
   }
-  const auto* clang_decl = sem_ir.clang_decls().Lookup(function.first_decl_id());
+  const auto* clang_decl =
+      sem_ir.clang_decls().Lookup(function.first_decl_id());
   if (!clang_decl || clang_decl->is_imported) {
     return nullptr;
   }

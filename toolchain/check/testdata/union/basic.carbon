@@ -1943,8 +1943,8 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %.67b: type = custom_layout_type {size=4, align=4, .a@0: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.046: <witness> = complete_type_witness %.67b [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %Inner [concrete]
-// CHECK:STDOUT:   %struct_type.u.a57: type = struct_type {.u: %Inner} [concrete]
-// CHECK:STDOUT:   %complete_type.e2c: <witness> = complete_type_witness %struct_type.u.a57 [concrete]
+// CHECK:STDOUT:   %struct_type.u.a11: type = struct_type {.u: %Inner} [concrete]
+// CHECK:STDOUT:   %complete_type.fcf: <witness> = complete_type_witness %struct_type.u.a11 [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %c.param_patt: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = wrapper_binding_pattern c, %c.param_patt [concrete]
@@ -1993,7 +1993,7 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %field_decl: %C.elem = field_decl u, element0, %Inner.ref [concrete] in {
 // CHECK:STDOUT:     %Inner.ref: type = name_ref Inner, %Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.u.a57 [concrete = constants.%complete_type.e2c]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.u.a11 [concrete = constants.%complete_type.fcf]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

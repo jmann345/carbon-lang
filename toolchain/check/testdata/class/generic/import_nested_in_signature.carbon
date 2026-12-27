@@ -81,15 +81,15 @@ fn H() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %Mid.1cd: type = class_type @Mid, @Mid(%i32) [concrete]
-// CHECK:STDOUT:   %Inner.4a1: type = class_type @Inner, @Inner(%i32, bool) [concrete]
-// CHECK:STDOUT:   %ptr.b5b: type = ptr_type %Inner.4a1 [concrete]
-// CHECK:STDOUT:   %Inner.d7f: type = class_type @Inner, @Inner(bool, %i32) [concrete]
-// CHECK:STDOUT:   %ptr.6e5: type = ptr_type %Inner.d7f [concrete]
+// CHECK:STDOUT:   %Mid.09a: type = class_type @Mid, @Mid(%i32) [concrete]
+// CHECK:STDOUT:   %Inner.9de: type = class_type @Inner, @Inner(%i32, bool) [concrete]
+// CHECK:STDOUT:   %ptr.788: type = ptr_type %Inner.9de [concrete]
+// CHECK:STDOUT:   %Inner.dee: type = class_type @Inner, @Inner(bool, %i32) [concrete]
+// CHECK:STDOUT:   %ptr.f52: type = ptr_type %Inner.dee [concrete]
 // CHECK:STDOUT:   %Swap.type: type = fn_type @Swap [concrete]
 // CHECK:STDOUT:   %Swap: %Swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Swap.specific_fn: <specific function> = specific_function %Swap, @Swap(%i32, bool) [concrete]
-// CHECK:STDOUT:   %ptr.a66: type = ptr_type %Mid.1cd [concrete]
+// CHECK:STDOUT:   %ptr.c41: type = ptr_type %Mid.09a [concrete]
 // CHECK:STDOUT:   %TakeMid.type: type = fn_type @TakeMid [concrete]
 // CHECK:STDOUT:   %TakeMid: %TakeMid.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeMid.specific_fn: <specific function> = specific_function %TakeMid, @TakeMid(%i32) [concrete]
@@ -115,20 +115,20 @@ fn H() {
 // CHECK:STDOUT:   %Main.TakeC: %TakeC.type = import_ref Main//lib, TakeC, loaded [concrete = constants.%TakeC]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%p.param: %ptr.b5b, %q.param: %ptr.6e5) {
+// CHECK:STDOUT: fn @F(%p.param: %ptr.788, %q.param: %ptr.f52) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Swap.ref: %Swap.type = name_ref Swap, imports.%Main.Swap [concrete = constants.%Swap]
-// CHECK:STDOUT:   %p.ref: %ptr.b5b = name_ref p, %p
-// CHECK:STDOUT:   %q.ref: %ptr.6e5 = name_ref q, %q
+// CHECK:STDOUT:   %p.ref: %ptr.788 = name_ref p, %p
+// CHECK:STDOUT:   %q.ref: %ptr.f52 = name_ref q, %q
 // CHECK:STDOUT:   %Swap.specific_fn: <specific function> = specific_function %Swap.ref, @Swap(constants.%i32, bool) [concrete = constants.%Swap.specific_fn]
-// CHECK:STDOUT:   %Swap.call: init %ptr.6e5 = call %Swap.specific_fn(%p.ref, %q.ref)
+// CHECK:STDOUT:   %Swap.call: init %ptr.f52 = call %Swap.specific_fn(%p.ref, %q.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @G(%p.param: %ptr.a66) {
+// CHECK:STDOUT: fn @G(%p.param: %ptr.c41) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TakeMid.ref: %TakeMid.type = name_ref TakeMid, imports.%Main.TakeMid [concrete = constants.%TakeMid]
-// CHECK:STDOUT:   %p.ref: %ptr.a66 = name_ref p, %p
+// CHECK:STDOUT:   %p.ref: %ptr.c41 = name_ref p, %p
 // CHECK:STDOUT:   %TakeMid.specific_fn: <specific function> = specific_function %TakeMid.ref, @TakeMid(constants.%i32) [concrete = constants.%TakeMid.specific_fn]
 // CHECK:STDOUT:   %TakeMid.call: init %empty_tuple.type = call %TakeMid.specific_fn(%p.ref)
 // CHECK:STDOUT:   <elided>

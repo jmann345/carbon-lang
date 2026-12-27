@@ -630,6 +630,22 @@ auto FileContext::GetOrCreateLLVMFunction(
           SemIR::Function::SpecialFunctionKind::CppThunk) {
         CARBON_CHECK(!specific_id.has_value(),
                      "Specific functions cannot be C++ thunks");
+        if (clang_decl->is_carbon_virtual_entry) {
+          // The entry is referenced only by this file's Clang vtables.
+          // Preparing another file to lower a specific must not register
+          // its declaration under the same label or use its AST here.
+          if (!context().cpp_code_generator() ||
+              cpp_file()->code_generator() != context().cpp_code_generator()) {
+            return nullptr;
+          }
+          // The signature belongs to Carbon, even when Clang has already
+          // declared the hidden slot with a placeholder signature.
+          auto name = context().cpp_code_generator()->GetMangledName(
+              CreateGlobalDecl(clang_decl->decl()->getAsFunction()));
+          auto* entry = CreateLLVMFunction(function_type_info, "");
+          context().AddCarbonVirtualEntry(name, entry);
+          return entry;
+        }
         return GetCppThunkLLVMFunction(function_type_info,
                                        clang_decl->decl()->getAsFunction());
       }

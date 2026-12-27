@@ -189,6 +189,10 @@ struct ClangDecl : public Printable<ClangDecl> {
   // created by exporting some Carbon declaration to C++.
   bool is_imported = false;
 
+  // A hidden virtual declaration reserves a Carbon-ABI slot in a C++ table.
+  // Only its address is used in C++. Its type is given by the Carbon thunk.
+  bool is_carbon_virtual_entry = false;
+
   // Returns the declaration to give to Clang. `key.decl` is only the identity
   // of the entity: it is the canonical declaration, which for a class or an
   // enum is the first one and need not be the definition. This is the

@@ -59,6 +59,7 @@
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
+#include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -627,7 +628,8 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     llvm::SmallVector<clang::NamedDecl*> virtual_decls;
     for (auto* member : primary_context->noload_decls()) {
       if (auto* method = dyn_cast<clang::CXXMethodDecl>(member);
-          method && method->isVirtual() && method->getDeclName() == decl_name) {
+          method && method->isVirtual() && method->getDeclName() == decl_name &&
+          !IsCarbonVtableEntry(method)) {
         virtual_decls.push_back(method);
       }
     }
@@ -806,6 +808,34 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 }
 
+// Clang needs a method declaration to put the address in its vtable. Its
+// type must never be used to call the function. A colon in the identifier
+// prevents C++ code from naming it, including in a derived class.
+static auto AddCarbonVtableSlot(Context& context, clang::CXXRecordDecl* parent,
+                                clang::SourceLocation loc,
+                                llvm::StringRef label)
+    -> clang::CXXMethodDecl* {
+  auto& ast = context.ast_context();
+  auto type = ast.getFunctionType(ast.VoidTy, {},
+                                  clang::FunctionProtoType::ExtProtoInfo());
+  auto name = clang::DeclarationName(&ast.Idents.get(label));
+  auto* method = clang::CXXMethodDecl::Create(
+      ast, parent, loc, clang::DeclarationNameInfo(name, loc), type,
+      ast.getTrivialTypeSourceInfo(type, loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, loc);
+  method->setParams({});
+  method->setAccess(clang::AS_private);
+  method->setVirtualAsWritten(true);
+  method->addAttr(clang::AsmLabelAttr::CreateImplicit(ast, label, loc));
+  // Carbon supplies the definition. Record the vtable's use here so Clang
+  // won't demand a definition of this inline function in the C++ AST.
+  method->setIsUsed();
+  // Itanium puts implicit virtuals last. Preserve the declaration order.
+  parent->addHiddenDecl(method);
+  return method;
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -910,6 +940,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     SemIR::LocId loc_id;
     SemIR::FunctionId function_id;
     clang::CXXMethodDecl* method_decl;
+    clang::CXXMethodDecl* carbon_entry;
   };
   llvm::SmallVector<PendingVirtualFunction> pending_virtual_functions;
   // The vtable index Carbon gave each exported virtual function.
@@ -920,7 +951,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       table_id.has_value()) {
     const auto& vtable = context_->vtables().Get(table_id);
     auto entries = context_->inst_blocks().Get(vtable.virtual_functions_id);
-    for (auto vtable_entry_id : entries) {
+    auto introducers = context_->inst_blocks().GetOrEmpty(
+        vtable.carbon_native_vtable ? SemIR::InstBlockId::None
+                                    : vtable.carbon_introducers_id);
+    CARBON_CHECK(introducers.empty() || introducers.size() == entries.size());
+    for (auto [index, vtable_entry_id] : llvm::enumerate(entries)) {
       if (!vtable_entry_id.has_value()) {
         continue;
       }
@@ -942,25 +977,63 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
-      exported_virtual_indexes.push_back({method_decl, function.virtual_index});
+      auto cpp_index = function.virtual_index;
+      clang::CXXMethodDecl* carbon_entry = nullptr;
+      if (!introducers.empty() && introducers[index].has_value()) {
+        CARBON_CHECK(cpp_index > 0 && static_cast<size_t>(cpp_index) == index);
+        --cpp_index;
+        auto intro = SemIR::DecomposeVirtualFunction(
+            context_->sem_ir(), introducers[index], class_type.specific_id);
+        // Overrides replace only the C++ slot. The inherited Carbon entry
+        // calls the final overrider through that slot.
+        if (intro.function_id == callee_function.function_id) {
+          SemIR::Mangler mangler(context_->sem_ir(), context_->total_ir_count(),
+                                 context_->mangle_string_fingerprint());
+          auto label =
+              mangler.MangleWithPlatform(intro.function_id, intro.specific_id);
+          carbon_entry = AddCarbonVtableSlot(*context_, class_decl,
+                                             method_decl->getLocation(),
+                                             label + ":carbon_entry");
+          exported_virtual_indexes.push_back(
+              {carbon_entry, function.virtual_index});
+        }
+      }
+      exported_virtual_indexes.push_back({method_decl, cpp_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(
                method_decl,
                MakeVirtualFunctionSignature(*context_, method_decl)),
            .inst_id = function.first_decl_id()});
-      // An abstract function has no definition, so it doesn't need a thunk.
-      if (function.virtual_modifier ==
-          SemIR::Function::VirtualModifier::Abstract) {
+      // A pure introduction still needs its Carbon dispatch entry.
+      if (method_decl->isPureVirtual() && !carbon_entry) {
         continue;
       }
       pending_virtual_functions.push_back(
           {.loc_id = SemIR::LocId(vtable_entry_id),
            .function_id = callee_function.function_id,
-           .method_decl = method_decl});
+           .method_decl = method_decl,
+           .carbon_entry = carbon_entry});
     }
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
+
+  // A generic specialization still uses Clang's implicit destructor.
+  // Declare it before a derived class looks for its nearest override.
+  auto& sema = context_->clang_sema();
+  clang::CXXDestructorDecl* implicit_dtor = nullptr;
+  if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
+      class_decl->isDynamicClass() && !class_decl->isDependentContext() &&
+      class_decl->needsImplicitDestructor()) {
+    implicit_dtor = sema.DeclareImplicitDestructor(class_decl);
+  }
   class_decl->completeDefinition();
+  // Like Sema::ActOnFields, finish the check deferred until layout is known.
+  if (implicit_dtor &&
+      sema.ShouldDeleteSpecialMember(implicit_dtor,
+                                     clang::CXXSpecialMemberKind::Destructor)) {
+    class_decl->setImplicitDestructorIsDeleted();
+    sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
+  }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,
   // only if that can't matter to it: it consists of scalars and pointers, and
@@ -995,6 +1068,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       CARBON_CHECK(clang_index == static_cast<uint64_t>(virtual_index),
                    "Carbon and C++ give `{0}` different vtable slots",
                    method_decl->getName());
+      if (IsCarbonVtableEntry(method_decl)) {
+        // An adjustment thunk would call the address with the dummy type.
+        CARBON_CHECK(!vtable_context.getThunkInfo(method_decl));
+      }
     }
   }
 
@@ -1005,9 +1082,16 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                    "generic class overriding methods from a C++ virtual class");
   } else {
     for (auto virtual_fn : pending_virtual_functions) {
-      DefineExportedVirtualFunction(*context_, virtual_fn.loc_id,
-                                    virtual_fn.function_id,
-                                    virtual_fn.method_decl);
+      if (!virtual_fn.method_decl->isPureVirtual()) {
+        DefineExportedVirtualFunction(*context_, virtual_fn.loc_id,
+                                      virtual_fn.function_id,
+                                      virtual_fn.method_decl);
+      }
+      if (virtual_fn.carbon_entry) {
+        DefineCarbonVirtualEntry(*context_, virtual_fn.loc_id,
+                                 virtual_fn.function_id, virtual_fn.method_decl,
+                                 virtual_fn.carbon_entry);
+      }
     }
   }
 

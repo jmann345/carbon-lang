@@ -496,6 +496,12 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
         // potential functions to override. Check against each of them rather
         // than trying to override them all.
         auto slot = base_slot;
+        // A C++ override of a Carbon introduction occupies its visible
+        // slot. A Carbon override goes back into the paired Carbon slot.
+        if (!carbon_native_vtable && slot + 1 < base_introducers.size() &&
+            base_introducers[slot + 1].has_value()) {
+          ++slot;
+        }
         auto signature = entry;
         if (!base_introducers.empty() && base_introducers[slot].has_value()) {
           signature = DecomposeVirtualFunction(
@@ -552,8 +558,16 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     auto& fn = context.functions().Get(fn_decl.function_id);
     if (fn.virtual_modifier !=
         SemIR::FunctionFields::VirtualModifier::Override) {
+      if (!carbon_native_vtable) {
+        // Reserve the C++ entry immediately before the Carbon entry.
+        vtable.push_back(SemIR::InstId::None);
+        carbon_introducers.resize(vtable.size(), SemIR::InstId::None);
+      }
       fn.virtual_index = vtable.size();
       vtable.push_back(build_specific_function(inst_id));
+      if (!carbon_native_vtable) {
+        carbon_introducers.push_back(vtable.back());
+      }
     } else if (!implemented_impls.Lookup(fn_decl.function_id)) {
       CARBON_DIAGNOSTIC(OverrideWithoutVirtualInBase, Error,
                         "override without compatible virtual in base class");

@@ -28,6 +28,7 @@
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
@@ -42,6 +43,7 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/macros.h"
@@ -1223,6 +1225,35 @@ auto MakeVirtualFunctionSignature(Context& context,
   return context.clang_decl_signatures().Add(signature);
 }
 
+// A hidden declaration belongs to the class that introduced the pair. The
+// visible declaration can belong to a later Carbon overrider. Read each
+// class's own table so that a SpecificFunction stays bound to its class.
+static auto GetExportedCarbonSlot(Context& context,
+                                  const clang::CXXMethodDecl* method,
+                                  size_t index) -> SemIR::InstId {
+  auto owner =
+      SemIR::GetAsCarbonOwnedClass(context.sem_ir(), method->getParent());
+  if (!owner) {
+    return SemIR::InstId::None;
+  }
+  const auto& class_info = context.classes().Get(owner->second.class_id);
+  auto table_id =
+      LoadClassVtable(context, class_info, owner->second.specific_id);
+  if (!table_id.has_value()) {
+    return SemIR::InstId::None;
+  }
+  const auto& table = context.vtables().Get(table_id);
+  auto block = IsCarbonVtableEntry(method) ? table.carbon_introducers_id
+                                           : table.virtual_functions_id;
+  auto entries = context.inst_blocks().GetOrEmpty(block);
+  if (index >= entries.size() || !entries[index].has_value()) {
+    return SemIR::InstId::None;
+  }
+  return SemIR::DecomposeVirtualFunction(context.sem_ir(), entries[index],
+                                         owner->second.specific_id)
+      .fn_decl_id;
+}
+
 // Creates a Carbon class definition based on the information in the given Clang
 // class declaration, which is assumed to be for a class definition.
 static auto BuildClassDefinition(Context& context,
@@ -1278,19 +1309,54 @@ static auto BuildClassDefinition(Context& context,
                      .slice(vtable_layout.getVTableOffset(0),
                             vtable_layout.getVTableSize(0))
                      .drop_front(address_point.AddressPointIndex);
-    vtable.reserve(slots.size());
-    for (const auto& vtable_component : slots) {
-      if (vtable_component.getKind() !=
-          clang::VTableComponent::CK_FunctionPointer) {
-        vtable.push_back(SemIR::InstId::None);
+    auto is_carbon_entry = [](const clang::VTableComponent& component) {
+      return component.getKind() ==
+                 clang::VTableComponent::CK_FunctionPointer &&
+             IsCarbonVtableEntry(component.getFunctionDecl());
+    };
+    // Thunk indices refer to the entire layout, including secondary tables.
+    for (const auto& thunk : vtable_layout.vtable_thunks()) {
+      if (is_carbon_entry(vtable_layout.vtable_components()[thunk.first])) {
+        context.TODO(SemIR::LocId(import_ir_inst_id),
+                     "adjustment thunk for a Carbon virtual entry");
+        break;
+      }
+    }
+
+    llvm::SmallVector<SemIR::InstId> introducers;
+    vtable.resize(slots.size(), SemIR::InstId::None);
+    for (auto [i, component] : llvm::enumerate(slots)) {
+      if (component.getKind() != clang::VTableComponent::CK_FunctionPointer) {
         continue;
       }
-      const auto* method_decl = vtable_component.getFunctionDecl();
+      const auto* method_decl = component.getFunctionDecl();
+      if (IsCarbonVtableEntry(method_decl)) {
+        auto intro = GetExportedCarbonSlot(context, method_decl, i);
+        if (!intro.has_value() || i == 0 ||
+            vtable_context.getMethodVTableIndex(method_decl) != i) {
+          context.TODO(SemIR::LocId(import_ir_inst_id),
+                       "inherited Carbon virtual entry without its introducer");
+          continue;
+        }
+        if (introducers.empty()) {
+          introducers.resize(slots.size(), SemIR::InstId::None);
+        }
+        introducers[i] = intro;
+        continue;
+      }
+      if (i + 1 < slots.size() && is_carbon_entry(slots[i + 1])) {
+        // An inherited Carbon method keeps its Carbon index. A real C++
+        // override uses the visible slot and is imported normally below.
+        auto active = GetExportedCarbonSlot(context, method_decl, i + 1);
+        if (active.has_value()) {
+          vtable[i + 1] = active;
+          continue;
+        }
+      }
       // An override whose return type needs adjusting also fills the slot of
       // the function it overrides, through a thunk. Keep each function only at
       // its own slot.
-      if (vtable_context.getMethodVTableIndex(method_decl) != vtable.size()) {
-        vtable.push_back(SemIR::InstId::None);
+      if (vtable_context.getMethodVTableIndex(method_decl) != i) {
         continue;
       }
       auto fn_decl_id = ImportCppFunctionDecl(
@@ -1298,13 +1364,16 @@ static auto BuildClassDefinition(Context& context,
           const_cast<clang::CXXMethodDecl*>(method_decl),
           MakeVirtualFunctionSignature(context, method_decl));
       // A function that can't be imported was diagnosed. It leaves a hole too.
-      vtable.push_back(fn_decl_id == SemIR::ErrorInst::InstId
-                           ? SemIR::InstId::None
-                           : fn_decl_id);
+      if (fn_decl_id != SemIR::ErrorInst::InstId) {
+        vtable[i] = fn_decl_id;
+      }
     }
     auto vtable_id = context.vtables().Add(
         {{.class_id = class_id,
           .virtual_functions_id = context.inst_blocks().Add(vtable),
+          .carbon_introducers_id = introducers.empty()
+                                       ? SemIR::InstBlockId::None
+                                       : context.inst_blocks().Add(introducers),
           .carbon_native_vtable = false}});
     auto vptr_type_id = GetPointerType(context, SemIR::VtableType::TypeInstId);
     class_info.vtable_decl_id =

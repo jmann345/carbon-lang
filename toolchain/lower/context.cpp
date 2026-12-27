@@ -12,6 +12,7 @@
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
@@ -148,6 +149,22 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     if (file_context) {
       file_context->Finalize();
     }
+  }
+
+  // The hidden virtual is an address-only placeholder. Clang can emit a
+  // declaration while forming any of the derived vtables. Wait until all
+  // of them have been emitted before replacing it with the Carbon function.
+  for (const auto& [name, entry] : carbon_virtual_entries_) {
+    if (auto* slot = llvm_module_->getFunction(name)) {
+      CARBON_CHECK(slot->isDeclaration() &&
+                   llvm::all_of(slot->users(), [](llvm::User* user) {
+                     return llvm::isa<llvm::Constant>(user);
+                   }));
+      ReplaceInexactFunction(slot, entry);
+    } else {
+      entry->setName(name);
+    }
+    CARBON_CHECK(entry->getName() == name);
   }
 
   // Clang expects that there is no list of constructors before it finishes the

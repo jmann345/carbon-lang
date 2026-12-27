@@ -20,6 +20,9 @@ class CXXRecordDecl;
 
 namespace Carbon::Check {
 
+// True for a hidden Carbon-ABI slot in a Clang-owned table.
+auto IsCarbonVtableEntry(const clang::CXXMethodDecl* method) -> bool;
+
 // Creates a namespace to use as a semantic parent for exported C++ entities.
 // This is used for the root `Carbon` namespace, the package namespaces within
 // it, and any nested namespaces within those packages. Does not register the
@@ -163,6 +166,13 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
 auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
                                    SemIR::FunctionId callee_function_id,
                                    clang::CXXMethodDecl* method_decl) -> void;
+
+// Defines the Carbon slot for an introduction in a C++ vtable. The hidden
+// declaration reserves its address. Dispatch uses the visible virtual method.
+auto DefineCarbonVirtualEntry(Context& context, SemIR::LocId loc_id,
+                              SemIR::FunctionId introducer_id,
+                              clang::CXXMethodDecl* visible,
+                              clang::CXXMethodDecl* hidden) -> void;
 
 // Creates a C++ function template specialization for a generic Carbon
 // function.

@@ -196,8 +196,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                             clang::SourceLocation loc) -> NamedDeclList;
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
-  // currently be represented in C++. An overload set maps to the list of
-  // its exportable members' declarations.
+  // currently be represented in C++. A Carbon overload set maps to the
+  // declarations of its exportable members. A C++ overload set maps to all
+  // the original candidates, or to null if any candidate is unsupported.
   auto MapInstIdToClangDeclOrType(LookupResult lookup,
                                   clang::DeclContext* decl_context,
                                   SemIR::InstId scope_inst_id,

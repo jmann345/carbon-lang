@@ -9,10 +9,15 @@
 //   111
 //   107
 //   6
+//   1
+//   111
+//   7
+//   8
 //
 // `const` objects of classes with virtual functions dispatch like any other
-// object: the vtable pointer two bases down, in a generic class, and in a
-// `const` result that initializes a variable.
+// object: the vtable pointer two bases down, in a generic class, in a
+// `const` result that initializes a variable, and in `const` fields and
+// elements of a class, a tuple and an array.
 
 import Core library "io";
 
@@ -36,7 +41,14 @@ class G(T: type) {
   override fn F(self) -> i32 { return 100 + self.a; }
 }
 
-fn MakeConstC() -> const C { return {.base = {.base = {.a = 1}, .b = 2}, .c = 3}; }
+class Outer {
+  var x: const A;
+  var y: const C;
+}
+
+fn MakeConstC() -> const C {
+  return {.base = {.base = {.a = 1}, .b = 2}, .c = 3};
+}
 
 fn Run() -> i32 {
   var a: const A = {.a = 5};
@@ -50,5 +62,17 @@ fn Run() -> i32 {
   Core.Print(pc->F());
   Core.Print(pg->F());
   Core.Print(pm->F());
+  var o: Outer = {.x = {.a = 1},
+                  .y = {.base = {.base = {.a = 1}, .b = 10}, .c = 100}};
+  let py: const A* = &o.y;
+  Core.Print(o.x.F());
+  Core.Print(py->F());
+  var t: (const B, i32) = ({.base = {.a = 3}, .b = 4}, 0);
+  let pt: const A* = &t.0;
+  Core.Print(pt->F());
+  var arr: array(const B, 2) = ({.base = {.a = 1}, .b = 1},
+                                {.base = {.a = 5}, .b = 3});
+  let pa: const A* = &arr[1];
+  Core.Print(pa->F());
   return 0;
 }

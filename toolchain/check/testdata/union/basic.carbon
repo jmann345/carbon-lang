@@ -139,7 +139,8 @@ library "[[@TEST_NAME]]";
 // The synthesized copy witness precedes candidate-impl iteration, so an
 // `impl as Core.Copy` written inside the union body is shadowed: the copy
 // resolves to the synthesized `custom_witness`, not the user `Op` (the same
-// consequence choices have, check/testdata/choice/alternative_copy.carbon).
+// consequence choices had before their copy witness became a fallback; a
+// union is always copied as bytes, docs/design/unions.md).
 union Shadowed {
   var a: i32;
   impl as Core.Copy {
@@ -1328,9 +1329,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_3.1(%self.param: ref %.f8f) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.1(%self.param: ref %.f8f) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_3.2(%self.param: ref %IntOrBytes) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.2(%self.param: ref %IntOrBytes) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- user_copy_impl_shadowed.carbon = $user_copy_impl_shadowed
 // CHECK:STDOUT:
@@ -1384,9 +1385,9 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc21: Core.Form = init_form %i32 [concrete = constants.%.0b3]
+// CHECK:STDOUT:     %.loc22: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %x.param: %Shadowed = value_param call_param0
-// CHECK:STDOUT:     %Shadowed.ref.loc21: type = name_ref Shadowed, file.%Shadowed.decl [concrete = constants.%Shadowed]
+// CHECK:STDOUT:     %Shadowed.ref.loc22: type = name_ref Shadowed, file.%Shadowed.decl [concrete = constants.%Shadowed]
 // CHECK:STDOUT:     %x: %Shadowed = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param1
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
@@ -1398,12 +1399,12 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   %y.var: ref %Shadowed = var_storage %y.var_patt
 // CHECK:STDOUT:   %x.ref: %Shadowed = name_ref x, %x
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0.loc22: %.c8e = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
-// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %x.ref, %impl.elem0.loc22
-// CHECK:STDOUT:   %.loc22: ref %Shadowed = splice_block %y.var {}
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shadowed to %.loc22 = call %bound_method.loc22(%x.ref)
+// CHECK:STDOUT:   %impl.elem0.loc23: %.c8e = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %bound_method.loc23: <bound method> = bound_method %x.ref, %impl.elem0.loc23
+// CHECK:STDOUT:   %.loc23: ref %Shadowed = splice_block %y.var {}
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shadowed to %.loc23 = call %bound_method.loc23(%x.ref)
 // CHECK:STDOUT:   assign %y.var, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   %Shadowed.ref.loc22: type = name_ref Shadowed, file.%Shadowed.decl [concrete = constants.%Shadowed]
+// CHECK:STDOUT:   %Shadowed.ref.loc23: type = name_ref Shadowed, file.%Shadowed.decl [concrete = constants.%Shadowed]
 // CHECK:STDOUT:   %y: ref %Shadowed = wrapper_binding y, %y.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %y.patt: %pattern_type.915 = ref_binding_pattern y [concrete = constants.%y.patt]
@@ -1411,19 +1412,19 @@ fn CopyOptPtr(p: OptPtr) -> i64 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %y.ref: ref %Shadowed = name_ref y, %y
 // CHECK:STDOUT:   %a.ref: %Shadowed.elem = name_ref a, @Shadowed.%field_decl [concrete = @Shadowed.%field_decl]
-// CHECK:STDOUT:   %.loc23_11.1: ref %i32 = class_element_access %y.ref, element0
-// CHECK:STDOUT:   %.loc23_11.2: %i32 = acquire_value %.loc23_11.1
-// CHECK:STDOUT:   %impl.elem0.loc23: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:   %bound_method.loc23_11.1: <bound method> = bound_method %.loc23_11.2, %impl.elem0.loc23
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc23, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc23_11.2: <bound method> = bound_method %.loc23_11.2, %specific_fn
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc23_11.2(%.loc23_11.2)
+// CHECK:STDOUT:   %.loc24_11.1: ref %i32 = class_element_access %y.ref, element0
+// CHECK:STDOUT:   %.loc24_11.2: %i32 = acquire_value %.loc24_11.1
+// CHECK:STDOUT:   %impl.elem0.loc24: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:   %bound_method.loc24_11.1: <bound method> = bound_method %.loc24_11.2, %impl.elem0.loc24
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc24, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc24_11.2: <bound method> = bound_method %.loc24_11.2, %specific_fn
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc24_11.2(%.loc24_11.2)
 // CHECK:STDOUT:   return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.1(%self.param: ref %.67b) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_3.1(%self.param: ref %.67b) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.2(%self.param: ref %Shadowed) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_3.2(%self.param: ref %Shadowed) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- method.carbon = $method
 // CHECK:STDOUT:

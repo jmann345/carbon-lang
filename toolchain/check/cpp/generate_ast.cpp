@@ -174,9 +174,8 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   }
 
  private:
-  // The result of a name lookup that finds more than one C++ declaration: the
-  // members of a Carbon `overload fn` set, in declaration order, or what
-  // `MakeUnsupportedDecls` returns.
+  // The declarations of an overload set, or what `MakeUnsupportedDecls`
+  // returns.
   using NamedDeclList = llvm::SmallVector<clang::NamedDecl*, 4>;
 
   // Exports what `decl_context` has under `decl_name` in Carbon, and adds the
@@ -196,8 +195,8 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                             clang::SourceLocation loc) -> NamedDeclList;
 
   // Map a Carbon entity to a Clang NamedDecl. Returns null if the entity cannot
-  // currently be represented in C++. A Carbon `overload fn` set maps to the
-  // list of its exportable members' declarations.
+  // currently be represented in C++. An overload set maps to the list of
+  // its exportable members' declarations.
   auto MapInstIdToClangDeclOrType(LookupResult lookup,
                                   clang::DeclContext* decl_context,
                                   SemIR::InstId scope_inst_id,
@@ -335,6 +334,28 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(
     }
     case CARBON_KIND(SemIR::VarStorage var_storage): {
       return ExportVarToCpp(*context_, target_inst_id, var_storage);
+    }
+    case CARBON_KIND(SemIR::CppOverloadSetValue set_value): {
+      // A namespace-scope alias of a C++ function can make the original
+      // declarations visible again, just like a C++ using-declaration.
+      // Keep the whole overload set so that Clang resolves the call.
+      const auto& set =
+          context_->cpp_overload_sets().Get(set_value.overload_set_id);
+      if (set.naming_class || !isa<clang::NamespaceDecl>(decl_context) ||
+          set.candidate_functions.empty()) {
+        return nullptr;
+      }
+      NamedDeclList candidates;
+      for (auto* candidate : set.candidate_functions) {
+        // Clang uses the declaration's own name when another using-declaration
+        // imports it. Under a different spelling this could silently call a
+        // function of the alias's name from an enclosing scope.
+        if (candidate->getIdentifier() != identifier) {
+          return nullptr;
+        }
+        candidates.push_back(candidate);
+      }
+      return candidates;
     }
     case CARBON_KIND(SemIR::OverloadSetValue set_value): {
       // Every member of a Carbon `overload fn` set is exported as its own C++
@@ -766,10 +787,9 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     }
 
     case CARBON_KIND(NamedDeclList member_decls): {
-      // The members of a Carbon `overload fn` set, which C++ name lookup
-      // receives as one overload set.
+      // C++ name lookup receives all candidates as one overload set.
       CARBON_CHECK(!member_decls.empty());
-      // Every member is declared in the scope of the set.
+      // Every member of a Carbon overload set is declared in its scope.
       if (isa<clang::CXXRecordDecl>(decl_context) &&
           member_decls.front()->getDeclContext()->getPrimaryContext() !=
               decl_context->getPrimaryContext()) {
@@ -867,7 +887,14 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
-    if (!IsTriviallyCopyableForExport(*context_, class_info, class_type)) {
+    // The answer is a use at the C++ code, or at the class if no C++ is being
+    // parsed.
+    auto& parser = context_->cpp_context()->parser();
+    auto loc_id = parser.getCurToken().is(clang::tok::eof)
+                      ? SemIR::LocId(class_info.first_decl_id())
+                      : GetCurrentCppLocId();
+    if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
+                                      class_type)) {
       class_decl->addDecl(
           ExportDestructorToCpp(*context_, class_info, class_decl));
     }

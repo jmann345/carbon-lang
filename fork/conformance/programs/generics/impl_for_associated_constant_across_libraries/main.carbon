@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: OUTPUT-MISMATCH a file silently uses a blanket `impl` in place of the one of another library, if an argument is an associated constant of an interface of a third library
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

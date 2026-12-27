@@ -193,7 +193,7 @@ class Program:
         self.units = [path]
         self.bullet = None
         self.expect_exit = 0
-        self.expect_stdout = None  # None => stdout unchecked; else exact str
+        self.expect_stdout = None  # None => stdout unchecked; else exact bytes
         self.skip_reason = None
         # From `// KNOWN-FAIL:`: which of FAILURES the program ends with until
         # the defect that it shows is fixed, and what that defect is.
@@ -279,7 +279,7 @@ def parse_directives(path, rel):
                     f"expected lines on following `//   <line>` lines"
                 )
             in_stdout = True
-            prog.expect_stdout = ""  # will be filled from stdout_lines
+            prog.expect_stdout = b""  # will be filled from stdout_lines
         elif comment.startswith("// SKIP:"):
             prog.skip_reason = (
                 comment[len("// SKIP:") :].strip() or "(no reason)"
@@ -301,7 +301,8 @@ def parse_directives(path, rel):
             prog.build_script = value.split()
 
     if prog.expect_stdout is not None:
-        prog.expect_stdout = "".join(ln + "\n" for ln in stdout_lines)
+        expected = "".join(ln + "\n" for ln in stdout_lines)
+        prog.expect_stdout = expected.encode("utf-8")
 
     if not prog.bullet:
         raise DirectiveError(
@@ -598,26 +599,22 @@ def toolchain_root(toolchain):
 
 
 def run_cmd(cmd, timeout, cwd=None, env=None):
-    """Run a command; returns (returncode, stdout, stderr, timed_out)."""
+    """Return (returncode, stdout bytes, stderr bytes, timed_out).
+
+    Compare the bytes before any decoding or newline translation. Only
+    the failure log needs text.
+    """
     try:
         proc = subprocess.run(
             [str(c) for c in cmd],
             capture_output=True,
-            text=True,
-            errors="replace",
             timeout=timeout,
             cwd=cwd,
             env=env,
         )
         return proc.returncode, proc.stdout, proc.stderr, False
     except subprocess.TimeoutExpired as e:
-        out = e.stdout or ""
-        err = e.stderr or ""
-        if isinstance(out, bytes):
-            out = out.decode(errors="replace")
-        if isinstance(err, bytes):
-            err = err.decode(errors="replace")
-        return None, out, err, True
+        return None, e.stdout or b"", e.stderr or b"", True
 
 
 def write_log(log_dir, prog, sections):
@@ -627,6 +624,13 @@ def write_log(log_dir, prog, sections):
         f.write(f"program: {prog.rel}\n")
         f.write(f"bullet: {prog.bullet}\n\n")
         for title, body in sections:
+            if isinstance(body, bytes):
+                # A literal backslash followed by "xff" must look different
+                # from a single byte with value 255 in a mismatch report.
+                if title.endswith("stdout"):
+                    body = body.replace(b"\\", b"\\\\")
+                body = body.decode("utf-8", errors="backslashreplace")
+                body = body.replace("\r", r"\r")
             f.write(f"=== {title} ===\n{body}\n\n")
     return log_path
 
@@ -1073,7 +1077,7 @@ def discovery_self_check():
             multi.compile_args == ["--custom-flag"],
             "COMPILE-ARGS not parsed from main.carbon",
         )
-        check(multi.expect_stdout == "42\n", "EXPECT-STDOUT not parsed")
+        check(multi.expect_stdout == b"42\n", "EXPECT-STDOUT not parsed")
         check(
             multi.diff_cpp is not None and multi.diff_cpp.name == MAIN_DIFF_CPP,
             "main.diff.cpp not attached as the differential oracle",
@@ -1280,7 +1284,7 @@ def directive_sync_self_check():
         "// CONFORMANCE-BULLET:": prog.bullet == "B",
         "// COMPILE-ARGS:": prog.compile_args == ["--x"],
         "// EXPECT-EXIT:": prog.expect_exit == 7,
-        "// EXPECT-STDOUT:": prog.expect_stdout == "hi\n",
+        "// EXPECT-STDOUT:": prog.expect_stdout == b"hi\n",
         "// SKIP:": prog.skip_reason == "soon",
         "// KNOWN-FAIL:": (prog.known_failure, prog.known_failure_reason)
         == (RUN_FAIL, "a defect"),
@@ -1300,14 +1304,14 @@ def directive_sync_self_check():
     return failures
 
 
-def _write_stub_toolchain(stub_dir):
+def _write_stub_toolchain(stub_dir, stdout=b"42\n"):
     """Write an argv-recording stub `carbon` executable into stub_dir.
 
     The stub appends one JSON line per invocation to argv.jsonl next to
     itself, then fabricates outputs: `compile` writes a fake object for
     the LAST input (failing instead if that input's text contains
-    STUB-COMPILE-FAIL); `link` writes a runnable fake binary that prints
-    `42` (failing instead if the output name contains `linkfail`); the
+    STUB-COMPILE-FAIL); `link` and the C++ driver write a runnable fake binary
+    that prints stdout (failing if the output name contains `linkfail`); the
     fake binary also records itself as kind "run". Returns
     (stub_path, log_path).
     """
@@ -1318,7 +1322,7 @@ def _write_stub_toolchain(stub_dir):
         f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f:\n"
         "    f.write(json.dumps({'kind': 'run', 'argv': sys.argv[1:]})"
         " + '\\n')\n"
-        "sys.stdout.write('42\\n')\n"
+        f"sys.stdout.buffer.write({stdout!r})\n"
     )
     stub_source = f"""#!{sys.executable}
 import json
@@ -1344,6 +1348,9 @@ def main():
     if sub == "probe":
         return 0
     out = output_path(args[1:])
+    if sub == "-std=c++17":
+        out = Path(args[args.index("-o") + 1])
+        sub = "link"
     if sub == "compile":
         target = Path(args[-1])
         if "STUB-COMPILE-FAIL" in target.read_text(encoding="utf-8"):
@@ -1396,6 +1403,7 @@ def execution_self_check():
         scoreboard entry; no stub compile/link/run happens for it.
       - BUILD-SCRIPT exit 2 -> COMPILE-FAIL; stdout `bye` against an
         expected `hi` -> OUTPUT-MISMATCH.
+      - Byte-exact stdout against EXPECT-STDOUT and the C++ oracle.
       - KNOWN-FAIL: a program that fails as its directive says does not fail
         the run, but its bullet; one that passes, or fails in another way,
         fails the run.
@@ -1790,6 +1798,54 @@ def execution_self_check():
             entry.get("status") == OUTPUT_MISMATCH,
             f"exec/build_bye: {entry.get('status')}, expected OUTPUT-MISMATCH",
         )
+
+        # Text mode would fold CRLF to LF and replace different invalid
+        # bytes with the same character. Check all three sources of stdout.
+        path = root / "bytes.carbon"
+        path.write_text(
+            header + "// EXPECT-STDOUT:\n//   42\n", encoding="utf-8"
+        )
+        prog = parse_directives(path, path.name)
+        timeouts = {"compile": 30, "link": 30, "run": 30}
+        stub, _ = _write_stub_toolchain(stub_dir, b"42\r\n")
+        status, _ = execute_program(prog, stub, None, out_dir, timeouts)
+        check(status == OUTPUT_MISMATCH, f"Carbon CRLF: {status}")
+        # Run the same binary through the external build path.
+        prog.build_script = [str(out_dir / "bin" / prog.name)]
+        status, _ = execute_program(prog, stub, None, out_dir, timeouts)
+        check(status == OUTPUT_MISMATCH, f"build script CRLF: {status}")
+
+        cpp_dir = root / "cpp"
+        cpp_dir.mkdir()
+        path.write_text(header + "fn Run() {}\n", encoding="utf-8")
+        prog = parse_directives(path, path.name)
+        prog.diff_cpp = path.with_suffix(".diff.cpp")
+        prog.diff_cpp.touch()
+        for carbon_out, cpp_out, expected in (
+            (b"42\r\n", b"42\n", DIFF_MISMATCH),
+            (b"\xff", b"\xfe", DIFF_MISMATCH),
+            (b"\xff\r", b"\\xff\\r", DIFF_MISMATCH),
+            (b"\xff", b"\xff", PASS),
+        ):
+            stub, _ = _write_stub_toolchain(stub_dir, carbon_out)
+            clangxx, _ = _write_stub_toolchain(cpp_dir, cpp_out)
+            status, detail = execute_program(
+                prog, stub, clangxx, out_dir, timeouts
+            )
+            check(
+                status == expected
+                and (status == PASS or "stdout differs" in detail),
+                f"{carbon_out!r} vs {cpp_out!r}: {status} {detail}",
+            )
+            if cpp_out == b"\\xff\\r":
+                report = (out_dir / "logs" / f"{prog.name}.log").read_text(
+                    encoding="utf-8"
+                )
+                check(
+                    "=== carbon stdout ===\n\\xff\\r\n" in report
+                    and "=== c++ stdout ===\n\\\\xff\\\\r\n" in report,
+                    f"indistinguishable stdout in log: {report!r}",
+                )
     return failures, None
 
 

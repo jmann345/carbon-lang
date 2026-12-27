@@ -9,6 +9,7 @@
 #include "toolchain/check/literal.h"
 #include "toolchain/check/type.h"
 #include "toolchain/parse/node_kind.h"
+#include "toolchain/sem_ir/expr_info.h"
 
 namespace Carbon::Check {
 
@@ -35,22 +36,33 @@ auto HandleParseNode(Context& context, Parse::ArrayExprId node_id) -> bool {
   auto element_type =
       ExprAsType(context, element_type_node_id, element_type_inst_id);
 
-  // The array bound must be a constant. Diagnose this prior to conversion
-  // because conversion to `IntLiteral` will produce a generic "non-constant
-  // call to compile-time-only function" error.
+  // A global variable is a constant reference, but the value read from it
+  // need not be constant.
+  if (SemIR::IsRefCategory(
+          SemIR::GetExprCategory(context.sem_ir(), bound_inst_id))) {
+    bound_inst_id = ConvertToValueExpr(context, bound_inst_id);
+  }
+
+  // Converting a runtime value to `IntLiteral` would produce a generic
+  // "non-constant call to compile-time-only function" error. Skip that
+  // conversion, and check the result below in either case because an implicit
+  // conversion can itself call a runtime function.
   //
   // TODO: Should we support runtime-phase bounds in cases such as:
-  //   comptime fn F(n: i32) -> type { return array(i32; n); }
-  if (!context.constant_values().Get(bound_inst_id).is_constant()) {
+  //   comptime fn F(n: i32) -> type { return array(i32, n); }
+  if (context.constant_values().Get(bound_inst_id).is_constant()) {
+    bound_inst_id = ConvertToValueOfType(
+        context, SemIR::LocId(bound_inst_id), bound_inst_id,
+        GetSingletonType(context, SemIR::IntLiteralType::TypeInstId));
+  }
+
+  auto bound_id = context.constant_values().GetConstantInstId(bound_inst_id);
+  if (!bound_id.has_value()) {
     CARBON_DIAGNOSTIC(InvalidArrayExpr, Error, "array bound is not a constant");
     context.emitter().Emit(bound_inst_id, InvalidArrayExpr);
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;
   }
-
-  bound_inst_id = ConvertToValueOfType(
-      context, SemIR::LocId(bound_inst_id), bound_inst_id,
-      GetSingletonType(context, SemIR::IntLiteralType::TypeInstId));
 
   if (element_type.type_id == SemIR::ErrorInst::TypeId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
@@ -63,12 +75,10 @@ auto HandleParseNode(Context& context, Parse::ArrayExprId node_id) -> bool {
   // As with `Core.Int`, an invalid symbolic bound is diagnosed only when the
   // type is completed.
   // TODO: Express the constraint on the bound in the prelude.
-  if (!ValidateArrayType(
-          context, SemIR::LocId(bound_inst_id),
-          {.type_id = SemIR::TypeType::TypeId,
-           .bound_id =
-               context.constant_values().GetConstantInstId(bound_inst_id),
-           .element_type_inst_id = element_type.inst_id})) {
+  if (!ValidateArrayType(context, SemIR::LocId(bound_inst_id),
+                         {.type_id = SemIR::TypeType::TypeId,
+                          .bound_id = bound_id,
+                          .element_type_inst_id = element_type.inst_id})) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
     return true;
   }

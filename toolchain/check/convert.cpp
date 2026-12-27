@@ -3121,8 +3121,28 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
                                          SemIR::InstId expr_id,
                                          ConversionTarget target)
     -> SemIR::InstId {
-  if (context.insts().Get(expr_id).type_id() == target.type_id) {
+  auto source_type_id = context.insts().Get(expr_id).type_id();
+  if (source_type_id == target.type_id) {
     return expr_id;
+  }
+
+  // The prelude's `const U as ImplicitAs(T)` forwards to `U as ImplicitAs(T)`
+  // after removing `const` from its value. Perform this forwarding at the
+  // caller for `IntLiteral`, where the conversion needs a constant value
+  // that the body of a runtime function cannot supply. A more specific impl
+  // for `const U` still wins.
+  if (target.kind == ConversionTarget::Kind::Value &&
+      context.types().Is<SemIR::IntLiteralType>(target.type_id) &&
+      context.types().Is<SemIR::ConstType>(source_type_id) &&
+      context.types().IsComplete(source_type_id) &&
+      IsOperatorImplCoreBlanket(context, loc_id, CoreIdentifier::ImplicitAs,
+                                source_type_id, target.type_id,
+                                /*const_self=*/true)) {
+    auto inner_id =
+        context.types().GetAs<SemIR::ConstType>(source_type_id).inner_id;
+    expr_id = ConvertToValueOfType(
+        context, loc_id, expr_id,
+        context.types().GetTypeIdForTypeInstId(inner_id), target.diagnose);
   }
 
   SemIR::InstId interface_args[] = {

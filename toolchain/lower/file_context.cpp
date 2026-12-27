@@ -651,13 +651,15 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
                &bridge->getASTContext() == &ast && target &&
                &target->getASTContext() == &ast);
   auto& gen = *cpp_code_generator_;
-  // Ask Clang separately for the address and the type at the call site.
   // A different declaration with the same asm label can own the global.
   auto* callee = gen.GetAddrOfGlobal(CreateGlobalDecl(target), false);
-  auto* ty = clang::CodeGen::convertFreeFunctionType(gen.CGM(), target);
   auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
       gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
   CARBON_CHECK(fn && callee && fn != callee && fn->getParent() == llvm_module_);
+  // The bridge has the prototype of the callee. Don't ask Clang to convert the
+  // callee's type: it keeps the result of a conversion that it made for any
+  // function of this type while the class of a parameter was incomplete.
+  auto* ty = fn->getFunctionType();
   if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
   }
@@ -674,8 +676,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   const auto& fi = clang::CodeGen::arrangeFreeFunctionType(
       gen.CGM(), proto.castAs<clang::FunctionProtoType>());
   CARBON_CHECK(fn->isDeclaration() && fn->hasExternalLinkage() &&
-               ty == fn->getFunctionType() && !ty->isVarArg() &&
-               ty->getReturnType()->isIntegerTy(32) &&
+               !ty->isVarArg() && ty->getReturnType()->isIntegerTy(32) &&
                fi.getReturnInfo().isDirect() && !fi.getReturnInfo().getInReg());
   CARBON_CHECK(ty->getNumParams() == sig.passing_modes.size() &&
                fi.arg_size() == ty->getNumParams() &&

@@ -331,11 +331,9 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          fn.getNumParams() == 1 && best.Conversions.size() == 1 &&
          clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
          !IsCppThunkFenceRequired(context, &fn) &&
-         // Clang can emit an alias or an indirect function before the class of
-         // the parameter is complete, and then has no call type for it. The
-         // copying thunk handles those.
          llvm::all_of(fn.attrs(), [](const auto* attr) {
-           return isa<clang::NoInlineAttr, clang::WarnUnusedResultAttr>(attr);
+           return isa<clang::AliasAttr, clang::IFuncAttr, clang::NoInlineAttr,
+                      clang::WarnUnusedResultAttr>(attr);
          });
 }
 

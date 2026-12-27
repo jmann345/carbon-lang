@@ -213,6 +213,8 @@ class Derived {
 // CHECK:STDOUT:   %Base.F.specific_fn.f7f: <specific function> = specific_function %Base.F.d25, @Base.F(%T.67d) [symbolic]
 // CHECK:STDOUT:   %ptr.e8f8f9.2: type = ptr_type %U.67d [symbolic]
 // CHECK:STDOUT:   %Base.c50: type = class_type @Base, @Base(%ptr.e8f8f9.2) [symbolic]
+// CHECK:STDOUT:   %Base.F.type.d70: type = fn_type @Base.F, @Base(%ptr.e8f8f9.2) [symbolic]
+// CHECK:STDOUT:   %Base.F.090: %Base.F.type.d70 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Base.G.type.63d: type = fn_type @Base.G, @Base(%ptr.e8f8f9.2) [symbolic]
 // CHECK:STDOUT:   %Base.G.cc5: %Base.G.type.63d = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.b8f: type = pattern_type %Base.c50 [symbolic]
@@ -221,6 +223,7 @@ class Derived {
 // CHECK:STDOUT:   %pattern_type.4f4b84.2: type = pattern_type %ptr.e8f8f9.2 [symbolic]
 // CHECK:STDOUT:   %t.param_patt.47b2c8.2: %pattern_type.4f4b84.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %t.patt.4bb685.2: %pattern_type.4f4b84.2 = wrapper_binding_pattern t, %t.param_patt.47b2c8.2 [symbolic]
+// CHECK:STDOUT:   %Base.F.specific_fn.0a3: <specific function> = specific_function %Base.F.090, @Base.F(%ptr.e8f8f9.2) [symbolic]
 // CHECK:STDOUT:   %Base.G.specific_fn.043: <specific function> = specific_function %Base.G.cc5, @Base.G(%ptr.e8f8f9.2) [symbolic]
 // CHECK:STDOUT:   %require_complete.d39: <witness> = require_complete_type %Base.c50 [symbolic]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Base.c50 [symbolic]
@@ -271,6 +274,9 @@ class Derived {
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Base.loc8_23.2 [symbolic = %Derived.elem (constants.%Derived.elem)]
 // CHECK:STDOUT:   %Derived.F.type.loc9_44.1: type = fn_type @Derived.F.loc9_44.1, @Derived(%U.loc7_16.1) [symbolic = %Derived.F.type.loc9_44.1 (constants.%Derived.F.type.c2528c.1)]
 // CHECK:STDOUT:   %Derived.F.loc9_44.1: @Derived.%Derived.F.type.loc9_44.1 (%Derived.F.type.c2528c.1) = struct_value () [symbolic = %Derived.F.loc9_44.1 (constants.%Derived.F.768a1f.1)]
+// CHECK:STDOUT:   %Base.F.type: type = fn_type @Base.F, @Base(%ptr.loc8_22.2) [symbolic = %Base.F.type (constants.%Base.F.type.d70)]
+// CHECK:STDOUT:   %Base.F: @Derived.%Base.F.type (%Base.F.type.d70) = struct_value () [symbolic = %Base.F (constants.%Base.F.090)]
+// CHECK:STDOUT:   %Base.F.specific_fn.loc10_1.2: <specific function> = specific_function %Base.F, @Base.F(%ptr.loc8_22.2) [symbolic = %Base.F.specific_fn.loc10_1.2 (constants.%Base.F.specific_fn.0a3)]
 // CHECK:STDOUT:   %Derived.F.type.loc9_44.2: type = fn_type @Derived.F.loc9_44.2, @Derived(%U.loc7_16.1) [symbolic = %Derived.F.type.loc9_44.2 (constants.%Derived.F.type.c2528c.2)]
 // CHECK:STDOUT:   %Derived.F.loc9_44.2: @Derived.%Derived.F.type.loc9_44.2 (%Derived.F.type.c2528c.2) = struct_value () [symbolic = %Derived.F.loc9_44.2 (constants.%Derived.F.768a1f.2)]
 // CHECK:STDOUT:   %Derived.F.specific_fn.loc10_1.2: <specific function> = specific_function %Derived.F.loc9_44.2, @Derived.F.loc9_44.2(%U.loc7_16.1) [symbolic = %Derived.F.specific_fn.loc10_1.2 (constants.%Derived.F.specific_fn.75d496.1)]
@@ -306,6 +312,7 @@ class Derived {
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %t: @Derived.F.loc9_44.1.%ptr.loc9_41.1 (%ptr.e8f8f9.2) = wrapper_binding t, %t.param
 // CHECK:STDOUT:     }
+// CHECK:STDOUT:     %Base.F.specific_fn.loc10_1.1: <specific function> = specific_function constants.%Base.F.090, @Base.F(constants.%ptr.e8f8f9.2) [symbolic = %Base.F.specific_fn.loc10_1.2 (constants.%Base.F.specific_fn.0a3)]
 // CHECK:STDOUT:     %Derived.F.decl.loc9_44.2: @Derived.%Derived.F.type.loc9_44.2 (%Derived.F.type.c2528c.2) = fn_decl @Derived.F.loc9_44.2 [symbolic = @Derived.%Derived.F.loc9_44.2 (constants.%Derived.F.768a1f.2)] {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     } {
@@ -396,6 +403,9 @@ class Derived {
 // CHECK:STDOUT:   %Derived.elem => constants.%Derived.elem
 // CHECK:STDOUT:   %Derived.F.type.loc9_44.1 => constants.%Derived.F.type.c2528c.1
 // CHECK:STDOUT:   %Derived.F.loc9_44.1 => constants.%Derived.F.768a1f.1
+// CHECK:STDOUT:   %Base.F.type => constants.%Base.F.type.d70
+// CHECK:STDOUT:   %Base.F => constants.%Base.F.090
+// CHECK:STDOUT:   %Base.F.specific_fn.loc10_1.2 => constants.%Base.F.specific_fn.0a3
 // CHECK:STDOUT:   %Derived.F.type.loc9_44.2 => constants.%Derived.F.type.c2528c.2
 // CHECK:STDOUT:   %Derived.F.loc9_44.2 => constants.%Derived.F.768a1f.2
 // CHECK:STDOUT:   %Derived.F.specific_fn.loc10_1.2 => constants.%Derived.F.specific_fn.75d496.1

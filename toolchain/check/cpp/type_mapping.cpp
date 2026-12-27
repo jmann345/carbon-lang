@@ -689,9 +689,72 @@ auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
   }
 }
 
+// With several expansions, use the complete specialization arguments to
+// count each plain type pack. Preserve the primary's original reference type.
+static auto GetCppParameterPatternWithMultiplePacks(
+    const clang::FunctionDecl& fn, unsigned index) -> clang::QualType {
+  const auto* primary = fn.getPrimaryTemplate();
+  const auto* args = fn.getTemplateSpecializationArgs();
+  if (!args || llvm::any_of(fn.parameters(), [](const auto* p) {
+        return p->isParameterPack() || p->getType()->isDependentType();
+      })) {
+    return {};
+  }
+
+  const auto* params = primary->getTemplateParameters();
+  clang::QualType result;
+  unsigned offset = 0;
+  for (const auto* param : primary->getTemplatedDecl()->parameters()) {
+    auto pattern = param->getType();
+    unsigned width = 1;
+    if (const auto* expansion = pattern->getAs<clang::PackExpansionType>()) {
+      pattern = expansion->getPattern();
+      auto base = pattern.getNonReferenceType();
+      const auto* pack =
+          llvm::dyn_cast<clang::TemplateTypeParmType>(base.getTypePtr());
+      if (!pack || !pack->isParameterPack() ||
+          pack->getDepth() != params->getDepth()) {
+        return {};
+      }
+      unsigned i = pack->getIndex();
+      if (i >= params->size() || i >= args->size()) {
+        return {};
+      }
+      const auto* decl =
+          llvm::dyn_cast<clang::TemplateTypeParmDecl>(params->getParam(i));
+      const auto& arg = args->get(i);
+      if (!decl || !decl->isParameterPack() ||
+          arg.getKind() != clang::TemplateArgument::Pack ||
+          llvm::any_of(arg.pack_elements(), [](const auto& element) {
+            return element.getKind() != clang::TemplateArgument::Type ||
+                   element.isPackExpansion() ||
+                   element.isInstantiationDependent();
+          })) {
+        return {};
+      }
+      width = arg.pack_size();
+      if (auto count = expansion->getNumExpansions();
+          count && *count != width) {
+        return {};
+      }
+    } else if (param->isParameterPack()) {
+      return {};
+    }
+
+    if (width > fn.getNumParams() - offset) {
+      return {};
+    }
+    if (index >= offset && index - offset < width) {
+      result = pattern;
+    }
+    offset += width;
+  }
+  // Validate the entire correspondence even if the index matched early.
+  return offset == fn.getNumParams() ? result : clang::QualType();
+}
+
 // Find the primary template's parameter corresponding to a specialization's
-// parameter. A pack can expand to zero or more parameters. If several packs
-// make the correspondence ambiguous, leave the usual mapping alone.
+// parameter. A single pack consumes all positions before the fixed suffix.
 static auto GetCppParameterPattern(const clang::FunctionDecl& fn,
                                    unsigned index) -> clang::QualType {
   auto params = fn.getPrimaryTemplate()->getTemplatedDecl()->parameters();
@@ -700,7 +763,7 @@ static auto GetCppParameterPattern(const clang::FunctionDecl& fn,
     if (const auto* pack = type->getAs<clang::PackExpansionType>()) {
       auto suffix = params.drop_front(i + 1);
       if (llvm::any_of(suffix, [](auto* p) { return p->isParameterPack(); })) {
-        return {};
+        return GetCppParameterPatternWithMultiplePacks(fn, index);
       }
       unsigned remaining = fn.getNumParams() - index;
       if (remaining > suffix.size()) {

@@ -458,12 +458,21 @@ auto FileContext::GetOrCreateFunctionInfo(
     FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
     SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
-  // TODO: If the existing declaration is inexact, and we now have a fallback,
-  // we should try again.
   auto& result = GetFunctionInfo(function_id, specific_id);
   if (!result) {
     result = BuildFunctionDecl(function_id, specific_id, fallback_file,
                                fallback_function_id, fallback_specific_id);
+  } else if (result->inexact && fallback_file) {
+    // An earlier declaration had incomplete types, such as one made for a
+    // vtable entry or a function value. Try again with the fallback;
+    // `GetOrCreateLLVMFunction` replaces the inexact `llvm::Function` when the
+    // fallback gives the exact signature.
+    auto rebuilt =
+        BuildFunctionDecl(function_id, specific_id, fallback_file,
+                          fallback_function_id, fallback_specific_id);
+    if (rebuilt && !rebuilt->inexact) {
+      result = std::move(rebuilt);
+    }
   }
   return result;
 }
@@ -641,14 +650,23 @@ auto FileContext::GetOrCreateLLVMFunction(
       coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
                                        function_type_info.sret_type);
     }
-    // TODO: If the prior function was inexact and the new one is not, we should
-    // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
     // always be able to see this problem. In theory, name collisions could
     // also occur due to fingerprint collision.
+    if (!function_type_info.inexact && existing->isDeclaration() &&
+        existing->getFunctionType() != function_type_info.type &&
+        existing->getFunctionType() ==
+            llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                                    /*isVarArg=*/false)) {
+      // The prior declaration was inexact and this one is not: lower this one
+      // and replace the existing function with it.
+      auto* exact_function = CreateLLVMFunction(function_type_info, "");
+      context().ReplaceInexactFunction(existing, exact_function);
+      return exact_function;
+    }
     return existing;
   }
 
@@ -660,11 +678,18 @@ auto FileContext::GetOrCreateLLVMFunction(
                                      function_type_info.sret_type);
   }
 
-  auto* llvm_function = llvm::Function::Create(function_type_info.type,
-                                               llvm::Function::ExternalLinkage,
-                                               mangled_name, llvm_module());
+  auto* llvm_function = CreateLLVMFunction(function_type_info, mangled_name);
   CARBON_CHECK(llvm_function->getName() == mangled_name,
                "Mangled name collision: {0}", mangled_name);
+  return llvm_function;
+}
+
+auto FileContext::CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                                     llvm::StringRef name) -> llvm::Function* {
+  auto* llvm_function =
+      llvm::Function::Create(function_type_info.type,
+                             llvm::Function::ExternalLinkage, name,
+                             llvm_module());
 
   // Set up parameters and the return slot.
   for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
@@ -673,46 +698,12 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
   if (function_type_info.sret_type != nullptr) {
     CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters", mangled_name);
+                 "Return slot for {0} without parameters", name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));
   }
-
   return llvm_function;
-}
-
-// Finds the file and function that a function was first imported from, by
-// following the import chain of its first declaration. For a function that
-// isn't imported, returns `decl_ir` and `function_id`.
-static auto GetFunctionImportSource(const SemIR::File* decl_ir,
-                                    SemIR::FunctionId function_id)
-    -> std::pair<const SemIR::File*, SemIR::FunctionId> {
-  auto decl_id = decl_ir->functions().Get(function_id).first_decl_id();
-  const auto* source_ir = decl_ir;
-  while (true) {
-    auto import_inst_id = source_ir->insts().GetImportSource(decl_id);
-    if (!import_inst_id.has_value()) {
-      break;
-    }
-    auto import_inst = source_ir->import_ir_insts().Get(import_inst_id);
-    const auto* next_ir =
-        source_ir->import_irs().Get(import_inst.ir_id()).sem_ir;
-    if (!next_ir) {
-      break;
-    }
-    source_ir = next_ir;
-    decl_id = import_inst.inst_id();
-  }
-  if (source_ir == decl_ir) {
-    return {decl_ir, function_id};
-  }
-  auto function_decl =
-      source_ir->insts().TryGetAs<SemIR::FunctionDecl>(decl_id);
-  if (!function_decl) {
-    return {decl_ir, function_id};
-  }
-  return {source_ir, function_decl->function_id};
 }
 
 auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
@@ -746,28 +737,11 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
   // TODO: Consider tracking whether the function has been used, and only
   // lowering it if it's needed.
 
-  llvm::SmallVector<FunctionInContext, 3> func_infos = {
-      {this, function_id, specific_id}};
-  if (fallback_file) {
-    func_infos.push_back(
-        {fallback_file, fallback_function_id, fallback_specific_id});
-  }
-  auto function_type_info = BuildFunctionTypeInfo(func_infos);
-  // A function imported from another file may have types in its signature
-  // that are complete in the file that declares it but not in this one, for
-  // example when this file only names the function. If the signature is
-  // inexact, try again with the declaring file as a last fallback. A specific
-  // is in this file's ID space, so this is done only for a function that isn't
-  // a specific.
-  if (function_type_info.inexact && !specific_id.has_value()) {
-    if (auto [source_ir, source_function_id] =
-            GetFunctionImportSource(&sem_ir(), function_id);
-        source_ir != &sem_ir()) {
-      func_infos.push_back({&context().GetFileContext(source_ir),
-                            source_function_id, SemIR::SpecificId::None});
-      function_type_info = BuildFunctionTypeInfo(func_infos);
-    }
-  }
+  FunctionInContext func_infos[] = {
+      {this, function_id, specific_id},
+      {fallback_file, fallback_function_id, fallback_specific_id}};
+  auto function_type_info =
+      BuildFunctionTypeInfo(llvm::ArrayRef(func_infos, fallback_file ? 2 : 1));
   llvm::Function* llvm_function = nullptr;
   // If we're calling a function pointer, we don't need an LLVM function.
   if (function.special_function_kind !=

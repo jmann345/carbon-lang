@@ -118,6 +118,22 @@ class FileContext {
       SemIR::SpecificId fallback_specific_id = SemIR::SpecificId::None)
       -> std::optional<FunctionInfo>&;
 
+  // Points every function info of this file that refers to `old_function` at
+  // `new_function` instead.
+  auto ReplaceFunction(llvm::Function* old_function,
+                       llvm::Function* new_function) -> void {
+    for (auto& info : functions_.values()) {
+      if (info && info->llvm_function == old_function) {
+        info->llvm_function = new_function;
+      }
+    }
+    for (auto& info : specific_functions_.values()) {
+      if (info && info->llvm_function == old_function) {
+        info->llvm_function = new_function;
+      }
+    }
+  }
+
   // Returns a lowered type for the given type_id.
   auto GetType(SemIR::TypeId type_id) -> llvm::Type* {
     return GetTypeAndDIType(type_id).llvm_ir_type;
@@ -301,6 +317,11 @@ class FileContext {
   // to. It traps: nothing calls it, because no object of an abstract class can
   // be formed, and an object of a derived class has the derived vtable.
   auto GetAbstractFunctionStub() -> llvm::Function*;
+
+  // Creates an `llvm::Function` with the given signature and name, and sets up
+  // the names of its parameters and its return slot.
+  auto CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                          llvm::StringRef name) -> llvm::Function*;
 
   // Builds the definition of a vtable with Carbon's layout, given the
   // declaration that `BuildVtableDecl` returned for it.

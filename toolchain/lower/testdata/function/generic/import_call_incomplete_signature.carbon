@@ -107,8 +107,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %CallMake.call, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMake.Maker.Main(ptr sret({ i32, i32, i32 }), ptr)
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CTake.Main.d371a96090df5675() #0 !dbg !33 {
 // CHECK:STDOUT: entry:
@@ -128,6 +126,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %2 = load i32, ptr %a, align 4, !dbg !48
 // CHECK:STDOUT:   ret i32 %2, !dbg !49
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CMake.Maker.Main(ptr sret({ i32, i32, i32 }), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1

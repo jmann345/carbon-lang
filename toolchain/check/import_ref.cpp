@@ -2258,7 +2258,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   // Create a corresponding instruction to represent the declaration.
   return ResolveResult::Unique<SemIR::AdaptDecl>(
-      resolver, import_inst_id, {.adapted_type_inst_id = adapted_type_inst_id});
+      resolver, import_inst_id,
+      {.adapted_type_inst_id = adapted_type_inst_id,
+       .is_extending = inst.is_extending});
 }
 
 template <typename ParamPatternT>

@@ -806,11 +806,11 @@ auto BuildMatchCaseUsefulnessKey(
   // which keys `Wildcard` (the design's discard rule) — and the position's
   // scrutinee type, threaded down so struct positions can normalize to the
   // SCRUTINEE's field set (never the pattern's own subset type) and tuple
-  // positions can hand their elements' scrutinee types on. Alternative
-  // payload slots carry `TypeId::None`: no admitted choice payload element
-  // is tuple- or struct-typed (`IsInSliceChoicePayloadType`), so only
-  // type-free node kinds are reachable below them, and the typed cases
-  // treat a missing type as a defensive nullopt.
+  // positions can hand their elements' scrutinee types on. An alternative's
+  // payload slot takes the scrutinee type that its own pattern expects, which
+  // is the payload element's type, since a payload element can be a tuple or
+  // a struct (`IsInSliceChoicePayloadType`); the typed cases treat a missing
+  // type as a defensive nullopt.
   struct KeyPosition {
     SemIR::InstId inst_id;
     SemIR::TypeId scrutinee_type_id;
@@ -843,7 +843,9 @@ auto BuildMatchCaseUsefulnessKey(
                      .arity = static_cast<int32_t>(element_ids.size())});
       for (auto element_id : llvm::reverse(element_ids)) {
         worklist.push_back(
-            {.inst_id = element_id, .scrutinee_type_id = SemIR::TypeId::None});
+            {.inst_id = element_id,
+             .scrutinee_type_id = SemIR::ExtractExpectedScrutineeType(
+                 context.sem_ir(), context.insts().Get(element_id).type_id())});
       }
     } else {
       key.push_back(

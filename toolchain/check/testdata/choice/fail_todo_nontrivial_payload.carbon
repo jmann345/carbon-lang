@@ -17,8 +17,9 @@ class Boxy {
   var x: i32;
 }
 
-// The slice-1 payload restriction (decision-log W5 SF-6) admits only scalar
-// payload types; class-typed payloads are rejected with a clean diagnostic.
+// The payload restriction admits only scalar payload types and tuples and
+// structs of them (decision F-070); class-typed payloads are rejected with a
+// clean diagnostic.
 choice C {
   // CHECK:STDERR:        ╭─┤ fail_todo_class_payload.carbon:[[@LINE+9]]:7
   // CHECK:STDERR: ->     │   Hold(b: Boxy),
@@ -40,21 +41,13 @@ fn F(b: Boxy) -> C {
   return C.Hold(b);
 }
 
-// --- fail_todo_struct_payload.carbon
+// --- struct_payload.carbon
 library "[[@TEST_NAME]]";
 
-// Struct-typed payloads are also out of slice 1, even when their fields are
-// scalars.
+// A struct of admitted payload types is admitted (decision F-070), and so is a
+// tuple of them.
 choice D {
-  // CHECK:STDERR:        ╭─┤ fail_todo_struct_payload.carbon:[[@LINE+9]]:7
-  // CHECK:STDERR: ->     │   Pair(p: {.a: i32, .b: i32}),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Pair(p: {.a: i32, .b: i32}),
+  Point(at: (i32, (bool, u8))),
   Nothing
 }

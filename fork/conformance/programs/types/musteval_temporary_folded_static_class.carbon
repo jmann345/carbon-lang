@@ -10,8 +10,7 @@
 //   13
 //   21
 //
-// Fixed is already constant when the caller's body is checked. Its result
-// still needs the class field's destination in each projected initializer.
+// The constant field keeps its value and the two pointers stay distinct.
 
 import Core library "io";
 

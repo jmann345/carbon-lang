@@ -21,16 +21,16 @@ class Item {
   musteval fn Address(ref self) -> Item* { return &self; }
 }
 
-musteval fn Pair[T: Core.Copy](p: Item*, v: T) -> (Item*, T) {
+musteval fn Pair[T: Core.Copy & Core.Destroy](p: Item*, v: T) -> (Item*, T) {
   return (p, v);
 }
 
-fn Read[T: Core.Copy](a: (Item*, T), b: (Item*, T)) -> T {
+fn Read[T: Core.Copy & Core.Destroy](a: (Item*, T), b: (Item*, T)) -> T {
   Core.Print(if a.0 == b.0 then 1 else 0);
   return b.1;
 }
 
-fn Checked(generic T: Core.Copy, generic A: T, generic B: T) -> T {
+fn Checked(generic T: Core.Copy & Core.Destroy, generic A: T, generic B: T) -> T {
   return Read(Pair(({.n = 5} as Item).Address(), A),
               Pair(({.n = 5} as Item).Address(), B));
 }

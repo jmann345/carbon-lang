@@ -7,6 +7,7 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0
+//   8
 //
 // Compare the addresses in the same expression. Reading an equal field
 // value through each pointer would miss a shared address.
@@ -20,7 +21,10 @@ class Item {
 
 musteval fn Identity[T: Core.Copy](x: T) -> T { return x; }
 
-fn Show(p: Item*, q: Item*) { Core.Print(if p == q then 1 else 0); }
+fn Show(p: Item*, q: Item*) {
+  Core.Print(if p == q then 1 else 0);
+  Core.Print(p->n);
+}
 
 fn Run() {
   Show(Identity(({.n = 8} as Item).Address()),

@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Generics: Checked generics
+// CONFORMANCE-BULLET: Generics: Integrated templates
 // EXPECT-EXIT: 42
 //
 // The template argument supplies the concrete width and its conversion.

@@ -924,7 +924,8 @@ deliberations are archived in git history at commit `cb7821735`.
     an alias of a function, a type or an interface in Carbon. Another alias can
     be of a field, or of something that C++ declares. A namespace-scope alias
     of a C++ free function under its own name now gives C++ the declarations
-    that Carbon found, including overloads and function templates. For other
+    that Carbon found when it resolved the alias, including overloads and
+    function templates. Later C++ overloads do not join that set. For other
     aliases, until an alias is exported as what it names, C++
     goes on after it, as before. It finds the same thing if that has the same
     name in a base class or an enclosing scope, and otherwise can silently use

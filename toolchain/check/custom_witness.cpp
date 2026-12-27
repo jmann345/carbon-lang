@@ -1811,6 +1811,106 @@ static auto LookupChoiceCopyWitness(
                                    query_specific_interface);
 }
 
+// Makes the `Copy.Op` function for a struct type, whose body is
+// `return self;`. Initializing the struct return from the `self` value copies
+// each field through its own type's `Core.Copy` impl, in field order (the
+// field-wise struct conversion in convert.cpp), so this function never copies
+// the struct as a whole.
+static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
+                                     SemIR::TypeId self_type_id,
+                                     SemIR::InterfaceId interface_id)
+    -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+  const auto& interface = context.interfaces().Get(interface_id);
+  auto specific_interface = MakeCoreSpecificInterface(
+      context, loc_id, interface_id, interface.generic_id, {});
+  auto canonical_key = MakeGeneratedFunctionKey(context, specific_interface,
+                                                self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (decl_id.has_value()) {
+    return decl_id;
+  }
+
+  std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = interface.scope_with_self_id,
+       .name_id = name_id,
+       .self_type_id = self_type_id,
+       .self_kind = ParamPatternKind::Value,
+       .return_form = ReturnExprAsForm(
+           context, loc_id, context.types().GetTypeInstId(self_type_id))});
+  auto& function = context.functions().Get(function_id);
+  // Register the function before building its body, so that a lookup of the
+  // same witness while the body is built finds this declaration.
+  function.SetGenerated(context.generated_functions().Add(
+      {.canonical_key = canonical_key,
+       .function_id = function_id,
+       .decl_id = decl_id,
+       .builtin_function_kind = SemIR::BuiltinFunctionKind::None}));
+
+  CARBON_CHECK(function.call_param_ranges.implicit_size() +
+                       function.call_param_ranges.explicit_size() ==
+                   1,
+               "`Core.Copy.Op` should only have `self` as its parameter");
+  auto self_param_id =
+      context.inst_blocks().Get(function.call_params_id).front();
+  context.inst_block_stack().Push();
+  StartFunctionDefinition(context, decl_id, function_id);
+  BuildReturnWithExpr(context, loc_id, self_param_id);
+  FinishFunctionDefinition(context, function_id);
+  context.inst_block_stack().Pop();
+  return decl_id;
+}
+
+// Returns the custom witness that a struct type implements `Core.Copy`, or
+// nullopt for every other self. A struct type is copied field-wise, so it
+// implements `Core.Copy` when the type of each of its fields does
+// (docs/design/classes.md, "Operations performed field-wise"). See
+// `LookupCustomWitness`. As for choices, this witness is the least specific
+// candidate (`IsFallbackCustomWitness`): a user's `impl {.c: C} as Core.Copy`
+// is used in its place, and one declared after a use that took this witness
+// is diagnosed.
+static auto LookupStructCopyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto struct_type = context.insts().TryGetAs<SemIR::StructType>(self_inst_id);
+  if (!struct_type) {
+    return std::nullopt;
+  }
+
+  auto copy_facet_const_id =
+      GetInterfaceType(context, query_specific_interface.interface_id,
+                       query_specific_interface.specific_id)
+          .AsConstantId();
+  for (auto field : context.struct_type_fields().Get(struct_type->fields_id)) {
+    auto field_type_const_id =
+        context.constant_values().Get(field.type_inst_id);
+    auto witnesses_id =
+        LookupImplWitness(context, loc_id, field_type_const_id,
+                          copy_facet_const_id, /*diagnose=*/false);
+    if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+      return std::nullopt;
+    }
+  }
+
+  if (!build_witness || query_self_const_id.is_symbolic()) {
+    // The struct can be copied, but the witness is built later, for each
+    // concrete struct type: the `LookupChoiceCopyWitness` posture.
+    return SemIR::InstId::None;
+  }
+
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto op_id = MakeStructCopyOpFunction(context, loc_id, self_type_id,
+                                        query_specific_interface.interface_id);
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {op_id});
+}
+
 // Returns the custom witness that a native `union` implements
 // `Core.UnformedInit`, or nullopt for every other self. See
 // `LookupCustomWitness`. Mirrors `LookupChoiceCopyWitness` above.
@@ -2127,6 +2227,11 @@ auto IsFallbackCustomWitness(Context& context,
   if (core_interface != SemIR::CoreInterface::Copy) {
     return false;
   }
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  if (context.insts().Is<SemIR::StructType>(self_inst_id)) {
+    return true;
+  }
   const auto* class_info = TryGetQuerySelfClass(context, query_self_const_id);
   return class_info && class_info->is_choice;
 }
@@ -2139,9 +2244,15 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
   switch (core_interface) {
     case SemIR::CoreInterface::Copy:
       // Choice types and native unions take a synthesized primitive-copy
-      // witness; every other self answers nullopt, leaving the TODO below in
-      // place for upstream's own copy/move/conversion work.
-      return LookupChoiceCopyWitness(context, loc_id, query_self_const_id,
+      // witness, and struct types a field-wise one; every other self answers
+      // nullopt, leaving the TODO below in place for upstream's own
+      // copy/move/conversion work.
+      if (auto witness = LookupChoiceCopyWitness(
+              context, loc_id, query_self_const_id, query_specific_interface,
+              build_witness)) {
+        return witness;
+      }
+      return LookupStructCopyWitness(context, loc_id, query_self_const_id,
                                      query_specific_interface, build_witness);
     case SemIR::CoreInterface::UnformedInit:
       // Native unions implement `UnformedInit` through an empty custom witness;

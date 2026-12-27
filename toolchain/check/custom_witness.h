@@ -127,16 +127,6 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::SpecificInterface query_specific_interface,
                          bool build_witness) -> std::optional<SemIR::InstId>;
 
-// Returns whether the custom witness for `core_interface` and the query self
-// only applies when no `impl` matches the query. Such a witness is the
-// language's field-wise default, and a more specific `impl` that a user
-// declares for one type wins over it (docs/design/generics/details.md,
-// "Lookup resolution and specialization"). This is the case for `Core.Copy` of
-// a struct type.
-auto IsFallbackCustomWitness(Context& context,
-                             SemIR::CoreInterface core_interface,
-                             SemIR::ConstantId query_self_const_id) -> bool;
-
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_

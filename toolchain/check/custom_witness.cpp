@@ -2012,9 +2012,9 @@ static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
 // nullopt for every other self. A struct type is copied field-wise, so it
 // implements `Core.Copy` when the type of each of its fields does
 // (docs/design/classes.md, "Operations performed field-wise"). See
-// `LookupCustomWitness`. Unlike the choice witness, this one is a fallback (see
-// `IsFallbackCustomWitness`): an `impl` that matches the struct type, such as a
-// user's `impl {.c: C} as Core.Copy`, is used in its place.
+// `LookupCustomWitness`. The custom-witness dispatch precedes candidate-impl
+// iteration, so an `impl` of `Core.Copy` for a struct type is rejected at its
+// declaration (handle_impl.cpp) rather than accepted and never used.
 static auto LookupStructCopyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
@@ -2364,17 +2364,6 @@ static auto MakeFloatFitsInWitness(
 
   return BuildCustomWitness(context, loc_id, query_self_const_id,
                             query_specific_interface, {});
-}
-
-auto IsFallbackCustomWitness(Context& context,
-                             SemIR::CoreInterface core_interface,
-                             SemIR::ConstantId query_self_const_id) -> bool {
-  if (core_interface != SemIR::CoreInterface::Copy) {
-    return false;
-  }
-  auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  return context.insts().Is<SemIR::StructType>(self_inst_id);
 }
 
 auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,

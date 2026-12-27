@@ -8,6 +8,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/decl_name_stack.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
@@ -265,6 +266,22 @@ static auto BuildImplDecl(Context& context, Parse::AnyImplDeclId node_id,
   auto [identified_id, specific_interface] = CheckConstraintIsInterface(
       context, node_id, self_type_inst_id, full_constraint_type_inst_id);
   if (!identified_id.has_value()) {
+    full_constraint_type_inst_id = SemIR::ErrorInst::TypeInstId;
+  } else if (GetCoreInterface(context, specific_interface.interface_id) ==
+                 SemIR::CoreInterface::Copy &&
+             context.insts().Is<SemIR::StructType>(
+                 context.constant_values().GetConstantInstId(
+                     self_type_inst_id))) {
+    // A struct type is copied field by field (docs/design/classes.md,
+    // "Operations performed field-wise"), through the custom witness that
+    // `LookupCustomWitness` builds, which impl lookup consults before any
+    // `impl`. An `impl` of `Core.Copy` for a struct type would never be used,
+    // so it is rejected.
+    CARBON_DIAGNOSTIC(ImplCopyForStructType, Error,
+                      "`impl` of `Core.Copy` for struct type {0}; a struct "
+                      "type is copied field by field",
+                      InstIdAsType);
+    context.emitter().Emit(node_id, ImplCopyForStructType, self_type_inst_id);
     full_constraint_type_inst_id = SemIR::ErrorInst::TypeInstId;
   }
 

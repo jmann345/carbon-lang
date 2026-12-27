@@ -109,8 +109,8 @@ fn F() {
 // --- fail_generic_tuple_payload_mutual_recursion.carbon
 library "[[@TEST_NAME]]";
 
-// A class inside a tuple payload that holds the choice by value is diagnosed,
-// not completed recursively.
+// A tuple payload holding a class that is incomplete at the choice's
+// definition is rejected there, before any specific is formed.
 class G(T: type);
 // CHECK:STDERR:        ╭─┤ fail_generic_tuple_payload_mutual_recursion.carbon:[[@LINE+12]]:22
 // CHECK:STDERR:        │ class G(T: type);

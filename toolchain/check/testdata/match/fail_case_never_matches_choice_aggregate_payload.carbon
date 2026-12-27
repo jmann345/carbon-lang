@@ -127,3 +127,81 @@ fn F(p: P) -> i32 {
   }
   return -1;
 }
+
+// --- fail_generic_payload_struct_dead.carbon
+library "[[@TEST_NAME]]";
+
+choice P(T: type) { A(x: (T, {.a: i32, .b: i32})), N }
+
+// Slots are keyed by the payload's types in the scrutinee's specific, here a
+// symbolic one: the second arm is dead, the third is live.
+fn F[T: type](p: P(T)) -> i32 {
+  match (p) {
+    case .A((_: T, {.a = 1, _})) => { return 1; }
+    // CHECK:STDERR:        ╭─┤ fail_generic_payload_struct_dead.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │     case .A((_: T, {.a = 1, _})) => { return 1; }
+    // CHECK:STDERR:        ·     ──┬─
+    // CHECK:STDERR:        ·       ╰──┤ pattern is fully covered by this prior arm
+    // CHECK:STDERR:        ·          │ [MatchCaseNeverMatchesPriorArm]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     case .A((_: T, {.b = 2, .a = 1})) => { return 2; }
+    // CHECK:STDERR:        ·     ┳━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: `case` pattern never matches; every value it can match is
+    // CHECK:STDERR:        ·        ┃        matched by a prior arm
+    // CHECK:STDERR:        ·        ┃        [MatchCaseNeverMatches]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    case .A((_: T, {.b = 2, .a = 1})) => { return 2; }
+    case .A((_: T, {.b = 1, .a = 2})) => { return 3; }
+    default => { return 0; }
+  }
+  return -1;
+}
+
+// --- fail_todo_tuple_pattern_for_struct_payload.carbon
+library "[[@TEST_NAME]]";
+
+choice T { Size(s: {.w: i32, .h: i32}), E }
+
+// TODO: A tuple pattern for a struct payload should be diagnosed as a type
+// mismatch, not as an unsupported `case` pattern.
+fn F(t: T) -> i32 {
+  match (t) {
+    // CHECK:STDERR:        ╭─┤ fail_todo_tuple_pattern_for_struct_payload.carbon:[[@LINE+9]]:5
+    // CHECK:STDERR: ->     │     case .Size((1, 2)) => { return 1; }
+    // CHECK:STDERR:        ·     ━━┳━
+    // CHECK:STDERR:        · ┏━━━━━┛
+    // CHECK:STDERR:        · ┃ error: semantics TODO:
+    // CHECK:STDERR:        · ┃        `match `case` pattern other than an integer literal, or a case guard`
+    // CHECK:STDERR:        · ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    case .Size((1, 2)) => { return 1; }
+    default => { return 0; }
+  }
+  return -1;
+}
+
+// --- fail_todo_non_copyable_adapter_payload.carbon
+library "[[@TEST_NAME]]";
+
+class W {
+  adapt i32;
+}
+
+// TODO: An adapter over a scalar without a `Copy` impl is admitted as a
+// payload, then fails when the payload is copied, with the diagnostic at the
+// `choice` declaration. Either copy it as the scalar it adapts, or reject the
+// payload type with a diagnostic at the alternative.
+// CHECK:STDERR:        ╭─┤ fail_todo_non_copyable_adapter_payload.carbon:[[@LINE+6]]:1
+// CHECK:STDERR: ->     │ choice C { Hold(w: W), N }
+// CHECK:STDERR:        · ━━━━━┳━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice C { Hold(w: W), N }
+
+fn F(c: C) -> C {
+  var d: C = c;
+  return d;
+}

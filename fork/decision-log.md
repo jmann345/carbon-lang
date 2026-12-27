@@ -1023,3 +1023,20 @@ deliberations are archived in git history at commit `cb7821735`.
     `while.body`, and an exit made by a `break` is `while.done`
     (`BranchNames` in `toolchain/sem_ir/inst_namer.cpp`).
 -   Prune when upstream decides it: adopt its rule and its tests.
+
+### F-065: A fresh initializer can construct the C++ parameter in place (2026-12-27)
+
+-   A function that returns a Carbon class can construct its result directly in
+    the argument of a C++ function. The parameter is that object. The address
+    seen by the constructor, the function and the destructor must agree.
+    Destruction runs once and sees the changes made by the function.
+-   Use the slot only when overload resolution selected that exact parameter
+    type, the argument initializes fresh storage, and the target ABI passes
+    that storage by address with destruction in the caller. Keep the ordinary
+    rules for references and for copies of existing objects.
+-   Changing how the ABI passes a class does not by itself meet this rule.
+    Initializing a parameter from a dereferenced pointer in the C++ thunk can
+    still make another object. See the conformance program
+    `interop/cpp_takes_carbon_class_by_value`.
+-   This follows the initialization and destruction rules in
+    [Values](/docs/design/values.md). Prune when upstream handles this handoff.

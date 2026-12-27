@@ -2686,19 +2686,10 @@ auto ExportFunctionToCppPointerConversion(
 static auto HasAnyAbstractMethods(Context& context,
                                   const SemIR::Class& class_info,
                                   SemIR::SpecificId class_specific_id) -> bool {
-  if (class_info.vtable_decl_id == SemIR::InstId::None) {
+  auto vtable_id = LoadClassVtable(context, class_info, class_specific_id);
+  if (!vtable_id.has_value()) {
     return false;
   }
-
-  LoadImportRef(context, class_info.vtable_decl_id);
-  auto vtable_decl_const_id = GetConstantValueInSpecific(
-      context.sem_ir(), class_specific_id, class_info.vtable_decl_id);
-  if (vtable_decl_const_id == SemIR::ErrorInst::ConstantId) {
-    return false;
-  }
-  auto vtable_id = context.constant_values()
-                       .GetInstAs<SemIR::VtableDecl>(vtable_decl_const_id)
-                       .vtable_id;
   const auto& vtable = context.vtables().Get(vtable_id);
   for (auto virtual_fn_id :
        context.inst_blocks().Get(vtable.virtual_functions_id)) {

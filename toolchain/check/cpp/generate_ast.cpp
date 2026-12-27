@@ -35,6 +35,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/context.h"
@@ -46,7 +47,6 @@
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
-#include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
@@ -917,18 +917,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
       exported_virtual_indexes;
 
-  if (class_info.vtable_decl_id.has_value()) {
-    LoadImportRef(*context_, class_info.vtable_decl_id);
-    auto canonical_vtable_decl_id =
-        context_->constant_values().GetConstantInstId(
-            class_info.vtable_decl_id);
-    auto vtable_inst_block = context_->inst_blocks().Get(
-        context_->vtables()
-            .Get(context_->insts()
-                     .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
-                     .vtable_id)
-            .virtual_functions_id);
-    for (auto vtable_entry_id : vtable_inst_block) {
+  if (auto table_id = LoadClassVtable(*context_, class_info);
+      table_id.has_value()) {
+    const auto& vtable = context_->vtables().Get(table_id);
+    auto entries = context_->inst_blocks().Get(vtable.virtual_functions_id);
+    for (auto vtable_entry_id : entries) {
       if (!vtable_entry_id.has_value()) {
         continue;
       }

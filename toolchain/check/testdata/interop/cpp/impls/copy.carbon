@@ -161,6 +161,39 @@ fn CopyProtectedCopy(c: Cpp.ProtectedCopy) -> Cpp.ProtectedCopy {
   return c;
 }
 
+// --- fail_copy_from_derived.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+// Copying a base into an independent result is not base initialization.
+// Checking Get first must not make the constructor available to Outside.
+class Derived {
+  extend base: Cpp.ProtectedCopy;
+  fn Get(self) -> Cpp.ProtectedCopy {
+    // CHECK:STDERR:        ╭─┤ fail_copy_from_derived.carbon:[[@LINE+7]]:12
+    // CHECK:STDERR: ->     │     return self.base;
+    // CHECK:STDERR:        ·            ━━━━┳━━━━
+    // CHECK:STDERR:        ·                ┗━━┫ error: cannot copy value of type `Cpp.ProtectedCopy`
+    // CHECK:STDERR:        ·                   ┃        [CopyOfUncopyableType]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    return self.base;
+  }
+}
+
+fn Outside(x: Cpp.ProtectedCopy) -> Cpp.ProtectedCopy {
+  // CHECK:STDERR:        ╭─┤ fail_copy_from_derived.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.ProtectedCopy`
+  // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return x;
+}
+
 // --- copy_generically.carbon
 
 library "[[@TEST_NAME]]";

@@ -2385,8 +2385,13 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Retry();
   }
 
-  // Add a lazy reference to the target declaration.
-  auto decl_id = AddImportRef(resolver, inst.decl_id);
+  // The declaration reference is part of the constant's identity. Refer
+  // directly to the original declaration so that different import paths
+  // produce the same associated entity without loading the declaration.
+  auto decl_id = AddImportRef(
+      resolver.local_context(),
+      GetCanonicalImportIRInst(resolver.local_context(), &resolver.import_ir(),
+                               inst.decl_id));
 
   return ResolveResult::Deduplicated<SemIR::AssociatedEntity>(
       resolver, {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(

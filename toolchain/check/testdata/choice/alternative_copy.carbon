@@ -134,13 +134,12 @@ choice Flag {
 // resolution and specialization").
 impl Flag as Core.Copy {
   // Constructs the result in place, so the body itself copies nothing.
-  // CHECK:STDERR:        ╭─┤ user_impl.carbon:[[@LINE+6]]:9
-  // CHECK:STDERR: ->     │   fn Op(self) -> Self { return Flag.On(1); }
-  // CHECK:STDERR:        ·         ━━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Op(self) -> Self { return Flag.On(1); }
+  fn Op(self) -> Self {
+    match (self) {
+      case .On(n: i32) => { return Flag.On(n + 1); }
+      default => { return Flag.On(1); }
+    }
+  }
 }
 
 //@dump-sem-ir-begin
@@ -780,12 +779,12 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:     %f.param_patt: %pattern_type.5bc = value_param_pattern [concrete = constants.%f.param_patt]
 // CHECK:STDOUT:     %f.patt: %pattern_type.5bc = wrapper_binding_pattern f, %f.param_patt [concrete = constants.%f.patt]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.5bc = out_param_pattern [concrete = constants.%return.param_patt.f50]
-// CHECK:STDOUT:     %return.patt: %pattern_type.5bc = return_slot_pattern %return.param_patt, %Flag.ref.loc25_23 [concrete = constants.%return.patt.aa2]
+// CHECK:STDOUT:     %return.patt: %pattern_type.5bc = return_slot_pattern %return.param_patt, %Flag.ref.loc24_23 [concrete = constants.%return.patt.aa2]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %Flag.ref.loc25_23: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
-// CHECK:STDOUT:     %.loc25_23.2: Core.Form = init_form %Flag.ref.loc25_23 [concrete = constants.%.97d]
+// CHECK:STDOUT:     %Flag.ref.loc24_23: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
+// CHECK:STDOUT:     %.loc24_23.2: Core.Form = init_form %Flag.ref.loc24_23 [concrete = constants.%.97d]
 // CHECK:STDOUT:     %f.param: %Flag = value_param call_param0
-// CHECK:STDOUT:     %Flag.ref.loc25_14: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
+// CHECK:STDOUT:     %Flag.ref.loc24_14: type = name_ref Flag, file.%Flag.decl [concrete = constants.%Flag]
 // CHECK:STDOUT:     %f: %Flag = wrapper_binding f, %f.param
 // CHECK:STDOUT:     %return.param: ref %Flag = out_param call_param1
 // CHECK:STDOUT:     %return: ref %Flag = return_slot %return.param
@@ -797,8 +796,8 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:   %f.ref: %Flag = name_ref f, %f
 // CHECK:STDOUT:   %impl.elem0: %.f9f = impl_witness_access constants.%Copy.impl_witness.d1f, element0 [concrete = constants.%Flag.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %f.ref, %impl.elem0
-// CHECK:STDOUT:   %.loc25_23.1: ref %Flag = splice_block %return.param {}
-// CHECK:STDOUT:   %Flag.as.Copy.impl.Op.call: init %Flag to %.loc25_23.1 = call %bound_method(%f.ref)
+// CHECK:STDOUT:   %.loc24_23.1: ref %Flag = splice_block %return.param {}
+// CHECK:STDOUT:   %Flag.as.Copy.impl.Op.call: init %Flag to %.loc24_23.1 = call %bound_method(%f.ref)
 // CHECK:STDOUT:   return %Flag.as.Copy.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -1721,6 +1721,20 @@ auto BuildPrimitiveCopyWitness(
                             query_specific_interface, {op_id});
 }
 
+// Returns the class of the query self, or null if the self is not a class
+// type.
+static auto TryGetQuerySelfClass(Context& context,
+                                 SemIR::ConstantId query_self_const_id)
+    -> const SemIR::Class* {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
+  if (!class_type) {
+    return nullptr;
+  }
+  return &context.classes().Get(class_type->class_id);
+}
+
 // Returns the custom witness to use for copying a choice type or a native
 // `union`, or nullopt for every other self so that classes, tuples, and
 // primitives keep their existing behavior. See `LookupCustomWitness`. Mirrors
@@ -1768,13 +1782,12 @@ static auto LookupChoiceCopyWitness(
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface, bool build_witness)
     -> std::optional<SemIR::InstId> {
-  auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
-  if (!class_type) {
+  const auto* class_info_ptr =
+      TryGetQuerySelfClass(context, query_self_const_id);
+  if (!class_info_ptr) {
     return std::nullopt;
   }
-  const auto& class_info = context.classes().Get(class_type->class_id);
+  const auto& class_info = *class_info_ptr;
   bool is_native_union =
       class_info.is_union && class_info.scope_id.has_value() &&
       !context.name_scopes().Get(class_info.scope_id).is_cpp_scope();
@@ -2114,10 +2127,8 @@ auto IsFallbackCustomWitness(Context& context,
   if (core_interface != SemIR::CoreInterface::Copy) {
     return false;
   }
-  auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
-  return class_type && context.classes().Get(class_type->class_id).is_choice;
+  const auto* class_info = TryGetQuerySelfClass(context, query_self_const_id);
+  return class_info && class_info->is_choice;
 }
 
 auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,

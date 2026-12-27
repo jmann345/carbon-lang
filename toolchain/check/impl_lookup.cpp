@@ -1426,8 +1426,10 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     // An `impl` declared later that matches the query would be more specific
     // than the fallback witness, and would change this result, so the query
     // is poisoned.
-    if (is_fallback_custom_witness && !lookup_result.witness_id.has_value() &&
-        try_custom_witness() && query_is_concrete &&
+    bool used_fallback_custom_witness = is_fallback_custom_witness &&
+                                        !lookup_result.witness_id.has_value() &&
+                                        try_custom_witness();
+    if (used_fallback_custom_witness && query_is_concrete &&
         mode != EvalImplLookupMode::RecheckPoisonedLookup) {
       context.poisoned_concrete_impl_lookup_queries().push_back(
           {.loc_id = loc_id,

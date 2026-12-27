@@ -3915,10 +3915,16 @@ static auto GetLiteralCleanupIndex(Context& context, SemIR::InstId literal_id,
       worklist.push_back(update->update_init_id);
     } else if (auto splice = inst.TryAs<SemIR::SpliceBlock>()) {
       worklist.push_back(splice->result_id);
+    } else if (auto store = inst.TryAs<SemIR::InPlaceInit>()) {
+      // A result returned by copy can still have a destructor. The source
+      // of the store determines when that result was constructed.
+      worklist.push_back(store->src_id);
     } else if (inst.Is<SemIR::MarkInPlaceInit>() ||
-               (inst.Is<SemIR::Call>() && IsInPlaceInitializing(context, id))) {
-      // Count a call that constructs its result in storage, including a C++
-      // thunk with a return address. Ignore scalar conversions and stores.
+               (inst.Is<SemIR::Call>() &&
+                (IsInPlaceInitializing(context, id) ||
+                 !context.constant_values().Get(id).is_constant()))) {
+      // Count runtime conversions and calls that construct into storage.
+      // Folding an integer literal to an integer value adds no construction.
       index = std::max(index, context.insts().GetRawIndex(id));
     }
   }

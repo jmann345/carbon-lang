@@ -321,7 +321,8 @@ when match semantics (workstream W4) and choice payloads (W5) land.
     (`docs/design/`). When the toolchain rejects a program that the design
     allows, or gives another result, that is a `KNOWN-FAIL` and not a reason to
     rewrite the program. Working code (`examples/`, `toolchain/*/testdata/`)
-    helps where the design is silent.
+    helps where the design is silent, has a `TODO`, is marked as provisional, or
+    is older than an accepted proposal that replaces it.
 3.  Keep one concept per program; make output observable by way of
     `Core.Print`/`Core.PrintChar`/exit codes (or `Cpp.std.cout` for interop
     programs).

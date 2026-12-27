@@ -110,7 +110,8 @@ auto FileContext::PrepareToLower() -> void {
     if (function.cpp_thunk_id().has_value() &&
         (!cpp_file() || !context().cpp_code_generator() ||
          cpp_file()->code_generator() != context().cpp_code_generator())) {
-      auto* decl = sem_ir().clang_decls().Lookup(function.first_decl_id());
+      const auto* decl =
+          sem_ir().clang_decls().Lookup(function.first_decl_id());
       if (decl && decl->prepared_bridge) {
         continue;
       }
@@ -642,7 +643,7 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
   CARBON_CHECK(triple.getArch() == llvm::Triple::x86_64 && triple.isOSLinux() &&
                triple.isOSBinFormatELF() && !triple.isX32() &&
                llvm_module_->getDataLayout().getPointerSize() == 8);
-  auto* decl = ir.clang_decls().Lookup(ir.thunks().Get(id).callee_id);
+  const auto* decl = ir.clang_decls().Lookup(ir.thunks().Get(id).callee_id);
   CARBON_CHECK(decl && decl->is_imported && decl->key.signature_id.has_value());
   const auto& sig = ir.clang_decl_signatures().Get(decl->key.signature_id);
   auto* target = decl->decl()->getAsFunction();
@@ -657,7 +658,7 @@ auto Context::PrepareBridge(FileContext& file, SemIR::ThunkId id,
   CARBON_CHECK(fn && callee && fn != callee &&
                fn->getParent() == llvm_module_ &&
                callee->getParent() == llvm_module_);
-  if (auto* owner = gen.GetDeclForMangledName(fn->getName())) {
+  if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
   }
   for (const auto& [prior, impl] : bridges_) {

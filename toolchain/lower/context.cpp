@@ -138,8 +138,8 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
-  // Several files can refer to the same callback. Clang still looks it up
-  // by its original name when it emits deferred definitions in Finalize.
+  // A deferred C++ definition in another file can take the address of a
+  // callback, so inspect its uses only after all definitions are emitted.
   for (auto& file_context : file_contexts_.values()) {
     if (file_context) {
       file_context->FinalizeCppCallbacks();

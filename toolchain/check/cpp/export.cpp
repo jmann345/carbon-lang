@@ -1864,9 +1864,26 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     param_var_decls.push_back(thunk_param);
   }
   thunk_function_decl->setParams(param_var_decls);
+
+  // A single Clang code generator can see the callbacks of several libraries
+  // when it instantiates their generics. Two private functions can have the
+  // same C++ name and signature. Give the entry point the Carbon function's
+  // identity before Clang sees a use, including a use by name from C++.
+  if (!target.function.generic_id.has_value() &&
+      !thunk_function_decl->isCXXInstanceMember() &&
+      target.function.GetBuiltinFunctionKind(context.sem_ir()) ==
+          SemIR::BuiltinFunctionKind::None) {
+    SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                           context.mangle_string_fingerprint());
+    auto name = mangler.MangleWithPlatform(target.function_id,
+                                           SemIR::SpecificId::None);
+    thunk_function_decl->addAttr(
+        clang::AsmLabelAttr::Create(ast_context, name + ":cpp_callback"));
+  }
   target.decl_context->addHiddenDecl(thunk_function_decl);
 
-  // Force the thunk to be inlined and discarded.
+  // Direct calls can be inlined and the wrapper discarded. Lowering keeps
+  // address-taken wrappers available across files.
   thunk_function_decl->addAttr(
       clang::AlwaysInlineAttr::CreateImplicit(ast_context));
   thunk_function_decl->addAttr(

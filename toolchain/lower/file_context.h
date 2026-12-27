@@ -87,8 +87,8 @@ class FileContext {
   // Perform final cleanup tasks once all lowering has been completed.
   auto Finalize() -> void;
 
-  // Give each C++ callback its final name after all Clang definitions have
-  // been emitted into the module.
+  // Give address-taken C++ entry points linkage across files once Clang
+  // has emitted all uses into the module.
   auto FinalizeCppCallbacks() -> void;
 
   // Gets a callable's function. Returns nullptr for a builtin or a function we
@@ -358,8 +358,8 @@ class FileContext {
                           Tag<SemIR::CheckIRId>>;
   LoweredFunctionStore functions_;
 
-  // Exported functions whose C++ entry point may have its address taken.
-  Map<SemIR::FunctionId, clang::FunctionDecl*> cpp_callbacks_;
+  // Clang's C++ entry point for each referenced Carbon function.
+  Map<SemIR::FunctionId, llvm::Function*> cpp_callbacks_;
 
   // Maps specific callables to lowered functions.
   FixedSizeValueStore<SemIR::SpecificId, std::optional<FunctionInfo>,

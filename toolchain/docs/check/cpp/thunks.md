@@ -221,9 +221,11 @@ This is implemented by combining three other kinds of thunk, as follows:
     adaptation thunk, and a C++-side definition.
 -   The Carbon-side thunk's call to the signature adaptation thunk is inlined in
     SemIR.
--   The C++-side function definition uses the exact signature of the original
-    C++ function. We know to do this because it is a thunk generated for a
-    signature adaptation thunk whose signature is itself imported from C++.
+-   The C++-side function definition uses the exact signature and access of
+    the overridden C++ method. The signature adaptation thunk identifies that
+    method. The Carbon `override fn` is hidden from Carbon lookup so calls use
+    the base signature. That lookup rule does not make the C++ override
+    private.
 
 In `clang_decls`, the signature adaptation thunk corresponds to the C++ virtual
 override function.

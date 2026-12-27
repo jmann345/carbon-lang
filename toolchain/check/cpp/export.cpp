@@ -1761,6 +1761,38 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
+static auto SetCppMethodAccess(Context& context, const SemIR::Function& function,
+                               clang::FunctionDecl* method) -> void {
+  // Carbon hides an `override fn` from lookup so that calls use the base
+  // signature. Export its vtable thunk with the access of that signature.
+  // A Carbon base may itself have an override thunk in this slot.
+  const auto* source = &function;
+  while (source->thunk_id().has_value()) {
+    const auto& thunk = context.thunks().Get(source->thunk_id());
+    if (!thunk.override_self_type_id.has_value()) {
+      break;
+    }
+    source = &context.functions().Get(thunk.signature_id);
+    if (const auto* clang_decl =
+            context.clang_decls().Lookup(source->first_decl_id())) {
+      // Use the exact method, including for an overload or a C++ override
+      // whose access differs from the method it overrides.
+      method->setAccess(clang_decl->decl()->getAccess());
+      return;
+    }
+  }
+
+  // TODO: Support exporting member functions whose parent scope is not a
+  // class, such as a function in an `impl`.
+  auto parent_scope_id = source->parent_scope_id;
+  CARBON_CHECK(
+      context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+      "Parent scope of member function is non-class {0}",
+      context.name_scopes().GetInstIfValid(parent_scope_id).second);
+  SetCppClassMemberAccess(context.name_scopes().Get(parent_scope_id),
+                          source->name_id, method);
+}
+
 // Create the declaration of the C++ thunk.
 static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
                                       const FunctionInfo& target,
@@ -1825,17 +1857,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       // An operator comes from an `impl`, whose members are always public.
       thunk_function_decl->setAccess(clang::AS_public);
     } else {
-      // Map Carbon access to C++ access.
-      auto parent_scope_id = target.function.parent_scope_id;
-      // TODO: Support exporting member functions whose parent scope is not a
-      // class, such as a function in an `impl`.
-      CARBON_CHECK(
-          context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
-          "Parent scope of member function is non-class {0}",
-          context.name_scopes().GetInstIfValid(parent_scope_id).second);
-      const auto& class_scope = context.name_scopes().Get(parent_scope_id);
-      SetCppClassMemberAccess(class_scope, target.function.name_id,
-                              thunk_function_decl);
+      SetCppMethodAccess(context, target.function, thunk_function_decl);
     }
 
     // Carbon overriders are non-virtual in C++; only the corresponding thunk is

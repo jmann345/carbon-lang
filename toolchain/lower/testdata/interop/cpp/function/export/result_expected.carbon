@@ -67,8 +67,20 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: @Result.val.b01.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT: @.str = private unnamed_addr constant [70 x i8] c"carbon: C++ exception escaped into Carbon through `Use`; terminating\0A\00", align 1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i64 @"_CF.Main:cpp_callback"(i32 noundef %0) #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"struct.Carbon::expected", align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !56
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !56
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(8) %retval)
+// CHECK:STDOUT:   %2 = load i64, ptr %retval, align 4
+// CHECK:STDOUT:   ret i64 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %n) #0 !dbg !15 {
+// CHECK:STDOUT: define void @_CF.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %n) #1 !dbg !15 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Less.call = icmp slt i32 %n, 0, !dbg !20
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Less.call, label %if.then, label %if.else, !dbg !21
@@ -83,21 +95,21 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(8) %_1) #1 !dbg !29 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(8) %_1) #2 !dbg !29 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main(ptr %_1, i32 %_), !dbg !32
 // CHECK:STDOUT:   ret void, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CG.Main(i32 %n) #0 !dbg !34 {
+// CHECK:STDOUT: define i32 @_CG.Main(i32 %n) #1 !dbg !34 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Use__carbon_thunk.call = call i32 @_Z3Usei.carbon_thunk._(i32 %n), !dbg !40
 // CHECK:STDOUT:   ret i32 %Use__carbon_thunk.call, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z3Usei.carbon_thunk._(i32 noundef %n) #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z3Usei.carbon_thunk._(i32 noundef %n) #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %n.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
@@ -121,8 +133,8 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %4 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 69) #0
+// CHECK:STDOUT:   %4 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 69) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -141,7 +153,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CFailure.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !44 {
+// CHECK:STDOUT: define linkonce_odr void @_CFailure.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #1 !dbg !44 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !46
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !46
 // CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !46
@@ -154,7 +166,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSuccess.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr void @_CSuccess.Result.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #1 !dbg !48 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !50
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !50
 // CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !50
@@ -169,7 +181,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z3Usei(i32 noundef %n) #4 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %n.addr = alloca i32, align 4
@@ -177,7 +189,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !56
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r)
 // CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !56
-// CHECK:STDOUT:   %call = call i64 @_ZN6Carbon4MainL1FEi(i32 noundef %0)
+// CHECK:STDOUT:   %call = call i64 @"_CF.Main:cpp_callback"(i32 noundef %0)
 // CHECK:STDOUT:   store i64 %call, ptr %r, align 4
 // CHECK:STDOUT:   %disc = getelementptr inbounds nuw i8, ptr %r, i64 0
 // CHECK:STDOUT:   %1 = load i8, ptr %disc, align 4, !tbaa !58
@@ -206,13 +218,13 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #5 comdat {
-// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #1
 // CHECK:STDOUT:   call void @_ZSt9terminatev() #7
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
@@ -222,29 +234,17 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i64 @_ZN6Carbon4MainL1FEi(i32 noundef %0) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"struct.Carbon::expected", align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !56
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !56
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(8) %retval)
-// CHECK:STDOUT:   %2 = load i64, ptr %retval, align 4
-// CHECK:STDOUT:   ret i64 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #4 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #4 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #6 = { noreturn }
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }

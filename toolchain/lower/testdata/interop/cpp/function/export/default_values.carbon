@@ -102,14 +102,14 @@ void CallF() {
 // CHECK:STDOUT: define dso_local void @_Z5CallFv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = load i32, ptr @_C__carbon_default_value__CF.OtherFunction_0.Main, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_ZN6Carbon13OtherFunctionL1FEi(i32 noundef %0)
+// CHECK:STDOUT:   call void @"_CF.OtherFunction:cpp_callback"(i32 noundef %0)
 // CHECK:STDOUT:   %1 = load i32, ptr @_C__carbon_default_value__CF.FirstFunction_0.Main, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_ZN6Carbon13FirstFunctionL1FEi(i32 noundef %1)
+// CHECK:STDOUT:   call void @"_CF.FirstFunction:cpp_callback"(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon13OtherFunctionL1FEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: define internal void @"_CF.OtherFunction:cpp_callback"(i32 noundef %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3
@@ -119,7 +119,7 @@ void CallF() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZN6Carbon13FirstFunctionL1FEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: define internal void @"_CF.FirstFunction:cpp_callback"(i32 noundef %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3

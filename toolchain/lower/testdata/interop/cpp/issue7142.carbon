@@ -45,24 +45,14 @@ void f() {
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_ZN1S4VendEv() #0 comdat align 2 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef ptr @_ZN6Carbon4MainL3GetEv()
+// CHECK:STDOUT:   %call = call noundef ptr @"_CGet.Main:cpp_callback"()
 // CHECK:STDOUT:   %price = getelementptr inbounds nuw i8, ptr %call, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %price, align 4, !tbaa !20
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare ptr @_CGet.Main()
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #1 !dbg !12 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Get.call = call ptr @_CGet.Main(), !dbg !14
-// CHECK:STDOUT:   store ptr %Get.call, ptr %_, align 8, !dbg !14
-// CHECK:STDOUT:   ret void, !dbg !14
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef ptr @_ZN6Carbon4MainL3GetEv() #2 {
+// CHECK:STDOUT: define internal noundef ptr @"_CGet.Main:cpp_callback"() #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca ptr, align 8
 // CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %retval)
@@ -70,9 +60,19 @@ void f() {
 // CHECK:STDOUT:   ret ptr %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare ptr @_CGet.Main()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #2 !dbg !12 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %Get.call = call ptr @_CGet.Main(), !dbg !14
+// CHECK:STDOUT:   store ptr %Get.call, ptr %_, align 8, !dbg !14
+// CHECK:STDOUT:   ret void, !dbg !14
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!23, !24, !25, !26, !2, !3}

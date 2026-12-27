@@ -52,6 +52,7 @@ fn F(i: i32, wide: i64, narrow: i16, ptr: i32*, ref out: i32) -> i32 {
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:70> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'int')
 // CHECK:STDOUT: |     |   `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'int' <LValueToRValue>
 // CHECK:STDOUT: |     |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'int'
+// CHECK:STDOUT: |     |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CF.Main:cpp_callback"
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage

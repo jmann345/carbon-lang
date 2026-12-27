@@ -139,8 +139,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::Meters" = type { i32 }
 // CHECK:STDOUT: %"class.Carbon::Main::Feet" = type { i32 }
+// CHECK:STDOUT: %"class.Carbon::Main::Meters" = type { i32 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_Z7AddFeetv = comdat any
 // CHECK:STDOUT:
@@ -148,8 +148,21 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.str = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `AddFeet`; terminating\0A\00", align 1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i32 @"_CMake.Feet.Main:cpp_callback"(i32 noundef %0) #0 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Feet", align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Feet.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMake.Feet.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !29 {
+// CHECK:STDOUT: define void @_CMake.Feet.Main(ptr sret({ i32 }) %return, i32 %n) #1 !dbg !29 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8_47.2.value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !35
 // CHECK:STDOUT:   store i32 %n, ptr %.loc8_47.2.value, align 4, !dbg !35
@@ -157,7 +170,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_COp.Meters.Main:AddWith.d288aa3b7e8bad8d.Core"(ptr sret({ i32 }) %return, ptr %self, ptr %other) #0 !dbg !38 {
+// CHECK:STDOUT: define void @"_COp.Meters.Main:AddWith.d288aa3b7e8bad8d.Core"(ptr sret({ i32 }) %return, ptr %self, ptr %other) #1 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc14_28.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !45
 // CHECK:STDOUT:   %.loc14_28.2 = load i32, ptr %.loc14_28.1.value, align 4, !dbg !45
@@ -168,38 +181,51 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i32 @"_CMake.Meters.Main:cpp_callback"(i32 noundef %0) #0 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters", align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Meters.Main(ptr sret({ i32 }), i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !50 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !50 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %_), !dbg !53
 // CHECK:STDOUT:   ret void, !dbg !53
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Feet.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !55 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Feet.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !55 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Feet.Main(ptr %_1, i32 %_), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddWith.d288aa3b7e8bad8d.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !60 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddWith.d288aa3b7e8bad8d.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.Meters.Main:AddWith.d288aa3b7e8bad8d.Core"(ptr %_1, ptr %self, ptr %_), !dbg !65
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CRunFeet.Main() #0 !dbg !67 {
+// CHECK:STDOUT: define i32 @_CRunFeet.Main() #1 !dbg !67 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %AddFeet__carbon_thunk.call = call i32 @_Z7AddFeetv.carbon_thunk.(), !dbg !70
 // CHECK:STDOUT:   ret i32 %AddFeet__carbon_thunk.call, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z7AddFeetv.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z7AddFeetv.carbon_thunk.() #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
@@ -220,8 +246,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 73) #0
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 73) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -247,18 +273,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ref.tmp2 = alloca %"class.Carbon::Main::Feet", align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp1)
-// CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef 1)
+// CHECK:STDOUT:   %call = call i32 @"_CMake.Meters.Main:cpp_callback"(i32 noundef 1)
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %ref.tmp1, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp2)
-// CHECK:STDOUT:   %call3 = call i32 @_ZN6Carbon4Main4Feet4MakeEi(i32 noundef 2)
+// CHECK:STDOUT:   %call3 = call i32 @"_CMake.Feet.Main:cpp_callback"(i32 noundef 2)
 // CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %ref.tmp2, i64 0
 // CHECK:STDOUT:   store i32 %call3, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call5 = call i32 @_ZNK6Carbon4Main6MetersplERKNS0_4FeetE(ptr noundef nonnull align 4 dereferenceable(4) %ref.tmp1, ptr noundef nonnull align 4 dereferenceable(4) %ref.tmp2)
 // CHECK:STDOUT:   %coerce.dive6 = getelementptr inbounds nuw i8, ptr %ref.tmp, i64 0
 // CHECK:STDOUT:   store i32 %call5, ptr %coerce.dive6, align 4
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %ref.tmp, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !77
+// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp2)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp1)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
@@ -270,13 +296,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #4 comdat {
-// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #1
 // CHECK:STDOUT:   call void @_ZSt9terminatev() #7
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
@@ -287,20 +313,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %0) #2 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters", align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZNK6Carbon4Main6MetersplERKNS0_4FeetE(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) #2 align 2 {
+// CHECK:STDOUT: define internal i32 @_ZNK6Carbon4Main6MetersplERKNS0_4FeetE(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) #0 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters", align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -315,19 +328,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main4Feet4MakeEi(i32 noundef %0) #2 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Feet", align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Feet.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
@@ -335,9 +335,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.end.p0, { 2, 1, 0 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -400,9 +400,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !72 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !73 = !{!"omnipotent char", !72, i64 0}
 // CHECK:STDOUT: !74 = !{!"int", !73, i64 0}
-// CHECK:STDOUT: !75 = !{!"_ZTSN6Carbon4Main6MetersE", !74, i64 0}
-// CHECK:STDOUT: !77 = !{!75, !74, i64 0}
-// CHECK:STDOUT: !78 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !77 = !{!"_ZTSN6Carbon4Main6MetersE", !74, i64 0}
+// CHECK:STDOUT: !78 = !{!77, !74, i64 0}
 // CHECK:STDOUT: !79 = !{!"any pointer", !73, i64 0}
 // CHECK:STDOUT: !80 = !{!"p1 _ZTSN6Carbon4Main6MetersE", !79, i64 0}
 // CHECK:STDOUT: !81 = !{!80, !80, i64 0}
@@ -423,8 +423,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::Meters.6" = type { i32 }
 // CHECK:STDOUT: %"class.Carbon::Main::Yards" = type { i32 }
+// CHECK:STDOUT: %"class.Carbon::Main::Meters.6" = type { i32 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_Z8AddYardsv = comdat any
 // CHECK:STDOUT:
@@ -432,8 +432,21 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `AddYards`; terminating\0A\00", align 1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i32 @"_CMake.Yards.Main:cpp_callback"(i32 noundef %0) #0 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Yards", align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Yards.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMake.Yards.Main(ptr sret({ i32 }) %return, i32 %n) #0 !dbg !94 {
+// CHECK:STDOUT: define void @_CMake.Yards.Main(ptr sret({ i32 }) %return, i32 %n) #1 !dbg !94 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8_48.2.value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !100
 // CHECK:STDOUT:   store i32 %n, ptr %.loc8_48.2.value, align 4, !dbg !100
@@ -441,7 +454,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_COp.Meters.Main:AddWith.7a1eea552d30b374.Core"(ptr sret({ i32 }) %return, ptr %self, ptr %other) #0 !dbg !103 {
+// CHECK:STDOUT: define void @"_COp.Meters.Main:AddWith.7a1eea552d30b374.Core"(ptr sret({ i32 }) %return, ptr %self, ptr %other) #1 !dbg !103 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc13_28.1.value = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !110
 // CHECK:STDOUT:   %.loc13_28.2 = load i32, ptr %.loc13_28.1.value, align 4, !dbg !110
@@ -452,38 +465,51 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !113
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i32 @"_CMake.Meters.Main:cpp_callback"(i32 noundef %0) #0 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters.6", align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !75
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Meters.Main(ptr sret({ i32 }), i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !115 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !115 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Meters.Main(ptr %_1, i32 %_), !dbg !118
 // CHECK:STDOUT:   ret void, !dbg !118
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Yards.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !120 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Yards.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !120 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Yards.Main(ptr %_1, i32 %_), !dbg !123
 // CHECK:STDOUT:   ret void, !dbg !123
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddWith.7a1eea552d30b374.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !125 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddWith.7a1eea552d30b374.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !125 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.Meters.Main:AddWith.7a1eea552d30b374.Core"(ptr %_1, ptr %self, ptr %_), !dbg !130
 // CHECK:STDOUT:   ret void, !dbg !130
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CRunYards.Main() #0 !dbg !132 {
+// CHECK:STDOUT: define i32 @_CRunYards.Main() #1 !dbg !132 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %AddYards__carbon_thunk.call = call i32 @_Z8AddYardsv.carbon_thunk.(), !dbg !135
 // CHECK:STDOUT:   ret i32 %AddYards__carbon_thunk.call, !dbg !136
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z8AddYardsv.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z8AddYardsv.carbon_thunk.() #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
@@ -504,8 +530,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 74) #0
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 74) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -531,18 +557,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ref.tmp2 = alloca %"class.Carbon::Main::Yards", align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp1)
-// CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef 1)
+// CHECK:STDOUT:   %call = call i32 @"_CMake.Meters.Main:cpp_callback"(i32 noundef 1)
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %ref.tmp1, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp2)
-// CHECK:STDOUT:   %call3 = call i32 @_ZN6Carbon4Main5Yards4MakeEi(i32 noundef 2)
+// CHECK:STDOUT:   %call3 = call i32 @"_CMake.Yards.Main:cpp_callback"(i32 noundef 2)
 // CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %ref.tmp2, i64 0
 // CHECK:STDOUT:   store i32 %call3, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call5 = call i32 @_ZNK6Carbon4Main6MetersplERKNS0_5YardsE(ptr noundef nonnull align 4 dereferenceable(4) %ref.tmp1, ptr noundef nonnull align 4 dereferenceable(4) %ref.tmp2)
 // CHECK:STDOUT:   %coerce.dive6 = getelementptr inbounds nuw i8, ptr %ref.tmp, i64 0
 // CHECK:STDOUT:   store i32 %call5, ptr %coerce.dive6, align 4
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %ref.tmp, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !77
+// CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp2)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp1)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
@@ -554,13 +580,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #4 comdat {
-// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #1
 // CHECK:STDOUT:   call void @_ZSt9terminatev() #7
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
@@ -571,20 +597,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main6Meters4MakeEi(i32 noundef %0) #2 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters.6", align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Meters.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZNK6Carbon4Main6MetersplERKNS0_5YardsE(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) #2 align 2 {
+// CHECK:STDOUT: define internal i32 @_ZNK6Carbon4Main6MetersplERKNS0_5YardsE(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef nonnull align 4 dereferenceable(4) %0) #0 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Meters.6", align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -599,19 +612,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main5Yards4MakeEi(i32 noundef %0) #2 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Yards", align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !78
-// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Yards.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
@@ -619,9 +619,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.end.p0, { 2, 1, 0 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -650,9 +650,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !72 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !73 = !{!"omnipotent char", !72, i64 0}
 // CHECK:STDOUT: !74 = !{!"int", !73, i64 0}
-// CHECK:STDOUT: !75 = !{!"_ZTSN6Carbon4Main6MetersE", !74, i64 0}
-// CHECK:STDOUT: !77 = !{!75, !74, i64 0}
-// CHECK:STDOUT: !78 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !77 = !{!"_ZTSN6Carbon4Main6MetersE", !74, i64 0}
+// CHECK:STDOUT: !78 = !{!77, !74, i64 0}
 // CHECK:STDOUT: !79 = !{!"any pointer", !73, i64 0}
 // CHECK:STDOUT: !80 = !{!"p1 _ZTSN6Carbon4Main6MetersE", !79, i64 0}
 // CHECK:STDOUT: !81 = !{!80, !80, i64 0}
@@ -767,10 +767,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !78
+// CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !75
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !183
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !183
-// CHECK:STDOUT:   %1 = load i32, ptr %v.addr, align 4, !tbaa !78
+// CHECK:STDOUT:   %1 = load i32, ptr %v.addr, align 4, !tbaa !75
 // CHECK:STDOUT:   %call = invoke i32 @_Z9MakeOtheri(i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -927,9 +927,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.Other, align 4
 // CHECK:STDOUT:   %v.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !78
+// CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !75
 // CHECK:STDOUT:   %v1 = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %v.addr, align 4, !tbaa !78
+// CHECK:STDOUT:   %0 = load i32, ptr %v.addr, align 4, !tbaa !75
 // CHECK:STDOUT:   store i32 %0, ptr %v1, align 4, !tbaa !185
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive, align 4
@@ -1026,7 +1026,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !72 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !73 = !{!"omnipotent char", !72, i64 0}
 // CHECK:STDOUT: !74 = !{!"int", !73, i64 0}
-// CHECK:STDOUT: !78 = !{!74, !74, i64 0}
+// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
 // CHECK:STDOUT: !79 = !{!"any pointer", !73, i64 0}
 // CHECK:STDOUT: !84 = !{}
 // CHECK:STDOUT: !85 = !{i64 4}
@@ -1072,6 +1072,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !188 = !{!"p1 _ZTS3Num", !79, i64 0}
 // CHECK:STDOUT: !189 = !{!188, !188, i64 0}
 // CHECK:STDOUT: !191 = !{!"_ZTS3Num", !74, i64 0}
-// CHECK:STDOUT: !192 = !{i64 0, i64 4, !78}
+// CHECK:STDOUT: !192 = !{i64 0, i64 4, !75}
 // CHECK:STDOUT: !193 = !{!191, !74, i64 0}
 // CHECK:STDOUT:

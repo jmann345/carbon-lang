@@ -53,6 +53,7 @@ class C {};
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:16> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C')
 // CHECK:STDOUT: |     |   `-CXXConstructExpr {{0x[a-f0-9]+}} <col:16> 'Carbon::Main::C' 'void (C &&)'
 // CHECK:STDOUT: |     |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:16> 'Carbon::Main::C' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C'
+// CHECK:STDOUT: |     |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CMake.Main:cpp_callback"
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage

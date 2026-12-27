@@ -64,12 +64,12 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: ; Function Attrs: mustprogress ssp uwtable(sync)
 // CHECK:STDOUT: define noundef i32 @_Z1Gv() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEi(i32 noundef 1)
+// CHECK:STDOUT:   %call = call noundef i32 @"\01__CF.Main:cpp_callback"(i32 noundef 1)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind ssp uwtable(sync)
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEi(i32 noundef %0) #1 {
+// CHECK:STDOUT: define internal noundef i32 @"\01__CF.Main:cpp_callback"(i32 noundef %0) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4

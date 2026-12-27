@@ -100,20 +100,44 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `CallBool`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [80 x i8] c"carbon: C++ exception escaped into Carbon through `CallWithInt64`; terminating\0A\00", align 1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @"_CF:overload0.Main:cpp_callback"(i64 noundef %0) #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %.addr = alloca i64, align 8
+// CHECK:STDOUT:   store i64 %0, ptr %.addr, align 8, !tbaa !54
+// CHECK:STDOUT:   %1 = load i64, ptr %.addr, align 8, !tbaa !54
+// CHECK:STDOUT:   call void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i64 %x) #0 !dbg !19 {
+// CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i64 %x) #1 !dbg !19 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 1, !dbg !24
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @"_CF:overload1.Main:cpp_callback"(i1 noundef %0) #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %.addr = alloca i8, align 1
+// CHECK:STDOUT:   %storedv = zext i1 %0 to i8
+// CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !57
+// CHECK:STDOUT:   call void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_CF:overload1.Main"(i1 %b) #0 !dbg !26 {
+// CHECK:STDOUT: define i32 @"_CF:overload1.Main"(i1 %b) #1 !dbg !26 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 2, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %F.call = call i32 @"_CF:overload0.Main"(i64 %_), !dbg !36
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !36
@@ -121,7 +145,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7 = load i8, ptr %_, align 1, !dbg !41
 // CHECK:STDOUT:   %.loc72 = trunc i8 %.loc7 to i1, !dbg !41
@@ -131,7 +155,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !43 {
+// CHECK:STDOUT: define i32 @_CUse.Main() #1 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %F.call.loc16_29 = call i32 @"_CF:overload0.Main"(i64 7), !dbg !46
 // CHECK:STDOUT:   %F.call.loc16_39 = call i32 @"_CF:overload1.Main"(i1 true), !dbg !47
@@ -144,7 +168,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z8CallBoolv.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z8CallBoolv.carbon_thunk.() #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
@@ -165,8 +189,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 74) #0
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 74) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #5
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -185,7 +209,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z13CallWithInt64v.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z13CallWithInt64v.carbon_thunk.() #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
@@ -206,8 +230,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str.1, i64 noundef 79) #0
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str.1, i64 noundef 79) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #5
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -225,10 +249,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z8CallBoolv() #3 comdat {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEb(i1 noundef zeroext true)
+// CHECK:STDOUT:   %call = call noundef i32 @"_CF:overload1.Main:cpp_callback"(i1 noundef zeroext true)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -237,48 +261,24 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #4 comdat {
-// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #1
 // CHECK:STDOUT:   call void @_ZSt9terminatev() #6
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEb(i1 noundef %0) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca i32, align 4
-// CHECK:STDOUT:   %.addr = alloca i8, align 1
-// CHECK:STDOUT:   %storedv = zext i1 %0 to i8
-// CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !54
-// CHECK:STDOUT:   call void @"_CF:overload1:cpp_thunk.Main"(ptr noundef nonnull align 1 dereferenceable(1) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z13CallWithInt64v() #3 comdat {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEl(i64 noundef 7)
+// CHECK:STDOUT:   %call = call noundef i32 @"_CF:overload0.Main:cpp_callback"(i64 noundef 7)
 // CHECK:STDOUT:   ret i32 %call
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL1FEl(i64 noundef %0) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca i32, align 4
-// CHECK:STDOUT:   %.addr = alloca i64, align 8
-// CHECK:STDOUT:   store i64 %0, ptr %.addr, align 8, !tbaa !57
-// CHECK:STDOUT:   %1 = load i64, ptr %.addr, align 8, !tbaa !57
-// CHECK:STDOUT:   call void @"_CF:overload0:cpp_thunk.Main"(i64 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -288,10 +288,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: uselistorder ptr @__cxa_rethrow, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__clang_call_terminate, { 1, 0 }
 // CHECK:STDOUT:
-// CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
@@ -343,10 +343,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !50 = !DILocation(line: 16, column: 19, scope: !43)
 // CHECK:STDOUT: !51 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !52 = !{!"omnipotent char", !51, i64 0}
-// CHECK:STDOUT: !53 = !{!"bool", !52, i64 0}
+// CHECK:STDOUT: !53 = !{!"long", !52, i64 0}
 // CHECK:STDOUT: !54 = !{!53, !53, i64 0}
 // CHECK:STDOUT: !55 = !{!"int", !52, i64 0}
-// CHECK:STDOUT: !56 = !{!"long", !52, i64 0}
+// CHECK:STDOUT: !56 = !{!"bool", !52, i64 0}
 // CHECK:STDOUT: !57 = !{!56, !56, i64 0}
 // CHECK:STDOUT: !58 = !{i32 2, !"debugger-tuning", !"gdb"}
 // CHECK:STDOUT: !59 = !{i32 8, !"PIC Level", i32 2}
@@ -373,6 +373,18 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   ret i32 1, !dbg !75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @"_CPick:overload1.Main:cpp_callback"(i32 noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca i32, align 4
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !125
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !125
+// CHECK:STDOUT:   call void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CPick:overload1.Main"(i32 %x) #0 !dbg !77 {
 // CHECK:STDOUT: entry:
@@ -380,7 +392,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !84 {
+// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload0:cpp_thunk.Main"(i64 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !84 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload0.Main"(i64 %_), !dbg !87
 // CHECK:STDOUT:   store i32 %Pick.call, ptr %_1, align 4, !dbg !87
@@ -388,7 +400,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !89 {
+// CHECK:STDOUT: define linkonce_odr void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Pick.call = call i32 @"_CPick:overload1.Main"(i32 %_), !dbg !92
 // CHECK:STDOUT:   store i32 %Pick.call, ptr %_1, align 4, !dbg !92
@@ -406,7 +418,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z7FromCppi.carbon_thunk._(i32 noundef %v) #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z7FromCppi.carbon_thunk._(i32 noundef %v) #1 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.addr = alloca i32, align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
@@ -461,13 +473,13 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:   ret i32 %self, !dbg !123
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z7FromCppi(i32 noundef %v) #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %v, ptr %v.addr, align 4, !tbaa !125
 // CHECK:STDOUT:   %0 = load i32, ptr %v.addr, align 4, !tbaa !125
-// CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL4PickEi(i32 noundef %0)
+// CHECK:STDOUT:   %call = call noundef i32 @"_CPick:overload1.Main:cpp_callback"(i32 noundef %0)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -476,7 +488,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
@@ -489,22 +501,10 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZN6Carbon4MainL4PickEi(i32 noundef %0) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca i32, align 4
-// CHECK:STDOUT:   %.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !125
-// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !125
-// CHECK:STDOUT:   call void @"_CPick:overload1:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %2
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { noreturn }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
@@ -591,8 +591,18 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: @Acc.val.loc12_41 = internal constant { i32 } zeroinitializer
 // CHECK:STDOUT: @.str = private unnamed_addr constant [72 x i8] c"carbon: C++ exception escaped into Carbon through `Drive`; terminating\0A\00", align 1
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal i32 @"_CMake.Acc.Main:cpp_callback"() #0 align 2 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Acc", align 4
+// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive, align 4
+// CHECK:STDOUT:   ret i32 %0
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMake.Acc.Main(ptr sret({ i32 }) %return) #0 !dbg !134 {
+// CHECK:STDOUT: define void @_CMake.Acc.Main(ptr sret({ i32 }) %return) #1 !dbg !134 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc12_40.3.total = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !137
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Acc.val.loc12_41, i64 4, i1 false), !dbg !138
@@ -600,7 +610,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %x) #0 !dbg !139 {
+// CHECK:STDOUT: define void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %x) #1 !dbg !139 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc13_43.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !144
 // CHECK:STDOUT:   %.loc13_56.1.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !145
@@ -611,7 +621,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CAdd:overload1.Acc.Main"(ptr %self, i1 %flag) #0 !dbg !149 {
+// CHECK:STDOUT: define void @"_CAdd:overload1.Acc.Main"(ptr %self, i1 %flag) #1 !dbg !149 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   br i1 %flag, label %if.then, label %if.else, !dbg !155
 // CHECK:STDOUT:
@@ -628,7 +638,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CGet.Acc.Main(ptr %self) #0 !dbg !161 {
+// CHECK:STDOUT: define i32 @_CGet.Acc.Main(ptr %self) #1 !dbg !161 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_36.1.total = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !166
 // CHECK:STDOUT:   %.loc17_36.2 = load i32, ptr %.loc17_36.1.total, align 4, !dbg !166
@@ -636,21 +646,21 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !169 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !169 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMake.Acc.Main(ptr %_), !dbg !171
 // CHECK:STDOUT:   ret void, !dbg !171
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload0:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !173 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload0:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #2 !dbg !173 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CAdd:overload0.Acc.Main"(ptr %self, i32 %_), !dbg !176
 // CHECK:STDOUT:   ret void, !dbg !176
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload1:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 1 dereferenceable(1) %_) #1 !dbg !178 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload1:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 1 dereferenceable(1) %_) #2 !dbg !178 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc14 = load i8, ptr %_, align 1, !dbg !181
 // CHECK:STDOUT:   %.loc141 = trunc i8 %.loc14 to i1, !dbg !181
@@ -659,7 +669,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #1 !dbg !183 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !183 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Acc.Get.call = call i32 @_CGet.Acc.Main(ptr %self), !dbg !186
 // CHECK:STDOUT:   store i32 %Acc.Get.call, ptr %_, align 4, !dbg !186
@@ -667,14 +677,14 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !188 {
+// CHECK:STDOUT: define i32 @_CUse.Main() #1 !dbg !188 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Drive__carbon_thunk.call = call i32 @_Z5Drivev.carbon_thunk.(), !dbg !191
 // CHECK:STDOUT:   ret i32 %Drive__carbon_thunk.call, !dbg !192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z5Drivev.carbon_thunk.() #2 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: define internal noundef i32 @_Z5Drivev.carbon_thunk.() #0 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
@@ -695,8 +705,8 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: catch:                                            ; preds = %lpad
 // CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
-// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #0
-// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 71) #0
+// CHECK:STDOUT:   %3 = call ptr @__cxa_begin_catch(ptr %exn) #1
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 71) #1
 // CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
 // CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
 // CHECK:STDOUT:
@@ -722,7 +732,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a = alloca %"class.Carbon::Main::Acc", align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
-// CHECK:STDOUT:   %call = call i32 @_ZN6Carbon4Main3Acc4MakeEv()
+// CHECK:STDOUT:   %call = call i32 @"_CMake.Acc.Main:cpp_callback"()
 // CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %a, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @_ZNR6Carbon4Main3Acc3AddEi(ptr noundef nonnull align 4 dereferenceable(4) %a, i32 noundef 1)
@@ -737,13 +747,13 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #1
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @__cxa_rethrow()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #5 comdat {
-// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #1
 // CHECK:STDOUT:   call void @_ZSt9terminatev() #7
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
@@ -754,17 +764,7 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal i32 @_ZN6Carbon4Main3Acc4MakeEv() #2 align 2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::Acc", align 4
-// CHECK:STDOUT:   call void @"_CMake:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   ret i32 %0
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEi(ptr noundef nonnull align 4 dereferenceable(4) %this, i32 noundef %0) #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEi(ptr noundef nonnull align 4 dereferenceable(4) %this, i32 noundef %0) #0 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
@@ -777,20 +777,20 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEb(ptr noundef nonnull align 4 dereferenceable(4) %this, i1 noundef %0) #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main3Acc3AddEb(ptr noundef nonnull align 4 dereferenceable(4) %this, i1 noundef %0) #0 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca i8, align 1
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !196
 // CHECK:STDOUT:   %storedv = zext i1 %0 to i8
-// CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !54
+// CHECK:STDOUT:   store i8 %storedv, ptr %.addr, align 1, !tbaa !57
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_CAdd:overload1:cpp_thunk.Acc.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 1 dereferenceable(1) %.addr)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main3Acc3GetEv(ptr noundef nonnull align 4 dereferenceable(4) %this) #2 align 2 {
+// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main3Acc3GetEv(ptr noundef nonnull align 4 dereferenceable(4) %this) #0 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -804,9 +804,9 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
-// CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #4 = { inlinehint mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -829,9 +829,9 @@ fn Use() -> i32 { return Cpp.Drive(); }
 // CHECK:STDOUT: !18 = !DISubroutineType(types: !17)
 // CHECK:STDOUT: !51 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !52 = !{!"omnipotent char", !51, i64 0}
-// CHECK:STDOUT: !53 = !{!"bool", !52, i64 0}
-// CHECK:STDOUT: !54 = !{!53, !53, i64 0}
 // CHECK:STDOUT: !55 = !{!"int", !52, i64 0}
+// CHECK:STDOUT: !56 = !{!"bool", !52, i64 0}
+// CHECK:STDOUT: !57 = !{!56, !56, i64 0}
 // CHECK:STDOUT: !58 = !{i32 2, !"debugger-tuning", !"gdb"}
 // CHECK:STDOUT: !59 = !{i32 8, !"PIC Level", i32 2}
 // CHECK:STDOUT: !60 = !{i32 7, !"PIE Level", i32 2}

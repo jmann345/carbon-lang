@@ -48,6 +48,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |   | | `-ReturnStmt {{0x[a-f0-9]+}} <col:37> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'int')
 // CHECK:STDOUT: |   | |   `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:37> 'int' <LValueToRValue>
 // CHECK:STDOUT: |   | |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:37> 'int' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'int'
+// CHECK:STDOUT: |   | |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CF:overload0.Main:cpp_callback"
 // CHECK:STDOUT: |   | |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |   | `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |   `-FunctionDecl {{0x[a-f0-9]+}} <line:108:38> col:38 used F 'int (bool)' inline internal-linkage
@@ -65,6 +66,7 @@ overload fn F(unused x: i64) -> i32 { return 1; }
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:38> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'int')
 // CHECK:STDOUT: |     |   `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:38> 'int' <LValueToRValue>
 // CHECK:STDOUT: |     |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:38> 'int' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'int'
+// CHECK:STDOUT: |     |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CF:overload1.Main:cpp_callback"
 // CHECK:STDOUT: |     |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |-NamespaceDecl {{0x[a-f0-9]+}} <<invalid sloc>> <invalid sloc> referenced Carbon external-linkage
@@ -174,6 +176,7 @@ class Acc {
 // CHECK:STDOUT: |     | | `-ReturnStmt {{0x[a-f0-9]+}} <col:20> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::Acc')
 // CHECK:STDOUT: |     | |   `-CXXConstructExpr {{0x[a-f0-9]+}} <col:20> 'Carbon::Main::Acc' 'void (Acc &&)'
 // CHECK:STDOUT: |     | |     `-DeclRefExpr {{0x[a-f0-9]+}} <col:20> 'Carbon::Main::Acc' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::Acc'
+// CHECK:STDOUT: |     | |-AsmLabelAttr {{0x[a-f0-9]+}} <<invalid sloc>> "_CMake.Acc.Main:cpp_callback"
 // CHECK:STDOUT: |     | |-AlwaysInlineAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit always_inline
 // CHECK:STDOUT: |     | `-InternalLinkageAttr {{0x[a-f0-9]+}} <<invalid sloc>> Implicit
 // CHECK:STDOUT: |     |-CXXConstructorDecl {{0x[a-f0-9]+}} <line:6:11> col:11 implicit Acc 'void ()' inline default trivial noexcept-unevaluated {{0x[a-f0-9]+}} external-linkage

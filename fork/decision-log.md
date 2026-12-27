@@ -1072,3 +1072,16 @@ deliberations are archived in git history at commit `cb7821735`.
     tested for a C++ class completed after a query chose a Carbon `impl`.
 -   Prune when upstream implements the type-structure TODO in
     `LookupCppImpl`: adopt its order and its test.
+
+### F-069: The impl of `Core.Iterate` for `array(T, N)` is `final` (2026-12-27)
+
+-   Decision: `core/prelude/iterate.carbon` declares the impl
+    `array(T, N) as Iterate` `final`, as this fork already does for the
+    `Slice(T)` impl, so that impl lookup in a generic body applies its
+    `where .ElementType = T` and a loop over an `array(i32, N)` with a
+    symbolic `N` gets `i32` (conformance generics/for_over_generic_array).
+    Upstream at `428a0800c` declares it without `final`.
+-   Cost: no library can specialize `Iterate` for an array type, such as
+    `array(MyType, 3)`; no accepted proposal asks for that.
+-   Prune when upstream applies an impl's rewrites in a symbolic query
+    without `final`, or makes the impl `final` itself.

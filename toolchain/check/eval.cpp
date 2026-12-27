@@ -68,16 +68,12 @@ struct SpecificEvalInfo {
   llvm::ArrayRef<SemIR::InstId> values;
 };
 
-// Address identity is lost when equal temporary initializers are interned.
-// Record the path taken to a returned reference, before reducing it to its
-// constant value. These IDs belong to a single evaluation, never to constants.
-// Replaying the path assumes each instruction has one value per evaluation.
-// An evaluator that supports mutation would need to track individual uses.
+// Record the path to a returned reference before interning loses its address.
+// These IDs belong to one evaluation. Mutation would require per-use values.
 struct CallTrace {
   SemIR::SpecificId specific_id = SemIR::SpecificId::None;
   SemIR::InstId return_id = SemIR::InstId::None;
-  // Keep the evaluated values for parts of an aggregate that carry no
-  // reference, such as the second field in `(&self, n + 1)`.
+  // Values of folded operands, such as the second field of `(&self, n + 1)`.
   Map<SemIR::InstId, SemIR::ConstantId> locals;
   Map<SemIR::InstId, SemIR::InstId> block_args;
   Map<SemIR::InstId, std::unique_ptr<CallTrace>> calls;
@@ -3360,12 +3356,11 @@ namespace {
 // be shared or imported, so the caller's storage must stay out of it.
 class ProjectCallResult final : public SubstInstCallbacks {
  public:
-  ProjectCallResult(Context* context, SemIR::InstId call_id, SemIR::Call call,
-                    CallTrace* trace, PendingBlock* block,
-                    ProjectCallResult* parent = nullptr)
-      : SubstInstCallbacks(context),
+  ProjectCallResult(SemIR::InstId call_id, SemIR::Call call, CallTrace* trace,
+                    PendingBlock* block, ProjectCallResult* parent = nullptr)
+      : SubstInstCallbacks(&block->context()),
         call_id_(call_id),
-        args_(context->inst_blocks().Get(call.args_id)),
+        args_(context().inst_blocks().Get(call.args_id)),
         trace_(trace),
         block_(block),
         parent_(parent) {}
@@ -3398,7 +3393,8 @@ class ProjectCallResult final : public SubstInstCallbacks {
     if (failed_) {
       return FullySubstituted;
     }
-    auto inst = context().insts().Get(id);
+    const auto& ir = context().sem_ir();
+    auto inst = ir.insts().Get(id);
     while (true) {
       if (auto projected = projected_.Lookup(id)) {
         id = projected.value();
@@ -3423,7 +3419,7 @@ class ProjectCallResult final : public SubstInstCallbacks {
       } else {
         break;
       }
-      inst = context().insts().Get(id);
+      inst = ir.insts().Get(id);
     }
     // Use the actual argument even for a parameter of symbolic type. In
     // particular the caller owns the storage denoted by an out parameter.
@@ -3454,8 +3450,7 @@ class ProjectCallResult final : public SubstInstCallbacks {
           nested && nested.value()->valid &&
           nested.value()->return_id.has_value()) {
         auto* trace = nested.value().get();
-        ProjectCallResult child(&context(), call_id_, *call, trace, block_,
-                                this);
+        ProjectCallResult child(call_id_, *call, trace, block_, this);
         auto projected = SubstInst(context(), trace->return_id, child);
         failed_ |= child.failed_;
         projected_.Insert(id, projected);
@@ -3463,7 +3458,6 @@ class ProjectCallResult final : public SubstInstCallbacks {
         return FullySubstituted;
       }
       // A symbolic Copy.Op can select a primitive copy in this specific.
-      const auto& ir = context().sem_ir();
       auto callee_id = GetValue(call->callee_id);
       auto callee = SemIR::GetCallee(
           ir, callee_id.has_value() ? callee_id : call->callee_id);
@@ -3488,8 +3482,17 @@ class ProjectCallResult final : public SubstInstCallbacks {
     }
     auto value_id = GetValue(id);
     if (!value_id.has_value() || value_id == SemIR::ErrorInst::InstId ||
-        SemIR::RefersToTemporary(context().sem_ir(), value_id)) {
+        SemIR::RefersToTemporary(ir, value_id)) {
       failed_ = true;
+    } else if (inst.Is<SemIR::Call>()) {
+      // A folded call still initializes its slot in the enclosing aggregate.
+      auto [_, dest] = SemIR::FindStorageArgForInitializerInSpecific(
+          ir, id, ir, trace_->specific_id);
+      id = dest.has_value()
+               ? Rebuild(id, SemIR::InPlaceInit{.type_id = inst.type_id(),
+                                                .src_id = value_id,
+                                                .dest_id = dest})
+               : value_id;
     } else {
       id = value_id;
     }
@@ -3504,8 +3507,7 @@ class ProjectCallResult final : public SubstInstCallbacks {
     if (failed_) {
       return id;
     }
-    // InstStore::Get returns an unattached type. Ask for the type of
-    // the original instruction in the specific that executed this call.
+    // Recover the type in the specific that executed this call.
     auto type_id = SemIR::GetTypeOfInstInSpecific(context().sem_ir(),
                                                   trace_->specific_id, id);
     if (!type_id.is_concrete() || type_id == SemIR::ErrorInst::TypeId) {
@@ -3515,18 +3517,13 @@ class ProjectCallResult final : public SubstInstCallbacks {
     inst.SetType(type_id);
     // Destinations are not value operands. Redirect the initializations to the
     // return slot in the caller, including the slots for nested elements.
-    if (auto init = inst.TryAs<SemIR::AnyAggregateInit>();
-        init && init->dest_id.has_value()) {
-      init->dest_id = SubstInst(context(), SemIR::InstId(init->dest_id), *this);
-      inst = *init;
-    } else if (auto in_place = inst.TryAs<SemIR::InPlaceInit>();
-               in_place && in_place->dest_id.has_value()) {
-      in_place->dest_id =
-          SubstInst(context(), SemIR::InstId(in_place->dest_id), *this);
-      inst = *in_place;
-    }
-    if (failed_) {
-      return id;
+    if (auto dest = inst.arg1_and_kind().TryAs<SemIR::DestInstId>();
+        dest && dest->has_value()) {
+      auto dest_id = SubstInst(context(), *dest, *this);
+      if (failed_) {
+        return id;
+      }
+      inst.SetArgs(inst.arg0(), SemIR::ToRaw(dest_id));
     }
     auto projected_id = AddInstInNoBlock(
         context(), SemIR::LocIdAndInst::RuntimeVerified(
@@ -3570,7 +3567,7 @@ auto TryEvalNewCall(Context& context, SemIR::InstId inst_id, SemIR::Call call)
       SemIR::RefersToTemporary(context.sem_ir(),
                                context.constant_values().GetInstId(const_id))) {
     PendingBlock block(&context);
-    ProjectCallResult projection(&context, inst_id, call, &*trace, &block);
+    ProjectCallResult projection(inst_id, call, &*trace, &block);
     return {const_id, projection.TryBuild(const_id)};
   }
   return {const_id, std::nullopt};

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes if a checked generic calls an `eval fn` of an interface that returns a class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

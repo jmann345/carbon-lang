@@ -807,10 +807,9 @@ auto BuildMatchCaseUsefulnessKey(
   // scrutinee type, threaded down so struct positions can normalize to the
   // SCRUTINEE's field set (never the pattern's own subset type) and tuple
   // positions can hand their elements' scrutinee types on. An alternative's
-  // payload slot takes the scrutinee type that its own pattern expects, which
-  // is the payload element's type, since a payload element can be a tuple or
-  // a struct (`IsInSliceChoicePayloadType`); the typed cases treat a missing
-  // type as a defensive nullopt.
+  // payload slot takes the alternative's payload element type, since a
+  // payload element can be a tuple or a struct (`IsInSliceChoicePayloadType`);
+  // the typed cases treat a missing type as a defensive nullopt.
   struct KeyPosition {
     SemIR::InstId inst_id;
     SemIR::TypeId scrutinee_type_id;
@@ -838,14 +837,30 @@ auto BuildMatchCaseUsefulnessKey(
       }
       auto element_ids = context.inst_blocks().Get(
           context.insts().GetAs<SemIR::TuplePattern>(pattern_id).elements_id);
+      // Each slot's scrutinee type is the alternative's payload element type
+      // in the scrutinee's specific, so that a struct pattern in a slot
+      // normalizes to the payload's field set, whatever its own order.
+      auto payload_info = GetChoicePayloadInfo(
+          context, scrutinee_type_id, alternative->payload_field_index);
+      if (!payload_info) {
+        return std::nullopt;
+      }
+      auto payload_type_inst_ids = context.inst_blocks().Get(
+          context.types()
+              .GetAs<SemIR::TupleType>(payload_info->payload_tuple_type_id)
+              .type_elements_id);
+      if (payload_type_inst_ids.size() != element_ids.size()) {
+        return std::nullopt;
+      }
       key.push_back({.kind = Node::Kind::Alternative,
                      .index = alternative->index,
                      .arity = static_cast<int32_t>(element_ids.size())});
-      for (auto element_id : llvm::reverse(element_ids)) {
+      for (auto [element_id, type_inst_id] :
+           llvm::reverse(llvm::zip_equal(element_ids, payload_type_inst_ids))) {
         worklist.push_back(
             {.inst_id = element_id,
-             .scrutinee_type_id = SemIR::ExtractExpectedScrutineeType(
-                 context.sem_ir(), context.insts().Get(element_id).type_id())});
+             .scrutinee_type_id =
+                 context.types().GetTypeIdForTypeInstId(type_inst_id)});
       }
     } else {
       key.push_back(

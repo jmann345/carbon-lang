@@ -514,41 +514,45 @@ auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool {
 
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool {
-  auto adapted_type_id = context.types().GetTransitiveAdaptedType(
-      context.types().GetUnqualifiedType(type_id));
-  auto inst = context.types().GetAsInst(adapted_type_id);
-  if (auto tuple_type = inst.TryAs<SemIR::TupleType>()) {
-    // A tuple of admitted types is trivially copyable and destructible too.
-    // The zero-sized empty tuple `()` adds nothing to the payload region, and
-    // is what `Try`'s unit break type (`Core.ControlFlow(T, ())`) and
-    // `Core.Result((), E)` spell. This is the one predicate all three sites of
-    // the choice payload rule consult — the definition path
-    // (handle_choice.cpp) and the per-specific evaluation hook's pre-filter
-    // and post-completion checks (eval_inst.cpp) — so no site special-cases
-    // it.
-    return llvm::all_of(
-        context.inst_blocks().Get(tuple_type->type_elements_id),
-        [&](SemIR::InstId element_id) {
-          return IsInSliceChoicePayloadType(
-              context, context.types().GetTypeIdForTypeInstId(element_id));
-        });
+  // A tuple or struct of admitted types is trivially copyable and destructible
+  // too, so the walk expands aggregates into their element types and checks
+  // each leaf. The zero-sized empty tuple `()` has no leaves; it is what
+  // `Try`'s unit break type (`Core.ControlFlow(T, ())`) and
+  // `Core.Result((), E)` spell. This is the one predicate all three sites of
+  // the choice payload rule consult — the definition path (handle_choice.cpp)
+  // and the per-specific evaluation hook's pre-filter and post-completion
+  // checks (eval_inst.cpp) — so no site special-cases it.
+  llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
+  while (!worklist.empty()) {
+    auto leaf_type_id = worklist.pop_back_val();
+    auto adapted_type_id = context.types().GetTransitiveAdaptedType(
+        context.types().GetUnqualifiedType(leaf_type_id));
+    auto inst = context.types().GetAsInst(adapted_type_id);
+    if (auto tuple_type = inst.TryAs<SemIR::TupleType>()) {
+      for (auto element_id :
+           context.inst_blocks().Get(tuple_type->type_elements_id)) {
+        worklist.push_back(context.types().GetTypeIdForTypeInstId(element_id));
+      }
+      continue;
+    }
+    if (auto struct_type = inst.TryAs<SemIR::StructType>()) {
+      for (const auto& field :
+           context.struct_type_fields().Get(struct_type->fields_id)) {
+        worklist.push_back(
+            context.types().GetTypeIdForTypeInstId(field.type_inst_id));
+      }
+      continue;
+    }
+    if (IsPayloadFreeChoice(context, adapted_type_id)) {
+      continue;
+    }
+    if (!inst.Is<SemIR::IntType>() && !inst.Is<SemIR::FloatType>() &&
+        !inst.Is<SemIR::BoolType>() && !inst.Is<SemIR::PointerType>() &&
+        !IsCoreOptionalOfPointer(context, leaf_type_id)) {
+      return false;
+    }
   }
-  if (auto struct_type = inst.TryAs<SemIR::StructType>()) {
-    // So is a struct of admitted types.
-    return llvm::all_of(
-        context.struct_type_fields().Get(struct_type->fields_id),
-        [&](const SemIR::StructTypeField& field) {
-          return IsInSliceChoicePayloadType(
-              context,
-              context.types().GetTypeIdForTypeInstId(field.type_inst_id));
-        });
-  }
-  if (IsPayloadFreeChoice(context, adapted_type_id)) {
-    return true;
-  }
-  return inst.Is<SemIR::IntType>() || inst.Is<SemIR::FloatType>() ||
-         inst.Is<SemIR::BoolType>() || inst.Is<SemIR::PointerType>() ||
-         IsCoreOptionalOfPointer(context, type_id);
+  return true;
 }
 
 }  // namespace Carbon::Check

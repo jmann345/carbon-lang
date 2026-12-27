@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: OUTPUT-MISMATCH in a generic function, a variable that starts from a value of a struct type naming a parameter is copied field by field, also when an `impl` of `Core.Copy` matches the struct type of the specific
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   777

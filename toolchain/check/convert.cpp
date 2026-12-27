@@ -2721,7 +2721,10 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
   // an `impl` of `Core.Copy` that the program declares for the type copies it,
   // that `impl` is more specific than the field-wise copy below, so it is used
   // (docs/design/generics/details.md, "Lookup resolution and specialization").
-  // A struct or tuple literal makes a new value and copies nothing.
+  // For a symbolic type, the `impl` is chosen for each specific, so the copy
+  // calls `Core.Copy.Op`, which is the field-wise copy in a specific that no
+  // such `impl` matches. A struct or tuple literal makes a new value and copies
+  // nothing.
   if (value_type_id == target.type_id && target.is_initializer() &&
       !sem_ir.insts().IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
           value_id)) {
@@ -2729,7 +2732,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     if ((category == SemIR::ExprCategory::Value ||
          category == SemIR::ExprCategory::DurableRef ||
          category == SemIR::ExprCategory::EphemeralRef) &&
-        IsAggregateCopiedByUserImpl(context, loc_id, value_type_id)) {
+        IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
       auto copy_id = PerformCopy(context, loc_id, value_id, target);
       // An ill-formed `Op` was diagnosed at the `impl`.
       if (sem_ir.insts().Get(copy_id).type_id() != target.type_id) {

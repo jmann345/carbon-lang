@@ -1502,6 +1502,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %IntOrFloat: type = class_type @IntOrFloat [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: Core.IntLiteral} [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.a = struct_value (%int_1.5b8) [concrete]
@@ -1554,6 +1555,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %IntOrFloat = call imports.%operator_Equal__carbon_thunk.decl(%u.ref, %addr)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_14.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_14.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- enum_is_assigned_directly.carbon = $enum_is_assigned_directly
 // CHECK:STDOUT:
@@ -2624,6 +2629,7 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %tuple.type.d91: type = tuple_type (%C, %i32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %C.C.type: type = fn_type @C.C [concrete]
 // CHECK:STDOUT:   %C.C: %C.C.type = struct_value () [concrete]
@@ -2751,6 +2757,10 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   finish_assign %h.ref, %.loc22_5.2
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_12.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_12.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- carbon_class_seen_by_cpp_is_assigned_directly.carbon = $carbon_class_seen_by_cpp_is_assigned_directly
 // CHECK:STDOUT:

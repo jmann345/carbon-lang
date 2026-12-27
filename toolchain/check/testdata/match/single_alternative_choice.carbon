@@ -295,6 +295,7 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.8b8: type = custom_layout_type {size=4, align=4, .Only@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.fe5: type = struct_type {.discriminant: %empty_tuple.type, .payload: %.8b8} [concrete]
@@ -448,6 +449,10 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %.loc4_16.8: init %OneShot to %return.param = class_init (%.loc4_16.3, %.loc4_16.7)
 // CHECK:STDOUT:   return %.loc4_16.8 to %return.param
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_16.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_16.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Get(%o.param: %OneShot) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:

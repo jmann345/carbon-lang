@@ -1095,6 +1095,10 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_21.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_21.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%T.67db0b.1) {
 // CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt.a4c109.1
 // CHECK:STDOUT:   %T.loc8_16.1 => constants.%T.67db0b.1

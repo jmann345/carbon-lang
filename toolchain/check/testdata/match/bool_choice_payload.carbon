@@ -277,6 +277,8 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT:   return %.loc24_13.8 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%w.param: %Wrap) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %w.ref: %Wrap = name_ref w, %w

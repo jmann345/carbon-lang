@@ -690,10 +690,9 @@ static auto CheckCompleteUnionType(
   }
 
   // Every field must be trivially destructible and trivially copyable
-  // (docs/design/unions.md, "Field rules in 0.1"): the destructible half is
-  // `IsTriviallyDestructible`, the copyable half rejects any `Core.Copy` impl
-  // declared outside package `Core` anywhere in the field's type. All
-  // offending fields are reported.
+  // (docs/design/unions.md, "Field rules in 0.1"). For the copy check, impl
+  // lookup for each class type in the field decides whether its `Core.Copy`
+  // impl is declared outside package `Core`. Report all offending fields.
   bool has_error = false;
   auto size = SemIR::ObjectSize::Zero();
   auto align = SemIR::ObjectSize::Bytes(1);

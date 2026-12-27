@@ -1149,13 +1149,20 @@ static auto IsDestroyedByImpl(Context& context, SemIR::LocId loc_id,
            .has_value()) {
     return false;
   }
+  auto type_id =
+      GetClassType(context, class_type.class_id, class_type.specific_id);
+  if (context.classes().Get(class_type.class_id).inheritance_kind ==
+      SemIR::Class::InheritanceKind::Abstract) {
+    // An abstract base has no destroy format as a complete object. Its
+    // subobjects are already in the walk, so only its own impl matters.
+    return BaseHasOwnDestroyImpl(context, loc_id, type_id);
+  }
   auto witness_context =
       DestroyFormatWitnessContext::PrepareForLookup(context, loc_id);
   if (!witness_context) {
     return true;
   }
-  auto type_inst_id = context.types().GetTypeInstId(
-      GetClassType(context, class_type.class_id, class_type.specific_id));
+  auto type_inst_id = context.types().GetTypeInstId(type_id);
   auto format = witness_context->GetDestroyFormatForOneType(context, loc_id,
                                                             type_inst_id);
   if (format == DestroyFormat::Trivial) {

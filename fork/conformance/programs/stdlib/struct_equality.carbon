@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: COMPILE-FAIL struct types have no `==`
 // EXPECT-EXIT: 10
 //
 // Two values of a struct type are equal when all their fields are

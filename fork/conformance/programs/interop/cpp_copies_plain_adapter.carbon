@@ -42,10 +42,22 @@ struct NoDefault {
 class Data { var a: i64; var n: i32; }
 base class Base { var a: i64; }
 class Derived { extend base: Base; var n: i32; }
+// Neither abstract base has a destructor of its own. The derived class can
+// be copied as bytes whether or not the base has a virtual method.
+abstract class Root { var a: i64; }
+class Leaf { extend base: Root; var n: i32; }
+abstract class Shape { abstract fn Area(self) -> i32; }
+class Square {
+  extend base: Shape;
+  var side: i32;
+  override fn Area(self) -> i32 { return self.side * self.side; }
+}
 choice Choice { None, Some(n: i32) }
 
 class OfData { adapt Data; }
 class OfDerived { adapt Derived; }
+class OfLeaf { adapt Leaf; }
+class OfSquare { adapt Square; }
 class OfInt { adapt i32; }
 class OfTuple { adapt (i64, i32); }
 class OfStruct { adapt {.a: f32, .n: i32}; }
@@ -63,6 +75,14 @@ fn OfDerivedMake(n: i32) -> OfDerived {
   return ({.base = {.a = 1}, .n = n} as Derived) as OfDerived;
 }
 fn OfDerivedGet(p: OfDerived*) -> i32 { return (*p as Derived).n; }
+fn OfLeafMake(n: i32) -> OfLeaf {
+  return ({.base = {.a = 1}, .n = n} as Leaf) as OfLeaf;
+}
+fn OfLeafGet(p: OfLeaf*) -> i32 { return (*p as Leaf).n; }
+fn OfSquareMake(n: i32) -> OfSquare {
+  return ({.base = {}, .side = n} as Square) as OfSquare;
+}
+fn OfSquareGet(p: OfSquare*) -> i32 { return (*p as Square).side; }
 fn OfIntMake(n: i32) -> OfInt { return (n + 0) as OfInt; }
 fn OfIntGet(p: OfInt*) -> i32 { return *p as i32; }
 fn OfTupleMake(n: i32) -> OfTuple {
@@ -147,6 +167,8 @@ int CountWrong(T (*make)(int), int (*get)(T*)) {
   inline int Wrong##T() { return CountWrong(Carbon::T##Make, Carbon::T##Get); }
 WRONG(OfData)
 WRONG(OfDerived)
+WRONG(OfLeaf)
+WRONG(OfSquare)
 WRONG(OfInt)
 WRONG(OfTuple)
 WRONG(OfStruct)
@@ -155,6 +177,14 @@ WRONG(OfCpp)
 WRONG(OfAdapter)
 WRONG(OfChoice)
 WRONG(Generic)
+
+inline int CheckAbstractBases() {
+  if (__is_empty(Carbon::OfLeaf) || sizeof(Carbon::OfLeaf) != 16 ||
+      __is_empty(Carbon::OfSquare)) {
+    return 1;
+  }
+  return WrongOfLeaf() + WrongOfSquare();
+}
 
 inline int DeriveFromAdapter() {
   struct CppDerived : Carbon::OfDataBase { signed char next = 42; };
@@ -192,5 +222,5 @@ fn Run() -> i32 {
   Core.Print(Cpp.ThroughAtomic());
   var tuple: OfTuple = Cpp.Return(OfTupleMake(7));
   Core.Print(OfTupleGet(&tuple));
-  return 0;
+  return Cpp.CheckAbstractBases();
 }

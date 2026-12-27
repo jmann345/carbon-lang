@@ -199,7 +199,9 @@ static auto PrepareResultArg(Context& context, SemIR::InstId arg_id)
     const auto& class_info = context.classes().Get(class_type->class_id);
     if (!SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type)
              .is_valid() &&
-        !IsTriviallyCopyableForExport(context, class_info, *class_type)) {
+        !IsTriviallyCopyableForExport(context,
+                                      SemIR::LocId(class_info.first_decl_id()),
+                                      class_info, *class_type)) {
       return {};
     }
   }

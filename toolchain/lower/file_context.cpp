@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "clang/AST/BaseSubobject.h"
+#include "clang/AST/DeclCXX.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
@@ -540,6 +541,24 @@ auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
   CARBON_CHECK(function_address);
 
   return function_address;
+}
+
+auto FileContext::GetCppFunctionPointer(SemIR::FunctionId function_id)
+    -> llvm::Function* {
+  // Use the declaration whose type `ExportFunctionToCppPointerConversion`
+  // checked. For a Carbon function this is the C++ entry point. For example,
+  // it can return a struct in registers that Carbon returns through a pointer.
+  const auto& function = sem_ir().functions().Get(function_id);
+  const auto* decl = sem_ir().clang_decls().Lookup(function.first_decl_id());
+  CARBON_CHECK(decl, "Missing C++ declaration for {0}", function_id);
+  auto* cpp_function = decl->decl()->getAsFunction();
+  if (auto* method = dyn_cast<clang::CXXMethodDecl>(cpp_function);
+      method && method->isInstance()) {
+    // TODO: A member pointer can also encode a `this` adjustment or a virtual
+    // slot. Keep its existing lowering until we support that representation.
+    return GetFunction(function_id);
+  }
+  return HandleReferencedCppFunction(cpp_function);
 }
 
 auto FileContext::GetCppThunkLLVMFunction(

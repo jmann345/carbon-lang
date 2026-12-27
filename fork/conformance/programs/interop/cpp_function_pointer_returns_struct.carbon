@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: RUN-FAIL a Carbon function that returns a C++ struct crashes when C++ calls it through a function pointer
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   57

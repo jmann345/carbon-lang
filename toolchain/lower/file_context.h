@@ -96,6 +96,10 @@ class FileContext {
     return function_info ? function_info->llvm_function : nullptr;
   }
 
+  // Returns the address to use when converting a function to a C++ function
+  // pointer. This may differ from the target of a direct Carbon call.
+  auto GetCppFunctionPointer(SemIR::FunctionId function_id) -> llvm::Function*;
+
   // Returns the FunctionInfo for the given function in the given specific, if
   // it has already been computed.
   auto GetFunctionInfo(SemIR::FunctionId function_id,

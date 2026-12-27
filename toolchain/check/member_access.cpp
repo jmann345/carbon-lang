@@ -311,18 +311,15 @@ static auto AccessMemberOfImplWitnessForType(
 }
 
 // Looks up the associated entity by name and accesses it through the selected
-// witness. A missing member is only an error when the caller requires it.
+// witness. Returns `None` if the interface is incomplete or the member is
+// missing.
 static auto AccessNamedMemberOfImplWitness(
     Context& context, SemIR::LocId loc_id, SemIR::TypeInstId type_inst_id,
     SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id,
-    SemIR::NameId name_id, bool required) -> SemIR::InstId {
+    SemIR::NameId name_id) -> SemIR::InstId {
   const auto& interface =
       context.interfaces().Get(specific_interface.interface_id);
   if (!interface.is_complete()) {
-    if (required) {
-      context.TODO(loc_id, "incomplete interface for generated witness method");
-      return SemIR::ErrorInst::InstId;
-    }
     return SemIR::InstId::None;
   }
 
@@ -330,10 +327,6 @@ static auto AccessNamedMemberOfImplWitness(
       context, loc_id, name_id, interface.scope_with_self_id,
       context.name_scopes().Get(interface.scope_with_self_id));
   if (!lookup_result.is_found()) {
-    if (required) {
-      context.TODO(loc_id, "missing operation for generated witness method");
-      return SemIR::ErrorInst::InstId;
-    }
     return SemIR::InstId::None;
   }
 
@@ -357,7 +350,7 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
 
   auto member_id = AccessNamedMemberOfImplWitness(
       context, loc_id, type_inst_id, specific_interface, witness_id,
-      assoc_fn_name_id, /*required=*/false);
+      assoc_fn_name_id);
   if (!member_id.has_value()) {
     return SemIR::FunctionId::None;
   }
@@ -788,7 +781,17 @@ auto BindSelectedWitnessMethod(Context& context, SemIR::LocId loc_id,
   auto type_id = context.insts().Get(object_id).type_id();
   auto member_id = AccessNamedMemberOfImplWitness(
       context, loc_id, context.types().GetTypeInstId(type_id),
-      specific_interface, witness_id, name_id, /*required=*/true);
+      specific_interface, witness_id, name_id);
+  if (!member_id.has_value()) {
+    const auto& interface =
+        context.interfaces().Get(specific_interface.interface_id);
+    if (!interface.is_complete()) {
+      context.TODO(loc_id, "incomplete interface for generated witness method");
+    } else {
+      context.TODO(loc_id, "missing operation for generated witness method");
+    }
+    return SemIR::ErrorInst::InstId;
+  }
   if (member_id == SemIR::ErrorInst::InstId) {
     return member_id;
   }

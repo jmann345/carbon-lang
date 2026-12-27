@@ -359,7 +359,7 @@ fn F(ref e: Cpp.E) {
   //@dump-sem-ir-end
 }
 
-// --- fail_adapter_is_assigned_directly.carbon
+// --- adapter_is_assigned_directly.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -375,10 +375,12 @@ class W {
 }
 
 // The type of `a` is a Carbon class, so no C++ `operator=` is looked up for it.
-// The assignment is the direct one, which copies `b`, and an adapter does not
-// get the `Core.Copy` impl of the class that it adapts.
+// Direct assignment copies `b` through `W`'s generated `Core.Copy.Op`, which
+// calls the copy constructor of `Cpp.C`.
 fn F(ref a: W, b: W) {
+  //@dump-sem-ir-begin
   a = b;
+  //@dump-sem-ir-end
 }
 
 // --- todo_symbolic_right_operand_is_assigned_directly.carbon

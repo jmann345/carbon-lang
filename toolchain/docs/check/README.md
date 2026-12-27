@@ -313,9 +313,9 @@ initializer:
     uses `%s` as its backing storage if needed.
 -   `%N: ref i32 = ...`: a reference of type `i32`.
 
-Instructions producing a constant value, like `assoc_const_decl` above, are
-followed by their phase, either `[symbolic]` or `[template]`, and then `=` the
-value if it is the value of a different instruction.
+The formatter shows the phase of a constant in brackets, for example
+`[concrete]`, `[symbolic]` or `[template]`. If another instruction supplies
+the value, the formatter adds `=` and the value inside the brackets.
 
 Instructions that do not produce a value, such as the `br` and `return`
 instructions above, omit the leading `%name: ... =` prefix, as they cannot be
@@ -323,21 +323,25 @@ named by other instructions. These instructions do not have a `TypeId type_id`
 field, like the `AdaptDecl` instruction:
 
 ```cpp
-// An adapted type declaration in a class, of the form `adapt T;`.
+// An adapted type declaration in a class, either `adapt T;` or `extend adapt
+// T;`.
 struct AdaptDecl {
   static constexpr auto Kind = InstKind::AdaptDecl.Define<Parse::AdaptDeclId>(
-      {.ir_name = "adapt_decl", .is_lowered = false});
+      {.ir_name = "adapt_decl",
+       .constant_kind = InstConstantKind::AlwaysUnique,
+       .is_lowered = false});
 
-  // No type_id; this is not a value.
-  TypeId adapted_type_id;
+  // This declaration produces no value, so it has no type_id.
+  TypeInstId adapted_type_inst_id;
+  BoolValue is_extending;
 };
 ```
 
-An `adapt SomeClass;` declaration would have the corresponding SemIR formatted
-as:
+The second operand records whether the declaration includes `extend`. For
+`adapt SomeClass;`, the formatted instruction looks like this.
 
 ```
-adapt_decl %SomeClass
+adapt_decl %SomeClass, false [concrete]
 ```
 
 Some instructions have special argument handling. For example, some invalid

@@ -1229,14 +1229,28 @@ static auto HasUserCopyImplForAggregates(Context& context, bool want_struct)
   return false;
 }
 
-auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
-                                 SemIR::TypeId type_id) -> bool {
-  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id) ||
-      !context.types().GetConstantId(type_id).is_concrete()) {
+auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> bool {
+  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id)) {
     return false;
   }
-  // Most programs declare no such impl, and need no lookup.
-  if (!HasUserCopyImplForAggregates(
+  // For a symbolic type, the `impl` is chosen for each specific, and may be
+  // a user's `impl` that isn't declared yet, so copy by `Core.Copy`
+  // whenever the type implements it. In a specific without such an `impl`,
+  // that is the language's own copy, field by field.
+  auto type_const_id = context.types().GetConstantId(type_id);
+  // TODO: A template-dependent type is copied field by field in the
+  // template's body, and that copy is not converted again for each
+  // instantiation, so a user's `impl` for the specific's type isn't used.
+  if (context.constant_values().GetDependence(type_const_id) ==
+      SemIR::ConstantDependence::Template) {
+    return false;
+  }
+  bool is_concrete = type_const_id.is_concrete();
+  // For a concrete type, most programs declare no such `impl`, and need no
+  // lookup.
+  if (is_concrete &&
+      !HasUserCopyImplForAggregates(
           context, context.types().Is<SemIR::StructType>(type_id))) {
     return false;
   }
@@ -1251,6 +1265,9 @@ auto IsAggregateCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
       /*diagnose=*/false);
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
     return false;
+  }
+  if (!is_concrete) {
+    return true;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
       context.constant_values().GetConstantInstId(

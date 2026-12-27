@@ -72,6 +72,9 @@ struct SpecificEvalInfo {
 // constant value. These IDs belong to a single evaluation, never to constants.
 struct CallTrace {
   SemIR::InstId return_id = SemIR::InstId::None;
+  // Keep the evaluated values for parts of an aggregate that carry no
+  // reference, such as the second field in `(&self, n + 1)`.
+  Map<SemIR::InstId, SemIR::ConstantId> locals;
   Map<SemIR::InstId, SemIR::InstId> block_args;
   Map<SemIR::InstId, std::unique_ptr<CallTrace>> calls;
   bool valid = true;
@@ -3454,6 +3457,9 @@ class ProjectCallResult final : public SubstInstCallbacks {
       }
     }
     auto const_id = context().constant_values().Get(id);
+    if (auto local = trace_->locals.Lookup(id)) {
+      const_id = local.value();
+    }
     if (const_id.is_concrete() &&
         !SemIR::RefersToTemporary(
             context().sem_ir(),
@@ -4943,9 +4949,9 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
   // portions of a function template.
   Map<SemIR::InstId, SemIR::ConstantId> locals;
 
-  FunctionExecContext eval_context(&outer_eval_context.context(), loc_id,
-                                   local_specific_id, &locals, local_args_id,
-                                   trace);
+  FunctionExecContext eval_context(
+      &outer_eval_context.context(), loc_id, local_specific_id,
+      trace ? &trace->locals : &locals, local_args_id, trace);
 
   Diagnostics::ContextScope diagnostic_context(
       &eval_context.emitter(), [&](auto& builder) {

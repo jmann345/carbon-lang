@@ -996,6 +996,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   A union has such a member too if it has tail padding, so that C++ places
     nothing there (F-050). It is public, so that a union without private fields
     stays an aggregate.
+-   An exported Carbon class is eligible for passing and returning in registers
+    only when `IsTriviallyDestructible` holds. Otherwise C++ passes it by
+    address so its destructor sees the object that the callee used
+    (`toolchain/check/cpp/generate_ast.cpp`). Carbon copy constructors and
+    `Core.Copy` do not yet affect that choice. An impl of `Core.Copy` can
+    still appear after C++ completes the class, so two files could disagree
+    on the calling convention.
 -   Not covered, in this order:
     1.  Adapters of types that only C++ copies and destroys, such as
         `std::string`: a member of the adapted type, after PR 231
@@ -1003,8 +1010,8 @@ deliberations are archived in git history at commit `cb7821735`.
     2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
         (`interop/cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
-        `cpp_adapter_with_own_destructor`, `cpp_adapter_with_own_copy`,
-        `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_destructible_abstract_base`,
+        `cpp_adapter_with_own_copy`, `cpp_adapter_of_tuple_with_destructor`,
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.

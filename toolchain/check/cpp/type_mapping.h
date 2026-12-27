@@ -8,6 +8,7 @@
 #include "clang/AST/Type.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
@@ -44,6 +45,13 @@ auto LookupCppClassTemplate(
 auto LookupCppType(Context& context,
                    std::initializer_list<llvm::StringRef> name_components)
     -> clang::QualType;
+
+// Whether argument `index` binds a pointer variable to a forwarding reference
+// that lost its non-null annotation during template argument deduction.
+// The index counts Carbon call arguments, including `self` first for a method.
+auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
+                           unsigned index, SemIR::TypeId arg_type_id,
+                           SemIR::TypeId param_type_id) -> bool;
 
 // Invents a Clang argument expression to use in overload resolution to
 // represent the given Carbon argument instruction.

@@ -341,15 +341,16 @@ auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
     return SemIR::VtableId::None;
   }
   LoadImportRef(context, id);
-  auto constant = specific_id.has_value()
-                      ? SemIR::GetConstantValueInSpecific(context.sem_ir(),
-                                                          specific_id, id)
-                      : context.constant_values().GetAttached(id);
+  auto constant =
+      specific_id.has_value()
+          ? SemIR::GetConstantValueInSpecific(context.sem_ir(), specific_id, id)
+          : context.constant_values().GetAttached(id);
   if (!constant.has_value() || !constant.is_constant() ||
       constant == SemIR::ErrorInst::ConstantId) {
     return SemIR::VtableId::None;
   }
-  return context.constant_values().GetInstAs<SemIR::VtableDecl>(constant)
+  return context.constant_values()
+      .GetInstAs<SemIR::VtableDecl>(constant)
       .vtable_id;
 }
 

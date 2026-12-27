@@ -1594,6 +1594,8 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %E) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- todo_symbolic_right_operand_is_assigned_directly.carbon = $todo_symbolic_right_operand_is_assigned_directly
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

@@ -344,14 +344,14 @@ fn G() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %B.type: type = parameterized_class_name_type @B [concrete]
 // CHECK:STDOUT:   %B.generic: %B.type = struct_value () [concrete]
-// CHECK:STDOUT:   %B.6a4: type = class_type @B, @B(%T) [symbolic]
+// CHECK:STDOUT:   %B.6a4: type = class_type @B, @B(%T.67d) [symbolic]
 // CHECK:STDOUT:   %C.type: type = cpp_type_template_type C [concrete]
 // CHECK:STDOUT:   %C.template: %C.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.a92: type = template_inst %T [template]
+// CHECK:STDOUT:   %.a92: type = template_inst %T.67d [template]
 // CHECK:STDOUT:   %.36a: type = type_of_inst @B.%.loc12_17.4 [template]
 // CHECK:STDOUT:   %.81b: %.36a = splice_inst @B.%.loc12_17.4 [template]
 // CHECK:STDOUT:   %.942: type = splice_inst @B.%.loc12_17.7 [template]
@@ -374,6 +374,7 @@ fn G() {
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3e0: type = splice_block %C [concrete = %C] {}
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %i32 [concrete]
 // CHECK:STDOUT:   %.0fe: type = custom_layout_type {size=4, align=4, .t@0: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.4fc: <witness> = complete_type_witness %.0fe [concrete]
@@ -410,13 +411,13 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %B.decl: %B.type = class_decl @B [concrete = constants.%B.generic] {
-// CHECK:STDOUT:     %T.patt.loc11_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_10.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc11_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_10.2 (constants.%T.patt.a4c)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc11_12.1: type = splice_block %.loc11_12.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc11_12.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc11_10.2: type = symbolic_binding T, 0 [symbolic = %T.loc11_10.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc11_10.2: type = symbolic_binding T, 0 [symbolic = %T.loc11_10.1 (constants.%T.67d)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %b.param_patt: %pattern_type.d2f = ref_param_pattern [concrete = constants.%b.param_patt]
@@ -433,8 +434,8 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @B(%T.loc11_10.2: type) {
-// CHECK:STDOUT:   %T.patt.loc11_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_10.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc11_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc11_10.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc11_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_10.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:   %T.loc11_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc11_10.1 (constants.%T.67d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %.loc12_16.2: type = template_inst %T.loc11_10.1 [template = %.loc12_16.2 (constants.%.a92)]
@@ -453,7 +454,7 @@ fn G() {
 // CHECK:STDOUT:     %field_decl: @B.%B.elem (%B.elem.99f) = field_decl a, element0, %.loc12_17.3 [concrete] in {
 // CHECK:STDOUT:       %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, imports.%C.template [concrete = constants.%C.template]
-// CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc11_10.2 [symbolic = %T.loc11_10.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc11_10.2 [symbolic = %T.loc11_10.1 (constants.%T.67d)]
 // CHECK:STDOUT:       %.loc12_16.1: type = template_inst %T.ref [template = %.loc12_16.2 (constants.%.a92)]
 // CHECK:STDOUT:       %.loc12_17.1: type = type_of_inst %.loc12_17.4 [template = %.loc12_17.5 (constants.%.36a)]
 // CHECK:STDOUT:       %.loc12_17.2: @B.%.loc12_17.5 (%.36a) = splice_inst %.loc12_17.4 [template = %.loc12_17.6 (constants.%.81b)]
@@ -487,13 +488,17 @@ fn G() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @B(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc11_10.1 => constants.%T
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_6.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_6.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @B(constants.%T.67d) {
+// CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.loc11_10.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @B(constants.%i32) {
-// CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc11_10.1 => constants.%i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:

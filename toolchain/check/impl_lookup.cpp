@@ -574,12 +574,17 @@ struct FacetWitnessSource {
 
 // Returns whether a confirmed `observe` declaration is in scope, so that
 // lookup can use it.
+static auto IsConfirmedObserveInScope(Context& context,
+                                      SemIR::ObserveId observe_id) -> bool {
+  auto result = context.confirmed_observes().Lookup(observe_id);
+  return result && context.scope_stack().IsActive(result.value());
+}
+
 static auto HasConfirmedObserveInScope(Context& context) -> bool {
-  return llvm::any_of(
-      context.observe_stack().PeekAllValues(),
-      [&](SemIR::ObserveId observe_id) {
-        return context.confirmed_observes().Contains(observe_id);
-      });
+  return llvm::any_of(context.observe_stack().PeekAllValues(),
+                      [&](SemIR::ObserveId observe_id) {
+                        return IsConfirmedObserveInScope(context, observe_id);
+                      });
 }
 
 // Returns the `self impls interface` pairs that the confirmed `observe ...
@@ -590,8 +595,9 @@ static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
     -> llvm::SmallVector<FacetWitnessSource> {
   llvm::SmallVector<FacetWitnessSource> observed;
   for (auto observe_id : context.observe_stack().PeekAllValues()) {
-    // Only the ones confirmed where they were declared are used.
-    if (!context.confirmed_observes().Contains(observe_id)) {
+    // Only the ones confirmed where they were declared are used, while the
+    // scope they are in is active.
+    if (!IsConfirmedObserveInScope(context, observe_id)) {
       continue;
     }
     const auto& observe = context.observes().Get(observe_id);

@@ -17,6 +17,7 @@
 namespace clang {
 class CodeGenerator;
 class CompilerInstance;
+class Decl;
 class DeclContext;
 class IdentifierInfo;
 class Module;
@@ -53,6 +54,10 @@ class CppDomain {
       Map<std::pair<clang::DeclContext*, clang::IdentifierInfo*>,
           clang::NamespaceDecl*>;
 
+  // A map from the file and the first declaration of a Carbon class or generic
+  // class to its C++ declaration, so that each file exports the same one.
+  using ExportedClassesMap = Map<std::pair<CheckIRId, InstId>, clang::Decl*>;
+
   explicit CppDomain(std::shared_ptr<clang::CompilerInstance> clang_instance,
                      std::unique_ptr<clang::Parser> parser,
                      llvm::ArrayRef<CppInputFile> inputs,
@@ -88,6 +93,7 @@ class CppDomain {
   auto semantic_namespaces() -> SemanticNamespacesMap& {
     return semantic_namespaces_;
   }
+  auto exported_classes() -> ExportedClassesMap& { return exported_classes_; }
 
  private:
   std::shared_ptr<clang::CompilerInstance> clang_instance_;
@@ -97,6 +103,7 @@ class CppDomain {
   llvm::StringMap<clang::Module*> header_modules_;
   clang::NamespaceDecl* carbon_namespace_ = nullptr;
   SemanticNamespacesMap semantic_namespaces_;
+  ExportedClassesMap exported_classes_;
   llvm::LLVMContext* llvm_context_ = nullptr;
 };
 

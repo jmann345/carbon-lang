@@ -252,6 +252,74 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
   return decl_context;
 }
 
+// Returns the key of a class in `CppDomain::exported_classes`.
+static auto GetExportedClassKey(Context& context,
+                                const SemIR::Class& class_info)
+    -> std::pair<SemIR::CheckIRId, SemIR::InstId> {
+  auto [file, inst_id] = SemIR::GetCanonicalFileAndInstId(
+      &context.sem_ir(), class_info.first_decl_id());
+  return {file->check_ir_id(), inst_id};
+}
+
+// Maps the C++ declaration that another file made for a class to the class in
+// this file. Returns nullptr if there is none.
+static auto AdoptExportedClass(Context& context,
+                               const SemIR::Class& class_info,
+                               SemIR::InstId inst_id) -> clang::Decl* {
+  auto lookup = context.cpp_context()->domain().exported_classes().Lookup(
+      GetExportedClassKey(context, class_info));
+  if (!lookup) {
+    return nullptr;
+  }
+  auto* decl = lookup.value();
+  auto clang_decl_id = context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(decl),
+       .inst_id = inst_id});
+  auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl);
+  if (!record_decl) {
+    return decl;
+  }
+  if (class_info.scope_id.has_value()) {
+    context.name_scopes()
+        .Get(class_info.scope_id)
+        .set_clang_decl_context_id(clang_decl_id, /*is_cpp_scope=*/false);
+  }
+  if (record_decl->hasDefinition() &&
+      RequireCompleteType(context, class_info.self_type_id,
+                          SemIR::LocId(class_info.first_decl_id()), [&] {
+                            CARBON_DIAGNOSTIC(IncompleteTypeInCppAdopt, Error,
+                                              "incomplete type {0}",
+                                              SemIR::TypeId);
+                            return context.emitter().Build(
+                                SemIR::LocId(class_info.first_decl_id()),
+                                IncompleteTypeInCppAdopt,
+                                class_info.self_type_id);
+                          })) {
+    const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
+    for (const auto& struct_field : class_info.GetStructTypeFields(
+             context.sem_ir(), SemIR::SpecificId::None)) {
+      auto class_field =
+          LookupClassFieldByStructField(context, class_scope, struct_field);
+      if (!class_field) {
+        continue;
+      }
+      auto* name = GetClangIdentifierInfo(
+          context,
+          context.fields().Get(class_field->inst.field_id).name_id);
+      for (auto* member : record_decl->noload_decls()) {
+        if (auto* field = dyn_cast<clang::FieldDecl>(member);
+            field && field->getIdentifier() == name) {
+          context.clang_decls().Add(
+              {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(field),
+               .inst_id = class_field->inst_id});
+          break;
+        }
+      }
+    }
+  }
+  return decl;
+}
+
 static auto GetClassTypeInstId(Context& context, SemIR::ClassId class_id,
                                SemIR::SpecificId specific_id)
     -> SemIR::TypeInstId {
@@ -420,6 +488,9 @@ static auto ExportParameterizedClassToCppInDeclContext(
   if (const auto* clang_decl = context.clang_decls().Lookup(decl_id)) {
     return cast<clang::ClassTemplateDecl>(clang_decl->decl());
   }
+  if (auto* decl = AdoptExportedClass(context, class_info, decl_id)) {
+    return cast<clang::ClassTemplateDecl>(decl);
+  }
 
   SemIR::LocId loc_id(decl_id);
   auto* template_param_list = ExportGenericBindings(
@@ -444,6 +515,8 @@ static auto ExportParameterizedClassToCppInDeclContext(
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       cast<clang::Decl>(class_template_decl));
   context.clang_decls().Add({.key = key, .inst_id = decl_id});
+  context.cpp_context()->domain().exported_classes().Insert(
+      GetExportedClassKey(context, class_info), class_template_decl);
 
   return class_template_decl;
 }
@@ -530,6 +603,15 @@ static auto ExportClassSpecificToCpp(
   // Exporting an argument can complete a class that has a field of this type,
   // and so have exported it.
   if (auto* decl = GetExistingExportedClassSpecific(context, class_type)) {
+    return decl;
+  }
+  llvm::FoldingSetInsertToken insert_pos;
+  if (auto* decl =
+          class_template_decl->findSpecialization(template_args, insert_pos)) {
+    context.clang_decls().Add(
+        {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(decl),
+         .inst_id = context.classes().Get(class_type.class_id).first_decl_id(),
+         .specific_id = class_type.specific_id});
     return decl;
   }
   return CreateClassTemplateSpecializationDecl(
@@ -632,11 +714,21 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     } else if (auto class_type =
                    context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
       const auto& class_info = context.classes().Get(class_type->class_id);
+      if (!class_type->specific_id.has_value()) {
+        if (auto* decl =
+                AdoptExportedClass(context, class_info, name_scope.inst_id())) {
+          decl_context = cast<clang::CXXRecordDecl>(decl);
+          continue;
+        }
+      }
       decl_context = ExportClassToCppInDeclContext(
           context, decl_context, class_info, class_type->specific_id);
       if (!decl_context) {
         return nullptr;
       }
+      context.cpp_context()->domain().exported_classes().Insert(
+          GetExportedClassKey(context, class_info),
+          cast<clang::Decl>(decl_context));
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
                        type_inst_id)) {
@@ -748,8 +840,14 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
           context.clang_decls().Lookup(class_info.first_decl_id())) {
     return cast<clang::TagDecl>(clang_decl->decl());
   }
+  if (auto* decl =
+          AdoptExportedClass(context, class_info, class_info.first_decl_id())) {
+    return cast<clang::TagDecl>(decl);
+  }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
+  context.cpp_context()->domain().exported_classes().Insert(
+      GetExportedClassKey(context, class_info), record_decl);
 
   auto key =
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));

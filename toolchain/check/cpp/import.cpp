@@ -601,9 +601,10 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
-auto HasSameCppDefinition(const SemIR::File& file, SemIR::NameScopeId scope_id,
-                          const SemIR::File& other_file,
-                          SemIR::NameScopeId other_scope_id) -> bool {
+auto HaveDifferentCppDefinitions(const SemIR::File& file,
+                                 SemIR::NameScopeId scope_id,
+                                 const SemIR::File& other_file,
+                                 SemIR::NameScopeId other_scope_id) -> bool {
   auto get_definition = [](const SemIR::File& file,
                            SemIR::NameScopeId scope_id) -> clang::TagDecl* {
     auto clang_decl_id =
@@ -611,20 +612,17 @@ auto HasSameCppDefinition(const SemIR::File& file, SemIR::NameScopeId scope_id,
     return cast<clang::TagDecl>(file.clang_decls().Get(clang_decl_id).decl())
         ->getDefinition();
   };
+  auto get_hash = [](clang::TagDecl* definition) -> unsigned {
+    if (auto* enum_decl = dyn_cast<clang::EnumDecl>(definition)) {
+      return enum_decl->getODRHash();
+    }
+    return cast<clang::CXXRecordDecl>(definition)->getODRHash();
+  };
   auto* definition = get_definition(file, scope_id);
   auto* other_definition = get_definition(other_file, other_scope_id);
-  if (!definition || !other_definition || definition == other_definition) {
-    return definition && other_definition;
-  }
-  if (auto* enum_decl = dyn_cast<clang::EnumDecl>(definition)) {
-    auto* other_enum_decl = dyn_cast<clang::EnumDecl>(other_definition);
-    return other_enum_decl &&
-           enum_decl->getODRHash() == other_enum_decl->getODRHash();
-  }
-  auto* other_class_decl = dyn_cast<clang::CXXRecordDecl>(other_definition);
-  return other_class_decl &&
-         cast<clang::CXXRecordDecl>(definition)->getODRHash() ==
-             other_class_decl->getODRHash();
+  return definition && other_definition && definition != other_definition &&
+         (definition->getKind() != other_definition->getKind() ||
+          get_hash(definition) != get_hash(other_definition));
 }
 
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

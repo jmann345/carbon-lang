@@ -56,12 +56,13 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
-// Returns whether a C++ class or enumeration has the same definition in two
+// Returns whether a C++ class or enumeration has different definitions in two
 // files, as far as the hash tells that Clang has for the One Definition Rule.
 // This is false if it is only declared in one of them.
-auto HasSameCppDefinition(const SemIR::File& file, SemIR::NameScopeId scope_id,
-                          const SemIR::File& other_file,
-                          SemIR::NameScopeId other_scope_id) -> bool;
+auto HaveDifferentCppDefinitions(const SemIR::File& file,
+                                 SemIR::NameScopeId scope_id,
+                                 const SemIR::File& other_file,
+                                 SemIR::NameScopeId other_scope_id) -> bool;
 
 // Imports a declaration into the current context that was previously imported
 // into another file.

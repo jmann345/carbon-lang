@@ -3128,6 +3128,12 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Retry();
   }
 
+  // A C++ function isn't in the C++ of this file, which was diagnosed.
+  if (llvm::is_contained(elements, SemIR::ErrorInst::InstId)) {
+    return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
+                               SemIR::ErrorInst::InstId);
+  }
+
   auto elements_id =
       GetLocalCanonicalInstBlockId(resolver, inst.elements_id, elements);
   auto specific_interface =
@@ -5088,13 +5094,12 @@ static auto GetCppClassScope(const SemIR::File& file,
 }
 
 // Looks up the witness that the C++ of this file gives the class `type_inst_id`
-// for an interface of `Core`. Diagnoses and returns an error if it has none.
+// for an interface of `Core`. Returns `None` if it gives none, and
+// `ErrorInst::InstId` if that was diagnosed.
 static auto LookupCppClassWitness(Context& context,
                                   SemIR::TypeInstId type_inst_id,
                                   SemIR::SpecificInterface specific_interface)
     -> SemIR::InstId {
-  // TODO: Find a location to use here.
-  auto loc_id = SemIR::LocId::None;
   SemIR::LookupImplWitness query = {
       .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
       .query_self_inst_id = type_inst_id,
@@ -5104,8 +5109,9 @@ static auto LookupCppClassWitness(Context& context,
   // The lookup can make a thunk. Its instructions don't belong to the code that
   // needs the import.
   context.inst_block_stack().Push();
+  // TODO: Find a location to use here.
   auto witness_id = EvalLookupSingleFinalWitness(
-      context, loc_id, query,
+      context, SemIR::LocId::None, query,
       /*self_facet_value_inst_id=*/SemIR::InstId::None,
       EvalImplLookupMode::Normal);
   llvm::append_range(context.generated(),
@@ -5116,15 +5122,11 @@ static auto LookupCppClassWitness(Context& context,
     return SemIR::ErrorInst::InstId;
   }
   auto witness_inst_id = context.constant_values().GetInstIdIfValid(witness_id);
-  // An `impl` in Carbon is not the witness of the other file.
-  if (!witness_inst_id.has_value() ||
-      !context.insts().Is<SemIR::CustomWitness>(witness_inst_id)) {
-    context.TODO(loc_id,
-                 "use of imported C++ class that doesn't have the same "
-                 "functions here");
-    return SemIR::ErrorInst::InstId;
-  }
-  return witness_inst_id;
+  // Any other witness is from an `impl` in Carbon.
+  return witness_inst_id.has_value() &&
+                 context.insts().Is<SemIR::CustomWitness>(witness_inst_id)
+             ? witness_inst_id
+             : SemIR::InstId::None;
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -5136,12 +5138,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   // functions, or thunks for them that each file makes for itself. So don't
   // import it: look it up in the C++ of this file. The result is then the facet
   // value that this file makes for the class. A witness from an `impl` in
-  // Carbon is imported.
+  // Carbon is imported, and so is one that the C++ of this file doesn't give,
+  // because it only declares the class or doesn't have the operator.
   auto import_scope_id =
       GetCppClassScope(resolver.import_ir(), inst.type_inst_id);
   llvm::SmallVector<SemIR::InstId> witnesses;
-  llvm::SmallVector<std::pair<SemIR::SpecificInterface, SpecificInterfaceData>>
-      cpp_interfaces;
+  struct CppWitness {
+    SemIR::InstId import_inst_id;
+    SemIR::SpecificInterface import_specific_interface;
+    SpecificInterfaceData interface_data;
+  };
+  llvm::SmallVector<CppWitness> cpp_witnesses;
   for (auto import_inst_id :
        resolver.import_inst_blocks().GetOrEmpty(inst.witnesses_block_id)) {
     auto cpp_witness =
@@ -5154,9 +5161,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       const auto& specific_interface =
           resolver.import_specific_interfaces().Get(
               cpp_witness->query_specific_interface_id);
-      cpp_interfaces.push_back(
-          {specific_interface,
-           GetLocalSpecificInterfaceData(resolver, specific_interface)});
+      cpp_witnesses.push_back({.import_inst_id = import_inst_id,
+                               .import_specific_interface = specific_interface,
+                               .interface_data = GetLocalSpecificInterfaceData(
+                                   resolver, specific_interface)});
     } else {
       witnesses.push_back(GetLocalConstantInstId(resolver, import_inst_id));
     }
@@ -5168,29 +5176,35 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto& context = resolver.local_context();
   auto error = ResolveResult::Done(SemIR::ErrorInst::ConstantId,
                                    SemIR::ErrorInst::InstId);
-  if (!cpp_interfaces.empty()) {
+  if (!cpp_witnesses.empty()) {
     auto scope_id = GetCppClassScope(context.sem_ir(), type_inst_id);
     if (!scope_id.has_value()) {
       // The class isn't in the C++ of this file, which was diagnosed.
       return error;
     }
-    if (!HasSameCppDefinition(context.sem_ir(), scope_id, resolver.import_ir(),
-                              import_scope_id)) {
-      context.TODO(
-          SemIR::LocId::None,
-          "use of imported C++ class that has no definition or another "
-          "definition here");
+    if (HaveDifferentCppDefinitions(context.sem_ir(), scope_id,
+                                    resolver.import_ir(), import_scope_id)) {
+      context.TODO(SemIR::LocId::None,
+                   "use of imported C++ class with another definition here");
       return error;
     }
   }
-  for (const auto& [import_specific_interface, data] : cpp_interfaces) {
+  for (const auto& cpp_witness : cpp_witnesses) {
     auto witness_id = LookupCppClassWitness(
         context, type_inst_id,
-        GetLocalSpecificInterface(resolver, import_specific_interface, data));
-    if (witness_id == SemIR::ErrorInst::InstId) {
-      return error;
+        GetLocalSpecificInterface(resolver,
+                                  cpp_witness.import_specific_interface,
+                                  cpp_witness.interface_data));
+    if (!witness_id.has_value()) {
+      witness_id = GetLocalConstantInstId(resolver, cpp_witness.import_inst_id);
     }
     witnesses.push_back(witness_id);
+  }
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+  if (llvm::is_contained(witnesses, SemIR::ErrorInst::InstId)) {
+    return error;
   }
 
   auto witnesses_block_id = SemIR::InstBlockId::None;

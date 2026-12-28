@@ -73,6 +73,46 @@ fn F(p: Holder*) {
   Cpp.Use(*p);
 }
 
+// --- fail_todo_assign_cpp_payload.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Node {
+  Node() : self(this) {}
+  Node(const Node&) : self(this) {}
+  ~Node() {}
+  Node* self;
+};
+''';
+
+choice Holder { Some(n: Cpp.Node), None }
+
+fn Assign(p: Holder*, q: Holder*) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_assign_cpp_payload.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   *p = *q;
+  // CHECK:STDERR:        ·   ━━━┳━━━
+  // CHECK:STDERR:        · ┏━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `assignment to a choice with a payload that can't be moved by copying its bytes`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *p = *q;
+}
+
+fn AssignNew(p: Holder*) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_assign_cpp_payload.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   *p = Holder.None;
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `assignment to a choice with a payload that can't be moved by copying its bytes`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *p = Holder.None;
+}
+
 // CHECK:STDOUT: --- owned_payload.carbon = $owned_payload
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

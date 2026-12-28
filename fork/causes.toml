@@ -122,6 +122,7 @@ what = "Assignment does not destroy the old value, or builds the new one over it
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
 needs = []
 programs = [
+    "interop/choice_assigns_cpp_payload.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",

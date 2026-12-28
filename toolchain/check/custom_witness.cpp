@@ -492,17 +492,12 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   // cached `Trivial` would be wrong for it). Concrete choice specifics take the
   // field walk below.
   //
-  // This structural trust is valid exactly while the per-specific allowlist
-  // holds and choice-payload destroy synthesis stays a placeholder (the
-  // `is_choice` and `CustomLayoutType` clauses of
-  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past what
-  // `IsInSliceChoicePayloadType` admits or real destroy synthesis lands, this
-  // clause must become a real per-element witness check under the symbolic
-  // arguments — and note the predicate keys on the ORIGINAL query constant
-  // while the class dispatch keys on the canonical facet-or-type value:
-  // unobservable while the answer is a bare yes/no, but the spot where yes/no
-  // and a real per-element walk could diverge once this clause does structural
-  // work.
+  // Only a generic choice has a symbolic query, and only a choice that is not
+  // generic can have other payloads. When a generic choice can have them too,
+  // this must become a check of each payload under the symbolic arguments. Note
+  // that the predicate keys on the original query constant, and the class
+  // dispatch on the canonical facet-or-type value: that makes no difference
+  // while the answer is only yes or no.
   if (class_info.is_choice && query_is_symbolic) {
     return DestroyFormat::NonTrivial;
   }
@@ -695,9 +690,8 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
           *witness_prep);
     }
     case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-      // A native custom-layout type is the payload region of a
-      // payload-carrying choice, whose fields are restricted to trivially
-      // destructible payload tuples at completion time, or the object
+      // A native custom-layout type is the payload region of a choice, whose
+      // fields are the payloads of its alternatives, or the object
       // representation of a native `union`, whose fields are restricted to
       // trivially destructible and copyable types; mirror the struct handling
       // over the overlapping fields. (C++ imported classes don't get here:

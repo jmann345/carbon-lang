@@ -5,7 +5,10 @@
 library "shape";
 
 import Cpp inline '''c++
+#ifndef HOLDER_H_
+#define HOLDER_H_
 template <class T> struct Holder { int count; };
+#endif
 template <class T> inline Holder<T>* _Nonnull NewHolder(T) {
   static Holder<T> holder{5};
   return &holder;

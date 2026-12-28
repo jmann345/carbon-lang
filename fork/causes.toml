@@ -17,6 +17,7 @@ programs = [
     "interop/cpp_adapter_of_cpp_class_with_carbon_destructor.carbon",
     "interop/cpp_adapter_of_cpp_string.carbon",
     "interop/cpp_adapter_of_destructible_abstract_base.carbon",
+    "interop/cpp_adapter_of_owning_choice.carbon",
     "interop/cpp_adapter_of_tuple_with_destructor.carbon",
     "interop/cpp_adapter_of_tuple_with_own_destructor.carbon",
     "interop/cpp_adapter_with_own_copy.carbon",
@@ -49,6 +50,16 @@ programs = [
     "interop/cpp_prepared_parameters_long.carbon",
     "interop/cpp_prepared_typedef_redeclared_alignment.carbon",
     "interop/cpp_prepared_typedef_reduced_alignment.carbon",
+]
+
+[empty-class-layout]
+what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
+needs = []
+programs = [
+    "interop/cpp_empty_storage_array.carbon",
+    "interop/cpp_empty_storage_delete.carbon",
+    "interop/cpp_empty_storage_local.carbon",
 ]
 
 [cpp-ast-per-file]
@@ -197,13 +208,13 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice does not copy, move or destroy its payload, so only a list of types can be one"
-where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
-needs = ["temporary-cleanup"]
+what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and any class in a generic choice are rejected"
+where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
+needs = []
 programs = [
+    "interop/choice_owns_cpp_map.carbon",
+    "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
-    "types/choice_payload_owning_class.carbon",
-    "types/choice_payload_tuple_and_str.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since

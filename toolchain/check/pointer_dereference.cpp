@@ -5,13 +5,19 @@
 #include "toolchain/check/pointer_dereference.h"
 
 #include "toolchain/check/action.h"
+#include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/import.h"
+#include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/operator.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/type.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -76,6 +82,28 @@ auto PerformPointerDereference(Context& context, SemIR::LocId loc_id,
              SemIR::BoolValue::From(kind == PointerDereferenceKind::Arrow)},
         SemIR::TypeInstId::None);
   }
+  // `p->member` is `(*p).member`. Resolve C++ operator* on the original
+  // expression before value acquisition loses its reference category.
+  // A type-based CppUnsafeDeref witness can't distinguish these overloads.
+  auto [base_type_id, quals] = context.types().GetUnqualifiedTypeAndQualifiers(
+      context.insts().Get(base_id).type_id());
+  if ((quals == SemIR::TypeQualifiers::None ||
+       quals == SemIR::TypeQualifiers::Const) &&
+      IsImportedCppRecord(context, base_type_id)) {
+    auto fn_id = LookupCppOperator(
+        context, loc_id, {.interface_name = CoreIdentifier::CppUnsafeDeref},
+        {base_id});
+    if (fn_id.has_value()) {
+      return PerformCall(context, loc_id, fn_id, {base_id},
+                         /*is_desugared=*/true);
+    }
+    // In particular, a mutable-only operator isn't viable for a value.
+    // Don't try the range iterator witness after expression lookup failed.
+    DiagnoseNotPointer(context, loc_id, kind,
+                       context.insts().Get(base_id).type_id());
+    return SemIR::ErrorInst::InstId;
+  }
+
   // TODO: Once we have a finalized design for a pointer interface, use
   //
   //   HandleUnaryOperator(context, loc_id, {"Pointer", "Dereference"});

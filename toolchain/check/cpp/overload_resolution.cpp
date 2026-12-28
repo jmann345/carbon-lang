@@ -275,6 +275,13 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
     Context& context, clang::OverloadCandidateSet::iterator candidate,
     clang::Expr* self_expr, llvm::ArrayRef<clang::Expr*> arg_exprs,
     SemIR::ClangDeclSignature::Kind kind) -> SemIR::ClangDeclSignatureId {
+  // Arguments matching the ellipsis have no parameter to import. Build
+  // the fixed signature so the importer can diagnose the variadic function.
+  if (candidate->Function->isVariadic()) {
+    arg_exprs =
+        arg_exprs.take_front(candidate->Function->getNumNonObjectParams());
+  }
+
   SemIR::ClangDeclSignature signature;
   signature.kind = kind;
   signature.num_params = static_cast<int32_t>(arg_exprs.size());
@@ -303,7 +310,7 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   return context.clang_decl_signatures().Add(std::move(signature));
 }
 
-// The forwarder requires a direct int-returning function on Linux x86-64 SysV.
+// For now only direct calls returning int on Linux x86-64 SysV are eligible.
 static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
                                  const clang::OverloadCandidate& best) -> bool {
   const auto& fn = *best.Function;
@@ -469,9 +476,8 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
   return slot_id;
 }
 
-// Forward distinct prepared objects and ordinary int arguments. The
-// helper bypasses C++ argument construction, so a single unsupported argument
-// requires the original signature for the entire call.
+// Limit preparation to calls whose arguments are distinct prepared objects
+// and ordinary ints. Keep the original signature for other calls.
 static auto GetPreparedSignature(Context& context,
                                  const clang::OverloadCandidate& best,
                                  llvm::ArrayRef<SemIR::InstId> ids,

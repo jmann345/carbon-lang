@@ -36,24 +36,24 @@ inline Carbon::Pair MakePair() {
   pair.y = 20;
   return pair;
 }
-inline int CallFA() { return Carbon::F_a(); }
-inline int CallFB() { return Carbon::F_b(); }
-inline int CallSumA() { return Carbon::Sum_a(MakePair()); }
-inline int CallSumB() { return Carbon::Sum_b(MakePair()); }
-inline int CallGenericA() { return Carbon::Generic_a(1); }
-inline int CallGenericB() { return Carbon::Generic_b(1); }
+inline int CallFAInMain() { return Carbon::F_a(); }
+inline int CallFBInMain() { return Carbon::F_b(); }
+inline int CallSumAInMain() { return Carbon::Sum_a(MakePair()); }
+inline int CallSumBInMain() { return Carbon::Sum_b(MakePair()); }
+inline int CallGenericAInMain() { return Carbon::Generic_a(1); }
+inline int CallGenericBInMain() { return Carbon::Generic_b(1); }
 inline int CallPointer(int (*function)()) { return function(); }
 ''';
 
 fn Run() -> i32 {
   Core.Print(CallAllA());
   Core.Print(CallAllB());
-  Core.Print(Cpp.CallFA());
-  Core.Print(Cpp.CallFB());
-  Core.Print(Cpp.CallSumA());
-  Core.Print(Cpp.CallSumB());
-  Core.Print(Cpp.CallGenericA());
-  Core.Print(Cpp.CallGenericB());
+  Core.Print(Cpp.CallFAInMain());
+  Core.Print(Cpp.CallFBInMain());
+  Core.Print(Cpp.CallSumAInMain());
+  Core.Print(Cpp.CallSumBInMain());
+  Core.Print(Cpp.CallGenericAInMain());
+  Core.Print(Cpp.CallGenericBInMain());
   Core.Print(Cpp.CallPointer(F_a));
   Core.Print(Cpp.CallPointer(F_b));
   return 0;

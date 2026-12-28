@@ -201,9 +201,9 @@ fn Call(x: i32, failA: bool, failB: bool) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %.loc21_27.4 = load i8, ptr %.loc21_27.3.discriminant, align 1, !dbg !86
 // CHECK:STDOUT:   %.loc21_27.42 = trunc i8 %.loc21_27.4 to i1, !dbg !86
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc21 = icmp eq i1 true, %.loc21_27.42, !dbg !86
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc21, label %match.case.then.loc21, label %match.done, !dbg !86
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc21, label %match.case.then.loc21, label %match.case.else.loc21, !dbg !86
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc21:                            ; preds = %match.case.else.loc20
+// CHECK:STDOUT: match.case.then.loc21:                            ; preds = %match.case.else.loc21, %match.case.else.loc20
 // CHECK:STDOUT:   %.loc21_27.7.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !86
 // CHECK:STDOUT:   %.loc21_27.8.Failure = getelementptr inbounds nuw i8, ptr %.loc21_27.7.payload, i64 0, !dbg !86
 // CHECK:STDOUT:   %tuple.elem0.loc21.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc21_27.8.Failure, i64 0, !dbg !86
@@ -211,87 +211,79 @@ fn Call(x: i32, failA: bool, failB: bool) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   call void @_CBreak.ControlFlow.Core.0f3e15a21cc8e963(ptr %return, i32 %.loc21_27.9), !dbg !89
 // CHECK:STDOUT:   ret void, !dbg !90
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc20
-// CHECK:STDOUT:   call void @_CDiverge.Main.a9c369c80517c4e9(ptr %return), !dbg !92
-// CHECK:STDOUT:   ret void, !dbg !95
+// CHECK:STDOUT: match.case.else.loc21:                            ; preds = %match.case.else.loc20
+// CHECK:STDOUT:   br label %match.case.then.loc21, !dbg !91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %e) #0 !dbg !97 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %e) #0 !dbg !93 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CFailure.MyResult.Main.0f3e15a21cc8e963(ptr %return, i32 %e), !dbg !103
-// CHECK:STDOUT:   ret void, !dbg !104
+// CHECK:STDOUT:   call void @_CFailure.MyResult.Main.0f3e15a21cc8e963(ptr %return, i32 %e), !dbg !99
+// CHECK:STDOUT:   ret void, !dbg !100
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1254a680b8a9ab43(ptr %t) #0 !dbg !107 {
-// CHECK:STDOUT:   ret void, !dbg !112
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1254a680b8a9ab43(ptr %t) #0 !dbg !103 {
+// CHECK:STDOUT:   ret void, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c02596ab0a7a394d(ptr %t) #0 !dbg !114 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c02596ab0a7a394d(ptr %t) #0 !dbg !110 {
+// CHECK:STDOUT:   ret void, !dbg !115
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSuccess.MyResult.Main.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !117 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !119
+// CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !119
+// CHECK:STDOUT:   %.loc3_35.5.Success = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !119
+// CHECK:STDOUT:   %.loc4_16.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !120
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.dec.loc3_35.7, i64 8, i1 false), !dbg !119
+// CHECK:STDOUT:   store { i32 } %.loc4_16.1.tuple.init, ptr %.loc3_35.5.Success, align 4, !dbg !119
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Success, i64 0, !dbg !120
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !120
 // CHECK:STDOUT:   ret void, !dbg !119
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSuccess.MyResult.Main.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !121 {
+// CHECK:STDOUT: define linkonce_odr void @_CFailure.MyResult.Main.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !122 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !123
-// CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !123
-// CHECK:STDOUT:   %.loc3_35.5.Success = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !123
-// CHECK:STDOUT:   %.loc4_16.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !124
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.dec.loc3_35.7, i64 8, i1 false), !dbg !123
-// CHECK:STDOUT:   store { i32 } %.loc4_16.1.tuple.init, ptr %.loc3_35.5.Success, align 4, !dbg !123
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Success, i64 0, !dbg !124
+// CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !124
+// CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !124
+// CHECK:STDOUT:   %.loc3_35.5.Failure = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !124
+// CHECK:STDOUT:   %.loc6_1.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !124
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.8a4.loc3_35.7, i64 8, i1 false), !dbg !124
+// CHECK:STDOUT:   store { i32 } %.loc6_1.1.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !124
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Failure, i64 0, !dbg !124
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !124
-// CHECK:STDOUT:   ret void, !dbg !123
+// CHECK:STDOUT:   ret void, !dbg !124
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CFailure.MyResult.Main.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !126 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !128
-// CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !128
-// CHECK:STDOUT:   %.loc3_35.5.Failure = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !128
-// CHECK:STDOUT:   %.loc6_1.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !128
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.8a4.loc3_35.7, i64 8, i1 false), !dbg !128
-// CHECK:STDOUT:   store { i32 } %.loc6_1.1.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !128
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Failure, i64 0, !dbg !128
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !128
-// CHECK:STDOUT:   ret void, !dbg !128
+// CHECK:STDOUT: define linkonce_odr void @_CContinue.ControlFlow.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !127 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !129
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !129
+// CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !129
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !130
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.43d.anon, i64 8, i1 false), !dbg !129
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !129
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !130
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !130
+// CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CContinue.ControlFlow.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !131 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !133
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !133
-// CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !133
+// CHECK:STDOUT: define linkonce_odr void @_CBreak.ControlFlow.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !132 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !134
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !134
+// CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !134
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !134
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.43d.anon, i64 8, i1 false), !dbg !133
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !133
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !134
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.d96.anon, i64 8, i1 false), !dbg !134
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !134
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !134
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !134
-// CHECK:STDOUT:   ret void, !dbg !133
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBreak.ControlFlow.Core.0f3e15a21cc8e963(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !136 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !138
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !138
-// CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !138
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !138
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.d96.anon, i64 8, i1 false), !dbg !138
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !138
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !138
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !138
-// CHECK:STDOUT:   ret void, !dbg !138
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CDiverge.Main.a9c369c80517c4e9(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return) #0 !dbg !140 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CDiverge.Main.a9c369c80517c4e9(ptr %return), !dbg !143
-// CHECK:STDOUT:   ret void, !dbg !144
+// CHECK:STDOUT:   ret void, !dbg !134
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -356,7 +348,7 @@ fn Call(x: i32, failA: bool, failB: bool) -> MyResult(i32, i32) {
 // CHECK:STDOUT: !72 = !DILocation(line: 32, column: 10, scope: !57)
 // CHECK:STDOUT: !73 = !DILocation(line: 32, column: 3, scope: !57)
 // CHECK:STDOUT: !74 = !{!58, !59, !60}
-// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 18, type: !41, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !96)
+// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 18, type: !41, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !92)
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !8)
 // CHECK:STDOUT: !81 = !DILocation(line: 20, column: 7, scope: !75)
 // CHECK:STDOUT: !84 = !DILocation(line: 20, column: 39, scope: !75)
@@ -364,45 +356,39 @@ fn Call(x: i32, failA: bool, failB: bool) -> MyResult(i32, i32) {
 // CHECK:STDOUT: !86 = !DILocation(line: 21, column: 7, scope: !75)
 // CHECK:STDOUT: !89 = !DILocation(line: 21, column: 39, scope: !75)
 // CHECK:STDOUT: !90 = !DILocation(line: 21, column: 32, scope: !75)
-// CHECK:STDOUT: !92 = !DILocation(line: 24, column: 12, scope: !75)
-// CHECK:STDOUT: !93 = !{!8}
-// CHECK:STDOUT: !94 = !DISubroutineType(types: !93)
-// CHECK:STDOUT: !95 = !DILocation(line: 24, column: 5, scope: !75)
-// CHECK:STDOUT: !96 = !{!76}
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 26, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !105)
-// CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !7)
-// CHECK:STDOUT: !103 = !DILocation(line: 26, column: 39, scope: !97)
-// CHECK:STDOUT: !104 = !DILocation(line: 26, column: 32, scope: !97)
-// CHECK:STDOUT: !105 = !{!98}
-// CHECK:STDOUT: !106 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1254a680b8a9ab43", scope: null, file: !106, line: 32, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !113)
-// CHECK:STDOUT: !108 = !DILocalVariable(arg: 1, scope: !107, type: !8)
-// CHECK:STDOUT: !112 = !DILocation(line: 32, column: 1, scope: !107)
-// CHECK:STDOUT: !113 = !{!108}
-// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c02596ab0a7a394d", scope: null, file: !106, line: 32, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !120)
-// CHECK:STDOUT: !115 = !DILocalVariable(arg: 1, scope: !114, type: !8)
-// CHECK:STDOUT: !119 = !DILocation(line: 32, column: 1, scope: !114)
-// CHECK:STDOUT: !120 = !{!115}
-// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "Success", linkageName: "_CSuccess.MyResult.Main.0f3e15a21cc8e963", scope: null, file: !4, line: 3, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !125)
-// CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !7)
-// CHECK:STDOUT: !123 = !DILocation(line: 3, column: 1, scope: !121)
-// CHECK:STDOUT: !124 = !DILocation(line: 4, column: 16, scope: !121)
-// CHECK:STDOUT: !125 = !{!122}
-// CHECK:STDOUT: !126 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.MyResult.Main.0f3e15a21cc8e963", scope: null, file: !4, line: 3, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !129)
-// CHECK:STDOUT: !127 = !DILocalVariable(arg: 1, scope: !126, type: !7)
-// CHECK:STDOUT: !128 = !DILocation(line: 3, column: 1, scope: !126)
-// CHECK:STDOUT: !129 = !{!127}
-// CHECK:STDOUT: !130 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !130, line: 19, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !135)
-// CHECK:STDOUT: !132 = !DILocalVariable(arg: 1, scope: !131, type: !7)
-// CHECK:STDOUT: !133 = !DILocation(line: 19, column: 1, scope: !131)
-// CHECK:STDOUT: !134 = !DILocation(line: 20, column: 21, scope: !131)
-// CHECK:STDOUT: !135 = !{!132}
-// CHECK:STDOUT: !136 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !130, line: 19, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !139)
-// CHECK:STDOUT: !137 = !DILocalVariable(arg: 1, scope: !136, type: !7)
-// CHECK:STDOUT: !138 = !DILocation(line: 19, column: 1, scope: !136)
-// CHECK:STDOUT: !139 = !{!137}
-// CHECK:STDOUT: !140 = distinct !DISubprogram(name: "Diverge", linkageName: "_CDiverge.Main.a9c369c80517c4e9", scope: null, file: !4, line: 11, type: !94, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !143 = !DILocation(line: 11, column: 45, scope: !140)
-// CHECK:STDOUT: !144 = !DILocation(line: 11, column: 38, scope: !140)
+// CHECK:STDOUT: !91 = !DILocation(line: 19, column: 5, scope: !75)
+// CHECK:STDOUT: !92 = !{!76}
+// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 26, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !101)
+// CHECK:STDOUT: !94 = !DILocalVariable(arg: 1, scope: !93, type: !7)
+// CHECK:STDOUT: !99 = !DILocation(line: 26, column: 39, scope: !93)
+// CHECK:STDOUT: !100 = !DILocation(line: 26, column: 32, scope: !93)
+// CHECK:STDOUT: !101 = !{!94}
+// CHECK:STDOUT: !102 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1254a680b8a9ab43", scope: null, file: !102, line: 32, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !109)
+// CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !8)
+// CHECK:STDOUT: !108 = !DILocation(line: 32, column: 1, scope: !103)
+// CHECK:STDOUT: !109 = !{!104}
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c02596ab0a7a394d", scope: null, file: !102, line: 32, type: !45, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !116)
+// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !8)
+// CHECK:STDOUT: !115 = !DILocation(line: 32, column: 1, scope: !110)
+// CHECK:STDOUT: !116 = !{!111}
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Success", linkageName: "_CSuccess.MyResult.Main.0f3e15a21cc8e963", scope: null, file: !4, line: 3, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !121)
+// CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !7)
+// CHECK:STDOUT: !119 = !DILocation(line: 3, column: 1, scope: !117)
+// CHECK:STDOUT: !120 = !DILocation(line: 4, column: 16, scope: !117)
+// CHECK:STDOUT: !121 = !{!118}
+// CHECK:STDOUT: !122 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.MyResult.Main.0f3e15a21cc8e963", scope: null, file: !4, line: 3, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !125)
+// CHECK:STDOUT: !123 = !DILocalVariable(arg: 1, scope: !122, type: !7)
+// CHECK:STDOUT: !124 = !DILocation(line: 3, column: 1, scope: !122)
+// CHECK:STDOUT: !125 = !{!123}
+// CHECK:STDOUT: !126 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
+// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !126, line: 19, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !131)
+// CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !7)
+// CHECK:STDOUT: !129 = !DILocation(line: 19, column: 1, scope: !127)
+// CHECK:STDOUT: !130 = !DILocation(line: 20, column: 21, scope: !127)
+// CHECK:STDOUT: !131 = !{!128}
+// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !126, line: 19, type: !43, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !135)
+// CHECK:STDOUT: !133 = !DILocalVariable(arg: 1, scope: !132, type: !7)
+// CHECK:STDOUT: !134 = !DILocation(line: 19, column: 1, scope: !132)
+// CHECK:STDOUT: !135 = !{!133}
 // CHECK:STDOUT:

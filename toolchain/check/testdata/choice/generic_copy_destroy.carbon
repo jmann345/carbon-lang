@@ -268,10 +268,6 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.121: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9 [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
-// CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
-// CHECK:STDOUT:   %bound_method.7df: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9 [concrete]
-// CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
 // CHECK:STDOUT:   %local.patt.950d9e.2: %pattern_type.491d5a.2 = ref_binding_pattern local [symbolic]
 // CHECK:STDOUT:   %local.var_patt.f85fc7.2: %pattern_type.491d5a.2 = var_pattern %local.patt.950d9e.2 [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.9ca4bb.2: <witness> = lookup_impl_witness %Opt.bb7ab0.2, @Copy [symbolic]
@@ -605,17 +601,7 @@ fn F(o: Opt(C)) -> Opt(C) {
 // CHECK:STDOUT:   return %.loc22_29
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc22:
-// CHECK:STDOUT:   br !match.done
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.done:
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %impl.elem0.loc24: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
-// CHECK:STDOUT:   %bound_method.loc24_11.1: <bound method> = bound_method %int_2, %impl.elem0.loc24 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
-// CHECK:STDOUT:   %specific_fn.loc24: <specific function> = specific_function %impl.elem0.loc24, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
-// CHECK:STDOUT:   %bound_method.loc24_11.2: <bound method> = bound_method %int_2, %specific_fn.loc24 [concrete = constants.%bound_method.7df]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc24: init %i32 = call %bound_method.loc24_11.2(%int_2) [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc24: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc24 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   return %.loc24
+// CHECK:STDOUT:   br !match.case.then.loc22
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_42.1(%self.param: ref %u1.builtin) = "no_op";

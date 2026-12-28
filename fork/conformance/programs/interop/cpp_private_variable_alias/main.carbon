@@ -17,10 +17,13 @@ import Cpp;
 import library "a";
 
 inline Cpp '''c++
+#ifndef NEXT_H_
+#define NEXT_H_
 template <int* P> [[gnu::noinline]] inline int Next() {
   static int count = 0;
   return ++count;
 }
+#endif
 inline int NextInMain() { return Next<&Carbon::num_a>(); }
 ''';
 

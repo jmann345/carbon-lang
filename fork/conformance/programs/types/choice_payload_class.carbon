@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL the payload of a choice cannot be a class
+// KNOWN-FAIL: COMPILE-FAIL the payload of a choice cannot be a class without a `Core.Copy`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

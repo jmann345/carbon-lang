@@ -124,99 +124,99 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc11_19.4 = load i8, ptr %.loc11_19.3.discriminant, align 1, !dbg !28
 // CHECK:STDOUT:   %.loc11_19.42 = trunc i8 %.loc11_19.4 to i1, !dbg !28
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc11 = icmp eq i1 true, %.loc11_19.42, !dbg !28
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.done, !dbg !28
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.case.else.loc11, !dbg !28
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc10
+// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc11, %match.case.else.loc10
 // CHECK:STDOUT:   ret i32 0, !dbg !29
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc10
-// CHECK:STDOUT:   ret i32 -1, !dbg !31
+// CHECK:STDOUT: match.case.else.loc11:                            ; preds = %match.case.else.loc10
+// CHECK:STDOUT:   br label %match.case.then.loc11, !dbg !30
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i64 @_CSum64.Main(ptr %p) #0 !dbg !33 {
+// CHECK:STDOUT: define i64 @_CSum64.Main(ptr %p) #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_32.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !39
-// CHECK:STDOUT:   %.loc19_32.4 = load i8, ptr %.loc19_32.3.discriminant, align 1, !dbg !39
-// CHECK:STDOUT:   %.loc19_32.41 = trunc i8 %.loc19_32.4 to i1, !dbg !39
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc19 = icmp eq i1 false, %.loc19_32.41, !dbg !39
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc19, label %match.case.then.loc19, label %match.case.else.loc19, !dbg !39
+// CHECK:STDOUT:   %.loc19_32.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !38
+// CHECK:STDOUT:   %.loc19_32.4 = load i8, ptr %.loc19_32.3.discriminant, align 1, !dbg !38
+// CHECK:STDOUT:   %.loc19_32.41 = trunc i8 %.loc19_32.4 to i1, !dbg !38
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc19 = icmp eq i1 false, %.loc19_32.41, !dbg !38
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc19, label %match.case.then.loc19, label %match.case.else.loc19, !dbg !38
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc19:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc19_32.7.payload = getelementptr inbounds nuw i8, ptr %p, i64 8, !dbg !39
-// CHECK:STDOUT:   %.loc19_32.8.Both = getelementptr inbounds nuw i8, ptr %.loc19_32.7.payload, i64 0, !dbg !39
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_32.8.Both, i64 0, !dbg !39
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_32.8.Both, i64 8, !dbg !39
-// CHECK:STDOUT:   %.loc19_32.9 = load i64, ptr %tuple.elem0.tuple.elem, align 8, !dbg !39
-// CHECK:STDOUT:   %.loc19_32.10 = load i64, ptr %tuple.elem1.tuple.elem, align 8, !dbg !39
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i64 %.loc19_32.9, %.loc19_32.10, !dbg !42
-// CHECK:STDOUT:   ret i64 %Int.as.AddWith.impl.Op.call, !dbg !44
+// CHECK:STDOUT:   %.loc19_32.7.payload = getelementptr inbounds nuw i8, ptr %p, i64 8, !dbg !38
+// CHECK:STDOUT:   %.loc19_32.8.Both = getelementptr inbounds nuw i8, ptr %.loc19_32.7.payload, i64 0, !dbg !38
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_32.8.Both, i64 0, !dbg !38
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_32.8.Both, i64 8, !dbg !38
+// CHECK:STDOUT:   %.loc19_32.9 = load i64, ptr %tuple.elem0.tuple.elem, align 8, !dbg !38
+// CHECK:STDOUT:   %.loc19_32.10 = load i64, ptr %tuple.elem1.tuple.elem, align 8, !dbg !38
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i64 %.loc19_32.9, %.loc19_32.10, !dbg !41
+// CHECK:STDOUT:   ret i64 %Int.as.AddWith.impl.Op.call, !dbg !43
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc19:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc20_19.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !45
-// CHECK:STDOUT:   %.loc20_19.4 = load i8, ptr %.loc20_19.3.discriminant, align 1, !dbg !45
-// CHECK:STDOUT:   %.loc20_19.42 = trunc i8 %.loc20_19.4 to i1, !dbg !45
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc20 = icmp eq i1 true, %.loc20_19.42, !dbg !45
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc20, label %match.case.then.loc20, label %match.done, !dbg !45
+// CHECK:STDOUT:   %.loc20_19.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !44
+// CHECK:STDOUT:   %.loc20_19.4 = load i8, ptr %.loc20_19.3.discriminant, align 1, !dbg !44
+// CHECK:STDOUT:   %.loc20_19.42 = trunc i8 %.loc20_19.4 to i1, !dbg !44
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc20 = icmp eq i1 true, %.loc20_19.42, !dbg !44
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc20, label %match.case.then.loc20, label %match.case.else.loc20, !dbg !44
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc20:                            ; preds = %match.case.else.loc19
-// CHECK:STDOUT:   ret i64 0, !dbg !46
+// CHECK:STDOUT: match.case.then.loc20:                            ; preds = %match.case.else.loc20, %match.case.else.loc19
+// CHECK:STDOUT:   ret i64 0, !dbg !45
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc19
-// CHECK:STDOUT:   ret i64 -1, !dbg !48
+// CHECK:STDOUT: match.case.else.loc20:                            ; preds = %match.case.else.loc19
+// CHECK:STDOUT:   br label %match.case.then.loc20, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !50 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !48 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc27_41.1.temp = alloca <{ <{ i1, [3 x i8] }>, [8 x i8] }>, align 4, !dbg !53
-// CHECK:STDOUT:   %.loc28_41.1.temp = alloca <{ <{ i1, [7 x i8] }>, [16 x i8] }>, align 8, !dbg !58
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc27_41.1.temp), !dbg !53
-// CHECK:STDOUT:   call void @_CBoth.Pair.Main.55456748a8a2eb70(ptr %.loc27_41.1.temp, i32 1, i32 2), !dbg !53
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_41.1.temp), !dbg !58
-// CHECK:STDOUT:   call void @_CBoth.Pair.Main.91c23f20d9f8e694(ptr %.loc28_41.1.temp, i64 3, i64 4), !dbg !58
-// CHECK:STDOUT:   %Sum64.call = call i64 @_CSum64.Main(ptr %.loc28_41.1.temp), !dbg !64
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call = icmp ne i64 %Sum64.call, 7, !dbg !64
-// CHECK:STDOUT:   br i1 %Int.as.EqWith.impl.NotEqual.call, label %if.then, label %if.else, !dbg !65
+// CHECK:STDOUT:   %.loc27_41.1.temp = alloca <{ <{ i1, [3 x i8] }>, [8 x i8] }>, align 4, !dbg !51
+// CHECK:STDOUT:   %.loc28_41.1.temp = alloca <{ <{ i1, [7 x i8] }>, [16 x i8] }>, align 8, !dbg !56
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc27_41.1.temp), !dbg !51
+// CHECK:STDOUT:   call void @_CBoth.Pair.Main.55456748a8a2eb70(ptr %.loc27_41.1.temp, i32 1, i32 2), !dbg !51
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_41.1.temp), !dbg !56
+// CHECK:STDOUT:   call void @_CBoth.Pair.Main.91c23f20d9f8e694(ptr %.loc28_41.1.temp, i64 3, i64 4), !dbg !56
+// CHECK:STDOUT:   %Sum64.call = call i64 @_CSum64.Main(ptr %.loc28_41.1.temp), !dbg !62
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call = icmp ne i64 %Sum64.call, 7, !dbg !62
+// CHECK:STDOUT:   br i1 %Int.as.EqWith.impl.NotEqual.call, label %if.then, label %if.else, !dbg !63
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then:                                          ; preds = %entry
-// CHECK:STDOUT:   ret i32 1, !dbg !66
+// CHECK:STDOUT:   ret i32 1, !dbg !64
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
-// CHECK:STDOUT:   %Sum32.call = call i32 @_CSum32.Main(ptr %.loc27_41.1.temp), !dbg !68
-// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Sum32.call, 3, !dbg !68
-// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !69
+// CHECK:STDOUT:   %Sum32.call = call i32 @_CSum32.Main(ptr %.loc27_41.1.temp), !dbg !66
+// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Sum32.call, 3, !dbg !66
+// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBoth.Pair.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [8 x i8] }>) %return, i32 %_, i32 %_1) #0 !dbg !70 {
+// CHECK:STDOUT: define linkonce_odr void @_CBoth.Pair.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [8 x i8] }>) %return, i32 %_, i32 %_1) #0 !dbg !68 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !73
-// CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !73
-// CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !73
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !73
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !74
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !74
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 4, !dbg !74
-// CHECK:STDOUT:   store i32 %_1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !74
-// CHECK:STDOUT:   ret void, !dbg !73
+// CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !71
+// CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !71
+// CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !71
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !71
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !72
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !72
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 4, !dbg !72
+// CHECK:STDOUT:   store i32 %_1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !72
+// CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBoth.Pair.Main.91c23f20d9f8e694(ptr sret(<{ <{ i1, [7 x i8] }>, [16 x i8] }>) %return, i64 %_, i64 %_1) #0 !dbg !76 {
+// CHECK:STDOUT: define linkonce_odr void @_CBoth.Pair.Main.91c23f20d9f8e694(ptr sret(<{ <{ i1, [7 x i8] }>, [16 x i8] }>) %return, i64 %_, i64 %_1) #0 !dbg !74 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !79
-// CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !79
-// CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !79
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !79
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !80
-// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !80
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 8, !dbg !80
-// CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !80
-// CHECK:STDOUT:   ret void, !dbg !79
+// CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !77
+// CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !77
+// CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !77
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !77
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !78
+// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !78
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 8, !dbg !78
+// CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !78
+// CHECK:STDOUT:   ret void, !dbg !77
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -245,48 +245,48 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
 // CHECK:STDOUT: !14 = !{!7}
 // CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
-// CHECK:STDOUT: !16 = distinct !DISubprogram(name: "Sum32", linkageName: "_CSum32.Main", scope: null, file: !4, line: 8, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !32)
+// CHECK:STDOUT: !16 = distinct !DISubprogram(name: "Sum32", linkageName: "_CSum32.Main", scope: null, file: !4, line: 8, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !31)
 // CHECK:STDOUT: !17 = !DILocalVariable(arg: 1, scope: !16, type: !9)
 // CHECK:STDOUT: !22 = !DILocation(line: 10, column: 5, scope: !16)
 // CHECK:STDOUT: !25 = !DILocation(line: 10, column: 44, scope: !16)
 // CHECK:STDOUT: !27 = !DILocation(line: 10, column: 37, scope: !16)
 // CHECK:STDOUT: !28 = !DILocation(line: 11, column: 5, scope: !16)
 // CHECK:STDOUT: !29 = !DILocation(line: 11, column: 24, scope: !16)
-// CHECK:STDOUT: !31 = !DILocation(line: 14, column: 3, scope: !16)
-// CHECK:STDOUT: !32 = !{!17}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Sum64", linkageName: "_CSum64.Main", scope: null, file: !4, line: 17, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
-// CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !9)
-// CHECK:STDOUT: !39 = !DILocation(line: 19, column: 5, scope: !33)
-// CHECK:STDOUT: !42 = !DILocation(line: 19, column: 44, scope: !33)
-// CHECK:STDOUT: !44 = !DILocation(line: 19, column: 37, scope: !33)
-// CHECK:STDOUT: !45 = !DILocation(line: 20, column: 5, scope: !33)
-// CHECK:STDOUT: !46 = !DILocation(line: 20, column: 24, scope: !33)
-// CHECK:STDOUT: !48 = !DILocation(line: 23, column: 3, scope: !33)
-// CHECK:STDOUT: !49 = !{!34}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 26, type: !15, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !53 = !DILocation(line: 27, column: 22, scope: !50)
-// CHECK:STDOUT: !54 = !{!9, !7, !7}
-// CHECK:STDOUT: !55 = !DISubroutineType(types: !54)
-// CHECK:STDOUT: !58 = !DILocation(line: 28, column: 22, scope: !50)
-// CHECK:STDOUT: !59 = !{!9, !8, !8}
-// CHECK:STDOUT: !60 = !DISubroutineType(types: !59)
-// CHECK:STDOUT: !64 = !DILocation(line: 29, column: 7, scope: !50)
-// CHECK:STDOUT: !65 = !DILocation(line: 29, column: 6, scope: !50)
-// CHECK:STDOUT: !66 = !DILocation(line: 30, column: 5, scope: !50)
-// CHECK:STDOUT: !68 = !DILocation(line: 32, column: 10, scope: !50)
-// CHECK:STDOUT: !69 = !DILocation(line: 32, column: 3, scope: !50)
-// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "Both", linkageName: "_CBoth.Pair.Main.55456748a8a2eb70", scope: null, file: !4, line: 3, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
-// CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !7)
-// CHECK:STDOUT: !72 = !DILocalVariable(arg: 2, scope: !70, type: !7)
-// CHECK:STDOUT: !73 = !DILocation(line: 3, column: 1, scope: !70)
-// CHECK:STDOUT: !74 = !DILocation(line: 4, column: 19, scope: !70)
-// CHECK:STDOUT: !75 = !{!71, !72}
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "Both", linkageName: "_CBoth.Pair.Main.91c23f20d9f8e694", scope: null, file: !4, line: 3, type: !60, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !81)
-// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !8)
-// CHECK:STDOUT: !78 = !DILocalVariable(arg: 2, scope: !76, type: !8)
-// CHECK:STDOUT: !79 = !DILocation(line: 3, column: 1, scope: !76)
-// CHECK:STDOUT: !80 = !DILocation(line: 4, column: 19, scope: !76)
-// CHECK:STDOUT: !81 = !{!77, !78}
+// CHECK:STDOUT: !30 = !DILocation(line: 9, column: 3, scope: !16)
+// CHECK:STDOUT: !31 = !{!17}
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "Sum64", linkageName: "_CSum64.Main", scope: null, file: !4, line: 17, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !47)
+// CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !9)
+// CHECK:STDOUT: !38 = !DILocation(line: 19, column: 5, scope: !32)
+// CHECK:STDOUT: !41 = !DILocation(line: 19, column: 44, scope: !32)
+// CHECK:STDOUT: !43 = !DILocation(line: 19, column: 37, scope: !32)
+// CHECK:STDOUT: !44 = !DILocation(line: 20, column: 5, scope: !32)
+// CHECK:STDOUT: !45 = !DILocation(line: 20, column: 24, scope: !32)
+// CHECK:STDOUT: !46 = !DILocation(line: 18, column: 3, scope: !32)
+// CHECK:STDOUT: !47 = !{!33}
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 26, type: !15, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !51 = !DILocation(line: 27, column: 22, scope: !48)
+// CHECK:STDOUT: !52 = !{!9, !7, !7}
+// CHECK:STDOUT: !53 = !DISubroutineType(types: !52)
+// CHECK:STDOUT: !56 = !DILocation(line: 28, column: 22, scope: !48)
+// CHECK:STDOUT: !57 = !{!9, !8, !8}
+// CHECK:STDOUT: !58 = !DISubroutineType(types: !57)
+// CHECK:STDOUT: !62 = !DILocation(line: 29, column: 7, scope: !48)
+// CHECK:STDOUT: !63 = !DILocation(line: 29, column: 6, scope: !48)
+// CHECK:STDOUT: !64 = !DILocation(line: 30, column: 5, scope: !48)
+// CHECK:STDOUT: !66 = !DILocation(line: 32, column: 10, scope: !48)
+// CHECK:STDOUT: !67 = !DILocation(line: 32, column: 3, scope: !48)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "Both", linkageName: "_CBoth.Pair.Main.55456748a8a2eb70", scope: null, file: !4, line: 3, type: !53, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !7)
+// CHECK:STDOUT: !70 = !DILocalVariable(arg: 2, scope: !68, type: !7)
+// CHECK:STDOUT: !71 = !DILocation(line: 3, column: 1, scope: !68)
+// CHECK:STDOUT: !72 = !DILocation(line: 4, column: 19, scope: !68)
+// CHECK:STDOUT: !73 = !{!69, !70}
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Both", linkageName: "_CBoth.Pair.Main.91c23f20d9f8e694", scope: null, file: !4, line: 3, type: !58, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !79)
+// CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !8)
+// CHECK:STDOUT: !76 = !DILocalVariable(arg: 2, scope: !74, type: !8)
+// CHECK:STDOUT: !77 = !DILocation(line: 3, column: 1, scope: !74)
+// CHECK:STDOUT: !78 = !DILocation(line: 4, column: 19, scope: !74)
+// CHECK:STDOUT: !79 = !{!75, !76}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'symbolic.carbon'
@@ -297,54 +297,54 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT: @P.val.37c = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCall.Main(ptr %p) #0 !dbg !84 {
+// CHECK:STDOUT: define i32 @_CCall.Main(ptr %p) #0 !dbg !82 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main.55456748a8a2eb70(ptr %p), !dbg !90
-// CHECK:STDOUT:   ret i32 %Classify.call, !dbg !91
+// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main.55456748a8a2eb70(ptr %p), !dbg !88
+// CHECK:STDOUT:   ret i32 %Classify.call, !dbg !89
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CClassify.Main.55456748a8a2eb70(ptr %p) #0 !dbg !93 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CClassify.Main.55456748a8a2eb70(ptr %p) #0 !dbg !91 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_28.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !99
-// CHECK:STDOUT:   %.loc17_28.4 = load i8, ptr %.loc17_28.3.discriminant, align 1, !dbg !99
-// CHECK:STDOUT:   %.loc17_28.41 = trunc i8 %.loc17_28.4 to i1, !dbg !99
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc17 = icmp eq i1 false, %.loc17_28.41, !dbg !99
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc17, label %match.case.then.loc17, label %match.case.else.loc17, !dbg !99
+// CHECK:STDOUT:   %.loc17_28.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !97
+// CHECK:STDOUT:   %.loc17_28.4 = load i8, ptr %.loc17_28.3.discriminant, align 1, !dbg !97
+// CHECK:STDOUT:   %.loc17_28.41 = trunc i8 %.loc17_28.4 to i1, !dbg !97
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc17 = icmp eq i1 false, %.loc17_28.41, !dbg !97
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc17, label %match.case.then.loc17, label %match.case.else.loc17, !dbg !97
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc17:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc17_28.7.payload = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !99
-// CHECK:STDOUT:   %.loc17_28.8.Both = getelementptr inbounds nuw i8, ptr %.loc17_28.7.payload, i64 0, !dbg !99
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_28.8.Both, i64 0, !dbg !99
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_28.8.Both, i64 4, !dbg !99
-// CHECK:STDOUT:   %.loc17_28.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !99
-// CHECK:STDOUT:   %.loc17_28.10 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !99
-// CHECK:STDOUT:   call void @_CDiscard.Main.55456748a8a2eb70(i32 %.loc17_28.9, i32 %.loc17_28.10), !dbg !104
-// CHECK:STDOUT:   ret i32 1, !dbg !107
+// CHECK:STDOUT:   %.loc17_28.7.payload = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !97
+// CHECK:STDOUT:   %.loc17_28.8.Both = getelementptr inbounds nuw i8, ptr %.loc17_28.7.payload, i64 0, !dbg !97
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_28.8.Both, i64 0, !dbg !97
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_28.8.Both, i64 4, !dbg !97
+// CHECK:STDOUT:   %.loc17_28.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !97
+// CHECK:STDOUT:   %.loc17_28.10 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !97
+// CHECK:STDOUT:   call void @_CDiscard.Main.55456748a8a2eb70(i32 %.loc17_28.9, i32 %.loc17_28.10), !dbg !102
+// CHECK:STDOUT:   ret i32 1, !dbg !105
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc17:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc21_19.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !108
-// CHECK:STDOUT:   %.loc21_19.4 = load i8, ptr %.loc21_19.3.discriminant, align 1, !dbg !108
-// CHECK:STDOUT:   %.loc21_19.42 = trunc i8 %.loc21_19.4 to i1, !dbg !108
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc21 = icmp eq i1 true, %.loc21_19.42, !dbg !108
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc21, label %match.case.then.loc21, label %match.done, !dbg !108
+// CHECK:STDOUT:   %.loc21_19.3.discriminant = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !106
+// CHECK:STDOUT:   %.loc21_19.4 = load i8, ptr %.loc21_19.3.discriminant, align 1, !dbg !106
+// CHECK:STDOUT:   %.loc21_19.42 = trunc i8 %.loc21_19.4 to i1, !dbg !106
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc21 = icmp eq i1 true, %.loc21_19.42, !dbg !106
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc21, label %match.case.then.loc21, label %match.case.else.loc21, !dbg !106
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc21:                            ; preds = %match.case.else.loc17
-// CHECK:STDOUT:   ret i32 0, !dbg !109
+// CHECK:STDOUT: match.case.then.loc21:                            ; preds = %match.case.else.loc21, %match.case.else.loc17
+// CHECK:STDOUT:   ret i32 0, !dbg !107
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc17
-// CHECK:STDOUT:   ret i32 -1, !dbg !111
+// CHECK:STDOUT: match.case.else.loc21:                            ; preds = %match.case.else.loc17
+// CHECK:STDOUT:   br label %match.case.then.loc21, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CDiscard.Main.55456748a8a2eb70(i32 %_, i32 %_1) #0 !dbg !113 {
+// CHECK:STDOUT: define linkonce_odr void @_CDiscard.Main.55456748a8a2eb70(i32 %_, i32 %_1) #0 !dbg !110 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !118
+// CHECK:STDOUT:   ret void, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!83}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!81}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -353,27 +353,27 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT: !9 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !10 = !{!7, !9}
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
-// CHECK:STDOUT: !82 = !DIFile(filename: "symbolic.carbon", directory: "")
-// CHECK:STDOUT: !83 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !82, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !82, line: 27, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !92)
-// CHECK:STDOUT: !85 = !DILocalVariable(arg: 1, scope: !84, type: !9)
-// CHECK:STDOUT: !90 = !DILocation(line: 28, column: 10, scope: !84)
-// CHECK:STDOUT: !91 = !DILocation(line: 28, column: 3, scope: !84)
-// CHECK:STDOUT: !92 = !{!85}
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Classify", linkageName: "_CClassify.Main.55456748a8a2eb70", scope: null, file: !82, line: 15, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !112)
-// CHECK:STDOUT: !94 = !DILocalVariable(arg: 1, scope: !93, type: !9)
-// CHECK:STDOUT: !99 = !DILocation(line: 17, column: 5, scope: !93)
-// CHECK:STDOUT: !104 = !DILocation(line: 18, column: 7, scope: !93)
-// CHECK:STDOUT: !105 = !{null, !7, !7}
-// CHECK:STDOUT: !106 = !DISubroutineType(types: !105)
-// CHECK:STDOUT: !107 = !DILocation(line: 19, column: 7, scope: !93)
-// CHECK:STDOUT: !108 = !DILocation(line: 21, column: 5, scope: !93)
-// CHECK:STDOUT: !109 = !DILocation(line: 21, column: 24, scope: !93)
-// CHECK:STDOUT: !111 = !DILocation(line: 24, column: 3, scope: !93)
-// CHECK:STDOUT: !112 = !{!94}
-// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "Discard", linkageName: "_CDiscard.Main.55456748a8a2eb70", scope: null, file: !82, line: 13, type: !106, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !119)
-// CHECK:STDOUT: !114 = !DILocalVariable(arg: 1, scope: !113, type: !7)
-// CHECK:STDOUT: !115 = !DILocalVariable(arg: 2, scope: !113, type: !7)
-// CHECK:STDOUT: !118 = !DILocation(line: 13, column: 1, scope: !113)
-// CHECK:STDOUT: !119 = !{!114, !115}
+// CHECK:STDOUT: !80 = !DIFile(filename: "symbolic.carbon", directory: "")
+// CHECK:STDOUT: !81 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !80, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !82 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !80, line: 27, type: !11, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !90)
+// CHECK:STDOUT: !83 = !DILocalVariable(arg: 1, scope: !82, type: !9)
+// CHECK:STDOUT: !88 = !DILocation(line: 28, column: 10, scope: !82)
+// CHECK:STDOUT: !89 = !DILocation(line: 28, column: 3, scope: !82)
+// CHECK:STDOUT: !90 = !{!83}
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Classify", linkageName: "_CClassify.Main.55456748a8a2eb70", scope: null, file: !80, line: 15, type: !11, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !109)
+// CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !9)
+// CHECK:STDOUT: !97 = !DILocation(line: 17, column: 5, scope: !91)
+// CHECK:STDOUT: !102 = !DILocation(line: 18, column: 7, scope: !91)
+// CHECK:STDOUT: !103 = !{null, !7, !7}
+// CHECK:STDOUT: !104 = !DISubroutineType(types: !103)
+// CHECK:STDOUT: !105 = !DILocation(line: 19, column: 7, scope: !91)
+// CHECK:STDOUT: !106 = !DILocation(line: 21, column: 5, scope: !91)
+// CHECK:STDOUT: !107 = !DILocation(line: 21, column: 24, scope: !91)
+// CHECK:STDOUT: !108 = !DILocation(line: 16, column: 3, scope: !91)
+// CHECK:STDOUT: !109 = !{!92}
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Discard", linkageName: "_CDiscard.Main.55456748a8a2eb70", scope: null, file: !80, line: 13, type: !104, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !116)
+// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !7)
+// CHECK:STDOUT: !112 = !DILocalVariable(arg: 2, scope: !110, type: !7)
+// CHECK:STDOUT: !115 = !DILocation(line: 13, column: 1, scope: !110)
+// CHECK:STDOUT: !116 = !{!111, !112}
 // CHECK:STDOUT:

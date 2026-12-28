@@ -114,7 +114,24 @@ def main():
         required=True,
         help="Mapbox earcut.hpp v2.2.4 include directory",
     )
+    parser.add_argument(
+        "--memcheck",
+        action="store_true",
+        help="Run the oracle and the Carbon binaries under Valgrind Memcheck",
+    )
     args = parser.parse_args()
+    prefix = []
+    if args.memcheck:
+        if not shutil.which("valgrind"):
+            parser.error("--memcheck needs valgrind on PATH")
+        prefix = [
+            "valgrind",
+            "--tool=memcheck",
+            "--leak-check=full",
+            "--track-origins=yes",
+            "--errors-for-leak-kinds=definite,indirect,possible",
+            "--error-exitcode=93",
+        ]
     driver = shutil.which(args.carbon)
     if not driver:
         parser.error("Supply --carbon or put carbon on PATH.")
@@ -150,7 +167,7 @@ def main():
             ],
             REFERENCE.encode("ascii"),
         )
-        expected = run([cpp], data).splitlines()
+        expected = run([*prefix, cpp], data).splitlines()
         if (
             len(expected) != len(names)
             or expected[names.index("square")] != b"6 2 3 0 0 1 2"
@@ -160,21 +177,36 @@ def main():
             )
 
         for mode in ("default", "none", "speed"):
-            obj, binary = build / f"{mode}.o", build / mode
+            binary = build / mode
             flags = [] if mode == "default" else [f"--optimize={mode}"]
-            run(
-                [
-                    carbon,
-                    "compile",
-                    "--verify-llvm-ir",
-                    f"--clang-arg=-I{ROOT}",
-                    *flags,
-                    f"--output={obj}",
-                    "earcut.carbon",
-                ]
-            )
-            run([carbon, "link", f"--output={binary}", obj])
-            compare(mode, names, expected, run([binary], data))
+            objects = []
+            units = ("earcut.carbon", "main.carbon")
+            for unit in units:
+                obj = build / f"{unit}.o"
+                run(
+                    [
+                        carbon,
+                        "compile",
+                        "--verify-llvm-ir",
+                        f"--clang-arg=-I{ROOT}",
+                        *flags,
+                        f"--output={obj}",
+                        "--output-last-input-only",
+                        *(other for other in units if other != unit),
+                        unit,
+                    ]
+                )
+                objects.append(obj)
+            run([carbon, "link", f"--output={binary}", *objects])
+            compare(mode, names, expected, run([*prefix, binary], data))
+
+            # A self-crossing ring stalls after clipping just one triangle.
+            for row in (b"1 4 0 0 4 4 4 0 0 4", b"2 0 0"):
+                rejected = subprocess.run(
+                    [binary], input=row, stdout=subprocess.PIPE, timeout=10
+                )
+                if rejected.returncode != 2 or rejected.stdout:
+                    raise ValueError(f"{mode} accepted unsupported row {row!r}")
 
 
 if __name__ == "__main__":

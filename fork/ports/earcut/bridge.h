@@ -45,10 +45,6 @@ inline auto New(Mesh* m, int i, double x, double y) -> Node* _Nonnull {
 inline auto Count(Mesh* m) -> int {
   return static_cast<int>(m->offsets.size() - 1);
 }
-inline auto Start(Mesh* m, int ring) -> int { return m->offsets.at(ring); }
-inline auto X(Mesh* m, int i) -> double { return m->points.at(i).x; }
-inline auto Y(Mesh* m, int i) -> double { return m->points.at(i).y; }
-inline auto Append(Mesh* m, int i) -> void { m->indices.push_back(i); }
 
 // The input is a stream of polygons. Each ring starts with a vertex count
 // followed by pairs of coordinates. Return 0 at EOF and -1 for a short record.

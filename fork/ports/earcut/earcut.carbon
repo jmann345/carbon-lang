@@ -19,6 +19,8 @@
 // THIS SOFTWARE.
 
 // Carbon port of Mapbox Earcut v2.2.4 for double coordinates.
+library "earcut";
+
 import Cpp library "bridge.h";
 
 alias Node = Cpp.Node;
@@ -34,14 +36,14 @@ fn PointInTriangle(ax: f64, ay: f64, bx: f64, by: f64,
                    cx: f64, cy: f64, px: f64, py: f64) -> bool;
 
 fn Push(s: State*, a: Node*, b: Node*, c: Node*) {
-  Cpp.Append(s->data, a->i);
-  Cpp.Append(s->data, b->i);
-  Cpp.Append(s->data, c->i);
+  s->data->indices.push_back(a->i);
+  s->data->indices.push_back(b->i);
+  s->data->indices.push_back(c->i);
 }
 
 fn InsertNode(s: State*, i: i32, last: Node*) -> Node* {
-  let x: f64 = Cpp.X(s->data, i);
-  let y: f64 = Cpp.Y(s->data, i);
+  let x: f64 = s->data->points.at(i as u64).x;
+  let y: f64 = s->data->points.at(i as u64).y;
   let p: Node* = Cpp.New(s->data, i, x, y);
   if (last == s->nil) {
     p->prev = p;
@@ -62,8 +64,8 @@ fn RemoveNode(p: Node*) {
 }
 
 fn LinkedList(s: State*, ring: i32, clockwise: bool) -> Node* {
-  let first: i32 = Cpp.Start(s->data, ring);
-  let limit: i32 = Cpp.Start(s->data, ring + 1);
+  let first: i32 = s->data->offsets.at(ring as u64);
+  let limit: i32 = s->data->offsets.at((ring + 1) as u64);
   if (first == limit) {
     return s->nil;
   }
@@ -73,10 +75,10 @@ fn LinkedList(s: State*, ring: i32, clockwise: bool) -> Node* {
   var i: i32 = first;
   var previous: i32 = limit - 1;
   while (i < limit) {
-    let previous_x: f64 = Cpp.X(s->data, previous);
-    let x: f64 = Cpp.X(s->data, i);
-    let y: f64 = Cpp.Y(s->data, i);
-    let previous_y: f64 = Cpp.Y(s->data, previous);
+    let previous_x: f64 = s->data->points.at(previous as u64).x;
+    let x: f64 = s->data->points.at(i as u64).x;
+    let y: f64 = s->data->points.at(i as u64).y;
+    let previous_y: f64 = s->data->points.at(previous as u64).y;
     sum = sum + ((previous_x - x) * (y + previous_y));
     previous = i;
     i += 1;
@@ -148,8 +150,8 @@ fn IsEar(ear: Node*) -> bool {
   return true;
 }
 
-fn EarcutLinked(s: State*, ear: Node*, pass: i32) {
-  if (ear == s->nil) { return; }
+fn EarcutLinked(s: State*, ear: Node*, pass: i32) -> bool {
+  if (ear == s->nil) { return true; }
 
   var current: Node* = ear;
   var stop: Node* = ear;
@@ -170,11 +172,13 @@ fn EarcutLinked(s: State*, ear: Node*, pass: i32) {
     if (current == stop) {
       // Remove repeated or collinear points and try once more.
       if (pass == 0) {
-        EarcutLinked(s, FilterPoints(s, current, s->nil), 1);
+        return EarcutLinked(s, FilterPoints(s, current, s->nil), 1);
       }
-      break;
+      // A partial triangulation must never leave the arena.
+      return false;
     }
   }
+  return true;
 }
 
 fn PointInTriangle(ax: f64, ay: f64, bx: f64, by: f64,
@@ -192,22 +196,22 @@ fn Equals(p1: Node*, p2: Node*) -> bool {
   return p1->x == p2->x and p1->y == p2->y;
 }
 
-fn Triangulate(data: Cpp.Mesh*) {
+fn Triangulate(data: Cpp.Mesh*) -> bool {
   let rings: i32 = Cpp.Count(data);
   if (rings == 0) {
-    return;
+    return true;
   }
   var state: State = {.data = data, .nil = Cpp.Nil(data)};
   let s: State* = &state;
   let outer: Node* = LinkedList(s, 0, true);
   if (outer == s->nil or outer->prev == outer->next) {
-    return;
+    return true;
   }
 
-  EarcutLinked(s, outer, 0);
+  return EarcutLinked(s, outer, 0);
 }
 
-fn Run() -> i32 {
+fn Earcut() -> i32 {
   while (true) {
     let data: Cpp.Mesh* = Cpp.Create();
     let status: i32 = Cpp.Read(data);
@@ -215,11 +219,10 @@ fn Run() -> i32 {
       Cpp.Release(data);
       return if status == 0 then 0 else 2;
     }
-    if (Cpp.Count(data) > 1) {
+    if (Cpp.Count(data) > 1 or not Triangulate(data)) {
       Cpp.Release(data);
       return 2;
     }
-    Triangulate(data);
     Cpp.Write(data);
     Cpp.Release(data);
   }

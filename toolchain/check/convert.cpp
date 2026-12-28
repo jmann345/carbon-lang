@@ -1402,8 +1402,7 @@ auto GetFieldHoldingVptr(Context& context, SemIR::ClassType class_type)
     // Otherwise, the vptr is in the base class.
     CARBON_CHECK(class_info.base_id.has_value(),
                  "Could not find vptr for dynamic class");
-    index =
-        context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id).index;
+    index = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id).index;
   }
   return {{index, repr_fields[index.index]}};
 }

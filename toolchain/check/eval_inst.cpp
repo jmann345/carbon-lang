@@ -108,8 +108,8 @@ static auto IsPartOfDerivedObject(Context& context, SemIR::InstId value_id)
   if (objects.empty()) {
     return false;
   }
-  auto vptr = context.insts().TryGetAs<SemIR::VtablePtr>(
-      context.inst_blocks().Get(
+  auto vptr =
+      context.insts().TryGetAs<SemIR::VtablePtr>(context.inst_blocks().Get(
           objects.back().value.elements_id)[objects.back().index.index]);
   return vptr && (context.vtables().Get(vptr->vtable_id).class_id !=
                       class_type->class_id ||

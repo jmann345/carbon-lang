@@ -118,9 +118,9 @@ comment block:
     `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
 -   `CARBON-BUILD` names the program's units in the order in which one
     `carbon build` command gets them. Use it for what only a build of the whole
-    program shows, or for what must not depend on that order. The flags are
-    those of `carbon compile` above. A build that fails is a `COMPILE-FAIL`,
-    also when it fails to link.
+    program shows, or for what must not depend on that order. `COMPILE-ARGS`
+    then has to name options that `carbon build` has too. A build that fails is
+    a `COMPILE-FAIL`, also when it fails to link.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,

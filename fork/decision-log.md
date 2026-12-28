@@ -1357,3 +1357,12 @@ literals as arrays before Carbon fallbacks under the
 [literal rules](/docs/design/interoperability/literals.md#string-literals).
 Replace this rule when upstream specifies how C++ receives Carbon string
 literals.
+
+### F-079: Global variables of an imported library come first (2026-12-28)
+
+-   Decision: when a program starts, the global variables of a library are
+    initialized before those of a file that imports it, whatever the order on
+    the command line. A library's implementation files come before its importers
+    too, unless one of them imports that importer, directly or not: then the
+    importer comes first.
+-   Upstream's design does not set an order. Prune when it does.

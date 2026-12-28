@@ -310,6 +310,32 @@ static auto AccessMemberOfImplWitnessForType(
                                    rewrite_bundle_id);
 }
 
+// Looks up the associated entity by name and accesses it through the selected
+// witness. Returns `None` if the interface is incomplete or the member is
+// missing.
+static auto AccessNamedMemberOfImplWitness(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeInstId type_inst_id,
+    SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id,
+    SemIR::NameId name_id) -> SemIR::InstId {
+  const auto& interface =
+      context.interfaces().Get(specific_interface.interface_id);
+  if (!interface.is_complete()) {
+    return SemIR::InstId::None;
+  }
+
+  auto lookup_result = LookupNameInExactScope(
+      context, loc_id, name_id, interface.scope_with_self_id,
+      context.name_scopes().Get(interface.scope_with_self_id));
+  if (!lookup_result.is_found()) {
+    return SemIR::InstId::None;
+  }
+
+  return AccessMemberOfImplWitnessForType(
+      context, loc_id, type_inst_id, specific_interface, witness_id,
+      lookup_result.target_inst_id(),
+      /*rewrite_bundle_id=*/SemIR::BundleId<SemIR::RewriteTarget::Args>::None);
+}
+
 auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
                            SemIR::TypeInstId type_inst_id,
                            SemIR::SpecificInterface specific_interface,
@@ -322,24 +348,12 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
     return SemIR::FunctionId::None;
   }
 
-  // Name lookup in the interface finds the associated entity.
-  const auto& interface =
-      context.interfaces().Get(specific_interface.interface_id);
-  if (!interface.is_complete()) {
+  auto member_id = AccessNamedMemberOfImplWitness(context, loc_id, type_inst_id,
+                                                  specific_interface,
+                                                  witness_id, assoc_fn_name_id);
+  if (!member_id.has_value()) {
     return SemIR::FunctionId::None;
   }
-
-  auto lookup_result = LookupNameInExactScope(
-      context, loc_id, assoc_fn_name_id, interface.scope_with_self_id,
-      context.name_scopes().Get(interface.scope_with_self_id));
-  if (!lookup_result.is_found()) {
-    return SemIR::FunctionId::None;
-  }
-
-  auto member_id = AccessMemberOfImplWitnessForType(
-      context, loc_id, type_inst_id, specific_interface, witness_id,
-      lookup_result.target_inst_id(),
-      /*rewrite_bundle_id=*/SemIR::BundleId<SemIR::RewriteTarget::Args>::None);
   auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
   if (std::holds_alternative<SemIR::CalleeError>(callee)) {
     return std::nullopt;
@@ -757,6 +771,32 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
 
   // Not an instance member: no instance binding.
   return member_id;
+}
+
+auto BindSelectedWitnessMethod(Context& context, SemIR::LocId loc_id,
+                               SemIR::InstId object_id,
+                               SemIR::SpecificInterface specific_interface,
+                               SemIR::InstId witness_id, SemIR::NameId name_id)
+    -> SemIR::InstId {
+  auto type_id = context.insts().Get(object_id).type_id();
+  auto member_id = AccessNamedMemberOfImplWitness(
+      context, loc_id, context.types().GetTypeInstId(type_id),
+      specific_interface, witness_id, name_id);
+  if (!member_id.has_value()) {
+    const auto& interface =
+        context.interfaces().Get(specific_interface.interface_id);
+    if (!interface.is_complete()) {
+      context.TODO(loc_id, "incomplete interface for generated witness method");
+    } else {
+      context.TODO(loc_id, "missing operation for generated witness method");
+    }
+    return SemIR::ErrorInst::InstId;
+  }
+  if (member_id == SemIR::ErrorInst::InstId) {
+    return member_id;
+  }
+  // Bind the access itself so the call retains the implementation's specific.
+  return PerformInstanceBinding(context, loc_id, object_id, member_id);
 }
 
 // Validates that the index (required to be an IntValue) is valid within the

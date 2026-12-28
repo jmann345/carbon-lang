@@ -643,6 +643,47 @@ fn G[T: C](x: T) {
   RequiresA(x);
 }
 
+
+// --- observe_impls_through_equivalence.carbon
+library "[[@TEST_NAME]]";
+
+// From docs/design/generics/details.md, "Observe declarations": the type
+// that implements the interface can be anywhere in the chain.
+interface AddWith2 {}
+class I {}
+impl I as AddWith2 {}
+interface A { let T: type; }
+fn F[X: A where .T == I, Y: A where .T == I]() {
+  observe X.T == I == Y.T impls AddWith2;
+}
+interface B {
+  let X: A where .T == I;
+  let Y: A where .T == I;
+  observe X.T == I == Y.T impls AddWith2;
+}
+
+// --- observe_equal_to_type_implementing.carbon
+library "[[@TEST_NAME]]";
+
+// From docs/design/generics/details.md, "Observing equal to a type
+// implementing an interface".
+interface I2 { fn F(); }
+fn H[T: I2, U: type where .Self == T]() {
+  observe U == T impls I2;
+  observe T == U impls I2;
+}
+
+// --- observe_in_interface.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D {
+  require impls C;
+  observe Self impls C;
+}
+
 // CHECK:STDOUT: --- transitive.carbon = $transitive
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

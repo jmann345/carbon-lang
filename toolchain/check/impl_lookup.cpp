@@ -581,7 +581,17 @@ static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
   llvm::SmallVector<FacetWitnessSource> observed;
   for (auto observe_id : context.observe_stack().PeekAllValues()) {
     const auto& observe = context.observes().Get(observe_id);
-    for (auto op_id : context.inst_blocks().Get(observe.operations_id)) {
+    auto op_ids = context.inst_blocks().Get(observe.operations_id);
+    // Only a function's `observe T impls X` is checked where it is declared,
+    // so only those are used. Lookup doesn't use `==` yet.
+    if (!context.insts().Is<SemIR::FunctionDecl>(
+            observe.enclosing_scope_inst_id) ||
+        llvm::any_of(op_ids, [&](SemIR::InstId op_id) {
+          return context.insts().Is<SemIR::ObserveEquivalent>(op_id);
+        })) {
+      continue;
+    }
+    for (auto op_id : op_ids) {
       auto impls = context.insts().TryGetAs<SemIR::ObserveImpls>(op_id);
       if (!impls) {
         continue;
@@ -1365,17 +1375,20 @@ static auto FindNonFinalWitness(
 
   // Last, look at what is observed, and at what the witness sources'
   // interfaces and the observed ones require directly.
+  if (context.observe_stack().PeekAllValues().empty()) {
+    return IsDirectRequirementOfWitnessSource(context, loc_id, witness_sources,
+                                              req_self_const_id,
+                                              req_specific_interface);
+  }
   llvm::SmallVector<FacetWitnessSource> sources(witness_sources);
-  if (!context.observe_stack().empty()) {
-    auto canonical_self =
-        GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
-    for (const auto& observed : CollectObservedImpls(context, loc_id)) {
-      if (observed.witnessed_self == canonical_self &&
-          observed.witnessed_interface == req_specific_interface) {
-        return true;
-      }
-      sources.push_back(observed);
+  auto canonical_self =
+      GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
+  for (const auto& observed : CollectObservedImpls(context, loc_id)) {
+    if (observed.witnessed_self == canonical_self &&
+        observed.witnessed_interface == req_specific_interface) {
+      return true;
     }
+    sources.push_back(observed);
   }
   return IsDirectRequirementOfWitnessSource(
       context, loc_id, sources, req_self_const_id, req_specific_interface);

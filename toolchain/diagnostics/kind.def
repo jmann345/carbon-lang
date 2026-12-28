@@ -478,7 +478,6 @@ CARBON_DIAGNOSTIC_KIND(TemplateConstraintOnNonTemplateBinding)
 
 // Observe checking.
 CARBON_DIAGNOSTIC_KIND(ObserveInWrongScope)
-CARBON_DIAGNOSTIC_KIND(ObserveImplsNotConstant)
 CARBON_DIAGNOSTIC_KIND(ObserveImplsNotKnown)
 
 // Let declaration checking.

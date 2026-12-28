@@ -84,30 +84,33 @@ auto HandleParseNode(Context& context, Parse::ObserveImplsId node_id) -> bool {
         context.node_stack()
             .PopWithNodeId<Parse::NodeKind::ObserveIntroducer>();
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
-  } else if (context.types().Is<SemIR::FacetType>(rhs_as_type.type_id)) {
-    // An `observe` adds what is already known, such as a direct requirement of
-    // an interface the type is known to implement, to what lookup considers
-    // (docs/design/generics/details.md, "Observing interface requirements").
-    // It can't add anything else.
-    auto lhs_const_id = context.constant_values().Get(lhs_as_type.inst_id);
-    auto rhs_const_id = context.constant_values().Get(rhs_as_type.inst_id);
-    if (!lhs_const_id.is_constant()) {
-      CARBON_DIAGNOSTIC(ObserveImplsNotConstant, Error,
-                        "`observe` needs a compile-time type");
-      context.emitter().Emit(lhs_node_id, ObserveImplsNotConstant);
-    } else {
-      auto witnesses =
-          LookupImplWitness(context, node_id, lhs_const_id, rhs_const_id,
-                            /*diagnose=*/false);
-      if (!witnesses.has_value() && !witnesses.has_error_value()) {
-        CARBON_DIAGNOSTIC(
-            ObserveImplsNotKnown, Error,
-            "cannot observe that {0} implements {1}; it isn't known, and isn't "
-            "a direct requirement of an interface it is known to implement",
-            InstIdAsConstant, SemIR::TypeId);
-        context.emitter().Emit(node_id, ObserveImplsNotKnown,
-                               lhs_as_type.inst_id, rhs_as_type.type_id);
-      }
+  } else if (context.types().Is<SemIR::FacetType>(rhs_as_type.type_id) &&
+             context.insts().Is<SemIR::FunctionDecl>(
+                 context.node_stack()
+                     .Peek<Parse::NodeKind::ObserveIntroducer>()) &&
+             llvm::none_of(
+                 context.args_type_info_stack().PeekCurrentBlockContents(),
+                 [&](SemIR::InstId op_id) {
+                   return context.insts().Is<SemIR::ObserveEquivalent>(op_id);
+                 })) {
+    // In a function, an `observe T impls X` adds what is already known, such
+    // as a direct requirement of an interface the type is known to implement,
+    // to what lookup considers (docs/design/generics/details.md, "Observing
+    // interface requirements"). It can't add anything else. An `observe` in an
+    // interface, and one with `==`, which lookup doesn't use yet, aren't
+    // checked here.
+    auto witnesses = LookupImplWitness(
+        context, node_id, context.constant_values().Get(lhs_as_type.inst_id),
+        context.constant_values().Get(rhs_as_type.inst_id),
+        /*diagnose=*/false);
+    if (!witnesses.has_value() && !witnesses.has_error_value()) {
+      CARBON_DIAGNOSTIC(
+          ObserveImplsNotKnown, Error,
+          "cannot observe that {0} implements {1}; it isn't known, and isn't "
+          "a direct requirement of an interface it is known to implement",
+          InstIdAsConstant, SemIR::TypeId);
+      context.emitter().Emit(node_id, ObserveImplsNotKnown, lhs_as_type.inst_id,
+                             rhs_as_type.type_id);
     }
   }
 

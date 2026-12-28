@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # Root causes that several known failures share, or that another cause needs.
-# `needs` names the causes that have to be fixed first. See
-# `fork/ci/check_causes.py`.
+# `needs` names the causes that have to be fixed first (fork/process.md, step 2).
+# A cause is open while one of its programs has a `// KNOWN-FAIL:` line. A fix
+# does not have to edit this file: programs that pass can stay in the list.
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"

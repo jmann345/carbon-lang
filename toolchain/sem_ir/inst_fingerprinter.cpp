@@ -520,8 +520,8 @@ struct Worklist {
   // file that has the first declaration, `decl_id`.
   auto AddLocalEntity(InstId decl_id) -> void {
     if (sem_ir->insts().GetImportSource(decl_id).has_value()) {
-      // This is a C++ class in a function. Its Clang mangled name identifies it.
-      AddInvalid();
+      // This is a C++ class in a function. `Add(ClassId)` adds its Clang
+      // mangled name, which identifies it.
       return;
     }
     if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
@@ -577,6 +577,11 @@ struct Worklist {
     const OverloadSet& overload_set =
         sem_ir->overload_sets().Get(overload_set_id);
     Add(overload_set.name_id);
+    if (!overload_set.parent_scope_id.has_value()) {
+      // This is declared in a function. Its first member identifies it.
+      Add(overload_set.member_decl_ids.front());
+      return;
+    }
     Add(overload_set.parent_scope_id);
   }
 
@@ -683,7 +688,10 @@ struct Worklist {
         file->impls().Get(file->insts().GetAs<ImplDecl>(decl_id).impl_id);
     Add(sem_ir->constant_values().Get(impl.self_id));
     Add(sem_ir->constant_values().Get(impl.constraint_id));
-    Add(impl.parent_scope_id);
+    if (impl.parent_scope_id.has_value()) {
+      // An impl in a function has none. Its type and constraint identify it.
+      Add(impl.parent_scope_id);
+    }
   }
 
   auto Add(DeclInstBlockId /*block_id*/) -> void {

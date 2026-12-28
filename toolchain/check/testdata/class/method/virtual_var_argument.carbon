@@ -87,9 +87,9 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %Base.generic: %Base.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Base.Take.type.5f9: type = fn_type @Base.Take, @Base(%T) [symbolic]
-// CHECK:STDOUT:   %Base.Take.76d: %Base.Take.type.5f9 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Base.Take.specific_fn.895: <specific function> = specific_function %Base.Take.76d, @Base.Take(%T) [symbolic]
+// CHECK:STDOUT:   %Base.Take.type.796: type = fn_type @Base.Take, @Base(%T) [symbolic]
+// CHECK:STDOUT:   %Base.Take.747: %Base.Take.type.796 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Base.Take.specific_fn.719: <specific function> = specific_function %Base.Take.747, @Base.Take(%T) [symbolic]
 // CHECK:STDOUT:   %Token: type = class_type @Token [concrete]
 // CHECK:STDOUT:   %Base.13b: type = class_type @Base, @Base(%Token) [concrete]
 // CHECK:STDOUT:   %pattern_type.240: type = pattern_type %Token [concrete]
@@ -111,8 +111,8 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Token: type = import_ref Main//base, Token, loaded [concrete = constants.%Token]
 // CHECK:STDOUT:   %Main.Base: %Base.type = import_ref Main//base, Base, loaded [concrete = constants.%Base.generic]
-// CHECK:STDOUT:   %Base.Take.decl: @Base.%Base.Take.type (%Base.Take.type.5f9) = fn_decl @Base.Take [symbolic = @Base.%Base.Take (constants.%Base.Take.76d)] {} {}
-// CHECK:STDOUT:   %Main.import_ref.cb0: <specific function> = import_ref Main//base, loc8_1, loaded [symbolic = @Base.%Base.Take.specific_fn (constants.%Base.Take.specific_fn.895)]
+// CHECK:STDOUT:   %Base.Take.decl: @Base.%Base.Take.type (%Base.Take.type.796) = fn_decl @Base.Take [symbolic = @Base.%Base.Take (constants.%Base.Take.747)] {} {}
+// CHECK:STDOUT:   %Main.import_ref.192: <specific function> = import_ref Main//base, loc8_1, loaded [symbolic = @Base.%Base.Take.specific_fn (constants.%Base.Take.specific_fn.719)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -157,7 +157,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
-// CHECK:STDOUT:   imports.%Main.import_ref.cb0
+// CHECK:STDOUT:   imports.%Main.import_ref.192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {

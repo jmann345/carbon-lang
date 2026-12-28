@@ -132,25 +132,25 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT:   %Same: %Same.type = struct_value () [concrete]
 // CHECK:STDOUT:   %EqWith.type.48d: type = facet_type <@EqWith, @EqWith(%struct_type.x.y)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.3c8: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.355(%N, %M) [symbolic]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.a9d: %Int.as.EqWith.impl.NotEqual.type.3c8 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.8fd: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.355(%N, %M) [symbolic]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.145: %Int.as.EqWith.impl.Equal.type.8fd = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.185: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.da0(%N, %M) [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.66d: %Int.as.EqWith.impl.NotEqual.type.185 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.777: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.da0(%N, %M) [symbolic]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.7d0: %Int.as.EqWith.impl.Equal.type.777 = struct_value () [symbolic]
 // CHECK:STDOUT:   %EqWith.type.289: type = facet_type <@EqWith, @EqWith(bool)> [concrete]
 // CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
-// CHECK:STDOUT:   %EqWith.impl_witness.8eb: <witness> = impl_witness imports.%EqWith.impl_witness_table.b8e, @Int.as.EqWith.impl.355(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.027: <witness> = impl_witness imports.%EqWith.impl_witness_table.6ce, @Int.as.EqWith.impl.da0(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.da9: <witness> = impl_witness imports.%EqWith.impl_witness_table.4f9 [concrete]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.4ca: type = fn_type @EqWith.WithSelf.Equal.loc5 [concrete]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.f06: %EqWith.WithSelf.Equal.type.4ca = struct_value () [concrete]
-// CHECK:STDOUT:   %EqWith.facet.a44: %EqWith.type.4ba = facet_value %i32, (%EqWith.impl_witness.8eb) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.3e1: type = fn_type @EqWith.WithSelf.Equal.1, @EqWith.WithSelf(%i32, %EqWith.facet.a44) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.ab6: type = fn_type @EqWith.WithSelf.NotEqual.1, @EqWith.WithSelf(%i32, %EqWith.facet.a44) [concrete]
-// CHECK:STDOUT:   %.482: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.3e1, %EqWith.facet.a44 [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.ba7: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.355(%int_32, %int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.3b1: %Int.as.EqWith.impl.Equal.type.ba7 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.739: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.355(%int_32, %int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.12a: %Int.as.EqWith.impl.NotEqual.type.739 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.specific_fn.df9: <specific function> = specific_function %Int.as.EqWith.impl.Equal.3b1, @Int.as.EqWith.impl.Equal.1(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.210: %EqWith.type.4ba = facet_value %i32, (%EqWith.impl_witness.027) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.3d9: type = fn_type @EqWith.WithSelf.Equal.1, @EqWith.WithSelf(%i32, %EqWith.facet.210) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.0f6: type = fn_type @EqWith.WithSelf.NotEqual.1, @EqWith.WithSelf(%i32, %EqWith.facet.210) [concrete]
+// CHECK:STDOUT:   %.431: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.3d9, %EqWith.facet.210 [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.95a: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.da0(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.3a6: %Int.as.EqWith.impl.Equal.type.95a = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.1b5: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.da0(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.fe7: %Int.as.EqWith.impl.NotEqual.type.1b5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.specific_fn.ae2: <specific function> = specific_function %Int.as.EqWith.impl.Equal.3a6, @Int.as.EqWith.impl.Equal.1(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.d17: <witness> = impl_witness imports.%Copy.impl_witness_table.99c [concrete]
@@ -170,8 +170,8 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound.139: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.b06: type = fn_type @EqWith.WithSelf.NotEqual.loc5 [concrete]
 // CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.bef: %EqWith.WithSelf.NotEqual.type.b06 = struct_value () [concrete]
-// CHECK:STDOUT:   %.737: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.ab6, %EqWith.facet.a44 [concrete]
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.specific_fn.5f2: <specific function> = specific_function %Int.as.EqWith.impl.NotEqual.12a, @Int.as.EqWith.impl.NotEqual.1(%int_32, %int_32) [concrete]
+// CHECK:STDOUT:   %.a4b: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.0f6, %EqWith.facet.210 [concrete]
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.specific_fn.4f4: <specific function> = specific_function %Int.as.EqWith.impl.NotEqual.fe7, @Int.as.EqWith.impl.NotEqual.1(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %.9ec: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.f85, %EqWith.facet.2d8 [concrete]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.NotEqual.type: type = fn_type @bool.as.EqWith.impl.NotEqual [concrete]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.NotEqual: %bool.as.EqWith.impl.NotEqual.type = struct_value () [concrete]
@@ -186,9 +186,9 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.1ce: @Int.as.EqWith.impl.355.%Int.as.EqWith.impl.Equal.type (%Int.as.EqWith.impl.Equal.type.8fd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.355.%Int.as.EqWith.impl.Equal (constants.%Int.as.EqWith.impl.Equal.145)]
-// CHECK:STDOUT:   %Core.import_ref.28e: @Int.as.EqWith.impl.355.%Int.as.EqWith.impl.NotEqual.type (%Int.as.EqWith.impl.NotEqual.type.3c8) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.355.%Int.as.EqWith.impl.NotEqual (constants.%Int.as.EqWith.impl.NotEqual.a9d)]
-// CHECK:STDOUT:   %EqWith.impl_witness_table.b8e = impl_witness_table (%Core.import_ref.1ce, %Core.import_ref.28e), @Int.as.EqWith.impl.355 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.760: @Int.as.EqWith.impl.da0.%Int.as.EqWith.impl.Equal.type (%Int.as.EqWith.impl.Equal.type.777) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.da0.%Int.as.EqWith.impl.Equal (constants.%Int.as.EqWith.impl.Equal.7d0)]
+// CHECK:STDOUT:   %Core.import_ref.eb4: @Int.as.EqWith.impl.da0.%Int.as.EqWith.impl.NotEqual.type (%Int.as.EqWith.impl.NotEqual.type.185) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.EqWith.impl.da0.%Int.as.EqWith.impl.NotEqual (constants.%Int.as.EqWith.impl.NotEqual.66d)]
+// CHECK:STDOUT:   %EqWith.impl_witness_table.6ce = impl_witness_table (%Core.import_ref.760, %Core.import_ref.eb4), @Int.as.EqWith.impl.da0 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.a4d: %bool.as.EqWith.impl.Equal.type = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %Core.import_ref.d1b: %bool.as.EqWith.impl.NotEqual.type = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.EqWith.impl.NotEqual]
 // CHECK:STDOUT:   %EqWith.impl_witness_table.4f9 = impl_witness_table (%Core.import_ref.a4d, %Core.import_ref.d1b), @bool.as.EqWith.impl [concrete]
@@ -269,9 +269,9 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc5_12.1: %i32 = struct_access %self.param, element0
 // CHECK:STDOUT:   %.loc5_12.2: %i32 = struct_access %_.param, element0
-// CHECK:STDOUT:   %impl.elem0.loc5_12.1: %.482 = impl_witness_access constants.%EqWith.impl_witness.8eb, element0 [concrete = constants.%Int.as.EqWith.impl.Equal.3b1]
+// CHECK:STDOUT:   %impl.elem0.loc5_12.1: %.431 = impl_witness_access constants.%EqWith.impl_witness.027, element0 [concrete = constants.%Int.as.EqWith.impl.Equal.3a6]
 // CHECK:STDOUT:   %bound_method.loc5_12.1: <bound method> = bound_method %.loc5_12.1, %impl.elem0.loc5_12.1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc5_12.1, @Int.as.EqWith.impl.Equal.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.Equal.specific_fn.df9]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc5_12.1, @Int.as.EqWith.impl.Equal.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.Equal.specific_fn.ae2]
 // CHECK:STDOUT:   %bound_method.loc5_12.2: <bound method> = bound_method %.loc5_12.1, %specific_fn
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_12.2(%.loc5_12.1, %.loc5_12.2)
 // CHECK:STDOUT:   %.loc5_12.3: bool = value_of_initializer %Int.as.EqWith.impl.Equal.call
@@ -314,9 +314,9 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc5_12.1: %i32 = struct_access %self.param, element0
 // CHECK:STDOUT:   %.loc5_12.2: %i32 = struct_access %_.param, element0
-// CHECK:STDOUT:   %impl.elem1.loc5_12.1: %.737 = impl_witness_access constants.%EqWith.impl_witness.8eb, element1 [concrete = constants.%Int.as.EqWith.impl.NotEqual.12a]
+// CHECK:STDOUT:   %impl.elem1.loc5_12.1: %.a4b = impl_witness_access constants.%EqWith.impl_witness.027, element1 [concrete = constants.%Int.as.EqWith.impl.NotEqual.fe7]
 // CHECK:STDOUT:   %bound_method.loc5_12.1: <bound method> = bound_method %.loc5_12.1, %impl.elem1.loc5_12.1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1.loc5_12.1, @Int.as.EqWith.impl.NotEqual.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.NotEqual.specific_fn.5f2]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1.loc5_12.1, @Int.as.EqWith.impl.NotEqual.1(constants.%int_32, constants.%int_32) [concrete = constants.%Int.as.EqWith.impl.NotEqual.specific_fn.4f4]
 // CHECK:STDOUT:   %bound_method.loc5_12.2: <bound method> = bound_method %.loc5_12.1, %specific_fn
 // CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call: init bool = call %bound_method.loc5_12.2(%.loc5_12.1, %.loc5_12.2)
 // CHECK:STDOUT:   %.loc5_12.3: bool = value_of_initializer %Int.as.EqWith.impl.NotEqual.call

@@ -809,14 +809,14 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CId.Main.21463f880400c67f(ptr sret({ i32, i32 }) %return, ptr %p) #0 !dbg !19 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.f55.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !24
-// CHECK:STDOUT:   %tuple.elem0.f55.tuple.elem.load = load i32, ptr %tuple.elem0.f55.tuple.elem, align 4, !dbg !24
-// CHECK:STDOUT:   %tuple.elem0.e31.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !24
-// CHECK:STDOUT:   store i32 %tuple.elem0.f55.tuple.elem.load, ptr %tuple.elem0.e31.tuple.elem, align 4, !dbg !24
-// CHECK:STDOUT:   %tuple.elem1.204.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !24
-// CHECK:STDOUT:   %tuple.elem1.204.tuple.elem.load = load i32, ptr %tuple.elem1.204.tuple.elem, align 4, !dbg !24
-// CHECK:STDOUT:   %tuple.elem1.bec.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !24
-// CHECK:STDOUT:   store i32 %tuple.elem1.204.tuple.elem.load, ptr %tuple.elem1.bec.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.52b.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.52b.tuple.elem.load = load i32, ptr %tuple.elem0.52b.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.08d.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !24
+// CHECK:STDOUT:   store i32 %tuple.elem0.52b.tuple.elem.load, ptr %tuple.elem0.08d.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem1.25d.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem1.25d.tuple.elem.load = load i32, ptr %tuple.elem1.25d.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem1.7d4.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !24
+// CHECK:STDOUT:   store i32 %tuple.elem1.25d.tuple.elem.load, ptr %tuple.elem1.7d4.tuple.elem, align 4, !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -906,14 +906,14 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBoth.H.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, ptr %self) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.406908.2.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !63
-// CHECK:STDOUT:   %.1158a1.2 = load i32, ptr %.406908.2.a, align 4, !dbg !63
-// CHECK:STDOUT:   %.406908.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !64
-// CHECK:STDOUT:   %.1158a1.1 = load i32, ptr %.406908.1.a, align 4, !dbg !64
+// CHECK:STDOUT:   %.60d510.2.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !63
+// CHECK:STDOUT:   %.9219c8.2 = load i32, ptr %.60d510.2.a, align 4, !dbg !63
+// CHECK:STDOUT:   %.60d510.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !64
+// CHECK:STDOUT:   %.9219c8.1 = load i32, ptr %.60d510.1.a, align 4, !dbg !64
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !65
-// CHECK:STDOUT:   store i32 %.1158a1.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !65
+// CHECK:STDOUT:   store i32 %.9219c8.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !65
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !65
-// CHECK:STDOUT:   store i32 %.1158a1.1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !65
+// CHECK:STDOUT:   store i32 %.9219c8.1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !65
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -958,8 +958,8 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Main.55456748a8a2eb70(ptr sret({ { i32, i32 }, i32 }) %return, i32 %x) #0 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.a9d.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !82
-// CHECK:STDOUT:   call void @_CPair.Main.55456748a8a2eb70(ptr %tuple.elem0.a9d.tuple.elem, i32 %x), !dbg !81
+// CHECK:STDOUT:   %tuple.elem0.404.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !82
+// CHECK:STDOUT:   call void @_CPair.Main.55456748a8a2eb70(ptr %tuple.elem0.404.tuple.elem, i32 %x), !dbg !81
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !82
 // CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !82
 // CHECK:STDOUT:   ret void, !dbg !83
@@ -968,8 +968,8 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CPair.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !85 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.a32.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !92
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a32.tuple.elem, align 4, !dbg !92
+// CHECK:STDOUT:   %tuple.elem0.a48.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !92
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a48.tuple.elem, align 4, !dbg !92
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !92
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !92
 // CHECK:STDOUT:   ret void, !dbg !93
@@ -1128,21 +1128,21 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr { i64 } @_CF.Main.9489abf6b21a0a30({ i32 } %x) #0 !dbg !143 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.d75.a = extractvalue { i32 } %x, 0, !dbg !148
-// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.596535580fde5b23"(i32 %.d75.a), !dbg !148
-// CHECK:STDOUT:   %.5a7.struct.init = insertvalue { i64 } poison, i64 %From.as_type.as.ImplicitAs.impl.Convert.call, 0, !dbg !148
-// CHECK:STDOUT:   ret { i64 } %.5a7.struct.init, !dbg !149
+// CHECK:STDOUT:   %.247.a = extractvalue { i32 } %x, 0, !dbg !148
+// CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.call = call i64 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.84ba5eeca9f76da9"(i32 %.247.a), !dbg !148
+// CHECK:STDOUT:   %.d71.struct.init = insertvalue { i64 } poison, i64 %From.as_type.as.ImplicitAs.impl.Convert.call, 0, !dbg !148
+// CHECK:STDOUT:   ret { i64 } %.d71.struct.init, !dbg !149
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.596535580fde5b23"(i32 %self) #0 !dbg !154 {
-// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !159
+// CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.84ba5eeca9f76da9"(i32 %self) #0 !dbg !154 {
+// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !159
 // CHECK:STDOUT:   %2 = sext i32 %1 to i64, !dbg !160
 // CHECK:STDOUT:   ret i64 %2, !dbg !161
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !163 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !163 {
 // CHECK:STDOUT:   ret i32 %self, !dbg !169
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1175,13 +1175,13 @@ fn Use() {
 // CHECK:STDOUT: !151 = !DISubroutineType(types: !150)
 // CHECK:STDOUT: !152 = !{!144}
 // CHECK:STDOUT: !153 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !154 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.596535580fde5b23", scope: null, file: !153, line: 64, type: !151, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !162)
+// CHECK:STDOUT: !154 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.84ba5eeca9f76da9", scope: null, file: !153, line: 64, type: !151, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !162)
 // CHECK:STDOUT: !155 = !DILocalVariable(arg: 1, scope: !154, type: !6)
 // CHECK:STDOUT: !159 = !DILocation(line: 66, column: 17, scope: !154)
 // CHECK:STDOUT: !160 = !DILocation(line: 66, column: 12, scope: !154)
 // CHECK:STDOUT: !161 = !DILocation(line: 66, column: 5, scope: !154)
 // CHECK:STDOUT: !162 = !{!155}
-// CHECK:STDOUT: !163 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !153, line: 59, type: !104, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !170)
+// CHECK:STDOUT: !163 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !153, line: 59, type: !104, spFlags: DISPFlagDefinition, unit: !132, retainedNodes: !170)
 // CHECK:STDOUT: !164 = !DILocalVariable(arg: 1, scope: !163, type: !6)
 // CHECK:STDOUT: !169 = !DILocation(line: 59, column: 28, scope: !163)
 // CHECK:STDOUT: !170 = !{!164}
@@ -1393,10 +1393,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !266 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.c27.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !272
-// CHECK:STDOUT:   store i32 %x, ptr %.c27.a, align 4, !dbg !272
-// CHECK:STDOUT:   %.ed7.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !272
-// CHECK:STDOUT:   store i32 2, ptr %.ed7.b, align 4, !dbg !272
+// CHECK:STDOUT:   %.60d.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !272
+// CHECK:STDOUT:   store i32 %x, ptr %.60d.a, align 4, !dbg !272
+// CHECK:STDOUT:   %.76e.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !272
+// CHECK:STDOUT:   store i32 2, ptr %.76e.b, align 4, !dbg !272
 // CHECK:STDOUT:   ret void, !dbg !273
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1489,19 +1489,19 @@ fn Use() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %p.var = alloca { i32, i32 }, align 4, !dbg !303
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p.var), !dbg !303
-// CHECK:STDOUT:   %tuple.elem0.ca6.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !305
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.ca6.tuple.elem, align 4, !dbg !305
-// CHECK:STDOUT:   %tuple.elem1.4b9.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !305
-// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.4b9.tuple.elem, align 4, !dbg !305
+// CHECK:STDOUT:   %tuple.elem0.a6b.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !305
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a6b.tuple.elem, align 4, !dbg !305
+// CHECK:STDOUT:   %tuple.elem1.30b.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !305
+// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.30b.tuple.elem, align 4, !dbg !305
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !307
-// CHECK:STDOUT:   %.e31 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   %tuple.elem0.a32.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !307
-// CHECK:STDOUT:   store i32 %.e31, ptr %tuple.elem0.a32.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %.8db = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem0.a48.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !307
+// CHECK:STDOUT:   store i32 %.8db, ptr %tuple.elem0.a48.tuple.elem, align 4, !dbg !307
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !307
-// CHECK:STDOUT:   %.83a = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   %tuple.elem1.0ab.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !307
-// CHECK:STDOUT:   store i32 %.83a, ptr %tuple.elem1.0ab.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %p.var), !dbg !303
+// CHECK:STDOUT:   %.688 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem1.ee9.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !307
+// CHECK:STDOUT:   store i32 %.688, ptr %tuple.elem1.ee9.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %p.var), !dbg !303
 // CHECK:STDOUT:   ret void, !dbg !308
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1509,7 +1509,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %t) #0 !dbg !310 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %t) #0 !dbg !310 {
 // CHECK:STDOUT:   ret void, !dbg !315
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1542,7 +1542,7 @@ fn Use() {
 // CHECK:STDOUT: !307 = !DILocation(line: 5, column: 10, scope: !298)
 // CHECK:STDOUT: !308 = !DILocation(line: 5, column: 3, scope: !298)
 // CHECK:STDOUT: !309 = !{!299}
-// CHECK:STDOUT: !310 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c9104bfc9f9caf66", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !292, retainedNodes: !316)
+// CHECK:STDOUT: !310 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.15c9dcf53f38f780", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !292, retainedNodes: !316)
 // CHECK:STDOUT: !311 = !DILocalVariable(arg: 1, scope: !310, type: !7)
 // CHECK:STDOUT: !315 = !DILocation(line: 32, column: 1, scope: !310)
 // CHECK:STDOUT: !316 = !{!311}
@@ -1564,27 +1564,27 @@ fn Use() {
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !326 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.var = alloca { i32, i32 }, align 4, !dbg !333
-// CHECK:STDOUT:   %.257.assign.temp = alloca { i32, i32 }, align 4, !dbg !338
+// CHECK:STDOUT:   %.417.assign.temp = alloca { i32, i32 }, align 4, !dbg !338
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !333
-// CHECK:STDOUT:   %tuple.elem0.cc5.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !336
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.cc5.tuple.elem, align 4, !dbg !336
-// CHECK:STDOUT:   %tuple.elem1.8ed.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !336
-// CHECK:STDOUT:   store i32 %y, ptr %tuple.elem1.8ed.tuple.elem, align 4, !dbg !336
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.257.assign.temp), !dbg !338
-// CHECK:STDOUT:   %tuple.elem0.83b.tuple.elem = getelementptr inbounds nuw i8, ptr %.257.assign.temp, i64 0, !dbg !340
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.83b.tuple.elem, align 4, !dbg !340
-// CHECK:STDOUT:   %tuple.elem1.fd3.tuple.elem = getelementptr inbounds nuw i8, ptr %.257.assign.temp, i64 4, !dbg !340
-// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.fd3.tuple.elem, align 4, !dbg !340
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t.var, ptr align 4 %.257.assign.temp, i64 8, i1 false), !dbg !338
+// CHECK:STDOUT:   %tuple.elem0.9ef.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !336
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.9ef.tuple.elem, align 4, !dbg !336
+// CHECK:STDOUT:   %tuple.elem1.a4e.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !336
+// CHECK:STDOUT:   store i32 %y, ptr %tuple.elem1.a4e.tuple.elem, align 4, !dbg !336
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.417.assign.temp), !dbg !338
+// CHECK:STDOUT:   %tuple.elem0.4a1.tuple.elem = getelementptr inbounds nuw i8, ptr %.417.assign.temp, i64 0, !dbg !340
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.4a1.tuple.elem, align 4, !dbg !340
+// CHECK:STDOUT:   %tuple.elem1.3f8.tuple.elem = getelementptr inbounds nuw i8, ptr %.417.assign.temp, i64 4, !dbg !340
+// CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.3f8.tuple.elem, align 4, !dbg !340
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t.var, ptr align 4 %.417.assign.temp, i64 8, i1 false), !dbg !338
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !341
-// CHECK:STDOUT:   %.995 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   %tuple.elem0.e45.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !341
-// CHECK:STDOUT:   store i32 %.995, ptr %tuple.elem0.e45.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %.350 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem0.387.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !341
+// CHECK:STDOUT:   store i32 %.350, ptr %tuple.elem0.387.tuple.elem, align 4, !dbg !341
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !341
-// CHECK:STDOUT:   %.c06 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   %tuple.elem1.537.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !341
-// CHECK:STDOUT:   store i32 %.c06, ptr %tuple.elem1.537.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %t.var), !dbg !333
+// CHECK:STDOUT:   %.124 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem1.612.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !341
+// CHECK:STDOUT:   store i32 %.124, ptr %tuple.elem1.612.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %t.var), !dbg !333
 // CHECK:STDOUT:   ret void, !dbg !342
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1595,7 +1595,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %t) #0 !dbg !344 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %t) #0 !dbg !344 {
 // CHECK:STDOUT:   ret void, !dbg !349
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1634,7 +1634,7 @@ fn Use() {
 // CHECK:STDOUT: !341 = !DILocation(line: 6, column: 10, scope: !326)
 // CHECK:STDOUT: !342 = !DILocation(line: 6, column: 3, scope: !326)
 // CHECK:STDOUT: !343 = !{!327, !328}
-// CHECK:STDOUT: !344 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c9104bfc9f9caf66", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !318, retainedNodes: !350)
+// CHECK:STDOUT: !344 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.15c9dcf53f38f780", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !318, retainedNodes: !350)
 // CHECK:STDOUT: !345 = !DILocalVariable(arg: 1, scope: !344, type: !7)
 // CHECK:STDOUT: !349 = !DILocation(line: 32, column: 1, scope: !344)
 // CHECK:STDOUT: !350 = !{!345}
@@ -1655,15 +1655,15 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ { i32, i32 }, i32 }) %return, i32 %x) #0 !dbg !358 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.9660ab.2.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   %tuple.elem0.18b.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.9660ab.2.tuple.elem, i64 0, !dbg !364
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.18b.tuple.elem, align 4, !dbg !364
-// CHECK:STDOUT:   %tuple.elem0.9660ab.1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   %tuple.elem1.f67.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.9660ab.1.tuple.elem, i64 4, !dbg !364
+// CHECK:STDOUT:   %tuple.elem0.a50d84.2.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
+// CHECK:STDOUT:   %tuple.elem0.b07.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.a50d84.2.tuple.elem, i64 0, !dbg !364
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.b07.tuple.elem, align 4, !dbg !364
+// CHECK:STDOUT:   %tuple.elem0.a50d84.1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
+// CHECK:STDOUT:   %tuple.elem1.529.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.a50d84.1.tuple.elem, i64 4, !dbg !364
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   store i32 2, ptr %tuple.elem1.f67.tuple.elem, align 4, !dbg !364
-// CHECK:STDOUT:   %tuple.elem1.5d7.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !365
-// CHECK:STDOUT:   store i32 3, ptr %tuple.elem1.5d7.tuple.elem, align 4, !dbg !365
+// CHECK:STDOUT:   store i32 2, ptr %tuple.elem1.529.tuple.elem, align 4, !dbg !364
+// CHECK:STDOUT:   %tuple.elem1.af4.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !365
+// CHECK:STDOUT:   store i32 3, ptr %tuple.elem1.af4.tuple.elem, align 4, !dbg !365
 // CHECK:STDOUT:   ret void, !dbg !366
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1755,8 +1755,8 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !391 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.455.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !397
-// CHECK:STDOUT:   store i32 %x, ptr %.455.a, align 4, !dbg !397
+// CHECK:STDOUT:   %.455b.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !397
+// CHECK:STDOUT:   store i32 %x, ptr %.455b.a, align 4, !dbg !397
 // CHECK:STDOUT:   %.4d4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !397
 // CHECK:STDOUT:   store i32 1, ptr %.4d4.b, align 4, !dbg !397
 // CHECK:STDOUT:   ret void, !dbg !398
@@ -1808,17 +1808,17 @@ fn Use() {
 // CHECK:STDOUT:   store i32 %x, ptr %.24e.a, align 4, !dbg !414
 // CHECK:STDOUT:   %.5aa.b = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !414
 // CHECK:STDOUT:   store i32 2, ptr %.5aa.b, align 4, !dbg !414
-// CHECK:STDOUT:   %.443.b = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !416
-// CHECK:STDOUT:   %.198 = load i32, ptr %.443.b, align 4, !dbg !416
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.425c2a0891904d6d(ptr %p.var), !dbg !412
-// CHECK:STDOUT:   ret i32 %.198, !dbg !417
+// CHECK:STDOUT:   %.44342.b = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !416
+// CHECK:STDOUT:   %.700 = load i32, ptr %.44342.b, align 4, !dbg !416
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b7a9325e0fb8fc5b(ptr %p.var), !dbg !412
+// CHECK:STDOUT:   ret i32 %.700, !dbg !417
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.425c2a0891904d6d(ptr %t) #0 !dbg !419 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b7a9325e0fb8fc5b(ptr %t) #0 !dbg !419 {
 // CHECK:STDOUT:   ret void, !dbg !424
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1851,7 +1851,7 @@ fn Use() {
 // CHECK:STDOUT: !416 = !DILocation(line: 10, column: 10, scope: !407)
 // CHECK:STDOUT: !417 = !DILocation(line: 10, column: 3, scope: !407)
 // CHECK:STDOUT: !418 = !{!408}
-// CHECK:STDOUT: !419 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.425c2a0891904d6d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !401, retainedNodes: !425)
+// CHECK:STDOUT: !419 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b7a9325e0fb8fc5b", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !401, retainedNodes: !425)
 // CHECK:STDOUT: !420 = !DILocalVariable(arg: 1, scope: !419, type: !7)
 // CHECK:STDOUT: !424 = !DILocation(line: 32, column: 1, scope: !419)
 // CHECK:STDOUT: !425 = !{!420}
@@ -1945,7 +1945,7 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t.var, ptr align 4 @tuple.a84.loc12_3.1, i64 8, i1 false), !dbg !470
 // CHECK:STDOUT:   %tuple.elem1.loc13.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !473
 // CHECK:STDOUT:   %.loc13 = load i32, ptr %tuple.elem1.loc13.tuple.elem, align 4, !dbg !473
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %t.var), !dbg !470
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %t.var), !dbg !470
 // CHECK:STDOUT:   ret i32 %.loc13, !dbg !474
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1956,7 +1956,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c9104bfc9f9caf66(ptr %t) #0 !dbg !476 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.15c9dcf53f38f780(ptr %t) #0 !dbg !476 {
 // CHECK:STDOUT:   ret void, !dbg !481
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1989,7 +1989,7 @@ fn Use() {
 // CHECK:STDOUT: !473 = !DILocation(line: 13, column: 10, scope: !465)
 // CHECK:STDOUT: !474 = !DILocation(line: 13, column: 3, scope: !465)
 // CHECK:STDOUT: !475 = !{!466}
-// CHECK:STDOUT: !476 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c9104bfc9f9caf66", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !455, retainedNodes: !482)
+// CHECK:STDOUT: !476 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.15c9dcf53f38f780", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !455, retainedNodes: !482)
 // CHECK:STDOUT: !477 = !DILocalVariable(arg: 1, scope: !476, type: !7)
 // CHECK:STDOUT: !481 = !DILocation(line: 32, column: 1, scope: !476)
 // CHECK:STDOUT: !482 = !{!477}
@@ -2022,16 +2022,16 @@ fn Use() {
 // CHECK:STDOUT:   %.ce1.n = getelementptr inbounds nuw i8, ptr %c.var, i64 12, !dbg !498
 // CHECK:STDOUT:   store i32 3, ptr %.ce1.n, align 4, !dbg !498
 // CHECK:STDOUT:   %.94f.n = getelementptr inbounds nuw i8, ptr %c.var, i64 12, !dbg !500
-// CHECK:STDOUT:   %.6e6 = load i32, ptr %.94f.n, align 4, !dbg !500
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.afff2702a99040ff(ptr %c.var), !dbg !495
-// CHECK:STDOUT:   ret i32 %.6e6, !dbg !501
+// CHECK:STDOUT:   %.402 = load i32, ptr %.94f.n, align 4, !dbg !500
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.af2e79c75b41983f(ptr %c.var), !dbg !495
+// CHECK:STDOUT:   ret i32 %.402, !dbg !501
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.afff2702a99040ff(ptr %t) #0 !dbg !503 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.af2e79c75b41983f(ptr %t) #0 !dbg !503 {
 // CHECK:STDOUT:   ret void, !dbg !508
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2065,7 +2065,7 @@ fn Use() {
 // CHECK:STDOUT: !500 = !DILocation(line: 10, column: 10, scope: !490)
 // CHECK:STDOUT: !501 = !DILocation(line: 10, column: 3, scope: !490)
 // CHECK:STDOUT: !502 = !{!491}
-// CHECK:STDOUT: !503 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.afff2702a99040ff", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !484, retainedNodes: !509)
+// CHECK:STDOUT: !503 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.af2e79c75b41983f", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !484, retainedNodes: !509)
 // CHECK:STDOUT: !504 = !DILocalVariable(arg: 1, scope: !503, type: !7)
 // CHECK:STDOUT: !508 = !DILocation(line: 32, column: 1, scope: !503)
 // CHECK:STDOUT: !509 = !{!504}
@@ -2155,7 +2155,7 @@ fn Use() {
 // CHECK:STDOUT:   store i32 %x, ptr %.loc9_72.3.d, align 4, !dbg !544
 // CHECK:STDOUT:   %.bd9.d = getelementptr inbounds nuw i8, ptr %s.var, i64 16, !dbg !546
 // CHECK:STDOUT:   %.454 = load i32, ptr %.bd9.d, align 4, !dbg !546
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.66a3fcb99fd1232d(ptr %s.var), !dbg !539
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.dd758749afe6c9e4(ptr %s.var), !dbg !539
 // CHECK:STDOUT:   ret i32 %.454, !dbg !547
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2163,7 +2163,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.66a3fcb99fd1232d(ptr %t) #0 !dbg !549 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.dd758749afe6c9e4(ptr %t) #0 !dbg !549 {
 // CHECK:STDOUT:   ret void, !dbg !554
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2198,7 +2198,7 @@ fn Use() {
 // CHECK:STDOUT: !546 = !DILocation(line: 10, column: 10, scope: !534)
 // CHECK:STDOUT: !547 = !DILocation(line: 10, column: 3, scope: !534)
 // CHECK:STDOUT: !548 = !{!535}
-// CHECK:STDOUT: !549 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.66a3fcb99fd1232d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !528, retainedNodes: !555)
+// CHECK:STDOUT: !549 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.dd758749afe6c9e4", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !528, retainedNodes: !555)
 // CHECK:STDOUT: !550 = !DILocalVariable(arg: 1, scope: !549, type: !7)
 // CHECK:STDOUT: !554 = !DILocation(line: 32, column: 1, scope: !549)
 // CHECK:STDOUT: !555 = !{!550}
@@ -2235,7 +2235,7 @@ fn Use() {
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.loc9.tuple.elem, align 4, !dbg !573
 // CHECK:STDOUT:   %tuple.elem1.loc10.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 16, !dbg !575
 // CHECK:STDOUT:   %.loc10 = load i32, ptr %tuple.elem1.loc10.tuple.elem, align 4, !dbg !575
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.989eaaebaf93cb5c(ptr %t.var), !dbg !568
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.05bef0150439ed3f(ptr %t.var), !dbg !568
 // CHECK:STDOUT:   ret i32 %.loc10, !dbg !576
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2243,7 +2243,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.989eaaebaf93cb5c(ptr %t) #0 !dbg !578 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.05bef0150439ed3f(ptr %t) #0 !dbg !578 {
 // CHECK:STDOUT:   ret void, !dbg !583
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2278,7 +2278,7 @@ fn Use() {
 // CHECK:STDOUT: !575 = !DILocation(line: 10, column: 10, scope: !563)
 // CHECK:STDOUT: !576 = !DILocation(line: 10, column: 3, scope: !563)
 // CHECK:STDOUT: !577 = !{!564}
-// CHECK:STDOUT: !578 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.989eaaebaf93cb5c", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !557, retainedNodes: !584)
+// CHECK:STDOUT: !578 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.05bef0150439ed3f", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !557, retainedNodes: !584)
 // CHECK:STDOUT: !579 = !DILocalVariable(arg: 1, scope: !578, type: !7)
 // CHECK:STDOUT: !583 = !DILocation(line: 32, column: 1, scope: !578)
 // CHECK:STDOUT: !584 = !{!579}
@@ -2289,7 +2289,7 @@ fn Use() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @array.bb1 = internal constant [3 x i32] [i32 4, i32 5, i32 6]
+// CHECK:STDOUT: @array.d3a = internal constant [3 x i32] [i32 4, i32 5, i32 6]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !587 {
@@ -2320,12 +2320,12 @@ fn Use() {
 // CHECK:STDOUT:   %.f7f.array.index = getelementptr inbounds i8, ptr %.afa.a, i64 8, !dbg !604
 // CHECK:STDOUT:   %.0b0.n = getelementptr inbounds nuw i8, ptr %.ad7.array.index, i64 12, !dbg !602
 // CHECK:STDOUT:   store i32 %x, ptr %.0b0.n, align 4, !dbg !602
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.afa.a, ptr align 4 @array.bb1, i64 12, i1 false), !dbg !602
-// CHECK:STDOUT:   %.612.array.index = getelementptr inbounds i8, ptr %v.var, i64 16, !dbg !606
-// CHECK:STDOUT:   %.431.n = getelementptr inbounds nuw i8, ptr %.612.array.index, i64 12, !dbg !606
-// CHECK:STDOUT:   %.596 = load i32, ptr %.431.n, align 4, !dbg !606
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c010e58f0e46ef6a(ptr %v.var), !dbg !597
-// CHECK:STDOUT:   ret i32 %.596, !dbg !607
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.afa.a, ptr align 4 @array.d3a, i64 12, i1 false), !dbg !602
+// CHECK:STDOUT:   %.aa9.array.index = getelementptr inbounds i8, ptr %v.var, i64 16, !dbg !606
+// CHECK:STDOUT:   %.676.n = getelementptr inbounds nuw i8, ptr %.aa9.array.index, i64 12, !dbg !606
+// CHECK:STDOUT:   %.ce9 = load i32, ptr %.676.n, align 4, !dbg !606
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab8720852b7b462d(ptr %v.var), !dbg !597
+// CHECK:STDOUT:   ret i32 %.ce9, !dbg !607
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -2335,7 +2335,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c010e58f0e46ef6a(ptr %t) #0 !dbg !609 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ab8720852b7b462d(ptr %t) #0 !dbg !609 {
 // CHECK:STDOUT:   ret void, !dbg !614
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2372,7 +2372,7 @@ fn Use() {
 // CHECK:STDOUT: !606 = !DILocation(line: 10, column: 10, scope: !592)
 // CHECK:STDOUT: !607 = !DILocation(line: 10, column: 3, scope: !592)
 // CHECK:STDOUT: !608 = !{!593}
-// CHECK:STDOUT: !609 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c010e58f0e46ef6a", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !586, retainedNodes: !615)
+// CHECK:STDOUT: !609 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ab8720852b7b462d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !586, retainedNodes: !615)
 // CHECK:STDOUT: !610 = !DILocalVariable(arg: 1, scope: !609, type: !7)
 // CHECK:STDOUT: !614 = !DILocation(line: 32, column: 1, scope: !609)
 // CHECK:STDOUT: !615 = !{!610}
@@ -2439,7 +2439,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.451 = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.634 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !637 {
@@ -2455,9 +2455,9 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.ac9.temp), !dbg !647
 // CHECK:STDOUT:   %.edf.item = getelementptr inbounds nuw i8, ptr %.ac9.temp, i64 0, !dbg !647
 // CHECK:STDOUT:   %.180.n = getelementptr inbounds nuw i8, ptr %.ac9.temp, i64 4, !dbg !647
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.ac9.temp, ptr align 4 @Box.val.451, i64 8, i1 false), !dbg !647
-// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.451, align 4, !dbg !650
-// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.451, i64 4), align 4, !dbg !651
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.ac9.temp, ptr align 4 @Box.val.634, i64 8, i1 false), !dbg !647
+// CHECK:STDOUT:   %.e04 = load i32, ptr @Box.val.634, align 4, !dbg !650
+// CHECK:STDOUT:   %.560 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.634, i64 4), align 4, !dbg !651
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.e04, %.560, !dbg !650
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !652
 // CHECK:STDOUT: }
@@ -2577,9 +2577,9 @@ fn Use() {
 // CHECK:STDOUT:   %.fcf.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !687
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %b.var, ptr align 4 @Box.val.loc17_3.1, i64 8, i1 false), !dbg !686
 // CHECK:STDOUT:   %.5e7.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !689
-// CHECK:STDOUT:   %.c90 = load i32, ptr %.5e7.n, align 4, !dbg !689
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3b2f3f6256ffffaf(ptr %b.var), !dbg !686
-// CHECK:STDOUT:   ret i32 %.c90, !dbg !690
+// CHECK:STDOUT:   %.112 = load i32, ptr %.5e7.n, align 4, !dbg !689
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bef48b1c6c00477e(ptr %b.var), !dbg !686
+// CHECK:STDOUT:   ret i32 %.112, !dbg !690
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -2589,7 +2589,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3b2f3f6256ffffaf(ptr %t) #0 !dbg !692 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.bef48b1c6c00477e(ptr %t) #0 !dbg !692 {
 // CHECK:STDOUT:   ret void, !dbg !697
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2622,7 +2622,7 @@ fn Use() {
 // CHECK:STDOUT: !689 = !DILocation(line: 18, column: 10, scope: !681)
 // CHECK:STDOUT: !690 = !DILocation(line: 18, column: 3, scope: !681)
 // CHECK:STDOUT: !691 = !{!682}
-// CHECK:STDOUT: !692 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3b2f3f6256ffffaf", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !671, retainedNodes: !698)
+// CHECK:STDOUT: !692 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.bef48b1c6c00477e", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !671, retainedNodes: !698)
 // CHECK:STDOUT: !693 = !DILocalVariable(arg: 1, scope: !692, type: !7)
 // CHECK:STDOUT: !697 = !DILocation(line: 32, column: 1, scope: !692)
 // CHECK:STDOUT: !698 = !{!693}
@@ -2693,10 +2693,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.c322af9c8c652b13(ptr sret({ i32, i32 }) %return, i32 %item) #0 !dbg !730 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.d13.item = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !736
-// CHECK:STDOUT:   store i32 %item, ptr %.d13.item, align 4, !dbg !736
-// CHECK:STDOUT:   %.f6e.n = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !736
-// CHECK:STDOUT:   store i32 5, ptr %.f6e.n, align 4, !dbg !736
+// CHECK:STDOUT:   %.2bd.item = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !736
+// CHECK:STDOUT:   store i32 %item, ptr %.2bd.item, align 4, !dbg !736
+// CHECK:STDOUT:   %.da4.n = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !736
+// CHECK:STDOUT:   store i32 5, ptr %.da4.n, align 4, !dbg !736
 // CHECK:STDOUT:   ret void, !dbg !737
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2746,17 +2746,17 @@ fn Use() {
 // CHECK:STDOUT:   store ptr %p, ptr %.a82.p, align 8, !dbg !764
 // CHECK:STDOUT:   %.cf0.n = getelementptr inbounds nuw i8, ptr %b.var, i64 8, !dbg !764
 // CHECK:STDOUT:   store i32 5, ptr %.cf0.n, align 4, !dbg !764
-// CHECK:STDOUT:   %.54bf.n = getelementptr inbounds nuw i8, ptr %b.var, i64 8, !dbg !766
-// CHECK:STDOUT:   %.e5f = load i32, ptr %.54bf.n, align 4, !dbg !766
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e2da5fd65558ae7e(ptr %b.var), !dbg !762
-// CHECK:STDOUT:   ret i32 %.e5f, !dbg !767
+// CHECK:STDOUT:   %.54b.n = getelementptr inbounds nuw i8, ptr %b.var, i64 8, !dbg !766
+// CHECK:STDOUT:   %.9e9 = load i32, ptr %.54b.n, align 4, !dbg !766
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.655526ace63cbd39(ptr %b.var), !dbg !762
+// CHECK:STDOUT:   ret i32 %.9e9, !dbg !767
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.e2da5fd65558ae7e(ptr %t) #0 !dbg !769 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.655526ace63cbd39(ptr %t) #0 !dbg !769 {
 // CHECK:STDOUT:   ret void, !dbg !774
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2791,7 +2791,7 @@ fn Use() {
 // CHECK:STDOUT: !766 = !DILocation(line: 18, column: 10, scope: !755)
 // CHECK:STDOUT: !767 = !DILocation(line: 18, column: 3, scope: !755)
 // CHECK:STDOUT: !768 = !{!756, !757}
-// CHECK:STDOUT: !769 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e2da5fd65558ae7e", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !740, retainedNodes: !775)
+// CHECK:STDOUT: !769 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.655526ace63cbd39", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !740, retainedNodes: !775)
 // CHECK:STDOUT: !770 = !DILocalVariable(arg: 1, scope: !769, type: !7)
 // CHECK:STDOUT: !774 = !DILocation(line: 32, column: 1, scope: !769)
 // CHECK:STDOUT: !775 = !{!770}
@@ -2820,10 +2820,10 @@ fn Use() {
 // CHECK:STDOUT:   %.920.a = getelementptr inbounds nuw i8, ptr %.1f7.c, i64 0, !dbg !788
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %o.var, ptr align 4 @Outer.val.loc12_3.1, i64 4, i1 false), !dbg !786
 // CHECK:STDOUT:   %.675.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !790
-// CHECK:STDOUT:   %.ef1.a = getelementptr inbounds nuw i8, ptr %.675.c, i64 0, !dbg !790
-// CHECK:STDOUT:   %.eb4 = load i32, ptr %.ef1.a, align 4, !dbg !790
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.fa3e1c7dcce66c7d(ptr %o.var), !dbg !786
-// CHECK:STDOUT:   ret i32 %.eb4, !dbg !791
+// CHECK:STDOUT:   %.33d.a = getelementptr inbounds nuw i8, ptr %.675.c, i64 0, !dbg !790
+// CHECK:STDOUT:   %.738 = load i32, ptr %.33d.a, align 4, !dbg !790
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.16e4d40979cc7eb0(ptr %o.var), !dbg !786
+// CHECK:STDOUT:   ret i32 %.738, !dbg !791
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -2833,7 +2833,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.fa3e1c7dcce66c7d(ptr %t) #0 !dbg !792 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.16e4d40979cc7eb0(ptr %t) #0 !dbg !792 {
 // CHECK:STDOUT:   ret void, !dbg !797
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2863,7 +2863,7 @@ fn Use() {
 // CHECK:STDOUT: !788 = !DILocation(line: 12, column: 27, scope: !783)
 // CHECK:STDOUT: !790 = !DILocation(line: 13, column: 10, scope: !783)
 // CHECK:STDOUT: !791 = !DILocation(line: 13, column: 3, scope: !783)
-// CHECK:STDOUT: !792 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.fa3e1c7dcce66c7d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !777, retainedNodes: !798)
+// CHECK:STDOUT: !792 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.16e4d40979cc7eb0", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !777, retainedNodes: !798)
 // CHECK:STDOUT: !793 = !DILocalVariable(arg: 1, scope: !792, type: !7)
 // CHECK:STDOUT: !797 = !DILocation(line: 32, column: 1, scope: !792)
 // CHECK:STDOUT: !798 = !{!793}
@@ -2898,10 +2898,10 @@ fn Use() {
 // CHECK:STDOUT:   store i32 %x, ptr %.6b3.a, align 4, !dbg !817
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %o.var, ptr align 4 %.780.assign.temp, i64 4, i1 false), !dbg !815
 // CHECK:STDOUT:   %.675.c = getelementptr inbounds nuw i8, ptr %o.var, i64 0, !dbg !819
-// CHECK:STDOUT:   %.ef1.a = getelementptr inbounds nuw i8, ptr %.675.c, i64 0, !dbg !819
-// CHECK:STDOUT:   %.eb4 = load i32, ptr %.ef1.a, align 4, !dbg !819
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.fa3e1c7dcce66c7d(ptr %o.var), !dbg !811
-// CHECK:STDOUT:   ret i32 %.eb4, !dbg !820
+// CHECK:STDOUT:   %.33d.a = getelementptr inbounds nuw i8, ptr %.675.c, i64 0, !dbg !819
+// CHECK:STDOUT:   %.738 = load i32, ptr %.33d.a, align 4, !dbg !819
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.16e4d40979cc7eb0(ptr %o.var), !dbg !811
+// CHECK:STDOUT:   ret i32 %.738, !dbg !820
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -2911,7 +2911,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.fa3e1c7dcce66c7d(ptr %t) #0 !dbg !822 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.16e4d40979cc7eb0(ptr %t) #0 !dbg !822 {
 // CHECK:STDOUT:   ret void, !dbg !827
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2952,7 +2952,7 @@ fn Use() {
 // CHECK:STDOUT: !819 = !DILocation(line: 14, column: 10, scope: !806)
 // CHECK:STDOUT: !820 = !DILocation(line: 14, column: 3, scope: !806)
 // CHECK:STDOUT: !821 = !{!807}
-// CHECK:STDOUT: !822 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.fa3e1c7dcce66c7d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !800, retainedNodes: !828)
+// CHECK:STDOUT: !822 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.16e4d40979cc7eb0", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !800, retainedNodes: !828)
 // CHECK:STDOUT: !823 = !DILocalVariable(arg: 1, scope: !822, type: !7)
 // CHECK:STDOUT: !827 = !DILocation(line: 32, column: 1, scope: !822)
 // CHECK:STDOUT: !828 = !{!823}
@@ -2982,12 +2982,12 @@ fn Use() {
 // CHECK:STDOUT:   %.79b.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !846
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @D.val.loc21_3.1, i64 8, i1 false), !dbg !845
 // CHECK:STDOUT:   %.76f.c = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !849
-// CHECK:STDOUT:   %.c78.x = getelementptr inbounds nuw i8, ptr %.76f.c, i64 0, !dbg !849
+// CHECK:STDOUT:   %.656.x = getelementptr inbounds nuw i8, ptr %.76f.c, i64 0, !dbg !849
 // CHECK:STDOUT:   %.fa1.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !850
-// CHECK:STDOUT:   %.8f2 = load i32, ptr %.c78.x, align 4, !dbg !849
-// CHECK:STDOUT:   %.377 = load i32, ptr %.fa1.k, align 4, !dbg !850
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.8f2, %.377, !dbg !849
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f7bad9e55692cdd0(ptr %d.var), !dbg !845
+// CHECK:STDOUT:   %.f0e = load i32, ptr %.656.x, align 4, !dbg !849
+// CHECK:STDOUT:   %.c37 = load i32, ptr %.fa1.k, align 4, !dbg !850
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.f0e, %.c37, !dbg !849
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3f3bf06287d59507(ptr %d.var), !dbg !845
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !851
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2998,7 +2998,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f7bad9e55692cdd0(ptr %t) #0 !dbg !853 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3f3bf06287d59507(ptr %t) #0 !dbg !853 {
 // CHECK:STDOUT:   ret void, !dbg !858
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3033,7 +3033,7 @@ fn Use() {
 // CHECK:STDOUT: !850 = !DILocation(line: 22, column: 18, scope: !840)
 // CHECK:STDOUT: !851 = !DILocation(line: 22, column: 3, scope: !840)
 // CHECK:STDOUT: !852 = !{!841}
-// CHECK:STDOUT: !853 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f7bad9e55692cdd0", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !830, retainedNodes: !859)
+// CHECK:STDOUT: !853 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3f3bf06287d59507", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !830, retainedNodes: !859)
 // CHECK:STDOUT: !854 = !DILocalVariable(arg: 1, scope: !853, type: !7)
 // CHECK:STDOUT: !858 = !DILocation(line: 32, column: 1, scope: !853)
 // CHECK:STDOUT: !859 = !{!854}
@@ -3063,12 +3063,12 @@ fn Use() {
 // CHECK:STDOUT:   %.79b.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !877
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @D.val.loc21_3.1, i64 8, i1 false), !dbg !876
 // CHECK:STDOUT:   %.792.c = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !880
-// CHECK:STDOUT:   %.143.x = getelementptr inbounds nuw i8, ptr %.792.c, i64 0, !dbg !880
+// CHECK:STDOUT:   %.50a.x = getelementptr inbounds nuw i8, ptr %.792.c, i64 0, !dbg !880
 // CHECK:STDOUT:   %.fa1.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !881
-// CHECK:STDOUT:   %.540 = load i32, ptr %.143.x, align 4, !dbg !880
-// CHECK:STDOUT:   %.3776 = load i32, ptr %.fa1.k, align 4, !dbg !881
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.540, %.3776, !dbg !880
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f7bad9e55692cdd0(ptr %d.var), !dbg !876
+// CHECK:STDOUT:   %.f3d = load i32, ptr %.50a.x, align 4, !dbg !880
+// CHECK:STDOUT:   %.c37 = load i32, ptr %.fa1.k, align 4, !dbg !881
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.f3d, %.c37, !dbg !880
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3f3bf06287d59507(ptr %d.var), !dbg !876
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !882
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3079,7 +3079,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f7bad9e55692cdd0(ptr %t) #0 !dbg !884 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3f3bf06287d59507(ptr %t) #0 !dbg !884 {
 // CHECK:STDOUT:   ret void, !dbg !889
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3114,7 +3114,7 @@ fn Use() {
 // CHECK:STDOUT: !881 = !DILocation(line: 22, column: 18, scope: !871)
 // CHECK:STDOUT: !882 = !DILocation(line: 22, column: 3, scope: !871)
 // CHECK:STDOUT: !883 = !{!872}
-// CHECK:STDOUT: !884 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f7bad9e55692cdd0", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !861, retainedNodes: !890)
+// CHECK:STDOUT: !884 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3f3bf06287d59507", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !861, retainedNodes: !890)
 // CHECK:STDOUT: !885 = !DILocalVariable(arg: 1, scope: !884, type: !7)
 // CHECK:STDOUT: !889 = !DILocation(line: 32, column: 1, scope: !884)
 // CHECK:STDOUT: !890 = !{!885}
@@ -3143,9 +3143,9 @@ fn Use() {
 // CHECK:STDOUT:   %.fcf1.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !908
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %b.var, ptr align 4 @Box.val.loc17_3.1, i64 8, i1 false), !dbg !907
 // CHECK:STDOUT:   %.5e7.n = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !910
-// CHECK:STDOUT:   %.88a = load i32, ptr %.5e7.n, align 4, !dbg !910
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3b2f3f6256ffffaf(ptr %b.var), !dbg !907
-// CHECK:STDOUT:   ret i32 %.88a, !dbg !911
+// CHECK:STDOUT:   %.d10 = load i32, ptr %.5e7.n, align 4, !dbg !910
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.bef48b1c6c00477e(ptr %b.var), !dbg !907
+// CHECK:STDOUT:   ret i32 %.d10, !dbg !911
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -3155,7 +3155,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3b2f3f6256ffffaf(ptr %t) #0 !dbg !913 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.bef48b1c6c00477e(ptr %t) #0 !dbg !913 {
 // CHECK:STDOUT:   ret void, !dbg !918
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3188,7 +3188,7 @@ fn Use() {
 // CHECK:STDOUT: !910 = !DILocation(line: 18, column: 10, scope: !902)
 // CHECK:STDOUT: !911 = !DILocation(line: 18, column: 3, scope: !902)
 // CHECK:STDOUT: !912 = !{!903}
-// CHECK:STDOUT: !913 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3b2f3f6256ffffaf", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !892, retainedNodes: !919)
+// CHECK:STDOUT: !913 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.bef48b1c6c00477e", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !892, retainedNodes: !919)
 // CHECK:STDOUT: !914 = !DILocalVariable(arg: 1, scope: !913, type: !7)
 // CHECK:STDOUT: !918 = !DILocation(line: 32, column: 1, scope: !913)
 // CHECK:STDOUT: !919 = !{!914}
@@ -3200,7 +3200,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Box.val = internal constant { i32, i32 } { i32 4, i32 5 }
-// CHECK:STDOUT: @Box.val.94c = internal constant { i32, i32 } { i32 4, i32 5 }
+// CHECK:STDOUT: @Box.val.746 = internal constant { i32, i32 } { i32 4, i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %h) #0 !dbg !922 {
@@ -3216,8 +3216,8 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7f9.temp), !dbg !936
 // CHECK:STDOUT:   %.d48.item = getelementptr inbounds nuw i8, ptr %.7f9.temp, i64 0, !dbg !936
 // CHECK:STDOUT:   %.867.n = getelementptr inbounds nuw i8, ptr %.7f9.temp, i64 4, !dbg !936
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7f9.temp, ptr align 4 @Box.val.94c, i64 8, i1 false), !dbg !936
-// CHECK:STDOUT:   %.c1f = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.94c, i64 4), align 4, !dbg !939
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7f9.temp, ptr align 4 @Box.val.746, i64 8, i1 false), !dbg !936
+// CHECK:STDOUT:   %.c1f = load i32, ptr getelementptr inbounds nuw (i8, ptr @Box.val.746, i64 4), align 4, !dbg !939
 // CHECK:STDOUT:   ret i32 %.c1f, !dbg !940
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3276,13 +3276,13 @@ fn Use() {
 // CHECK:STDOUT:   %.3068.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !953
 // CHECK:STDOUT:   %.306e.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !953
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @D.val.loc9_3.1, i64 8, i1 false), !dbg !952
-// CHECK:STDOUT:   %.bfa.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !955
+// CHECK:STDOUT:   %.bfa7.a = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !955
 // CHECK:STDOUT:   %.d7a.k = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !956
-// CHECK:STDOUT:   %.d97 = load i32, ptr %.bfa.a, align 4, !dbg !955
-// CHECK:STDOUT:   %.55e = load i32, ptr %.d7a.k, align 4, !dbg !956
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.948 = add i32 %.d97, %.55e, !dbg !955
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.fb7d2f2556c87887(ptr %d.var), !dbg !952
-// CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.948, !dbg !957
+// CHECK:STDOUT:   %.b43 = load i32, ptr %.bfa7.a, align 4, !dbg !955
+// CHECK:STDOUT:   %.5a3 = load i32, ptr %.d7a.k, align 4, !dbg !956
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.56d = add i32 %.b43, %.5a3, !dbg !955
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.23aca75a5e62ffa9(ptr %d.var), !dbg !952
+// CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call.56d, !dbg !957
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -3292,7 +3292,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.fb7d2f2556c87887(ptr %t) #0 !dbg !958 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.23aca75a5e62ffa9(ptr %t) #0 !dbg !958 {
 // CHECK:STDOUT:   ret void, !dbg !963
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3322,7 +3322,7 @@ fn Use() {
 // CHECK:STDOUT: !955 = !DILocation(line: 10, column: 10, scope: !949)
 // CHECK:STDOUT: !956 = !DILocation(line: 10, column: 16, scope: !949)
 // CHECK:STDOUT: !957 = !DILocation(line: 10, column: 3, scope: !949)
-// CHECK:STDOUT: !958 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.fb7d2f2556c87887", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !943, retainedNodes: !964)
+// CHECK:STDOUT: !958 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.23aca75a5e62ffa9", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !943, retainedNodes: !964)
 // CHECK:STDOUT: !959 = !DILocalVariable(arg: 1, scope: !958, type: !7)
 // CHECK:STDOUT: !963 = !DILocation(line: 32, column: 1, scope: !958)
 // CHECK:STDOUT: !964 = !{!959}
@@ -3334,7 +3334,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 7 }
-// CHECK:STDOUT: @D.val.f9e = internal constant { i32, i32 } { i32 4, i32 7 }
+// CHECK:STDOUT: @D.val.68d = internal constant { i32, i32 } { i32 4, i32 7 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !967 {
@@ -3350,9 +3350,9 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.685.temp), !dbg !975
 // CHECK:STDOUT:   %.803.a = getelementptr inbounds nuw i8, ptr %.685.temp, i64 0, !dbg !975
 // CHECK:STDOUT:   %.8e1.k = getelementptr inbounds nuw i8, ptr %.685.temp, i64 4, !dbg !975
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.685.temp, ptr align 4 @D.val.f9e, i64 8, i1 false), !dbg !975
-// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.f9e, align 4, !dbg !978
-// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.f9e, i64 4), align 4, !dbg !979
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.685.temp, ptr align 4 @D.val.68d, i64 8, i1 false), !dbg !975
+// CHECK:STDOUT:   %.422 = load i32, ptr @D.val.68d, align 4, !dbg !978
+// CHECK:STDOUT:   %.fe5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.68d, i64 4), align 4, !dbg !979
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.422, %.fe5, !dbg !978
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !980
 // CHECK:STDOUT: }
@@ -3392,7 +3392,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Outer.val = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
-// CHECK:STDOUT: @Outer.val.2f7 = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
+// CHECK:STDOUT: @Outer.val.29f = internal constant { { i32, i32 } } { { i32, i32 } { i32 3, i32 2 } }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !983 {
@@ -3409,9 +3409,9 @@ fn Use() {
 // CHECK:STDOUT:   %.694.inner = getelementptr inbounds nuw i8, ptr %.e60.temp, i64 0, !dbg !991
 // CHECK:STDOUT:   %.ff0.a = getelementptr inbounds nuw i8, ptr %.694.inner, i64 0, !dbg !992
 // CHECK:STDOUT:   %.4c1.b = getelementptr inbounds nuw i8, ptr %.694.inner, i64 4, !dbg !992
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.e60.temp, ptr align 4 @Outer.val.2f7, i64 8, i1 false), !dbg !991
-// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.2f7, align 4, !dbg !995
-// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.2f7, i64 4), align 4, !dbg !996
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.e60.temp, ptr align 4 @Outer.val.29f, i64 8, i1 false), !dbg !991
+// CHECK:STDOUT:   %.loc14_17.2 = load i32, ptr @Outer.val.29f, align 4, !dbg !995
+// CHECK:STDOUT:   %.loc14_29.2 = load i32, ptr getelementptr inbounds nuw (i8, ptr @Outer.val.29f, i64 4), align 4, !dbg !996
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc14_17.2, %.loc14_29.2, !dbg !995
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !997
 // CHECK:STDOUT: }
@@ -3452,7 +3452,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @D.val = internal constant { i32, i32 } { i32 4, i32 3 }
-// CHECK:STDOUT: @D.val.0c2 = internal constant { i32, i32 } { i32 4, i32 3 }
+// CHECK:STDOUT: @D.val.0a4 = internal constant { i32, i32 } { i32 4, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main() #0 !dbg !1000 {
@@ -3464,13 +3464,13 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CMake.Main.e5213e63d0e37a17() #0 !dbg !1005 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.7d3.temp = alloca { i32, i32 }, align 4, !dbg !1008
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7d3.temp), !dbg !1008
-// CHECK:STDOUT:   %.e11.a = getelementptr inbounds nuw i8, ptr %.7d3.temp, i64 0, !dbg !1008
-// CHECK:STDOUT:   %.d06.k = getelementptr inbounds nuw i8, ptr %.7d3.temp, i64 4, !dbg !1008
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7d3.temp, ptr align 4 @D.val.0c2, i64 8, i1 false), !dbg !1008
-// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.0c2, align 4, !dbg !1011
-// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.0c2, i64 4), align 4, !dbg !1012
+// CHECK:STDOUT:   %.7d3cb.temp = alloca { i32, i32 }, align 4, !dbg !1008
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7d3cb.temp), !dbg !1008
+// CHECK:STDOUT:   %.e11.a = getelementptr inbounds nuw i8, ptr %.7d3cb.temp, i64 0, !dbg !1008
+// CHECK:STDOUT:   %.d06.k = getelementptr inbounds nuw i8, ptr %.7d3cb.temp, i64 4, !dbg !1008
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7d3cb.temp, ptr align 4 @D.val.0a4, i64 8, i1 false), !dbg !1008
+// CHECK:STDOUT:   %.b9b = load i32, ptr @D.val.0a4, align 4, !dbg !1011
+// CHECK:STDOUT:   %.eb5 = load i32, ptr getelementptr inbounds nuw (i8, ptr @D.val.0a4, i64 4), align 4, !dbg !1012
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.b9b, %.eb5, !dbg !1011
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !1013
 // CHECK:STDOUT: }
@@ -3616,7 +3616,7 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Holder.val = internal constant { i32, {} } { i32 3, {} zeroinitializer }
-// CHECK:STDOUT: @Holder.val.894 = internal constant { i32, {} } { i32 3, {} zeroinitializer }
+// CHECK:STDOUT: @Holder.val.89e = internal constant { i32, {} } { i32 3, {} zeroinitializer }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Item.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -3657,15 +3657,15 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7b2.temp), !dbg !1073
 // CHECK:STDOUT:   %.705.n = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 0, !dbg !1073
 // CHECK:STDOUT:   %.aa5.item = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 4, !dbg !1073
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.894, i64 4, i1 false), !dbg !1073
-// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.894), !dbg !1074
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.47b2d77b5fbf36dd(ptr %.7b2.temp), !dbg !1073
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1073
+// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.89e), !dbg !1074
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %.7b2.temp), !dbg !1073
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %h.var), !dbg !1075
 // CHECK:STDOUT:   %.32a.n = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !1076
 // CHECK:STDOUT:   %.0c9.item = getelementptr inbounds nuw i8, ptr %h.var, i64 4, !dbg !1076
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.894, i64 4, i1 false), !dbg !1075
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1075
 // CHECK:STDOUT:   call void @_CTakeVar.Main(ptr %h.var), !dbg !1077
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.47b2d77b5fbf36dd(ptr %h.var), !dbg !1075
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %h.var), !dbg !1075
 // CHECK:STDOUT:   ret void, !dbg !1078
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3682,7 +3682,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.47b2d77b5fbf36dd(ptr %t) #0 !dbg !1086 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %t) #0 !dbg !1086 {
 // CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !1090
 // CHECK:STDOUT:   ret void, !dbg !1091
 // CHECK:STDOUT: }
@@ -3691,7 +3691,7 @@ fn Use() {
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.25a206c4b984ee2d, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.47b2d77b5fbf36dd, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c3c6c9e480d48785, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -3732,7 +3732,7 @@ fn Use() {
 // CHECK:STDOUT: !1082 = !DILocation(line: 33, column: 5, scope: !1079)
 // CHECK:STDOUT: !1084 = !DILocation(line: 32, column: 1, scope: !1079)
 // CHECK:STDOUT: !1085 = !{!1080}
-// CHECK:STDOUT: !1086 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.47b2d77b5fbf36dd", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1092)
+// CHECK:STDOUT: !1086 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c3c6c9e480d48785", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1092)
 // CHECK:STDOUT: !1087 = !DILocalVariable(arg: 1, scope: !1086, type: !7)
 // CHECK:STDOUT: !1090 = !DILocation(line: 34, column: 5, scope: !1086)
 // CHECK:STDOUT: !1091 = !DILocation(line: 32, column: 1, scope: !1086)

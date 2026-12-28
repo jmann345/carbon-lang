@@ -252,17 +252,17 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.7a3: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.185: %I.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
 // CHECK:STDOUT:   %assoc0.5e7: %I.assoc_type = assoc_entity element0, @I.WithSelf.%T [concrete]
 // CHECK:STDOUT:   %I3.type: type = facet_type <@I3> [concrete]
-// CHECK:STDOUT:   %Self.811: %I3.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.449: %I3.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %I3.assoc_type: type = assoc_entity_type @I3 [concrete]
 // CHECK:STDOUT:   %assoc0.90c: %I3.assoc_type = assoc_entity element0, @I3.WithSelf.%T1 [concrete]
 // CHECK:STDOUT:   %assoc1: %I3.assoc_type = assoc_entity element1, @I3.WithSelf.%T2 [concrete]
 // CHECK:STDOUT:   %assoc2: %I3.assoc_type = assoc_entity element2, @I3.WithSelf.%T3 [concrete]
 // CHECK:STDOUT:   %NonType.type: type = facet_type <@NonType> [concrete]
-// CHECK:STDOUT:   %Self.230: %NonType.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.2fa: %NonType.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_struct_type} [concrete]
 // CHECK:STDOUT:   %NonType.assoc_type: type = assoc_entity_type @NonType [concrete]
@@ -281,7 +281,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.7a3]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.185]
 // CHECK:STDOUT:   %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -298,7 +298,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I3 {
-// CHECK:STDOUT:   %Self: %I3.type = symbolic_binding Self, 0 [symbolic = constants.%Self.811]
+// CHECK:STDOUT:   %Self: %I3.type = symbolic_binding Self, 0 [symbolic = constants.%Self.449]
 // CHECK:STDOUT:   %I3.WithSelf.decl = interface_with_self_decl @I3 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -323,7 +323,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @NonType {
-// CHECK:STDOUT:   %Self: %NonType.type = symbolic_binding Self, 0 [symbolic = constants.%Self.230]
+// CHECK:STDOUT:   %Self: %NonType.type = symbolic_binding Self, 0 [symbolic = constants.%Self.2fa]
 // CHECK:STDOUT:   %NonType.WithSelf.decl = interface_with_self_decl @NonType [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -339,11 +339,11 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.7a3) {}
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.185) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I3.WithSelf(constants.%Self.811) {}
+// CHECK:STDOUT: specific @I3.WithSelf(constants.%Self.449) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @NonType.WithSelf(constants.%Self.230) {}
+// CHECK:STDOUT: specific @NonType.WithSelf(constants.%Self.2fa) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- basic.carbon = $basic
 // CHECK:STDOUT:
@@ -374,7 +374,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -412,7 +412,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -478,7 +478,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -537,7 +537,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -603,7 +603,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -646,7 +646,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -717,7 +717,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -776,7 +776,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -852,7 +852,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.T1: type = import_ref Main//interface, T1, loaded [concrete = %T1]
 // CHECK:STDOUT:   %Main.T2: type = import_ref Main//interface, T2, loaded [concrete = %T2]
 // CHECK:STDOUT:   %Main.T3: type = import_ref Main//interface, T3, loaded [concrete = %T3]
-// CHECK:STDOUT:   %Main.import_ref.102 = import_ref Main//interface, loc5_14, unloaded
+// CHECK:STDOUT:   %Main.import_ref.84f = import_ref Main//interface, loc5_14, unloaded
 // CHECK:STDOUT:   %T1: type = assoc_const_decl @T1 [concrete] {}
 // CHECK:STDOUT:   %T2: type = assoc_const_decl @T2 [concrete] {}
 // CHECK:STDOUT:   %T3: type = assoc_const_decl @T3 [concrete] {}
@@ -957,7 +957,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I3 [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.102
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.84f
 // CHECK:STDOUT:   .T1 = imports.%Main.import_ref.4ca
 // CHECK:STDOUT:   .T2 = imports.%Main.import_ref.382
 // CHECK:STDOUT:   .T3 = imports.%Main.import_ref.71a
@@ -1019,7 +1019,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1062,7 +1062,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1127,7 +1127,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1175,7 +1175,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1230,7 +1230,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1278,7 +1278,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1332,7 +1332,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1380,7 +1380,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1433,7 +1433,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1481,7 +1481,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1539,7 +1539,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType = import_ref Main//interface, NonType, unloaded
 // CHECK:STDOUT:   %Main.import_ref.07b: %I.assoc_type = import_ref Main//interface, loc3_20, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.T: type = import_ref Main//interface, T, loaded [concrete = %T]
-// CHECK:STDOUT:   %Main.import_ref.23f = import_ref Main//interface, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a72 = import_ref Main//interface, loc3_13, unloaded
 // CHECK:STDOUT:   %T: type = assoc_const_decl @T [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1588,7 +1588,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.23f
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a72
 // CHECK:STDOUT:   .T = imports.%Main.import_ref.07b
 // CHECK:STDOUT:   witness = (imports.%Main.T)
 // CHECK:STDOUT:
@@ -1656,7 +1656,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %Main.NonType: type = import_ref Main//interface, NonType, loaded [concrete = constants.%NonType.type]
 // CHECK:STDOUT:   %Main.import_ref.b99: %NonType.assoc_type = import_ref Main//interface, loc12_8, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %Main.Y: %struct_type.a.225 = import_ref Main//interface, Y, loaded [concrete = %Y]
-// CHECK:STDOUT:   %Main.import_ref.2a5 = import_ref Main//interface, loc11_19, unloaded
+// CHECK:STDOUT:   %Main.import_ref.c69 = import_ref Main//interface, loc11_19, unloaded
 // CHECK:STDOUT:   %Y: %struct_type.a.225 = assoc_const_decl @Y [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1698,7 +1698,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @NonType [from "interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.2a5
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.c69
 // CHECK:STDOUT:   .Y = imports.%Main.import_ref.b99
 // CHECK:STDOUT:   witness = (imports.%Main.Y)
 // CHECK:STDOUT:
@@ -1787,8 +1787,8 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %IF.type: type = facet_type <@IF> [concrete]
 // CHECK:STDOUT:   %Self: %IF.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %IF.WithSelf.F.type.21f: type = fn_type @IF.WithSelf.F, @IF.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %IF.WithSelf.F.0ad: %IF.WithSelf.F.type.21f = struct_value () [symbolic]
+// CHECK:STDOUT:   %IF.WithSelf.F.type.87f: type = fn_type @IF.WithSelf.F, @IF.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %IF.WithSelf.F.b9a: %IF.WithSelf.F.type.87f = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: %IF.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IF.WithSelf.F.type.37b: type = fn_type @IF.WithSelf.F, @IF.WithSelf(%.Self.frozen) [symbolic_self]
 // CHECK:STDOUT:   %IF.WithSelf.F.b9c: %IF.WithSelf.F.type.37b = struct_value () [symbolic_self]
@@ -1816,10 +1816,10 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.IF: type = import_ref Main//interface_with_function, IF, loaded [concrete = constants.%IF.type]
-// CHECK:STDOUT:   %Main.import_ref.221: %IF.assoc_type = import_ref Main//interface_with_function, loc3_22, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Main.F: @IF.WithSelf.%IF.WithSelf.F.type (%IF.WithSelf.F.type.21f) = import_ref Main//interface_with_function, F, loaded [symbolic = @IF.WithSelf.%IF.WithSelf.F (constants.%IF.WithSelf.F.0ad)]
-// CHECK:STDOUT:   %Main.import_ref.28779f.2: %IF.type = import_ref Main//interface_with_function, loc3_14, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %Main.import_ref.58e = import_ref Main//interface_with_function, loc3_14, unloaded
+// CHECK:STDOUT:   %Main.import_ref.4d1: %IF.assoc_type = import_ref Main//interface_with_function, loc3_22, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Main.F: @IF.WithSelf.%IF.WithSelf.F.type (%IF.WithSelf.F.type.87f) = import_ref Main//interface_with_function, F, loaded [symbolic = @IF.WithSelf.%IF.WithSelf.F (constants.%IF.WithSelf.F.b9a)]
+// CHECK:STDOUT:   %Main.import_ref.437b42.2: %IF.type = import_ref Main//interface_with_function, loc3_14, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %Main.import_ref.2ce = import_ref Main//interface_with_function, loc3_14, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1837,7 +1837,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.ref: %IF.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc13_21: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %F.ref: %IF.assoc_type = name_ref F, imports.%Main.import_ref.221 [concrete = constants.%assoc0]
+// CHECK:STDOUT:     %F.ref: %IF.assoc_type = name_ref F, imports.%Main.import_ref.4d1 [concrete = constants.%assoc0]
 // CHECK:STDOUT:     %rewrite.elem0.loc13_21.1: %.ffd = rewrite_target constants.%.Self.frozen, @IF, element0 [symbolic_self = constants.%rewrite.elem0.563]
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:     %rewrite.loc13_24.1 = requirement_rewrite %rewrite.elem0.loc13_21.1, %int_0 [concrete]
@@ -1853,8 +1853,8 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @IF [from "interface_with_function.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.58e
-// CHECK:STDOUT:   .F = imports.%Main.import_ref.221
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.2ce
+// CHECK:STDOUT:   .F = imports.%Main.import_ref.4d1
 // CHECK:STDOUT:   witness = (imports.%Main.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -1879,7 +1879,7 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   .Self = constants.%CD
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @IF.WithSelf.F(imports.%Main.import_ref.28779f.2: %IF.type) [from "interface_with_function.carbon"] {
+// CHECK:STDOUT: generic fn @IF.WithSelf.F(imports.%Main.import_ref.437b42.2: %IF.type) [from "interface_with_function.carbon"] {
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1891,8 +1891,8 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: specific @IF.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %IF.WithSelf.F.type => constants.%IF.WithSelf.F.type.21f
-// CHECK:STDOUT:   %IF.WithSelf.F => constants.%IF.WithSelf.F.0ad
+// CHECK:STDOUT:   %IF.WithSelf.F.type => constants.%IF.WithSelf.F.type.87f
+// CHECK:STDOUT:   %IF.WithSelf.F => constants.%IF.WithSelf.F.b9a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @IF.WithSelf.F(constants.%Self) {}

@@ -161,7 +161,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !24
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %_.var), !dbg !25
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc20 = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %a, ptr %_.var), !dbg !23
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.74c47f46a12424b7(ptr %_.var), !dbg !24
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %_.var), !dbg !24
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc22 = call ptr @_ZN1CaSEi.carbon_thunk.r_(ptr %a, i32 42), !dbg !26
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
@@ -358,7 +358,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.74c47f46a12424b7(ptr %t) #0 !dbg !30 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3e318125d40a816e(ptr %t) #0 !dbg !30 {
 // CHECK:STDOUT:   call void @_ZN1CD1Ev(ptr %t), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
@@ -429,7 +429,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT: !27 = !DILocation(line: 16, column: 1, scope: !16)
 // CHECK:STDOUT: !28 = !{!17, !18}
 // CHECK:STDOUT: !29 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.74c47f46a12424b7", scope: null, file: !29, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3e318125d40a816e", scope: null, file: !29, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !7)
 // CHECK:STDOUT: !34 = !DILocation(line: 34, column: 5, scope: !30)
 // CHECK:STDOUT: !35 = !DILocation(line: 32, column: 1, scope: !30)
@@ -965,14 +965,14 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CAssignTemplate.Main.c6624a28757cfadf(ptr %dst, ptr %src) #0 !dbg !181 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.075 = call ptr @_ZN1GaSERKS_.carbon_thunk.r_(ptr %dst, ptr %src), !dbg !186
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.ebe = call ptr @_ZN1GaSERKS_.carbon_thunk.r_(ptr %dst, ptr %src), !dbg !186
 // CHECK:STDOUT:   ret void, !dbg !188
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CAssignFromTemplate.Main.b2352b8454e6cf0a(ptr %dst, i32 %src) #0 !dbg !190 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.c20 = call ptr @_ZN1GaSEi.carbon_thunk.r_(ptr %dst, i32 %src), !dbg !195
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.996 = call ptr @_ZN1GaSEi.carbon_thunk.r_(ptr %dst, i32 %src), !dbg !195
 // CHECK:STDOUT:   ret void, !dbg !197
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1151,7 +1151,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT:   call void @_ZN1VaSERKS_.carbon_thunk.r_(ptr %a, ptr %b), !dbg !230
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_5.1.temp), !dbg !232
 // CHECK:STDOUT:   call void @_ZN7ByValueaSERKS_.carbon_thunk.r_(ptr %c, ptr %d, ptr %.loc18_5.1.temp), !dbg !232
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.60088db1803b48c1(ptr %.loc18_5.1.temp), !dbg !232
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab2f7678b266a991(ptr %.loc18_5.1.temp), !dbg !232
 // CHECK:STDOUT:   ret void, !dbg !234
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1259,7 +1259,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.60088db1803b48c1(ptr %t) #0 !dbg !236 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ab2f7678b266a991(ptr %t) #0 !dbg !236 {
 // CHECK:STDOUT:   call void @_ZN7ByValueD1Ev(ptr %t), !dbg !240
 // CHECK:STDOUT:   ret void, !dbg !241
 // CHECK:STDOUT: }
@@ -1336,7 +1336,7 @@ fn Assign(ref a: Cpp.V, ref b: Cpp.V, ref c: Cpp.ByValue, ref d: Cpp.ByValue) {
 // CHECK:STDOUT: !232 = !DILocation(line: 18, column: 3, scope: !221)
 // CHECK:STDOUT: !234 = !DILocation(line: 16, column: 1, scope: !221)
 // CHECK:STDOUT: !235 = !{!222, !223, !224, !225}
-// CHECK:STDOUT: !236 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.60088db1803b48c1", scope: null, file: !29, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !216, retainedNodes: !242)
+// CHECK:STDOUT: !236 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ab2f7678b266a991", scope: null, file: !29, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !216, retainedNodes: !242)
 // CHECK:STDOUT: !237 = !DILocalVariable(arg: 1, scope: !236, type: !7)
 // CHECK:STDOUT: !240 = !DILocation(line: 34, column: 5, scope: !236)
 // CHECK:STDOUT: !241 = !DILocation(line: 32, column: 1, scope: !236)

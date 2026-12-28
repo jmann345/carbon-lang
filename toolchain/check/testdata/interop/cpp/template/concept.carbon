@@ -49,7 +49,7 @@ var x2: X(Cpp.IsLarge(Cpp.Large)) = X(true).Make();
 // CHECK:STDOUT:   %pattern_type.7c6: type = pattern_type %X.3b6 [concrete]
 // CHECK:STDOUT:   %x1.patt: %pattern_type.7c6 = ref_binding_pattern x1 [concrete]
 // CHECK:STDOUT:   %x1.var_patt: %pattern_type.7c6 = var_pattern %x1.patt [concrete]
-// CHECK:STDOUT:   %X.Make.specific_fn.ab8: <specific function> = specific_function %X.Make.970, @X.Make(%false) [concrete]
+// CHECK:STDOUT:   %X.Make.specific_fn.87b: <specific function> = specific_function %X.Make.970, @X.Make(%false) [concrete]
 // CHECK:STDOUT:   %Large: type = class_type @Large [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %X.8e1: type = class_type @X, @X(%true) [concrete]
@@ -58,7 +58,7 @@ var x2: X(Cpp.IsLarge(Cpp.Large)) = X(true).Make();
 // CHECK:STDOUT:   %pattern_type.c07: type = pattern_type %X.8e1 [concrete]
 // CHECK:STDOUT:   %x2.patt: %pattern_type.c07 = ref_binding_pattern x2 [concrete]
 // CHECK:STDOUT:   %x2.var_patt: %pattern_type.c07 = var_pattern %x2.patt [concrete]
-// CHECK:STDOUT:   %X.Make.specific_fn.1ee: <specific function> = specific_function %X.Make.ee0, @X.Make(%true) [concrete]
+// CHECK:STDOUT:   %X.Make.specific_fn.327: <specific function> = specific_function %X.Make.ee0, @X.Make(%true) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -113,7 +113,7 @@ var x2: X(Cpp.IsLarge(Cpp.Large)) = X(true).Make();
 // CHECK:STDOUT:   %X.loc11: type = class_type @X, @X(constants.%false) [concrete = constants.%X.3b6]
 // CHECK:STDOUT:   %.loc11_45: %X.Make.type.ef8 = specific_constant @X.%X.Make.decl, @X(constants.%false) [concrete = constants.%X.Make.970]
 // CHECK:STDOUT:   %Make.ref.loc11: %X.Make.type.ef8 = name_ref Make, %.loc11_45 [concrete = constants.%X.Make.970]
-// CHECK:STDOUT:   %X.Make.specific_fn.loc11: <specific function> = specific_function %Make.ref.loc11, @X.Make(constants.%false) [concrete = constants.%X.Make.specific_fn.ab8]
+// CHECK:STDOUT:   %X.Make.specific_fn.loc11: <specific function> = specific_function %Make.ref.loc11, @X.Make(constants.%false) [concrete = constants.%X.Make.specific_fn.87b]
 // CHECK:STDOUT:   %.loc11_1: ref %X.3b6 = splice_block file.%x1.var [concrete = file.%x1.var] {}
 // CHECK:STDOUT:   %X.Make.call.loc11: init %X.3b6 to %.loc11_1 = call %X.Make.specific_fn.loc11()
 // CHECK:STDOUT:   assign file.%x1.var, %X.Make.call.loc11
@@ -122,7 +122,7 @@ var x2: X(Cpp.IsLarge(Cpp.Large)) = X(true).Make();
 // CHECK:STDOUT:   %X.loc12: type = class_type @X, @X(constants.%true) [concrete = constants.%X.8e1]
 // CHECK:STDOUT:   %.loc12_44: %X.Make.type.450 = specific_constant @X.%X.Make.decl, @X(constants.%true) [concrete = constants.%X.Make.ee0]
 // CHECK:STDOUT:   %Make.ref.loc12: %X.Make.type.450 = name_ref Make, %.loc12_44 [concrete = constants.%X.Make.ee0]
-// CHECK:STDOUT:   %X.Make.specific_fn.loc12: <specific function> = specific_function %Make.ref.loc12, @X.Make(constants.%true) [concrete = constants.%X.Make.specific_fn.1ee]
+// CHECK:STDOUT:   %X.Make.specific_fn.loc12: <specific function> = specific_function %Make.ref.loc12, @X.Make(constants.%true) [concrete = constants.%X.Make.specific_fn.327]
 // CHECK:STDOUT:   %.loc12_1: ref %X.8e1 = splice_block file.%x2.var [concrete = file.%x2.var] {}
 // CHECK:STDOUT:   %X.Make.call.loc12: init %X.8e1 to %.loc12_1 = call %X.Make.specific_fn.loc12()
 // CHECK:STDOUT:   assign file.%x2.var, %X.Make.call.loc12

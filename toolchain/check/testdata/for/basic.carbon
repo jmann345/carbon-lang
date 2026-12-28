@@ -62,11 +62,11 @@ fn Run() {
 // CHECK:STDOUT:   %Iterate.type: type = facet_type <@Iterate> [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %T.dd2: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Optional.Get.type.a24: type = fn_type @Optional.Get, @Optional(%T.dd2) [symbolic]
-// CHECK:STDOUT:   %Optional.Get.821: %Optional.Get.type.a24 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Optional.HasValue.type.ec5: type = fn_type @Optional.HasValue, @Optional(%T.dd2) [symbolic]
-// CHECK:STDOUT:   %Optional.HasValue.a08: %Optional.HasValue.type.ec5 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %Optional.Get.type.7d1: type = fn_type @Optional.Get, @Optional(%T.ceb) [symbolic]
+// CHECK:STDOUT:   %Optional.Get.8ad: %Optional.Get.type.7d1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Optional.HasValue.type.414: type = fn_type @Optional.HasValue, @Optional(%T.ceb) [symbolic]
+// CHECK:STDOUT:   %Optional.HasValue.1aa: %Optional.HasValue.type.414 = struct_value () [symbolic]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.aa8: <witness> = impl_witness imports.%Copy.impl_witness_table.660 [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %empty_tuple.type, (%Copy.impl_witness.aa8) [concrete]
@@ -108,8 +108,8 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.b1b: @Optional.%Optional.HasValue.type (%Optional.HasValue.type.ec5) = import_ref Core//prelude/parts/iterate, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @Optional.%Optional.HasValue (constants.%Optional.HasValue.a08)]
-// CHECK:STDOUT:   %Core.import_ref.455: @Optional.%Optional.Get.type (%Optional.Get.type.a24) = import_ref Core//prelude/parts/iterate, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @Optional.%Optional.Get (constants.%Optional.Get.821)]
+// CHECK:STDOUT:   %Core.import_ref.a1a: @Optional.%Optional.HasValue.type (%Optional.HasValue.type.414) = import_ref Core//prelude/parts/iterate, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @Optional.%Optional.HasValue (constants.%Optional.HasValue.1aa)]
+// CHECK:STDOUT:   %Core.import_ref.dd4: @Optional.%Optional.Get.type (%Optional.Get.type.7d1) = import_ref Core//prelude/parts/iterate, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @Optional.%Optional.Get (constants.%Optional.Get.8ad)]
 // CHECK:STDOUT:   %Core.import_ref.867: %empty_tuple.type.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%empty_tuple.type.as.Copy.impl.Op]
 // CHECK:STDOUT:   %Copy.impl_witness_table.660 = impl_witness_table (%Core.import_ref.867), @empty_tuple.type.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
@@ -142,7 +142,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc18_20.4: %TrivialRange = acquire_value %.loc18_20.2 [concrete = constants.%TrivialRange.val]
 // CHECK:STDOUT:   %TrivialRange.as.Iterate.impl.Next.call: init %Optional.342 to %.loc18_35.1 = call %bound_method.loc18_35.2(%.loc18_20.4, %var)
 // CHECK:STDOUT:   %.loc18_35.2: ref %Optional.342 = temporary %.loc18_35.1, %TrivialRange.as.Iterate.impl.Next.call
-// CHECK:STDOUT:   %.loc18_35.3: %Optional.HasValue.type.99d = specific_constant imports.%Core.import_ref.b1b, @Optional(constants.%Copy.facet) [concrete = constants.%Optional.HasValue.40b]
+// CHECK:STDOUT:   %.loc18_35.3: %Optional.HasValue.type.99d = specific_constant imports.%Core.import_ref.a1a, @Optional(constants.%Copy.facet) [concrete = constants.%Optional.HasValue.40b]
 // CHECK:STDOUT:   %HasValue.ref: %Optional.HasValue.type.99d = name_ref HasValue, %.loc18_35.3 [concrete = constants.%Optional.HasValue.40b]
 // CHECK:STDOUT:   %Optional.HasValue.bound: <bound method> = bound_method %.loc18_35.2, %HasValue.ref
 // CHECK:STDOUT:   %Optional.HasValue.specific_fn: <specific function> = specific_function %HasValue.ref, @Optional.HasValue(constants.%Copy.facet) [concrete = constants.%Optional.HasValue.specific_fn]
@@ -154,7 +154,7 @@ fn Run() {
 // CHECK:STDOUT:   if %.loc18_35.6 br !for.body else br !for.done
 // CHECK:STDOUT:
 // CHECK:STDOUT: !for.body:
-// CHECK:STDOUT:   %.loc18_35.7: %Optional.Get.type.a2e = specific_constant imports.%Core.import_ref.455, @Optional(constants.%Copy.facet) [concrete = constants.%Optional.Get.13c]
+// CHECK:STDOUT:   %.loc18_35.7: %Optional.Get.type.a2e = specific_constant imports.%Core.import_ref.dd4, @Optional(constants.%Copy.facet) [concrete = constants.%Optional.Get.13c]
 // CHECK:STDOUT:   %Get.ref: %Optional.Get.type.a2e = name_ref Get, %.loc18_35.7 [concrete = constants.%Optional.Get.13c]
 // CHECK:STDOUT:   %Optional.Get.bound: <bound method> = bound_method %.loc18_35.2, %Get.ref
 // CHECK:STDOUT:   %Optional.Get.specific_fn: <specific function> = specific_function %Get.ref, @Optional.Get(constants.%Copy.facet) [concrete = constants.%Optional.Get.specific_fn]

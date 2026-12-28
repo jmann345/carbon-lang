@@ -68,20 +68,20 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Class.generic: %Class.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Class: type = class_type @Class, @Class(%T) [template]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [template]
-// CHECK:STDOUT:   %n.param_patt.fb2: %pattern_type.51d = value_param_pattern [template]
-// CHECK:STDOUT:   %n.patt.955: %pattern_type.51d = wrapper_binding_pattern n, %n.param_patt.fb2 [template]
-// CHECK:STDOUT:   %.184: Core.Form = init_form %T [template]
-// CHECK:STDOUT:   %return.param_patt.41d: %pattern_type.51d = out_param_pattern [template]
-// CHECK:STDOUT:   %return.patt.b39: %pattern_type.51d = return_slot_pattern %return.param_patt.41d, %T [template]
-// CHECK:STDOUT:   %Class.F.type.2165c1.1: type = fn_type @Class.F.loc6, @Class(%T) [template]
-// CHECK:STDOUT:   %Class.F.e11a9d.1: %Class.F.type.2165c1.1 = struct_value () [template]
-// CHECK:STDOUT:   %pattern_type.28f: type = pattern_type %Class [template]
-// CHECK:STDOUT:   %self.param_patt: %pattern_type.28f = value_param_pattern [template]
-// CHECK:STDOUT:   %self.patt: %pattern_type.28f = wrapper_binding_pattern self, %self.param_patt [template]
-// CHECK:STDOUT:   %Class.G.type.6adc2c.1: type = fn_type @Class.G.loc7, @Class(%T) [template]
-// CHECK:STDOUT:   %Class.G.5d137f.1: %Class.G.type.6adc2c.1 = struct_value () [template]
-// CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [template]
+// CHECK:STDOUT:   %n.param_patt.426: %pattern_type.e68 = value_param_pattern [template]
+// CHECK:STDOUT:   %n.patt.73c: %pattern_type.e68 = wrapper_binding_pattern n, %n.param_patt.426 [template]
+// CHECK:STDOUT:   %.5ef: Core.Form = init_form %T [template]
+// CHECK:STDOUT:   %return.param_patt.984: %pattern_type.e68 = out_param_pattern [template]
+// CHECK:STDOUT:   %return.patt.a0e: %pattern_type.e68 = return_slot_pattern %return.param_patt.984, %T [template]
+// CHECK:STDOUT:   %Class.F.type.910a9b.1: type = fn_type @Class.F.loc6, @Class(%T) [template]
+// CHECK:STDOUT:   %Class.F.c07ac8.1: %Class.F.type.910a9b.1 = struct_value () [template]
+// CHECK:STDOUT:   %pattern_type.3c2: type = pattern_type %Class [template]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type.3c2 = value_param_pattern [template]
+// CHECK:STDOUT:   %self.patt: %pattern_type.3c2 = wrapper_binding_pattern self, %self.param_patt [template]
+// CHECK:STDOUT:   %Class.G.type.2a6c44.1: type = fn_type @Class.G.loc7, @Class(%T) [template]
+// CHECK:STDOUT:   %Class.G.477dc3.1: %Class.G.type.2a6c44.1 = struct_value () [template]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T [template]
 // CHECK:STDOUT:   %Class.elem: type = unbound_element_type %Class, %T [template]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %T} [template]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %struct_type.n [template]
@@ -109,8 +109,8 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %.937168.2: Core.Form = init_form %.942bfe.3 [template]
 // CHECK:STDOUT:   %return.param_patt.4b4594.2: %pattern_type.23a627.3 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.f148c7.2: %pattern_type.23a627.3 = return_slot_pattern %return.param_patt.4b4594.2, %.942bfe.3 [template]
-// CHECK:STDOUT:   %Class.F.type.2165c1.2: type = fn_type @Class.F.loc23, @Class(%T) [template]
-// CHECK:STDOUT:   %Class.F.e11a9d.2: %Class.F.type.2165c1.2 = struct_value () [template]
+// CHECK:STDOUT:   %Class.F.type.910a9b.2: type = fn_type @Class.F.loc23, @Class(%T) [template]
+// CHECK:STDOUT:   %Class.F.c07ac8.2: %Class.F.type.910a9b.2 = struct_value () [template]
 // CHECK:STDOUT:   %require_complete.a9be6c.1: <witness> = require_complete_type %.942bfe.1 [template]
 // CHECK:STDOUT:   %require_complete.a9be6c.2: <witness> = require_complete_type %.942bfe.2 [template]
 // CHECK:STDOUT:   %.ecfd2a.1: %.942bfe.2 = splice_inst @Class.F.loc23.%.loc24_11.3 [template]
@@ -122,9 +122,9 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %pattern_type.23a627.4: type = pattern_type %.942bfe.4 [template]
 // CHECK:STDOUT:   %return.param_patt.4b4594.3: %pattern_type.23a627.4 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.f148c7.3: %pattern_type.23a627.4 = return_slot_pattern %return.param_patt.4b4594.3, %.942bfe.4 [template]
-// CHECK:STDOUT:   %Class.G.type.6adc2c.2: type = fn_type @Class.G.loc41, @Class(%T) [template]
-// CHECK:STDOUT:   %Class.G.5d137f.2: %Class.G.type.6adc2c.2 = struct_value () [template]
-// CHECK:STDOUT:   %require_complete.ac0: <witness> = require_complete_type %Class [template]
+// CHECK:STDOUT:   %Class.G.type.2a6c44.2: type = fn_type @Class.G.loc41, @Class(%T) [template]
+// CHECK:STDOUT:   %Class.G.477dc3.2: %Class.G.type.2a6c44.2 = struct_value () [template]
+// CHECK:STDOUT:   %require_complete.377: <witness> = require_complete_type %Class [template]
 // CHECK:STDOUT:   %require_complete.a9be6c.3: <witness> = require_complete_type %.942bfe.4 [template]
 // CHECK:STDOUT:   %.237: type = type_of_inst @Class.G.loc41.%n [template]
 // CHECK:STDOUT:   %.f96: %.237 = splice_inst @Class.G.loc41.%n [template]
@@ -142,7 +142,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc5_23.2: type = symbolic_binding T, 0, template [template = %T.loc5_23.1 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Class.F.decl: %Class.F.type.2165c1.2 = fn_decl @Class.F.loc23 [template = constants.%Class.F.e11a9d.2] {
+// CHECK:STDOUT:   %Class.F.decl: %Class.F.type.910a9b.2 = fn_decl @Class.F.loc23 [template = constants.%Class.F.c07ac8.2] {
 // CHECK:STDOUT:     %n.param_patt.loc23_31.1: @Class.F.loc23.%pattern_type.loc23_31 (%pattern_type.23a627.1) = value_param_pattern [template = %n.param_patt.loc23_31.2 (constants.%n.param_patt.b93aa9.1)]
 // CHECK:STDOUT:     %n.patt.loc23_31.1: @Class.F.loc23.%pattern_type.loc23_31 (%pattern_type.23a627.1) = wrapper_binding_pattern n, %n.param_patt.loc23_31.1 [template = %n.patt.loc23_31.2 (constants.%n.patt.1a5c4f.1)]
 // CHECK:STDOUT:     %return.param_patt.loc23_42.1: @Class.F.loc23.%pattern_type.loc23_42 (%pattern_type.23a627.2) = out_param_pattern [template = %return.param_patt.loc23_42.2 (constants.%return.param_patt.4b4594.1)]
@@ -171,9 +171,9 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:     %return.param: ref @Class.F.loc23.%.loc23_42.4 (%.942bfe.2) = out_param call_param1
 // CHECK:STDOUT:     %return: ref @Class.F.loc23.%.loc23_42.4 (%.942bfe.2) = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Class.G.decl: %Class.G.type.6adc2c.2 = fn_decl @Class.G.loc41 [template = constants.%Class.G.5d137f.2] {
-// CHECK:STDOUT:     %self.param_patt.loc41_30.1: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.28f) = value_param_pattern [template = %self.param_patt.loc41_30.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:     %self.patt.loc41_30.1: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.28f) = wrapper_binding_pattern self, %self.param_patt.loc41_30.1 [template = %self.patt.loc41_30.2 (constants.%self.patt)]
+// CHECK:STDOUT:   %Class.G.decl: %Class.G.type.2a6c44.2 = fn_decl @Class.G.loc41 [template = constants.%Class.G.477dc3.2] {
+// CHECK:STDOUT:     %self.param_patt.loc41_30.1: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.3c2) = value_param_pattern [template = %self.param_patt.loc41_30.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:     %self.patt.loc41_30.1: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.3c2) = wrapper_binding_pattern self, %self.param_patt.loc41_30.1 [template = %self.patt.loc41_30.2 (constants.%self.patt)]
 // CHECK:STDOUT:     %return.param_patt.loc41_40.1: @Class.G.loc41.%pattern_type.loc41_40 (%pattern_type.23a627.4) = out_param_pattern [template = %return.param_patt.loc41_40.2 (constants.%return.param_patt.4b4594.3)]
 // CHECK:STDOUT:     %return.patt.loc41_36.1: @Class.G.loc41.%pattern_type.loc41_40 (%pattern_type.23a627.4) = return_slot_pattern %return.param_patt.loc41_40.1, %.loc41_40.8 [template = %return.patt.loc41_36.2 (constants.%return.patt.f148c7.3)]
 // CHECK:STDOUT:   } {
@@ -204,26 +204,26 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %T.loc5_23.1: type = symbolic_binding T, 0, template [template = %T.loc5_23.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Class.F.type: type = fn_type @Class.F.loc6, @Class(%T.loc5_23.1) [template = %Class.F.type (constants.%Class.F.type.2165c1.1)]
-// CHECK:STDOUT:   %Class.F: @Class.%Class.F.type (%Class.F.type.2165c1.1) = struct_value () [template = %Class.F (constants.%Class.F.e11a9d.1)]
-// CHECK:STDOUT:   %Class.G.type: type = fn_type @Class.G.loc7, @Class(%T.loc5_23.1) [template = %Class.G.type (constants.%Class.G.type.6adc2c.1)]
-// CHECK:STDOUT:   %Class.G: @Class.%Class.G.type (%Class.G.type.6adc2c.1) = struct_value () [template = %Class.G (constants.%Class.G.5d137f.1)]
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc5_23.1 [template = %require_complete (constants.%require_complete.944)]
+// CHECK:STDOUT:   %Class.F.type: type = fn_type @Class.F.loc6, @Class(%T.loc5_23.1) [template = %Class.F.type (constants.%Class.F.type.910a9b.1)]
+// CHECK:STDOUT:   %Class.F: @Class.%Class.F.type (%Class.F.type.910a9b.1) = struct_value () [template = %Class.F (constants.%Class.F.c07ac8.1)]
+// CHECK:STDOUT:   %Class.G.type: type = fn_type @Class.G.loc7, @Class(%T.loc5_23.1) [template = %Class.G.type (constants.%Class.G.type.2a6c44.1)]
+// CHECK:STDOUT:   %Class.G: @Class.%Class.G.type (%Class.G.type.2a6c44.1) = struct_value () [template = %Class.G (constants.%Class.G.477dc3.1)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc5_23.1 [template = %require_complete (constants.%require_complete.4b7)]
 // CHECK:STDOUT:   %Class: type = class_type @Class, @Class(%T.loc5_23.1) [template = %Class (constants.%Class)]
 // CHECK:STDOUT:   %Class.elem: type = unbound_element_type %Class, %T.loc5_23.1 [template = %Class.elem (constants.%Class.elem)]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: @Class.%T.loc5_23.1 (%T)} [template = %struct_type.n (constants.%struct_type.n)]
 // CHECK:STDOUT:   %complete_type.loc9_1.2: <witness> = complete_type_witness %struct_type.n [template = %complete_type.loc9_1.2 (constants.%complete_type)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %Class.F.decl: @Class.%Class.F.type (%Class.F.type.2165c1.1) = fn_decl @Class.F.loc6 [template = @Class.%Class.F (constants.%Class.F.e11a9d.1)] {
-// CHECK:STDOUT:       %n.param_patt.loc6_9.1: @Class.F.loc6.%pattern_type (%pattern_type.51d) = value_param_pattern [template = %n.param_patt.loc6_9.2 (constants.%n.param_patt.fb2)]
-// CHECK:STDOUT:       %n.patt.loc6_9.1: @Class.F.loc6.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern n, %n.param_patt.loc6_9.1 [template = %n.patt.loc6_9.2 (constants.%n.patt.955)]
-// CHECK:STDOUT:       %return.param_patt.loc6_17.1: @Class.F.loc6.%pattern_type (%pattern_type.51d) = out_param_pattern [template = %return.param_patt.loc6_17.2 (constants.%return.param_patt.41d)]
-// CHECK:STDOUT:       %return.patt.loc6_14.1: @Class.F.loc6.%pattern_type (%pattern_type.51d) = return_slot_pattern %return.param_patt.loc6_17.1, %T.ref.loc6_17 [template = %return.patt.loc6_14.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:     %Class.F.decl: @Class.%Class.F.type (%Class.F.type.910a9b.1) = fn_decl @Class.F.loc6 [template = @Class.%Class.F (constants.%Class.F.c07ac8.1)] {
+// CHECK:STDOUT:       %n.param_patt.loc6_9.1: @Class.F.loc6.%pattern_type (%pattern_type.e68) = value_param_pattern [template = %n.param_patt.loc6_9.2 (constants.%n.param_patt.426)]
+// CHECK:STDOUT:       %n.patt.loc6_9.1: @Class.F.loc6.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern n, %n.param_patt.loc6_9.1 [template = %n.patt.loc6_9.2 (constants.%n.patt.73c)]
+// CHECK:STDOUT:       %return.param_patt.loc6_17.1: @Class.F.loc6.%pattern_type (%pattern_type.e68) = out_param_pattern [template = %return.param_patt.loc6_17.2 (constants.%return.param_patt.984)]
+// CHECK:STDOUT:       %return.patt.loc6_14.1: @Class.F.loc6.%pattern_type (%pattern_type.e68) = return_slot_pattern %return.param_patt.loc6_17.1, %T.ref.loc6_17 [template = %return.patt.loc6_14.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc6_17.2: type = specific_constant @Class.%T.loc5_23.2, @Class(constants.%T) [template = %T (constants.%T)]
 // CHECK:STDOUT:       %T.ref.loc6_17: type = name_ref T, %.loc6_17.2 [template = %T (constants.%T)]
-// CHECK:STDOUT:       %.loc6_17.3: Core.Form = init_form %T.ref.loc6_17 [template = %.loc6_17.1 (constants.%.184)]
+// CHECK:STDOUT:       %.loc6_17.3: Core.Form = init_form %T.ref.loc6_17 [template = %.loc6_17.1 (constants.%.5ef)]
 // CHECK:STDOUT:       %n.param: @Class.F.loc6.%T (%T) = value_param call_param0
 // CHECK:STDOUT:       %.loc6_11.1: type = splice_block %T.ref.loc6_11 [template = %T (constants.%T)] {
 // CHECK:STDOUT:         %.loc6_11.2: type = specific_constant @Class.%T.loc5_23.2, @Class(constants.%T) [template = %T (constants.%T)]
@@ -233,15 +233,15 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:       %return.param: ref @Class.F.loc6.%T (%T) = out_param call_param1
 // CHECK:STDOUT:       %return: ref @Class.F.loc6.%T (%T) = return_slot %return.param
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %Class.G.decl: @Class.%Class.G.type (%Class.G.type.6adc2c.1) = fn_decl @Class.G.loc7 [template = @Class.%Class.G (constants.%Class.G.5d137f.1)] {
-// CHECK:STDOUT:       %self.param_patt.loc7_8.1: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.28f) = value_param_pattern [template = %self.param_patt.loc7_8.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:       %self.patt.loc7_8.1: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.28f) = wrapper_binding_pattern self, %self.param_patt.loc7_8.1 [template = %self.patt.loc7_8.2 (constants.%self.patt)]
-// CHECK:STDOUT:       %return.param_patt.loc7_17.1: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.51d) = out_param_pattern [template = %return.param_patt.loc7_17.2 (constants.%return.param_patt.41d)]
-// CHECK:STDOUT:       %return.patt.loc7_14.1: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.51d) = return_slot_pattern %return.param_patt.loc7_17.1, %T.ref [template = %return.patt.loc7_14.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:     %Class.G.decl: @Class.%Class.G.type (%Class.G.type.2a6c44.1) = fn_decl @Class.G.loc7 [template = @Class.%Class.G (constants.%Class.G.477dc3.1)] {
+// CHECK:STDOUT:       %self.param_patt.loc7_8.1: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.3c2) = value_param_pattern [template = %self.param_patt.loc7_8.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:       %self.patt.loc7_8.1: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.3c2) = wrapper_binding_pattern self, %self.param_patt.loc7_8.1 [template = %self.patt.loc7_8.2 (constants.%self.patt)]
+// CHECK:STDOUT:       %return.param_patt.loc7_17.1: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.e68) = out_param_pattern [template = %return.param_patt.loc7_17.2 (constants.%return.param_patt.984)]
+// CHECK:STDOUT:       %return.patt.loc7_14.1: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.e68) = return_slot_pattern %return.param_patt.loc7_17.1, %T.ref [template = %return.patt.loc7_14.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc7_17.2: type = specific_constant @Class.%T.loc5_23.2, @Class(constants.%T) [template = %T (constants.%T)]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc7_17.2 [template = %T (constants.%T)]
-// CHECK:STDOUT:       %.loc7_17.3: Core.Form = init_form %T.ref [template = %.loc7_17.1 (constants.%.184)]
+// CHECK:STDOUT:       %.loc7_17.3: Core.Form = init_form %T.ref [template = %.loc7_17.1 (constants.%.5ef)]
 // CHECK:STDOUT:       %self.param: @Class.G.loc7.%Class (%Class) = value_param call_param0
 // CHECK:STDOUT:       %.loc7_8.1: type = splice_block %Self.ref [template = %Class (constants.%Class)] {
 // CHECK:STDOUT:         %.loc7_8.2: type = specific_constant constants.%Class, @Class(constants.%T) [template = %Class (constants.%Class)]
@@ -268,12 +268,12 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Class.F.loc6(@Class.%T.loc5_23.2: type) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template = %T (constants.%T)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [template = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %n.param_patt.loc6_9.2: @Class.F.loc6.%pattern_type (%pattern_type.51d) = value_param_pattern [template = %n.param_patt.loc6_9.2 (constants.%n.param_patt.fb2)]
-// CHECK:STDOUT:   %n.patt.loc6_9.2: @Class.F.loc6.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern n, %n.param_patt.loc6_9.2 [template = %n.patt.loc6_9.2 (constants.%n.patt.955)]
-// CHECK:STDOUT:   %.loc6_17.1: Core.Form = init_form %T [template = %.loc6_17.1 (constants.%.184)]
-// CHECK:STDOUT:   %return.param_patt.loc6_17.2: @Class.F.loc6.%pattern_type (%pattern_type.51d) = out_param_pattern [template = %return.param_patt.loc6_17.2 (constants.%return.param_patt.41d)]
-// CHECK:STDOUT:   %return.patt.loc6_14.2: @Class.F.loc6.%pattern_type (%pattern_type.51d) = return_slot_pattern %return.param_patt.loc6_17.2, %T [template = %return.patt.loc6_14.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [template = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %n.param_patt.loc6_9.2: @Class.F.loc6.%pattern_type (%pattern_type.e68) = value_param_pattern [template = %n.param_patt.loc6_9.2 (constants.%n.param_patt.426)]
+// CHECK:STDOUT:   %n.patt.loc6_9.2: @Class.F.loc6.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern n, %n.param_patt.loc6_9.2 [template = %n.patt.loc6_9.2 (constants.%n.patt.73c)]
+// CHECK:STDOUT:   %.loc6_17.1: Core.Form = init_form %T [template = %.loc6_17.1 (constants.%.5ef)]
+// CHECK:STDOUT:   %return.param_patt.loc6_17.2: @Class.F.loc6.%pattern_type (%pattern_type.e68) = out_param_pattern [template = %return.param_patt.loc6_17.2 (constants.%return.param_patt.984)]
+// CHECK:STDOUT:   %return.patt.loc6_14.2: @Class.F.loc6.%pattern_type (%pattern_type.e68) = return_slot_pattern %return.param_patt.loc6_17.2, %T [template = %return.patt.loc6_14.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%n.param: @Class.F.loc6.%T (%T)) -> out %return.param: @Class.F.loc6.%T (%T);
 // CHECK:STDOUT: }
@@ -281,13 +281,13 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT: generic fn @Class.G.loc7(@Class.%T.loc5_23.2: type) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template = %T (constants.%T)]
 // CHECK:STDOUT:   %Class: type = class_type @Class, @Class(%T) [template = %Class (constants.%Class)]
-// CHECK:STDOUT:   %pattern_type.loc7_8: type = pattern_type %Class [template = %pattern_type.loc7_8 (constants.%pattern_type.28f)]
-// CHECK:STDOUT:   %self.param_patt.loc7_8.2: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.28f) = value_param_pattern [template = %self.param_patt.loc7_8.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:   %self.patt.loc7_8.2: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.28f) = wrapper_binding_pattern self, %self.param_patt.loc7_8.2 [template = %self.patt.loc7_8.2 (constants.%self.patt)]
-// CHECK:STDOUT:   %.loc7_17.1: Core.Form = init_form %T [template = %.loc7_17.1 (constants.%.184)]
-// CHECK:STDOUT:   %pattern_type.loc7_17: type = pattern_type %T [template = %pattern_type.loc7_17 (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %return.param_patt.loc7_17.2: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.51d) = out_param_pattern [template = %return.param_patt.loc7_17.2 (constants.%return.param_patt.41d)]
-// CHECK:STDOUT:   %return.patt.loc7_14.2: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.51d) = return_slot_pattern %return.param_patt.loc7_17.2, %T [template = %return.patt.loc7_14.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:   %pattern_type.loc7_8: type = pattern_type %Class [template = %pattern_type.loc7_8 (constants.%pattern_type.3c2)]
+// CHECK:STDOUT:   %self.param_patt.loc7_8.2: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.3c2) = value_param_pattern [template = %self.param_patt.loc7_8.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:   %self.patt.loc7_8.2: @Class.G.loc7.%pattern_type.loc7_8 (%pattern_type.3c2) = wrapper_binding_pattern self, %self.param_patt.loc7_8.2 [template = %self.patt.loc7_8.2 (constants.%self.patt)]
+// CHECK:STDOUT:   %.loc7_17.1: Core.Form = init_form %T [template = %.loc7_17.1 (constants.%.5ef)]
+// CHECK:STDOUT:   %pattern_type.loc7_17: type = pattern_type %T [template = %pattern_type.loc7_17 (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %return.param_patt.loc7_17.2: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.e68) = out_param_pattern [template = %return.param_patt.loc7_17.2 (constants.%return.param_patt.984)]
+// CHECK:STDOUT:   %return.patt.loc7_14.2: @Class.G.loc7.%pattern_type.loc7_17 (%pattern_type.e68) = return_slot_pattern %return.param_patt.loc7_17.2, %T [template = %return.patt.loc7_14.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @Class.G.loc7.%Class (%Class)) -> out %return.param: @Class.G.loc7.%T (%T);
 // CHECK:STDOUT: }
@@ -332,9 +332,9 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT: generic fn @Class.G.loc41(%T.loc41_20: type) {
 // CHECK:STDOUT:   %T.loc41_30: type = symbolic_binding T, 0, template [template = %T.loc41_30 (constants.%T)]
 // CHECK:STDOUT:   %Class: type = class_type @Class, @Class(%T.loc41_30) [template = %Class (constants.%Class)]
-// CHECK:STDOUT:   %pattern_type.loc41_30: type = pattern_type %Class [template = %pattern_type.loc41_30 (constants.%pattern_type.28f)]
-// CHECK:STDOUT:   %self.param_patt.loc41_30.2: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.28f) = value_param_pattern [template = %self.param_patt.loc41_30.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:   %self.patt.loc41_30.2: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.28f) = wrapper_binding_pattern self, %self.param_patt.loc41_30.2 [template = %self.patt.loc41_30.2 (constants.%self.patt)]
+// CHECK:STDOUT:   %pattern_type.loc41_30: type = pattern_type %Class [template = %pattern_type.loc41_30 (constants.%pattern_type.3c2)]
+// CHECK:STDOUT:   %self.param_patt.loc41_30.2: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.3c2) = value_param_pattern [template = %self.param_patt.loc41_30.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:   %self.patt.loc41_30.2: @Class.G.loc41.%pattern_type.loc41_30 (%pattern_type.3c2) = wrapper_binding_pattern self, %self.param_patt.loc41_30.2 [template = %self.patt.loc41_30.2 (constants.%self.patt)]
 // CHECK:STDOUT:   %U: <instruction> = access_member_action %T.ref, U [template]
 // CHECK:STDOUT:   %.loc41_40.1: type = type_of_inst %U [template = %.loc41_40.1 (constants.%.eff391.4)]
 // CHECK:STDOUT:   %.loc41_40.2: @Class.G.loc41.%.loc41_40.1 (%.eff391.4) = splice_inst %U [template = %.loc41_40.2 (constants.%.b66113.4)]
@@ -346,7 +346,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %return.patt.loc41_36.2: @Class.G.loc41.%pattern_type.loc41_40 (%pattern_type.23a627.4) = return_slot_pattern %return.param_patt.loc41_40.2, %.loc41_40.4 [template = %return.patt.loc41_36.2 (constants.%return.patt.f148c7.3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc41_30: <witness> = require_complete_type %Class [template = %require_complete.loc41_30 (constants.%require_complete.ac0)]
+// CHECK:STDOUT:   %require_complete.loc41_30: <witness> = require_complete_type %Class [template = %require_complete.loc41_30 (constants.%require_complete.377)]
 // CHECK:STDOUT:   %require_complete.loc41_36: <witness> = require_complete_type %.loc41_40.4 [template = %require_complete.loc41_36 (constants.%require_complete.a9be6c.3)]
 // CHECK:STDOUT:   %n: <instruction> = access_member_action %self.ref, n [template]
 // CHECK:STDOUT:   %.loc42_14.3: type = type_of_inst %n [template = %.loc42_14.3 (constants.%.237)]
@@ -372,11 +372,11 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:   %T.loc5_23.1 => constants.%T
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Class.F.type => constants.%Class.F.type.2165c1.1
-// CHECK:STDOUT:   %Class.F => constants.%Class.F.e11a9d.1
-// CHECK:STDOUT:   %Class.G.type => constants.%Class.G.type.6adc2c.1
-// CHECK:STDOUT:   %Class.G => constants.%Class.G.5d137f.1
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.944
+// CHECK:STDOUT:   %Class.F.type => constants.%Class.F.type.910a9b.1
+// CHECK:STDOUT:   %Class.F => constants.%Class.F.c07ac8.1
+// CHECK:STDOUT:   %Class.G.type => constants.%Class.G.type.2a6c44.1
+// CHECK:STDOUT:   %Class.G => constants.%Class.G.477dc3.1
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.4b7
 // CHECK:STDOUT:   %Class => constants.%Class
 // CHECK:STDOUT:   %Class.elem => constants.%Class.elem
 // CHECK:STDOUT:   %struct_type.n => constants.%struct_type.n
@@ -385,24 +385,24 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class.F.loc6(constants.%T) {
 // CHECK:STDOUT:   %T => constants.%T
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %n.param_patt.loc6_9.2 => constants.%n.param_patt.fb2
-// CHECK:STDOUT:   %n.patt.loc6_9.2 => constants.%n.patt.955
-// CHECK:STDOUT:   %.loc6_17.1 => constants.%.184
-// CHECK:STDOUT:   %return.param_patt.loc6_17.2 => constants.%return.param_patt.41d
-// CHECK:STDOUT:   %return.patt.loc6_14.2 => constants.%return.patt.b39
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %n.param_patt.loc6_9.2 => constants.%n.param_patt.426
+// CHECK:STDOUT:   %n.patt.loc6_9.2 => constants.%n.patt.73c
+// CHECK:STDOUT:   %.loc6_17.1 => constants.%.5ef
+// CHECK:STDOUT:   %return.param_patt.loc6_17.2 => constants.%return.param_patt.984
+// CHECK:STDOUT:   %return.patt.loc6_14.2 => constants.%return.patt.a0e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class.G.loc7(constants.%T) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %Class => constants.%Class
-// CHECK:STDOUT:   %pattern_type.loc7_8 => constants.%pattern_type.28f
+// CHECK:STDOUT:   %pattern_type.loc7_8 => constants.%pattern_type.3c2
 // CHECK:STDOUT:   %self.param_patt.loc7_8.2 => constants.%self.param_patt
 // CHECK:STDOUT:   %self.patt.loc7_8.2 => constants.%self.patt
-// CHECK:STDOUT:   %.loc7_17.1 => constants.%.184
-// CHECK:STDOUT:   %pattern_type.loc7_17 => constants.%pattern_type.51d
-// CHECK:STDOUT:   %return.param_patt.loc7_17.2 => constants.%return.param_patt.41d
-// CHECK:STDOUT:   %return.patt.loc7_14.2 => constants.%return.patt.b39
+// CHECK:STDOUT:   %.loc7_17.1 => constants.%.5ef
+// CHECK:STDOUT:   %pattern_type.loc7_17 => constants.%pattern_type.e68
+// CHECK:STDOUT:   %return.param_patt.loc7_17.2 => constants.%return.param_patt.984
+// CHECK:STDOUT:   %return.patt.loc7_14.2 => constants.%return.patt.a0e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class.F.loc23(constants.%T) {
@@ -429,7 +429,7 @@ fn Class(template T: type).G(self) -> T.U {
 // CHECK:STDOUT: specific @Class.G.loc41(constants.%T) {
 // CHECK:STDOUT:   %T.loc41_30 => constants.%T
 // CHECK:STDOUT:   %Class => constants.%Class
-// CHECK:STDOUT:   %pattern_type.loc41_30 => constants.%pattern_type.28f
+// CHECK:STDOUT:   %pattern_type.loc41_30 => constants.%pattern_type.3c2
 // CHECK:STDOUT:   %self.param_patt.loc41_30.2 => constants.%self.param_patt
 // CHECK:STDOUT:   %self.patt.loc41_30.2 => constants.%self.patt
 // CHECK:STDOUT:   %U => constants.%U

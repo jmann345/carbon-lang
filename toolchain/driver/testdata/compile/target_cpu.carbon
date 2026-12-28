@@ -162,12 +162,12 @@ fn VectorizedWithAvx2(a: array(i32, 65536)*) {
 // CHECK:STDOUT: !22 = !DILocation(line: 17, column: 1, scope: !6)
 // CHECK:STDOUT: !23 = !{!7}
 // CHECK:STDOUT: !24 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Int.9452f4c51951679b.Core:Inc.Core.be1e879c1ad406d8", scope: null, file: !24, line: 396, type: !20, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !32)
+// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Int.e1be0ef58f3b95bf.Core:Inc.Core.be1e879c1ad406d8", scope: null, file: !24, line: 396, type: !20, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !32)
 // CHECK:STDOUT: !26 = !DILocalVariable(arg: 1, scope: !25, type: !2)
 // CHECK:STDOUT: !29 = !{null, !2, !2}
 // CHECK:STDOUT: !30 = !DISubroutineType(types: !29)
 // CHECK:STDOUT: !32 = !{!26}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.f3dbcb0eb30bf912.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.9f13f11d0f136da9", scope: null, file: !24, line: 331, type: !30, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !40)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a", scope: null, file: !24, line: 331, type: !30, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !40)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !2)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 2, scope: !33, type: !2)
 // CHECK:STDOUT: !40 = !{!34, !35}

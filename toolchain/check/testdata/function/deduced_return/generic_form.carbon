@@ -241,16 +241,16 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
-// CHECK:STDOUT:   %x.param_patt.2ca: %pattern_type.51d = ref_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.c65: %pattern_type.51d = wrapper_binding_pattern x, %x.param_patt.2ca [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [symbolic]
+// CHECK:STDOUT:   %x.param_patt.822: %pattern_type.e68 = ref_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.533: %pattern_type.e68 = wrapper_binding_pattern x, %x.param_patt.822 [symbolic]
 // CHECK:STDOUT:   %.010: Core.Form = ref_form auto [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T [symbolic]
-// CHECK:STDOUT:   %.b33: Core.Form = ref_form %T [symbolic]
-// CHECK:STDOUT:   %.066: %pattern_type.51d = ref_return_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.1cc: %pattern_type.51d = return_slot_pattern %.066, %T [symbolic]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T [symbolic]
+// CHECK:STDOUT:   %.bf9: Core.Form = ref_form %T [symbolic]
+// CHECK:STDOUT:   %.942: %pattern_type.e68 = ref_return_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.3b8: %pattern_type.e68 = return_slot_pattern %.942, %T [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
@@ -271,10 +271,10 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %x.param_patt.loc4_20.1: @F.%pattern_type (%pattern_type.51d) = ref_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt.2ca)]
-// CHECK:STDOUT:     %x.patt.loc4_20.1: @F.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc4_20.1 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt.c65)]
-// CHECK:STDOUT:     %.loc4_46.1: @F.%pattern_type (%pattern_type.51d) = ref_return_pattern [symbolic = %.loc4_46.3 (constants.%.066)]
-// CHECK:STDOUT:     %return.patt.loc4_46.1: @F.%pattern_type (%pattern_type.51d) = return_slot_pattern %.loc4_46.1, %.loc4_46.4 [symbolic = %return.patt.loc4_46.2 (constants.%return.patt.1cc)]
+// CHECK:STDOUT:     %x.param_patt.loc4_20.1: @F.%pattern_type (%pattern_type.e68) = ref_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt.822)]
+// CHECK:STDOUT:     %x.patt.loc4_20.1: @F.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern x, %x.param_patt.loc4_20.1 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt.533)]
+// CHECK:STDOUT:     %.loc4_46.1: @F.%pattern_type (%pattern_type.e68) = ref_return_pattern [symbolic = %.loc4_46.3 (constants.%.942)]
+// CHECK:STDOUT:     %return.patt.loc4_46.1: @F.%pattern_type (%pattern_type.e68) = return_slot_pattern %.loc4_46.1, %.loc4_46.4 [symbolic = %return.patt.loc4_46.2 (constants.%return.patt.3b8)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_28: Core.Form = ref_form auto [concrete = constants.%.010]
 // CHECK:STDOUT:     %.loc4_9.1: type = splice_block %.loc4_9.2 [concrete = type] {
@@ -286,7 +286,7 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc4_7.2 [symbolic = %T.loc4_7.1 (constants.%T)]
 // CHECK:STDOUT:     %x: ref @F.%T.loc4_7.1 (%T) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %.loc4_46.4: type = type_literal constants.%T [symbolic = %T.loc4_7.1 (constants.%T)]
-// CHECK:STDOUT:     %.loc4_46.5: Core.Form = ref_form %.loc4_46.4 [symbolic = %.loc4_46.2 (constants.%.b33)]
+// CHECK:STDOUT:     %.loc4_46.5: Core.Form = ref_form %.loc4_46.4 [symbolic = %.loc4_46.2 (constants.%.bf9)]
 // CHECK:STDOUT:     %.loc4_46.6: ref @F.%T.loc4_7.1 (%T) = ref_return
 // CHECK:STDOUT:     %return: ref @F.%T.loc4_7.1 (%T) = return_slot %.loc4_46.6
 // CHECK:STDOUT:   }
@@ -310,15 +310,15 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: generic fn @F(%T.loc4_7.2: type) {
 // CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_7.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_7.1 (constants.%T)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_7.1 [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %x.param_patt.loc4_20.2: @F.%pattern_type (%pattern_type.51d) = ref_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt.2ca)]
-// CHECK:STDOUT:   %x.patt.loc4_20.2: @F.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc4_20.2 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt.c65)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_7.1 [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %x.param_patt.loc4_20.2: @F.%pattern_type (%pattern_type.e68) = ref_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt.822)]
+// CHECK:STDOUT:   %x.patt.loc4_20.2: @F.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern x, %x.param_patt.loc4_20.2 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt.533)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_7.1 [symbolic = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc4_46.2: Core.Form = ref_form %T.loc4_7.1 [symbolic = %.loc4_46.2 (constants.%.b33)]
-// CHECK:STDOUT:   %.loc4_46.3: @F.%pattern_type (%pattern_type.51d) = ref_return_pattern [symbolic = %.loc4_46.3 (constants.%.066)]
-// CHECK:STDOUT:   %return.patt.loc4_46.2: @F.%pattern_type (%pattern_type.51d) = return_slot_pattern %.loc4_46.3, %T.loc4_7.1 [symbolic = %return.patt.loc4_46.2 (constants.%return.patt.1cc)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_7.1 [symbolic = %require_complete (constants.%require_complete.4b7)]
+// CHECK:STDOUT:   %.loc4_46.2: Core.Form = ref_form %T.loc4_7.1 [symbolic = %.loc4_46.2 (constants.%.bf9)]
+// CHECK:STDOUT:   %.loc4_46.3: @F.%pattern_type (%pattern_type.e68) = ref_return_pattern [symbolic = %.loc4_46.3 (constants.%.942)]
+// CHECK:STDOUT:   %return.patt.loc4_46.2: @F.%pattern_type (%pattern_type.e68) = return_slot_pattern %.loc4_46.3, %T.loc4_7.1 [symbolic = %return.patt.loc4_46.2 (constants.%return.patt.3b8)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: ref @F.%T.loc4_7.1 (%T)) -> ref %T [deduced] {
 // CHECK:STDOUT:   !entry:
@@ -341,9 +341,9 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: specific @F(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc4_7.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc4_7.1 => constants.%T
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %x.param_patt.loc4_20.2 => constants.%x.param_patt.2ca
-// CHECK:STDOUT:   %x.patt.loc4_20.2 => constants.%x.patt.c65
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %x.param_patt.loc4_20.2 => constants.%x.param_patt.822
+// CHECK:STDOUT:   %x.patt.loc4_20.2 => constants.%x.patt.533
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%i32) {
@@ -370,16 +370,16 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.2: type = pattern_type %U [symbolic]
-// CHECK:STDOUT:   %u.param_patt.5e6: %pattern_type.51d1c4.2 = ref_param_pattern [symbolic]
-// CHECK:STDOUT:   %u.patt.c4b: %pattern_type.51d1c4.2 = wrapper_binding_pattern u, %u.param_patt.5e6 [symbolic]
-// CHECK:STDOUT:   %.b33a4e.2: Core.Form = ref_form %U [symbolic]
-// CHECK:STDOUT:   %.06682e.2: %pattern_type.51d1c4.2 = ref_return_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.1cce12.2: %pattern_type.51d1c4.2 = return_slot_pattern %.06682e.2, %U [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
+// CHECK:STDOUT:   %u.param_patt.403: %pattern_type.e6836e.2 = ref_param_pattern [symbolic]
+// CHECK:STDOUT:   %u.patt.8d8: %pattern_type.e6836e.2 = wrapper_binding_pattern u, %u.param_patt.403 [symbolic]
+// CHECK:STDOUT:   %.bf9e44.2: Core.Form = ref_form %U [symbolic]
+// CHECK:STDOUT:   %.9428f3.2: %pattern_type.e6836e.2 = ref_return_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.3b8942.2: %pattern_type.e6836e.2 = return_slot_pattern %.9428f3.2, %U [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.9443dd.2: <witness> = require_complete_type %U [symbolic]
-// CHECK:STDOUT:   %F.specific_fn.c05: <specific function> = specific_function %F, @F(%U) [symbolic]
+// CHECK:STDOUT:   %require_complete.4b70cb.2: <witness> = require_complete_type %U [symbolic]
+// CHECK:STDOUT:   %F.specific_fn.838: <specific function> = specific_function %F, @F(%U) [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
@@ -396,13 +396,13 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
 // CHECK:STDOUT:     %U.patt.loc6_7.1: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc6_7.2 (constants.%U.patt)]
-// CHECK:STDOUT:     %u.param_patt.loc6_20.1: @G.%pattern_type (%pattern_type.51d1c4.2) = ref_param_pattern [symbolic = %u.param_patt.loc6_20.2 (constants.%u.param_patt.5e6)]
-// CHECK:STDOUT:     %u.patt.loc6_20.1: @G.%pattern_type (%pattern_type.51d1c4.2) = wrapper_binding_pattern u, %u.param_patt.loc6_20.1 [symbolic = %u.patt.loc6_20.2 (constants.%u.patt.c4b)]
-// CHECK:STDOUT:     %.loc6_28.1: @G.%pattern_type (%pattern_type.51d1c4.2) = ref_return_pattern [symbolic = %.loc6_28.3 (constants.%.06682e.2)]
-// CHECK:STDOUT:     %return.patt.loc6_25.1: @G.%pattern_type (%pattern_type.51d1c4.2) = return_slot_pattern %.loc6_28.1, %.loc6_28.5 [symbolic = %return.patt.loc6_25.2 (constants.%return.patt.1cce12.2)]
+// CHECK:STDOUT:     %u.param_patt.loc6_20.1: @G.%pattern_type (%pattern_type.e6836e.2) = ref_param_pattern [symbolic = %u.param_patt.loc6_20.2 (constants.%u.param_patt.403)]
+// CHECK:STDOUT:     %u.patt.loc6_20.1: @G.%pattern_type (%pattern_type.e6836e.2) = wrapper_binding_pattern u, %u.param_patt.loc6_20.1 [symbolic = %u.patt.loc6_20.2 (constants.%u.patt.8d8)]
+// CHECK:STDOUT:     %.loc6_28.1: @G.%pattern_type (%pattern_type.e6836e.2) = ref_return_pattern [symbolic = %.loc6_28.3 (constants.%.9428f3.2)]
+// CHECK:STDOUT:     %return.patt.loc6_25.1: @G.%pattern_type (%pattern_type.e6836e.2) = return_slot_pattern %.loc6_28.1, %.loc6_28.5 [symbolic = %return.patt.loc6_25.2 (constants.%return.patt.3b8942.2)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %U.ref.loc6_32: type = name_ref U, %U.loc6_7.2 [symbolic = %U.loc6_7.1 (constants.%U)]
-// CHECK:STDOUT:     %.loc6_28.4: Core.Form = ref_form %U.ref.loc6_32 [symbolic = %.loc6_28.2 (constants.%.b33a4e.2)]
+// CHECK:STDOUT:     %.loc6_28.4: Core.Form = ref_form %U.ref.loc6_32 [symbolic = %.loc6_28.2 (constants.%.bf9e44.2)]
 // CHECK:STDOUT:     %.loc6_28.5: type = type_component_of %.loc6_28.4 [symbolic = %U.loc6_7.1 (constants.%U)]
 // CHECK:STDOUT:     %.loc6_9.1: type = splice_block %.loc6_9.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -420,23 +420,23 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: generic fn @G(%U.loc6_7.2: type) {
 // CHECK:STDOUT:   %U.patt.loc6_7.2: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc6_7.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc6_7.1: type = symbolic_binding U, 0 [symbolic = %U.loc6_7.1 (constants.%U)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.loc6_7.1 [symbolic = %pattern_type (constants.%pattern_type.51d1c4.2)]
-// CHECK:STDOUT:   %u.param_patt.loc6_20.2: @G.%pattern_type (%pattern_type.51d1c4.2) = ref_param_pattern [symbolic = %u.param_patt.loc6_20.2 (constants.%u.param_patt.5e6)]
-// CHECK:STDOUT:   %u.patt.loc6_20.2: @G.%pattern_type (%pattern_type.51d1c4.2) = wrapper_binding_pattern u, %u.param_patt.loc6_20.2 [symbolic = %u.patt.loc6_20.2 (constants.%u.patt.c4b)]
-// CHECK:STDOUT:   %.loc6_28.2: Core.Form = ref_form %U.loc6_7.1 [symbolic = %.loc6_28.2 (constants.%.b33a4e.2)]
-// CHECK:STDOUT:   %.loc6_28.3: @G.%pattern_type (%pattern_type.51d1c4.2) = ref_return_pattern [symbolic = %.loc6_28.3 (constants.%.06682e.2)]
-// CHECK:STDOUT:   %return.patt.loc6_25.2: @G.%pattern_type (%pattern_type.51d1c4.2) = return_slot_pattern %.loc6_28.3, %U.loc6_7.1 [symbolic = %return.patt.loc6_25.2 (constants.%return.patt.1cce12.2)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.loc6_7.1 [symbolic = %pattern_type (constants.%pattern_type.e6836e.2)]
+// CHECK:STDOUT:   %u.param_patt.loc6_20.2: @G.%pattern_type (%pattern_type.e6836e.2) = ref_param_pattern [symbolic = %u.param_patt.loc6_20.2 (constants.%u.param_patt.403)]
+// CHECK:STDOUT:   %u.patt.loc6_20.2: @G.%pattern_type (%pattern_type.e6836e.2) = wrapper_binding_pattern u, %u.param_patt.loc6_20.2 [symbolic = %u.patt.loc6_20.2 (constants.%u.patt.8d8)]
+// CHECK:STDOUT:   %.loc6_28.2: Core.Form = ref_form %U.loc6_7.1 [symbolic = %.loc6_28.2 (constants.%.bf9e44.2)]
+// CHECK:STDOUT:   %.loc6_28.3: @G.%pattern_type (%pattern_type.e6836e.2) = ref_return_pattern [symbolic = %.loc6_28.3 (constants.%.9428f3.2)]
+// CHECK:STDOUT:   %return.patt.loc6_25.2: @G.%pattern_type (%pattern_type.e6836e.2) = return_slot_pattern %.loc6_28.3, %U.loc6_7.1 [symbolic = %return.patt.loc6_25.2 (constants.%return.patt.3b8942.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.loc6_7.1 [symbolic = %require_complete (constants.%require_complete.9443dd.2)]
-// CHECK:STDOUT:   %F.specific_fn.loc6_43.2: <specific function> = specific_function constants.%F, @F(%U.loc6_7.1) [symbolic = %F.specific_fn.loc6_43.2 (constants.%F.specific_fn.c05)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.loc6_7.1 [symbolic = %require_complete (constants.%require_complete.4b70cb.2)]
+// CHECK:STDOUT:   %F.specific_fn.loc6_43.2: <specific function> = specific_function constants.%F, @F(%U.loc6_7.1) [symbolic = %F.specific_fn.loc6_43.2 (constants.%F.specific_fn.838)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: ref @G.%U.loc6_7.1 (%U)) -> ref %U {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:     %u.ref: ref @G.%U.loc6_7.1 (%U) = name_ref u, %u
 // CHECK:STDOUT:     %.loc6_45: @G.%U.loc6_7.1 (%U) = ref_tag %u.ref
-// CHECK:STDOUT:     %F.specific_fn.loc6_43.1: <specific function> = specific_function %F.ref, @F(constants.%U) [symbolic = %F.specific_fn.loc6_43.2 (constants.%F.specific_fn.c05)]
+// CHECK:STDOUT:     %F.specific_fn.loc6_43.1: <specific function> = specific_function %F.ref, @F(constants.%U) [symbolic = %F.specific_fn.loc6_43.2 (constants.%F.specific_fn.838)]
 // CHECK:STDOUT:     %F.call: ref @G.%U.loc6_7.1 (%U) = call %F.specific_fn.loc6_43.1(%u.ref)
 // CHECK:STDOUT:     return %F.call
 // CHECK:STDOUT:   }
@@ -445,12 +445,12 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: specific @G(constants.%U) {
 // CHECK:STDOUT:   %U.patt.loc6_7.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc6_7.1 => constants.%U
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.2
-// CHECK:STDOUT:   %u.param_patt.loc6_20.2 => constants.%u.param_patt.5e6
-// CHECK:STDOUT:   %u.patt.loc6_20.2 => constants.%u.patt.c4b
-// CHECK:STDOUT:   %.loc6_28.2 => constants.%.b33a4e.2
-// CHECK:STDOUT:   %.loc6_28.3 => constants.%.06682e.2
-// CHECK:STDOUT:   %return.patt.loc6_25.2 => constants.%return.patt.1cce12.2
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.2
+// CHECK:STDOUT:   %u.param_patt.loc6_20.2 => constants.%u.param_patt.403
+// CHECK:STDOUT:   %u.patt.loc6_20.2 => constants.%u.patt.8d8
+// CHECK:STDOUT:   %.loc6_28.2 => constants.%.bf9e44.2
+// CHECK:STDOUT:   %.loc6_28.3 => constants.%.9428f3.2
+// CHECK:STDOUT:   %return.patt.loc6_25.2 => constants.%return.patt.3b8942.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%i32) {
@@ -476,16 +476,16 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T [symbolic]
-// CHECK:STDOUT:   %x.param_patt.91de5a.1: %pattern_type.51d1c4.1 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.26065e.1: %pattern_type.51d1c4.1 = wrapper_binding_pattern x, %x.param_patt.91de5a.1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T [symbolic]
+// CHECK:STDOUT:   %x.param_patt.488099.1: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.c5e486.1: %pattern_type.e6836e.1 = wrapper_binding_pattern x, %x.param_patt.488099.1 [symbolic]
 // CHECK:STDOUT:   %.0c3: Core.Form = value_form auto [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.9443dd.1: <witness> = require_complete_type %T [symbolic]
-// CHECK:STDOUT:   %.a89f79.1: Core.Form = value_form %T [symbolic]
-// CHECK:STDOUT:   %.c5a291.1: %pattern_type.51d1c4.1 = value_return_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.5d1d5c.1: %pattern_type.51d1c4.1 = return_slot_pattern %.c5a291.1, %T [symbolic]
+// CHECK:STDOUT:   %require_complete.4b70cb.1: <witness> = require_complete_type %T [symbolic]
+// CHECK:STDOUT:   %.fc0477.1: Core.Form = value_form %T [symbolic]
+// CHECK:STDOUT:   %.616f09.1: %pattern_type.e6836e.1 = value_return_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.9ea790.1: %pattern_type.e6836e.1 = return_slot_pattern %.616f09.1, %T [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
@@ -497,16 +497,16 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %As.type.f78: type = facet_type <@As, @As(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.f7f: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.218: %Core.IntLiteral.as.As.impl.Convert.type.f7f = struct_value () [symbolic]
-// CHECK:STDOUT:   %As.impl_witness.a4f: <witness> = impl_witness imports.%As.impl_witness_table.7e2, @Core.IntLiteral.as.As.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %As.facet: %As.type.f78 = facet_value Core.IntLiteral, (%As.impl_witness.a4f) [concrete]
-// CHECK:STDOUT:   %As.WithSelf.Convert.type.1ad: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%i32, %As.facet) [concrete]
-// CHECK:STDOUT:   %.f40: type = fn_type_with_self_type %As.WithSelf.Convert.type.1ad, %As.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.516: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.1f6: %Core.IntLiteral.as.As.impl.Convert.type.516 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.As.impl.Convert.1f6 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.As.impl.Convert.1f6, @Core.IntLiteral.as.As.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.465: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.34c: %Core.IntLiteral.as.As.impl.Convert.type.465 = struct_value () [symbolic]
+// CHECK:STDOUT:   %As.impl_witness.80f: <witness> = impl_witness imports.%As.impl_witness_table.8db, @Core.IntLiteral.as.As.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %As.facet: %As.type.f78 = facet_value Core.IntLiteral, (%As.impl_witness.80f) [concrete]
+// CHECK:STDOUT:   %As.WithSelf.Convert.type.8a5: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%i32, %As.facet) [concrete]
+// CHECK:STDOUT:   %.70d: type = fn_type_with_self_type %As.WithSelf.Convert.type.8a5, %As.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.feb: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.4c9: %Core.IntLiteral.as.As.impl.Convert.type.feb = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.As.impl.Convert.4c9 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.As.impl.Convert.4c9, @Core.IntLiteral.as.As.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.As.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
@@ -516,27 +516,27 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %.45b: %pattern_type.d94 = value_return_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.f8b: %pattern_type.d94 = return_slot_pattern %.45b, %i32 [concrete]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.3: type = pattern_type %U [symbolic]
-// CHECK:STDOUT:   %require_complete.9443dd.2: <witness> = require_complete_type %U [symbolic]
-// CHECK:STDOUT:   %x.param_patt.91de5a.2: %pattern_type.51d1c4.3 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.26065e.2: %pattern_type.51d1c4.3 = wrapper_binding_pattern x, %x.param_patt.91de5a.2 [symbolic]
-// CHECK:STDOUT:   %.a89f79.2: Core.Form = value_form %U [symbolic]
-// CHECK:STDOUT:   %.c5a291.2: %pattern_type.51d1c4.3 = value_return_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.5d1d5c.2: %pattern_type.51d1c4.3 = return_slot_pattern %.c5a291.2, %U [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.3: type = pattern_type %U [symbolic]
+// CHECK:STDOUT:   %require_complete.4b70cb.2: <witness> = require_complete_type %U [symbolic]
+// CHECK:STDOUT:   %x.param_patt.488099.2: %pattern_type.e6836e.3 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.c5e486.2: %pattern_type.e6836e.3 = wrapper_binding_pattern x, %x.param_patt.488099.2 [symbolic]
+// CHECK:STDOUT:   %.fc0477.2: Core.Form = value_form %U [symbolic]
+// CHECK:STDOUT:   %.616f09.2: %pattern_type.e6836e.3 = value_return_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.9ea790.2: %pattern_type.e6836e.3 = return_slot_pattern %.616f09.2, %U [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.d9c: @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert.type (%Core.IntLiteral.as.As.impl.Convert.type.f7f) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert (constants.%Core.IntLiteral.as.As.impl.Convert.218)]
-// CHECK:STDOUT:   %As.impl_witness_table.7e2 = impl_witness_table (%Core.import_ref.d9c), @Core.IntLiteral.as.As.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.b99: @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert.type (%Core.IntLiteral.as.As.impl.Convert.type.465) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert (constants.%Core.IntLiteral.as.As.impl.Convert.34c)]
+// CHECK:STDOUT:   %As.impl_witness_table.8db = impl_witness_table (%Core.import_ref.b99), @Core.IntLiteral.as.As.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %x.param_patt.loc4_16.1: @F.%pattern_type (%pattern_type.51d1c4.1) = value_param_pattern [symbolic = %x.param_patt.loc4_16.2 (constants.%x.param_patt.91de5a.1)]
-// CHECK:STDOUT:     %x.patt.loc4_16.1: @F.%pattern_type (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc4_16.1 [symbolic = %x.patt.loc4_16.2 (constants.%x.patt.26065e.1)]
-// CHECK:STDOUT:     %.loc4_42.1: @F.%pattern_type (%pattern_type.51d1c4.1) = value_return_pattern [symbolic = %.loc4_42.3 (constants.%.c5a291.1)]
-// CHECK:STDOUT:     %return.patt.loc4_42.1: @F.%pattern_type (%pattern_type.51d1c4.1) = return_slot_pattern %.loc4_42.1, %.loc4_42.4 [symbolic = %return.patt.loc4_42.2 (constants.%return.patt.5d1d5c.1)]
+// CHECK:STDOUT:     %x.param_patt.loc4_16.1: @F.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc4_16.2 (constants.%x.param_patt.488099.1)]
+// CHECK:STDOUT:     %x.patt.loc4_16.1: @F.%pattern_type (%pattern_type.e6836e.1) = wrapper_binding_pattern x, %x.param_patt.loc4_16.1 [symbolic = %x.patt.loc4_16.2 (constants.%x.patt.c5e486.1)]
+// CHECK:STDOUT:     %.loc4_42.1: @F.%pattern_type (%pattern_type.e6836e.1) = value_return_pattern [symbolic = %.loc4_42.3 (constants.%.616f09.1)]
+// CHECK:STDOUT:     %return.patt.loc4_42.1: @F.%pattern_type (%pattern_type.e6836e.1) = return_slot_pattern %.loc4_42.1, %.loc4_42.4 [symbolic = %return.patt.loc4_42.2 (constants.%return.patt.9ea790.1)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_24: Core.Form = value_form auto [concrete = constants.%.0c3]
 // CHECK:STDOUT:     %.loc4_9.1: type = splice_block %.loc4_9.2 [concrete = type] {
@@ -548,7 +548,7 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc4_7.2 [symbolic = %T.loc4_7.1 (constants.%T)]
 // CHECK:STDOUT:     %x: @F.%T.loc4_7.1 (%T) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %.loc4_42.4: type = type_literal constants.%T [symbolic = %T.loc4_7.1 (constants.%T)]
-// CHECK:STDOUT:     %.loc4_42.5: Core.Form = value_form %.loc4_42.4 [symbolic = %.loc4_42.2 (constants.%.a89f79.1)]
+// CHECK:STDOUT:     %.loc4_42.5: Core.Form = value_form %.loc4_42.4 [symbolic = %.loc4_42.2 (constants.%.fc0477.1)]
 // CHECK:STDOUT:     %.loc4_42.6: @F.%T.loc4_7.1 (%T) = value_return
 // CHECK:STDOUT:     %return: @F.%T.loc4_7.1 (%T) = return_slot %.loc4_42.6
 // CHECK:STDOUT:   }
@@ -558,15 +558,15 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: generic fn @F(%T.loc4_7.2: type) {
 // CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_7.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_7.1 (constants.%T)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_7.1 [symbolic = %pattern_type (constants.%pattern_type.51d1c4.1)]
-// CHECK:STDOUT:   %x.param_patt.loc4_16.2: @F.%pattern_type (%pattern_type.51d1c4.1) = value_param_pattern [symbolic = %x.param_patt.loc4_16.2 (constants.%x.param_patt.91de5a.1)]
-// CHECK:STDOUT:   %x.patt.loc4_16.2: @F.%pattern_type (%pattern_type.51d1c4.1) = wrapper_binding_pattern x, %x.param_patt.loc4_16.2 [symbolic = %x.patt.loc4_16.2 (constants.%x.patt.26065e.1)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_7.1 [symbolic = %pattern_type (constants.%pattern_type.e6836e.1)]
+// CHECK:STDOUT:   %x.param_patt.loc4_16.2: @F.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc4_16.2 (constants.%x.param_patt.488099.1)]
+// CHECK:STDOUT:   %x.patt.loc4_16.2: @F.%pattern_type (%pattern_type.e6836e.1) = wrapper_binding_pattern x, %x.param_patt.loc4_16.2 [symbolic = %x.patt.loc4_16.2 (constants.%x.patt.c5e486.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_7.1 [symbolic = %require_complete (constants.%require_complete.9443dd.1)]
-// CHECK:STDOUT:   %.loc4_42.2: Core.Form = value_form %T.loc4_7.1 [symbolic = %.loc4_42.2 (constants.%.a89f79.1)]
-// CHECK:STDOUT:   %.loc4_42.3: @F.%pattern_type (%pattern_type.51d1c4.1) = value_return_pattern [symbolic = %.loc4_42.3 (constants.%.c5a291.1)]
-// CHECK:STDOUT:   %return.patt.loc4_42.2: @F.%pattern_type (%pattern_type.51d1c4.1) = return_slot_pattern %.loc4_42.3, %T.loc4_7.1 [symbolic = %return.patt.loc4_42.2 (constants.%return.patt.5d1d5c.1)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc4_7.1 [symbolic = %require_complete (constants.%require_complete.4b70cb.1)]
+// CHECK:STDOUT:   %.loc4_42.2: Core.Form = value_form %T.loc4_7.1 [symbolic = %.loc4_42.2 (constants.%.fc0477.1)]
+// CHECK:STDOUT:   %.loc4_42.3: @F.%pattern_type (%pattern_type.e6836e.1) = value_return_pattern [symbolic = %.loc4_42.3 (constants.%.616f09.1)]
+// CHECK:STDOUT:   %return.patt.loc4_42.2: @F.%pattern_type (%pattern_type.e6836e.1) = return_slot_pattern %.loc4_42.3, %T.loc4_7.1 [symbolic = %return.patt.loc4_42.2 (constants.%return.patt.9ea790.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc4_7.1 (%T)) -> val %T [deduced] {
 // CHECK:STDOUT:   !entry:
@@ -581,7 +581,7 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %i32.loc7_30: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %impl.elem0: %.f40 = impl_witness_access constants.%As.impl_witness.a4f, element0 [concrete = constants.%Core.IntLiteral.as.As.impl.Convert.1f6]
+// CHECK:STDOUT:   %impl.elem0: %.70d = impl_witness_access constants.%As.impl_witness.80f, element0 [concrete = constants.%Core.IntLiteral.as.As.impl.Convert.4c9]
 // CHECK:STDOUT:   %bound_method.loc7_27.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.As.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.As.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.As.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc7_27.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
@@ -601,9 +601,9 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: specific @F(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc4_7.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc4_7.1 => constants.%T
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.1
-// CHECK:STDOUT:   %x.param_patt.loc4_16.2 => constants.%x.param_patt.91de5a.1
-// CHECK:STDOUT:   %x.patt.loc4_16.2 => constants.%x.patt.26065e.1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.1
+// CHECK:STDOUT:   %x.param_patt.loc4_16.2 => constants.%x.param_patt.488099.1
+// CHECK:STDOUT:   %x.patt.loc4_16.2 => constants.%x.patt.c5e486.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%i32) {
@@ -623,14 +623,14 @@ fn I[U: type](ref u: U) -> U* { return &RefId(ref u); }
 // CHECK:STDOUT: specific @F(constants.%U) {
 // CHECK:STDOUT:   %T.patt.loc4_7.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc4_7.1 => constants.%U
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.3
-// CHECK:STDOUT:   %x.param_patt.loc4_16.2 => constants.%x.param_patt.91de5a.2
-// CHECK:STDOUT:   %x.patt.loc4_16.2 => constants.%x.patt.26065e.2
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.3
+// CHECK:STDOUT:   %x.param_patt.loc4_16.2 => constants.%x.param_patt.488099.2
+// CHECK:STDOUT:   %x.patt.loc4_16.2 => constants.%x.patt.c5e486.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.9443dd.2
-// CHECK:STDOUT:   %.loc4_42.2 => constants.%.a89f79.2
-// CHECK:STDOUT:   %.loc4_42.3 => constants.%.c5a291.2
-// CHECK:STDOUT:   %return.patt.loc4_42.2 => constants.%return.patt.5d1d5c.2
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.4b70cb.2
+// CHECK:STDOUT:   %.loc4_42.2 => constants.%.fc0477.2
+// CHECK:STDOUT:   %.loc4_42.3 => constants.%.616f09.2
+// CHECK:STDOUT:   %return.patt.loc4_42.2 => constants.%return.patt.9ea790.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

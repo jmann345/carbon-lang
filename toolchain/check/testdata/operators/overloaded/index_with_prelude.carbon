@@ -104,9 +104,9 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %SubscriptType.f8f: type = class_type @SubscriptType [concrete]
 // CHECK:STDOUT:   %IndexWith.type.df6: type = generic_interface_type @IndexWith [concrete]
 // CHECK:STDOUT:   %IndexWith.generic: %IndexWith.type.df6 = struct_value () [concrete]
-// CHECK:STDOUT:   %SubscriptType.67d: type = symbolic_binding SubscriptType, 0 [symbolic]
-// CHECK:STDOUT:   %IndexWith.assoc_type.783: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.f27: %IndexWith.assoc_type.783 = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
+// CHECK:STDOUT:   %SubscriptType.d9f: type = symbolic_binding SubscriptType, 0 [symbolic]
+// CHECK:STDOUT:   %IndexWith.assoc_type.afa: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.d9f) [symbolic]
+// CHECK:STDOUT:   %assoc0.c27: %IndexWith.assoc_type.afa = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
 // CHECK:STDOUT:   %IndexWith.type.1a7: type = facet_type <@IndexWith, @IndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %.Self.frozen.364: %IndexWith.type.1a7 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndexWith.assoc_type.e71: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.f8f) [concrete]
@@ -154,7 +154,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndexWith: %IndexWith.type.df6 = import_ref Core//prelude/operators/index, IndexWith, loaded [concrete = constants.%IndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.7f4: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.783) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.f27)]
+// CHECK:STDOUT:   %Core.import_ref.d86: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.afa) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.c27)]
 // CHECK:STDOUT:   %Core.ElementType.839: type = import_ref Core//prelude/operators/index, ElementType, loaded [concrete = %ElementType]
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType.1 [concrete] {}
 // CHECK:STDOUT:   %Core.IndirectIndexWith: %IndirectIndexWith.type.841 = import_ref Core//prelude/operators/index, IndirectIndexWith, loaded [concrete = constants.%IndirectIndexWith.generic]
@@ -185,7 +185,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     %.Self.ref: %IndexWith.type.1a7 = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.364]
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.a51]
 // CHECK:STDOUT:     %.loc8_47.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.a51]
-// CHECK:STDOUT:     %.loc8_47.2: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.7f4, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen.364) [concrete = constants.%assoc0.0eb]
+// CHECK:STDOUT:     %.loc8_47.2: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.d86, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen.364) [concrete = constants.%assoc0.0eb]
 // CHECK:STDOUT:     %ElementType.ref.loc8_47: %IndexWith.assoc_type.e71 = name_ref ElementType, %.loc8_47.2 [concrete = constants.%assoc0.0eb]
 // CHECK:STDOUT:     %rewrite.elem0.loc8_47.1: type = rewrite_target constants.%.Self.frozen.364, @IndexWith, @IndexWith(constants.%SubscriptType.f8f), element0 [symbolic_self = constants.%rewrite.elem0.0c1]
 // CHECK:STDOUT:     %ElementType.ref.loc8_62: type = name_ref ElementType, file.%ElementType.decl [concrete = constants.%ElementType]
@@ -323,8 +323,8 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %IndexWith.type.df6: type = generic_interface_type @IndexWith [concrete]
 // CHECK:STDOUT:   %IndexWith.generic: %IndexWith.type.df6 = struct_value () [concrete]
 // CHECK:STDOUT:   %SubscriptType: type = symbolic_binding SubscriptType, 0 [symbolic]
-// CHECK:STDOUT:   %IndexWith.assoc_type.783: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType) [symbolic]
-// CHECK:STDOUT:   %assoc0.f27: %IndexWith.assoc_type.783 = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
+// CHECK:STDOUT:   %IndexWith.assoc_type.afa: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType) [symbolic]
+// CHECK:STDOUT:   %assoc0.c27: %IndexWith.assoc_type.afa = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
 // CHECK:STDOUT:   %IndexWith.type.3bc: type = facet_type <@IndexWith, @IndexWith(Core.IntLiteral)> [concrete]
 // CHECK:STDOUT:   %.Self.frozen.5f6: %IndexWith.type.3bc = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndexWith.assoc_type.223: type = assoc_entity_type @IndexWith, @IndexWith(Core.IntLiteral) [concrete]
@@ -369,7 +369,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndexWith: %IndexWith.type.df6 = import_ref Core//prelude/operators/index, IndexWith, loaded [concrete = constants.%IndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.7f4: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.783) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.f27)]
+// CHECK:STDOUT:   %Core.import_ref.d86: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.afa) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.c27)]
 // CHECK:STDOUT:   %Core.ElementType.839: type = import_ref Core//prelude/operators/index, ElementType, loaded [concrete = %ElementType]
 // CHECK:STDOUT:   %Core.IntLiteral: type = import_ref Core//prelude/types/int_literal, IntLiteral, loaded [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType [concrete] {}
@@ -400,7 +400,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     %.Self.ref: %IndexWith.type.3bc = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.5f6]
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.d19]
 // CHECK:STDOUT:     %.loc8_54.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.d19]
-// CHECK:STDOUT:     %.loc8_54.2: %IndexWith.assoc_type.223 = specific_constant imports.%Core.import_ref.7f4, @IndexWith.WithSelf(Core.IntLiteral, constants.%.Self.frozen.5f6) [concrete = constants.%assoc0.0fa]
+// CHECK:STDOUT:     %.loc8_54.2: %IndexWith.assoc_type.223 = specific_constant imports.%Core.import_ref.d86, @IndexWith.WithSelf(Core.IntLiteral, constants.%.Self.frozen.5f6) [concrete = constants.%assoc0.0fa]
 // CHECK:STDOUT:     %ElementType.ref: %IndexWith.assoc_type.223 = name_ref ElementType, %.loc8_54.2 [concrete = constants.%assoc0.0fa]
 // CHECK:STDOUT:     %rewrite.elem0.loc8_54.1: type = rewrite_target constants.%.Self.frozen.5f6, @IndexWith, @IndexWith(Core.IntLiteral), element0 [symbolic_self = constants.%rewrite.elem0.4d9]
 // CHECK:STDOUT:     %C.ref.loc8_69: type = name_ref C, file.%C.decl [concrete = constants.%C]
@@ -528,9 +528,9 @@ let x: i32 = c[0];
 // CHECK:STDOUT:   %SubscriptType.f8f: type = class_type @SubscriptType [concrete]
 // CHECK:STDOUT:   %IndexWith.type.df6: type = generic_interface_type @IndexWith [concrete]
 // CHECK:STDOUT:   %IndexWith.generic: %IndexWith.type.df6 = struct_value () [concrete]
-// CHECK:STDOUT:   %SubscriptType.67d: type = symbolic_binding SubscriptType, 0 [symbolic]
-// CHECK:STDOUT:   %IndexWith.assoc_type.783: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.f27: %IndexWith.assoc_type.783 = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
+// CHECK:STDOUT:   %SubscriptType.d9f: type = symbolic_binding SubscriptType, 0 [symbolic]
+// CHECK:STDOUT:   %IndexWith.assoc_type.afa: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.d9f) [symbolic]
+// CHECK:STDOUT:   %assoc0.c27: %IndexWith.assoc_type.afa = assoc_entity element0, imports.%Core.ElementType.839 [symbolic]
 // CHECK:STDOUT:   %IndexWith.type.1a7: type = facet_type <@IndexWith, @IndexWith(%SubscriptType.f8f)> [concrete]
 // CHECK:STDOUT:   %.Self.frozen.364: %IndexWith.type.1a7 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %IndexWith.assoc_type.e71: type = assoc_entity_type @IndexWith, @IndexWith(%SubscriptType.f8f) [concrete]
@@ -577,7 +577,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.IndexWith: %IndexWith.type.df6 = import_ref Core//prelude/operators/index, IndexWith, loaded [concrete = constants.%IndexWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.7f4: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.783) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.f27)]
+// CHECK:STDOUT:   %Core.import_ref.d86: @IndexWith.WithSelf.%IndexWith.assoc_type (%IndexWith.assoc_type.afa) = import_ref Core//prelude/operators/index, loc{{\d+_\d+}}, loaded [symbolic = @IndexWith.WithSelf.%assoc0 (constants.%assoc0.c27)]
 // CHECK:STDOUT:   %Core.ElementType.839: type = import_ref Core//prelude/operators/index, ElementType, loaded [concrete = %ElementType]
 // CHECK:STDOUT:   %ElementType: type = assoc_const_decl @ElementType.1 [concrete] {}
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
@@ -608,7 +608,7 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     %.Self.ref: %IndexWith.type.1a7 = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.364]
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.a51]
 // CHECK:STDOUT:     %.loc8_47.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.a51]
-// CHECK:STDOUT:     %.loc8_47.2: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.7f4, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen.364) [concrete = constants.%assoc0.0eb]
+// CHECK:STDOUT:     %.loc8_47.2: %IndexWith.assoc_type.e71 = specific_constant imports.%Core.import_ref.d86, @IndexWith.WithSelf(constants.%SubscriptType.f8f, constants.%.Self.frozen.364) [concrete = constants.%assoc0.0eb]
 // CHECK:STDOUT:     %ElementType.ref.loc8_47: %IndexWith.assoc_type.e71 = name_ref ElementType, %.loc8_47.2 [concrete = constants.%assoc0.0eb]
 // CHECK:STDOUT:     %rewrite.elem0.loc8_47.1: type = rewrite_target constants.%.Self.frozen.364, @IndexWith, @IndexWith(constants.%SubscriptType.f8f), element0 [symbolic_self = constants.%rewrite.elem0.0c1]
 // CHECK:STDOUT:     %ElementType.ref.loc8_62: type = name_ref ElementType, file.%ElementType.decl [concrete = constants.%ElementType]

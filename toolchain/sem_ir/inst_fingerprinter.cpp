@@ -372,11 +372,15 @@ struct Worklist {
       //
       // Also don't include the `is_template` flag. Changing that flag should
       // also be a compatible change from the perspective of users of a generic.
-    } else {
-      Add(entity_name.name_id);
-      if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
-        AddInteger(entity_name.is_frozen_period_self);
-      }
+      //
+      // Nor the scope. An imported binding has none, and the index and the type
+      // identify the binding in its generic.
+      return;
+    }
+
+    Add(entity_name.name_id);
+    if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
+      AddInteger(entity_name.is_frozen_period_self);
     }
     AddEntityParent(entity_name.name_id, entity_name.parent_scope_id);
   }

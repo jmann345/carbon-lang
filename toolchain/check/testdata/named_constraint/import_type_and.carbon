@@ -34,12 +34,12 @@ fn F(generic _: N) {}
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.299: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.d08: %Y.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
-// CHECK:STDOUT:   %Self.e0d: %Z.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.100: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N> [concrete]
-// CHECK:STDOUT:   %Self.f4d: %N.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.60c: type = facet_access_type %Self.f4d [symbolic]
+// CHECK:STDOUT:   %Self.c3e: %N.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.bec: type = facet_access_type %Self.c3e [symbolic]
 // CHECK:STDOUT:   %BitAndWith.type.a06: type = generic_interface_type @BitAndWith [concrete]
 // CHECK:STDOUT:   %BitAndWith.generic: %BitAndWith.type.a06 = struct_value () [concrete]
 // CHECK:STDOUT:   %BitAndWith.type.968: type = facet_type <@BitAndWith, @BitAndWith(type)> [concrete]
@@ -78,7 +78,7 @@ fn F(generic _: N) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = constants.%Self.299]
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = constants.%Self.d08]
 // CHECK:STDOUT:   %Y.WithSelf.decl = interface_with_self_decl @Y [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -89,7 +89,7 @@ fn F(generic _: N) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Z {
-// CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = constants.%Self.e0d]
+// CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = constants.%Self.100]
 // CHECK:STDOUT:   %Z.WithSelf.decl = interface_with_self_decl @Z [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -100,14 +100,14 @@ fn F(generic _: N) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: constraint @N {
-// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = constants.%Self.f4d]
+// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = constants.%Self.c3e]
 // CHECK:STDOUT:   %N.WithSelf.decl = constraint_with_self_decl @N [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
 // CHECK:STDOUT:   %N.WithSelf.Self.as_type.impls.facet_type.require.decl = require_decl @N.WithSelf.Self.as_type.impls.facet_type.require [concrete] {
 // CHECK:STDOUT:     require %Self.as_type.loc9_11.1 impls %type.as.BitAndWith.impl.Op.call
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %Self.as_type.loc9_11.1: type = facet_access_type @N.%Self [symbolic = %Self.as_type.loc9_11.2 (constants.%Self.as_type.60c)]
+// CHECK:STDOUT:     %Self.as_type.loc9_11.1: type = facet_access_type @N.%Self [symbolic = %Self.as_type.loc9_11.2 (constants.%Self.as_type.bec)]
 // CHECK:STDOUT:     %Y.ref: type = name_ref Y, file.%Y.decl [concrete = constants.%Y.type]
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:     %impl.elem0: %.b2b = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
@@ -129,19 +129,19 @@ fn F(generic _: N) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.facet_type.require(@N.%Self: %N.type) {
-// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.f4d)]
-// CHECK:STDOUT:   %Self.as_type.loc9_11.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc9_11.2 (constants.%Self.as_type.60c)]
+// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.c3e)]
+// CHECK:STDOUT:   %Self.as_type.loc9_11.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc9_11.2 (constants.%Self.as_type.bec)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.299) {}
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.d08) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.e0d) {}
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.100) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%Self.f4d) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%Self.c3e) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.f4d) {
-// CHECK:STDOUT:   %Self => constants.%Self.f4d
-// CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%Self.as_type.60c
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.c3e) {
+// CHECK:STDOUT:   %Self => constants.%Self.c3e
+// CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%Self.as_type.bec
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import.impl.carbon = $import.impl
@@ -150,13 +150,13 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N> [concrete]
-// CHECK:STDOUT:   %Self.912: %N.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.c3e: %N.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
-// CHECK:STDOUT:   %Self.b24: %Z.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.100: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.b6b: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.d08: %Y.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Z & @Y> [concrete]
-// CHECK:STDOUT:   %Self.as_type.f2f: type = facet_access_type %Self.912 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.bec: type = facet_access_type %Self.c3e [symbolic]
 // CHECK:STDOUT:   %pattern_type.86b: type = pattern_type %N.type [concrete]
 // CHECK:STDOUT:   %_.patt: %pattern_type.86b = symbolic_binding_pattern _, 0 [symbolic]
 // CHECK:STDOUT:   %_: %N.type = symbolic_binding _, 0 [symbolic]
@@ -172,12 +172,12 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Main.import_ref.a64 = import_ref Main//import, loc5_13, unloaded
-// CHECK:STDOUT:   %Main.import_ref.dae = import_ref Main//import, loc4_13, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a43: type = import_ref Main//import, loc9_11, loaded [symbolic = @N.WithSelf.Self.as_type.impls.facet_type.require.%Self.as_type (constants.%Self.as_type.f2f)]
+// CHECK:STDOUT:   %Main.import_ref.537 = import_ref Main//import, loc5_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.882 = import_ref Main//import, loc4_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.a68: type = import_ref Main//import, loc9_11, loaded [symbolic = @N.WithSelf.Self.as_type.impls.facet_type.require.%Self.as_type (constants.%Self.as_type.bec)]
 // CHECK:STDOUT:   %Main.import_ref.f53: init type = import_ref Main//import, loc9_19, loaded [concrete = constants.%facet_type]
-// CHECK:STDOUT:   %Main.import_ref.74cc6a.2: %N.type = import_ref Main//import, loc7_14, loaded [symbolic = constants.%Self.912]
-// CHECK:STDOUT:   %Main.import_ref.aa3 = import_ref Main//import, loc7_14, unloaded
+// CHECK:STDOUT:   %Main.import_ref.304b67.2: %N.type = import_ref Main//import, loc7_14, loaded [symbolic = constants.%Self.c3e]
+// CHECK:STDOUT:   %Main.import_ref.3f3 = import_ref Main//import, loc7_14, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -204,7 +204,7 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Z [from "import.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.a64
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.537
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -212,7 +212,7 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "import.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.dae
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.882
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -220,17 +220,17 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: constraint @N [from "import.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.aa3
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.3f3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT:   @N.WithSelf.Self.as_type.impls.facet_type.require {
-// CHECK:STDOUT:     require imports.%Main.import_ref.a43 impls imports.%Main.import_ref.f53
+// CHECK:STDOUT:     require imports.%Main.import_ref.a68 impls imports.%Main.import_ref.f53
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.facet_type.require(imports.%Main.import_ref.74cc6a.2: %N.type) [from "import.carbon"] {
-// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.912)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.f2f)]
+// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.facet_type.require(imports.%Main.import_ref.304b67.2: %N.type) [from "import.carbon"] {
+// CHECK:STDOUT:   %Self: %N.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.c3e)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.bec)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%_.loc5_15.2: %N.type) {
@@ -245,15 +245,15 @@ fn F(generic _: N) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%Self.912) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%Self.c3e) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.b24) {}
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.100) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.b6b) {}
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.d08) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.912) {
-// CHECK:STDOUT:   %Self => constants.%Self.912
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.f2f
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.c3e) {
+// CHECK:STDOUT:   %Self => constants.%Self.c3e
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.bec
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%_) {

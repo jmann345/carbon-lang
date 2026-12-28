@@ -208,10 +208,10 @@ fn F() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %B.patt: %pattern_type = symbolic_binding_pattern B, 0 [symbolic]
-// CHECK:STDOUT:   %B.a76: bool = symbolic_binding B, 0 [symbolic]
+// CHECK:STDOUT:   %B.931: bool = symbolic_binding B, 0 [symbolic]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
-// CHECK:STDOUT:   %C: type = class_type @C, @C(%B.a76) [symbolic]
+// CHECK:STDOUT:   %C: type = class_type @C, @C(%B.931) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %B.963: type = class_type @B [concrete]
@@ -221,7 +221,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @C(<unexpected>.inst{{[0-9A-F]+}}.loc4_15: bool) {
 // CHECK:STDOUT:   %B.patt.loc4_15.2: %pattern_type = symbolic_binding_pattern B, 0 [symbolic = %B.patt.loc4_15.2 (constants.%B.patt)]
-// CHECK:STDOUT:   %B: bool = symbolic_binding B, 0 [symbolic = %B (constants.%B.a76)]
+// CHECK:STDOUT:   %B: bool = symbolic_binding B, 0 [symbolic = %B (constants.%B.931)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -249,8 +249,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F();
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C(constants.%B.a76) {
+// CHECK:STDOUT: specific @C(constants.%B.931) {
 // CHECK:STDOUT:   %B.patt.loc4_15.2 => constants.%B.patt
-// CHECK:STDOUT:   %B => constants.%B.a76
+// CHECK:STDOUT:   %B => constants.%B.931
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

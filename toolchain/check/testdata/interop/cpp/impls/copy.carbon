@@ -322,9 +322,9 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
 // CHECK:STDOUT:   %Copy.type.b77: type = facet_type <@Copy.1> [concrete]
 // CHECK:STDOUT:   %Copy.type.705: type = fn_type @Copy.loc6 [concrete]
 // CHECK:STDOUT:   %Copy: %Copy.type.705 = struct_value () [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.627: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.1ff: %ptr.as.Copy.impl.Op.type.627 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.656: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.d16: %ptr.as.Copy.impl.Op.type.656 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copyable: type = class_type @Copyable [concrete]
 // CHECK:STDOUT:   %Copyable.Op.type: type = fn_type @Copyable.Op [concrete]
 // CHECK:STDOUT:   %Copyable.Op: %Copyable.Op.type = struct_value () [concrete]
@@ -333,18 +333,18 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
 // CHECK:STDOUT:   %Copy.specific_fn: <specific function> = specific_function %Copy, @Copy.loc6(%Copy.facet.643) [concrete]
 // CHECK:STDOUT:   %Wrap.822: type = class_type @Wrap, @Wrap(%Copy.facet.643) [concrete]
 // CHECK:STDOUT:   %ptr.364: type = ptr_type %Wrap.822 [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.aa0: <witness> = impl_witness imports.%Copy.impl_witness_table.6ac, @ptr.as.Copy.impl(%Wrap.822) [concrete]
-// CHECK:STDOUT:   %Copy.facet.791: %Copy.type.b77 = facet_value %ptr.364, (%Copy.impl_witness.aa0) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d77: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.791) [concrete]
-// CHECK:STDOUT:   %.6f7: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d77, %Copy.facet.791 [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.b2b: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%Wrap.822) [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.3a6: %ptr.as.Copy.impl.Op.type.b2b = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.3a6, @ptr.as.Copy.impl.Op(%Wrap.822) [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.bc4: <witness> = impl_witness imports.%Copy.impl_witness_table.661, @ptr.as.Copy.impl(%Wrap.822) [concrete]
+// CHECK:STDOUT:   %Copy.facet.b70: %Copy.type.b77 = facet_value %ptr.364, (%Copy.impl_witness.bc4) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.1a2: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b70) [concrete]
+// CHECK:STDOUT:   %.a30: type = fn_type_with_self_type %Copy.WithSelf.Op.type.1a2, %Copy.facet.b70 [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.46f: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%Wrap.822) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.bad: %ptr.as.Copy.impl.Op.type.46f = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.bad, @ptr.as.Copy.impl.Op(%Wrap.822) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.904: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.627) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.1ff)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.6ac = impl_witness_table (%Core.import_ref.904), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.e21: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.656) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.d16)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.661 = impl_witness_table (%Core.import_ref.e21), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DoCopy(%c.param: %Copyable) -> out %return.param: %Copyable {
@@ -365,7 +365,7 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
 // CHECK:STDOUT: fn @EqualWitnesses(%p.param: %ptr.364) -> out %return.param: %ptr.364 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %ptr.364 = name_ref p, %p
-// CHECK:STDOUT:   %impl.elem0: %.6f7 = impl_witness_access constants.%Copy.impl_witness.aa0, element0 [concrete = constants.%ptr.as.Copy.impl.Op.3a6]
+// CHECK:STDOUT:   %impl.elem0: %.a30 = impl_witness_access constants.%Copy.impl_witness.bc4, element0 [concrete = constants.%ptr.as.Copy.impl.Op.bad]
 // CHECK:STDOUT:   %bound_method.loc20_10.1: <bound method> = bound_method %p.ref, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.Copy.impl.Op(constants.%Wrap.822) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc20_10.2: <bound method> = bound_method %p.ref, %specific_fn

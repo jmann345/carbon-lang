@@ -485,15 +485,15 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:   %self.patt.840: %pattern_type.8b4 = wrapper_binding_pattern self, %self.param_patt.637 [concrete]
 // CHECK:STDOUT:   %Meters.as.Negate.impl.Op.type: type = fn_type @Meters.as.Negate.impl.Op [concrete]
 // CHECK:STDOUT:   %Meters.as.Negate.impl.Op: %Meters.as.Negate.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.1d5: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Negate.impl.Op.ce2: %Int.as.Negate.impl.Op.type.1d5 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Negate.impl_witness.d65: <witness> = impl_witness imports.%Negate.impl_witness_table.c1f, @Int.as.Negate.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Negate.facet.f1d: %Negate.type = facet_value %i32, (%Negate.impl_witness.d65) [concrete]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.e52: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.f1d) [concrete]
-// CHECK:STDOUT:   %.cb0: type = fn_type_with_self_type %Negate.WithSelf.Op.type.e52, %Negate.facet.f1d [concrete]
-// CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.f9a: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Negate.impl.Op.4b1: %Int.as.Negate.impl.Op.type.f9a = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Negate.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Negate.impl.Op.4b1, @Int.as.Negate.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.0f7: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Negate.impl.Op.faa: %Int.as.Negate.impl.Op.type.0f7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Negate.impl_witness.64c: <witness> = impl_witness imports.%Negate.impl_witness_table.2e7, @Int.as.Negate.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Negate.facet.cb3: %Negate.type = facet_value %i32, (%Negate.impl_witness.64c) [concrete]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type.cc0: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.cb3) [concrete]
+// CHECK:STDOUT:   %.239: type = fn_type_with_self_type %Negate.WithSelf.Op.type.cc0, %Negate.facet.cb3 [concrete]
+// CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.a57: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Negate.impl.Op.e5c: %Int.as.Negate.impl.Op.type.a57 = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Negate.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Negate.impl.Op.e5c, @Int.as.Negate.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
@@ -519,9 +519,9 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:   %Core.import_ref.adc: %Negate.assoc_type = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.422]
 // CHECK:STDOUT:   %Core.Result: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result]
 // CHECK:STDOUT:   %Result: type = assoc_const_decl @Result [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.dcf = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.ea2: @Int.as.Negate.impl.%Int.as.Negate.impl.Op.type (%Int.as.Negate.impl.Op.type.1d5) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Negate.impl.%Int.as.Negate.impl.Op (constants.%Int.as.Negate.impl.Op.ce2)]
-// CHECK:STDOUT:   %Negate.impl_witness_table.c1f = impl_witness_table (%Core.import_ref.dcf, %Core.import_ref.ea2), @Int.as.Negate.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.770 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.477: @Int.as.Negate.impl.%Int.as.Negate.impl.Op.type (%Int.as.Negate.impl.Op.type.0f7) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Negate.impl.%Int.as.Negate.impl.Op (constants.%Int.as.Negate.impl.Op.faa)]
+// CHECK:STDOUT:   %Negate.impl_witness_table.2e7 = impl_witness_table (%Core.import_ref.770, %Core.import_ref.477), @Int.as.Negate.impl [concrete]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -584,7 +584,7 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:   %value.ref: %Meters.elem = name_ref value, @Meters.%field_decl [concrete = @Meters.%field_decl]
 // CHECK:STDOUT:   %.loc12_49.1: ref %i32 = class_element_access %self.ref, element0
 // CHECK:STDOUT:   %.loc12_49.2: %i32 = acquire_value %.loc12_49.1
-// CHECK:STDOUT:   %impl.elem1: %.cb0 = impl_witness_access constants.%Negate.impl_witness.d65, element1 [concrete = constants.%Int.as.Negate.impl.Op.4b1]
+// CHECK:STDOUT:   %impl.elem1: %.239 = impl_witness_access constants.%Negate.impl_witness.64c, element1 [concrete = constants.%Int.as.Negate.impl.Op.e5c]
 // CHECK:STDOUT:   %bound_method.loc12_44.1: <bound method> = bound_method %.loc12_49.2, %impl.elem1
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.Negate.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Negate.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc12_44.2: <bound method> = bound_method %.loc12_49.2, %specific_fn

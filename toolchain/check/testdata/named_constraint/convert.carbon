@@ -77,11 +77,11 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.type: type = fn_type @type.as.BitAndWith.impl.Op [concrete]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op: %type.as.BitAndWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound: <bound method> = bound_method %E.type, %type.as.BitAndWith.impl.Op [concrete]
-// CHECK:STDOUT:   %T.patt.0c852a.2: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.c469b6.2: %E.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.a80bba.2: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.b94d5b.2: %E.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%T.c469b6.2) [symbolic]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%T.b94d5b.2) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -91,7 +91,7 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
-// CHECK:STDOUT:     %T.patt.loc8_15.1: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt.0c852a.2)]
+// CHECK:STDOUT:     %T.patt.loc8_15.1: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt.a80bba.2)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_19.1: type = splice_block %.loc8_19.3 [concrete = constants.%E.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -103,13 +103,13 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:       %.loc8_19.2: type = value_of_initializer %type.as.BitAndWith.impl.Op.call [concrete = constants.%E.type]
 // CHECK:STDOUT:       %.loc8_19.3: type = converted %type.as.BitAndWith.impl.Op.call, %.loc8_19.2 [concrete = constants.%E.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc8_15.2: %E.type = symbolic_binding T, 0 [symbolic = %T.loc8_15.1 (constants.%T.c469b6.2)]
+// CHECK:STDOUT:     %T.loc8_15.2: %E.type = symbolic_binding T, 0 [symbolic = %T.loc8_15.1 (constants.%T.b94d5b.2)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @G(%T.loc8_15.2: %E.type) {
-// CHECK:STDOUT:   %T.patt.loc8_15.2: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt.0c852a.2)]
-// CHECK:STDOUT:   %T.loc8_15.1: %E.type = symbolic_binding T, 0 [symbolic = %T.loc8_15.1 (constants.%T.c469b6.2)]
+// CHECK:STDOUT:   %T.patt.loc8_15.2: %pattern_type.3fa = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt.a80bba.2)]
+// CHECK:STDOUT:   %T.loc8_15.1: %E.type = symbolic_binding T, 0 [symbolic = %T.loc8_15.1 (constants.%T.b94d5b.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %F.specific_fn.loc9_3.2: <specific function> = specific_function constants.%F, @F(%T.loc8_15.1) [symbolic = %F.specific_fn.loc9_3.2 (constants.%F.specific_fn)]
@@ -117,16 +117,16 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
-// CHECK:STDOUT:     %T.ref: %E.type = name_ref T, %T.loc8_15.2 [symbolic = %T.loc8_15.1 (constants.%T.c469b6.2)]
-// CHECK:STDOUT:     %F.specific_fn.loc9_3.1: <specific function> = specific_function %F.ref, @F(constants.%T.c469b6.2) [symbolic = %F.specific_fn.loc9_3.2 (constants.%F.specific_fn)]
+// CHECK:STDOUT:     %T.ref: %E.type = name_ref T, %T.loc8_15.2 [symbolic = %T.loc8_15.1 (constants.%T.b94d5b.2)]
+// CHECK:STDOUT:     %F.specific_fn.loc9_3.1: <specific function> = specific_function %F.ref, @F(constants.%T.b94d5b.2) [symbolic = %F.specific_fn.loc9_3.2 (constants.%F.specific_fn)]
 // CHECK:STDOUT:     %F.call: init %empty_tuple.type = call %F.specific_fn.loc9_3.1()
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @G(constants.%T.c469b6.2) {
-// CHECK:STDOUT:   %T.patt.loc8_15.2 => constants.%T.patt.0c852a.2
-// CHECK:STDOUT:   %T.loc8_15.1 => constants.%T.c469b6.2
+// CHECK:STDOUT: specific @G(constants.%T.b94d5b.2) {
+// CHECK:STDOUT:   %T.patt.loc8_15.2 => constants.%T.patt.a80bba.2
+// CHECK:STDOUT:   %T.loc8_15.1 => constants.%T.b94d5b.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- compatible_constraints.carbon = $compatible_constraints
@@ -140,30 +140,30 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.238: type = pattern_type %E2.type [concrete]
-// CHECK:STDOUT:   %T.patt.3d0: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.13f: %E2.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.df7: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.fdf: %E2.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.13f [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.fdf [symbolic]
 // CHECK:STDOUT:   %E1.facet: %E1.type = facet_value %T.as_type, () [symbolic]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%E1.facet) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
-// CHECK:STDOUT:     %T.patt.loc9_15.1: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_15.2 (constants.%T.patt.3d0)]
+// CHECK:STDOUT:     %T.patt.loc9_15.1: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_15.2 (constants.%T.patt.df7)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc9: type = splice_block %E2.ref [concrete = constants.%E2.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %E2.ref: type = name_ref E2, file.%E2.decl [concrete = constants.%E2.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc9_15.2: %E2.type = symbolic_binding T, 0 [symbolic = %T.loc9_15.1 (constants.%T.13f)]
+// CHECK:STDOUT:     %T.loc9_15.2: %E2.type = symbolic_binding T, 0 [symbolic = %T.loc9_15.1 (constants.%T.fdf)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @G(%T.loc9_15.2: %E2.type) {
-// CHECK:STDOUT:   %T.patt.loc9_15.2: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_15.2 (constants.%T.patt.3d0)]
-// CHECK:STDOUT:   %T.loc9_15.1: %E2.type = symbolic_binding T, 0 [symbolic = %T.loc9_15.1 (constants.%T.13f)]
+// CHECK:STDOUT:   %T.patt.loc9_15.2: %pattern_type.238 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc9_15.2 (constants.%T.patt.df7)]
+// CHECK:STDOUT:   %T.loc9_15.1: %E2.type = symbolic_binding T, 0 [symbolic = %T.loc9_15.1 (constants.%T.fdf)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T.as_type.loc10_6.2: type = facet_access_type %T.loc9_15.1 [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type)]
@@ -173,7 +173,7 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
-// CHECK:STDOUT:     %T.ref: %E2.type = name_ref T, %T.loc9_15.2 [symbolic = %T.loc9_15.1 (constants.%T.13f)]
+// CHECK:STDOUT:     %T.ref: %E2.type = name_ref T, %T.loc9_15.2 [symbolic = %T.loc9_15.1 (constants.%T.fdf)]
 // CHECK:STDOUT:     %T.as_type.loc10_6.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type)]
 // CHECK:STDOUT:     %E1.facet.loc10_6.1: %E1.type = facet_value %T.as_type.loc10_6.1, () [symbolic = %E1.facet.loc10_6.2 (constants.%E1.facet)]
 // CHECK:STDOUT:     %.loc10: %E1.type = converted %T.ref, %E1.facet.loc10_6.1 [symbolic = %E1.facet.loc10_6.2 (constants.%E1.facet)]
@@ -183,8 +183,8 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @G(constants.%T.13f) {
-// CHECK:STDOUT:   %T.patt.loc9_15.2 => constants.%T.patt.3d0
-// CHECK:STDOUT:   %T.loc9_15.1 => constants.%T.13f
+// CHECK:STDOUT: specific @G(constants.%T.fdf) {
+// CHECK:STDOUT:   %T.patt.loc9_15.2 => constants.%T.patt.df7
+// CHECK:STDOUT:   %T.loc9_15.1 => constants.%T.fdf
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

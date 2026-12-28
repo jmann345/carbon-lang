@@ -76,8 +76,8 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CDeref.Main.fc872f71ec75ca23(ptr %p) #0 !dbg !19 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.68c = load i32, ptr %p, align 4, !dbg !25
-// CHECK:STDOUT:   ret i32 %.68c, !dbg !26
+// CHECK:STDOUT:   %.981 = load i32, ptr %p, align 4, !dbg !25
+// CHECK:STDOUT:   ret i32 %.981, !dbg !26
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -120,13 +120,13 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CBump.Main.c5b2f1608a26f4c6(ptr %x) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1cf5d0.2.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !45
-// CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.1cf5d0.2.n, align 4, !dbg !50
+// CHECK:STDOUT:   %.52f9a0.2.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !45
+// CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call = load i32, ptr %.52f9a0.2.n, align 4, !dbg !50
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.call1 = add i32 %Int.as.AddAssignWith.impl.Op.call, 1, !dbg !50
-// CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.1cf5d0.2.n, align 4, !dbg !50
-// CHECK:STDOUT:   %.1cf5d0.1.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !51
-// CHECK:STDOUT:   %.5ae = load i32, ptr %.1cf5d0.1.n, align 4, !dbg !51
-// CHECK:STDOUT:   ret i32 %.5ae, !dbg !52
+// CHECK:STDOUT:   store i32 %Int.as.AddAssignWith.impl.Op.call1, ptr %.52f9a0.2.n, align 4, !dbg !50
+// CHECK:STDOUT:   %.52f9a0.1.n = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !51
+// CHECK:STDOUT:   %.bb5 = load i32, ptr %.52f9a0.1.n, align 4, !dbg !51
+// CHECK:STDOUT:   ret i32 %.bb5, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -216,9 +216,9 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CAt1.Main.706e3454b5f1c0c7(ptr %a) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.5c3.array.index = getelementptr inbounds i8, ptr %a, i64 4, !dbg !89
-// CHECK:STDOUT:   %.a8c = load i32, ptr %.5c3.array.index, align 4, !dbg !89
-// CHECK:STDOUT:   ret i32 %.a8c, !dbg !90
+// CHECK:STDOUT:   %.2b3.array.index = getelementptr inbounds i8, ptr %a, i64 4, !dbg !89
+// CHECK:STDOUT:   %.ebf = load i32, ptr %.2b3.array.index, align 4, !dbg !89
+// CHECK:STDOUT:   ret i32 %.ebf, !dbg !90
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

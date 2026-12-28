@@ -97,7 +97,9 @@ class LocalEntities {
     for (auto block_id : file.functions().Get(function_id).body_block_ids) {
       for (auto inst_id : file.inst_blocks().Get(block_id)) {
         const auto* entity = GetDeclaredEntity(file, file.insts().Get(inst_id));
-        if (!entity || entity->parent_scope_id.has_value() ||
+        // A function without a name has another identity: see `AddLocalEntity`.
+        if (!entity || !entity->name_id.has_value() ||
+            entity->parent_scope_id.has_value() ||
             entity->first_decl_id() != inst_id) {
           continue;
         }

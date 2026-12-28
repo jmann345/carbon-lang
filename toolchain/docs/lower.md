@@ -161,9 +161,15 @@ Otherwise the resulting name consists of:
     -   a type or namespace, then add:
         1.  The scope, per the scope mangling.
 6.  If the function or a scope that encloses it is `private` to its library, or
-    declared in another function, `.` and a fingerprint of the function's
-    declaration. It includes the name of the library or that other function,
-    because each can have a function of the same name.
+    declared in another function, or if the function has no name, `.` and a
+    fingerprint of the function's declaration. It includes what tells it from
+    another one of the same name:
+    -   for a `private` function, the name of the library;
+    -   for one that is declared in another function, that function;
+    -   for a function without a name, the name of the library and the number of
+        the declaration in the file;
+    -   in an implementation file, for the last two, also the name of the file
+        and the ID of the declaration.
 
 The scope mangling scheme is as follows:
 

@@ -94,8 +94,9 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
   while (!names_to_render.empty()) {
     auto [name_scope_id, specific_id, prefix] = names_to_render.pop_back_val();
     if (!name_scope_id.has_value()) {
-      // This is a function-local class, function, or similar. Its fingerprint
-      // identifies the function and is added like that of a private entity.
+      // This is a function-local class, function, or similar, or a function
+      // without a name. Its fingerprint tells it from others of its name and is
+      // added like that of a private entity.
       os << ":enclosed";
       continue;
     }

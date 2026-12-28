@@ -598,13 +598,18 @@ auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
   // its definition.
   // TODO: This code generator can be for the wrong AST if we're not using
   // --share-cpp-ast.
-  auto* function_address =
-      dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
-          CreateGlobalDecl(cpp_decl),
-          /*isForDefinition=*/false));
+  auto* function_address = context().cpp_code_generator()->GetAddrOfGlobal(
+      CreateGlobalDecl(cpp_decl),
+      /*isForDefinition=*/false);
   CARBON_CHECK(function_address);
 
-  return function_address;
+  // The complete object destructor of a class can be an alias of the one for a
+  // base class subobject, which does the same if there are no virtual bases.
+  // Clang emits both if the destructor is defined outside the class.
+  auto* function =
+      dyn_cast<llvm::Function>(function_address->stripPointerCastsAndAliases());
+  CARBON_CHECK(function);
+  return function;
 }
 
 auto FileContext::GetCppThunkLLVMFunction(

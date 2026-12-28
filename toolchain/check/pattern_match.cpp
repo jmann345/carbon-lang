@@ -1141,10 +1141,10 @@ auto EmitChoicePayloadFieldAccess(Context& context, SemIR::LocId loc_id,
 // fold as a flat `and` over already-computed bools — the short-circuit
 // `BranchIf`/`block_arg` shape of the `and` operator
 // (handle_operator.cpp), built after every condition was emitted eagerly
-// into the entry block. This is observationally equivalent to the design's
-// left-to-right short-circuit because the supported element reads are total and
-// the supported case expressions are constants (an approximation, to be
-// re-examined when either premise falls).
+// into the entry block. The element reads are total and the case expressions
+// are constants, so this differs from the design's left-to-right short-circuit
+// only in the temporaries of an expression after one that didn't match, which
+// are made and destroyed all the same.
 static auto FoldMatchCaseConditions(Context& context, Parse::NodeId node_id,
                                     llvm::ArrayRef<SemIR::InstId> cond_ids)
     -> SemIR::InstId {

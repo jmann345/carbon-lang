@@ -1088,7 +1088,10 @@ increments the iterator, as a C++ range-based `for` does (the fork's
 conformance programs
 `fork/conformance/programs/interop/cpp_range_member_begin_end_iterate.carbon`
 and `fork/conformance/programs/interop/cpp_range_adl_begin_end_iterate.carbon`).
-Standard library containers are ranges this way.
+Standard library containers are ranges this way. The toolchain still needs
+a single member `operator*` to implement `Core.Iterate` for a C++ range. An
+iterator with several overloads can work in `*it` and `it->member` even when
+the range cannot be used in a `for` loop.
 
 ```carbon
 import Core library "io";
@@ -1199,8 +1202,8 @@ C++ operand looks up the C++ operator functions, members and non-members, and
 resolves among them with C++ overload resolution (proposal 6254, "Operator
 calls"). Imported this way are the binary arithmetic, bitwise, shift, and
 relational operators, `==` and `!=`, simple and compound assignment, indexing,
-unary `-`, prefix `++` and `--`, and `^x` for C++'s `operator~` (pinned by
-`toolchain/check/testdata/interop/cpp/operators/`).
+unary `-` and `*`, prefix `++` and `--`, and `^x` for C++'s `operator~` (pinned
+by `toolchain/check/testdata/interop/cpp/operators/`).
 
 ```carbon
 import Core library "io";
@@ -1237,13 +1240,18 @@ fn Run() -> i32 {
 ```
 
 This prints `42`, `-72`, and `1`. Not imported in 0.1 (fork work item W-045):
-C++20's rewritten comparisons (`!=` from `==`, ordering from `<=>`), operators
-whose result is not `bool` where Carbon needs a `bool`, and a set of several
-`operator*` overloads. Some C++ operators have no Carbon operator to map to, by
-design: unary `+`, postfix `++` and `--`, `!`, `&&`, `||`, and the comma
-operator, since Carbon's logical operators are `not`, `and`, and `or` on
-`bool`; the [language overview](../README.md#operator-overloading-1) keeps
-operators like these C++-only.
+C++20's rewritten comparisons (`!=` from `==`, ordering from `<=>`) and
+operators whose result is not `bool` where Carbon needs a `bool`. Some C++
+operators have no Carbon operator to map to, by design: unary `+`, postfix `++`
+and `--`, `!`, `&&`, `||`, and the comma operator, since Carbon's logical
+operators are `not`, `and`, and `or` on `bool`; the
+[language overview](../README.md#operator-overloading-1) keeps operators like
+these C++-only.
+
+For an imported C++ class, `*x` uses C++ overload resolution on the operand
+as written. Carbon treats `x->member` as `(*x).member`, even if the class
+declares a different C++ `operator->`. A class with only `operator->` therefore
+needs an `operator*` for this use.
 
 An assignment to a C++ class, struct or union calls the `operator=` that C++
 overload resolution selects for the operands, the implicit one included: copy

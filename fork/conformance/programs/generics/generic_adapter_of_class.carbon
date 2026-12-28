@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when an object of a generic adapter is initialized from a literal of the class that it adapts
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

@@ -174,7 +174,9 @@ def main():
     abseil = args.abseil.resolve()
     manifest = (ROOT / "civil.sha256").read_text(encoding="ascii")
     entries = [
-        line for line in manifest.splitlines() if line and not line.startswith("#")
+        line
+        for line in manifest.splitlines()
+        if line and not line.startswith("#")
     ]
     if len(entries) != 8:
         parser.error("Expected all eight Abseil files.")

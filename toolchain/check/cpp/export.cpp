@@ -9,6 +9,7 @@
 
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
@@ -1022,10 +1023,16 @@ static auto HasUsableAdapterMemberOperations(clang::Sema& sema,
 
   // A viable overload can still diagnose every use.
   auto usable = [&](clang::CXXMethodDecl* method) {
-    return method && !method->isInvalidDecl() && !method->isDeleted() &&
-           method->getAccess() == clang::AS_public &&
-           sema.CanUseDecl(method, /*TreatUnavailableAsInvalid=*/true) &&
-           !sema.diagnoseArgIndependentDiagnoseIfAttrs(method, loc);
+    if (!method || method->isInvalidDecl() || method->isDeleted() ||
+        method->getAccess() != clang::AS_public ||
+        !sema.CanUseDecl(method, /*TreatUnavailableAsInvalid=*/true) ||
+        sema.diagnoseArgIndependentDiagnoseIfAttrs(method, loc)) {
+      return false;
+    }
+    // Clang checks the GNU error attribute during code generation, after
+    // the expression checks below. A warning still permits the operation.
+    const auto* attr = method->getAttr<clang::ErrorAttr>();
+    return !attr || !attr->isError();
   };
   if (!usable(sema.LookupDestructor(record)) ||
       !usable(sema.LookupDefaultConstructor(record)) ||

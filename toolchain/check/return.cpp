@@ -319,8 +319,7 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
   }
 
   auto form_inst_id = function.GetDeclaredReturnForm(context.sem_ir());
-  if (!failed_deduction &&
-      !context.insts().Is<SemIR::InitForm>(form_inst_id)) {
+  if (!failed_deduction && !context.insts().Is<SemIR::InitForm>(form_inst_id)) {
     CARBON_DIAGNOSTIC(ReturnedVarNotInit, Error,
                       "`returned var` declaration in function with "
                       "non-initializing return form");

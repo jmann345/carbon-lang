@@ -40,10 +40,6 @@ constexpr Kind UntestedKinds[] = {
     Kind::DriverInstallInvalid,
     Kind::LinkCarbonPreludeBuildFailed,
 
-    // Only `carbon build` lowers several files into one module, and a build
-    // can't run in a file test.
-    Kind::CompileDuplicateSymbol,
-
     // These diagnose filesystem issues that are hard to unit test.
     Kind::ErrorReadingFile,
     Kind::ErrorStattingFile,

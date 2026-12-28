@@ -6,7 +6,7 @@
 // one name.
 // TODO: They should be different entities, and this should compile.
 //
-// ARGS: build --share-cpp-ast --output=file:/output %s
+// ARGS: --include-diagnostic-kind build --share-cpp-ast --output=file:/output %s
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -21,7 +21,7 @@ library "[[@TEST_NAME]]";
 fn A() -> i32;
 fn B() -> i32;
 
-// --- fail_first.impl.carbon
+// --- first.impl.carbon
 
 impl library "lib";
 
@@ -35,30 +35,32 @@ fn A() -> i32 { return Helper(); }
 
 impl library "lib";
 
-// CHECK:STDERR:        ╭─┤ fail_second.impl.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_second.impl.carbon:[[@LINE+13]]:1
 // CHECK:STDERR: ->     │ var state: i32 = 2;
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: definition of the symbol `_Cstate.Main`, which another file defines
 // CHECK:STDERR:        ·    ┃        too
+// CHECK:STDERR:        ·    ┃        [CompileDuplicateSymbol]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_first.impl.carbon
+// CHECK:STDERR:        ├─┤ first.impl.carbon
 // CHECK:STDERR:        │ var state: i32 = 1;
 // CHECK:STDERR:        · ───────┬──────
-// CHECK:STDERR:        ·        ╰──┤ other definition
+// CHECK:STDERR:        ·        ╰──┤ other definition [CompileDuplicateSymbolOther]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var state: i32 = 2;
 
-// CHECK:STDERR:        ╭─┤ fail_second.impl.carbon:[[@LINE+12]]:4
+// CHECK:STDERR:        ╭─┤ fail_second.impl.carbon:[[@LINE+13]]:4
 // CHECK:STDERR: ->     │ fn Helper() -> i32 { return state; }
 // CHECK:STDERR:        ·    ┳━━━━━
 // CHECK:STDERR:        ·    ┗━━┫ error: definition of the symbol `_CHelper.Main`, which another file
 // CHECK:STDERR:        ·       ┃        defines too
+// CHECK:STDERR:        ·       ┃        [CompileDuplicateSymbol]
 // CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_first.impl.carbon
+// CHECK:STDERR:        ├─┤ first.impl.carbon
 // CHECK:STDERR:        │ fn Helper() -> i32 { return state; }
 // CHECK:STDERR:        ·    ───┬──
-// CHECK:STDERR:        ·       ╰──┤ other definition
+// CHECK:STDERR:        ·       ╰──┤ other definition [CompileDuplicateSymbolOther]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Helper() -> i32 { return state; }

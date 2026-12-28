@@ -1366,3 +1366,14 @@ literals.
     too, unless one of them imports that importer, directly or not: then the
     importer comes first.
 -   Upstream's design does not set an order. Prune when it does.
+
+### F-080: A C++ header in several files of one build (2026-12-28)
+
+-   Applies to `carbon build --share-cpp-ast`, which makes one module of all
+    files. A header that files import with `import Cpp library` is one
+    translation unit, as a C++20 header unit is: its `static` state exists once
+    for the program. An `#include` in inline C++ copies the text, so each file
+    has its own. Not yet if one of the files imports the other.
+-   Two files that define the same Carbon symbol are an error, as they are for a
+    linker.
+-   Prune when upstream lowers several files into one module.

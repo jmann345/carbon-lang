@@ -1052,8 +1052,8 @@ static auto HasUsableAdapterMemberOperations(clang::Sema& sema,
   };
   auto& ast = sema.Context;
   auto* member = ast.getTrivialTypeSourceInfo(type, loc);
-  auto* dest = ast.getTrivialTypeSourceInfo(ast.getLValueReferenceType(type),
-                                            loc);
+  auto* dest =
+      ast.getTrivialTypeSourceInfo(ast.getLValueReferenceType(type), loc);
   auto* source = ast.getTrivialTypeSourceInfo(
       ast.getLValueReferenceType(type.withConst()), loc);
   return satisfies(clang::UTT_IsDestructible, {member}) &&

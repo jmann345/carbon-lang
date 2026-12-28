@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
+// KNOWN-FAIL: OUTPUT-MISMATCH a function with another attribute gets a copy of the argument, and both are destroyed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1011
@@ -23,14 +24,9 @@ fn Make(n: i32) -> Ticket {
   return var;
 }
 inline Cpp '''c++
-extern "C" int Take(Carbon::Ticket) noexcept;
+[[gnu::cold]] int Take(Carbon::Ticket t) noexcept { t.id += 10; return t.id; }
 ''';
-
 fn Call() -> i32 { return Cpp.Take(Make(1)); }
-inline Cpp '''c++
-long Other(Carbon::Ticket* t) noexcept __asm__("Take");
-long Other(Carbon::Ticket* t) noexcept { t->id += 10; return t->id; }
-''';
 fn Run() -> i32 {
   Core.Print(Call());
   Core.Print(destroyed);

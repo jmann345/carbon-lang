@@ -656,9 +656,10 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
       gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
   CARBON_CHECK(fn && callee && fn != callee && fn->getParent() == llvm_module_);
-  // The bridge has the prototype of the callee. Don't ask Clang to convert the
-  // callee's type: it keeps the result of a conversion that it made for any
-  // function of this type while the class of a parameter was incomplete.
+  // The bridge takes a pointer to the class, and has the LLVM type that the
+  // callee has. Don't ask Clang to convert the callee's type: it keeps the
+  // result of a conversion that it made for any function of this type while the
+  // class of a parameter was incomplete. A pointer doesn't depend on that.
   auto* ty = fn->getFunctionType();
   if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());

@@ -100,11 +100,12 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
 // Finishes emitting the body for a `while`-like loop. Adds a back-edge to the
 // loop header, and starts emitting in the loop exit block.
 static auto FinishLoopBody(Context& context, Parse::NodeId node_id) -> void {
-  auto blocks = context.break_continue_stack().pop_back_val();
+  auto blocks = context.break_continue_stack().back();
 
-  // Add the loop backedge.
+  // Keep the boundary between the pattern and the element for the backedge.
   AddBranchWithCleanups(context, node_id, blocks.continue_target,
                         blocks.continue_depth);
+  context.break_continue_stack().pop_back();
   context.inst_block_stack().Pop();
 
   // Start emitting the loop exit block.

@@ -52,12 +52,33 @@ class Derived {
   var k: i32;
 }
 
+fn UseClass(unused x: Inner, unused y: Object, unused k: i32) {}
+fn UseConst(unused x: const Object, unused y: Object, unused k: i32) {}
+fn VarMid(unused x: Object, var unused y: Object, unused k: i32) {}
+fn Read(unused x: Object, k: i32) -> i32 { return k; }
+
 fn Arguments(id: i32) -> Core.Optional(i32) {
   Use(Make(1), Make(2), Find(id)?);
   return Core.Optional(i32).None();
 }
 fn NestedCalls(id: i32) -> Core.Optional(i32) {
   Use(Make(1), Make(2), UseVar(Make(3), Find(id)?));
+  return Core.Optional(i32).None();
+}
+fn ClassArg(id: i32) -> Core.Optional(i32) {
+  UseClass({.object = Make(1), .k = 5}, Make(2), Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn ScalarField(id: i32, n: i32) -> Core.Optional(i32) {
+  UseClass({.object = Make(1), .k = n}, Make(2), Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn ConstArg(id: i32) -> Core.Optional(i32) {
+  UseConst(Make(1), Make(2), Find(id)?);
+  return Core.Optional(i32).None();
+}
+fn VarArg(id: i32) -> Core.Optional(i32) {
+  VarMid(Make(1), Make(2), Read(Make(3), Find(id)?));
   return Core.Optional(i32).None();
 }
 fn Operand(id: i32) -> Core.Optional(i32) {
@@ -111,7 +132,7 @@ fn MethodInResult(id: i32) -> Outcome {
   return {.object = Make(1), .k = Make(2).Get(Find(id)?)};
 }
 
-// Calls the functions that destroy in the order of C++ without a failure too.
+// Compare normal completion and early return for the same expressions.
 fn Common(id: i32) {
   Core.Print(100);
   Arguments(id);
@@ -131,18 +152,31 @@ fn Common(id: i32) {
   CallInResult(id);
   Core.Print(108);
   MethodInResult(id);
+  // The inner call can materialize its argument before the outer call
+  // materializes earlier arguments. Both paths destroy the newest object first.
+  Core.Print(109);
+  NestedCalls(id);
+  Core.Print(110);
+  Operand(id);
+  // The first object is older even when the outer call converts its first
+  // argument after checking Make(2).
+  Core.Print(112);
+  ClassArg(id);
+  Core.Print(113);
+  ConstArg(id);
+  // The third object belongs to Read, outside the initializer of y.
+  Core.Print(114);
+  VarArg(id);
+  // Copying an integer field leaves the order at 112 unchanged.
+  Core.Print(115);
+  ScalarField(id, 5);
 }
 
 fn Run() -> i32 {
   Common(5);
   Common(2);
-  // Without a failure, the temporaries of nested calls are destroyed in another
-  // order than in C++, and an assignment does not destroy the old value yet
+  // An assignment does not destroy the old value yet
   // (types/class_assign_destroys_old_value.carbon).
-  Core.Print(109);
-  NestedCalls(2);
-  Core.Print(110);
-  Operand(2);
   Core.Print(111);
   Assigned(2);
   return 0;

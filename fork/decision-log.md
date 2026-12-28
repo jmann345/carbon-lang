@@ -763,6 +763,40 @@ deliberations are archived in git history at commit `cb7821735`.
     temporaries of the first element outlive the parameter.
 -   Prune when upstream specifies the lifetime of temporaries: adopt it.
 
+### F-064: Temporaries that die together (2026-12-27)
+
+-   Destroy all temporaries that die together in reverse order of completed
+    initialization, as in C++. This includes temporaries made by conversions
+    and operators. Their lifetimes stay the same. F-046 still places a `var`
+    parameter and a `for` cursor before their initializer temporaries in
+    destruction order, and a local `var` after them.
+-   The checker orders adjacent call results within one lifetime by the call
+    that initializes each object. This includes a `var` argument initialized
+    by a call. Adding a qualifier does not make a new object. Registration
+    order is preserved across other cleanups, including an aggregate
+    initialized from a literal.
+-   Registration can be too late. A literal can finish before a nested call
+    in the next argument, but the outer call registers the literal after
+    the nested call's argument (`types/cleanup_late_literal.carbon`).
+-   Registration can also be too early relative to another argument. A
+    field conversion can construct an object after the next argument was
+    evaluated. Whether copying a generic field does so depends on the
+    specific (`types/cleanup_literal_copy.carbon`).
+-   If `?` exits in a later argument, the checker destroys the components of
+    an earlier literal at their individual positions. On success the class
+    they initialize can finish later, after a temporary used to compute
+    another field (`error_handling/question_pending_class_argument.carbon`).
+-   Before this change, the same call in
+    `toolchain/check/testdata/operators/question_pending_objects.carbon`
+    (lines 408–453) destroyed 3, 2, 1 on early return and 3, 1, 2 on success.
+    `error_handling/question_destroys_pending_diff.carbon` compared nested
+    calls with C++ only on early return because the orders differed on success.
+-   Ordinary code follows this rule first. Applying it to delayed actions,
+    alone or mixed with ordinary cleanups, is separate work with or without
+    a pack.
+-   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
+    and adopt upstream's order when upstream specifies it.
+
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
 -   Shipping default: the objects that the initializer of a `let` or `var` at

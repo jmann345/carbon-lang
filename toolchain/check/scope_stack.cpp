@@ -8,6 +8,7 @@
 
 #include "common/check.h"
 #include "common/find.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/unused.h"
@@ -75,7 +76,8 @@ auto ScopeStack::Push(SemIR::InstId scope_inst_id, SemIR::NameScopeId scope_id,
            LexicalLookupHasLoadError() || lexical_lookup_has_load_error,
        .cleanup_scope_kind = cleanup_scope_kind,
        .non_constant_access = non_constant_access,
-       .cleanup_scope_depth = CleanupScopeDepth(destroy_id_stack_.size())});
+       .initial_cleanup_depth = cleanup_scope_depth(),
+       .cleanup_scope_depth = cleanup_scope_depth()});
   if (scope_stack_.back().is_lexical_scope()) {
     // For lexical lookups, unqualified lookup doesn't know how to find the
     // associated specific, so if we start adding lexical scopes associated with
@@ -129,6 +131,33 @@ auto ScopeStack::PushForEntity(SemIR::InstId scope_inst_id,
   Push(scope_inst_id, scope_id, specific_id, CleanupScopeKind::None,
        NonConstantAccess::Disallowed, lexical_lookup_has_load_error);
   MarkNestingIfInReturnScope();
+}
+
+auto ScopeStack::GetCleanupRangeEnds(CleanupScopeDepth depth) const
+    -> llvm::SmallVector<size_t> {
+  auto size = GetCleanupsSince(depth).size();
+  llvm::SmallVector<size_t> ends;
+  auto add_end = [&](CleanupScopeDepth end) {
+    if (end > depth && end < cleanup_scope_depth()) {
+      ends.push_back(end.index - depth.index);
+    }
+  };
+  for (const auto& scope : scope_stack_) {
+    if (scope.cleanup_scope_kind == CleanupScopeKind::Owned) {
+      add_end(scope.initial_cleanup_depth);
+      add_end(scope.cleanup_scope_depth);
+    }
+  }
+  // The range and cursor, the optional element and the pattern of a `for`
+  // have different lifetimes. The pattern is checked first but runs last.
+  for (const auto& loop : break_continue_stack_) {
+    add_end(loop.continue_depth);
+    add_end(loop.break_depth);
+  }
+  llvm::sort(ends);
+  ends.erase(llvm::unique(ends), ends.end());
+  ends.push_back(size);
+  return ends;
 }
 
 auto ScopeStack::PushForSameRegion(CleanupScopeKind cleanup_scope_kind,

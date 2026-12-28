@@ -336,17 +336,19 @@ What to notice: a `choice` is a sum type whose alternatives may carry values.
 `match` destructures them, needs no `default` when every alternative is
 covered, and runs only the first matching case, with no fall-through. A guard
 is written `if (...)`: the toolchain requires the parentheses, though the
-design's grammar does not. The arms assign and the function returns once
-because, unlike the design, the toolchain does not yet treat an exhaustive
-`match` as returning on every path: without a `default` arm, a function whose
-arms all return still needs a `return` after the `match`; see the FAQ. Design:
-[choice types](/docs/design/sum_types.md) and
+design's grammar does not.
+
+Both functions assign a variable in the arms and return it once. They can also
+return directly from each arm. `Area` covers every alternative without a guard,
+and `Describe` ends with an unguarded `default`. Neither needs a trailing
+`return` when every arm returns. The FAQ explains when the checker still asks
+for one. See the designs for [choice types](/docs/design/sum_types.md) and
 [pattern matching](/docs/design/pattern_matching.md).
 
 If it fails, see the FAQ:
 
 -   [The compiler rejects a fork feature](evaluator_faq.md#the-compiler-rejects-a-fork-feature)
--   [A function ending in a match needs a return](evaluator_faq.md#a-function-ending-in-a-match-needs-a-return)
+-   [Missing return after an exhaustive match](evaluator_faq.md#missing-return-after-an-exhaustive-match)
 -   [Which toolchain do I need?](evaluator_faq.md#which-toolchain-do-i-need)
 
 ## Errors as values

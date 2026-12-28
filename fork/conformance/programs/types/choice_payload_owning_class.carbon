@@ -3,18 +3,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL the payload of a choice cannot be a class with a destructor
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   1
+//   11
 //   100
+//   -21
 //   -11
 //   -1
 //   200
 //
-// A choice owns its payload: a copy of the choice copies the payload with the
-// `Core.Copy` of its class, and each payload is destroyed once. An alternative
-// without a payload destroys nothing.
+// A choice owns its payload: it is made with a copy of an object, a copy of the
+// choice copies the payload with the `Core.Copy` of its class, and each payload
+// is destroyed once. An alternative without a payload destroys nothing.
 
 import Core library "io";
 
@@ -27,7 +27,8 @@ class Resource {
 choice Holder { Some(r: Resource), None }
 
 fn Copy() {
-  var first: Holder = Holder.Some({.n = 1});
+  var resource: Resource = {.n = 1};
+  var first: Holder = Holder.Some(resource);
   var second: Holder = first;
   match (first) {
     case .Some(r: Resource) => { Core.Print(r.n); }

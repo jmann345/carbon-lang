@@ -29,6 +29,7 @@
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
+#include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
@@ -491,17 +492,12 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   // cached `Trivial` would be wrong for it). Concrete choice specifics take the
   // field walk below.
   //
-  // This structural trust is valid exactly while the per-specific allowlist
-  // holds and choice-payload destroy synthesis stays a placeholder (the
-  // `is_choice` and `CustomLayoutType` clauses of
-  // `MakeSubobjectDestroyOpBody`). When the allowlist widens past what
-  // `IsInSliceChoicePayloadType` admits or real destroy synthesis lands, this
-  // clause must become a real per-element witness check under the symbolic
-  // arguments — and note the predicate keys on the ORIGINAL query constant
-  // while the class dispatch keys on the canonical facet-or-type value:
-  // unobservable while the answer is a bare yes/no, but the spot where yes/no
-  // and a real per-element walk could diverge once this clause does structural
-  // work.
+  // Only a generic choice has a symbolic query, and only a choice that is not
+  // generic can have other payloads. When a generic choice can have them too,
+  // this must become a check of each payload under the symbolic arguments. Note
+  // that the predicate keys on the original query constant, and the class
+  // dispatch on the canonical facet-or-type value: that makes no difference
+  // while the answer is only yes or no.
   if (class_info.is_choice && query_is_symbolic) {
     return DestroyFormat::NonTrivial;
   }
@@ -694,9 +690,8 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
           *witness_prep);
     }
     case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-      // A native custom-layout type is the payload region of a
-      // payload-carrying choice, whose fields are restricted to trivially
-      // destructible payload tuples at completion time, or the object
+      // A native custom-layout type is the payload region of a choice, whose
+      // fields are the payloads of its alternatives, or the object
       // representation of a native `union`, whose fields are restricted to
       // trivially destructible and copyable types; mirror the struct handling
       // over the overlapping fields. (C++ imported classes don't get here:
@@ -1232,6 +1227,42 @@ static auto HasUserCopyImplForAggregates(Context& context, bool want_struct)
   return false;
 }
 
+auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
+                           CoreIdentifier interface_name, SemIR::TypeId type_id)
+    -> SemIR::InstBlockIdOrError {
+  auto interface_id = GetCoreInterfaceId(context, loc_id, interface_name);
+  if (!interface_id.has_value()) {
+    return SemIR::InstBlockId::None;
+  }
+  return LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+}
+
+// Returns whether the concrete type `type_id` implements a `Core` interface
+// with an `impl` declared outside package `Core`.
+static auto HasImplOutsideCore(Context& context, SemIR::LocId loc_id,
+                               CoreIdentifier interface_name,
+                               SemIR::TypeId type_id) -> bool {
+  auto witnesses_id =
+      LookupCoreImplWitness(context, loc_id, interface_name, type_id);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return false;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(
+          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
+  if (!witness) {
+    return false;
+  }
+  auto impl_id = context.insts()
+                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
+                     .impl_id;
+  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+}
+
 auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool {
   if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id)) {
@@ -1257,40 +1288,50 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
           context, context.types().Is<SemIR::StructType>(type_id))) {
     return false;
   }
-  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
-  if (!copy_id.has_value()) {
-    return false;
+  if (is_concrete) {
+    return HasImplOutsideCore(context, loc_id, CoreIdentifier::Copy, type_id);
   }
-  auto witnesses_id = LookupImplWitness(
-      context, loc_id, context.types().GetConstantId(type_id),
-      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
-          .AsConstantId(),
-      /*diagnose=*/false);
-  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return false;
+  auto witnesses_id =
+      LookupCoreImplWitness(context, loc_id, CoreIdentifier::Copy, type_id);
+  return witnesses_id.has_value() && !witnesses_id.has_error_value();
+}
+
+// Returns the types of the parts of all payloads that the `choice`
+// `class_type` copies and destroys. The tuple that holds the parts of one
+// payload is no object of the program, so nothing may ask about an `impl` for
+// it.
+//
+// TODO: Include those of a generic choice, whose constructors store the payload
+// as bytes.
+static auto GetOwnedPayloadTypes(Context& context, SemIR::ClassType class_type)
+    -> llvm::SmallVector<SemIR::TypeId> {
+  llvm::SmallVector<SemIR::TypeId> type_ids;
+  if (class_type.specific_id.has_value()) {
+    return type_ids;
   }
-  if (!is_concrete) {
-    return true;
+  auto type_id = context.classes().Get(class_type.class_id).self_type_id;
+  for (const auto& alternative :
+       context.classes().Get(class_type.class_id).choice_alternatives) {
+    if (auto info = GetChoicePayloadInfo(context, type_id,
+                                         alternative.payload_field_index)) {
+      AddPartsOfAggregate(context, info->payload_tuple_type_id, type_ids);
+    }
   }
-  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
-      context.constant_values().GetConstantInstId(
-          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
-  if (!witness) {
-    return false;
-  }
-  auto impl_id = context.insts()
-                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
-                     .impl_id;
-  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+  return type_ids;
 }
 
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId type_id) -> bool {
+                         SemIR::TypeId type_id,
+                         llvm::SmallVectorImpl<SemIR::TypeId>* unchecked)
+    -> bool {
   llvm::SmallVector<SemIR::ClassType> classes;
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
     if (AddPartsOfAggregate(context, current_id, worklist)) {
+      if (unchecked) {
+        unchecked->push_back(current_id);
+      }
       continue;
     }
     auto inst = context.types().GetAsInst(current_id);
@@ -1312,6 +1353,9 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
       if (!cpp_type.isTriviallyCopyableType(ast_context)) {
         return false;
       }
+      if (unchecked) {
+        unchecked->push_back(current_id);
+      }
       continue;
     }
 
@@ -1320,9 +1364,9 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
       return false;
     }
     classes.push_back(*class_type);
-    // The payload of a choice is copied as bytes and not destroyed, whatever
-    // its type is.
-    if (!class_info.is_choice) {
+    if (class_info.is_choice) {
+      llvm::append_range(worklist, GetOwnedPayloadTypes(context, *class_type));
+    } else {
       worklist.push_back(object_repr_id);
     }
   }
@@ -1335,6 +1379,21 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
     return (!context.types().Is<SemIR::ArrayType>(object_repr_id) &&
             IsDestroyedByImpl(context, loc_id, class_type)) ||
            IsCopiedByUserImpl(context, loc_id, class_type);
+  });
+}
+
+auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
+                            SemIR::ClassType class_type) -> bool {
+  llvm::SmallVector<SemIR::TypeId> unchecked;
+  for (auto type_id : GetOwnedPayloadTypes(context, class_type)) {
+    if (!IsTriviallyCopyable(context, loc_id, type_id, &unchecked)) {
+      return false;
+    }
+  }
+  return llvm::none_of(unchecked, [&](SemIR::TypeId type_id) {
+    return HasImplOutsideCore(context, loc_id, CoreIdentifier::Copy, type_id) ||
+           HasImplOutsideCore(context, loc_id, CoreIdentifier::DestroyImpl,
+                              type_id);
   });
 }
 
@@ -1430,6 +1489,90 @@ static auto DestroyStructFields(
   }
 }
 
+// Calls `emit_arm` for each alternative of the `choice` `class_type`, in a
+// block that runs if `choice_id` holds that alternative. An arm that returns
+// leaves the rest to the others.
+static auto EmitChoiceArms(
+    Context& context, SemIR::LocId loc_id, SemIR::InstId choice_id,
+    SemIR::ClassType class_type,
+    llvm::function_ref<auto(const SemIR::ChoiceAlternative&)->void> emit_arm)
+    -> void {
+  // Copied, since an arm can add classes.
+  auto alternatives =
+      context.classes().Get(class_type.class_id).choice_alternatives;
+  auto discriminant_type_id = GetChoiceDiscriminantType(
+      context, context.insts().Get(choice_id).type_id());
+  for (const auto& alternative : llvm::ArrayRef(alternatives).drop_back()) {
+    auto cond_id = EmitChoiceDiscriminantTest(
+        context, loc_id, choice_id, *discriminant_type_id, alternative.index);
+    auto arm_block_id = context.inst_blocks().AddPlaceholder();
+    auto next_block_id = context.inst_blocks().AddPlaceholder();
+    AddInst<SemIR::BranchIf>(context, loc_id,
+                             {.target_id = arm_block_id, .cond_id = cond_id});
+    AddInst<SemIR::Branch>(context, loc_id, {.target_id = next_block_id});
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(arm_block_id);
+    context.region_stack().AddToRegion(arm_block_id, loc_id);
+    emit_arm(alternative);
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(next_block_id);
+    context.region_stack().AddToRegion(next_block_id, loc_id);
+  }
+  emit_arm(alternatives.back());
+}
+
+// Returns the parts of the payload of an alternative of the `choice` `self_id`.
+static auto EmitChoicePayloadPartAccesses(
+    Context& context, SemIR::LocId loc_id, SemIR::InstId self_id,
+    const SemIR::ChoiceAlternative& alternative)
+    -> llvm::SmallVector<SemIR::InstId> {
+  auto payload_id = EmitChoicePayloadFieldAccess(
+      context, loc_id, self_id, alternative.payload_field_index);
+  llvm::SmallVector<SemIR::TypeId> type_ids;
+  AddPartsOfAggregate(context, context.insts().Get(payload_id).type_id(),
+                      type_ids);
+  llvm::SmallVector<SemIR::InstId> part_ids;
+  for (auto [i, type_id] : llvm::enumerate(type_ids)) {
+    part_ids.push_back(
+        AddInst<SemIR::TupleAccess>(context, loc_id,
+                                    {.type_id = type_id,
+                                     .tuple_id = payload_id,
+                                     .index = SemIR::ElementIndex(i)}));
+  }
+  return part_ids;
+}
+
+// Destroys the payload of the current alternative of the `choice` `self_id`.
+// Each arm but the last returns from the function.
+static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
+                                 SemIR::InstId self_id,
+                                 SemIR::ClassType class_type) -> void {
+  if (HasOnlyTrivialPayloads(context, loc_id, class_type)) {
+    return;
+  }
+  const auto& last =
+      context.classes().Get(class_type.class_id).choice_alternatives.back();
+  auto last_index = last.index;
+  EmitChoiceArms(context, loc_id, self_id, class_type,
+                 [&](const SemIR::ChoiceAlternative& alternative) {
+                   if (alternative.payload_field_index >= 0) {
+                     auto part_ids = EmitChoicePayloadPartAccesses(
+                         context, loc_id, self_id, alternative);
+                     for (auto part_id : llvm::reverse(part_ids)) {
+                       auto call_id = BuildSelfDestructCall(context, part_id);
+                       if (call_id.has_value()) {
+                         DiscardExpr(context, call_id);
+                       }
+                     }
+                   }
+                   if (alternative.index != last_index) {
+                     BuildReturnWithNoExpr(context, loc_id);
+                   }
+                 });
+}
+
 // Returns the body for `SubobjectDestroy.Op`.
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
@@ -1443,10 +1586,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
       case CARBON_KIND(SemIR::ClassType class_type): {
         const auto& class_info = context.classes().Get(class_type.class_id);
         if (class_info.is_choice) {
-          // A choice's repr fields (`ChoiceDiscriminant`, `ChoicePayload`) are
-          // not scope members, so the field walk below cannot name them;
-          // payload destructors do not run, as a placeholder. TODO:
-          // choice-payload destroy synthesis.
+          DestroyChoicePayload(context, loc_id, callee_self_param_id,
+                               class_type);
           return;
         }
         // An adapter is destroyed as its adapted type, by that type's
@@ -1497,10 +1638,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
       case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
         // A native custom-layout type is a choice payload region or a union
         // representation. A union's fields are trivially destructible
-        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload's
-        // types pass the payload allowlist (`IsInSliceChoicePayloadType`).
-        // Nothing runs for either, as a placeholder. TODO: choice-payload
-        // destroy synthesis.
+        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload
+        // is destroyed by `DestroyChoicePayload`, which knows the alternative.
         (void)custom_layout_type;
         return;
       }
@@ -1953,6 +2092,69 @@ static auto TryGetQuerySelfClass(Context& context,
   return &context.classes().Get(class_type->class_id);
 }
 
+// Returns the function `Core.Copy.Op` of `self_type_id`, whose body
+// `build_body` adds for the parameter `self` that it is given.
+static auto MakeCopyOpFunction(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
+    SemIR::InterfaceId interface_id,
+    llvm::function_ref<auto(SemIR::InstId)->void> build_body) -> SemIR::InstId;
+
+// Adds a struct literal that is not in the source, where it has a parse node of
+// its own.
+static auto AddGeneratedStructLiteral(Context& context, SemIR::LocId loc_id,
+                                      SemIR::TypeId type_id,
+                                      llvm::ArrayRef<SemIR::InstId> element_ids)
+    -> SemIR::InstId {
+  return AddInst(
+      context,
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
+          SemIR::StructLiteral{
+              .type_id = type_id,
+              .elements_id = context.inst_blocks().Add(element_ids)}));
+}
+
+// Returns a copy of the `choice` `self_id`. If its alternative has a payload,
+// that is a call of the alternative's constructor, which copies each part.
+// Otherwise it is only the discriminant.
+static auto CopyChoice(Context& context, SemIR::LocId loc_id,
+                       SemIR::InstId self_id, SemIR::ClassType class_type)
+    -> void {
+  auto self_type_id = context.insts().Get(self_id).type_id();
+  EmitChoiceArms(
+      context, loc_id, self_id, class_type,
+      [&](const SemIR::ChoiceAlternative& alternative) {
+        if (alternative.payload_field_index < 0) {
+          auto discriminant_type_id =
+              *GetChoiceDiscriminantType(context, self_type_id);
+          auto fields_id = context.struct_type_fields().AddCanonical(
+              {{.name_id = SemIR::NameId::ChoiceDiscriminant,
+                .type_inst_id =
+                    context.types().GetTypeInstId(discriminant_type_id)}});
+          auto discriminant_id = AddInst<SemIR::ClassElementAccess>(
+              context, loc_id,
+              {.type_id = discriminant_type_id,
+               .base_id = self_id,
+               .index = SemIR::ElementIndex(0)});
+          BuildReturnWithExpr(
+              context, loc_id,
+              AddGeneratedStructLiteral(context, loc_id,
+                                        GetStructType(context, fields_id),
+                                        {discriminant_id}));
+          return;
+        }
+
+        auto args = EmitChoicePayloadPartAccesses(context, loc_id, self_id,
+                                                  alternative);
+        auto constructor_id = PerformMemberAccess(
+            context, loc_id, context.types().GetTypeInstId(self_type_id),
+            alternative.name_id);
+        BuildReturnWithExpr(context, loc_id,
+                            PerformCall(context, loc_id, constructor_id, args,
+                                        /*is_desugared=*/true));
+      });
+}
+
 // Returns the custom witness to use for copying a choice type or a native
 // `union`, or nullopt for every other self so that classes, tuples, and
 // primitives keep their existing behavior. See `LookupCustomWitness`. Mirrors
@@ -1970,18 +2172,12 @@ static auto TryGetQuerySelfClass(Context& context,
 // precedes candidate-impl iteration for a union self), because a union is
 // always copied as bytes.
 //
-// Every definable choice's payload passes the payload check
-// (`IsInSliceChoicePayloadType`, type.cpp): looked at through any adapters, it
-// is an integer, float, bool or pointer type, the empty tuple, or `Optional` of
-// a pointer. Anything else is rejected
-// (check/testdata/choice/fail_todo_nontrivial_payload.carbon), and the same
-// allowlist is enforced per specific at monomorphization, so a choice self is
-// answered with a primitive-copy witness, the sanctioned C++-enum pattern
-// (cpp/impl_lookup.cpp `BuildCopyWitness`: "it's an enum ... Perform a
-// primitive copy"). The check queries no impl, so a `Core.Copy` impl that a
-// payload adapter declares is not consulted. Classes stay fenced behind the
-// `is_choice` predicate: upstream is undecided on class copyability
-// (check/testdata/var/fail_not_copyable.carbon).
+// A choice whose payloads are all trivially copyable is copied as bytes as
+// well, like a C++ enum. Any other choice gets an `Op` that copies the payload
+// of its alternative (docs/design/ownership.md, rule 7). A choice is only
+// definable if its payloads can be copied (`CanCopyAndDestroy`,
+// handle_choice.cpp), and a generic one only has payloads that
+// `IsInSliceChoicePayloadType` accepts.
 //
 // For a choice self this witness is the least specific candidate
 // (`IsFallbackCustomWitness`): impl lookup tries the candidate `impl`s first,
@@ -1990,11 +2186,6 @@ static auto TryGetQuerySelfClass(Context& context,
 // check/testdata/choice/alternative_copy.carbon. For a native union this
 // witness still precedes the candidates, since a union is always copied as
 // bytes.
-//
-// The triviality argument — concrete and symbolic alike — is valid exactly
-// while the payload check holds. When the check admits more payload types, or a
-// payload adapter's own `Core.Copy` impl must be honored, this must become a
-// real per-payload Copy walk, like destroy's field walk.
 static auto LookupChoiceCopyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
@@ -2022,6 +2213,23 @@ static auto LookupChoiceCopyWitness(
     return SemIR::InstId::None;
   }
 
+  if (class_info.is_choice) {
+    auto class_type = context.insts().GetAs<SemIR::ClassType>(
+        context.constant_values().GetInstId(
+            GetCanonicalFacet(context.sem_ir(), query_self_const_id)));
+    if (!HasOnlyTrivialPayloads(context, loc_id, class_type)) {
+      auto op_id = MakeCopyOpFunction(
+          context, loc_id,
+          GetFacetAccessType(context, context.constant_values().GetInstId(
+                                          query_self_const_id)),
+          query_specific_interface.interface_id, [&](SemIR::InstId self_id) {
+            CopyChoice(context, loc_id, self_id, class_type);
+          });
+      return BuildCustomWitness(context, loc_id, query_self_const_id,
+                                query_specific_interface, {op_id});
+    }
+  }
+
   // The generated `Op` is canonicalized per (interface, self) by
   // `MakeBuiltinOperatorFunction` (upstream #7729), so no mangling-hint scope
   // is passed any more.
@@ -2029,15 +2237,10 @@ static auto LookupChoiceCopyWitness(
                                    query_specific_interface);
 }
 
-// Makes the `Copy.Op` function for a struct type, whose body is
-// `return {.a = self.a.(Core.Copy.Op)(), ...};`: each field is copied by its
-// own type's `Core.Copy` impl, in field order, and initializes its field of
-// the return in place. A field of struct or tuple type is copied by that
-// type's own `Core.Copy`, so a user's `impl` for it is used.
-static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
-                                     SemIR::TypeId self_type_id,
-                                     SemIR::InterfaceId interface_id)
-    -> SemIR::InstId {
+static auto MakeCopyOpFunction(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
+    SemIR::InterfaceId interface_id,
+    llvm::function_ref<auto(SemIR::InstId)->void> build_body) -> SemIR::InstId {
   auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
   const auto& interface = context.interfaces().Get(interface_id);
   auto specific_interface = MakeCoreSpecificInterface(
@@ -2074,6 +2277,20 @@ static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
       context.inst_blocks().Get(function.call_params_id).front();
   context.inst_block_stack().Push();
   StartFunctionDefinition(context, decl_id, function_id);
+  build_body(self_param_id);
+  FinishFunctionDefinition(context, function_id);
+  context.inst_block_stack().Pop();
+  return decl_id;
+}
+
+// Builds the body of `Copy.Op` for a struct type:
+// `return {.a = self.a.(Core.Copy.Op)(), ...};`: each field is copied by its
+// own type's `Core.Copy` impl, in field order, and initializes its field of
+// the return in place. A field of struct or tuple type is copied by that
+// type's own `Core.Copy`, so a user's `impl` for it is used.
+static auto CopyStruct(Context& context, SemIR::LocId loc_id,
+                       SemIR::InstId self_param_id, SemIR::TypeId self_type_id)
+    -> void {
   auto fields_id =
       context.types().GetAs<SemIR::StructType>(self_type_id).fields_id;
   llvm::SmallVector<SemIR::InstId> copy_ids;
@@ -2087,18 +2304,9 @@ static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
     copy_ids.push_back(BuildUnaryOperator(
         context, loc_id, {.interface_name = CoreIdentifier::Copy}, field_id));
   }
-  // A struct literal has a parse node of its own; this one is generated.
-  auto copy_id = AddInst(
-      context,
-      SemIR::LocIdAndInst::RuntimeVerified(
-          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
-          SemIR::StructLiteral{
-              .type_id = self_type_id,
-              .elements_id = context.inst_blocks().Add(copy_ids)}));
+  auto copy_id =
+      AddGeneratedStructLiteral(context, loc_id, self_type_id, copy_ids);
   BuildReturnWithExpr(context, loc_id, copy_id);
-  FinishFunctionDefinition(context, function_id);
-  context.inst_block_stack().Pop();
-  return decl_id;
 }
 
 // Returns the custom witness that a struct type implements `Core.Copy`, or
@@ -2144,8 +2352,11 @@ static auto LookupStructCopyWitness(
 
   auto self_type_id = GetFacetAccessType(
       context, context.constant_values().GetInstId(query_self_const_id));
-  auto op_id = MakeStructCopyOpFunction(context, loc_id, self_type_id,
-                                        query_specific_interface.interface_id);
+  auto op_id = MakeCopyOpFunction(
+      context, loc_id, self_type_id, query_specific_interface.interface_id,
+      [&](SemIR::InstId self_id) {
+        CopyStruct(context, loc_id, self_id, self_type_id);
+      });
   return BuildCustomWitness(context, loc_id, query_self_const_id,
                             query_specific_interface, {op_id});
 }

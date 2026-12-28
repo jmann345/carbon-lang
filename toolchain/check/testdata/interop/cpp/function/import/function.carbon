@@ -156,6 +156,24 @@ fn F() {
   //@dump-sem-ir-end
 }
 
+// --- fail_todo_ellipsis_argument.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "variadic.h";
+
+fn WithExtraArgument() {
+  // The second argument has no corresponding parameter in the signature.
+  // CHECK:STDERR:        ╭─┤ fail_todo_ellipsis_argument.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   Cpp.variadic_foo(8, 9);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: semantics TODO: `Unsupported: Variadic function`
+  // CHECK:STDERR:        ·                 ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.variadic_foo(8, 9);
+}
+
 // ============================================================================
 // Static
 // ============================================================================

@@ -175,9 +175,10 @@ fn F(b: bool) -> i32 {
 ```
 
 This is rejected with
-``missing `return` at end of function with declared return type``. In 0.1 the
-same rule also applies after a `match` that is exhaustive without a `default`
-arm (fork work item W-155).
+``missing `return` at end of function with declared return type``. An
+[exhaustive match](pattern_matching.md#refutability-overlap-usefulness-and-exhaustiveness)
+can end control flow without a `default` when every arm exits and the
+coverage proof holds throughout the tests.
 
 A block on its own is not accepted as a statement, although the grammar of
 proposal 162 includes it and the overview's second example uses it:

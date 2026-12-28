@@ -538,6 +538,17 @@ class Context {
     // unknowable, and exhaustiveness is not diagnosed on top of the arm's
     // own diagnostic.
     bool has_error_arm = false;
+    // The tests share a value independent of the original storage, so a
+    // failed guard cannot invalidate the results of earlier tests.
+    bool has_scrutinee_copy = false;
+    // A failed guard or expression pattern may change the scrutinee
+    // between tests, making static coverage insufficient for control flow.
+    bool may_invalidate_coverage = false;
+    // A real path reaches the end of at least one arm.
+    bool has_fallthrough_arm = false;
+    // Entry before binding the last case's pattern, if static coverage can
+    // justify entering it unconditionally.
+    SemIR::InstBlockId last_case_body_id = SemIR::InstBlockId::None;
   };
   auto match_statement_stack() -> llvm::SmallVector<MatchStatementContext>& {
     return match_statement_stack_;

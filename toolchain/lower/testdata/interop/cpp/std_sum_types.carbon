@@ -219,13 +219,13 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %.loc11_16.4 = load i8, ptr %.loc11_16.3.discriminant, align 1, !dbg !37
 // CHECK:STDOUT:   %.loc11_16.43 = trunc i8 %.loc11_16.4 to i1, !dbg !37
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc11 = icmp eq i1 true, %.loc11_16.43, !dbg !37
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.done, !dbg !37
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.case.else.loc11, !dbg !37
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc8
+// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc11, %match.case.else.loc8
 // CHECK:STDOUT:   ret i32 -1, !dbg !38
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc8
-// CHECK:STDOUT:   ret i32 -2, !dbg !40
+// CHECK:STDOUT: match.case.else.loc11:                            ; preds = %match.case.else.loc8
+// CHECK:STDOUT:   br label %match.case.then.loc11, !dbg !39
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -235,10 +235,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !63
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !62
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %call = invoke i64 @_Z12MakeOptionali(i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -284,16 +284,16 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !72
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !72
-// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !66, !nonnull !73, !align !74
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !65, !nonnull !72, !align !73
 // CHECK:STDOUT:   %call = invoke noundef zeroext i1 @_ZNKSt3__18optionalIiE9has_valueEv(ptr noundef nonnull align 4 dereferenceable(5) %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
-// CHECK:STDOUT:   store i8 %storedv, ptr %0, align 1, !tbaa !75
+// CHECK:STDOUT:   store i8 %storedv, ptr %0, align 1, !tbaa !74
 // CHECK:STDOUT:   br label %try.cont
 // CHECK:STDOUT:
 // CHECK:STDOUT: lpad:                                             ; preds = %entry
@@ -332,8 +332,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !66, !nonnull !73, !align !74
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !65, !nonnull !72, !align !73
 // CHECK:STDOUT:   %call = invoke noundef nonnull align 4 dereferenceable(4) ptr @_ZNKSt3__18optionalIiE5valueEv(ptr noundef nonnull align 4 dereferenceable(5) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -371,37 +371,37 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CG.Main(i32 %n) #0 !dbg !42 {
+// CHECK:STDOUT: define i32 @_CG.Main(i32 %n) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_57.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !48
-// CHECK:STDOUT:   %.loc19_57.4.temp = alloca [8 x i8], align 4, !dbg !48
+// CHECK:STDOUT:   %.loc19_57.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !47
+// CHECK:STDOUT:   %.loc19_57.4.temp = alloca [8 x i8], align 4, !dbg !47
 // CHECK:STDOUT:   %args.var = alloca i32, align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_57.1.temp), !dbg !48
-// CHECK:STDOUT:   call void @_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70(ptr %.loc19_57.1.temp, i32 %n), !dbg !48
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_57.4.temp), !dbg !48
-// CHECK:STDOUT:   call void @_ZNSt3__18optionalIiEC1Ev.carbon_thunk.(ptr %.loc19_57.4.temp), !dbg !48
-// CHECK:STDOUT:   %.loc19_57.9.discriminant = getelementptr inbounds nuw i8, ptr %.loc19_57.1.temp, i64 0, !dbg !48
-// CHECK:STDOUT:   %.loc19_57.10 = load i8, ptr %.loc19_57.9.discriminant, align 1, !dbg !48
-// CHECK:STDOUT:   %.loc19_57.101 = trunc i8 %.loc19_57.10 to i1, !dbg !48
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc19_57.101, !dbg !48
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc19_57.1, label %.loc19_57.2, !dbg !48
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_57.1.temp), !dbg !47
+// CHECK:STDOUT:   call void @_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70(ptr %.loc19_57.1.temp, i32 %n), !dbg !47
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_57.4.temp), !dbg !47
+// CHECK:STDOUT:   call void @_ZNSt3__18optionalIiEC1Ev.carbon_thunk.(ptr %.loc19_57.4.temp), !dbg !47
+// CHECK:STDOUT:   %.loc19_57.9.discriminant = getelementptr inbounds nuw i8, ptr %.loc19_57.1.temp, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc19_57.10 = load i8, ptr %.loc19_57.9.discriminant, align 1, !dbg !47
+// CHECK:STDOUT:   %.loc19_57.101 = trunc i8 %.loc19_57.10 to i1, !dbg !47
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc19_57.101, !dbg !47
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc19_57.1, label %.loc19_57.2, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_57.1:                                      ; preds = %entry
-// CHECK:STDOUT:   %.loc19_57.13.payload = getelementptr inbounds nuw i8, ptr %.loc19_57.1.temp, i64 4, !dbg !48
-// CHECK:STDOUT:   %.loc19_57.14.Some = getelementptr inbounds nuw i8, ptr %.loc19_57.13.payload, i64 0, !dbg !48
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_57.14.Some, i64 0, !dbg !48
-// CHECK:STDOUT:   %.loc19_57.15 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !48
+// CHECK:STDOUT:   %.loc19_57.13.payload = getelementptr inbounds nuw i8, ptr %.loc19_57.1.temp, i64 4, !dbg !47
+// CHECK:STDOUT:   %.loc19_57.14.Some = getelementptr inbounds nuw i8, ptr %.loc19_57.13.payload, i64 0, !dbg !47
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_57.14.Some, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc19_57.15 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !47
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %args.var)
 // CHECK:STDOUT:   store i32 %.loc19_57.15, ptr %args.var, align 4
-// CHECK:STDOUT:   %emplace__carbon_thunk.call = call ptr @_ZNSt3__18optionalIiE7emplaceIJiEEERiDpOT_.carbon_thunk._v(ptr %.loc19_57.4.temp, ptr %args.var), !dbg !48
-// CHECK:STDOUT:   br label %.loc19_57.3, !dbg !48
+// CHECK:STDOUT:   %emplace__carbon_thunk.call = call ptr @_ZNSt3__18optionalIiE7emplaceIJiEEERiDpOT_.carbon_thunk._v(ptr %.loc19_57.4.temp, ptr %args.var), !dbg !47
+// CHECK:STDOUT:   br label %.loc19_57.3, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_57.2:                                      ; preds = %entry
-// CHECK:STDOUT:   br label %.loc19_57.3, !dbg !48
+// CHECK:STDOUT:   br label %.loc19_57.3, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_57.3:                                      ; preds = %.loc19_57.2, %.loc19_57.1
-// CHECK:STDOUT:   %Take__carbon_thunk.call = call i32 @_Z4TakeNSt3__18optionalIiEE.carbon_thunk._(ptr %.loc19_57.4.temp), !dbg !49
-// CHECK:STDOUT:   ret i32 %Take__carbon_thunk.call, !dbg !50
+// CHECK:STDOUT:   %Take__carbon_thunk.call = call i32 @_Z4TakeNSt3__18optionalIiEE.carbon_thunk._(ptr %.loc19_57.4.temp), !dbg !48
+// CHECK:STDOUT:   ret i32 %Take__carbon_thunk.call, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -411,9 +411,9 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.std::__1::optional", align 4
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %o, ptr %o.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   %0 = load ptr, ptr %o.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %0, i64 8, i1 false), !tbaa.struct !77
+// CHECK:STDOUT:   store ptr %o, ptr %o.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %0 = load ptr, ptr %o.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %0, i64 8, i1 false), !tbaa.struct !76
 // CHECK:STDOUT:   %1 = load i64, ptr %agg.tmp, align 4
 // CHECK:STDOUT:   %call = invoke noundef i32 @_Z4TakeNSt3__18optionalIiEE(i64 %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
@@ -457,8 +457,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !66
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   invoke void @_ZNSt3__18optionalIiEC2Ev(ptr noundef nonnull align 4 dereferenceable(5) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -502,10 +502,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !79
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !66, !nonnull !73, !align !74
-// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !78
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !65, !nonnull !72, !align !73
+// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   %call = invoke noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__18optionalIiE7emplaceIJiEEERiDpOT_(ptr noundef nonnull align 4 dereferenceable(5) %0, ptr noundef nonnull align 4 dereferenceable(4) %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -546,16 +546,16 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !55 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !57
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !57
-// CHECK:STDOUT:   %Some = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !57
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !58
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @StdOptional.val.5c3.anon, i64 8, i1 false), !dbg !57
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Some, align 4, !dbg !57
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Some, i64 0, !dbg !58
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !58
-// CHECK:STDOUT:   ret void, !dbg !57
+// CHECK:STDOUT: define linkonce_odr void @_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !54 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !56
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !56
+// CHECK:STDOUT:   %Some = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !56
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !57
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @StdOptional.val.5c3.anon, i64 8, i1 false), !dbg !56
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Some, align 4, !dbg !56
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Some, i64 0, !dbg !57
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !57
+// CHECK:STDOUT:   ret void, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -566,13 +566,13 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.std::__1::optional", align 4
 // CHECK:STDOUT:   %n.addr = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !63
-// CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !62
+// CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %cmp = icmp sgt i32 %0, 0
 // CHECK:STDOUT:   br i1 %cmp, label %if.then, label %if.end
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then:                                          ; preds = %entry
-// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   call void @_ZNSt3__18optionalIiEC2Ei(ptr noundef nonnull align 4 dereferenceable(5) %retval, i32 noundef %1)
 // CHECK:STDOUT:   br label %return
 // CHECK:STDOUT:
@@ -608,14 +608,14 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %value.addr = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   store i32 %value, ptr %value.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store i32 %value, ptr %value.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %value_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
-// CHECK:STDOUT:   %0 = load i32, ptr %value.addr, align 4, !tbaa !63
-// CHECK:STDOUT:   store i32 %0, ptr %value_, align 4, !tbaa !69
+// CHECK:STDOUT:   %0 = load i32, ptr %value.addr, align 4, !tbaa !62
+// CHECK:STDOUT:   store i32 %0, ptr %value_, align 4, !tbaa !68
 // CHECK:STDOUT:   %engaged_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
-// CHECK:STDOUT:   store i8 1, ptr %engaged_, align 4, !tbaa !70
+// CHECK:STDOUT:   store i8 1, ptr %engaged_, align 4, !tbaa !69
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -623,12 +623,12 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZNSt3__18optionalIiEC2Ev(ptr noundef nonnull align 4 dereferenceable(5) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %value_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
-// CHECK:STDOUT:   store i32 0, ptr %value_, align 4, !tbaa !69
+// CHECK:STDOUT:   store i32 0, ptr %value_, align 4, !tbaa !68
 // CHECK:STDOUT:   %engaged_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
-// CHECK:STDOUT:   store i8 0, ptr %engaged_, align 4, !tbaa !70
+// CHECK:STDOUT:   store i8 0, ptr %engaged_, align 4, !tbaa !69
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -636,10 +636,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef zeroext i1 @_ZNKSt3__18optionalIiE9has_valueEv(ptr noundef nonnull align 4 dereferenceable(5) %this) #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %engaged_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
-// CHECK:STDOUT:   %0 = load i8, ptr %engaged_, align 4, !tbaa !70, !range !76, !noundef !73
+// CHECK:STDOUT:   %0 = load i8, ptr %engaged_, align 4, !tbaa !69, !range !75, !noundef !72
 // CHECK:STDOUT:   %loadedv = trunc i8 %0 to i1
 // CHECK:STDOUT:   ret i1 %loadedv
 // CHECK:STDOUT: }
@@ -648,7 +648,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef nonnull align 4 dereferenceable(4) ptr @_ZNKSt3__18optionalIiE5valueEv(ptr noundef nonnull align 4 dereferenceable(5) %this) #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %value_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   ret ptr %value_
@@ -664,7 +664,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: cond.true:                                        ; preds = %entry
 // CHECK:STDOUT:   %call1 = call noundef nonnull align 4 dereferenceable(4) ptr @_ZNKSt3__18optionalIiE5valueEv(ptr noundef nonnull align 4 dereferenceable(5) %o)
-// CHECK:STDOUT:   %0 = load i32, ptr %call1, align 4, !tbaa !63
+// CHECK:STDOUT:   %0 = load i32, ptr %call1, align 4, !tbaa !62
 // CHECK:STDOUT:   br label %cond.end
 // CHECK:STDOUT:
 // CHECK:STDOUT: cond.false:                                       ; preds = %entry
@@ -680,15 +680,15 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !66
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !79, !nonnull !73, !align !74
-// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !63
+// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !78, !nonnull !72, !align !73
+// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !62
 // CHECK:STDOUT:   %value_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
-// CHECK:STDOUT:   store i32 %1, ptr %value_, align 4, !tbaa !69
+// CHECK:STDOUT:   store i32 %1, ptr %value_, align 4, !tbaa !68
 // CHECK:STDOUT:   %engaged_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
-// CHECK:STDOUT:   store i8 1, ptr %engaged_, align 4, !tbaa !70
+// CHECK:STDOUT:   store i8 1, ptr %engaged_, align 4, !tbaa !69
 // CHECK:STDOUT:   %value_2 = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   ret ptr %value_2
 // CHECK:STDOUT: }
@@ -716,8 +716,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: attributes #9 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!80, !81, !82, !83, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!85}
+// CHECK:STDOUT: !llvm.module.flags = !{!79, !80, !81, !82, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!84}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -727,7 +727,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: !8 = !{!6, !6}
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
 // CHECK:STDOUT: !10 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 6, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !41)
+// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 6, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !40)
 // CHECK:STDOUT: !24 = !DILocalVariable(arg: 1, scope: !23, type: !6)
 // CHECK:STDOUT: !29 = !DILocation(line: 7, column: 10, scope: !23)
 // CHECK:STDOUT: !30 = !DILocation(line: 7, column: 9, scope: !23)
@@ -737,46 +737,46 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: !36 = !DILocation(line: 9, column: 7, scope: !23)
 // CHECK:STDOUT: !37 = !DILocation(line: 11, column: 5, scope: !23)
 // CHECK:STDOUT: !38 = !DILocation(line: 12, column: 7, scope: !23)
-// CHECK:STDOUT: !40 = !DILocation(line: 15, column: 3, scope: !23)
-// CHECK:STDOUT: !41 = !{!24}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
-// CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !6)
-// CHECK:STDOUT: !48 = !DILocation(line: 19, column: 19, scope: !42)
-// CHECK:STDOUT: !49 = !DILocation(line: 19, column: 10, scope: !42)
-// CHECK:STDOUT: !50 = !DILocation(line: 19, column: 3, scope: !42)
-// CHECK:STDOUT: !51 = !{!43}
-// CHECK:STDOUT: !54 = !DIFile(filename: "{{.*}}/prelude/types/cpp/sum.carbon", directory: "")
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70", scope: null, file: !54, line: 30, type: !32, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !59)
-// CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !6)
-// CHECK:STDOUT: !57 = !DILocation(line: 30, column: 1, scope: !55)
-// CHECK:STDOUT: !58 = !DILocation(line: 31, column: 17, scope: !55)
-// CHECK:STDOUT: !59 = !{!56}
-// CHECK:STDOUT: !60 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !61 = !{!"omnipotent char", !60, i64 0}
-// CHECK:STDOUT: !62 = !{!"int", !61, i64 0}
-// CHECK:STDOUT: !63 = !{!62, !62, i64 0}
-// CHECK:STDOUT: !64 = !{!"any pointer", !61, i64 0}
-// CHECK:STDOUT: !65 = !{!"p1 _ZTSNSt3__18optionalIiEE", !64, i64 0}
-// CHECK:STDOUT: !66 = !{!65, !65, i64 0}
-// CHECK:STDOUT: !67 = !{!"bool", !61, i64 0}
-// CHECK:STDOUT: !68 = !{!"_ZTSNSt3__18optionalIiEE", !62, i64 0, !67, i64 4}
-// CHECK:STDOUT: !69 = !{!68, !62, i64 0}
-// CHECK:STDOUT: !70 = !{!68, !67, i64 4}
-// CHECK:STDOUT: !71 = !{!"p1 bool", !64, i64 0}
-// CHECK:STDOUT: !72 = !{!71, !71, i64 0}
-// CHECK:STDOUT: !73 = !{}
-// CHECK:STDOUT: !74 = !{i64 4}
-// CHECK:STDOUT: !75 = !{!67, !67, i64 0}
-// CHECK:STDOUT: !76 = !{i8 0, i8 2}
-// CHECK:STDOUT: !77 = !{i64 0, i64 4, !63, i64 4, i64 1, !75}
-// CHECK:STDOUT: !78 = !{!"p1 int", !64, i64 0}
-// CHECK:STDOUT: !79 = !{!78, !78, i64 0}
-// CHECK:STDOUT: !80 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !81 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !82 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !83 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !84 = !{!"__libc_errno", !62, i64 0}
-// CHECK:STDOUT: !85 = !{!84, !62, i64 0}
+// CHECK:STDOUT: !39 = !DILocation(line: 7, column: 3, scope: !23)
+// CHECK:STDOUT: !40 = !{!24}
+// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !42 = !DILocalVariable(arg: 1, scope: !41, type: !6)
+// CHECK:STDOUT: !47 = !DILocation(line: 19, column: 19, scope: !41)
+// CHECK:STDOUT: !48 = !DILocation(line: 19, column: 10, scope: !41)
+// CHECK:STDOUT: !49 = !DILocation(line: 19, column: 3, scope: !41)
+// CHECK:STDOUT: !50 = !{!42}
+// CHECK:STDOUT: !53 = !DIFile(filename: "{{.*}}/prelude/types/cpp/sum.carbon", directory: "")
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70", scope: null, file: !53, line: 30, type: !32, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !58)
+// CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !6)
+// CHECK:STDOUT: !56 = !DILocation(line: 30, column: 1, scope: !54)
+// CHECK:STDOUT: !57 = !DILocation(line: 31, column: 17, scope: !54)
+// CHECK:STDOUT: !58 = !{!55}
+// CHECK:STDOUT: !59 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !60 = !{!"omnipotent char", !59, i64 0}
+// CHECK:STDOUT: !61 = !{!"int", !60, i64 0}
+// CHECK:STDOUT: !62 = !{!61, !61, i64 0}
+// CHECK:STDOUT: !63 = !{!"any pointer", !60, i64 0}
+// CHECK:STDOUT: !64 = !{!"p1 _ZTSNSt3__18optionalIiEE", !63, i64 0}
+// CHECK:STDOUT: !65 = !{!64, !64, i64 0}
+// CHECK:STDOUT: !66 = !{!"bool", !60, i64 0}
+// CHECK:STDOUT: !67 = !{!"_ZTSNSt3__18optionalIiEE", !61, i64 0, !66, i64 4}
+// CHECK:STDOUT: !68 = !{!67, !61, i64 0}
+// CHECK:STDOUT: !69 = !{!67, !66, i64 4}
+// CHECK:STDOUT: !70 = !{!"p1 bool", !63, i64 0}
+// CHECK:STDOUT: !71 = !{!70, !70, i64 0}
+// CHECK:STDOUT: !72 = !{}
+// CHECK:STDOUT: !73 = !{i64 4}
+// CHECK:STDOUT: !74 = !{!66, !66, i64 0}
+// CHECK:STDOUT: !75 = !{i8 0, i8 2}
+// CHECK:STDOUT: !76 = !{i64 0, i64 4, !62, i64 4, i64 1, !74}
+// CHECK:STDOUT: !77 = !{!"p1 int", !63, i64 0}
+// CHECK:STDOUT: !78 = !{!77, !77, i64 0}
+// CHECK:STDOUT: !79 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !80 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !81 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !82 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !83 = !{!"__libc_errno", !61, i64 0}
+// CHECK:STDOUT: !84 = !{!83, !61, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'variant.carbon'
@@ -818,59 +818,59 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: @.str.5 = private unnamed_addr constant [101 x i8] c"carbon: C++ exception escaped into Carbon through `std::variant<int, double>::emplace`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CH.Main(i32 %n) #0 !dbg !92 {
+// CHECK:STDOUT: define i32 @_CH.Main(i32 %n) #0 !dbg !91 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_25.1.temp = alloca [16 x i8], align 8, !dbg !98
-// CHECK:STDOUT:   %.loc7_26.1.temp = alloca <{ <{ i1, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !99
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_25.1.temp), !dbg !98
-// CHECK:STDOUT:   call void @_Z9IntOrHalfi.carbon_thunk._(i32 %n, ptr %.loc7_25.1.temp), !dbg !98
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_26.1.temp), !dbg !99
-// CHECK:STDOUT:   %index__carbon_thunk.call = call i64 @_ZNKSt3__17variantIJidEE5indexEv.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !99
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc7 = icmp eq i64 %index__carbon_thunk.call, 0, !dbg !99
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc7, label %.loc7_26.1, label %.loc7_26.2, !dbg !99
+// CHECK:STDOUT:   %.loc7_25.1.temp = alloca [16 x i8], align 8, !dbg !97
+// CHECK:STDOUT:   %.loc7_26.1.temp = alloca <{ <{ i1, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !98
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_25.1.temp), !dbg !97
+// CHECK:STDOUT:   call void @_Z9IntOrHalfi.carbon_thunk._(i32 %n, ptr %.loc7_25.1.temp), !dbg !97
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_26.1.temp), !dbg !98
+// CHECK:STDOUT:   %index__carbon_thunk.call = call i64 @_ZNKSt3__17variantIJidEE5indexEv.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !98
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc7 = icmp eq i64 %index__carbon_thunk.call, 0, !dbg !98
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc7, label %.loc7_26.1, label %.loc7_26.2, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc7_26.1:                                       ; preds = %entry
-// CHECK:STDOUT:   %get__carbon_thunk.call.loc7_26.1 = call ptr @_ZNSt3__13getILm0EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !99
-// CHECK:STDOUT:   %.loc7_26.16 = load i32, ptr %get__carbon_thunk.call.loc7_26.1, align 4, !dbg !99
-// CHECK:STDOUT:   call void @_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc7_26.1.temp, i32 %.loc7_26.16), !dbg !99
-// CHECK:STDOUT:   br label %.loc7_26.3, !dbg !99
+// CHECK:STDOUT:   %get__carbon_thunk.call.loc7_26.1 = call ptr @_ZNSt3__13getILm0EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !98
+// CHECK:STDOUT:   %.loc7_26.16 = load i32, ptr %get__carbon_thunk.call.loc7_26.1, align 4, !dbg !98
+// CHECK:STDOUT:   call void @_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc7_26.1.temp, i32 %.loc7_26.16), !dbg !98
+// CHECK:STDOUT:   br label %.loc7_26.3, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc7_26.2:                                       ; preds = %entry
-// CHECK:STDOUT:   %get__carbon_thunk.call.loc7_26.2 = call ptr @_ZNSt3__13getILm1EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !99
-// CHECK:STDOUT:   %.loc7_26.25 = load double, ptr %get__carbon_thunk.call.loc7_26.2, align 8, !dbg !99
-// CHECK:STDOUT:   call void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc7_26.1.temp, double %.loc7_26.25), !dbg !99
-// CHECK:STDOUT:   br label %.loc7_26.3, !dbg !99
+// CHECK:STDOUT:   %get__carbon_thunk.call.loc7_26.2 = call ptr @_ZNSt3__13getILm1EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE.carbon_thunk._(ptr %.loc7_25.1.temp), !dbg !98
+// CHECK:STDOUT:   %.loc7_26.25 = load double, ptr %get__carbon_thunk.call.loc7_26.2, align 8, !dbg !98
+// CHECK:STDOUT:   call void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc7_26.1.temp, double %.loc7_26.25), !dbg !98
+// CHECK:STDOUT:   br label %.loc7_26.3, !dbg !98
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc7_26.3:                                       ; preds = %.loc7_26.2, %.loc7_26.1
-// CHECK:STDOUT:   %.loc8_24.3.discriminant = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 0, !dbg !100
-// CHECK:STDOUT:   %.loc8_24.4 = load i8, ptr %.loc8_24.3.discriminant, align 1, !dbg !100
-// CHECK:STDOUT:   %.loc8_24.41 = trunc i8 %.loc8_24.4 to i1, !dbg !100
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc8 = icmp eq i1 false, %.loc8_24.41, !dbg !100
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc8, label %match.case.then.loc8, label %match.case.else.loc8, !dbg !100
+// CHECK:STDOUT:   %.loc8_24.3.discriminant = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 0, !dbg !99
+// CHECK:STDOUT:   %.loc8_24.4 = load i8, ptr %.loc8_24.3.discriminant, align 1, !dbg !99
+// CHECK:STDOUT:   %.loc8_24.41 = trunc i8 %.loc8_24.4 to i1, !dbg !99
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc8 = icmp eq i1 false, %.loc8_24.41, !dbg !99
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc8, label %match.case.then.loc8, label %match.case.else.loc8, !dbg !99
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc8:                             ; preds = %.loc7_26.3
-// CHECK:STDOUT:   %.loc8_24.7.payload = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 8, !dbg !100
-// CHECK:STDOUT:   %.loc8_24.8.Alt0 = getelementptr inbounds nuw i8, ptr %.loc8_24.7.payload, i64 0, !dbg !100
-// CHECK:STDOUT:   %tuple.elem0.loc8.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc8_24.8.Alt0, i64 0, !dbg !100
-// CHECK:STDOUT:   %.loc8_24.9 = load i32, ptr %tuple.elem0.loc8.tuple.elem, align 4, !dbg !100
-// CHECK:STDOUT:   ret i32 %.loc8_24.9, !dbg !103
+// CHECK:STDOUT:   %.loc8_24.7.payload = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 8, !dbg !99
+// CHECK:STDOUT:   %.loc8_24.8.Alt0 = getelementptr inbounds nuw i8, ptr %.loc8_24.7.payload, i64 0, !dbg !99
+// CHECK:STDOUT:   %tuple.elem0.loc8.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc8_24.8.Alt0, i64 0, !dbg !99
+// CHECK:STDOUT:   %.loc8_24.9 = load i32, ptr %tuple.elem0.loc8.tuple.elem, align 4, !dbg !99
+// CHECK:STDOUT:   ret i32 %.loc8_24.9, !dbg !102
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc8:                             ; preds = %.loc7_26.3
-// CHECK:STDOUT:   %.loc11_31.3.discriminant = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 0, !dbg !104
-// CHECK:STDOUT:   %.loc11_31.4 = load i8, ptr %.loc11_31.3.discriminant, align 1, !dbg !104
-// CHECK:STDOUT:   %.loc11_31.42 = trunc i8 %.loc11_31.4 to i1, !dbg !104
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc11 = icmp eq i1 true, %.loc11_31.42, !dbg !104
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.done, !dbg !104
+// CHECK:STDOUT:   %.loc11_31.3.discriminant = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 0, !dbg !103
+// CHECK:STDOUT:   %.loc11_31.4 = load i8, ptr %.loc11_31.3.discriminant, align 1, !dbg !103
+// CHECK:STDOUT:   %.loc11_31.42 = trunc i8 %.loc11_31.4 to i1, !dbg !103
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc11 = icmp eq i1 true, %.loc11_31.42, !dbg !103
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc11, label %match.case.then.loc11, label %match.case.else.loc11, !dbg !103
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc8
-// CHECK:STDOUT:   %.loc11_31.7.payload = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 8, !dbg !104
-// CHECK:STDOUT:   %.loc11_31.8.Alt1 = getelementptr inbounds nuw i8, ptr %.loc11_31.7.payload, i64 0, !dbg !104
-// CHECK:STDOUT:   %tuple.elem0.loc11.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc11_31.8.Alt1, i64 0, !dbg !104
-// CHECK:STDOUT:   %.loc11_31.9 = load double, ptr %tuple.elem0.loc11.tuple.elem, align 8, !dbg !104
-// CHECK:STDOUT:   ret i32 -1, !dbg !106
+// CHECK:STDOUT: match.case.then.loc11:                            ; preds = %match.case.else.loc11, %match.case.else.loc8
+// CHECK:STDOUT:   %.loc11_31.7.payload = getelementptr inbounds nuw i8, ptr %.loc7_26.1.temp, i64 8, !dbg !103
+// CHECK:STDOUT:   %.loc11_31.8.Alt1 = getelementptr inbounds nuw i8, ptr %.loc11_31.7.payload, i64 0, !dbg !103
+// CHECK:STDOUT:   %tuple.elem0.loc11.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc11_31.8.Alt1, i64 0, !dbg !103
+// CHECK:STDOUT:   %.loc11_31.9 = load double, ptr %tuple.elem0.loc11.tuple.elem, align 8, !dbg !103
+// CHECK:STDOUT:   ret i32 -1, !dbg !105
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc8
-// CHECK:STDOUT:   ret i32 -2, !dbg !108
+// CHECK:STDOUT: match.case.else.loc11:                            ; preds = %match.case.else.loc8
+// CHECK:STDOUT:   br label %match.case.then.loc11, !dbg !106
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -880,10 +880,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !63
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !62
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %call = invoke { i64, i64 } @_Z9IntOrHalfi(i32 noundef %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -932,8 +932,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !130, !nonnull !73, !align !138
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !128, !nonnull !72, !align !136
 // CHECK:STDOUT:   %call = invoke noundef i64 @_ZNKSt3__17variantIJidEE5indexEv(ptr noundef nonnull align 8 dereferenceable(16) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -976,8 +976,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %v.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   %call = invoke noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__13getILm0EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE(ptr noundef nonnull align 8 dereferenceable(16) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1020,8 +1020,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %v.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   %call = invoke noundef nonnull align 8 dereferenceable(8) ptr @_ZNSt3__13getILm1EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE(ptr noundef nonnull align 8 dereferenceable(16) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1059,45 +1059,45 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CK.Main(double %d) #0 !dbg !110 {
+// CHECK:STDOUT: define i32 @_CK.Main(double %d) #0 !dbg !108 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_69.1.temp = alloca <{ <{ i1, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.4.temp = alloca [16 x i8], align 8, !dbg !116
+// CHECK:STDOUT:   %.loc19_69.1.temp = alloca <{ <{ i1, [7 x i8] }>, [8 x i8] }>, align 8, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.4.temp = alloca [16 x i8], align 8, !dbg !114
 // CHECK:STDOUT:   %args.var.1 = alloca i32, align 4
 // CHECK:STDOUT:   %args.var.2 = alloca double, align 8
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_69.1.temp), !dbg !116
-// CHECK:STDOUT:   call void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc19_69.1.temp, double %d), !dbg !116
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_69.4.temp), !dbg !116
-// CHECK:STDOUT:   call void @_ZNSt3__17variantIJidEEC1Ev.carbon_thunk.(ptr %.loc19_69.4.temp), !dbg !116
-// CHECK:STDOUT:   %.loc19_69.9.discriminant = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 0, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.10 = load i8, ptr %.loc19_69.9.discriminant, align 1, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.101 = trunc i8 %.loc19_69.10 to i1, !dbg !116
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc19_69.101, !dbg !116
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc19_69.1, label %.loc19_69.2, !dbg !116
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_69.1.temp), !dbg !114
+// CHECK:STDOUT:   call void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr %.loc19_69.1.temp, double %d), !dbg !114
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_69.4.temp), !dbg !114
+// CHECK:STDOUT:   call void @_ZNSt3__17variantIJidEEC1Ev.carbon_thunk.(ptr %.loc19_69.4.temp), !dbg !114
+// CHECK:STDOUT:   %.loc19_69.9.discriminant = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 0, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.10 = load i8, ptr %.loc19_69.9.discriminant, align 1, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.101 = trunc i8 %.loc19_69.10 to i1, !dbg !114
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc19_69.101, !dbg !114
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc19_69.1, label %.loc19_69.2, !dbg !114
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_69.1:                                      ; preds = %entry
-// CHECK:STDOUT:   %.loc19_69.13.payload = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 8, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.14.Alt0 = getelementptr inbounds nuw i8, ptr %.loc19_69.13.payload, i64 0, !dbg !116
-// CHECK:STDOUT:   %tuple.elem0.loc19_69.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_69.14.Alt0, i64 0, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.15 = load i32, ptr %tuple.elem0.loc19_69.1.tuple.elem, align 4, !dbg !116
+// CHECK:STDOUT:   %.loc19_69.13.payload = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 8, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.14.Alt0 = getelementptr inbounds nuw i8, ptr %.loc19_69.13.payload, i64 0, !dbg !114
+// CHECK:STDOUT:   %tuple.elem0.loc19_69.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_69.14.Alt0, i64 0, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.15 = load i32, ptr %tuple.elem0.loc19_69.1.tuple.elem, align 4, !dbg !114
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %args.var.1)
 // CHECK:STDOUT:   store i32 %.loc19_69.15, ptr %args.var.1, align 4
-// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc19_69.1 = call ptr @_ZNSt3__17variantIJidEE7emplaceILm0EJiEEER19__type_pack_elementIXT_EJidEEDpOT0_.carbon_thunk._v(ptr %.loc19_69.4.temp, ptr %args.var.1), !dbg !116
-// CHECK:STDOUT:   br label %.loc19_69.3, !dbg !116
+// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc19_69.1 = call ptr @_ZNSt3__17variantIJidEE7emplaceILm0EJiEEER19__type_pack_elementIXT_EJidEEDpOT0_.carbon_thunk._v(ptr %.loc19_69.4.temp, ptr %args.var.1), !dbg !114
+// CHECK:STDOUT:   br label %.loc19_69.3, !dbg !114
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_69.2:                                      ; preds = %entry
-// CHECK:STDOUT:   %.loc19_69.19.payload = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 8, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.20.Alt1 = getelementptr inbounds nuw i8, ptr %.loc19_69.19.payload, i64 0, !dbg !116
-// CHECK:STDOUT:   %tuple.elem0.loc19_69.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_69.20.Alt1, i64 0, !dbg !116
-// CHECK:STDOUT:   %.loc19_69.21 = load double, ptr %tuple.elem0.loc19_69.2.tuple.elem, align 8, !dbg !116
+// CHECK:STDOUT:   %.loc19_69.19.payload = getelementptr inbounds nuw i8, ptr %.loc19_69.1.temp, i64 8, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.20.Alt1 = getelementptr inbounds nuw i8, ptr %.loc19_69.19.payload, i64 0, !dbg !114
+// CHECK:STDOUT:   %tuple.elem0.loc19_69.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_69.20.Alt1, i64 0, !dbg !114
+// CHECK:STDOUT:   %.loc19_69.21 = load double, ptr %tuple.elem0.loc19_69.2.tuple.elem, align 8, !dbg !114
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %args.var.2)
 // CHECK:STDOUT:   store double %.loc19_69.21, ptr %args.var.2, align 8
-// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc19_69.2 = call ptr @_ZNSt3__17variantIJidEE7emplaceILm1EJdEEER19__type_pack_elementIXT_EJidEEDpOT0_.carbon_thunk._v(ptr %.loc19_69.4.temp, ptr %args.var.2), !dbg !116
-// CHECK:STDOUT:   br label %.loc19_69.3, !dbg !116
+// CHECK:STDOUT:   %emplace__carbon_thunk.call.loc19_69.2 = call ptr @_ZNSt3__17variantIJidEE7emplaceILm1EJdEEER19__type_pack_elementIXT_EJidEEDpOT0_.carbon_thunk._v(ptr %.loc19_69.4.temp, ptr %args.var.2), !dbg !114
+// CHECK:STDOUT:   br label %.loc19_69.3, !dbg !114
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_69.3:                                      ; preds = %.loc19_69.2, %.loc19_69.1
-// CHECK:STDOUT:   %TakeVariant__carbon_thunk.call = call i32 @_Z11TakeVariantNSt3__17variantIJidEEE.carbon_thunk._(ptr %.loc19_69.4.temp), !dbg !117
-// CHECK:STDOUT:   ret i32 %TakeVariant__carbon_thunk.call, !dbg !118
+// CHECK:STDOUT:   %TakeVariant__carbon_thunk.call = call i32 @_Z11TakeVariantNSt3__17variantIJidEEE.carbon_thunk._(ptr %.loc19_69.4.temp), !dbg !115
+// CHECK:STDOUT:   ret i32 %TakeVariant__carbon_thunk.call, !dbg !116
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -1107,9 +1107,9 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.std::__1::variant", align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !141
+// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !139
 // CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %2 = load i64, ptr %1, align 8
 // CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 8
@@ -1156,8 +1156,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   invoke void @_ZNSt3__17variantIJidEEC2Ev(ptr noundef nonnull align 8 dereferenceable(16) %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1201,10 +1201,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !79
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !130, !nonnull !73, !align !138
-// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !78
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !128, !nonnull !72, !align !136
+// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   %call = invoke noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__17variantIJidEE7emplaceILm0EJiEEER19__type_pack_elementIXT_EJidEEDpOT0_(ptr noundef nonnull align 8 dereferenceable(16) %0, ptr noundef nonnull align 4 dereferenceable(4) %1)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -1246,10 +1246,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !137
-// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !130, !nonnull !73, !align !138
-// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !137
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !135
+// CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !128, !nonnull !72, !align !136
+// CHECK:STDOUT:   %1 = load ptr, ptr %args.addr, align 8, !tbaa !135
 // CHECK:STDOUT:   %call = call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSt3__17variantIJidEE7emplaceILm1EJdEEER19__type_pack_elementIXT_EJidEEDpOT0_(ptr noundef nonnull align 8 dereferenceable(16) %0, ptr noundef nonnull align 8 dereferenceable(8) %1)
 // CHECK:STDOUT:   ret ptr %call
 // CHECK:STDOUT: }
@@ -1258,29 +1258,29 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, i32 %_) #0 !dbg !120 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !122
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !122
-// CHECK:STDOUT:   %Alt0 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !122
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !123
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.317.anon, i64 16, i1 false), !dbg !122
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Alt0, align 4, !dbg !122
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt0, i64 0, !dbg !123
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !123
-// CHECK:STDOUT:   ret void, !dbg !122
+// CHECK:STDOUT: define linkonce_odr void @_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, i32 %_) #0 !dbg !118 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !120
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !120
+// CHECK:STDOUT:   %Alt0 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !120
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !121
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.317.anon, i64 16, i1 false), !dbg !120
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Alt0, align 4, !dbg !120
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt0, i64 0, !dbg !121
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !121
+// CHECK:STDOUT:   ret void, !dbg !120
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, double %_) #0 !dbg !125 {
-// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !127
-// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !127
-// CHECK:STDOUT:   %Alt1 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !127
-// CHECK:STDOUT:   %tuple.init = insertvalue { double } poison, double %_, 0, !dbg !127
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.898.anon, i64 16, i1 false), !dbg !127
-// CHECK:STDOUT:   store { double } %tuple.init, ptr %Alt1, align 8, !dbg !127
-// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt1, i64 0, !dbg !127
-// CHECK:STDOUT:   store double %_, ptr %tuple.elem, align 8, !dbg !127
-// CHECK:STDOUT:   ret void, !dbg !127
+// CHECK:STDOUT: define linkonce_odr void @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, double %_) #0 !dbg !123 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !125
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !125
+// CHECK:STDOUT:   %Alt1 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !125
+// CHECK:STDOUT:   %tuple.init = insertvalue { double } poison, double %_, 0, !dbg !125
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.898.anon, i64 16, i1 false), !dbg !125
+// CHECK:STDOUT:   store { double } %tuple.init, ptr %Alt1, align 8, !dbg !125
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt1, i64 0, !dbg !125
+// CHECK:STDOUT:   store double %_, ptr %tuple.elem, align 8, !dbg !125
+// CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -1292,9 +1292,9 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %retval = alloca %"class.std::__1::variant", align 8
 // CHECK:STDOUT:   %n.addr = alloca i32, align 4
 // CHECK:STDOUT:   %ref.tmp = alloca double, align 8
-// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   store i32 %n, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   call void @_ZNSt3__17variantIJidEEC2Ev(ptr noundef nonnull align 8 dereferenceable(16) %retval)
-// CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   %0 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %cmp = icmp sgt i32 %0, 0
 // CHECK:STDOUT:   br i1 %cmp, label %if.then, label %if.else
 // CHECK:STDOUT:
@@ -1304,10 +1304,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
-// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !63
+// CHECK:STDOUT:   %1 = load i32, ptr %n.addr, align 4, !tbaa !62
 // CHECK:STDOUT:   %conv = sitofp i32 %1 to double
 // CHECK:STDOUT:   %mul = fmul double %conv, 5.000000e-01
-// CHECK:STDOUT:   store double %mul, ptr %ref.tmp, align 8, !tbaa !134
+// CHECK:STDOUT:   store double %mul, ptr %ref.tmp, align 8, !tbaa !132
 // CHECK:STDOUT:   %call1 = call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSt3__17variantIJidEE7emplaceILm1EJdEEER19__type_pack_elementIXT_EJidEEDpOT0_(ptr noundef nonnull align 8 dereferenceable(16) %retval, ptr noundef nonnull align 8 dereferenceable(8) %ref.tmp)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   br label %if.end
@@ -1339,10 +1339,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZNSt3__17variantIJidEEC2Ev(ptr noundef nonnull align 8 dereferenceable(16) %this) unnamed_addr #6 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   %call = call noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__17variantIJidEE7emplaceILm0EJEEER19__type_pack_elementIXT_EJidEEDpOT0_(ptr noundef nonnull align 8 dereferenceable(16) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -1353,20 +1353,20 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %p = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p)
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
-// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !79, !nonnull !73, !align !74
-// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !63
-// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   store i32 %1, ptr %2, align 4, !tbaa !63
-// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !78, !nonnull !72, !align !73
+// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !62
+// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   store i32 %1, ptr %2, align 4, !tbaa !62
+// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %p)
 // CHECK:STDOUT:   ret ptr %3
 // CHECK:STDOUT: }
@@ -1377,20 +1377,20 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %p = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !137
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !135
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   store i64 1, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   store i64 1, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p)
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
-// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !137
-// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !137, !nonnull !73, !align !138
-// CHECK:STDOUT:   %1 = load double, ptr %0, align 8, !tbaa !134
-// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !137
-// CHECK:STDOUT:   store double %1, ptr %2, align 8, !tbaa !134
-// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !137
+// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !135
+// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !135, !nonnull !72, !align !136
+// CHECK:STDOUT:   %1 = load double, ptr %0, align 8, !tbaa !132
+// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !135
+// CHECK:STDOUT:   store double %1, ptr %2, align 8, !tbaa !132
+// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !135
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %p)
 // CHECK:STDOUT:   ret ptr %3
 // CHECK:STDOUT: }
@@ -1403,17 +1403,17 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %p = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p)
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
-// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   %0 = load ptr, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   store i32 0, ptr %0, align 4, !tbaa !63
-// CHECK:STDOUT:   %1 = load ptr, ptr %p, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   %0 = load ptr, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   store i32 0, ptr %0, align 4, !tbaa !62
+// CHECK:STDOUT:   %1 = load ptr, ptr %p, align 8, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %p)
 // CHECK:STDOUT:   ret ptr %1
 // CHECK:STDOUT: }
@@ -1422,10 +1422,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i64 @_ZNKSt3__17variantIJidEE5indexEv(ptr noundef nonnull align 8 dereferenceable(16) %this) #7 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   %0 = load i64, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   %0 = load i64, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   ret i64 %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1433,8 +1433,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__13getILm0EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE(ptr noundef nonnull align 8 dereferenceable(16) %v) #7 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !130, !nonnull !73, !align !138
+// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !128, !nonnull !72, !align !136
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
 // CHECK:STDOUT:   ret ptr %arraydecay
@@ -1444,8 +1444,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local noundef nonnull align 8 dereferenceable(8) ptr @_ZNSt3__13getILm1EJidEEERK19__type_pack_elementIXT_EJDpT0_EERKNS_7variantIJS3_EEE(ptr noundef nonnull align 8 dereferenceable(16) %v) #7 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !130, !nonnull !73, !align !138
+// CHECK:STDOUT:   store ptr %v, ptr %v.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   %0 = load ptr, ptr %v.addr, align 8, !tbaa !128, !nonnull !72, !align !136
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
 // CHECK:STDOUT:   ret ptr %arraydecay
@@ -1470,20 +1470,20 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %args.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %p = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !130
-// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !128
+// CHECK:STDOUT:   store ptr %args, ptr %args.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %index_ = getelementptr inbounds nuw i8, ptr %this1, i64 8
-// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !135
+// CHECK:STDOUT:   store i64 0, ptr %index_, align 8, !tbaa !133
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p)
 // CHECK:STDOUT:   %storage_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   %arraydecay = getelementptr inbounds i8, ptr %storage_, i64 0
-// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !79, !nonnull !73, !align !74
-// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !63
-// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !79
-// CHECK:STDOUT:   store i32 %1, ptr %2, align 4, !tbaa !63
-// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !79
+// CHECK:STDOUT:   store ptr %arraydecay, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   %0 = load ptr, ptr %args.addr, align 8, !tbaa !78, !nonnull !72, !align !73
+// CHECK:STDOUT:   %1 = load i32, ptr %0, align 4, !tbaa !62
+// CHECK:STDOUT:   %2 = load ptr, ptr %p, align 8, !tbaa !78
+// CHECK:STDOUT:   store i32 %1, ptr %2, align 4, !tbaa !62
+// CHECK:STDOUT:   %3 = load ptr, ptr %p, align 8, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %p)
 // CHECK:STDOUT:   ret ptr %3
 // CHECK:STDOUT: }
@@ -1512,9 +1512,9 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: attributes #9 = { noreturn }
 // CHECK:STDOUT: attributes #10 = { noreturn nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!87}
-// CHECK:STDOUT: !llvm.module.flags = !{!80, !81, !82, !83, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!85}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!86}
+// CHECK:STDOUT: !llvm.module.flags = !{!79, !80, !81, !82, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!84}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -1528,60 +1528,60 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: !18 = !DISubroutineType(types: !17)
 // CHECK:STDOUT: !31 = !{!10, !6}
 // CHECK:STDOUT: !32 = !DISubroutineType(types: !31)
-// CHECK:STDOUT: !54 = !DIFile(filename: "{{.*}}/prelude/types/cpp/sum.carbon", directory: "")
-// CHECK:STDOUT: !60 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !61 = !{!"omnipotent char", !60, i64 0}
-// CHECK:STDOUT: !62 = !{!"int", !61, i64 0}
-// CHECK:STDOUT: !63 = !{!62, !62, i64 0}
-// CHECK:STDOUT: !64 = !{!"any pointer", !61, i64 0}
-// CHECK:STDOUT: !73 = !{}
-// CHECK:STDOUT: !74 = !{i64 4}
-// CHECK:STDOUT: !78 = !{!"p1 int", !64, i64 0}
-// CHECK:STDOUT: !79 = !{!78, !78, i64 0}
-// CHECK:STDOUT: !80 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !81 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !82 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !83 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !84 = !{!"__libc_errno", !62, i64 0}
-// CHECK:STDOUT: !85 = !{!84, !62, i64 0}
-// CHECK:STDOUT: !86 = !DIFile(filename: "variant.carbon", directory: "")
-// CHECK:STDOUT: !87 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !86, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main", scope: null, file: !86, line: 6, type: !9, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !109)
-// CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !6)
-// CHECK:STDOUT: !98 = !DILocation(line: 7, column: 10, scope: !92)
-// CHECK:STDOUT: !99 = !DILocation(line: 7, column: 9, scope: !92)
-// CHECK:STDOUT: !100 = !DILocation(line: 8, column: 5, scope: !92)
-// CHECK:STDOUT: !103 = !DILocation(line: 9, column: 7, scope: !92)
-// CHECK:STDOUT: !104 = !DILocation(line: 11, column: 5, scope: !92)
-// CHECK:STDOUT: !106 = !DILocation(line: 12, column: 7, scope: !92)
-// CHECK:STDOUT: !108 = !DILocation(line: 15, column: 3, scope: !92)
-// CHECK:STDOUT: !109 = !{!93}
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "K", linkageName: "_CK.Main", scope: null, file: !86, line: 18, type: !18, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !119)
-// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !10)
-// CHECK:STDOUT: !116 = !DILocation(line: 19, column: 26, scope: !110)
-// CHECK:STDOUT: !117 = !DILocation(line: 19, column: 10, scope: !110)
-// CHECK:STDOUT: !118 = !DILocation(line: 19, column: 3, scope: !110)
-// CHECK:STDOUT: !119 = !{!111}
-// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "Alt0", linkageName: "_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c", scope: null, file: !54, line: 39, type: !32, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !124)
-// CHECK:STDOUT: !121 = !DILocalVariable(arg: 1, scope: !120, type: !6)
-// CHECK:STDOUT: !122 = !DILocation(line: 39, column: 1, scope: !120)
-// CHECK:STDOUT: !123 = !DILocation(line: 40, column: 18, scope: !120)
-// CHECK:STDOUT: !124 = !{!121}
-// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "Alt1", linkageName: "_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c", scope: null, file: !54, line: 39, type: !16, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !128)
-// CHECK:STDOUT: !126 = !DILocalVariable(arg: 1, scope: !125, type: !10)
-// CHECK:STDOUT: !127 = !DILocation(line: 39, column: 1, scope: !125)
-// CHECK:STDOUT: !128 = !{!126}
-// CHECK:STDOUT: !129 = !{!"p1 _ZTSNSt3__17variantIJidEEE", !64, i64 0}
-// CHECK:STDOUT: !130 = !{!129, !129, i64 0}
-// CHECK:STDOUT: !131 = !{!"long", !61, i64 0}
-// CHECK:STDOUT: !132 = !{!"_ZTSNSt3__17variantIJidEEE", !61, i64 0, !131, i64 8}
-// CHECK:STDOUT: !133 = !{!"double", !61, i64 0}
-// CHECK:STDOUT: !134 = !{!133, !133, i64 0}
-// CHECK:STDOUT: !135 = !{!132, !131, i64 8}
-// CHECK:STDOUT: !136 = !{!"p1 double", !64, i64 0}
-// CHECK:STDOUT: !137 = !{!136, !136, i64 0}
-// CHECK:STDOUT: !138 = !{i64 8}
-// CHECK:STDOUT: !139 = !{!61, !61, i64 0}
-// CHECK:STDOUT: !140 = !{!131, !131, i64 0}
-// CHECK:STDOUT: !141 = !{i64 0, i64 8, !139, i64 8, i64 8, !140}
+// CHECK:STDOUT: !53 = !DIFile(filename: "{{.*}}/prelude/types/cpp/sum.carbon", directory: "")
+// CHECK:STDOUT: !59 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !60 = !{!"omnipotent char", !59, i64 0}
+// CHECK:STDOUT: !61 = !{!"int", !60, i64 0}
+// CHECK:STDOUT: !62 = !{!61, !61, i64 0}
+// CHECK:STDOUT: !63 = !{!"any pointer", !60, i64 0}
+// CHECK:STDOUT: !72 = !{}
+// CHECK:STDOUT: !73 = !{i64 4}
+// CHECK:STDOUT: !77 = !{!"p1 int", !63, i64 0}
+// CHECK:STDOUT: !78 = !{!77, !77, i64 0}
+// CHECK:STDOUT: !79 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !80 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !81 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !82 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !83 = !{!"__libc_errno", !61, i64 0}
+// CHECK:STDOUT: !84 = !{!83, !61, i64 0}
+// CHECK:STDOUT: !85 = !DIFile(filename: "variant.carbon", directory: "")
+// CHECK:STDOUT: !86 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !85, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "H", linkageName: "_CH.Main", scope: null, file: !85, line: 6, type: !9, spFlags: DISPFlagDefinition, unit: !86, retainedNodes: !107)
+// CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !6)
+// CHECK:STDOUT: !97 = !DILocation(line: 7, column: 10, scope: !91)
+// CHECK:STDOUT: !98 = !DILocation(line: 7, column: 9, scope: !91)
+// CHECK:STDOUT: !99 = !DILocation(line: 8, column: 5, scope: !91)
+// CHECK:STDOUT: !102 = !DILocation(line: 9, column: 7, scope: !91)
+// CHECK:STDOUT: !103 = !DILocation(line: 11, column: 5, scope: !91)
+// CHECK:STDOUT: !105 = !DILocation(line: 12, column: 7, scope: !91)
+// CHECK:STDOUT: !106 = !DILocation(line: 7, column: 3, scope: !91)
+// CHECK:STDOUT: !107 = !{!92}
+// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "K", linkageName: "_CK.Main", scope: null, file: !85, line: 18, type: !18, spFlags: DISPFlagDefinition, unit: !86, retainedNodes: !117)
+// CHECK:STDOUT: !109 = !DILocalVariable(arg: 1, scope: !108, type: !10)
+// CHECK:STDOUT: !114 = !DILocation(line: 19, column: 26, scope: !108)
+// CHECK:STDOUT: !115 = !DILocation(line: 19, column: 10, scope: !108)
+// CHECK:STDOUT: !116 = !DILocation(line: 19, column: 3, scope: !108)
+// CHECK:STDOUT: !117 = !{!109}
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Alt0", linkageName: "_CAlt0.StdVariant2.CppCompat.Core.d7f06cd99371508c", scope: null, file: !53, line: 39, type: !32, spFlags: DISPFlagDefinition, unit: !86, retainedNodes: !122)
+// CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !6)
+// CHECK:STDOUT: !120 = !DILocation(line: 39, column: 1, scope: !118)
+// CHECK:STDOUT: !121 = !DILocation(line: 40, column: 18, scope: !118)
+// CHECK:STDOUT: !122 = !{!119}
+// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "Alt1", linkageName: "_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c", scope: null, file: !53, line: 39, type: !16, spFlags: DISPFlagDefinition, unit: !86, retainedNodes: !126)
+// CHECK:STDOUT: !124 = !DILocalVariable(arg: 1, scope: !123, type: !10)
+// CHECK:STDOUT: !125 = !DILocation(line: 39, column: 1, scope: !123)
+// CHECK:STDOUT: !126 = !{!124}
+// CHECK:STDOUT: !127 = !{!"p1 _ZTSNSt3__17variantIJidEEE", !63, i64 0}
+// CHECK:STDOUT: !128 = !{!127, !127, i64 0}
+// CHECK:STDOUT: !129 = !{!"long", !60, i64 0}
+// CHECK:STDOUT: !130 = !{!"_ZTSNSt3__17variantIJidEEE", !60, i64 0, !129, i64 8}
+// CHECK:STDOUT: !131 = !{!"double", !60, i64 0}
+// CHECK:STDOUT: !132 = !{!131, !131, i64 0}
+// CHECK:STDOUT: !133 = !{!130, !129, i64 8}
+// CHECK:STDOUT: !134 = !{!"p1 double", !63, i64 0}
+// CHECK:STDOUT: !135 = !{!134, !134, i64 0}
+// CHECK:STDOUT: !136 = !{i64 8}
+// CHECK:STDOUT: !137 = !{!60, !60, i64 0}
+// CHECK:STDOUT: !138 = !{!129, !129, i64 0}
+// CHECK:STDOUT: !139 = !{i64 0, i64 8, !137, i64 8, i64 8, !138}
 // CHECK:STDOUT:

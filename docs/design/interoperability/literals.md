@@ -100,7 +100,10 @@ Parentheses and an identity conversion such as `"text" as str` leave it
 direct. Only a whole argument, operator operand or initializer qualifies.
 Do not reinterpret a literal nested inside a tuple or struct. In particular,
 passing `("abc", "de")` to a C++ function taking a string must not turn two
-unrelated arrays into an iterator pair.
+unrelated arrays into an iterator pair. The same boundary applies when
+initializing a Carbon aggregate. In `var c: C = {.s = "a"};` the nested
+literal stays a view even if the field has a C++ class type. An explicit
+constructor call in that field can take a direct literal argument.
 
 A name, a projection and a call returning `str` keep their view
 interpretation, even when the bytes are known at compile time. This includes
@@ -132,6 +135,15 @@ implementation. For example, if a C++ string accepts the view in
 `s + "cd"`, try the array before looking for a Carbon addition. An imported
 class initializer, including a function result in a `return`, follows the
 same rule.
+
+A successful array retry takes precedence over a Carbon operator
+implementation or a Carbon `ImplicitAs` conversion to the C++ class. This
+can change an existing program that uses a Carbon fallback. For example,
+`s + "cd"` selects a viable C++ `operator+(S, const char*)` before a
+Carbon `impl Cpp.S as Core.AddWith(str)`. Similarly, when initializing an
+`S` from `"cd"`, a viable C++ converting constructor `S(const char*)`
+wins before `impl str as Core.ImplicitAs(Cpp.S)`. A name of type `str`
+keeps the previous fallback in both examples.
 
 The toolchain does not support calls through C++ ellipses yet. When it
 does, a literal matched to `...` in the view pass must count as a miss. A

@@ -90,9 +90,8 @@ class CppContext {
     return concept_helpers_;
   }
 
-  auto pending_virtual_destructors()
-      -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
-    return pending_virtual_destructors_;
+  auto pending_destructors() -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
+    return pending_destructors_;
   }
 
   auto boundary_write_decl() const -> clang::FunctionDecl* {
@@ -138,9 +137,9 @@ class CppContext {
   llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>
       concept_helpers_;
 
-  // Implicit virtual destructors of generic classes, to be defined once the C++
-  // code is complete (generate_ast.cpp).
-  llvm::SmallVector<clang::CXXDestructorDecl*> pending_virtual_destructors_;
+  // Destructors of Carbon classes, to be defined once the C++ code is complete
+  // (generate_ast.cpp).
+  llvm::SmallVector<clang::CXXDestructorDecl*> pending_destructors_;
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;

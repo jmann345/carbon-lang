@@ -119,33 +119,27 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %Dog.sound.call, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Dog.Main"(ptr %self) #2 !dbg !60 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !60 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !62
+// CHECK:STDOUT:   %Dog.sound.call = call i32 @_Csound.Dog.Main(ptr %self), !dbg !63
+// CHECK:STDOUT:   store i32 %Dog.sound.call, ptr %_, align 4, !dbg !63
+// CHECK:STDOUT:   ret void, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !64 {
+// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !65 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.sound.call = call i32 @_Csound.Dog.Main(ptr %self), !dbg !67
-// CHECK:STDOUT:   store i32 %Dog.sound.call, ptr %_, align 4, !dbg !67
-// CHECK:STDOUT:   ret void, !dbg !67
+// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !68
+// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !68
+// CHECK:STDOUT:   ret void, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !69 {
+// CHECK:STDOUT: define void @_CMakeAnimal.Main(ptr sret([8 x i8]) %return) #1 !dbg !70 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !72
-// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !72
-// CHECK:STDOUT:   ret void, !dbg !72
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakeAnimal.Main(ptr sret([8 x i8]) %return) #1 !dbg !74 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN6AnimalC1Ev.carbon_thunk.(ptr %return), !dbg !77
-// CHECK:STDOUT:   ret void, !dbg !78
+// CHECK:STDOUT:   call void @_ZN6AnimalC1Ev.carbon_thunk.(ptr %return), !dbg !73
+// CHECK:STDOUT:   ret void, !dbg !74
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -159,11 +153,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CSoundOfDog.Main(ptr %d) #1 !dbg !79 {
+// CHECK:STDOUT: define i32 @_CSoundOfDog.Main(ptr %d) #1 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_22.2.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !86
-// CHECK:STDOUT:   %SoundOf.call = call i32 @_Z7SoundOfR6Animal(ptr %.loc16_22.2.base), !dbg !87
-// CHECK:STDOUT:   ret i32 %SoundOf.call, !dbg !88
+// CHECK:STDOUT:   %.loc16_22.2.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !82
+// CHECK:STDOUT:   %SoundOf.call = call i32 @_Z7SoundOfR6Animal(ptr %.loc16_22.2.base), !dbg !83
+// CHECK:STDOUT:   ret i32 %SoundOf.call, !dbg !84
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
@@ -180,13 +174,19 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CLegsOf.Main(ptr %d) #1 !dbg !90 {
+// CHECK:STDOUT: define i32 @_CLegsOf.Main(ptr %d) #1 !dbg !86 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.Legs.call.vtable = load ptr, ptr %d, align 8, !dbg !95
-// CHECK:STDOUT:   %Dog.Legs.call = getelementptr i8, ptr %Dog.Legs.call.vtable, i64 8, !dbg !95
-// CHECK:STDOUT:   %Dog.Legs.call.memptr.virtualfn = load ptr, ptr %Dog.Legs.call, align 8, !dbg !95
-// CHECK:STDOUT:   %Dog.Legs.call1 = call i32 %Dog.Legs.call.memptr.virtualfn(ptr %d), !dbg !95
-// CHECK:STDOUT:   ret i32 %Dog.Legs.call1, !dbg !96
+// CHECK:STDOUT:   %Dog.Legs.call.vtable = load ptr, ptr %d, align 8, !dbg !91
+// CHECK:STDOUT:   %Dog.Legs.call = getelementptr i8, ptr %Dog.Legs.call.vtable, i64 8, !dbg !91
+// CHECK:STDOUT:   %Dog.Legs.call.memptr.virtualfn = load ptr, ptr %Dog.Legs.call, align 8, !dbg !91
+// CHECK:STDOUT:   %Dog.Legs.call1 = call i32 %Dog.Legs.call.memptr.virtualfn(ptr %d), !dbg !91
+// CHECK:STDOUT:   ret i32 %Dog.Legs.call1, !dbg !92
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Dog.Main"(ptr %self) #2 !dbg !94 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -251,11 +251,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !32 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !33 = !{!31, !32}
 // CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
-// CHECK:STDOUT: !35 = !{null, !32}
+// CHECK:STDOUT: !35 = !{null, !32, !31}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
-// CHECK:STDOUT: !37 = !{null, !32, !31}
+// CHECK:STDOUT: !37 = !{!32}
 // CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
-// CHECK:STDOUT: !39 = !{!32}
+// CHECK:STDOUT: !39 = !{null, !32}
 // CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
 // CHECK:STDOUT: !41 = distinct !DISubprogram(name: "sound", linkageName: "_Csound.Dog.Main", scope: null, file: !29, line: 7, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !47)
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 1, scope: !41, type: !32)
@@ -269,34 +269,34 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !32)
 // CHECK:STDOUT: !58 = !DILocation(line: 7, column: 3, scope: !55)
 // CHECK:STDOUT: !59 = !{!56}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Dog.Main", scope: null, file: !29, line: 5, type: !36, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !63)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Dog.Main", scope: null, file: !29, line: 7, type: !36, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !64)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !32)
-// CHECK:STDOUT: !62 = !DILocation(line: 5, column: 1, scope: !60)
-// CHECK:STDOUT: !63 = !{!61}
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Dog.Main", scope: null, file: !29, line: 7, type: !38, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !68)
-// CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !32)
-// CHECK:STDOUT: !66 = !DILocalVariable(arg: 2, scope: !64, type: !31)
-// CHECK:STDOUT: !67 = !DILocation(line: 7, column: 3, scope: !64)
-// CHECK:STDOUT: !68 = !{!65, !66}
-// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Dog.Main", scope: null, file: !29, line: 8, type: !38, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !73)
-// CHECK:STDOUT: !70 = !DILocalVariable(arg: 1, scope: !69, type: !32)
-// CHECK:STDOUT: !71 = !DILocalVariable(arg: 2, scope: !69, type: !31)
-// CHECK:STDOUT: !72 = !DILocation(line: 8, column: 3, scope: !69)
-// CHECK:STDOUT: !73 = !{!70, !71}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "MakeAnimal", linkageName: "_CMakeAnimal.Main", scope: null, file: !29, line: 11, type: !40, spFlags: DISPFlagDefinition, unit: !30)
-// CHECK:STDOUT: !77 = !DILocation(line: 12, column: 10, scope: !74)
-// CHECK:STDOUT: !78 = !DILocation(line: 12, column: 3, scope: !74)
-// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "SoundOfDog", linkageName: "_CSoundOfDog.Main", scope: null, file: !29, line: 15, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !89)
-// CHECK:STDOUT: !80 = !DILocalVariable(arg: 1, scope: !79, type: !32)
-// CHECK:STDOUT: !86 = !DILocation(line: 16, column: 22, scope: !79)
-// CHECK:STDOUT: !87 = !DILocation(line: 16, column: 10, scope: !79)
-// CHECK:STDOUT: !88 = !DILocation(line: 16, column: 3, scope: !79)
-// CHECK:STDOUT: !89 = !{!80}
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "LegsOf", linkageName: "_CLegsOf.Main", scope: null, file: !29, line: 19, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !97)
-// CHECK:STDOUT: !91 = !DILocalVariable(arg: 1, scope: !90, type: !32)
-// CHECK:STDOUT: !95 = !DILocation(line: 20, column: 10, scope: !90)
-// CHECK:STDOUT: !96 = !DILocation(line: 20, column: 3, scope: !90)
-// CHECK:STDOUT: !97 = !{!91}
+// CHECK:STDOUT: !62 = !DILocalVariable(arg: 2, scope: !60, type: !31)
+// CHECK:STDOUT: !63 = !DILocation(line: 7, column: 3, scope: !60)
+// CHECK:STDOUT: !64 = !{!61, !62}
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Dog.Main", scope: null, file: !29, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !69)
+// CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !32)
+// CHECK:STDOUT: !67 = !DILocalVariable(arg: 2, scope: !65, type: !31)
+// CHECK:STDOUT: !68 = !DILocation(line: 8, column: 3, scope: !65)
+// CHECK:STDOUT: !69 = !{!66, !67}
+// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "MakeAnimal", linkageName: "_CMakeAnimal.Main", scope: null, file: !29, line: 11, type: !38, spFlags: DISPFlagDefinition, unit: !30)
+// CHECK:STDOUT: !73 = !DILocation(line: 12, column: 10, scope: !70)
+// CHECK:STDOUT: !74 = !DILocation(line: 12, column: 3, scope: !70)
+// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "SoundOfDog", linkageName: "_CSoundOfDog.Main", scope: null, file: !29, line: 15, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !85)
+// CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !32)
+// CHECK:STDOUT: !82 = !DILocation(line: 16, column: 22, scope: !75)
+// CHECK:STDOUT: !83 = !DILocation(line: 16, column: 10, scope: !75)
+// CHECK:STDOUT: !84 = !DILocation(line: 16, column: 3, scope: !75)
+// CHECK:STDOUT: !85 = !{!76}
+// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "LegsOf", linkageName: "_CLegsOf.Main", scope: null, file: !29, line: 19, type: !34, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !93)
+// CHECK:STDOUT: !87 = !DILocalVariable(arg: 1, scope: !86, type: !32)
+// CHECK:STDOUT: !91 = !DILocation(line: 20, column: 10, scope: !86)
+// CHECK:STDOUT: !92 = !DILocation(line: 20, column: 3, scope: !86)
+// CHECK:STDOUT: !93 = !{!87}
+// CHECK:STDOUT: !94 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Dog.Main", scope: null, file: !29, line: 5, type: !40, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !97)
+// CHECK:STDOUT: !95 = !DILocalVariable(arg: 1, scope: !94, type: !32)
+// CHECK:STDOUT: !96 = !DILocation(line: 5, column: 1, scope: !94)
+// CHECK:STDOUT: !97 = !{!95}
 // CHECK:STDOUT: !98 = !{!"any pointer", !7, i64 0}
 // CHECK:STDOUT: !99 = !{!"p1 _ZTS6Animal", !98, i64 0}
 // CHECK:STDOUT: !100 = !{!99, !99, i64 0}
@@ -384,69 +384,57 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   ret i32 %Puppy.Legs.call, !dbg !135
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Dog.Main"(ptr %self) #2 !dbg !137 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !139
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !141 {
+// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !137 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.sound.call = call i32 @_Csound.Dog.Main(ptr %self), !dbg !145
-// CHECK:STDOUT:   store i32 %Dog.sound.call, ptr %_, align 4, !dbg !144
+// CHECK:STDOUT:   %Dog.sound.call = call i32 @_Csound.Dog.Main(ptr %self), !dbg !141
+// CHECK:STDOUT:   store i32 %Dog.sound.call, ptr %_, align 4, !dbg !140
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_Csound.Dog.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !147 {
+// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Dog.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !143 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !151
-// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !150
+// CHECK:STDOUT:   %Dog.Legs.call = call i32 @_CLegs.Dog.Main(ptr %self), !dbg !147
+// CHECK:STDOUT:   store i32 %Dog.Legs.call, ptr %_, align 4, !dbg !146
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Puppy.Main"(ptr %self) #2 !dbg !153 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !149 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !155
+// CHECK:STDOUT:   %Puppy.sound.call = call i32 @_Csound.Puppy.Main(ptr %self), !dbg !152
+// CHECK:STDOUT:   store i32 %Puppy.sound.call, ptr %_, align 4, !dbg !152
+// CHECK:STDOUT:   ret void, !dbg !152
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Csound:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !157 {
+// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !154 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Puppy.sound.call = call i32 @_Csound.Puppy.Main(ptr %self), !dbg !160
-// CHECK:STDOUT:   store i32 %Puppy.sound.call, ptr %_, align 4, !dbg !160
-// CHECK:STDOUT:   ret void, !dbg !160
+// CHECK:STDOUT:   %Puppy.Legs.call = call i32 @_CLegs.Puppy.Main(ptr %self), !dbg !157
+// CHECK:STDOUT:   store i32 %Puppy.Legs.call, ptr %_, align 4, !dbg !157
+// CHECK:STDOUT:   ret void, !dbg !157
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CLegs:cpp_thunk.Puppy.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !162 {
+// CHECK:STDOUT: define i32 @main() #1 !dbg !159 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Puppy.Legs.call = call i32 @_CLegs.Puppy.Main(ptr %self), !dbg !165
-// CHECK:STDOUT:   store i32 %Puppy.Legs.call, ptr %_, align 4, !dbg !165
-// CHECK:STDOUT:   ret void, !dbg !165
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #1 !dbg !167 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %p.var = alloca { { [8 x i8] } }, align 8, !dbg !170
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p.var), !dbg !170
-// CHECK:STDOUT:   %.loc12_49.10.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !172
-// CHECK:STDOUT:   %.loc12_48.7.base = getelementptr inbounds nuw i8, ptr %.loc12_49.10.base, i64 0, !dbg !171
-// CHECK:STDOUT:   call void @_CMakeAnimal.Main(ptr %.loc12_48.7.base), !dbg !173
-// CHECK:STDOUT:   %.loc12_49.5.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !172
-// CHECK:STDOUT:   %.loc12_49.6.base = getelementptr inbounds nuw i8, ptr %.loc12_49.5.base, i64 0, !dbg !172
-// CHECK:STDOUT:   %.loc12_49.7.vptr = getelementptr inbounds nuw i8, ptr %.loc12_49.6.base, i64 0, !dbg !172
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 16) (i8, ptr @_ZTVN6Carbon4Main5PuppyE, i64 16), ptr %.loc12_49.7.vptr, align 8, !dbg !172
-// CHECK:STDOUT:   %.loc13_14.2.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !176
-// CHECK:STDOUT:   %SoundOfDog.call = call i32 @_CSoundOfDog.Main(ptr %.loc13_14.2.base), !dbg !177
-// CHECK:STDOUT:   %.loc14_17.2.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !179
-// CHECK:STDOUT:   %LegsOf.call = call i32 @_CLegsOf.Main(ptr %.loc14_17.2.base), !dbg !180
-// CHECK:STDOUT:   ret i32 %LegsOf.call, !dbg !181
+// CHECK:STDOUT:   %p.var = alloca { { [8 x i8] } }, align 8, !dbg !162
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %p.var), !dbg !162
+// CHECK:STDOUT:   %.loc12_49.10.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !164
+// CHECK:STDOUT:   %.loc12_48.7.base = getelementptr inbounds nuw i8, ptr %.loc12_49.10.base, i64 0, !dbg !163
+// CHECK:STDOUT:   call void @_CMakeAnimal.Main(ptr %.loc12_48.7.base), !dbg !165
+// CHECK:STDOUT:   %.loc12_49.5.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !164
+// CHECK:STDOUT:   %.loc12_49.6.base = getelementptr inbounds nuw i8, ptr %.loc12_49.5.base, i64 0, !dbg !164
+// CHECK:STDOUT:   %.loc12_49.7.vptr = getelementptr inbounds nuw i8, ptr %.loc12_49.6.base, i64 0, !dbg !164
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 16) (i8, ptr @_ZTVN6Carbon4Main5PuppyE, i64 16), ptr %.loc12_49.7.vptr, align 8, !dbg !164
+// CHECK:STDOUT:   %.loc13_14.2.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !168
+// CHECK:STDOUT:   %SoundOfDog.call = call i32 @_CSoundOfDog.Main(ptr %.loc13_14.2.base), !dbg !169
+// CHECK:STDOUT:   %.loc14_17.2.base = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !171
+// CHECK:STDOUT:   %LegsOf.call = call i32 @_CLegsOf.Main(ptr %.loc14_17.2.base), !dbg !172
+// CHECK:STDOUT:   ret i32 %LegsOf.call, !dbg !173
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeAnimal.Main(ptr sret([8 x i8]))
@@ -454,6 +442,18 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare i32 @_CSoundOfDog.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CLegsOf.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Dog.Main"(ptr %self) #2 !dbg !174 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !176
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Puppy.Main"(ptr %self) #2 !dbg !178 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !180
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
@@ -533,10 +533,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !32 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !33 = !{!31, !32}
 // CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
-// CHECK:STDOUT: !35 = !{null, !32}
+// CHECK:STDOUT: !35 = !{null, !32, !31}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
-// CHECK:STDOUT: !37 = !{null, !32, !31}
-// CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
+// CHECK:STDOUT: !39 = !{null, !32}
+// CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
 // CHECK:STDOUT: !98 = !{!"any pointer", !7, i64 0}
 // CHECK:STDOUT: !99 = !{!"p1 _ZTS6Animal", !98, i64 0}
 // CHECK:STDOUT: !100 = !{!99, !99, i64 0}
@@ -562,46 +562,46 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !133 = !DILocalVariable(arg: 1, scope: !132, type: !32)
 // CHECK:STDOUT: !135 = !DILocation(line: 8, column: 3, scope: !132)
 // CHECK:STDOUT: !136 = !{!133}
-// CHECK:STDOUT: !137 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Dog.Main", scope: null, file: !29, line: 5, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !140)
+// CHECK:STDOUT: !137 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Dog.Main", scope: null, file: !109, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !142)
 // CHECK:STDOUT: !138 = !DILocalVariable(arg: 1, scope: !137, type: !32)
-// CHECK:STDOUT: !139 = !DILocation(line: 5, column: 1, scope: !137)
-// CHECK:STDOUT: !140 = !{!138}
-// CHECK:STDOUT: !141 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Dog.Main", scope: null, file: !109, type: !38, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !146)
-// CHECK:STDOUT: !142 = !DILocalVariable(arg: 1, scope: !141, type: !32)
-// CHECK:STDOUT: !143 = !DILocalVariable(arg: 2, scope: !141, type: !31)
-// CHECK:STDOUT: !144 = !DILocation(line: 0, scope: !141)
-// CHECK:STDOUT: !145 = !DILocation(line: 4294967295, scope: !141)
-// CHECK:STDOUT: !146 = !{!142, !143}
-// CHECK:STDOUT: !147 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Dog.Main", scope: null, file: !109, type: !38, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !152)
-// CHECK:STDOUT: !148 = !DILocalVariable(arg: 1, scope: !147, type: !32)
-// CHECK:STDOUT: !149 = !DILocalVariable(arg: 2, scope: !147, type: !31)
-// CHECK:STDOUT: !150 = !DILocation(line: 0, scope: !147)
-// CHECK:STDOUT: !151 = !DILocation(line: 4294967295, scope: !147)
-// CHECK:STDOUT: !152 = !{!148, !149}
-// CHECK:STDOUT: !153 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Puppy.Main", scope: null, file: !109, line: 5, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !156)
-// CHECK:STDOUT: !154 = !DILocalVariable(arg: 1, scope: !153, type: !32)
-// CHECK:STDOUT: !155 = !DILocation(line: 5, column: 1, scope: !153)
-// CHECK:STDOUT: !156 = !{!154}
-// CHECK:STDOUT: !157 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Puppy.Main", scope: null, file: !109, line: 7, type: !38, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !161)
-// CHECK:STDOUT: !158 = !DILocalVariable(arg: 1, scope: !157, type: !32)
-// CHECK:STDOUT: !159 = !DILocalVariable(arg: 2, scope: !157, type: !31)
-// CHECK:STDOUT: !160 = !DILocation(line: 7, column: 3, scope: !157)
-// CHECK:STDOUT: !161 = !{!158, !159}
-// CHECK:STDOUT: !162 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Puppy.Main", scope: null, file: !109, line: 8, type: !38, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !166)
-// CHECK:STDOUT: !163 = !DILocalVariable(arg: 1, scope: !162, type: !32)
-// CHECK:STDOUT: !164 = !DILocalVariable(arg: 2, scope: !162, type: !31)
-// CHECK:STDOUT: !165 = !DILocation(line: 8, column: 3, scope: !162)
-// CHECK:STDOUT: !166 = !{!163, !164}
-// CHECK:STDOUT: !167 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !109, line: 11, type: !112, spFlags: DISPFlagDefinition, unit: !110)
-// CHECK:STDOUT: !170 = !DILocation(line: 12, column: 3, scope: !167)
-// CHECK:STDOUT: !171 = !DILocation(line: 12, column: 27, scope: !167)
-// CHECK:STDOUT: !172 = !DILocation(line: 12, column: 18, scope: !167)
-// CHECK:STDOUT: !173 = !DILocation(line: 12, column: 36, scope: !167)
-// CHECK:STDOUT: !176 = !DILocation(line: 13, column: 14, scope: !167)
-// CHECK:STDOUT: !177 = !DILocation(line: 13, column: 3, scope: !167)
-// CHECK:STDOUT: !179 = !DILocation(line: 14, column: 17, scope: !167)
-// CHECK:STDOUT: !180 = !DILocation(line: 14, column: 10, scope: !167)
-// CHECK:STDOUT: !181 = !DILocation(line: 14, column: 3, scope: !167)
+// CHECK:STDOUT: !139 = !DILocalVariable(arg: 2, scope: !137, type: !31)
+// CHECK:STDOUT: !140 = !DILocation(line: 0, scope: !137)
+// CHECK:STDOUT: !141 = !DILocation(line: 4294967295, scope: !137)
+// CHECK:STDOUT: !142 = !{!138, !139}
+// CHECK:STDOUT: !143 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Dog.Main", scope: null, file: !109, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !148)
+// CHECK:STDOUT: !144 = !DILocalVariable(arg: 1, scope: !143, type: !32)
+// CHECK:STDOUT: !145 = !DILocalVariable(arg: 2, scope: !143, type: !31)
+// CHECK:STDOUT: !146 = !DILocation(line: 0, scope: !143)
+// CHECK:STDOUT: !147 = !DILocation(line: 4294967295, scope: !143)
+// CHECK:STDOUT: !148 = !{!144, !145}
+// CHECK:STDOUT: !149 = distinct !DISubprogram(name: "sound", linkageName: "_Csound:cpp_thunk.Puppy.Main", scope: null, file: !109, line: 7, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !153)
+// CHECK:STDOUT: !150 = !DILocalVariable(arg: 1, scope: !149, type: !32)
+// CHECK:STDOUT: !151 = !DILocalVariable(arg: 2, scope: !149, type: !31)
+// CHECK:STDOUT: !152 = !DILocation(line: 7, column: 3, scope: !149)
+// CHECK:STDOUT: !153 = !{!150, !151}
+// CHECK:STDOUT: !154 = distinct !DISubprogram(name: "Legs", linkageName: "_CLegs:cpp_thunk.Puppy.Main", scope: null, file: !109, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !158)
+// CHECK:STDOUT: !155 = !DILocalVariable(arg: 1, scope: !154, type: !32)
+// CHECK:STDOUT: !156 = !DILocalVariable(arg: 2, scope: !154, type: !31)
+// CHECK:STDOUT: !157 = !DILocation(line: 8, column: 3, scope: !154)
+// CHECK:STDOUT: !158 = !{!155, !156}
+// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !109, line: 11, type: !112, spFlags: DISPFlagDefinition, unit: !110)
+// CHECK:STDOUT: !162 = !DILocation(line: 12, column: 3, scope: !159)
+// CHECK:STDOUT: !163 = !DILocation(line: 12, column: 27, scope: !159)
+// CHECK:STDOUT: !164 = !DILocation(line: 12, column: 18, scope: !159)
+// CHECK:STDOUT: !165 = !DILocation(line: 12, column: 36, scope: !159)
+// CHECK:STDOUT: !168 = !DILocation(line: 13, column: 14, scope: !159)
+// CHECK:STDOUT: !169 = !DILocation(line: 13, column: 3, scope: !159)
+// CHECK:STDOUT: !171 = !DILocation(line: 14, column: 17, scope: !159)
+// CHECK:STDOUT: !172 = !DILocation(line: 14, column: 10, scope: !159)
+// CHECK:STDOUT: !173 = !DILocation(line: 14, column: 3, scope: !159)
+// CHECK:STDOUT: !174 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Dog.Main", scope: null, file: !29, line: 5, type: !40, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !177)
+// CHECK:STDOUT: !175 = !DILocalVariable(arg: 1, scope: !174, type: !32)
+// CHECK:STDOUT: !176 = !DILocation(line: 5, column: 1, scope: !174)
+// CHECK:STDOUT: !177 = !{!175}
+// CHECK:STDOUT: !178 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Puppy.Main", scope: null, file: !109, line: 5, type: !40, spFlags: DISPFlagDefinition, unit: !110, retainedNodes: !181)
+// CHECK:STDOUT: !179 = !DILocalVariable(arg: 1, scope: !178, type: !32)
+// CHECK:STDOUT: !180 = !DILocation(line: 5, column: 1, scope: !178)
+// CHECK:STDOUT: !181 = !{!179}
 // CHECK:STDOUT: !182 = !{!"p1 _ZTSN6Carbon4Main5PuppyE", !98, i64 0}
 // CHECK:STDOUT: !183 = !{!182, !182, i64 0}
 // CHECK:STDOUT:

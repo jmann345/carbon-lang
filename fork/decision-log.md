@@ -381,6 +381,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.
+-   With a copyable class that has both an `&&` member subtraction and a
+    conversion to `bool`, the fork selects the member on a private receiver
+    before falling back to built-in subtraction. In
+    `interop/cpp_operator_rvalue_bool`, subtracting 3 from the object numbered
+    40 returns 237 and leaves the source at 40. Built-in subtraction after
+    conversion to `true` would return −2. This records the existing behavior
+    for direct calls, checked generics and templates (PR 476).
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.
@@ -1241,13 +1248,20 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Upstream at `428a0800c` reports ``semantics TODO: `interface modifier` ``
     for `default let`. Its test fail_todo_assoc_const_default.carbon is
     renamed assoc_const_default.carbon here, since it now checks cleanly.
--   Not covered, because the defaults are filled in at the definition: a
-    use of the constant through an impl that is declared but not yet
-    defined, and a `where` clause of the impl that names a constant left to
+-   An impl declaration with a `where` clause fills its witness table at the
+    declaration, defaults included, so the clause can name a constant left to
     its default (`impl A as I where .U = .T*`, conformance
-    generics/interface_default_let_in_where, a known failure). Both report
-    "accessing member from impl before it has a defined value"; the design
-    has the first declaration fix the values.
+    generics/interface_default_let_in_where). The rewrites are applied in their
+    usual order, and an entry that one of them reads before it has a value,
+    through a default or an `eval fn` on `.Self`, is filled at that read from
+    its own rewrite or default. So the order of the rewrites' ids no longer
+    matters, and an entry that reads itself, through other entries, reports
+    "accessing member from impl before it has a defined value".
+-   Not covered: a use of a defaulted constant through an impl that is declared
+    without a `where` clause and not yet defined (assoc_const_default_use.carbon
+    split `fail_todo_use_before_impl_definition`), whose table is filled only at
+    the definition. It reports "accessing member from impl before it has a
+    defined value"; the design has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
 
 ### F-074: `...and` and `...or` as a statement expansion over a `bool` variable (2026-12-28)
@@ -1357,3 +1371,18 @@ literals as arrays before Carbon fallbacks under the
 [literal rules](/docs/design/interoperability/literals.md#string-literals).
 Replace this rule when upstream specifies how C++ receives Carbon string
 literals.
+
+### F-079: Global variables of an imported library come first (2026-12-28)
+
+-   Decision: when a program built by `carbon build` starts, the global
+    variables of a library are initialized before those of a library that
+    imports it, whatever the order on the command line. All files of a library
+    count, also its implementation files.
+-   Libraries can use each other: through imports in their implementation files,
+    or if one declares a function of the other with `extern library`. They then
+    have no order, and neither have the files of one library or libraries that
+    don't use each other, also if they share a variable through C++. Programs
+    must not depend on it. `carbon build` keeps the order of the command line
+    where it can.
+-   Upstream's design does not set an order: `docs/design/README.md` has, for
+    now, no global variables at all. Prune when it does.

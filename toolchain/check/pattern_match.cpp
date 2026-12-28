@@ -1273,6 +1273,33 @@ auto MatchContext::DoPreWork(State state,
   }
 }
 
+// Check the converted value, not the operand. For example, reading a
+// variable through a constant reference can produce a runtime value.
+static auto CheckedLetInitializer(Context& context, SemIR::InstId value_id,
+                                  SemIR::TypeId type_id) -> SemIR::InstId {
+  auto value = context.constant_values().Get(value_id);
+  if (!value.is_constant()) {
+    CARBON_DIAGNOSTIC(CompileTimeLetRequiresConstant, Error,
+                      "initializer of compile-time `let` is not a constant");
+    context.emitter().Emit(value_id, CompileTimeLetRequiresConstant);
+    return SemIR::ErrorInst::InstId;
+  }
+  if (value == SemIR::ErrorInst::ConstantId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (value.is_symbolic()) {
+    context.TODO(value_id, "dependent compile-time `let` initializer");
+    return SemIR::ErrorInst::InstId;
+  }
+  auto constant_id = context.constant_values().GetInstId(value);
+  auto integer = context.insts().TryGetAs<SemIR::IntValue>(constant_id);
+  if (!integer || integer->type_id != type_id) {
+    context.TODO(value_id, "non-integer compile-time `let` value");
+    return SemIR::ErrorInst::InstId;
+  }
+  return constant_id;
+}
+
 auto MatchContext::DoPostWork(State state,
                               SemIR::AnyBindingPattern binding_pattern,
                               WorkItem entry) -> void {
@@ -1345,6 +1372,13 @@ auto MatchContext::DoPostWork(State state,
 
   auto bind_name = context_.insts().GetAs<SemIR::AnyBinding>(bind_name_id);
   CARBON_CHECK(!bind_name.value_id.has_value());
+  if (local_state &&
+      binding_pattern.kind == SemIR::SymbolicBindingPattern::Kind) {
+    value_id = CheckedLetInitializer(context_, value_id, expected_type_id);
+    if (value_id == SemIR::ErrorInst::InstId) {
+      bind_name.type_id = SemIR::ErrorInst::TypeId;
+    }
+  }
   bind_name.value_id = value_id;
   ReplaceInstBeforeConstantUse(context_, bind_name_id, bind_name);
   context_.inst_block_stack().AddInstId(bind_name_id);

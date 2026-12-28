@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL a generic whose type has `+` with `.Result = .Self` and `Core.Assign` does not get the default `+=`: `.Self impls AssignWith(.Self.Result)` is not found through the rewrite
 // EXPECT-EXIT: 5
 //
 // In a generic where `a = a + k` is valid because `+` gives `Self` and `Self`

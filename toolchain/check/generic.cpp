@@ -699,18 +699,14 @@ auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
 
   if (all_bindings.empty()) {
     auto block = context.generic_region_stack().PeekEvalBlock();
-    CARBON_CHECK(
-        block.empty() ||
-            llvm::any_of(block,
-                         [&](SemIR::InstId id) {
-                           auto binding =
-                               context.insts().TryGetAs<SemIR::SymbolicBinding>(
-                                   id);
-                           return binding && binding->value_id.has_value();
-                         }),
-        "Have non-empty eval block {0} in declaration {1} but no "
-        "compile time bindings are in scope.",
-        context.insts().Get(block.front()), context.insts().Get(decl_id));
+    auto is_checked_let = [&](SemIR::InstId id) {
+      auto binding = context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
+      return binding && binding->value_id.has_value();
+    };
+    CARBON_CHECK(block.empty() || llvm::any_of(block, is_checked_let),
+                 "Have non-empty eval block {0} in declaration {1} but no "
+                 "compile time bindings are in scope.",
+                 context.insts().Get(block.front()), context.insts().Get(decl_id));
     FinishNonGenericRegion(context);
     return SemIR::GenericId::None;
   }

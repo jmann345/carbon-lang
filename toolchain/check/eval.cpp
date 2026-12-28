@@ -3712,10 +3712,8 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
   // local ID space.
   auto bind = source_inst.As<SemIR::SymbolicBinding>();
 
-  if (bind.value_id.has_value() && !eval_context.source_entity_names()
-                                        .Get(bind.entity_name_id)
-                                        .bind_index()
-                                        .has_value()) {
+  auto index = eval_context.source_entity_names().Get(bind.entity_name_id).bind_index();
+  if (bind.value_id.has_value() && !index.has_value()) {
     // The binding isn't an argument. Materialize it only when evaluating a
     // concrete specific. Self and partially symbolic specifics keep the
     // checked symbol for subsequent deduction.
@@ -3723,10 +3721,9 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
         specific_id.has_value()) {
       auto args = eval_context.local_inst_blocks().Get(
           eval_context.local_specifics().Get(specific_id).args_id);
+      const auto& values = eval_context.local_constant_values();
       if (llvm::all_of(args, [&](SemIR::InstId arg_id) {
-            return eval_context.local_constant_values()
-                .Get(arg_id)
-                .is_concrete();
+            return values.Get(arg_id).is_concrete();
           })) {
         return ImportOrPassThrough(
             eval_context,

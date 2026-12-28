@@ -291,7 +291,8 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:   %Main.F.315 = import_ref Main//a, F, unloaded
 // CHECK:STDOUT:   %Main.import_ref.877de9.2: %ForwardDeclared.type = import_ref Main//a, loc15_27, loaded [symbolic = constants.%Self.b5b]
 // CHECK:STDOUT:   %Main.import_ref.7be = import_ref Main//a, loc15_27, unloaded
-// CHECK:STDOUT:   %f_ref.var: ref %struct_type.f = var_storage constants.%f_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Main.import_ref.b60: %pattern_type.127 = import_ref Main//a, loc20_1, loaded [concrete = constants.%f_ref.var_patt]
+// CHECK:STDOUT:   %f_ref.var: ref %struct_type.f = var_storage %Main.import_ref.b60 [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.e21: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.656) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.d16)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.661 = impl_witness_table (%Core.import_ref.e21), @ptr.as.Copy.impl [concrete]

@@ -1022,19 +1022,29 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   base_id = ConvertToValueOrRefExpr(context, base_id);
   base_type_id = context.insts().Get(base_id).type_id();
 
-  // The base type is not a name scope. Try some fallback options.
-  if (auto struct_type = context.insts().TryGetAs<SemIR::StructType>(
-          context.types().GetTypeInstId(base_type_id))) {
+  // A const struct has the same field names, but each access produces a
+  // const-qualified field. Keep the original base for reference binding.
+  auto lookup_type_id = base_type_id;
+  auto const_type = context.types().TryGetAs<SemIR::ConstType>(base_type_id);
+  if (const_type) {
+    lookup_type_id =
+        context.types().GetTypeIdForTypeInstId(const_type->inner_id);
+  }
+  if (auto struct_type =
+          context.types().TryGetAs<SemIR::StructType>(lookup_type_id)) {
     // TODO: Do we need to optimize this with a lookup table for O(1)?
     for (auto [i, field] : llvm::enumerate(
              context.struct_type_fields().Get(struct_type->fields_id))) {
       if (name_id == field.name_id) {
         // TODO: Model this as producing a lookup result, and do instance
         // binding separately. Perhaps a struct type should be a name scope.
+        auto field_type_id =
+            const_type
+                ? GetConstType(context, field.type_inst_id)
+                : context.types().GetTypeIdForTypeInstId(field.type_inst_id);
         return GetOrAddInst<SemIR::StructAccess>(
             context, loc_id,
-            {.type_id =
-                 context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+            {.type_id = field_type_id,
              .struct_id = base_id,
              .index = SemIR::ElementIndex(i)});
       }

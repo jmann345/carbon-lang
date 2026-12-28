@@ -511,16 +511,24 @@ class Context {
     return tokens_->GetKind(position_[static_cast<int32_t>(lookahead)]);
   }
 
-  // Tests whether the next token to be consumed is of the specified kind. If
-  // `lookahead` is provided, it specifies which token to inspect.
+  // Returns whether the current position starts a `...and` or `...or`
+  // expression, which one token of lookahead tells apart from a `...` pack
+  // expansion (docs/design/variadics.md, "Pack expansions").
+  auto PositionIsPackExpansionReduce() const -> bool {
+    return PositionIs(Lex::TokenKind::PeriodPeriodPeriod) &&
+           (PositionIs(Lex::TokenKind::And, Lookahead::NextToken) ||
+            PositionIs(Lex::TokenKind::Or, Lookahead::NextToken));
+  }
+
   // Returns whether the current position starts a `...` pack expansion,
   // rather than a `...and` or `...or` expression.
   auto PositionIsPackExpansion() const -> bool {
     return PositionIs(Lex::TokenKind::PeriodPeriodPeriod) &&
-           !PositionIs(Lex::TokenKind::And, Lookahead::NextToken) &&
-           !PositionIs(Lex::TokenKind::Or, Lookahead::NextToken);
+           !PositionIsPackExpansionReduce();
   }
 
+  // Tests whether the next token to be consumed is of the specified kind. If
+  // `lookahead` is provided, it specifies which token to inspect.
   auto PositionIs(Lex::TokenKind kind,
                   Lookahead lookahead = Lookahead::CurrentToken) const -> bool {
     return PositionKind(lookahead) == kind;

@@ -37,20 +37,28 @@ static auto GetPackExpansionKind(Context& context) -> PackExpansionScope::Kind {
   }
 }
 
+// Diagnoses a pack expansion that starts at `node_id` inside another: "A pack
+// expansion or `...expand` expression cannot contain another pack expansion"
+// (docs/design/variadics.md, "Pack expansions").
+static auto DiagnoseNestedPackExpansion(Context& context, Parse::NodeId node_id)
+    -> void {
+  CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
+                    "pack expansion cannot contain another pack expansion");
+  CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion,
+                          "enclosing pack expansion is here");
+  context.emitter()
+      .Build(node_id, NestedPackExpansion)
+      .Attach(context.pack_expansion_stack().back().start_node_id,
+              EnclosingPackExpansion)
+      .Emit();
+}
+
 auto HandleParseNode(Context& context, Parse::PackExpansionStartId node_id)
     -> bool {
   // "A pack expansion or `...expand` expression cannot contain another pack
   // expansion" (docs/design/variadics.md, "Pack expansions").
   if (!context.pack_expansion_stack().empty()) {
-    CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
-                      "pack expansion cannot contain another pack expansion");
-    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion,
-                            "enclosing pack expansion is here");
-    context.emitter()
-        .Build(node_id, NestedPackExpansion)
-        .Attach(context.pack_expansion_stack().back().start_node_id,
-                EnclosingPackExpansion)
-        .Emit();
+    DiagnoseNestedPackExpansion(context, node_id);
     return false;
   }
 
@@ -598,15 +606,7 @@ static auto HandlePackExpansionReduceStart(Context& context,
                                            Parse::NodeId node_id, bool is_or)
     -> bool {
   if (!context.pack_expansion_stack().empty()) {
-    CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
-                      "pack expansion cannot contain another pack expansion");
-    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion,
-                            "enclosing pack expansion is here");
-    context.emitter()
-        .Build(node_id, NestedPackExpansion)
-        .Attach(context.pack_expansion_stack().back().start_node_id,
-                EnclosingPackExpansion)
-        .Emit();
+    DiagnoseNestedPackExpansion(context, node_id);
     return false;
   }
   if (!context.scope_stack().IsInFunctionScope()) {

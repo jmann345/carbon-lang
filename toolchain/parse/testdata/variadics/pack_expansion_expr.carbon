@@ -55,6 +55,20 @@ fn F() {
   let b: bool = x and ...and each y > 0 and z;
 }
 
+// --- fail_and_or_operand_of_arithmetic.carbon
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_and_or_operand_of_arithmetic.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR: ->     │   let b: bool = 1 + ...and each y;
+  // CHECK:STDERR:        ·                     ┳━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: parentheses are required around this `...and`
+  // CHECK:STDERR:        ·                        ┃        expansion
+  // CHECK:STDERR:        ·                        ┃        [PackExpansionReduceRequiresParentheses]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let b: bool = 1 + ...and each y;
+}
+
 // --- fail_and_or_mixed.carbon
 
 fn F() {
@@ -254,6 +268,29 @@ fn F() {
 // CHECK:STDOUT:   │ │ │ ╭─ShortCircuitOperandAnd 'and'
 // CHECK:STDOUT:   │ │ │ ├─IdentifierNameExpr 'z'
 // CHECK:STDOUT:   │ │ ├─ShortCircuitOperatorAnd 'and'
+// CHECK:STDOUT:   │ ├─LetDecl ';'
+// CHECK:STDOUT:   ├─FunctionDefinition '}'
+// CHECK:STDOUT:   ├─FileEnd ''
+// CHECK:STDOUT:   (root)
+// CHECK:STDOUT: - filename: fail_and_or_operand_of_arithmetic.carbon
+// CHECK:STDOUT:   ╭─FileStart ''
+// CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
+// CHECK:STDOUT:   │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ │ ╭─LetIntroducer 'let'
+// CHECK:STDOUT:   │ │ │ ╭─IdentifierNameNotBeforeSignature 'b'
+// CHECK:STDOUT:   │ │ │ ├─BindingPatternTypeStart ':'
+// CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
+// CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
+// CHECK:STDOUT:   │ │ ├─LetInitializer '='
+// CHECK:STDOUT:   │ │ │ ╭─IntLiteral '1'
+// CHECK:STDOUT:   │ │ │ │ ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │ │ │ │ ╭─IdentifierNameNotBeforeSignature 'y'
+// CHECK:STDOUT:   │ │ │ │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │ ├─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ │ ├─InfixOperatorPlus '+'
 // CHECK:STDOUT:   │ ├─LetDecl ';'
 // CHECK:STDOUT:   ├─FunctionDefinition '}'
 // CHECK:STDOUT:   ├─FileEnd ''

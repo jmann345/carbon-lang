@@ -24,9 +24,7 @@ auto HandleExpr(Context& context) -> void {
   // or `or` (docs/design/variadics.md, "Pack expansions"). Its operand is an
   // operand of the `and` or `or` operator, as in a chain of them, so it can be
   // a comparison: `...and each n > 0`.
-  if (context.PositionIs(Lex::TokenKind::PeriodPeriodPeriod) &&
-      (context.PositionIs(Lex::TokenKind::And, Lookahead::NextToken) ||
-       context.PositionIs(Lex::TokenKind::Or, Lookahead::NextToken))) {
+  if (context.PositionIsPackExpansionReduce()) {
     auto precedence =
         PrecedenceGroup::ForTrailing(context.PositionKind(Lookahead::NextToken),
                                      /*infix=*/true)

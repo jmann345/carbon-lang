@@ -15,6 +15,7 @@
 #include "clang/AST/BaseSubobject.h"
 #include "clang/AST/CanonicalType.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/Expr.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
 #include "clang/CodeGen/CodeGenABITypes.h"
 #include "clang/CodeGen/ModuleBuilder.h"
@@ -675,10 +676,11 @@ auto FileContext::HandleReferencedSpecificFunction(
   coalescer_.CreateTypeFingerprint(specific_id, llvm_type, sret_type);
 }
 
-// The wrapper has a pointer signature. Use the original callee's passing
-// modes to check the ABI before forwarding the actual parameter storage.
-auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
-                               clang::FunctionDecl* bridge) -> void {
+// Ask Clang how the selected declaration passes the prepared parameters.
+// The ordinary arguments and result keep their native types throughout.
+auto Context::RegisterPreparedCall(FileContext& file, SemIR::ThunkId id,
+                                   llvm::GlobalValue* thunk,
+                                   clang::CallExpr* call) -> void {
   const auto& ir = file.sem_ir();
   CARBON_CHECK(id.has_value() && cpp_code_generator_ && file.cpp_file() &&
                file.cpp_file()->code_generator() == cpp_code_generator_);
@@ -690,92 +692,73 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   const auto* decl = ir.clang_decls().Lookup(ir.thunks().Get(id).callee_id);
   CARBON_CHECK(decl && decl->is_imported && decl->key.signature_id.has_value());
   const auto& sig = ir.clang_decl_signatures().Get(decl->key.signature_id);
-  auto* target = decl->decl()->getAsFunction();
-  CARBON_CHECK(sig.has_prepared_value() && bridge->isImplicit() &&
-               &bridge->getASTContext() == &ast && target &&
+  auto* target = call->getDirectCallee();
+  CARBON_CHECK(sig.has_prepared_value() && target &&
                &target->getASTContext() == &ast);
-  auto& gen = *cpp_code_generator_;
-  // A different declaration with the same asm label can own the global.
-  auto* callee = gen.GetAddrOfGlobal(CreateGlobalDecl(target), false);
-  auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
-      gen.GetAddrOfGlobal(CreateGlobalDecl(bridge), true));
-  CARBON_CHECK(fn && callee && fn != callee && fn->getParent() == llvm_module_);
-  // The bridge takes a pointer to the class, and has the LLVM type that the
-  // callee has. Don't ask Clang to convert the callee's type: it keeps the
-  // result of a conversion that it made for any function of this type while the
-  // class of a parameter was incomplete. A pointer doesn't depend on that.
-  auto* ty = fn->getFunctionType();
-  if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
-    CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
-  }
-  for (auto& prepared : prepared_calls_) {
-    auto* prior =
-        llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(prepared.call));
-    if (prior->getFunction() == fn) {
-      CARBON_CHECK(prior->getFunctionType() == ty &&
-                   prior->getCalledOperand() == callee);
+  for (const auto& prior : prepared_calls_) {
+    if (prior.expr == call && prior.thunk == thunk) {
       return;
     }
   }
 
+  // Leave the target unset on failure. Finalize diagnoses before any
+  // optimizer or code generator can see unresolved markers.
+  auto& prepared = prepared_calls_.emplace_back();
+  prepared.expr = call;
+  prepared.thunk = thunk;
+  auto& gen = *cpp_code_generator_;
   auto proto = clang::ASTContext::getCanonicalType(target->getType());
   const auto& fi = clang::CodeGen::arrangeFreeFunctionType(
       gen.CGM(), proto.castAs<clang::FunctionProtoType>());
-  CARBON_CHECK(fn->isDeclaration() && fn->hasExternalLinkage() &&
-               !ty->isVarArg() && ty->getReturnType()->isIntegerTy(32) &&
-               fi.getReturnInfo().isDirect() && !fi.getReturnInfo().getInReg());
-  CARBON_CHECK(ty->getNumParams() == sig.passing_modes.size() &&
-               fi.arg_size() == ty->getNumParams() &&
-               fi.getEffectiveCallingConvention() == llvm::CallingConv::C &&
-               fn->getCallingConv() == fi.getEffectiveCallingConvention());
-  llvm::SmallVector<llvm::Value*> args;
-  llvm::SmallVector<unsigned, 2> prepared_args;
-  for (auto& arg : fn->args()) {
-    unsigned i = arg.getArgNo();
-    args.push_back(&arg);
-    using Mode = SemIR::ClangDeclSignature::PassingMode;
-    const auto& abi = fi.arguments()[i].info;
-    if (sig.passing_modes[i] != Mode::ByPrepared) {
-      CARBON_CHECK(
-          sig.passing_modes[i] == Mode::ByValue &&
-          clang::ASTContext::hasSameType(fi.arguments()[i].type, ast.IntTy) &&
-          arg.getType()->isIntegerTy(32) && abi.isDirect() && !abi.getInReg() &&
-          !abi.getPaddingType() && !abi.getDirectOffset());
+  if (fi.arg_size() != sig.passing_modes.size() ||
+      fi.arg_size() != call->getNumArgs() ||
+      fi.getEffectiveCallingConvention() != llvm::CallingConv::C) {
+    return;
+  }
+  for (unsigned i : llvm::seq(call->getNumArgs())) {
+    if (sig.GetPassingMode(i) !=
+        SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
       continue;
     }
-    prepared_args.push_back(i);
+    auto* marker = cast<clang::CallExpr>(call->getArg(i))->getDirectCallee();
+    auto* fn = llvm::dyn_cast_or_null<llvm::Function>(
+        gen.GetAddrOfGlobal(CreateGlobalDecl(marker), false));
+    if (!fn || fn->getParent() != llvm_module_) {
+      return;
+    }
+    if (const auto* owner = gen.GetDeclForMangledName(fn->getName());
+        owner && owner->getCanonicalDecl() != marker->getCanonicalDecl()) {
+      return;
+    }
     auto type = target->getParamDecl(i)->getType();
     auto* tag = type->getAsCXXRecordDecl();
     auto* record = tag ? tag->getDefinition() : nullptr;
-    CARBON_CHECK(record && type.isDestructedType() &&
-                 !record->isParamDestroyedInCallee() && abi.isIndirect() &&
-                 !abi.getIndirectByVal() && !abi.getIndirectRealign() &&
-                 !abi.getIndirectAddrSpace() && !abi.getPaddingType() &&
-                 !abi.getInReg() && arg.getType()->isPointerTy());
+    const auto& abi = fi.arguments()[i].info;
+    if (!record || !type.isDestructedType() ||
+        record->isParamDestroyedInCallee() || !abi.isIndirect() ||
+        abi.getIndirectByVal() || abi.getIndirectRealign() ||
+        abi.getIndirectAddrSpace() || abi.getPaddingType() || abi.getInReg()) {
+      return;
+    }
     auto owned = SemIR::GetAsCarbonOwnedClass(ir, record);
     CARBON_CHECK(owned && !owned->second.specific_id.has_value());
     auto info = ast.getTypeInfoInChars(type);
     auto size = static_cast<uint64_t>(info.Width.getQuantity());
     auto align = file.GetAlignment(owned->first).value();
     const auto& layout = llvm_module_->getDataLayout();
-    CARBON_CHECK(layout.getTypeAllocSize(file.GetType(owned->first)) == size &&
-                 info.Align.getQuantity() == static_cast<int64_t>(align) &&
-                 abi.getIndirectAlign() <= info.Align);
+    if (layout.getTypeAllocSize(file.GetType(owned->first)) != size ||
+        info.Align.getQuantity() != static_cast<int64_t>(align) ||
+        abi.getIndirectAlign() > info.Align) {
+      return;
+    }
+    prepared.arguments.push_back(
+        {.marker = fn,
+         .type = clang::CodeGen::convertTypeForMemory(gen.CGM(), type),
+         .size = size,
+         .alignment = align});
   }
-  llvm::AttrBuilder defaults(*llvm_context_);
-  clang::CodeGen::addDefaultFunctionDefinitionAttributes(gen.CGM(), defaults);
-  fn->addFnAttrs(defaults);
-  if (!bridge->isNothrow()) {
-    fn->removeFnAttr(llvm::Attribute::NoUnwind);
-  }
-  llvm::IRBuilder<> b(llvm::BasicBlock::Create(*llvm_context_, "entry", fn));
-  auto* call = b.CreateCall(ty, callee, args);
-  // Direct i32 values and indirect caller-owned objects need no ABI
-  // attributes. An alias or ifunc has no function attributes to copy.
-  call->setCallingConv(fi.getEffectiveCallingConvention());
-  b.CreateRet(call);
-  prepared_calls_.push_back(
-      {.call = call, .prepared_args = std::move(prepared_args)});
+  // A different declaration with this asm label can own the global.
+  prepared.target = gen.GetAddrOfGlobal(CreateGlobalDecl(target), false);
 }
 
 auto FileContext::GetOrCreateLLVMFunction(
@@ -791,10 +774,12 @@ auto FileContext::GetOrCreateLLVMFunction(
     if (!clang_decl->is_imported) {
       return GetCppThunkLLVMFunction(function_type_info, cpp_function);
     }
-    if (auto* bridge = clang_decl->prepared_bridge) {
-      context().EmitPreparedCall(*this, function.cpp_thunk_id(), bridge);
+    auto* address = HandleReferencedCppFunction(cpp_function);
+    if (auto* call = clang_decl->prepared_call) {
+      context().RegisterPreparedCall(*this, function.cpp_thunk_id(), address,
+                                     call);
     }
-    return HandleReferencedCppFunction(cpp_function);
+    return address;
   }
 
   std::string mangled_name = mangler_.Mangle(function_id, specific_id);

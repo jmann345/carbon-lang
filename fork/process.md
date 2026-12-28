@@ -105,7 +105,10 @@ takes upstream's side unless a fork feature needs otherwise; the message of the
 merge commit then gives the reason for the path. The review covers how conflicts
 were resolved and the branch's own commits, not upstream's content. A sync goes
 before other work: land it within days. After the merge, disable every workflow
-that it added.
+that it added, and bring `fork/upstream_tests.txt` up to date with `python3 -B
+fork/ci/check_upstream_tests.py --write -- python3 -B fork/devkit/kit.py
+update`. A code change that alters how the compiler does on upstream's own tests
+does the same, and gives a reason for each new error.
 
 ## Records
 

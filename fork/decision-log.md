@@ -1365,4 +1365,8 @@ literals.
     the command line. A library's implementation files come before its importers
     too, unless one of them imports that importer, directly or not: then the
     importer comes first.
--   Upstream's design does not set an order. Prune when it does.
+-   If implementation files of two libraries import each other's library,
+    neither order gives both what they expect. The order between them follows
+    the import graph and the command line, and programs must not depend on it.
+-   Upstream's design does not set an order: `docs/design/README.md` has, for
+    now, no global variables at all. Prune when it does.

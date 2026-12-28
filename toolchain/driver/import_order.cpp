@@ -4,6 +4,8 @@
 
 #include "toolchain/driver/import_order.h"
 
+#include <utility>
+
 #include "common/check.h"
 #include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/DenseMap.h"
@@ -31,39 +33,63 @@ static auto GetReachable(llvm::ArrayRef<FileSet> edges, int file,
   return reachable;
 }
 
-// Appends the files of `pending` to `order`. `needs` has the files that should
-// come before each file, and `imports` those of them that must.
-static auto AppendInOrder(llvm::ArrayRef<FileSet> imports,
-                          llvm::ArrayRef<FileSet> needs, FileSet pending,
-                          llvm::SmallVector<int>& order) -> void {
-  llvm::SmallVector<FileSet> reachable(needs.size());
-  for (int file : pending.set_bits()) {
-    reachable[file] = GetReachable(needs, file, pending);
+namespace {
+// Files that are not in the order yet, although all else that they need is.
+struct PendingFiles {
+  explicit PendingFiles(llvm::ArrayRef<FileSet> needs, FileSet files)
+      : files(std::move(files)), reachable(needs.size()) {
+    for (int file : this->files.set_bits()) {
+      reachable[file] = GetReachable(needs, file, this->files);
+    }
   }
 
-  while (pending.any()) {
-    // Find the first file that needs only files that need it too.
+  // Removes and returns the first group of files that need each other and none
+  // of the other files.
+  auto TakeGroup() -> FileSet {
     auto is_next = [&](int file) {
-      return llvm::all_of(pending.set_bits(), [&](int other) {
+      return llvm::all_of(files.set_bits(), [&](int other) {
         return !reachable[file][other] || reachable[other][file];
       });
     };
-    int next = *llvm::find_if(pending.set_bits(), is_next);
-    FileSet cycle = reachable[next];
-    cycle &= pending;
-    pending.reset(cycle);
+    FileSet group = reachable[*llvm::find_if(files.set_bits(), is_next)];
+    group &= files;
+    files.reset(group);
+    return group;
+  }
 
+  FileSet files;
+  // For each file, those that it needs, directly or not.
+  llvm::SmallVector<FileSet> reachable;
+};
+}  // namespace
+
+// Returns all files in order. `needs` has the files that should come before
+// each file, and `imports` those of them that must.
+static auto OrderFiles(llvm::ArrayRef<FileSet> imports,
+                       llvm::ArrayRef<FileSet> needs)
+    -> llvm::SmallVector<int> {
+  llvm::SmallVector<int> order;
+  llvm::SmallVector<PendingFiles> stack;
+  stack.push_back(PendingFiles(needs, FileSet(needs.size(), true)));
+  while (!stack.empty()) {
+    if (stack.back().files.none()) {
+      stack.pop_back();
+      continue;
+    }
+    FileSet group = stack.back().TakeGroup();
     // Imports have no cycles, so one of the files imports none of the others.
-    // It is first, and that can leave an order for the others.
-    int first = *llvm::find_if(cycle.set_bits(), [&](int file) {
-      return !imports[file].anyCommon(cycle);
+    // It is first, and that can leave an order for the others, which come
+    // before the next group.
+    int first = *llvm::find_if(group.set_bits(), [&](int file) {
+      return !imports[file].anyCommon(group);
     });
     order.push_back(first);
-    cycle.reset(first);
-    if (cycle.any()) {
-      AppendInOrder(imports, needs, std::move(cycle), order);
+    group.reset(first);
+    if (group.any()) {
+      stack.push_back(PendingFiles(needs, std::move(group)));
     }
   }
+  return order;
 }
 
 auto GetImportOrder(llvm::ArrayRef<const SemIR::File*> files)
@@ -105,8 +131,7 @@ auto GetImportOrder(llvm::ArrayRef<const SemIR::File*> files)
     }
   }
 
-  llvm::SmallVector<int> order;
-  AppendInOrder(imports, needs, std::move(all), order);
+  llvm::SmallVector<int> order = OrderFiles(imports, needs);
   CARBON_CHECK(static_cast<int>(order.size()) == size);
   return order;
 }

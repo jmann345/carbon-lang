@@ -996,12 +996,12 @@ auto ImportExportedDecl(Context& context, clang::Decl* decl) -> void {
       entity->file == &context.sem_ir()) {
     return;
   }
+  auto import_ir_id =
+      GetOrAddImportIR(context, {.decl_id = SemIR::InstId::None,
+                                 .is_export = false,
+                                 .sem_ir = entity->file});
   auto ref_id = AddImportRef(
-      context,
-      {GetOrAddImportIR(context, {.decl_id = SemIR::InstId::None,
-                                  .is_export = false,
-                                  .sem_ir = entity->file}),
-       entity->inst_id},
+      context, SemIR::ImportIRInst(import_ir_id, entity->inst_id),
       SemIR::EntityNameId::None);
   LoadImportRef(context, ref_id);
   if (entity->operator_kind == ConceptHelperKind) {

@@ -6,7 +6,9 @@
 #include <cstdint>
 #include <cstdio>
 
-struct alignas(64) Block { int tag; };
+struct alignas(64) Block {
+  int tag;
+};
 static_assert(sizeof(Block) == 64 && alignof(Block) == 64);
 static_assert(!__is_empty(Block));
 inline Block MakeBlock(int n) { return {n}; }

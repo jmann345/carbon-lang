@@ -561,7 +561,8 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       // including when it is a field or an element of this variable.
       auto alignment = GetAlignment(var->type_id);
       auto current = llvm_var->getAlign().value_or(
-          llvm_module().getDataLayout().getABITypeAlign(llvm_var->getValueType()));
+          llvm_module().getDataLayout().getABITypeAlign(
+              llvm_var->getValueType()));
       if (alignment > current) {
         llvm_var->setAlignment(alignment);
       }

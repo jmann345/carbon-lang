@@ -63,7 +63,7 @@ class LocalEntities {
         }
       }
     }
-    if (auto result = locations_.Lookup(decl_id)) {
+    if (auto result = locations_.Lookup(entity->first_decl_id())) {
       return result.value();
     }
     return std::nullopt;
@@ -96,8 +96,8 @@ class LocalEntities {
     }
   }
 
-  // Adds the blocks that `inst` evaluates in place, in which an expression can
-  // have a function without a name.
+  // Adds the blocks of the expressions that are operands of `inst`. They are not
+  // blocks of the function, and can have a function without a name.
   static auto AddNestedBlocks(const File& file, Inst inst,
                               llvm::SmallVectorImpl<InstBlockId>& block_ids)
       -> void {
@@ -120,6 +120,12 @@ class LocalEntities {
       }
       case CARBON_KIND(PackSegmentInit init): {
         block_ids.push_back(init.body_block_id);
+        break;
+      }
+      case CARBON_KIND(TypeOf type_of): {
+        llvm::append_range(
+            block_ids,
+            file.expr_regions().Get(type_of.operand_region_id).block_ids);
         break;
       }
       default: {
@@ -150,7 +156,7 @@ class LocalEntities {
   }
 
   Set<CheckIRId> indexed_files_;
-  // The `InstId`s of different files are different.
+  // By the first declaration. The `InstId`s of different files are different.
   Map<InstId, Location> locations_;
 };
 
@@ -618,12 +624,6 @@ struct Worklist {
     const OverloadSet& overload_set =
         sem_ir->overload_sets().Get(overload_set_id);
     Add(overload_set.name_id);
-    if (!overload_set.parent_scope_id.has_value() &&
-        !overload_set.member_decl_ids.empty()) {
-      // This is declared in a function, which its first member identifies.
-      Add(overload_set.member_decl_ids.front());
-      return;
-    }
     Add(overload_set.parent_scope_id);
   }
 

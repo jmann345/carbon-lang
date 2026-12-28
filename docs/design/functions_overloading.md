@@ -942,8 +942,9 @@ pinned by tests rather than lore.
 
 Two members of a Carbon set are distinct functions and need distinct linkage
 names. The toolchain's mangler derives names from the qualified name plus a
-generic-specific fingerprint — plus, for library-private names only, a
-fingerprint of the first declaration (`toolchain/sem_ir/mangler.cpp`) — so two
+generic-specific fingerprint — plus, for library-private names and names in
+functions only, a fingerprint of the first declaration
+(`toolchain/sem_ir/mangler.cpp`) — so two
 _public_ non-generic members of one set would collide. _Fork amendment
 2026-09-27 (D-OV-5):_ the mangled name of an overload-set member carries the
 member's **set-relative index** immediately after its name — `overload fn

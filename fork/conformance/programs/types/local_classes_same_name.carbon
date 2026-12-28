@@ -47,6 +47,7 @@ fn Block(first: bool) -> i32 {
     class Local { fn Get() -> i32 { return 1; } }
     return Local.Get();
   }
+  class Local;
   class Local { fn Get() -> i32 { return 2; } }
   return Local.Get();
 }

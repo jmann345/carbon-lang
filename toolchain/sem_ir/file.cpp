@@ -329,7 +329,8 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
         Print(arg.getAsTemplate().getAsTemplateDecl());
         return true;
       default:
-        return ConstDynamicRecursiveASTVisitor::TraverseTemplateArgument(arg);
+        return clang::ConstDynamicRecursiveASTVisitor::TraverseTemplateArgument(
+            arg);
     }
   }
 

@@ -689,8 +689,9 @@ static auto IsDirectRequirementOfWitnessSource(
       for (auto req : identified.required_impls()) {
         // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
         IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
-        if (req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id) ==
-                self &&
+        if (GetCanonicalQuerySelfForLookupImplWitness(
+                context, req.self_facet.EvaluateIdentifiedWitnesses(
+                             context, loc_id)) == self &&
             req.interface.EvaluateIdentifiedWitnesses(context, loc_id) ==
                 interface) {
           return true;
@@ -1328,8 +1329,13 @@ static auto FindNonFinalWitness(
     llvm::ArrayRef<FacetWitnessSource> witness_sources,
     SemIR::ConstantId req_self_const_id,
     SemIR::SpecificInterface req_specific_interface) -> bool {
+  // A required self can be a type that names a facet, as when `T.Result` is
+  // rewritten to `.Self`, so the selves are compared in their canonical forms.
+  req_self_const_id =
+      GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
   for (auto [witnessed_self, witnessed_interface, _] : witness_sources) {
-    if (witnessed_self == req_self_const_id &&
+    if (GetCanonicalQuerySelfForLookupImplWitness(context, witnessed_self) ==
+            req_self_const_id &&
         witnessed_interface == req_specific_interface) {
       return true;
     }
@@ -1393,10 +1399,8 @@ static auto FindNonFinalWitness(
                                               req_specific_interface);
   }
   llvm::SmallVector<FacetWitnessSource> sources(witness_sources);
-  auto canonical_self =
-      GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
   for (const auto& observed : CollectObservedImpls(context, loc_id)) {
-    if (observed.witnessed_self == canonical_self &&
+    if (observed.witnessed_self == req_self_const_id &&
         observed.witnessed_interface == req_specific_interface) {
       return true;
     }

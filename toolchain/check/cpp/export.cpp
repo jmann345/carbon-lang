@@ -2100,7 +2100,7 @@ static auto SetCppMethodAccess(Context& context,
     }
     source = &context.functions().Get(thunk.signature_id);
     if (const auto* clang_decl =
-            context.clang_decls().Lookup(source->first_decl_id())) {
+            FindExportedDecl(context, source->first_decl_id())) {
       method->setAccess(GetCppOverrideAccess(
           context, method, cast<clang::NamedDecl>(clang_decl->decl())));
       return;

@@ -588,6 +588,9 @@ class Context {
     SemIR::ConstantId query_facet_type_const_id;
     // The location of the impl being looked at for the stack entry.
     SemIR::InstId impl_loc = SemIR::InstId::None;
+    // The impl being looked at for the stack entry, which the termination rule
+    // compares.
+    SemIR::ImplId impl_id = SemIR::ImplId::None;
     // The query that the impl at `impl_loc` is being looked at for. This can
     // differ from the query of the entry when the entry's facet type is made
     // of more than one interface, or has `where` constraints. The termination

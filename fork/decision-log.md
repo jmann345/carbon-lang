@@ -1332,6 +1332,9 @@ deliberations are archived in git history at commit `cb7821735`.
     count under a key of their own, the design's variadic namespace; a pack
     segment of unknown arity counts as one. Other non-type values are left out,
     so queries that differ only in them are left to the acyclic rule.
+-   An `impl` is identified by its `ImplId`, so two declarations stay distinct
+    before either has a definition. The query's self is canonicalized first, so
+    a facet value and its type count the same.
 -   The diagnostic names both queries and, when it has one, the name of a base
     type whose count grew. Like the cycle diagnostic, it is given once per stack
     entry.

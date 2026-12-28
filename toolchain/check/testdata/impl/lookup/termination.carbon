@@ -256,3 +256,96 @@ fn F() {
   let c: C = {};
   (c, (c, c)) as ((C, (C, C)) as B);
 }
+
+// --- forward_declared_impls_are_distinct.carbon
+library "[[@TEST_NAME]]";
+
+class Wrap(T: type) {}
+interface X {}
+class C {}
+
+impl forall [T: type where Wrap(.Self) impls X] T as X;
+impl forall [T: type] Wrap(T) as X;
+
+fn F() {
+  // OK: the second `impl` is a different declaration from the first, even
+  // though neither has a definition yet.
+  ({} as C) as (C as X);
+}
+
+impl forall [T: type where Wrap(.Self) impls X] T as X {}
+impl forall [T: type] Wrap(T) as X {}
+
+// --- fail_grows_with_forward_declared_impl.carbon
+library "[[@TEST_NAME]]";
+
+class Optional(T: type) {}
+interface B {}
+class C {}
+
+impl forall [A: type where Optional(.Self) impls B] A as B;
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_grows_with_forward_declared_impl.carbon:[[@LINE+23]]:17
+  // CHECK:STDERR:        │ impl forall [A: type where Optional(.Self) impls B] A as B;
+  // CHECK:STDERR:        · ─────────────────────────┬─────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ earlier, this `impl` was considered for `C` as `B`
+  // CHECK:STDERR:        ·                             │ [ImplLookupTerminationEarlier]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   ({} as C) as (C as B);
+  // CHECK:STDERR:        ·                 ┳━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: looking for `Optional(C)` as `B` considers an `impl`
+  // CHECK:STDERR:        ·                 │  ┃        again with a strictly more complicated query
+  // CHECK:STDERR:        ·                 │  ┃        [ImplLookupTermination]
+  // CHECK:STDERR:        ·                 ╰────┤ this query has more uses of `Optional`, and no fewer of
+  // CHECK:STDERR:        ·                      │ anything
+  // CHECK:STDERR:        ·                      │ [ImplLookupTerminationGrown]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_grows_with_forward_declared_impl.carbon:[[@LINE+7]]:17
+  // CHECK:STDERR: ->     │   ({} as C) as (C as B);
+  // CHECK:STDERR:        ·                 ━━┳━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot convert type `C` into type implementing `B`
+  // CHECK:STDERR:        ·                      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  ({} as C) as (C as B);
+}
+
+impl forall [A: type where Optional(.Self) impls B] A as B {}
+
+// --- fail_grows_with_facet_self.carbon
+library "[[@TEST_NAME]]";
+
+class Optional(T: type) {}
+interface B {}
+interface Z {}
+
+impl forall [A: type where Optional(.Self) impls B] A as B {}
+
+fn G[T: Z](unused x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_grows_with_facet_self.carbon:[[@LINE+23]]:3
+  // CHECK:STDERR:        │ impl forall [A: type where Optional(.Self) impls B] A as B {}
+  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────────
+  // CHECK:STDERR:        ·                          ╰──┤ earlier, this `impl` was considered for `T` as `B`
+  // CHECK:STDERR:        ·                             │ [ImplLookupTerminationEarlier]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   T as B;
+  // CHECK:STDERR:        ·   ┳━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: looking for `Optional(T)` as `B` considers an `impl` again with a
+  // CHECK:STDERR:        ·   │  ┃        strictly more complicated query
+  // CHECK:STDERR:        ·   │  ┃        [ImplLookupTermination]
+  // CHECK:STDERR:        ·   ╰────┤ this query has more uses of `Optional`, and no fewer of anything
+  // CHECK:STDERR:        ·        │ [ImplLookupTerminationGrown]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_grows_with_facet_self.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   T as B;
+  // CHECK:STDERR:        ·   ┳━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
+  // CHECK:STDERR:        ·      ┃        `B`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  T as B;
+}

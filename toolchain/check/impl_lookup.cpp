@@ -396,19 +396,25 @@ static auto IsStrictlyMoreComplicated(const TerminationCounts& newer,
   return false;
 }
 
-// Applies the termination rule before `impl_decl_id` is considered for the
-// query on the top of the impl lookup stack: the query must not be strictly
-// more complicated than the query of an earlier entry that considers the same
-// `impl` declaration (docs/design/generics/details.md, "Termination rule"; with
-// the acyclic rule in `TryPushImplLookup`, this ends every lookup). Returns
-// false, after a diagnostic, if it is.
+// Applies the termination rule before `impl_id` is considered, in the lookup
+// on the top of the impl lookup stack, for `query_self_const_id` as
+// `query_interface`, and records that on the top entry. The query must not be
+// strictly more complicated than the query an earlier entry considered the
+// same `impl` declaration for (docs/design/generics/details.md, "Termination
+// rule"; with the acyclic rule in `TryPushImplLookup`, this ends every lookup).
+// Returns false, after a diagnostic, if it is.
 static auto CheckImplLookupTermination(Context& context, SemIR::LocId loc_id,
-                                       SemIR::InstId impl_decl_id,
+                                       SemIR::ImplId impl_id,
+                                       const SemIR::Impl& impl,
                                        SemIR::ConstantId query_self_const_id,
                                        SemIR::SpecificInterface query_interface)
     -> bool {
   auto& stack = context.impl_lookup_stack();
-  stack.back().impl_loc = impl_decl_id;
+  // The self is canonicalized so that `T` and `T as type` count the same.
+  query_self_const_id =
+      GetCanonicalQuerySelfForLookupImplWitness(context, query_self_const_id);
+  stack.back().impl_loc = impl.definition_id;
+  stack.back().impl_id = impl_id;
   stack.back().impl_query_self_const_id = query_self_const_id;
   stack.back().impl_query_interface = query_interface;
   if (stack.size() < 2) {
@@ -416,7 +422,7 @@ static auto CheckImplLookupTermination(Context& context, SemIR::LocId loc_id,
   }
   std::optional<TerminationCounts> top_counts;
   for (const auto& entry : llvm::drop_end(stack)) {
-    if (entry.impl_loc != impl_decl_id ||
+    if (entry.impl_id != impl_id ||
         !entry.impl_query_self_const_id.has_value()) {
       continue;
     }
@@ -434,19 +440,19 @@ static auto CheckImplLookupTermination(Context& context, SemIR::LocId loc_id,
       CARBON_DIAGNOSTIC(ImplLookupTermination, Error,
                         "looking for {0} as `{1}` considers an `impl` "
                         "again with a strictly more complicated query",
-                        SemIR::TypeId, SemIR::SpecificInterface);
+                        InstIdAsConstant, SemIR::SpecificInterface);
       auto builder = context.emitter().Build(
           loc_id, ImplLookupTermination,
-          context.types().GetTypeIdForTypeConstantId(query_self_const_id),
+          context.constant_values().GetInstId(query_self_const_id),
           query_interface);
       CARBON_DIAGNOSTIC_LABEL(ImplLookupTerminationEarlier,
                               "earlier, this `impl` was considered for {0} "
                               "as `{1}`",
-                              SemIR::TypeId, SemIR::SpecificInterface);
-      builder.Attach(impl_decl_id, ImplLookupTerminationEarlier,
-                     context.types().GetTypeIdForTypeConstantId(
-                         entry.impl_query_self_const_id),
-                     entry.impl_query_interface);
+                              InstIdAsConstant, SemIR::SpecificInterface);
+      builder.Attach(
+          impl.latest_decl_id(), ImplLookupTerminationEarlier,
+          context.constant_values().GetInstId(entry.impl_query_self_const_id),
+          entry.impl_query_interface);
       if (grown && grown->name_id.has_value()) {
         CARBON_DIAGNOSTIC_LABEL(ImplLookupTerminationGrown,
                                 "this query has more uses of `{0}`, and no "
@@ -1228,7 +1234,7 @@ static auto FindNonFinalWitness(
   for (const auto& candidate : candidates.impls) {
     auto impl_id = candidate.impl_id;
     const auto& impl = *candidate.impl;
-    if (!CheckImplLookupTermination(context, loc_id, impl.definition_id,
+    if (!CheckImplLookupTermination(context, loc_id, impl_id, impl,
                                     req_self_const_id,
                                     req_specific_interface)) {
       continue;
@@ -1854,7 +1860,7 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
       // yet as this may be the first lookup. If further lookups are started as
       // a result in deduce, they will build the stack.
       if (!context.impl_lookup_stack().empty()) {
-        if (!CheckImplLookupTermination(context, loc_id, impl.definition_id,
+        if (!CheckImplLookupTermination(context, loc_id, impl_id, impl,
                                         query_self_const_id,
                                         query_specific_interface)) {
           continue;

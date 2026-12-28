@@ -39,18 +39,17 @@ the code finds no serious defect with programs written from the design pages.
 ## Next Actions, in Order
 
 1.  **Shared causes before single cases.** Many known failures come from a few
-    places in the compiler. Before other known failures, take:
-    -   **Assignment** doesn't destroy the old value, in plain Carbon too
-        (`types/class_assign_destroys_old_value`). PR 264 has the analysis;
-        its first step is small and follows `docs/design/assignment.md`. The
-        gate rejected the design of the rest.
-    -   **Copy and destruction** where Carbon and C++ meet: PRs 263 and 265,
-        then the copy of adapters in the order that the gate of PR 276 gives.
-    -   **One vtable format** for both languages: PR 250, an approved design.
-    -   **The same entity in several files:** names, `impl`s and types that an
-        importing file sees differently. PR 238, and PR 246, an approved
-        design. PRs 293 to 306 repaired many such crashes one by one: look for
-        their shared cause before the next one.
+    places in the compiler. Before other known failures, take these, in order:
+    -   **Names of an entity in several files:** PR 404, then PR 411.
+    -   **Ownership:** all parts of the compiler follow
+        [ownership.md](/docs/design/ownership.md). No change adds a type or a
+        signature to a list of supported cases. The steps: cleanup by path (PR
+        414); payloads of a `choice`, then `Core.Optional` on a `choice`; a
+        design for moves, then assignment; arguments by value to C++; a design
+        for what C++ sees, then the C++ destructor, copy and assignment.
+    -   **C++ code in several files:** build on upstream's `--share-cpp-ast`.
+    -   **Three real C++ programs** ported to Carbon. What stops them comes
+        before every other known failure.
 2.  **Wrong results without an error.** Known failures with `RUN-FAIL` or
     `OUTPUT-MISMATCH` first: such a program compiles, runs and lies.
 3.  **Crashes and rejected programs:** the other known failures, the core before

@@ -185,14 +185,24 @@ auto Context::PreparedCall::Resolve() const -> bool {
     auto* init = llvm::dyn_cast<llvm::CallInst>(*marker->user_begin());
     if (!init || init->getFunction() != wrapper ||
         init->getCalledFunction() != marker || !init->doesNotThrow() ||
-        !init->getType()->isVoidTy() || init->arg_size() != 2 ||
-        init->getAttributes().getParamStructRetType(0) != arg.type) {
+        !init->getType()->isVoidTy() || init->arg_size() != 2) {
+      return fail("initializer call");
+    }
+    // With a shared C++ AST another file can supply the wrapper body.
+    // The same Carbon class can have distinct LLVM types in the two files.
+    // Check its size and alignment against the caller, and require an exact
+    // type match between the marker and its storage in the emitted body.
+    auto* result_type = init->getAttributes().getParamStructRetType(0);
+    if (!result_type || !result_type->isSized() ||
+        init->getDataLayout().getTypeAllocSize(result_type) != arg.size ||
+        init->getParamAlign(0).valueOrOne().value() > arg.alignment) {
       return fail("initializer result");
     }
     auto* storage = llvm::dyn_cast<llvm::AllocaInst>(init->getArgOperand(0));
     if (!storage || !storage->isStaticAlloca() ||
         storage->isArrayAllocation() ||
-        storage->getAllocatedType() != arg.type || storage->getAddressSpace() ||
+        storage->getAllocatedType() != result_type ||
+        storage->getAddressSpace() ||
         init->getArgOperand(1)->getType() != storage->getType()) {
       return fail("initializer storage");
     }

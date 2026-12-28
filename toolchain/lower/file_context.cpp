@@ -763,10 +763,7 @@ auto Context::RegisterPreparedCall(FileContext& file, SemIR::ThunkId id,
       return;
     }
     prepared.arguments.push_back(
-        {.marker = fn,
-         .type = clang::CodeGen::convertTypeForMemory(gen.CGM(), type),
-         .size = size,
-         .alignment = align});
+        {.marker = fn, .size = size, .alignment = align});
   }
   // A different declaration with this asm label can own the global.
   prepared.target = gen.GetAddrOfGlobal(CreateGlobalDecl(target), false);

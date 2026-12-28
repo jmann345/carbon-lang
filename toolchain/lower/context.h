@@ -192,7 +192,6 @@ class Context {
   llvm::Module* llvm_module_;
   struct PreparedArgument {
     llvm::WeakTrackingVH marker;
-    llvm::Type* type;
     uint64_t size;
     uint64_t alignment;
   };

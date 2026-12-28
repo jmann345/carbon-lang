@@ -79,6 +79,8 @@ programs = [
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
     "interop/cpp_call_in_imported_generic/main.carbon",
+    "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
+    "interop/cpp_ctor_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",

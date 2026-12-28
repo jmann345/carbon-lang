@@ -111,7 +111,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Trivial.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !62 {
+// CHECK:STDOUT: define void @"_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !62 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN7TrivialC1Ev.carbon_thunk.(ptr %return), !dbg !65
 // CHECK:STDOUT:   ret void, !dbg !66
@@ -127,7 +127,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Nontrivial.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !67 {
+// CHECK:STDOUT: define void @"_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !67 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN10NontrivialC1Ev.carbon_thunk.(ptr %return), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !71
@@ -143,7 +143,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Constexpr.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !72 {
+// CHECK:STDOUT: define void @"_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !72 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN9ConstexprC1Ev.carbon_thunk.(ptr %return), !dbg !75
 // CHECK:STDOUT:   ret void, !dbg !76
@@ -196,7 +196,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !104
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !104
-// CHECK:STDOUT:   call void @"_CMake.Trivial.Cpp:Make.Main"(ptr %a.var), !dbg !105
+// CHECK:STDOUT:   call void @"_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main"(ptr %a.var), !dbg !105
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.4e886f86b90a691c(ptr %a.var), !dbg !104
 // CHECK:STDOUT:   ret void, !dbg !107
 // CHECK:STDOUT: }
@@ -206,7 +206,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !109
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !109
-// CHECK:STDOUT:   call void @"_CMake.Nontrivial.Cpp:Make.Main"(ptr %a.var), !dbg !110
+// CHECK:STDOUT:   call void @"_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main"(ptr %a.var), !dbg !110
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.93cb9603acd5fe9a(ptr %a.var), !dbg !109
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
@@ -216,7 +216,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !114
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !114
-// CHECK:STDOUT:   call void @"_CMake.Constexpr.Cpp:Make.Main"(ptr %a.var), !dbg !115
+// CHECK:STDOUT:   call void @"_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main"(ptr %a.var), !dbg !115
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.1f35c12629442e13(ptr %a.var), !dbg !114
 // CHECK:STDOUT:   ret void, !dbg !117
 // CHECK:STDOUT: }
@@ -261,13 +261,13 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !39)
 // CHECK:STDOUT: !60 = !DILocation(line: 6, column: 8, scope: !57)
 // CHECK:STDOUT: !61 = !{!58}
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Trivial.Cpp:Make.Main", scope: null, file: !35, line: 25, type: !43, spFlags: DISPFlagDefinition, unit: !36)
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main", scope: null, file: !35, line: 25, type: !43, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !65 = !DILocation(line: 25, column: 30, scope: !62)
 // CHECK:STDOUT: !66 = !DILocation(line: 25, column: 23, scope: !62)
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Nontrivial.Cpp:Make.Main", scope: null, file: !35, line: 28, type: !43, spFlags: DISPFlagDefinition, unit: !36)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main", scope: null, file: !35, line: 28, type: !43, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !70 = !DILocation(line: 28, column: 30, scope: !67)
 // CHECK:STDOUT: !71 = !DILocation(line: 28, column: 23, scope: !67)
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Constexpr.Cpp:Make.Main", scope: null, file: !35, line: 31, type: !43, spFlags: DISPFlagDefinition, unit: !36)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main", scope: null, file: !35, line: 31, type: !43, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !75 = !DILocation(line: 31, column: 30, scope: !72)
 // CHECK:STDOUT: !76 = !DILocation(line: 31, column: 23, scope: !72)
 // CHECK:STDOUT: !77 = distinct !DISubprogram(name: "DestroyAIndirectly", linkageName: "_CDestroyAIndirectly.Main", scope: null, file: !35, line: 38, type: !38, spFlags: DISPFlagDefinition, unit: !36)

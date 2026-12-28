@@ -482,18 +482,20 @@ auto HandleParseNode(Context& context, Parse::AssociatedConstantDeclId node_id)
   if (decl_info.init_id.has_value()) {
     auto default_value_id =
         ConvertToValueOfType(context, node_id, decl_info.init_id, decl.type_id);
-    // TODO: Diagnose an initializer without `default`. Like upstream, such a
-    // value is kept, and so it is used as a default too.
-    if (!context.constant_values().Get(default_value_id).is_constant()) {
-      CARBON_DIAGNOSTIC(AssociatedConstantDefaultNotConstant, Error,
-                        "default value of an associated constant is not "
-                        "constant");
-      context.emitter().Emit(decl_info.init_id,
-                             AssociatedConstantDefaultNotConstant);
-    } else {
-      auto& assoc_const =
-          context.associated_constants().Get(decl.assoc_const_id);
-      assoc_const.default_value_id = default_value_id;
+    // TODO: Diagnose an initializer without `default`, which gives impls no
+    // value.
+    if (is_default) {
+      if (!context.constant_values().Get(default_value_id).is_constant()) {
+        CARBON_DIAGNOSTIC(AssociatedConstantDefaultNotConstant, Error,
+                          "default value of an associated constant is not "
+                          "constant");
+        context.emitter().Emit(decl_info.init_id,
+                               AssociatedConstantDefaultNotConstant);
+      } else {
+        auto& assoc_const =
+            context.associated_constants().Get(decl.assoc_const_id);
+        assoc_const.default_value_id = default_value_id;
+      }
     }
   } else if (is_default) {
     CARBON_DIAGNOSTIC(AssociatedConstantDefaultWithoutValue, Error,

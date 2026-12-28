@@ -723,10 +723,26 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
     context.inst_blocks().ReplacePlaceholder(witness_table.elements_id,
                                              empty_table);
   }
+}
 
-  // An associated constant that the impl declaration gives no value uses the
-  // interface's default, if it has one, with the impl's `Self`
-  // (docs/design/generics/details.md, "Interface defaults").
+auto ImplWitnessUseDefaults(Context& context, const SemIR::Impl& impl) -> void {
+  if (impl.witness_id == SemIR::ErrorInst::InstId) {
+    return;
+  }
+  const auto& interface = context.interfaces().Get(impl.interface.interface_id);
+  if (!interface.is_complete()) {
+    return;
+  }
+  auto assoc_entities =
+      context.inst_blocks().Get(interface.associated_entities_id);
+  auto witness = context.insts().GetAs<SemIR::ImplWitness>(impl.witness_id);
+  auto witness_table =
+      context.insts().GetAs<SemIR::ImplWitnessTable>(witness.witness_table_id);
+  if (context.inst_blocks().Get(witness_table.elements_id).size() !=
+      assoc_entities.size()) {
+    return;
+  }
+
   // The interface's arguments followed by the impl's `Self`, as in
   // `MakeSpecificWithInnerSelf`, without forming that specific: resolving it
   // would evaluate every default at once, before the defaults that others name
@@ -761,8 +777,6 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
     return substitutions;
   };
   for (auto [index, assoc_entity] : llvm::enumerate(assoc_entities)) {
-    // Fetched again for each entry: substitution can add blocks, which moves
-    // the table.
     if (context.inst_blocks().Get(witness_table.elements_id)[index] !=
         SemIR::InstId::ImplWitnessTablePlaceholder) {
       continue;

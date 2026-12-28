@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes on `x as {.a: i32}` in a template if a class implements `Core.As` for the struct type
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

@@ -381,12 +381,23 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
 // ephemeral reference expression. Otherwise, returns `expr_id`.
 static auto MaterializeIfInitializer(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId expr_id) -> SemIR::InstId {
-  if (SemIR::IsInitializerCategory(
-          SemIR::GetExprCategory(context.sem_ir(), expr_id))) {
+  auto category = SemIR::GetExprCategory(context.sem_ir(), expr_id);
+  if (SemIR::IsInitializerCategory(category)) {
     return MaterializeTemporary(context, loc_id, expr_id);
-  } else {
-    return expr_id;
   }
+  if (category == SemIR::ExprCategory::Dependent) {
+    // In a template, the category can depend on a parameter, as for
+    // `x as {.a: i32}` that calls a class's `impl` of `Core.As`, which returns
+    // an initializer in that specific. Each specific materializes such an
+    // initializer before its elements are accessed.
+    return AddDependentActionSplice<SemIR::ConvertToCategoryAction>(
+        context, loc_id,
+        {.type_id = SemIR::InstType::TypeId,
+         .inst_id = expr_id,
+         .conversion_kind = ConversionTarget::Kind::ValueOrRef},
+        context.types().GetTypeInstId(context.insts().Get(expr_id).type_id()));
+  }
+  return expr_id;
 }
 
 // Helper to allow `MakeElementAccessInst` to call `AddInst` with either a

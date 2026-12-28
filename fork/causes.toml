@@ -120,7 +120,7 @@ programs = [
 
 [cpp-operator-borrow]
 what = "Type-based C++ operator lookup models a borrowed class value as a mutable prvalue, so the winning operator can write the caller's object or demand an unnecessary copy"
-where = "check/cpp/impl_lookup.cpp BuildCppBinaryOperatorWitness and check/cpp/operators.cpp LookupCppOperatorForOperands"
+where = "check/cpp/impl_lookup.cpp BuildCppUnaryOperatorWitness, BuildCppBinaryOperatorWitness, BuildCppComparisonWitness and check/cpp/operators.cpp LookupCppOperatorForOperands"
 needs = []
 programs = [
     "interop/cpp_mutable_operator_on_value.carbon",
@@ -130,6 +130,7 @@ programs = [
     "interop/cpp_operator_derived_receiver.carbon",
     "interop/cpp_operator_late_copy.carbon",
     "interop/cpp_operator_mixed_operands.carbon",
+    "interop/cpp_operator_negate_compare.carbon",
     "interop/cpp_operator_value_rank.carbon",
     "interop/cpp_transfer_carbon_private.carbon",
 ]

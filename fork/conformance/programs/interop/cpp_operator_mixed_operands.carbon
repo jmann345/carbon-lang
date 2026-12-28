@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — synthesizing Carbon overloads for imported C++ types
-// KNOWN-FAIL: OUTPUT-MISMATCH the checked addition changes the borrowed receiver
+// KNOWN-FAIL: OUTPUT-MISMATCH addition copies its operand and subtraction writes to the borrowed receiver
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   141

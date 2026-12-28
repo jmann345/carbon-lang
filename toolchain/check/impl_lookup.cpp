@@ -10,6 +10,8 @@
 #include <variant>
 
 #include "common/increment_scope.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/cpp/impl_lookup.h"
 #include "toolchain/check/custom_witness.h"
@@ -570,6 +572,272 @@ struct FacetWitnessSource {
   SemIR::ConstantId witnessed_self;
   SemIR::SpecificInterface witnessed_interface;
   SemIR::InstId final_witness_id;
+};
+
+// Calls `add` for each self and interface that `self impls interface` requires
+// through the `require impls` declarations of the interface, with the
+// declaration that requires it.
+static auto ForEachDirectRequirement(
+    Context& context, SemIR::LocId loc_id, SemIR::ConstantId self,
+    SemIR::SpecificInterface interface_id,
+    llvm::function_ref<void(SemIR::RequireImplsId, SemIR::ConstantId,
+                            SemIR::SpecificInterface)>
+        add) -> void {
+  const auto& interface = context.interfaces().Get(interface_id.interface_id);
+  if (!interface.is_complete() ||
+      !interface.require_impls_block_id.has_value()) {
+    return;
+  }
+  auto require_impls_ids =
+      context.require_impls_blocks().Get(interface.require_impls_block_id);
+  if (require_impls_ids.empty()) {
+    return;
+  }
+  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+      context, loc_id, interface.generic_id, interface.generic_with_self_id,
+      interface_id.specific_id, self);
+  if (context.specifics().HasError(interface_with_self_specific_id)) {
+    return;
+  }
+  for (auto require_impls_id : require_impls_ids) {
+    const auto& require = context.require_impls().Get(require_impls_id);
+    auto require_specific_id = CopySpecificToGeneric(
+        context, SemIR::LocId(require.decl_id), interface_with_self_specific_id,
+        require.generic_id);
+    auto require_self = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.self_id);
+    auto require_facet_type = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.facet_type_inst_id);
+    if (require_self == SemIR::ErrorInst::ConstantId ||
+        require_facet_type == SemIR::ErrorInst::ConstantId) {
+      continue;
+    }
+    auto identified_id = TryToIdentifyFacetType(
+        context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
+        context.types().GetTypeIdForTypeConstantId(require_facet_type),
+        /*allow_partially_identified=*/false);
+    if (!identified_id.has_value()) {
+      continue;
+    }
+    const auto& identified =
+        context.identified_facet_types().Get(identified_id);
+    for (auto req : identified.required_impls()) {
+      // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
+      IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
+      add(require_impls_id,
+          req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id),
+          req.interface.EvaluateIdentifiedWitnesses(context, loc_id));
+    }
+  }
+}
+
+// A type that implements an interface also implements what the interface
+// requires with `require impls` (docs/design/generics/details.md, "Interface
+// requiring other interfaces"). This searches, depth first, from what the
+// witness sources witness through the `require impls` declarations, for
+// `target_self impls target_interface`.
+//
+// Each `require impls` declaration is treated as an `impl` declaration is by
+// the termination rule: a step through a declaration that is already on the
+// path is not taken if its query is strictly more complicated than the query
+// of the earlier step through it. A query that is already explored, without a
+// step cut by that rule, is not explored again. With finitely many
+// declarations this ends, as impl lookup does (p002687, "Proof of
+// termination"). A step to an interface that cannot reach the target's
+// interface through `require impls` declarations, ignoring their arguments,
+// cannot lead to the target, so it is not taken; this changes nothing that is
+// found.
+class RequirementSearch {
+ public:
+  RequirementSearch(Context& context, SemIR::LocId loc_id,
+                    SemIR::ConstantId target_self,
+                    SemIR::SpecificInterface target_interface)
+      : context_(&context),
+        loc_id_(loc_id),
+        target_self_(target_self),
+        target_interface_(target_interface) {}
+
+  // Returns whether the target is required, transitively, by
+  // `self impls interface`.
+  auto Search(SemIR::ConstantId self, SemIR::SpecificInterface interface)
+      -> bool {
+    bool cut = false;
+    return Explore(self, interface, cut);
+  }
+
+ private:
+  struct PathStep {
+    SemIR::RequireImplsId require_id;
+    SemIR::ConstantId self;
+    SemIR::SpecificInterface interface;
+  };
+
+  using QueryKey = std::tuple<int32_t, int32_t, int32_t>;
+
+  static auto MakeKey(SemIR::ConstantId self,
+                      SemIR::SpecificInterface interface) -> QueryKey {
+    return {self.index, interface.interface_id.index,
+            interface.specific_id.index};
+  }
+
+  // Explores the requirements of `self impls interface`. Sets `cut` if the
+  // termination rule cut a step below it, in which case the query may be
+  // explored again on another path.
+  auto Explore(SemIR::ConstantId self, SemIR::SpecificInterface interface,
+               bool& cut) -> bool {
+    auto key = MakeKey(self, interface);
+    if (explored_.contains(key) || on_path_.contains(key)) {
+      return false;
+    }
+    on_path_.insert(key);
+    bool found = false;
+    bool cut_below = false;
+    ForEachDirectRequirement(
+        *context_, loc_id_, self, interface,
+        [&](SemIR::RequireImplsId require_id, SemIR::ConstantId req_self,
+            SemIR::SpecificInterface req_interface) {
+          if (found) {
+            return;
+          }
+          if (req_self == target_self_ && req_interface == target_interface_) {
+            found = true;
+            return;
+          }
+          if (!CanReachTarget(req_interface.interface_id)) {
+            return;
+          }
+          if (IsCutByTerminationRule(require_id, req_self, req_interface)) {
+            cut_below = true;
+            return;
+          }
+          path_.push_back({require_id, req_self, req_interface});
+          found = Explore(req_self, req_interface, cut_below);
+          path_.pop_back();
+        });
+    on_path_.erase(key);
+    if (cut_below) {
+      cut = true;
+    } else if (!found) {
+      explored_.insert(key);
+    }
+    return found;
+  }
+
+  auto IsCutByTerminationRule(SemIR::RequireImplsId require_id,
+                              SemIR::ConstantId self,
+                              SemIR::SpecificInterface interface) -> bool {
+    std::optional<TerminationCounts> counts;
+    for (const auto& step : path_) {
+      if (step.require_id != require_id) {
+        continue;
+      }
+      if (!counts) {
+        counts = CountTerminationKeys(*context_, self, interface);
+      }
+      const TerminationCount* grown = nullptr;
+      if (IsStrictlyMoreComplicated(
+              *counts,
+              CountTerminationKeys(*context_, step.self, step.interface),
+              &grown)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Calls `add` with each interface that a `require impls` declaration of
+  // `interface_id` names, ignoring arguments. Returns false if a declaration
+  // names something this can't follow, such as a named constraint.
+  auto ForEachRequiredInterface(
+      SemIR::InterfaceId interface_id,
+      llvm::function_ref<void(SemIR::InterfaceId)> add) -> bool {
+    const auto& interface = context_->interfaces().Get(interface_id);
+    if (!interface.is_complete() ||
+        !interface.require_impls_block_id.has_value()) {
+      return true;
+    }
+    for (auto require_impls_id : context_->require_impls_blocks().Get(
+             interface.require_impls_block_id)) {
+      const auto& require = context_->require_impls().Get(require_impls_id);
+      auto facet_type =
+          context_->constant_values().TryGetInstAs<SemIR::FacetType>(
+              context_->constant_values().Get(require.facet_type_inst_id));
+      if (!facet_type) {
+        return false;
+      }
+      const auto& declared = context_->sem_ir().declared_facet_types().Get(
+          facet_type->declared_facet_type_id);
+      if (!declared.extend_named_constraints.empty() ||
+          !declared.self_impls_named_constraints.empty() ||
+          !declared.type_impls_named_constraints.empty() ||
+          declared.other_requirements) {
+        return false;
+      }
+      for (auto required : declared.extend_constraints) {
+        add(required.interface_id);
+      }
+      for (auto required : declared.self_impls_constraints) {
+        add(required.interface_id);
+      }
+      for (const auto& required : declared.type_impls_interfaces) {
+        add(required.specific_interface.interface_id);
+      }
+    }
+    return true;
+  }
+
+  // Returns whether `interface_id` is the target's interface or requires it,
+  // transitively, through `require impls` declarations, ignoring arguments. A
+  // requirement this can't follow counts as reaching every interface.
+  auto CanReachTarget(SemIR::InterfaceId interface_id) -> bool {
+    if (auto it = reaches_target_.find(interface_id.index);
+        it != reaches_target_.end()) {
+      return it->second;
+    }
+    llvm::SmallVector<SemIR::InterfaceId> stack = {interface_id};
+    llvm::DenseSet<int32_t> visited = {interface_id.index};
+    bool reaches = false;
+    while (!stack.empty() && !reaches) {
+      auto current = stack.pop_back_val();
+      if (current == target_interface_.interface_id) {
+        reaches = true;
+        break;
+      }
+      if (auto it = reaches_target_.find(current.index);
+          it != reaches_target_.end()) {
+        if (it->second) {
+          reaches = true;
+        }
+        continue;
+      }
+      if (!ForEachRequiredInterface(current, [&](SemIR::InterfaceId next) {
+            if (visited.insert(next.index).second) {
+              stack.push_back(next);
+            }
+          })) {
+        reaches = true;
+      }
+    }
+    if (reaches) {
+      reaches_target_[interface_id.index] = true;
+    } else {
+      // Nothing reachable from here reaches the target.
+      for (auto index : visited) {
+        reaches_target_[index] = false;
+      }
+    }
+    return reaches;
+  }
+
+  Context* context_;
+  SemIR::LocId loc_id_;
+  SemIR::ConstantId target_self_;
+  SemIR::SpecificInterface target_interface_;
+  llvm::SmallVector<PathStep> path_;
+  llvm::DenseSet<QueryKey> on_path_;
+  llvm::DenseSet<QueryKey> explored_;
+  // Keyed by `InterfaceId` index.
+  llvm::DenseMap<int32_t, bool> reaches_target_;
 };
 
 // Collect witnesses from facets in the query. The facets' types in the query
@@ -1256,6 +1524,15 @@ static auto FindNonFinalWitness(
   // from C++ here. Those are found in eval of the `LookupImplWitness`
   // instruction.
 
+  // Last, look through what the witness sources' interfaces require, which can
+  // be more work than the searches above.
+  RequirementSearch search(context, loc_id, req_self_const_id,
+                           req_specific_interface);
+  for (const auto& source : witness_sources) {
+    if (search.Search(source.witnessed_self, source.witnessed_interface)) {
+      return true;
+    }
+  }
   return false;
 }
 

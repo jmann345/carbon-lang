@@ -64,7 +64,7 @@ fn F[T: Transitive](t: T) {
   (a as T.C).InR();
 }
 
-// --- fail_todo_impls.carbon
+// --- impls.carbon
 library "[[@TEST_NAME]]";
 
 interface A {}
@@ -75,19 +75,6 @@ fn RequiresA[T: A](unused x: T) {}
 fn F[T: C](x: T) {
   observe T impls B;
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_impls.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │ fn RequiresA[T: A](unused x: T) {}
-  // CHECK:STDERR:        ·    ────┬────
-  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   RequiresA(x);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `C` into type implementing
-  // CHECK:STDERR:        ·      ┃        `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   RequiresA(x);
 }
 

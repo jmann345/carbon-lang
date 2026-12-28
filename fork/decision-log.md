@@ -1355,3 +1355,30 @@ literals as arrays before Carbon fallbacks under the
 [literal rules](/docs/design/interoperability/literals.md#string-literals).
 Replace this rule when upstream specifies how C++ receives Carbon string
 literals.
+
+### F-079: A symbolic query is answered through the `require impls` declarations of the facets' interfaces (2026-12-28)
+
+-   Decision: when no witness source, custom witness or `impl` answers a
+    symbolic query, impl lookup searches what the witness sources' interfaces
+    require with `require impls`, transitively, depth first
+    (docs/design/generics/details.md, "Interface requiring other interfaces").
+    If it reaches the query, the query is answered by a `LookupImplWitness` that
+    each specific resolves. So `fn F[T: Derived](x: T) { G(x); }` checks when
+    `G` needs `Base` and `Derived` says `require impls Base`.
+-   Each `require impls` declaration is treated as an `impl` declaration is by
+    the termination rule (F-077): a step through a declaration already on the
+    path is not taken if its query is strictly more complicated than the earlier
+    step's. A query explored without such a cut is not explored again. There is
+    no cap on the number of queries, which the reviews of #437 and #441
+    rejected.
+-   A step to an interface that cannot reach the target's interface in the graph
+    of `require impls` declarations between interfaces, ignoring arguments, is
+    not taken. A declaration that names a named constraint counts as reaching
+    every interface. This only prunes; it changes nothing that is found, and it
+    keeps permutation families such as `P(A2, A1, ...)` out of searches whose
+    target they can't lead to.
+-   A target inside a permutation family that the search never reaches still
+    explores the whole family: 7 arguments and two permuting declarations take
+    about 13 seconds to fail. The design allows this.
+-   Prune when upstream follows `require impls` in impl lookup: adopt its
+    implementation.

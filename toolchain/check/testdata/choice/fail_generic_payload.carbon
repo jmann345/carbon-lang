@@ -140,14 +140,37 @@ choice P(T: type) {
   B
 }
 
-// --- self_pointer.carbon
+// --- fail_self_by_value.carbon
 library "[[@TEST_NAME]]";
 
-// A generic choice can hold a pointer to itself: a pointer is complete while
-// the choice is being defined.
-choice L(T: type) {
-  Nil,
-  Cons(head: T, tail: Self*)
+// A payload that is the choice itself is rejected.
+choice F {
+  // CHECK:STDERR:        ╭─┤ fail_self_by_value.carbon:[[@LINE+8]]:4
+  // CHECK:STDERR: ->     │   X(a: Self),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  X(a: Self),
+  Y
 }
 
-fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
+// --- fail_self_in_struct.carbon
+library "[[@TEST_NAME]]";
+
+// A struct payload that holds the choice by value is rejected, even next to a
+// pointer to it.
+choice B {
+  // CHECK:STDERR:        ╭─┤ fail_self_in_struct.carbon:[[@LINE+8]]:4
+  // CHECK:STDERR: ->     │   X(s: {.n: B*, .v: B}),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  X(s: {.n: B*, .v: B}),
+  Y
+}

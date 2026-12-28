@@ -7,11 +7,14 @@ the `testdata` directories of the last merged upstream commit into the
 checkout, lets the compiler write its own output into them, and compares the
 messages with `fork/upstream_tests.txt`, which holds each known difference:
 
-    <file> text
+    <file> text <hash of the messages that differ>
     <file> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
+    <file> unwritten # <reason>
 
 `text`: messages differ, but not which errors there are. `errors`: other errors
-than upstream's, with a reason. A difference that is not in the record, or a
+than upstream's, with a reason, counted for each source line, so that one which moves to another line
+is both `+` and `-`. `unwritten`: the output differs, and the file says that no
+command may update it (`NOAUTOUPDATE`). A difference that is not in the record, or a
 record without a difference, fails.
 
 Files where only the dumped or generated code differs are counted and not
@@ -34,6 +37,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 import argparse
 import collections
+import hashlib
 import re
 import subprocess
 import sys
@@ -48,6 +52,8 @@ HEADER = """\
 # How the output of the fork's compiler differs from upstream's golden tests.
 # Written by fork/ci/check_upstream_tests.py --write, except for the reasons.
 """
+NEEDS_REASON = ("errors", "unwritten")
+UNWRITTEN = re.compile(r"^`(.+)` is NOAUTOUPDATE and its output doesn't", re.M)
 DIAGNOSTIC = re.compile(r"CHECK:STDERR:.*\[([A-Z]\w+)\]\s*$")
 
 
@@ -73,20 +79,31 @@ def testdata(commit: str) -> list[str]:
 
 
 def describe(diff: str) -> str:
-    """Return the kind of a file's difference, as in the record."""
-    count: collections.Counter[str] = collections.Counter()
-    messages = False
-    for line in diff.splitlines():
-        if line[:1] not in "+-" or line.startswith(("+++", "---")):
+    """Return the kind of a file's difference, from a diff with all lines."""
+    errors: collections.Counter[str] = collections.Counter()
+    # The messages between two lines of source belong to the second one.
+    here: collections.Counter[str] = collections.Counter()
+    messages = []
+    for line in [*diff.splitlines(), " end"]:
+        if "// CHECK:" not in line and not line.startswith(("+++", "---")):
+            for name, n in here.items():
+                if n:
+                    errors["+-"[n < 0] + name] += abs(n)
+            here.clear()
+        if line[:1] not in "+-" or "CHECK:STDERR:" not in line:
             continue
-        # Only the position of a message changed.
-        messages |= "CHECK:STDERR:" in line and "[[@LINE" not in line
+        # Otherwise only the position of a message changed.
+        if "[[@LINE" not in line:
+            messages.append(line)
         if found := DIAGNOSTIC.search(line):
-            count[found[1]] += 1 if line[0] == "+" else -1
-    errors = [f"{n:+d}"[0] + f"{i}*{abs(n)}" for i, n in count.items() if n]
+            here[found[1]] += 1 if line[0] == "+" else -1
     if errors:
-        return "errors " + " ".join(sorted(errors))
-    return "text" if messages else "code"
+        found = (f"{name}*{n}" for name, n in sorted(errors.items()))
+        return "errors " + " ".join(found)
+    if messages:
+        digest = hashlib.sha256("\n".join(messages).encode()).hexdigest()
+        return f"text {digest[:12]}"
+    return "code"
 
 
 def parse(text: str) -> dict[str, tuple[str, str]]:
@@ -110,7 +127,7 @@ def compare(
         new = found.get(file, "no difference")
         if old != new:
             problems.append(f"{file}: recorded: {old}; now: {new}")
-        elif new.startswith("errors") and reason in ("", "TODO"):
+        elif new.startswith(NEEDS_REASON) and reason in ("", "TODO"):
             problems.append(f"{file}: the record gives no reason")
     return problems
 
@@ -119,7 +136,7 @@ def render(record: dict[str, tuple[str, str]], found: dict[str, str]) -> str:
     lines = []
     for file, kind in sorted(found.items()):
         old, reason = record.get(file, ("", ""))
-        if kind.startswith("errors"):
+        if kind.startswith(NEEDS_REASON):
             kind += f" # {reason if old == kind and reason else 'TODO'}"
         lines.append(f"{file} {kind}\n")
     return HEADER + "".join(lines)
@@ -133,13 +150,20 @@ def measure(commit: str, command: list[str]) -> dict[str, str]:
     try:
         git("rm", "-rq", "--", *ours)
         git("checkout", commit, "--", *theirs)
-        # It fails when a file is named `fail_` and has no error, or the
-        # reverse. That shows in the comparison too.
-        subprocess.run(command)
+        done = subprocess.run(
+            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+        )
+        if done.returncode:
+            # The compiler crashed, and the tests after that did not run.
+            print(done.stdout)
+            sys.exit(f"The update failed with exit code {done.returncode}")
         names = git("diff", "--name-only", "--", *theirs).splitlines()
-        return {f: describe(git("diff", "-U0", "--", f)) for f in names}
+        found = {f: describe(git("diff", "-U999999", "--", f)) for f in names}
+        return found | dict.fromkeys(
+            UNWRITTEN.findall(done.stdout), "unwritten"
+        )
     finally:
-        git("rm", "-rqf", "--", *theirs)
+        git("rm", "-rqf", "--ignore-unmatch", "--", *theirs)
         git("checkout", "HEAD", "--", *ours)
 
 

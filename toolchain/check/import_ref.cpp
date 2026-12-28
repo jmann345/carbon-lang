@@ -3723,6 +3723,13 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   lazy_virtual_functions.reserve(virtual_functions.size());
   for (auto [vtable_entry_id, const_id] :
        llvm::zip_equal(virtual_functions, virtual_function_const_ids)) {
+    // As in BuildClassDefinition, a foreign method that failed to import
+    // was already diagnosed. Leave its slot empty to preserve later indices.
+    if (!import_vtable.carbon_native_vtable &&
+        const_id == SemIR::ErrorInst::ConstantId) {
+      lazy_virtual_functions.push_back(SemIR::InstId::None);
+      continue;
+    }
     // Use LoadedImportRef for imported symbolic constant vtable entries so they
     // can carry attached constants necessary for applying specifics to these
     // constants when they are used.

@@ -1347,3 +1347,11 @@ deliberations are archived in git history at commit `cb7821735`.
     todo_monomorphization_counts_one_query_late).
 -   Prune when upstream implements the termination rule: adopt its
     implementation (W-332).
+
+### F-078: String literals in C++ calls and initializers (2026-12-28)
+
+Preserve calls won by a C++ view candidate. On a miss retry direct zero-free
+literals as arrays before Carbon fallbacks under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals).
+Replace this rule when upstream specifies how C++ receives Carbon string
+literals.

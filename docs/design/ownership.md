@@ -69,9 +69,10 @@ allow that its destructor runs or does not run, and that it is assigned to.
         object that outlives it, such as a variable.
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
-        and can't refer to them.
-    -   The temporaries of the scrutinee of a pattern that can fail end before
-        its names are bound (PR 414 repairs this).
+        and can't refer to them. (Until PR 414, they are also destroyed when
+        the expression did not run.)
+    -   The temporaries of the scrutinee of `match`, `if (let`, `while (let` and
+        `let ... else` end before the names are bound (PR 414 repairs this).
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`
@@ -80,8 +81,10 @@ allow that its destructor runs or does not run, and that it is assigned to.
     parameter of C++ or a returned object directly, without a copy.** Any other
     argument for these is copied, and that is an error if its type has no copy.
     An ordinary Carbon parameter is a value binding: it refers to the argument
-    and needs no copy. Who destroys a C++ parameter is what the C++ ABI says: on
-    Linux, the caller.
+    and needs no copy. Who destroys a C++ parameter is what the C++ ABI says for
+    its class. On Linux that is the caller, but the function itself for a class
+    with `[[clang::trivial_abi]]`, as `std::unique_ptr` is in this toolchain
+    (Clang's `isParamDestroyedInCallee()`).
 7.  **A `choice` owns the payload of its current alternative.** Destroying or
     copying it does that to this payload and to no other.
 

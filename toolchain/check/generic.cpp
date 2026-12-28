@@ -634,8 +634,8 @@ static auto DiagnoseLocalBindingInNestedDecl(
            context.generics().Get(definition).decl_id))) {
     return false;
   }
-  auto id = FindLocalCheckedBindingInEvalBlock(
-      context, /*nongeneric_owner_only=*/true);
+  auto id = FindLocalCheckedBindingInEvalBlock(context,
+                                               /*nongeneric_owner_only=*/true);
   if (!id.has_value()) {
     return false;
   }

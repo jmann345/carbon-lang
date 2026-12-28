@@ -20,7 +20,11 @@ write yourself.
     [causes.toml](/fork/causes.toml), the causes that several known failures
     share. If yours is there, fix the causes that it `needs` first, and then the
     cause and not one of its programs. If yours is missing and explains three or
-    more failures, add it in a pull request of its own before the fix. A
+    more failures, add it in a pull request of its own before the fix. A change
+    of the compiler names its cause in a commit message, as `Cause: <name>`,
+    `Cause: isolated` for a defect that shares its cause with nothing in the
+    list and for a feature, or `Cause: none` for a change that no test can see.
+    `fork/ci/check_causes.py` refuses it while a cause that it needs is open. A
     prototype is welcome at any time.
 3.  **Design Gate, when the design changes.** That is a change, of code or of a
     page under `docs/design/`, that sets behaviour which upstream and our design

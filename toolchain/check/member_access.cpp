@@ -373,13 +373,46 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::AssociatedEntityType assoc_type,
                               SemIR::InstId member_id, bool rewrite_target,
                               bool diagnose = true,
-                              Diagnoser missing_impl_diagnostic = nullptr)
+                              Diagnoser missing_impl_diagnostic = nullptr,
+                              bool is_compound_instance = false)
     -> SemIR::InstId {
   auto self_type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
   auto specific_interface = assoc_type.GetSpecificInterface();
 
   auto witness_id = LookupSingleImplWitness(context, loc_id, type_const_id,
                                             specific_interface, diagnose);
+  // An instance method of T is also a member of const T. Preserve any
+  // explicit impl for const T. Only look through the outer const after a
+  // miss, and leave the receiver itself qualified for instance binding.
+  if (is_compound_instance && !witness_id.has_value() &&
+      type_const_id.is_concrete()) {
+    auto qualified = context.types().TryGetAs<SemIR::ConstType>(self_type_id);
+    if (qualified && GetInterfaceType(context, specific_interface.interface_id,
+                                      specific_interface.specific_id)
+                         .AsConstantId()
+                         .is_concrete()) {
+      auto inner_id =
+          context.types().GetTypeIdForTypeInstId(qualified->inner_id);
+      witness_id = LookupSingleImplWitness(
+          context, loc_id, inner_id.AsConstantId(), specific_interface, diagnose);
+      if (witness_id == SemIR::ErrorInst::InstId) {
+        return witness_id;
+      }
+      if (witness_id.has_value()) {
+        // A later impl for const T would change the selected method.
+        SemIR::LookupImplWitness query = {
+            .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+            .query_self_inst_id = context.types().GetTypeInstId(self_type_id),
+            .query_specific_interface_id =
+                context.specific_interfaces().Add(specific_interface)};
+        context.poisoned_concrete_impl_lookup_queries().push_back(
+            {.loc_id = loc_id,
+             .query = query,
+             .witness_id = SemIR::ConstantId::None});
+        self_type_id = inner_id;
+      }
+    }
+  }
   if (!witness_id.has_value()) {
     if (diagnose) {
       auto interface_type_id =
@@ -1455,7 +1488,8 @@ static auto PerformCompoundMemberAccessAction(
       // this type and get the method.
       member_id = PerformImplAccess(
           context, loc_id, base_type_const_id, *assoc_type, member_id,
-          /*rewrite_target=*/false, diagnose, missing_impl_diagnostic);
+          /*rewrite_target=*/false, diagnose, missing_impl_diagnostic,
+          /*is_compound_instance=*/true);
       // Next we will perform instance binding.
     } else {
       // Step 2b: For non-instance methods and associated constants, we access

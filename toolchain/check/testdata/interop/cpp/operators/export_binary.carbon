@@ -1229,7 +1229,7 @@ fn Run() -> i32 {
 }
 
 
-// --- fail_const_left_operand.carbon
+// --- const_left_operand.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -1249,20 +1249,10 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// A `const Meters` binds to the export's implicit object parameter as is, so
-// Carbon looks for an impl for `const Meters`, which there is none of. The
-// same documented limitation as for a `const` right operand.
+// A `const Meters` binds to the export's implicit object parameter as is.
+// Carbon finds the impl on Meters and binds its value receiver to a.
 fn F(a: const Meters, n: Cpp.Num) -> i32 {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_const_left_operand.carbon:[[@LINE+9]]:19
-  // CHECK:STDERR: ->     │   let p: Meters = a + n;
-  // CHECK:STDERR:        ·                   ┳━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·                      ┃        `Core.AddWith(Cpp.Num)` in type `const Meters`
-  // CHECK:STDERR:        ·                      ┃        that does not implement that interface
-  // CHECK:STDERR:        ·                      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let p: Meters = a + n;
   //@dump-sem-ir-end
   return p.value;
@@ -2520,7 +2510,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_const_left_operand.carbon = $fail_const_left_operand
+// CHECK:STDOUT: --- const_left_operand.carbon = $const_left_operand
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -2529,16 +2519,31 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
 // CHECK:STDOUT:   %Num: type = class_type @Num [concrete]
+// CHECK:STDOUT:   %AddWith.type.d3d: type = facet_type <@AddWith, @AddWith(%Num)> [concrete]
+// CHECK:STDOUT:   %AddWith.impl_witness.6ce: <witness> = impl_witness @Meters.as.AddWith.impl.%AddWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op.type: type = fn_type @Meters.as.AddWith.impl.Op [concrete]
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op: %Meters.as.AddWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AddWith.facet.a20: %AddWith.type.d3d = facet_value %Meters, (%AddWith.impl_witness.6ce) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.e48: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Num, %AddWith.facet.a20) [concrete]
 // CHECK:STDOUT:   %const.af0: type = const_type %Meters [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
+// CHECK:STDOUT:   %.458: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.e48, %AddWith.facet.a20 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%a.param: %const.af0, %n.param: %Num) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %const.af0 = name_ref a, %a
 // CHECK:STDOUT:   %n.ref: %Num = name_ref n, %n
-// CHECK:STDOUT:   %Meters.ref.loc34: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
-// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, <error> [concrete = <error>]
+// CHECK:STDOUT:   %impl.elem1: %.458 = impl_witness_access constants.%AddWith.impl_witness.6ce, element1 [concrete = constants.%Meters.as.AddWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc24: <bound method> = bound_method %a.ref, %impl.elem1
+// CHECK:STDOUT:   %.loc24_21.1: ref %Meters = temporary_storage
+// CHECK:STDOUT:   %.loc24_19.1: %Meters = as_compatible %a.ref
+// CHECK:STDOUT:   %.loc24_19.2: %Meters = converted %a.ref, %.loc24_19.1
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op.call: init %Meters to %.loc24_21.1 = call %bound_method.loc24(%.loc24_19.2, %n.ref)
+// CHECK:STDOUT:   %.loc24_21.2: ref %Meters = temporary %.loc24_21.1, %Meters.as.AddWith.impl.Op.call
+// CHECK:STDOUT:   %.loc24_21.3: %Meters = acquire_value %.loc24_21.2
+// CHECK:STDOUT:   %Meters.ref.loc24: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
+// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, %.loc24_21.3
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }

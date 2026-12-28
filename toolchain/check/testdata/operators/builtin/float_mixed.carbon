@@ -122,32 +122,15 @@ fn F(x: f64, m: Meters) {
   let unused converted: f64 = x + m;
 }
 
-// --- fail_const_left.carbon
+// --- const_left.carbon
 
 library "[[@TEST_NAME]]";
 
-// `const f64` converts to `f64` as an operand of an `f64`, but is no
-// floating-point type itself. The integer types behave the same way.
+// A const left operand can use the operators of f64 with a literal or
+// another const operand.
 fn F(c: const f64) {
-  // CHECK:STDERR:        ╭─┤ fail_const_left.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   c * 2.0;
-  // CHECK:STDERR:        ·   ┳━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·      ┃        `Core.MulWith(Core.FloatLiteral)` in type `const f64` that does
-  // CHECK:STDERR:        ·      ┃        not implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   c * 2.0;
 
-  // CHECK:STDERR:        ╭─┤ fail_const_left.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   c * c;
-  // CHECK:STDERR:        ·   ┳━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.MulWith(const f64)` in
-  // CHECK:STDERR:        ·      ┃        type `const f64` that does not implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   c * c;
 }
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: COMPILE-FAIL a `const` value has no operators
 // EXPECT-EXIT: 49
 //
 // The elements of a `std::vector` parameter and the target of a `const i32*`

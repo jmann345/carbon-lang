@@ -759,7 +759,6 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
   auto* callee = callee_info.decl;
   auto& ast = sema.getASTContext();
   auto* tu = ast.getTranslationUnitDecl();
-  auto param_type = thunk->getParamDecl(0)->getType();
   auto type = thunk->getType();
   // Clang uses language linkage to decide whether an int result is noundef.
   // Match it on the bridge declaration and hence on the thunk's call.
@@ -775,9 +774,7 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
       clang::DeclarationName(&ast.Idents.get("__carbon_prepared_bridge")), type,
       ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
   bridge->setImplicit();
-  bridge->setParams(
-      {clang::ParmVarDecl::Create(ast, bridge, loc, loc, nullptr, param_type,
-                                  nullptr, clang::SC_None, nullptr)});
+  bridge->setParams(BuildThunkParameters(ast, callee_info, loc, bridge));
   auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
   bridge->addAttr(
       clang::AsmLabelAttr::CreateImplicit(ast, label + ".bridge", loc));
@@ -787,8 +784,11 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
   sema.MarkFunctionReferenced(loc, callee);
   auto* ref =
       sema.BuildDeclRefExpr(bridge, bridge->getType(), clang::VK_PRValue, loc);
-  clang::Expr* args[] = {BuildThunkParamRef(
-      sema, thunk, 0, SemIR::ClangDeclSignature::PassingMode::ByValue)};
+  llvm::SmallVector<clang::Expr*> args;
+  for (unsigned i : llvm::seq(thunk->getNumParams())) {
+    args.push_back(BuildThunkParamRef(
+        sema, thunk, i, SemIR::ClangDeclSignature::PassingMode::ByValue));
+  }
   return sema.BuildCallExpr(nullptr, ref, loc, args, loc);
 }
 

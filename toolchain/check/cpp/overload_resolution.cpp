@@ -582,7 +582,8 @@ auto PerformCppOverloadResolution(
       if (!self_expr && IsObjectMemberFunction(*best_viable_fn->Function)) {
         sema.Diag(loc, clang::diag::err_member_call_without_object)
             << callee_range
-            << best_viable_fn->Function->hasCXXExplicitFunctionObjectParameter();
+            << best_viable_fn->Function
+                   ->hasCXXExplicitFunctionObjectParameter();
         return SemIR::ErrorInst::InstId;
       }
       SemIR::ClangDeclSignatureId signature_id =

@@ -650,7 +650,17 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     lookup_const_id = context_->constant_values().Get(clang_decl->inst_id);
   }
   // LocId::None seems fine here because we shouldn't produce any diagnostics
-  // here - completeness should've been checked by clang before this point.
+  // here - completeness should've been checked by clang before this point. The
+  // exception is a class that is only declared, which Clang can look into for
+  // `noexcept(delete p)`.
+  if (isa<clang::CXXRecordDecl>(decl_context) &&
+      !TryToCompleteType(
+          *context_,
+          context_->types().GetTypeIdForTypeConstantId(lookup_const_id),
+          SemIR::LocId::None)) {
+    ForgetNegativeLookup(primary_context, decl_name);
+    return false;
+  }
   if (!AppendLookupScopesForConstant(
           *context_, SemIR::LocId::None, lookup_const_id,
           SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
@@ -826,12 +836,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
-        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
-                          "use of incomplete Carbon type {0}", SemIR::TypeId);
-        return context_->emitter().Build(GetCurrentCppLocId(),
-                                         IncompleteTypeInCppUse, class_type_id);
-      })) {
+  if (!TryToCompleteType(*context_, class_type_id, GetCurrentCppLocId())) {
     return;
   }
   // A specific that failed to monomorphize was diagnosed while completing it.

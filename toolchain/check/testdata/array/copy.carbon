@@ -52,7 +52,7 @@ class NC { var v: i32; }
 // CHECK:STDERR:        ·                                                   ┃        [CopyOfUncopyableType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:37:16
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:57:16
 // CHECK:STDERR: ->     │     while (i < N) {
 // CHECK:STDERR:        ·                ┳
 // CHECK:STDERR:        ·                ┗━━┫ error: integer value 1000000000000 too large for type `i32`

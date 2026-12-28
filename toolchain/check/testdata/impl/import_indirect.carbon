@@ -11,7 +11,7 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/impl/import_indirect.carbon
 // CHECK:STDERR:        ╷ ╭── imported from: fail_error_in_indirect_import.carbon [InImport]
 // CHECK:STDERR:        │ ├── imported from: imports_impls.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -29,7 +29,7 @@
 // CHECK:STDERR:        ╷ ╭── imported from: fail_error_two_imports_away.carbon [InImport]
 // CHECK:STDERR:        │ ├── imported from: imports_imports_impls.carbon [InImport]
 // CHECK:STDERR:        │ ├── imported from: imports_impls.carbon [InImport]
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative

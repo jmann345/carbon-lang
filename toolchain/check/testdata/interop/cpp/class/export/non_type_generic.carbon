@@ -9,7 +9,7 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/non_type_generic.carbon
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -198,7 +198,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·            ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -236,7 +236,7 @@ class Buf(N: i32) {
 // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -285,7 +285,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:18:22
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:19:22
 // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
 // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
 // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative
@@ -398,7 +398,7 @@ inline int UseFirst() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╷ ╭── imported from: fail_other_library_negative_size.carbon [InImport]
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:18:22
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/array.carbon:19:22
   // CHECK:STDERR: ->     │ class Array(T: type, N: IntLiteral) {
   // CHECK:STDERR:        ·                      ━━━━━━┳━━━━━━
   // CHECK:STDERR:        ·                            ┗━━┫ error: array bound of -1 is negative

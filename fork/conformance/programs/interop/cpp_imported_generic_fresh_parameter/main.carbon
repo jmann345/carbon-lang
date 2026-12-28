@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: LINK-FAIL the imported generic expects the copying wrapper but the local call initializes the parameter directly
+// KNOWN-FAIL: LINK-FAIL the client does not emit the imported generic's C++ wrapper
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

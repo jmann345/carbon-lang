@@ -8,7 +8,7 @@
 //   47
 //   9
 //   11
-//   104
+//   107
 //   21
 //
 // A generic can use what an interface of its parameter requires directly: two
@@ -52,7 +52,8 @@ fn Nested[T: Shaded](x: T) -> i32 { return SidesOf(x); }
 fn ViaFancy[T: Fancy](x: T) -> i32 { return Nested(x) * 10 + x.(Named.Id)(); }
 fn ViaExt[T: Ext](x: T) -> i32 { return x.B(); }
 fn ViaQ[T: Q](x: T) -> i32 { return x.(P(i32).Get)(); }
-fn Twice[T: Fancy](x: T) -> i32 { return Nested(x) + 100; }
+fn IdOf[T: Named](x: T) -> i32 { return x.Id(); }
+fn Twice[T: Fancy](x: T) -> i32 { return IdOf(x) + 100; }
 fn ViaFirst[T: First](x: T) -> i32 { return x.(Second.FB)() * 10 + x.(First.FA)(); }
 fn ViaSecond[T: Second](x: T) -> i32 { return ViaFirst(x); }
 

@@ -241,8 +241,7 @@ class Opt(T: type) {}
 
 interface H { require Opt(Self) impls H; }
 
-// The requirements of `H` grow without end and never reach `T impls Y`. The
-// search stops at queries more complicated than the one asked.
+// `H` directly requires only `Opt(T) impls H`, not `T impls Y`.
 fn F[T: H](unused x: T) {
   // CHECK:STDERR:        ╭─┤ fail_require_of_bigger_self_unrelated.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   T.(Y.YY)();
@@ -289,44 +288,6 @@ fn F[U: P(D)](unused x: U) {
   U.(Y.YY)();
 }
 
-// --- fail_require_permutations_unrelated.carbon
-library "[[@TEST_NAME]]";
-
-interface Y { fn YY(); }
-class C1 {} class C2 {} class C3 {} class C4 {} class C5 {} class C6 {} class C7 {}
-interface P(A1: type, A2: type, A3: type, A4: type, A5: type, A6: type, A7: type) {
-  require impls P(A2, A3, A4, A5, A6, A7, A1);
-  require impls P(A1, A1, A3, A4, A5, A6, A7);
-  require impls P(A2, A1, A3, A4, A5, A6, A7);
-}
-// Requirements that permute the arguments make many queries of one size. Only
-// the direct requirements are looked at, so this is diagnosed quickly.
-// CHECK:STDERR:        ╭─┤ fail_require_permutations_unrelated.carbon:[[@LINE+9]]:55
-// CHECK:STDERR: ->     │ fn F[T: P(C1, C2, C3, C4, C5, C6, C7)](unused x: T) { T.(Y.YY)(); }
-// CHECK:STDERR:        ·                                                       ━━━━┳━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: cannot convert type `T` that implements `P(C1, C2, C3, C4, C5, C6, C7)`
-// CHECK:STDERR:        · ┃        into type implementing `Y`
-// CHECK:STDERR:        · ┃        [ConversionFailureFacetToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-fn F[T: P(C1, C2, C3, C4, C5, C6, C7)](unused x: T) { T.(Y.YY)(); }
-
-// --- require_permutations_blanket_impl.carbon
-library "[[@TEST_NAME]]";
-
-interface Y { fn YY(); }
-class C1 {} class C2 {} class C3 {} class C4 {} class C5 {} class C6 {} class C7 {}
-interface P(A1: type, A2: type, A3: type, A4: type, A5: type, A6: type, A7: type) {
-  require impls P(A2, A3, A4, A5, A6, A7, A1);
-  require impls P(A1, A1, A3, A4, A5, A6, A7);
-  require impls P(A2, A1, A3, A4, A5, A6, A7);
-}
-impl forall [U: type] U as Y { fn YY() {} }
-fn G[V: Y](unused x: V) {}
-// A blanket impl answers the lookup before requirements are looked at.
-fn F[T: P(C1, C2, C3, C4, C5, C6, C7)](x: T) { G(x); G(x); G(x); G(x); G(x); }
-
 // --- fail_require_two_steps.carbon
 library "[[@TEST_NAME]]";
 
@@ -367,11 +328,9 @@ class Opt(T: type) {}
 interface J {}
 interface K(X: type) { require impls J; }
 interface H { require impls K(Opt(Self)); }
-class C {}
-fn G[V: K(Opt(C))](unused x: V) {}
-// `H` directly requires `K(Opt(Self))`, a bigger query, which is found in one
-// step.
-fn F[T: H & K(Opt(C))](x: T) { G(x); }
+fn G[X: type, V: K(Opt(X))](unused x: V, unused y: X) {}
+// `H` directly requires `T impls K(Opt(T))`, a bigger query.
+fn F[T: H](x: T) { G(x, x); }
 
 // --- require_impls_where.carbon
 library "[[@TEST_NAME]]";

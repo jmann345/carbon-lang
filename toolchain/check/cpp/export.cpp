@@ -1036,7 +1036,8 @@ static auto TryExportAdaptedCppObject(Context& context, SemIR::TypeId type_id,
   auto member_type = ast.getCanonicalTagType(record);
   auto layout = context.types().GetCompleteTypeInfo(type_id).object_layout;
   if (!layout.has_value() ||
-      ast.getTypeSizeInChars(member_type).getQuantity() != layout.size.bytes() ||
+      ast.getTypeSizeInChars(member_type).getQuantity() !=
+          layout.size.bytes() ||
       ast.getTypeAlignInChars(member_type).getQuantity() !=
           layout.alignment.bytes()) {
     return;
@@ -1049,7 +1050,8 @@ static auto TryExportAdaptedCppObject(Context& context, SemIR::TypeId type_id,
   };
   if (!usable(sema.LookupDestructor(record)) ||
       !usable(sema.LookupDefaultConstructor(record)) ||
-      !usable(sema.LookupCopyingConstructor(record, clang::Qualifiers::Const)) ||
+      !usable(
+          sema.LookupCopyingConstructor(record, clang::Qualifiers::Const)) ||
       !usable(sema.LookupCopyingAssignment(record, clang::Qualifiers::Const,
                                            /*RValueThis=*/false,
                                            /*ThisQuals=*/0))) {
@@ -1067,8 +1069,7 @@ static auto TryExportAdaptedCppObject(Context& context, SemIR::TypeId type_id,
   // member. The layout source places it at offset zero. It must not be
   // mutable: copying a const adapter copies a const C++ object.
   auto loc = class_decl->getLocation();
-  auto* name =
-      sema.getPreprocessor().getIdentifierInfo("<adapted C++ object>");
+  auto* name = sema.getPreprocessor().getIdentifierInfo("<adapted C++ object>");
   auto* field = clang::FieldDecl::Create(
       ast, class_decl, loc, loc, name, member_type, /*TInfo=*/nullptr,
       /*BW=*/nullptr, /*Mutable=*/false, clang::ICIS_NoInit);

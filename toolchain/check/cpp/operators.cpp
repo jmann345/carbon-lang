@@ -814,13 +814,15 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                            /*in_expression=*/true);
 }
 
-// Returns whether `function` is a member of a Carbon class, which here is a
-// Carbon impl's operator member exported to C++.
+// Returns whether `function` is an operator that a Carbon impl exports to C++.
 static auto IsCarbonExport(Context& context,
                            const clang::FunctionDecl* function) -> bool {
-  if (function &&
-      context.cpp_context()->operator_functions().contains(function)) {
-    return true;
+  // C++ code can't declare anything in a namespace without a visible name.
+  if (const auto* namespace_decl =
+          function
+              ? dyn_cast<clang::NamespaceDecl>(function->getDeclContext())
+              : nullptr) {
+    return namespace_decl->getIdentifierNamespace() == 0;
   }
   const auto* record_decl =
       function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())

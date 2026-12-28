@@ -3287,16 +3287,24 @@ static auto IsHiddenByOtherOperator(
           llvm::count_if(candidates, same_non_const) != 1);
 }
 
-// Declares a function in the namespace for the operators of this file. The
-// function has to be visible to ordinary lookup at this time.
-static auto AddOperatorOfFile(Context& context,
-                              clang::FunctionDecl* function_decl) -> void {
-  auto* shadow_decl = clang::UsingShadowDecl::Create(
-      context.ast_context(), context.cpp_context()->operator_namespace(),
-      function_decl->getLocation(), function_decl->getDeclName(),
-      /*Introducer=*/nullptr, function_decl);
-  context.cpp_context()->operators_of_file().insert(
-      {function_decl, shadow_decl});
+// Returns a declaration for the namespace of the operators of this file, which
+// names the function `function_decl` from elsewhere.
+static auto GetOrAddOperatorOfFile(Context& context,
+                                   clang::FunctionDecl* function_decl)
+    -> clang::NamedDecl* {
+  auto& shadow_decl =
+      context.cpp_context()->operators_of_file()[function_decl];
+  if (!shadow_decl) {
+    // The declaration is found where the function was visible to ordinary
+    // lookup when this names it, but a friend is not.
+    function_decl->setObjectOfFriendDecl(/*PerformFriendInjection=*/true);
+    shadow_decl = clang::UsingShadowDecl::Create(
+        context.ast_context(), context.cpp_context()->operator_namespace(),
+        function_decl->getLocation(), function_decl->getDeclName(),
+        /*Introducer=*/nullptr, function_decl);
+    function_decl->setObjectOfFriendDecl();
+  }
+  return shadow_decl;
 }
 
 // Exports an operator, or returns the function from the first time.
@@ -3316,15 +3324,12 @@ static auto GetOrExportOperator(Context& context,
   if (!function_decl) {
     return nullptr;
   }
-  context.cpp_context()->operator_functions().insert(function_decl);
   if (candidate.target.self_is_param) {
     function_decl->setNonMemberOperator();
   }
   // A friend is only found by argument-dependent lookup, for the class and the
   // classes derived from it.
   if (friend_class) {
-    // The operators of the file of this function are found without that.
-    AddOperatorOfFile(context, function_decl);
     function_decl->setLexicalDeclContext(friend_class);
     function_decl->setObjectOfFriendDecl();
   }
@@ -3448,8 +3453,7 @@ auto ExportNonMemberOperatorsToCpp(Context& context,
       continue;
     }
     if (is_file && friend_class) {
-      exported.push_back(context.cpp_context()->operators_of_file().lookup(
-          cast<clang::FunctionDecl>(decl)));
+      exported.push_back(GetOrAddOperatorOfFile(context, decl));
     } else {
       exported.push_back(decl);
     }

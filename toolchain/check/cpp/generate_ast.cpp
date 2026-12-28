@@ -454,7 +454,11 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
   // argument-dependent lookup, as if it had declared them.
   auto* operator_namespace = clang::NamespaceDecl::Create(
       ast_context, tu_decl, /*Inline=*/false, clang::SourceLocation(),
-      clang::SourceLocation(), &ast_context.Idents.get("carbon operators"),
+      clang::SourceLocation(),
+      &ast_context.Idents.get(
+          llvm::formatv("__carbon_operators_{0}",
+                        context_->sem_ir().check_ir_id().index)
+              .str()),
       /*PrevDecl=*/nullptr, /*Nested=*/false);
   operator_namespace->clearIdentifierNamespace();
   tu_decl->addHiddenDecl(operator_namespace);

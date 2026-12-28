@@ -13,6 +13,8 @@
 #       3. Full Bazel test across //toolchain/..., //core/..., //common/...,
 #          //examples/..., //integration_tests/..., //testing/..., plus
 #          MODULE.bazel.lock verification (skipped only for pure docs PRs)
+#          Then upstream's own golden files, unmodified, against the recorded
+#          differences (fork/upstream_tests.txt)
 #       4. Execution conformance suite (with --verify-llvm-ir, which no
 #          program can switch off) gated against base revision's
 #          scoreboard.json, and again with --optimize=none and speed
@@ -126,6 +128,7 @@ jobs:
           uv run --script fork/ci/check_gate_wiring.py
           uv run --script fork/ci/check_gate_wiring_test.py
           python3 -B fork/ci/check_pr_policy_test.py
+          python3 -B fork/ci/check_upstream_tests_test.py
           python3 -B fork/ci/check_causes_test.py
           python3 -B fork/devkit/pack_test.py
           python3 -B fork/devkit/kit_test.py
@@ -245,6 +248,14 @@ jobs:
             //examples/... \
             //integration_tests/... \
             //testing/...
+
+      # The fork edits upstream's golden files. This runs them as they were.
+      - name: Compare with upstream's unmodified golden tests
+        env:
+          BAZEL_USE_CPP_ONLY_TOOLCHAIN: 1
+        run: |
+          python3 -B fork/ci/check_upstream_tests.py -- \
+            python3 ./toolchain/autoupdate_testdata.py
 
       - name: Build toolchain tarball & run monotonic conformance gate
         env:

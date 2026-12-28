@@ -668,11 +668,20 @@ static auto BuildTypeForInst(FileContext& context, SemIR::BoolType /*inst*/)
 
 static auto BuildTypeForInst(FileContext& context, SemIR::ClassType inst)
     -> LoweredTypes {
-  auto object_repr_id = context.sem_ir()
-                            .classes()
-                            .Get(inst.class_id)
-                            .GetObjectRepr(context.sem_ir(), inst.specific_id);
-  return context.GetTypeAndDIType(object_repr_id);
+  const auto& class_info = context.sem_ir().classes().Get(inst.class_id);
+  // An adapter has the representation of its adapted type, which type
+  // completion has already visited. For an imported adapter of a C++ class,
+  // its witness can name another copy of the class's custom layout.
+  if (auto adapted_id =
+          class_info.GetAdaptedType(context.sem_ir(), inst.specific_id);
+      adapted_id.has_value()) {
+    // As in TypeStore::GetObjectRepr, look through qualifiers to preserve
+    // the underlying type's debug information.
+    return context.GetTypeAndDIType(
+        context.sem_ir().types().GetUnqualifiedType(adapted_id));
+  }
+  return context.GetTypeAndDIType(
+      class_info.GetObjectRepr(context.sem_ir(), inst.specific_id));
 }
 
 template <typename InstT>

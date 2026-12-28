@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_PATTERN_H_
 #define CARBON_TOOLCHAIN_CHECK_PATTERN_H_
 
+#include <optional>
+
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -101,6 +103,11 @@ enum class ParamPatternKind {
 // Returns the `ParamPatternKind` of the parameter instruction `param_inst_id`.
 auto GetParamPatternKind(Context& context, SemIR::InstId param_inst_id)
     -> ParamPatternKind;
+
+// Classifies the entire parameter pattern, including a variable introduced
+// through a form. Returns std::nullopt if its kind is not yet known.
+auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
+    -> std::optional<ParamPatternKind>;
 
 // Adds a parameter pattern with the specified name and type information. The
 // pattern emulates `x: T`, `ref x: T`, or `var x: T` depending on the value of

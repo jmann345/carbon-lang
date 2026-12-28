@@ -90,14 +90,14 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %struct_type.pad.c.485: type = struct_type {.pad: %i32, .c: %Copyable} [concrete]
 // CHECK:STDOUT:   %complete_type.298: <witness> = complete_type_witness %struct_type.pad.c.485 [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %T.patt.a4c109.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.51d1c4.3: type = pattern_type %T.67db0b.2 [template]
-// CHECK:STDOUT:   %t.param_patt.d4a: %pattern_type.51d1c4.3 = ref_param_pattern [template]
-// CHECK:STDOUT:   %t.patt.e90: %pattern_type.51d1c4.3 = wrapper_binding_pattern t, %t.param_patt.d4a [template]
+// CHECK:STDOUT:   %T.patt.f66dc0.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9fe7a.2: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.e6836e.3: type = pattern_type %T.d9fe7a.2 [template]
+// CHECK:STDOUT:   %t.param_patt.7a7: %pattern_type.e6836e.3 = ref_param_pattern [template]
+// CHECK:STDOUT:   %t.patt.275: %pattern_type.e6836e.3 = wrapper_binding_pattern t, %t.param_patt.7a7 [template]
 // CHECK:STDOUT:   %SetC.type: type = fn_type @SetC [concrete]
 // CHECK:STDOUT:   %SetC: %SetC.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.2 [template]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T.d9fe7a.2 [template]
 // CHECK:STDOUT:   %.872: type = type_of_inst @SetC.%c [template]
 // CHECK:STDOUT:   %.dcd: %.872 = splice_inst @SetC.%c [template]
 // CHECK:STDOUT:   %.a73: type = type_of_inst @SetC.%.loc18_7.5 [template]
@@ -112,46 +112,46 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %t.param_patt.f9b: %pattern_type.092 = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.722: %pattern_type.092 = wrapper_binding_pattern t, %t.param_patt.f9b [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.328: ref %Copyable = splice_block %.f7d8 {
-// CHECK:STDOUT:       %.a4c: ref %HolderA = specific_inst @SetC.%t.ref, @SetC(%HolderA)
+// CHECK:STDOUT:     %.3b4: ref %Copyable = splice_block %.bd2 {
+// CHECK:STDOUT:       %.2e6: ref %HolderA = specific_inst @SetC.%t.ref, @SetC(%HolderA)
 // CHECK:STDOUT:       %c.ref.e18: %HolderA.elem.f28 = name_ref c, @HolderA.%field_decl.loc11_22 [concrete = @HolderA.%field_decl.loc11_22]
-// CHECK:STDOUT:       %.f7d8: ref %Copyable = class_element_access %.a4c, element0
+// CHECK:STDOUT:       %.bd2: ref %Copyable = class_element_access %.2e6, element0
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.assign_storage.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.052: ref %Copyable = assign_storage %.328
+// CHECK:STDOUT:     %.cca: ref %Copyable = assign_storage %.3b4
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.b81: ref %Copyable = splice_block %.328 {
-// CHECK:STDOUT:       assign %.052, @SetC.%Copyable.Make.call
-// CHECK:STDOUT:       finish_assign %.328, %.052
+// CHECK:STDOUT:     %.ca2: ref %Copyable = splice_block %.3b4 {
+// CHECK:STDOUT:       assign %.cca, @SetC.%Copyable.Make.call
+// CHECK:STDOUT:       finish_assign %.3b4, %.cca
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.332: ref %Copyable = splice_block %.b81 {}
+// CHECK:STDOUT:     %.7b4: ref %Copyable = splice_block %.ca2 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.3d4d: ref %Copyable = splice_block %.40b {
-// CHECK:STDOUT:       %.23c: ref %HolderB = specific_inst @SetC.%t.ref, @SetC(%HolderB)
+// CHECK:STDOUT:     %.663: ref %Copyable = splice_block %.a74 {
+// CHECK:STDOUT:       %.1f4: ref %HolderB = specific_inst @SetC.%t.ref, @SetC(%HolderB)
 // CHECK:STDOUT:       %c.ref.1b5: %HolderB.elem.1bf = name_ref c, @HolderB.%field_decl.loc12_36 [concrete = @HolderB.%field_decl.loc12_36]
-// CHECK:STDOUT:       %.40b: ref %Copyable = class_element_access %.23c, element1
+// CHECK:STDOUT:       %.a74: ref %Copyable = class_element_access %.1f4, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.assign_storage.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.a86: ref %Copyable = assign_storage %.3d4d
+// CHECK:STDOUT:     %.246: ref %Copyable = assign_storage %.663
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.928: ref %Copyable = splice_block %.3d4d {
-// CHECK:STDOUT:       assign %.a86, @SetC.%Copyable.Make.call
-// CHECK:STDOUT:       finish_assign %.3d4d, %.a86
+// CHECK:STDOUT:     %.db4: ref %Copyable = splice_block %.663 {
+// CHECK:STDOUT:       assign %.246, @SetC.%Copyable.Make.call
+// CHECK:STDOUT:       finish_assign %.663, %.246
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.9c4: ref %Copyable = splice_block %.928 {}
+// CHECK:STDOUT:     %.66e: ref %Copyable = splice_block %.db4 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
@@ -160,30 +160,30 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %SetC.decl: %SetC.type = fn_decl @SetC [concrete = constants.%SetC] {
-// CHECK:STDOUT:     %T.patt.loc17_19.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc17_19.2 (constants.%T.patt.a4c109.2)]
-// CHECK:STDOUT:     %t.param_patt.loc17_32.1: @SetC.%pattern_type (%pattern_type.51d1c4.3) = ref_param_pattern [template = %t.param_patt.loc17_32.2 (constants.%t.param_patt.d4a)]
-// CHECK:STDOUT:     %t.patt.loc17_32.1: @SetC.%pattern_type (%pattern_type.51d1c4.3) = wrapper_binding_pattern t, %t.param_patt.loc17_32.1 [template = %t.patt.loc17_32.2 (constants.%t.patt.e90)]
+// CHECK:STDOUT:     %T.patt.loc17_19.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc17_19.2 (constants.%T.patt.f66dc0.2)]
+// CHECK:STDOUT:     %t.param_patt.loc17_32.1: @SetC.%pattern_type (%pattern_type.e6836e.3) = ref_param_pattern [template = %t.param_patt.loc17_32.2 (constants.%t.param_patt.7a7)]
+// CHECK:STDOUT:     %t.patt.loc17_32.1: @SetC.%pattern_type (%pattern_type.e6836e.3) = wrapper_binding_pattern t, %t.param_patt.loc17_32.1 [template = %t.patt.loc17_32.2 (constants.%t.patt.275)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc17_21.1: type = splice_block %.loc17_21.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc17_21.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc17_19.2: type = symbolic_binding T, 0, template [template = %T.loc17_19.1 (constants.%T.67db0b.2)]
-// CHECK:STDOUT:     %t.param: ref @SetC.%T.loc17_19.1 (%T.67db0b.2) = ref_param call_param0
-// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc17_19.2 [template = %T.loc17_19.1 (constants.%T.67db0b.2)]
-// CHECK:STDOUT:     %t: ref @SetC.%T.loc17_19.1 (%T.67db0b.2) = wrapper_binding t, %t.param
+// CHECK:STDOUT:     %T.loc17_19.2: type = symbolic_binding T, 0, template [template = %T.loc17_19.1 (constants.%T.d9fe7a.2)]
+// CHECK:STDOUT:     %t.param: ref @SetC.%T.loc17_19.1 (%T.d9fe7a.2) = ref_param call_param0
+// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc17_19.2 [template = %T.loc17_19.1 (constants.%T.d9fe7a.2)]
+// CHECK:STDOUT:     %t: ref @SetC.%T.loc17_19.1 (%T.d9fe7a.2) = wrapper_binding t, %t.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @SetC(%T.loc17_19.2: type) {
-// CHECK:STDOUT:   %T.patt.loc17_19.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc17_19.2 (constants.%T.patt.a4c109.2)]
-// CHECK:STDOUT:   %T.loc17_19.1: type = symbolic_binding T, 0, template [template = %T.loc17_19.1 (constants.%T.67db0b.2)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc17_19.1 [template = %pattern_type (constants.%pattern_type.51d1c4.3)]
-// CHECK:STDOUT:   %t.param_patt.loc17_32.2: @SetC.%pattern_type (%pattern_type.51d1c4.3) = ref_param_pattern [template = %t.param_patt.loc17_32.2 (constants.%t.param_patt.d4a)]
-// CHECK:STDOUT:   %t.patt.loc17_32.2: @SetC.%pattern_type (%pattern_type.51d1c4.3) = wrapper_binding_pattern t, %t.param_patt.loc17_32.2 [template = %t.patt.loc17_32.2 (constants.%t.patt.e90)]
+// CHECK:STDOUT:   %T.patt.loc17_19.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc17_19.2 (constants.%T.patt.f66dc0.2)]
+// CHECK:STDOUT:   %T.loc17_19.1: type = symbolic_binding T, 0, template [template = %T.loc17_19.1 (constants.%T.d9fe7a.2)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc17_19.1 [template = %pattern_type (constants.%pattern_type.e6836e.3)]
+// CHECK:STDOUT:   %t.param_patt.loc17_32.2: @SetC.%pattern_type (%pattern_type.e6836e.3) = ref_param_pattern [template = %t.param_patt.loc17_32.2 (constants.%t.param_patt.7a7)]
+// CHECK:STDOUT:   %t.patt.loc17_32.2: @SetC.%pattern_type (%pattern_type.e6836e.3) = wrapper_binding_pattern t, %t.param_patt.loc17_32.2 [template = %t.patt.loc17_32.2 (constants.%t.patt.275)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc17: <witness> = require_complete_type %T.loc17_19.1 [template = %require_complete.loc17 (constants.%require_complete.944)]
+// CHECK:STDOUT:   %require_complete.loc17: <witness> = require_complete_type %T.loc17_19.1 [template = %require_complete.loc17 (constants.%require_complete.4b7)]
 // CHECK:STDOUT:   %c: <instruction> = access_member_action %t.ref, c [template]
 // CHECK:STDOUT:   %.loc18_4.3: type = type_of_inst %c [template = %.loc18_4.3 (constants.%.872)]
 // CHECK:STDOUT:   %.loc18_4.4: @SetC.%.loc18_4.3 (%.872) = splice_inst %c [template = %.loc18_4.4 (constants.%.dcd)]
@@ -197,9 +197,9 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.loc18_7.10: <instruction> = destroy_temporaries_action (%.loc18_7.8, %c), invalid [template]
 // CHECK:STDOUT:   %.loc18_7.11: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.bfa)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%t.param: ref @SetC.%T.loc17_19.1 (%T.67db0b.2)) {
+// CHECK:STDOUT:   fn(%t.param: ref @SetC.%T.loc17_19.1 (%T.d9fe7a.2)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %t.ref: ref @SetC.%T.loc17_19.1 (%T.67db0b.2) = name_ref t, %t
+// CHECK:STDOUT:     %t.ref: ref @SetC.%T.loc17_19.1 (%T.d9fe7a.2) = name_ref t, %t
 // CHECK:STDOUT:     %.loc18_4.1: type = type_of_inst %c [template = %.loc18_4.3 (constants.%.872)]
 // CHECK:STDOUT:     %.loc18_4.2: @SetC.%.loc18_4.3 (%.872) = splice_inst %c [template = %.loc18_4.4 (constants.%.dcd)]
 // CHECK:STDOUT:     %Copyable.ref: type = name_ref Copyable, file.%Copyable.decl [concrete = constants.%Copyable]
@@ -222,16 +222,16 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_4.4(%self.param: ref %Copyable) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SetC(constants.%T.67db0b.2) {
-// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.a4c109.2
-// CHECK:STDOUT:   %T.loc17_19.1 => constants.%T.67db0b.2
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.3
-// CHECK:STDOUT:   %t.param_patt.loc17_32.2 => constants.%t.param_patt.d4a
-// CHECK:STDOUT:   %t.patt.loc17_32.2 => constants.%t.patt.e90
+// CHECK:STDOUT: specific @SetC(constants.%T.d9fe7a.2) {
+// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.f66dc0.2
+// CHECK:STDOUT:   %T.loc17_19.1 => constants.%T.d9fe7a.2
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.3
+// CHECK:STDOUT:   %t.param_patt.loc17_32.2 => constants.%t.param_patt.7a7
+// CHECK:STDOUT:   %t.patt.loc17_32.2 => constants.%t.patt.275
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetC(constants.%HolderA) {
-// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.a4c109.2
+// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.f66dc0.2
 // CHECK:STDOUT:   %T.loc17_19.1 => constants.%HolderA
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.8cd
 // CHECK:STDOUT:   %t.param_patt.loc17_32.2 => constants.%t.param_patt.116
@@ -254,7 +254,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetC(constants.%HolderB) {
-// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.a4c109.2
+// CHECK:STDOUT:   %T.patt.loc17_19.2 => constants.%T.patt.f66dc0.2
 // CHECK:STDOUT:   %T.loc17_19.1 => constants.%HolderB
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.092
 // CHECK:STDOUT:   %t.param_patt.loc17_32.2 => constants.%t.param_patt.f9b

@@ -707,7 +707,8 @@ static auto IsDirectRequirementOfWitnessSource(
 // Collect witnesses from facets in the query. The facets' types in the query
 // self are allowed to be partially identified to support the use of `Self`
 // inside a named constraint, which can appear anywhere in the query self, e.g.
-// as `Self` or as `C(Self)`.
+// as `Self` or as `C(Self)`. Without a query facet type, only the facets in the
+// query self are collected.
 static auto CollectFacetWitnessSources(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
@@ -715,8 +716,6 @@ static auto CollectFacetWitnessSources(
     -> llvm::SmallVector<FacetWitnessSource> {
   auto query_self_inst_id = context.constant_values().GetInstId(
       GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  auto query_facet_type_inst_id =
-      context.constant_values().GetInstId(query_facet_type_const_id);
 
   llvm::SmallVector<FacetWitnessSource> witnesses;
 
@@ -826,9 +825,10 @@ static auto CollectFacetWitnessSources(
     collect_facets(iter, /*allow_partially_identified=*/true);
   }
 
-  {
+  if (query_facet_type_const_id.has_value()) {
     SemIR::TypeIterator iter(&context.sem_ir());
-    iter.Add(context.insts().GetAs<SemIR::FacetType>(query_facet_type_inst_id));
+    iter.Add(context.insts().GetAs<SemIR::FacetType>(
+        context.constant_values().GetInstId(query_facet_type_const_id)));
     collect_facets(iter, /*allow_partially_identified=*/true);
   }
 
@@ -1328,13 +1328,26 @@ static auto FindFinalWitnessFromFacetValue(
 
 static auto FindNonFinalWitness(
     Context& context, SemIR::LocId loc_id,
-    llvm::ArrayRef<FacetWitnessSource> witness_sources,
+    llvm::ArrayRef<FacetWitnessSource> query_witness_sources,
     SemIR::ConstantId req_self_const_id,
     SemIR::SpecificInterface req_specific_interface) -> bool {
   // A required self can be a type that names a facet, as when `T.Result` is
   // rewritten to `.Self`, so the selves are compared in their canonical forms.
   req_self_const_id =
       GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
+  // A rewrite can also make the required self a facet that the query doesn't
+  // name, as `T.Result` is `U` for `T: Add(()) where .Result = U`. What that
+  // facet's type says it implements holds for it too
+  // (docs/design/generics/details.md, "Rewrite constraints").
+  llvm::SmallVector<FacetWitnessSource> witness_sources(query_witness_sources);
+  if (llvm::none_of(witness_sources, [&](const FacetWitnessSource& source) {
+        return GetCanonicalQuerySelfForLookupImplWitness(
+                   context, source.witnessed_self) == req_self_const_id;
+      })) {
+    llvm::append_range(witness_sources, CollectFacetWitnessSources(
+                                            context, loc_id, req_self_const_id,
+                                            SemIR::ConstantId::None));
+  }
   for (auto [witnessed_self, witnessed_interface, _] : witness_sources) {
     if (GetCanonicalQuerySelfForLookupImplWitness(context, witnessed_self) ==
             req_self_const_id &&

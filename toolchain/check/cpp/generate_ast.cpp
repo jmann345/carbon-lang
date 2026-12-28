@@ -1623,14 +1623,14 @@ static auto DefinePendingDestructors(Context& context) -> void {
 // A Carbon initializer can use a C++ vtable without any C++ expression
 // that would define its implicit virtual destructor. A base conversion by
 // reference needs the class layout but neither the table nor the body.
-static auto MarkCppVtablesUsed(Context& context) -> void {
+static auto MarkVtableDestructorsUsed(Context& context) -> void {
   if (context.vtables().size() == 0) {
     return;
   }
 
   // Revisit constants on each pass. Resolving a specific can make an
   // imported vtable pointer local without adding a new constant.
-  llvm::SmallVector<clang::CXXRecordDecl*> required;
+  llvm::SmallVector<clang::CXXDestructorDecl*> required;
   for (auto inst_id : context.constants().array_ref()) {
     auto ptr = context.insts().TryGetAs<SemIR::VtablePtr>(inst_id);
     if (!ptr || !ptr->specific_id.has_value() ||
@@ -1659,12 +1659,19 @@ static auto MarkCppVtablesUsed(Context& context) -> void {
         !record->getDefinition()) {
       continue;
     }
-    required.push_back(record->getDefinition());
+    auto* dtor = record->getDefinition()->getDestructor();
+    if (dtor && dtor->isImplicit() && dtor->isVirtual() && !dtor->isDeleted() &&
+        !dtor->isInvalidDecl() && !dtor->doesThisDeclarationHaveABody()) {
+      required.push_back(dtor);
+    }
   }
-  // Let Clang see the same use as for an object initialized by C++.
-  // Do this outside the loop over constants because it can add more.
-  for (auto* record : required) {
-    context.clang_sema().MarkVTableUsed(record->getLocation(), record);
+
+  // Referencing a destructor can complete another class and add constants.
+  // Only the implicit destructor needs this. The other virtual functions
+  // have their own thunks, or an error if we could not build one.
+  for (auto* dtor : required) {
+    context.clang_sema().MarkFunctionReferenced(
+        dtor->getParent()->getLocation(), dtor);
   }
 }
 
@@ -1685,7 +1692,7 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   auto& cpp_context = *context.cpp_context();
   do {
     DefinePendingDestructors(context);
-    MarkCppVtablesUsed(context);
+    MarkVtableDestructorsUsed(context);
     // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);

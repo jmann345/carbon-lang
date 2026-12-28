@@ -125,13 +125,15 @@ namespace Carbon::Check {
 // domain is the closed pair `false`/`true` — the design treats `bool` like a
 // choice type (docs/design/pattern_matching.md) — so covering both values with
 // unguarded constant arms needs no `default`, and a missing value diagnoses
-// `MatchNonexhaustiveBool`. An integer, tuple, or struct scrutinee's value
+// `MatchNonexhaustiveBool`. Inside a tuple, a struct or a choice payload, a
+// `bool` position is covered the same way, by the union of the unguarded arms'
+// keys (`UsefulnessKeyIsUseful`), so `(_: u8, true)` and `(_: u8, false)`, or
+// `.Set(true)` and `.Set(false)`, need no `default`. An integer position's
 // domain is open — integer expression patterns are never exhaustive per
-// docs/design/pattern_matching.md, and the aggregate root records no per-value
-// coverage — so an unguarded irrefutable arm is the one way such a `match` is
-// exhaustive without a `default` arm; otherwise the missing coverage diagnoses
-// `MatchNonexhaustiveNoIrrefutableArm`, naming no missing values because an
-// open domain cannot enumerate theirs.
+// docs/design/pattern_matching.md — so an integer scrutinee, or an aggregate
+// whose coverage hinges on an integer position, needs an irrefutable arm there
+// or a `default`; otherwise the missing coverage diagnoses
+// `MatchNonexhaustiveNoIrrefutableArm`, naming no missing values.
 //
 // Usefulness: a `case` arm whose pattern can never match — every value it could
 // match is matched by prior arms — is an error at the arm, with a note at the
@@ -142,10 +144,13 @@ namespace Carbon::Check {
 // form. A prior arm's guard is assumed to evaluate to false, so guarded prior
 // arms block nothing, while a guarded arm whose own pattern is fully covered is
 // still dead (docs/design/pattern_matching.md, "Refutability, overlap,
-// usefulness, and exhaustiveness"). A `default` arm — guarded or not — is
-// likewise an error when a prior unguarded irrefutable arm covers every value
-// (any scrutinee lane) or when the unguarded prior arms cover a choice or bool
-// scrutinee's whole closed domain (`DiagnoseDeadDefault`).
+// usefulness, and exhaustiveness"). Past those two stages, a union of prior
+// arms covering the arm through a `bool` or choice position inside it is
+// found by the matrix analysis `UsefulnessKeyIsUseful`, with a statement-level
+// note. A `default` arm — guarded or not — is likewise an error when a prior
+// unguarded irrefutable arm covers every value, when the unguarded prior arms
+// cover a choice or bool scrutinee's whole closed domain, or when they cover
+// every value together through such an inner position (`DiagnoseDeadDefault`).
 //
 // Choices with fewer than two alternatives have no integer discriminant —
 // their discriminant field is the empty tuple (handle_choice.cpp) — so
@@ -587,6 +592,219 @@ static auto UsefulnessKeySubsumes(
          arm_index == static_cast<int>(arm.size());
 }
 
+// A row of the usefulness matrix: the columns still to compare, each the
+// index of a subtree's root in `key`, or -1 for a synthetic `Wildcard` that
+// specializing a `Wildcard` by a constructor produced.
+struct UsefulnessRow {
+  llvm::ArrayRef<Context::MatchStatementContext::UsefulnessKeyNode> key;
+  llvm::SmallVector<int> columns;
+};
+
+// One problem of the usefulness analysis: whether some value matched by
+// `query` is matched by none of `rows`.
+struct UsefulnessProblem {
+  llvm::SmallVector<UsefulnessRow> rows;
+  UsefulnessRow query;
+};
+
+// Returns the head node of `row`, or nullptr when its head is a `Wildcard`.
+static auto UsefulnessRowHead(const UsefulnessRow& row)
+    -> const Context::MatchStatementContext::UsefulnessKeyNode* {
+  using Kind = Context::MatchStatementContext::UsefulnessKeyNode::Kind;
+  int head = row.columns.front();
+  if (head < 0 || row.key[head].kind == Kind::Wildcard) {
+    return nullptr;
+  }
+  return &row.key[head];
+}
+
+// Returns whether two non-`Wildcard` heads are the same constructor.
+static auto SameUsefulnessConstructor(
+    const Context::MatchStatementContext::UsefulnessKeyNode& a,
+    const Context::MatchStatementContext::UsefulnessKeyNode& b) -> bool {
+  using Kind = Context::MatchStatementContext::UsefulnessKeyNode::Kind;
+  if (a.kind != b.kind || a.arity != b.arity) {
+    return false;
+  }
+  switch (a.kind) {
+    case Kind::IntConst:
+      return a.int_id == b.int_id;
+    case Kind::BoolConst:
+    case Kind::Alternative:
+      return a.index == b.index;
+    case Kind::Tuple:
+    case Kind::Struct:
+      return true;
+    case Kind::Wildcard:
+      return false;
+  }
+}
+
+// Specializes `row` by the constructor `ctor`: a row whose head is `ctor`
+// replaces its head by the head's children, a `Wildcard` head by `ctor`'s
+// arity of `Wildcard`s, and any other row is dropped (nullopt).
+static auto SpecializeUsefulnessRow(
+    const UsefulnessRow& row,
+    const Context::MatchStatementContext::UsefulnessKeyNode& ctor)
+    -> std::optional<UsefulnessRow> {
+  UsefulnessRow result = {.key = row.key, .columns = {}};
+  if (const auto* head = UsefulnessRowHead(row)) {
+    if (!SameUsefulnessConstructor(*head, ctor)) {
+      return std::nullopt;
+    }
+    int child = row.columns.front() + 1;
+    for (int i = 0; i < ctor.arity; ++i) {
+      result.columns.push_back(child);
+      child = SkipUsefulnessKeySubtree(row.key, child);
+    }
+  } else {
+    result.columns.append(ctor.arity, -1);
+  }
+  result.columns.append(row.columns.begin() + 1, row.columns.end());
+  return result;
+}
+
+// Returns whether some value matched by the pattern `query` describes is
+// matched by none of the patterns `rows` describe: the usefulness relation
+// of docs/design/pattern_matching.md, "Refutability, overlap, usefulness,
+// and exhaustiveness", computed over a matrix of keys so that a UNION of
+// prior arms can cover a value no single arm subsumes. A `bool` position's
+// domain is `false` and `true`, and a choice position's domain is its
+// alternatives (`domain`), so both can be covered by constants; a tuple or
+// struct position has one constructor; an integer position's domain is open
+// and never covered by constants. An explicit worklist of independent
+// subproblems, any one useful making the whole query useful
+// (misc-no-recursion). Past a fixed budget of subproblems the answer is
+// "useful". For a `case` arm or a `default` that never diagnoses a live arm,
+// but for exhaustiveness it reports a very large exhaustive set of arms as
+// nonexhaustive, which a `default` arm works around.
+static auto UsefulnessKeyIsUseful(
+    llvm::ArrayRef<Context::MatchStatementContext::UsefulArm> prior_arms,
+    llvm::ArrayRef<Context::MatchStatementContext::UsefulnessKeyNode> query)
+    -> bool {
+  using Node = Context::MatchStatementContext::UsefulnessKeyNode;
+  using Kind = Node::Kind;
+  UsefulnessProblem initial = {.rows = {},
+                               .query = {.key = query, .columns = {0}}};
+  for (const auto& prior_arm : prior_arms) {
+    initial.rows.push_back({.key = prior_arm.key, .columns = {0}});
+  }
+  llvm::SmallVector<UsefulnessProblem> worklist;
+  worklist.push_back(std::move(initial));
+  constexpr int Budget = 10000;
+  for (int steps = 0; !worklist.empty(); ++steps) {
+    if (steps >= Budget) {
+      return true;
+    }
+    auto problem = worklist.pop_back_val();
+    if (problem.rows.empty()) {
+      return true;
+    }
+    if (problem.query.columns.empty()) {
+      // Every row matched every column the query did.
+      continue;
+    }
+    // Columns can be compared in any order, as long as every row and the
+    // query use the same one. Bring the column with the most constructor
+    // heads to the front, so the `Wildcard` rows that each specialization
+    // copies are as few as possible.
+    if (!UsefulnessRowHead(problem.query)) {
+      int best_column = 0;
+      int best_count = -1;
+      for (int column = 0;
+           column < static_cast<int>(problem.query.columns.size()); ++column) {
+        int count = 0;
+        for (const auto& row : problem.rows) {
+          int index = row.columns[column];
+          if (index >= 0 && row.key[index].kind != Kind::Wildcard) {
+            ++count;
+          }
+        }
+        if (count > best_count) {
+          best_column = column;
+          best_count = count;
+        }
+      }
+      if (best_column != 0) {
+        std::swap(problem.query.columns[0], problem.query.columns[best_column]);
+        for (auto& row : problem.rows) {
+          std::swap(row.columns[0], row.columns[best_column]);
+        }
+      }
+    }
+    auto specialize = [&](const Node& ctor) {
+      auto query = SpecializeUsefulnessRow(problem.query, ctor);
+      CARBON_CHECK(query, "A query specializes by its own constructor");
+      UsefulnessProblem sub = {.rows = {}, .query = std::move(*query)};
+      for (const auto& row : problem.rows) {
+        if (auto specialized = SpecializeUsefulnessRow(row, ctor)) {
+          sub.rows.push_back(std::move(*specialized));
+        }
+      }
+      worklist.push_back(std::move(sub));
+    };
+    if (const auto* query_head = UsefulnessRowHead(problem.query)) {
+      specialize(*query_head);
+      continue;
+    }
+    // The query's head is a `Wildcard`: if the rows' head constructors cover
+    // the position's whole domain, the query is useful iff it is useful
+    // under one of them; otherwise iff it is useful among the rows whose
+    // head is a `Wildcard`.
+    llvm::SmallVector<const Node*> ctors;
+    for (const auto& row : problem.rows) {
+      const auto* head = UsefulnessRowHead(row);
+      if (head && llvm::none_of(ctors, [&](const Node* ctor) {
+            return SameUsefulnessConstructor(*ctor, *head);
+          })) {
+        ctors.push_back(head);
+      }
+    }
+    bool complete = false;
+    if (!ctors.empty()) {
+      switch (ctors.front()->kind) {
+        case Kind::Tuple:
+        case Kind::Struct:
+          complete = true;
+          break;
+        case Kind::BoolConst:
+          complete =
+              ctors.size() == 2 && llvm::all_of(ctors, [](const Node* ctor) {
+                return ctor->domain == 2;
+              });
+          break;
+        case Kind::Alternative:
+          complete = ctors.front()->domain > 0 &&
+                     static_cast<int>(ctors.size()) == ctors.front()->domain;
+          break;
+        case Kind::IntConst:
+        case Kind::Wildcard:
+          break;
+      }
+    }
+    if (complete) {
+      for (const auto* ctor : ctors) {
+        specialize(*ctor);
+      }
+      continue;
+    }
+    UsefulnessProblem sub = {.rows = {},
+                             .query = {.key = problem.query.key,
+                                       .columns = llvm::SmallVector<int>(
+                                           problem.query.columns.begin() + 1,
+                                           problem.query.columns.end())}};
+    for (const auto& row : problem.rows) {
+      if (!UsefulnessRowHead(row)) {
+        sub.rows.push_back({.key = row.key,
+                            .columns = llvm::SmallVector<int>(
+                                row.columns.begin() + 1, row.columns.end())});
+      }
+    }
+    worklist.push_back(std::move(sub));
+  }
+  return false;
+}
+
 // Returns whether the unguarded arms recorded so far cover the scrutinee's
 // whole closed value domain. Only the finite root domains answer true:
 // `unqualified_scrutinee_type_id` must be plain `bool` — whose domain is the
@@ -756,6 +974,23 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
               .Emit();
           diagnosed = true;
         }
+      }
+      if (!diagnosed &&
+          !UsefulnessKeyIsUseful(match_context.useful_arms, *key)) {
+        // No single prior arm covers this one, nor do the prior arms cover a
+        // choice or bool scrutinee's whole domain, but together they match
+        // every value this pattern can: a `bool` or choice position inside
+        // the pattern is covered by a union of constants, such as
+        // `.Set(true)` and `.Set(false)` before `.Set(_: bool)`.
+        CARBON_DIAGNOSTIC_LABEL(
+            MatchCaseNeverMatchesPriorArms,
+            "the prior arms together match every value the pattern can "
+            "match");
+        context.emitter()
+            .Build(introducer_node_id, MatchCaseNeverMatches)
+            .Attach(scrutinee_id, MatchCaseNeverMatchesPriorArms)
+            .Emit();
+        diagnosed = true;
       }
       if (!is_guarded && !diagnosed) {
         // A diagnosed-dead arm is not recorded: a subsumed key adds no
@@ -1025,22 +1260,23 @@ auto HandleParseNode(Context& context, Parse::MatchDefaultIntroducerId node_id)
 // single `Wildcard`-root prior subsumes `default` — runs on every scrutinee
 // lane; stage 2 — a UNION of unguarded priors covering the whole domain — is
 // gated on the choice and bool lanes, the only closed root domains (see the
-// union-stage comment below). Invariant tying this check to
+// union-stage comment below); stage 3 — the unguarded priors covering every
+// value together through a `bool` or choice position inside them — runs on
+// every lane (`UsefulnessKeyIsUseful`). Invariant tying this check to
 // `DiagnoseNonexhaustiveMatch` on the integer/tuple/struct lane:
 // `has_irrefutable_arm` is true iff `useful_arms` holds a `Wildcard`-root
 // entry. Forward: every arm that sets the flag — binding, irrefutable `var`,
 // all-binding tuple, and all-binding struct roots alike — keys as the single
 // node `{Wildcard}` (pattern_match.cpp, `BuildMatchCaseUsefulnessKey`, whose
 // irrefutability first-check runs before any `Struct` node is considered), and
-// the FIRST such arm cannot itself be diagnosed dead on this lane — no union
-// coverage exists for an open domain, so only a prior `Wildcard` arm could kill
-// it — so it is recorded. Backward: only irrefutable roots key `Wildcard`. The
-// one shared carve-out: a bind-pass-error arm (`case b: bool` on an `i32`
-// scrutinee) sets the flag AND is recorded as covering, so the two rules agree
-// there too. A future pattern kind that is irrefutable but keys non-`Wildcard`
-// would split the two rules — keep them aligned. Emits no insts, and the arm
-// still emits its normal SemIR (diagnose-and-proceed, like
-// `MatchCaseNeverMatches`).
+// the FIRST such arm is recorded unless the prior arms already cover every
+// value, in which case it is dead and `default` is dead with it. Backward: only
+// irrefutable roots key `Wildcard`. The one shared carve-out: a bind-pass-error
+// arm (`case b: bool` on an `i32` scrutinee) sets the flag AND is recorded as
+// covering, so the two rules agree there too. A future pattern kind that is
+// irrefutable but keys non-`Wildcard` would split the two rules — keep them
+// aligned. Emits no insts, and the arm still emits its normal SemIR
+// (diagnose-and-proceed, like `MatchCaseNeverMatches`).
 static auto DiagnoseDeadDefault(Context& context,
                                 Parse::NodeId introducer_node_id) -> void {
   auto scrutinee_id = PeekScrutinee(context);
@@ -1093,9 +1329,8 @@ static auto DiagnoseDeadDefault(Context& context,
   // stage exists only for the closed root domains — choice and bool — so the
   // lane test gates it HERE, not at function entry: that placement is what
   // keeps `MatchDefaultNeverMatchesFullCoverage` structurally unreachable on an
-  // integer, tuple, or struct scrutinee, whose open domain no union of constant
-  // arms can cover — a struct-of-bools' root is OPEN exactly as
-  // `(bool, bool)`'s is, since only the root's coverage is recorded — and on
+  // integer, tuple, or struct scrutinee, whose coverage the nested stage below
+  // decides instead, and on
   // whose type the `GetAs<SemIR::ClassType>` read inside
   // `UnguardedArmsCoverWholeDomain` would CHECK-fail. `IsMatchableChoiceType`
   // unqualifies internally, so passing the qualified id is not an asymmetry
@@ -1113,7 +1348,25 @@ static auto DiagnoseDeadDefault(Context& context,
           .Attach(scrutinee_id, MatchDefaultNeverMatchesFullCoverage,
                   unqualified_type_id)
           .Emit();
+      return;
     }
+  }
+
+  // Nested stage: the unguarded arms cover every value together through a
+  // `bool` or choice position inside their patterns, such as `(_: u8, true)`
+  // and `(_: u8, false)` on a `(u8, bool)` scrutinee
+  // (`UsefulnessKeyIsUseful`).
+  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
+      default_key_node};
+  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
+    CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArms,
+                            "the prior arms together match every value of {0}",
+                            SemIR::TypeId);
+    context.emitter()
+        .Build(introducer_node_id, MatchDefaultNeverMatches)
+        .Attach(scrutinee_id, MatchDefaultNeverMatchesPriorArms,
+                unqualified_type_id)
+        .Emit();
   }
 }
 
@@ -1238,20 +1491,31 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
 // `false`/`true` pair — can be covered, every alternative's discriminant (or
 // bool value, recorded as 0/1) by an unguarded arm (see the coverage recording
 // in `MatchCase`), and the diagnostic names the uncovered alternatives or
-// values. An integer, tuple, or struct scrutinee's domain is open — expression
-// patterns are never exhaustive, enumeration-based exhaustiveness is
-// design-rejected (docs/design/pattern_matching.md), and the aggregate root
-// records no per-value coverage — so without an irrefutable arm the `match` is
-// nonexhaustive outright, diagnosed `MatchNonexhaustiveNoIrrefutableArm` naming
-// no missing values (an open domain cannot enumerate its missing values, though
-// for a struct the diagnostic still names the scrutinee type, rendered with its
-// field list). An arm whose pattern contained an error suppresses the
-// diagnostic — coverage is unknowable, and the arm carries its own diagnostic
-// already.
+// values. The unguarded arms can also cover every value together through a
+// `bool` or choice position inside a tuple, struct or payload
+// (`UsefulnessKeyIsUseful`), on any lane. Otherwise an integer, tuple, or
+// struct scrutinee is nonexhaustive — integer expression patterns are never
+// exhaustive, and enumeration-based exhaustiveness of integers is
+// design-rejected (docs/design/pattern_matching.md) — diagnosed
+// `MatchNonexhaustiveNoIrrefutableArm` naming no missing values (an open domain
+// cannot enumerate its missing values, though for a struct the diagnostic still
+// names the scrutinee type, rendered with its field list). An arm whose pattern
+// contained an error suppresses the diagnostic — coverage is unknowable, and
+// the arm carries its own diagnostic already.
 static auto DiagnoseNonexhaustiveMatch(
     Context& context, Parse::NodeId node_id, SemIR::TypeId scrutinee_type_id,
     const Context::MatchStatementContext& match_context) -> void {
   if (match_context.has_irrefutable_arm || match_context.has_error_arm) {
+    return;
+  }
+  // The unguarded arms may cover every value together through a `bool` or
+  // choice position inside their patterns, on any scrutinee lane, such as
+  // `.Set(true)`, `.Set(false)` and `.Unset`, or `(_: u8, true)` and
+  // `(_: u8, false)` (`UsefulnessKeyIsUseful`).
+  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
+      {.kind =
+           Context::MatchStatementContext::UsefulnessKeyNode::Kind::Wildcard}};
+  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
     return;
   }
 
@@ -1376,9 +1640,10 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
     // an error per docs/design/pattern_matching.md. Exhaustiveness is an
     // unguarded irrefutable arm (any scrutinee lane) or full coverage of a
     // closed value domain — a choice's alternatives, or bool's `false`/`true`
-    // pair (choice and bool lanes only: an integer, tuple, or struct scrutinee
-    // has no closed domain, and enumeration-based exhaustiveness is
-    // design-rejected, docs/design/pattern_matching.md). Otherwise diagnose
+    // pair, at the root or inside a tuple, struct or payload (an integer
+    // position has no closed domain, and enumeration-based exhaustiveness of
+    // integers is design-rejected, docs/design/pattern_matching.md). Otherwise
+    // diagnose
     // (`DiagnoseNonexhaustiveMatch`). Either way the statement converges below:
     // the last arm's else edge — dynamically dead when the arms are exhaustive
     // — branches to the resumption block, the same shape an empty `default` arm

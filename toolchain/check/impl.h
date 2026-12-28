@@ -62,6 +62,12 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
 // Update `impl`'s witness at the start of a definition.
 auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void;
 
+// Gives each associated constant that the impl declaration left without a
+// value the interface's default, if it has one
+// (docs/design/generics/details.md, "Interface defaults"). Called once the
+// impl's body block is pushed, after `ImplWitnessStartDefinition`.
+auto ImplWitnessUseDefaults(Context& context, const SemIR::Impl& impl) -> void;
+
 // Adds the function members to the witness for `impl`.
 auto FinishImplWitness(Context& context, const SemIR::Impl& impl_id) -> void;
 

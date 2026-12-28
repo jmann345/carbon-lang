@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: OUTPUT-MISMATCH a call of a `virtual` method with `var self` takes the vtable of the copy for `self`, so it runs the method of the base class
+// KNOWN-FAIL: COMPILE-FAIL overriding a function that takes `var self` is not supported yet, because only the override could copy the whole object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   400
@@ -11,6 +11,7 @@
 //
 // A call of a `virtual` method runs the implementation of the class of the
 // object that it is called on, also if the method gets a copy of that object.
+// `override_takes_var_self` has the form that works: `self` in the base class.
 
 import Core library "io";
 

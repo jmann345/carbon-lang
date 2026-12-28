@@ -486,6 +486,7 @@ auto HandleParseNode(Context& context, Parse::ImplDefinitionStartId node_id)
   StartGenericDefinition(context, impl.generic_id);
   ImplWitnessStartDefinition(context, impl);
   context.inst_block_stack().Push();
+  ImplWitnessUseDefaults(context, impl);
   context.PushImplDefinitionStart({.impl_id = impl_id,
                                    .full_constraint_id = full_constraint_id,
                                    .identified_id = identified_id});

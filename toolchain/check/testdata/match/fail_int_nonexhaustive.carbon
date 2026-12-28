@@ -139,22 +139,13 @@ fn F(x: i32) -> i32 {
   return -1;
 }
 
-// --- fail_bool_pair_enumeration.carbon
+// --- bool_pair_enumeration.carbon
 library "[[@TEST_NAME]]";
 
-// The enumeration boundary (W-076 root-only residue): all four
-// `(bool, bool)` constants cover the domain value-by-value, but tuple
-// ROOTS have no union coverage, so the `match` is still diagnosed — and
-// the wording stays literally true: no SINGLE arm matches every value.
+// Unlike integers, the four `(bool, bool)` constants cover the domain:
+// `bool` is treated like a choice inside a tuple too
+// (docs/design/pattern_matching.md), so the `match` is exhaustive.
 fn F(p: (bool, bool)) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_bool_pair_enumeration.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   match (p) {
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on `(bool, bool)` has no `default` arm and no `case` arm
-  // CHECK:STDERR:        ·      ┃        that matches every value
-  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustiveNoIrrefutableArm]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   match (p) {
     case (false, false) => { return 0; }
     case (false, true) => { return 1; }

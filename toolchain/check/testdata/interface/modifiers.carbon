@@ -229,12 +229,6 @@ class C {
 library "[[@TEST_NAME]]";
 
 interface C {
-  // CHECK:STDERR:        ╭─┤ fail_modified_associated_constants.carbon:[[@LINE+6]]:3
-  // CHECK:STDERR: ->     │   default let T: type = C;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `interface modifier` [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   default let T: type = C;
   // CHECK:STDERR:        ╭─┤ fail_modified_associated_constants.carbon:[[@LINE+6]]:3
   // CHECK:STDERR: ->     │   final let U: type = C;

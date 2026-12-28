@@ -2620,8 +2620,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     // extraneous `converted` semir instructions on the adapted types, and as a
     // shortcut to doing the explicit calls to walk the parts of the
     // tuple/struct which happens inside PerformBuiltinConversion().
+    //
+    // In a template, the category can depend on a parameter, as for `n as C`
+    // that calls the `impl` of a class. Then the specific does this, because
+    // the parts are found in another way for each category.
     if (auto foundation_type_id =
             context.types().GetTransitiveAdaptedType(value_type_id);
+        value_cat != SemIR::ExprCategory::Dependent &&
         foundation_type_id != value_type_id &&
         context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
             foundation_type_id)) {
@@ -3879,6 +3884,13 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       .storage_access_block = &target_block};
 
   auto expr_id = MaterializeBoundMethodObject(context, action.inst_id);
+  // An adapter of a tuple or a struct is copied element by element, which the
+  // builtin conversion does. For any other category, it would take a type that
+  // is passed by copy out of its object, and `DestroyPendingObject` wants that
+  // object.
+  if (target.is_initializer()) {
+    expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
+  }
   expr_id = PerformCategoryConversion(context, loc_id, expr_id, target);
   target_block.InsertHere();
   return expr_id;

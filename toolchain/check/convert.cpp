@@ -1571,7 +1571,8 @@ static auto GetBaseInitializerType(Context& context, SemIR::TypeId base_type_id,
                           SemIR::TypeQualifiers::Partial);
 }
 
-// Completes the object that `init_id` initializes as `partial Base` in the field
+// Completes the object that `init_id` initializes as `partial Base` in the
+// field
 // `.base` of the class object `target.storage_id`, its element `index`, if the
 // base class is an adapter: stores the vtable pointer of the adapted class, if
 // that has one.

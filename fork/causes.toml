@@ -118,6 +118,7 @@ programs = [
     "interop/cpp_operator_int_before_write.carbon",
     "types/array_element_before_write.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
+    "types/conversion_order_in_reordered_literal.carbon",
     "types/nested_tuple_elements_before_write.carbon",
     "types/nested_var_arguments_before_write.carbon",
     "types/struct_field_before_write.carbon",

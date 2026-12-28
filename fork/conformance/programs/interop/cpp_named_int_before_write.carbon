@@ -18,7 +18,6 @@ struct V {
   int n;
   explicit V(int value) : n(value) {}
 };
-inline int operator-(int a, const V& b) { return 100 * a + b.n; }
 inline int Sub(int a, const V& b) { return 100 * a + b.n; }
 ''';
 

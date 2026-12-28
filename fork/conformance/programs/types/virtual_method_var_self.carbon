@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL `var self` in a virtual function is not supported yet, because only the implementation can copy the whole object
+// KNOWN-FAIL: COMPILE-FAIL overriding a function that takes `var self` is not supported yet, because only the override could copy the whole object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   400

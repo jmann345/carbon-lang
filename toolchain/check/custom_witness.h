@@ -117,6 +117,12 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId type_id) -> bool;
 
+// Returns whether `IsTriviallyCopyable` is true for each payload of a `choice`.
+// Any other choice copies and destroys the payload of its current alternative
+// (docs/design/ownership.md, rule 7).
+auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
+                            SemIR::ClassType class_type) -> bool;
+
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.
 auto GetCoreInterface(Context& context, SemIR::InterfaceId interface_id)

@@ -12,9 +12,9 @@
 
 // Fork (SV-1, fork/sumtype-interop/plan.md D-SV-8): the SF-6 payload
 // predicate admits the pointer-niche `Core.Optional(T*)` -- an adapter of
-// `MaybeUnformed(T*)` -- by name, as a pointer payload; `Core.Optional(T)` for
-// a non-pointer `T`, and the other qualified adapters (`Cpp.nullptr_t`,
-// `Core.MaybeUnformed(T)`), are still not payloads.
+// `MaybeUnformed(T*)` -- by name, as a pointer payload, also in a generic choice.
+// Any other type that can be copied is a payload of a choice that is not
+// generic; `Core.MaybeUnformed(T)` can't be copied.
 
 // --- pointer.carbon
 
@@ -39,38 +39,20 @@ fn Read(s: Slot) -> bool {
 }
 //@dump-sem-ir-end
 
-// --- fail_todo_non_pointer_optional.carbon
+// --- non_pointer_optional.carbon
 
 library "[[@TEST_NAME]]";
 
 choice Boxed {
-  // CHECK:STDERR:        ╭─┤ fail_todo_non_pointer_optional.carbon:[[@LINE+9]]:7
-  // CHECK:STDERR: ->     │   Held(o: Core.Optional(i32)),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Held(o: Core.Optional(i32)),
   Empty
 }
 
-// --- fail_todo_nullptr_payload.carbon
+// --- nullptr_payload.carbon
 
 library "[[@TEST_NAME]]";
 
 choice NullBox {
-  // CHECK:STDERR:        ╭─┤ fail_todo_nullptr_payload.carbon:[[@LINE+9]]:7
-  // CHECK:STDERR: ->     │   Held(p: Core.CppCompat.NullptrT),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Held(p: Core.CppCompat.NullptrT),
   Empty
 }
@@ -80,13 +62,12 @@ choice NullBox {
 library "[[@TEST_NAME]]";
 
 choice Unformed {
-  // CHECK:STDERR:        ╭─┤ fail_todo_maybe_unformed_payload.carbon:[[@LINE+9]]:7
+  // CHECK:STDERR:        ╭─┤ fail_todo_maybe_unformed_payload.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   Held(x: Core.MaybeUnformed(i32*)),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·          ┃        `choice alternative payload that cannot be copied`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Held(x: Core.MaybeUnformed(i32*)),

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <algorithm>
+#include <array>
 
 #include "common/map.h"
 #include "toolchain/base/kind_switch.h"
@@ -15,7 +16,9 @@
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/literal.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
@@ -364,6 +367,26 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                   .type_id = context.insts().Get(storage_id).type_id(),
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
+}
+
+// Returns whether an object of the type has a `Core.Copy` and a
+// `Core.SubobjectDestroy`, which a `choice` uses for its payload.
+static auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  return llvm::all_of(
+      std::array{CoreIdentifier::Copy, CoreIdentifier::SubobjectDestroy},
+      [&](CoreIdentifier name) {
+        auto interface_id = GetCoreInterfaceId(context, loc_id, name);
+        if (!interface_id.has_value()) {
+          return false;
+        }
+        auto witnesses_id = LookupImplWitness(
+            context, loc_id, context.types().GetConstantId(type_id),
+            GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+                .AsConstantId(),
+            /*diagnose=*/false);
+        return witnesses_id.has_value() && !witnesses_id.has_error_value();
+      });
 }
 
 // Builds the constructor function for a function-like alternative, and adds it
@@ -760,10 +783,20 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         continue;
       }
       if (!IsInSliceChoicePayloadType(context, param_type_id)) {
-        reject(
-            "choice alternative payload that is not trivially copyable and "
-            "destructible");
-        break;
+        // TODO: Allow this in a generic choice, whose constructors store the
+        // payload as bytes.
+        if (is_generic_choice) {
+          reject(
+              "generic choice alternative payload that is not trivially "
+              "copyable and destructible");
+          break;
+        }
+        // TODO: Allow a type that has no copy once objects can be moved.
+        if (!CanCopyAndDestroy(context, name_component.params_loc_id,
+                               param_type_id)) {
+          reject("choice alternative payload that cannot be copied");
+          break;
+        }
       }
       info.param_type_ids.push_back(param_type_id);
     }

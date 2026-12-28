@@ -10,7 +10,6 @@
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
-#include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/constant.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/type_mapping.h"
@@ -54,68 +53,6 @@ static auto BuildIncompleteTypeInMonomorphization(
       type_inst_id);
 }
 
-namespace {
-// A class object in a constant value, with the index of the field that holds
-// its vptr, as given by `GetFieldHoldingVptr`.
-struct ObjectHoldingVptr {
-  SemIR::StructValue value;
-  SemIR::ElementIndex index;
-};
-}  // namespace
-
-// Finds the vptr in `object_id`, the constant value of an object of the dynamic
-// class `type_id`. Returns that object, the object of its base class in it, and
-// so on, up to the one that has the vptr as its own field. Returns nothing if
-// the value of one of them isn't known, as for a symbolic value.
-static auto FindObjectsHoldingVptr(Context& context, SemIR::TypeId type_id,
-                                   SemIR::InstId object_id)
-    -> llvm::SmallVector<ObjectHoldingVptr> {
-  llvm::SmallVector<ObjectHoldingVptr> objects;
-  while (auto object =
-             context.insts().TryGetAs<SemIR::StructValue>(object_id)) {
-    auto vptr_or_base = GetFieldHoldingVptr(
-        context, context.types().GetAs<SemIR::ClassType>(
-                     context.types().GetUnqualifiedType(type_id)));
-    if (!vptr_or_base) {
-      break;
-    }
-    auto [index, field] = *vptr_or_base;
-    objects.push_back({.value = *object, .index = index});
-    if (field.name_id == SemIR::NameId::Vptr) {
-      return objects;
-    }
-    object_id = context.inst_blocks().Get(object->elements_id)[index.index];
-    type_id = context.types().GetTypeIdForTypeInstId(field.type_inst_id);
-  }
-  return {};
-}
-
-// Returns whether `value_id`, an element of a constant value, is the base class
-// part of an object of a derived class: its vptr is that of the derived class.
-// Then it isn't the constant value of that part, because a virtual function can
-// use the rest of the object.
-// TODO: Represent the part as a reference into the value of the whole object.
-static auto IsPartOfDerivedObject(Context& context, SemIR::InstId value_id)
-    -> bool {
-  auto type_id = context.insts().Get(value_id).type_id();
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(
-      context.types().GetUnqualifiedType(type_id));
-  if (!class_type ||
-      !context.classes().Get(class_type->class_id).vtable_decl_id.has_value()) {
-    return false;
-  }
-  auto objects = FindObjectsHoldingVptr(context, type_id, value_id);
-  if (objects.empty()) {
-    return false;
-  }
-  auto vptr =
-      context.insts().TryGetAs<SemIR::VtablePtr>(context.inst_blocks().Get(
-          objects.back().value.elements_id)[objects.back().index.index]);
-  return vptr && (context.vtables().Get(vptr->vtable_id).class_id !=
-                      class_type->class_id ||
-                  vptr->specific_id != class_type->specific_id);
-}
-
 // Performs an access into an aggregate, retrieving the specified element.
 static auto PerformAggregateAccess(Context& context, SemIR::Inst inst)
     -> ConstantEvalResult {
@@ -125,15 +62,11 @@ static auto PerformAggregateAccess(Context& context, SemIR::Inst inst)
     auto elements = context.inst_blocks().Get(aggregate->elements_id);
     auto index = static_cast<size_t>(access_inst.index.index);
     CARBON_CHECK(index < elements.size(), "Access out of bounds.");
-    auto element_id = elements[index];
-    if (IsPartOfDerivedObject(context, element_id)) {
-      return ConstantEvalResult::NotConstant;
-    }
     // `Phase` is not used here. If this element is a concrete constant, then
     // so is the result of indexing, even if the aggregate also contains a
     // symbolic context.
     return ConstantEvalResult::Existing(
-        context.constant_values().Get(element_id));
+        context.constant_values().Get(elements[index]));
   }
 
   return ConstantEvalResult::NewSamePhase(inst);
@@ -235,9 +168,6 @@ static auto GetConstantValueInTemporary(Context& context, SemIR::InstId ref_id)
       return SemIR::ConstantId::NotConstant;
     }
     value_id = context.inst_blocks().Get(aggregate->elements_id)[index.index];
-  }
-  if (IsPartOfDerivedObject(context, value_id)) {
-    return SemIR::ConstantId::NotConstant;
   }
   return context.constant_values().Get(value_id);
 }
@@ -1483,36 +1413,11 @@ auto EvalConstantInst(Context& context, SemIR::UnaryOperatorNot inst)
   return ConstantEvalResult::NotConstant;
 }
 
-auto EvalConstantInst(Context& context, SemIR::UpdateInit inst)
+auto EvalConstantInst(Context& /*context*/, SemIR::UpdateInit /*inst*/)
     -> ConstantEvalResult {
-  // Evaluate only the update that stores the vptr of a class object. The
-  // constructor of a `choice` alternative relies on its update being performed
-  // at run time (handle_choice.cpp).
-  if (!context.insts().Is<SemIR::VtablePtr>(inst.update_init_id)) {
-    return ConstantEvalResult::NotConstant;
-  }
-
-  auto objects =
-      FindObjectsHoldingVptr(context, inst.type_id, inst.base_init_id);
-  if (objects.empty()) {
-    // TODO: Support a symbolic value, such as a call to an `eval fn` with an
-    // argument that depends on a generic parameter.
-    return ConstantEvalResult::TODO;
-  }
-
-  // Rebuild the values of these objects from the inside out.
-  objects.front().value.type_id = inst.type_id;
-  auto element_id = inst.update_init_id;
-  for (auto [value, index] : llvm::reverse(objects)) {
-    llvm::SmallVector<SemIR::InstId> elements(
-        context.inst_blocks().Get(value.elements_id));
-    elements[index.index] = element_id;
-    value.elements_id = context.inst_blocks().AddCanonical(elements);
-    element_id =
-        context.constant_values().GetInstId(TryEvalInst(context, value));
-  }
-  return ConstantEvalResult::Existing(
-      context.constant_values().Get(element_id));
+  // TODO: Support folding together a ClassInit with an update that sets the
+  // vptr.
+  return ConstantEvalResult::TODO;
 }
 
 auto EvalConstantInst(Context& context, SemIR::ValueOfInitializer inst)

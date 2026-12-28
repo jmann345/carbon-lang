@@ -96,7 +96,6 @@ programs = [
     "generics/musteval_forward_tuple.carbon",
     "types/musteval_temporary_address.carbon",
     "types/musteval_temporary_base.carbon",
-    "types/musteval_temporary_dynamic_base.carbon",
     "types/musteval_temporary_field.carbon",
     "types/musteval_temporary_field_unoptimized.carbon",
     "types/musteval_temporary_forward_distinct.carbon",

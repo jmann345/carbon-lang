@@ -194,7 +194,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = external unnamed_addr constant [1 x i32]
-// CHECK:STDOUT: @Derived.val.9d9.loc9_3 = internal constant { { ptr } } { { ptr } { ptr @"_CDerived.Main.$vtable" } }
+// CHECK:STDOUT: @Derived.val.loc9_31.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -206,7 +206,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   %.loc9_30.2.vptr = getelementptr inbounds nuw i8, ptr %.loc9_31.2.base, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc9_31.6.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !46
 // CHECK:STDOUT:   %.loc9_31.7.vptr = getelementptr inbounds nuw i8, ptr %.loc9_31.6.base, i64 0, !dbg !46
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @Derived.val.9d9.loc9_3, i64 8, i1 false), !dbg !45
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @Derived.val.loc9_31.5, i64 8, i1 false), !dbg !46
+// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc9_31.7.vptr, align 8, !dbg !46
 // CHECK:STDOUT:   %.loc10_12.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !50
 // CHECK:STDOUT:   call void @_CCall.Main.6944efcfbb6a8360(ptr %.loc10_12.2.base), !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !52
@@ -428,7 +429,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CExtendGeneric.Main.$vtable" = unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CExtendGeneric.Main.$vtable" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CG:thunk:Generic.6944efcfbb6a8360.Main:ExtendGeneric.Main" to i64), i64 ptrtoint (ptr @"_CExtendGeneric.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
-// CHECK:STDOUT: @ExtendGeneric.val.117.loc12_3 = internal constant { { ptr } } { { ptr } { ptr @"_CExtendGeneric.Main.$vtable" } }
+// CHECK:STDOUT: @ExtendGeneric.val.loc12_44.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.ExtendGeneric.Main(ptr %self) #0 !dbg !113 {
@@ -452,7 +453,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   %.loc12_43.2.vptr = getelementptr inbounds nuw i8, ptr %.loc12_44.2.base, i64 0, !dbg !127
 // CHECK:STDOUT:   %.loc12_44.6.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !126
 // CHECK:STDOUT:   %.loc12_44.7.vptr = getelementptr inbounds nuw i8, ptr %.loc12_44.6.base, i64 0, !dbg !126
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @ExtendGeneric.val.117.loc12_3, i64 8, i1 false), !dbg !125
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @ExtendGeneric.val.loc12_44.5, i64 8, i1 false), !dbg !126
+// CHECK:STDOUT:   store ptr @"_CExtendGeneric.Main.$vtable", ptr %.loc12_44.7.vptr, align 8, !dbg !126
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -476,7 +478,6 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @"_CExtendGeneric.Main.$vtable", { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }

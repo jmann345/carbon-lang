@@ -249,14 +249,6 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
                        SemIR::InstId expr_id, SemIR::TypeId type_id)
     -> SemIR::InstId;
 
-// Returns the field that holds the vtable pointer of an object of the dynamic
-// class `class_type`, with its index in the object representation. That is the
-// vptr field if the class introduces it. Otherwise it is the field for the base
-// class, whose own `GetFieldHoldingVptr` leads on to the vptr. Returns nullopt
-// if the class has an error.
-auto GetFieldHoldingVptr(Context& context, SemIR::ClassType class_type)
-    -> std::optional<std::pair<SemIR::ElementIndex, SemIR::StructTypeField>>;
-
 // Replaces each temporary that is the storage argument of the initializer that
 // `init_id` is, or of one that it holds as a tuple or struct literal, with a
 // splice of a `TemporaryStorageAction`.

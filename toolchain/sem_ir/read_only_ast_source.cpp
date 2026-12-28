@@ -10,6 +10,7 @@
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "llvm/ADT/SmallVector.h"
+#include "toolchain/sem_ir/cpp_domain.h"
 
 namespace Carbon::SemIR {
 

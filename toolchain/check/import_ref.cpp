@@ -5696,11 +5696,21 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::VarStorage inst,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
-  auto pattern_id = GetLocalConstantInstId(resolver, inst.pattern_id);
+  auto pattern = GetLocalImportRefInfo(resolver, inst.pattern_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
+  // A conversion can copy the storage with a different type. Keep the
+  // pattern that identifies the object, sharing one import reference across
+  // all views and all import paths. EvalConstantInst loads the reference.
+  auto pattern_id = SemIR::InstId::None;
+  if (pattern.import_inst_id.has_value()) {
+    pattern_id = AddImportRef(resolver.local_context(),
+                              GetCanonicalImportIRInst(resolver.local_context(),
+                                                       &resolver.import_ir(),
+                                                       pattern.import_inst_id));
+  }
   return ResolveResult::Unique<SemIR::VarStorage>(
       resolver, import_inst_id,
       {.type_id =
@@ -6119,6 +6129,11 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::VarStorage inst): {
+      if (inst_id != constant_inst_id) {
+        // Resolve the storage itself once, even if several aliases name it.
+        return ResolveResult::RetryOrDone(
+            resolver, GetLocalConstantId(resolver, constant_inst_id));
+      }
       return TryResolveTypedInst(resolver, inst, constant_inst_id);
     }
     case CARBON_KIND(SemIR::VtableDecl inst): {

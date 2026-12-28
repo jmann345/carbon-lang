@@ -110,8 +110,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Cg.Main = global [4 x i8] zeroinitializer
-// CHECK:STDOUT: @_Cm.Main = global [4 x i8] zeroinitializer
+// CHECK:STDOUT: @_Cg.Main = global [4 x i8] zeroinitializer, align 4
+// CHECK:STDOUT: @_Cm.Main = global [4 x i8] zeroinitializer, align 4
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -251,7 +251,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN7CounterIiE4loadEv = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Ctotal.Main = global [4 x i8] zeroinitializer
+// CHECK:STDOUT: @_Ctotal.Main = global [4 x i8] zeroinitializer, align 4
 // CHECK:STDOUT: @.str = private unnamed_addr constant [90 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::fetch_add`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [86 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::store`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [85 x i8] c"carbon: C++ exception escaped into Carbon through `Counter<int>::load`; terminating\0A\00", align 1

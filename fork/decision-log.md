@@ -830,18 +830,18 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
 
--   Shipping default: a class, function, interface or named constraint that is
-    private to its library gets an ABI tag in C++, so Clang mangles
+-   Shipping default: a class, variable, function, interface or named constraint
+    that is private to its library gets an ABI tag in C++, so Clang mangles
     `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
     or function that uses it then has another symbol than one that uses the
-    private `C` of another library (`AddAbiTagIfPrivate` in
+    private `C` of another library (`AddPrivateAbiTag` in
     `toolchain/check/cpp/export.cpp`). A member of a class has the tag of the
     class. The fingerprint is the one in Carbon's own names of private entities.
+    An alias of a variable uses the pattern from the file that owns its storage.
 -   Rejected: internal linkage. Then each file that uses the entity has its own
     copy of the static members of a template.
 -   The Microsoft C++ ABI has no such tags, so the two still share symbols
-    there. A private variable has none either: a file that imports it doesn't
-    know its library, and would give it another name than the library does.
+    there.
 -   Prune when upstream mangles private entities in C++: adopt upstream's form.
 
 ### F-050: The size of a type is a multiple of its alignment (2026-12-23)
@@ -1308,3 +1308,11 @@ deliberations are archived in git history at commit `cb7821735`.
     struct, is still rejected with the semantics TODO, since the choice would
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
+
+### F-078: String literals in C++ calls and initializers (2026-12-28)
+
+Preserve calls won by a C++ view candidate. On a miss retry direct zero-free
+literals as arrays before Carbon fallbacks under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals).
+Replace this rule when upstream specifies how C++ receives Carbon string
+literals.

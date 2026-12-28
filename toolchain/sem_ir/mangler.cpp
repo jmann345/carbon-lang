@@ -422,10 +422,11 @@ auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
     CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
   }
 
-  // Use the name of the first binding in the variable as its mangled name.
-  auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  return MangleGlobalBinding(var_name_id, pattern_id);
+  // Only the declaring file can tell us that the binding is private.
+  auto [file, id] = GetCanonicalFileAndInstId(&sem_ir(), pattern_id);
+  llvm::SaveAndRestore in_file(sem_ir_, file);
+  auto var_name_id = SemIR::GetFirstBindingNameFromPatternId(*file, id);
+  return MangleGlobalBinding(var_name_id, id);
 }
 
 auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,

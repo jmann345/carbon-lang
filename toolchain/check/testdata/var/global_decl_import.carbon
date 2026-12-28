@@ -44,7 +44,8 @@ fn G() -> {.v: ()} {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.x: ref %struct_type.v = import_ref Main//decl, x, loaded [concrete = %x.var]
-// CHECK:STDOUT:   %x.var: ref %struct_type.v = var_storage constants.%x.var_patt [concrete]
+// CHECK:STDOUT:   %Main.import_ref.5e9: %pattern_type = import_ref Main//decl, loc4_1, loaded [concrete = constants.%x.var_patt]
+// CHECK:STDOUT:   %x.var: ref %struct_type.v = var_storage %Main.import_ref.5e9 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() -> out %return.param: %struct_type.v {

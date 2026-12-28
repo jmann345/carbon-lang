@@ -184,7 +184,7 @@ fn Call(p: Base({})*) {
   var unused b: Base({}) = InTemplate(p);
 }
 
-// --- fail_complete_unknown_class.carbon
+// --- complete_unknown_class.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -201,71 +201,29 @@ class Holder(T: Core.Destroy) {
 }
 
 // Only a specific tells whether `T` has a vtable pointer.
+// TODO: Store it in the specific. Here the object has it already, because it was
+// complete before.
 fn Implicit[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   return T.(Maker.Make)() as (partial Adapter(T));
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `partial Adapter(T as Core.Destroy)` to
-  // CHECK:STDERR:        ·      ┃        `Adapter(T as Core.Destroy)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return T.(Maker.Make)() as (partial Adapter(T));
 }
 
 fn ExplicitAs[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
-  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) as Adapter(T);
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
-  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
-  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)` with `as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (T.(Maker.Make)() as (partial Adapter(T))) as Adapter(T);
 }
 
 fn UnsafeAs[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
-  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) unsafe as Adapter(T);
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
-  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
-  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)` with `unsafe as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (T.(Maker.Make)() as (partial Adapter(T))) unsafe as Adapter(T);
 }
 
 fn AsAdapted[T: Maker & Core.Destroy](unused p: T*) -> T {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+8]]:10
-  // CHECK:STDERR: ->     │   return (T.(Maker.Make)() as (partial Adapter(T))) as T;
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type
-  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to `T` with `as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (T.(Maker.Make)() as (partial Adapter(T))) as T;
 }
 
 fn AsField[T: Maker & Core.Destroy](unused p: T*) -> Holder(T) {
-  // CHECK:STDERR:        ╭─┤ fail_complete_unknown_class.carbon:[[@LINE+9]]:10
-  // CHECK:STDERR: ->     │   return {.a = T.(Maker.Make)() as (partial Adapter(T))};
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·             ┃        `partial Adapter(T as Core.Destroy)` to
-  // CHECK:STDERR:        ·             ┃        `Adapter(T as Core.Destroy)`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return {.a = T.(Maker.Make)() as (partial Adapter(T))};
 }
 
-// --- fail_todo_unknown_adapter_as_base_class.carbon
+// --- unknown_adapter_as_base_class.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -282,15 +240,6 @@ abstract class AbstractAdapter(T: Core.Destroy) {
 base class OnAdapter(T: Maker & Core.Destroy) {
   extend base: Adapter(T);
   fn New() -> partial Self {
-    // CHECK:STDERR:        ╭─┤ fail_todo_unknown_adapter_as_base_class.carbon:[[@LINE+9]]:12
-    // CHECK:STDERR: ->     │     return {.base = T.(Maker.Make)() as (partial Adapter(T))};
-    // CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
-    // CHECK:STDERR:        ·               ┃        `partial Adapter(T as Core.Destroy)` to
-    // CHECK:STDERR:        ·               ┃        `Adapter(T as Core.Destroy)`
-    // CHECK:STDERR:        ·               ┃        [ConversionFailure]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     return {.base = T.(Maker.Make)() as (partial Adapter(T))};
   }
 }
@@ -298,14 +247,6 @@ base class OnAdapter(T: Maker & Core.Destroy) {
 base class OnAbstractAdapter(T: Maker & Core.Destroy) {
   extend base: AbstractAdapter(T);
   fn New() -> partial Self {
-    // CHECK:STDERR:        ╭─┤ fail_todo_unknown_adapter_as_base_class.carbon:[[@LINE+8]]:12
-    // CHECK:STDERR: ->     │     return {.base = T.(Maker.Make)() as (partial AbstractAdapter(T))};
-    // CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    // CHECK:STDERR:        ·            ┗━━┫ error: semantics TODO:
-    // CHECK:STDERR:        ·               ┃        ``abstract` adapter of an unknown type as base class`
-    // CHECK:STDERR:        ·               ┃        [SemanticsTodo]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     return {.base = T.(Maker.Make)() as (partial AbstractAdapter(T))};
   }
 }
@@ -335,6 +276,33 @@ fn F() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeValue(Abstract.Make());
+}
+
+// The object is one of `Derived`, which has no complete objects.
+base class Base {
+  fn Make() -> partial Self { return {}; }
+}
+abstract class Derived {
+  extend base: Base;
+  fn Make() -> partial Self { return {.base = Base.Make()}; }
+}
+
+fn TakeBase(b: Base);
+
+fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_complete_abstract.carbon:[[@LINE+12]]:12
+  // CHECK:STDERR:        │ fn TakeBase(b: Base);
+  // CHECK:STDERR:        ·             ───┬───
+  // CHECK:STDERR:        ·                ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeBase(Derived.Make());
+  // CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·               ┃        `partial Self` to `Base`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TakeBase(Derived.Make());
 }
 
 // CHECK:STDOUT: --- base.carbon = $base
@@ -798,14 +766,15 @@ fn F() {
 // CHECK:STDOUT:   %.loc39_43.1: ref %.302 = class_element_access %return.param, element0
 // CHECK:STDOUT:   %AbstractAdapter.Make.call: init %.302 to %.loc39_43.1 = call %Make.ref()
 // CHECK:STDOUT:   %.loc39_43.2: %struct_type.base.54c = struct_literal (%AbstractAdapter.Make.call)
+// CHECK:STDOUT:   %.loc39_43.3: init %AbstractAdapter = as_compatible %AbstractAdapter.Make.call
+// CHECK:STDOUT:   %.loc39_43.4: ref %AbstractAdapter = class_element_access %return.param, element0
 // CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc39_43.3: ref %Base = as_compatible %.loc39_43.1
-// CHECK:STDOUT:   %.loc39_43.4: ref %ptr.454 = class_element_access %.loc39_43.3, element0
-// CHECK:STDOUT:   %.loc39_43.5: init %ptr.454 to %.loc39_43.4 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc39_43.6: init %Base = update_init %AbstractAdapter.Make.call, %.loc39_43.5
-// CHECK:STDOUT:   %.loc39_43.7: init %AbstractAdapter = as_compatible %.loc39_43.6
-// CHECK:STDOUT:   %.loc39_43.8: init %.519 to %return.param = class_init (%.loc39_43.7)
-// CHECK:STDOUT:   %.loc39_44: init %.519 = converted %.loc39_43.2, %.loc39_43.8
+// CHECK:STDOUT:   %.loc39_43.5: ref %Base = as_compatible %.loc39_43.4
+// CHECK:STDOUT:   %.loc39_43.6: ref %ptr.454 = class_element_access %.loc39_43.5, element0
+// CHECK:STDOUT:   %.loc39_43.7: init %ptr.454 to %.loc39_43.6 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc39_43.8: init %AbstractAdapter = update_init %.loc39_43.3, %.loc39_43.7
+// CHECK:STDOUT:   %.loc39_43.9: init %.519 to %return.param = class_init (%.loc39_43.8)
+// CHECK:STDOUT:   %.loc39_44: init %.519 = converted %.loc39_43.2, %.loc39_43.9
 // CHECK:STDOUT:   return %.loc39_44 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -403,10 +403,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.SetLocal(inst_id, context.GetTypeAsValue());
 }
 
-auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
+auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::InPlaceInit inst) -> void {
   context.InitializeStorage(context.GetTypeIdOfInst(inst.dest_id), inst.dest_id,
                             inst.src_id);
+  context.SetLocal(inst_id, context.GetValue(inst.dest_id));
 }
 
 auto HandleInst(FunctionContext& /*context*/, SemIR::InstId /*inst_id*/,

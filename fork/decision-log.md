@@ -950,15 +950,15 @@ deliberations are archived in git history at commit `cb7821735`.
     converts from `partial T` to `T`, and the conversion stores the pointer to
     the vtable of the class at the end of the chain of adapters that starts at
     `T` (`GetVtableClassOfCompleteObject` in `toolchain/check/convert.cpp`).
-    That is the same for an implicit conversion, `as` and `unsafe as`.
+    That is the same for an implicit conversion, `as` and `unsafe as`. It is an
+    error if the class is `abstract`.
 -   The object in a field `base` stays partial: the class at the end of the
     chain of derived classes stores its own pointer there, if the base class or
     one of its bases has virtual functions itself (`HasVptrInBase` in
     `toolchain/check/class.cpp`). It has none if it is an adapter. No other
-    class writes to the adapted object then, so that object is completed when it
-    is initialized, also in an object of type `partial Derived` and for an
-    `abstract` adapter, with the pointer of the class at the end of the chain.
-    An `abstract` adapter of an unknown type as base class is a TODO.
+    class writes to the adapted object then, so that object gets the pointer of
+    the adapted class when it is initialized, from whatever source, also in an
+    object of type `partial Derived` and for an `abstract` adapter.
 -   Otherwise nothing is stored
     -   if the chain ends at a type that is no class, such as a tuple: its
         elements are complete objects already;
@@ -967,11 +967,15 @@ deliberations are archived in git history at commit `cb7821735`.
     -   if one adapts a `Core.MaybeUnformed(T)`: the object need not be formed,
         and only `unsafe as` makes a `T` of it;
     -   for a C++ class: its constructor has set the pointers.
--   The conversion is an error if the class is `abstract`, and in a checked
-    generic if only a specific tells at which type the chain ends, as for
-    `partial Adapter(T)` with `base class Adapter(T: type) { adapt T; }`. No
-    specific would add the pointer. The class `Box(T)` is known in a generic,
-    and a template converts in each specific.
+-   In a checked generic, nothing is stored if only a specific tells at which
+    type the chain ends, as for `partial Adapter(T)` with
+    `base class Adapter(T: type) { adapt T; }`. The object has its pointer if it
+    was complete before, as in `T.Make() as (partial Adapter(T))`. If not, the
+    pointer stays null (`types/partial_completed_in_checked_generic`, a known
+    failure). An error would reject the first kind too, also in the specific,
+    which knows the class but not where the object comes from. The repair is a
+    store in each specific. The class `Box(T)` is known in a generic, and a
+    template converts in each specific.
 -   An object of a Carbon class that extends a C++ class with several
     polymorphic base classes needs one pointer for each. The toolchain stores
     only one, so initializing such an object is a TODO.

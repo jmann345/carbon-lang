@@ -1429,30 +1429,16 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
   return class_ref_id;
 }
 
-// Converts an initializer for a type `partial T` to an initializer for `T` by
-// initializing the vptr if necessary.
-static auto ConvertPartialInitializerToNonPartial(Context& context,
-                                                  SemIR::LocId loc_id,
-                                                  SemIR::TypeId type_id,
-                                                  SemIR::InstId result_id)
+// Stores the vtable pointer of the class `class_type_id` in the object at
+// `storage_id`, after `init_id` has initialized it. Returns the combined
+// initializer, which has the type `type_id`.
+static auto AddVtablePtrInit(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id, SemIR::TypeId class_type_id,
+                             SemIR::InstId init_id, SemIR::InstId storage_id)
     -> SemIR::InstId {
-  auto class_type_id = context.types().GetUnqualifiedType(type_id);
   auto vptr_id = CreateVtablePtrRef(
       context, loc_id, context.types().GetAs<SemIR::ClassType>(class_type_id));
-  if (!vptr_id.has_value()) {
-    // No vtable pointer in this class, nothing to do.
-    return result_id;
-  }
-
-  CARBON_CHECK(
-      IsInPlaceInitializing(context, result_id),
-      "Type with vptr should have in-place initializing representation");
-
-  // Write to the storage that the initializer has now. If that is a temporary,
-  // it can still be replaced by the storage of the conversion target.
-  auto storage_id =
-      SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
-  CARBON_CHECK(storage_id.has_value(), "In-place initializer without storage");
+  CARBON_CHECK(vptr_id.has_value(), "Class without a vtable pointer");
   if (context.insts().Get(storage_id).type_id() != class_type_id) {
     storage_id = AddInst<SemIR::AsCompatible>(
         context, loc_id, {.type_id = class_type_id, .source_id = storage_id});
@@ -1468,8 +1454,35 @@ static auto ConvertPartialInitializerToNonPartial(Context& context,
        .dest_id = dest_id});
   return AddInst<SemIR::UpdateInit>(context, loc_id,
                                     {.type_id = type_id,
-                                     .base_init_id = result_id,
+                                     .base_init_id = init_id,
                                      .update_init_id = vptr_init_id});
+}
+
+// Converts an initializer for a type `partial T` to an initializer for `T`,
+// which is `type_id`, by initializing the vptr if necessary.
+static auto ConvertPartialInitializerToNonPartial(Context& context,
+                                                  SemIR::LocId loc_id,
+                                                  SemIR::TypeId type_id,
+                                                  SemIR::InstId result_id)
+    -> SemIR::InstId {
+  auto class_type_id = context.types().GetUnqualifiedType(type_id);
+  auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+  if (!context.classes().Get(class_type.class_id).vtable_decl_id.has_value()) {
+    // No vtable pointer in this class, nothing to do.
+    return result_id;
+  }
+
+  CARBON_CHECK(
+      IsInPlaceInitializing(context, result_id),
+      "Type with vptr should have in-place initializing representation");
+
+  // Write to the storage that the initializer has now. If that is a temporary,
+  // it can still be replaced by the storage of the conversion target.
+  auto storage_id =
+      SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
+  CARBON_CHECK(storage_id.has_value(), "In-place initializer without storage");
+  return AddVtablePtrInit(context, loc_id, type_id, class_type_id, result_id,
+                          storage_id);
 }
 
 // Finds the class whose vtable pointer an object of type `partial T` needs to
@@ -1477,8 +1490,8 @@ static auto ConvertPartialInitializerToNonPartial(Context& context,
 // at the end of the chain of adapters that starts at `T`: an adapter has the
 // object representation of the type that it adapts.
 //
-// Returns `None` if there is nothing to store, and nullopt if `T` has no
-// complete objects, or if only a specific tells which class that is.
+// Returns `None` if there is nothing to store, and nullopt if the class is
+// abstract, so that there are no complete objects.
 static auto GetVtableClassOfCompleteObject(Context& context,
                                            SemIR::TypeId type_id)
     -> std::optional<SemIR::TypeId> {
@@ -1497,14 +1510,10 @@ static auto GetVtableClassOfCompleteObject(Context& context,
     if (!class_type) {
       // Only a class has a vtable pointer of its own. The elements of a tuple,
       // a struct or an array are complete objects already.
-      if (context.types().GetConstantId(unqual_type_id).is_concrete() ||
-          context.types()
-              .IsOneOf<SemIR::ArrayType, SemIR::FloatType, SemIR::IntType,
-                       SemIR::PointerType, SemIR::StructType, SemIR::TupleType>(
-                  unqual_type_id)) {
-        return SemIR::TypeId::None;
-      }
-      return std::nullopt;
+      // TODO: In a checked generic, only a specific can tell whether a type is
+      // such a class. The object has its pointer if it was complete before it
+      // became `partial`. Otherwise the specific would have to store it.
+      return SemIR::TypeId::None;
     }
 
     const auto& class_info = context.classes().Get(class_type->class_id);
@@ -1526,55 +1535,67 @@ static auto GetVtableClassOfCompleteObject(Context& context,
   }
 }
 
-// Returns the type that the initializer of a field of a class converts to. The
-// field `.base` holds an object of type `partial Base` at first: the class
-// completes it with its own vtable pointer. If the base class is an adapter,
-// that is not so. A vtable pointer in its object is that of the adapted class,
-// so it is complete from the start, also in a `partial` object. An `abstract`
-// type has no initializers, so for an `abstract` adapter,
-// `CompleteAbstractAdapterBase` stores the pointer.
-static auto GetFieldInitializerType(Context& context,
-                                    const SemIR::StructTypeField& field)
-    -> SemIR::TypeInstId {
-  if (field.name_id != SemIR::NameId::Base) {
-    return field.type_inst_id;
+// Returns whether `base_type_id`, the type of the base class of a class, is an
+// adapter. If so, the vtable pointer in the object of the base class is not
+// that of the derived class, which has a slot of its own, but that of the
+// adapted class.
+static auto IsAdapterBase(Context& context, SemIR::TypeId base_type_id)
+    -> bool {
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(base_type_id);
+  if (!class_type) {
+    return false;
   }
-  auto base_type_id =
-      context.types().GetTypeIdForTypeInstId(field.type_inst_id);
-  if (auto class_type =
-          context.types().TryGetAs<SemIR::ClassType>(base_type_id)) {
-    const auto& base_class = context.classes().Get(class_type->class_id);
-    if (!HasVptrInBase(base_class) && base_class.adapt_id.has_value() &&
-        base_class.inheritance_kind != SemIR::Class::Abstract) {
-      return field.type_inst_id;
-    }
-  }
-  return context.types().GetTypeInstId(
-      GetQualifiedType(context, base_type_id, SemIR::TypeQualifiers::Partial));
+  const auto& base_class = context.classes().Get(class_type->class_id);
+  return base_class.adapt_id.has_value() && !HasVptrInBase(base_class);
 }
 
-// Completes the object that `init_id` initializes in the `.base` field of a
-// class, if the base class is an `abstract` adapter: stores the vtable pointer
-// of the adapted class, if it has one.
-static auto CompleteAbstractAdapterBase(Context& context, SemIR::LocId loc_id,
-                                        SemIR::TypeInstId base_type_inst_id,
-                                        SemIR::InstId init_id)
-    -> SemIR::InstId {
-  auto adapted_type_id = context.types().GetAdaptedType(
-      context.types().GetTypeIdForTypeInstId(base_type_inst_id));
-  if (!adapted_type_id.has_value()) {
+// Returns the type that the initializer of the field `.base` of a class
+// converts to. That is `partial Base`: the derived class completes the object
+// with its own vtable pointer. But no derived class completes an adapter, so an
+// expression that initializes an object of the adapter itself initializes a
+// complete one. For other sources, `CompleteAdapterBase` completes the object.
+static auto GetBaseInitializerType(Context& context, SemIR::TypeId base_type_id,
+                                   SemIR::TypeId src_type_id,
+                                   SemIR::InstId src_literal_elem_id)
+    -> SemIR::TypeId {
+  if (IsAdapterBase(context, base_type_id) &&
+      !context.types().GetCompleteTypeInfo(base_type_id).IsAbstract() &&
+      context.types().GetUnqualifiedType(src_type_id) == base_type_id &&
+      src_literal_elem_id.has_value() &&
+      SemIR::IsInitializerCategory(
+          SemIR::GetExprCategory(context.sem_ir(), src_literal_elem_id))) {
+    return base_type_id;
+  }
+  return GetQualifiedType(context, base_type_id,
+                          SemIR::TypeQualifiers::Partial);
+}
+
+// Completes the object that `init_id` initializes as `partial Base` in the
+// field
+// `.base`, the element `index` of the class object `target.storage_id`, if the
+// base class is an adapter: stores the vtable pointer of the adapted class, if
+// it has one.
+static auto CompleteAdapterBase(Context& context, SemIR::LocId loc_id,
+                                const ConversionTarget& target,
+                                SemIR::TypeId base_type_id, size_t index,
+                                SemIR::InstId init_id) -> SemIR::InstId {
+  if (!IsAdapterBase(context, base_type_id)) {
     return init_id;
   }
-  auto vtable_class_type_id =
-      GetVtableClassOfCompleteObject(context, adapted_type_id);
-  if (!vtable_class_type_id) {
-    context.TODO(loc_id, "`abstract` adapter of an unknown type as base class");
-    return SemIR::ErrorInst::InstId;
+  // Start at the adapted type: the adapter itself can be abstract here.
+  auto class_type_id = GetVtableClassOfCompleteObject(
+      context, context.types().GetAdaptedType(base_type_id));
+  if (!class_type_id || !class_type_id->has_value()) {
+    return init_id;
   }
-  return vtable_class_type_id->has_value()
-             ? ConvertPartialInitializerToNonPartial(
-                   context, loc_id, *vtable_class_type_id, init_id)
-             : init_id;
+  target.storage_access_block->InsertHere();
+  auto storage_id =
+      AddInst<SemIR::ClassElementAccess>(context, loc_id,
+                                         {.type_id = base_type_id,
+                                          .base_id = target.storage_id,
+                                          .index = SemIR::ElementIndex(index)});
+  return AddVtablePtrInit(context, loc_id, base_type_id, *class_type_id,
+                          init_id, storage_id);
 }
 
 // Common implementation for ConvertStructToStruct and ConvertStructToClass.
@@ -1740,7 +1761,18 @@ static auto ConvertStructToStructOrClass(
     // usually `partial Base`, not `Base`.
     // TODO: Skip this if the source field is an initializing expression of the
     // non-partial type in order to produce smaller IR.
-    auto dest_field_type_inst_id = GetFieldInitializerType(context, dest_field);
+    auto dest_field_type_inst_id = dest_field.type_inst_id;
+    if (dest_field.name_id == SemIR::NameId::Base && found) {
+      dest_field_type_inst_id =
+          context.types().GetTypeInstId(GetBaseInitializerType(
+              context,
+              context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),
+              context.types().GetTypeIdForTypeInstId(
+                  src_elem_fields[src_field_index].type_inst_id),
+              literal.has_value()
+                  ? context.inst_blocks().Get(literal.elems_id)[src_field_index]
+                  : SemIR::InstId::None));
+    }
 
     SemIR::InstId init_id = SemIR::InstId::None;
     if (found) {
@@ -1805,16 +1837,16 @@ static auto ConvertStructToStructOrClass(
     // finished initializing a `Base` until we store to the vptr, but is better
     // than having an inconsistent type for the struct field initializer.
     if (dest_field_type_inst_id != dest_field.type_inst_id) {
-      init_id = CompleteAbstractAdapterBase(context, value_loc_id,
-                                            dest_field.type_inst_id, init_id);
+      auto base_type_id =
+          context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
+      init_id = AddInst<SemIR::AsCompatible>(
+          context, value_loc_id,
+          {.type_id = base_type_id, .source_id = init_id});
+      init_id = CompleteAdapterBase(context, value_loc_id, target, base_type_id,
+                                    dest_field_index, init_id);
       if (init_id == SemIR::ErrorInst::InstId) {
         return SemIR::ErrorInst::InstId;
       }
-      init_id = AddInst<SemIR::AsCompatible>(
-          context, value_loc_id,
-          {.type_id =
-               context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),
-           .source_id = init_id});
     }
 
     new_block.Set(dest_field_index, init_id);

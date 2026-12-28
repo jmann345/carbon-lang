@@ -16,11 +16,14 @@ import check_upstream_tests as check
 ERROR = "// CHECK:STDERR:  · ┗━━┫ error: no [ImplIsOrphan]"
 
 
+CHECK = "toolchain/check/testdata/a.carbon"
+
+
 class DescribeTest(unittest.TestCase):
     def test_code(self) -> None:
         old = "// CHECK:STDOUT: a\nfn F();\n"
         new = "// CHECK:STDOUT: b\n// CHECK:STDOUT: c\nfn F();\n"
-        self.assertEqual(check.describe(old, new), "code")
+        self.assertEqual(check.describe(CHECK, old, new), "code")
 
     def test_position(self) -> None:
         message = "// CHECK:STDERR:  ╭─┤ x.carbon:[[@LINE+{}]]:1\n"
@@ -28,24 +31,34 @@ class DescribeTest(unittest.TestCase):
         old = message.format(1) + source
         # The same line, with more output in between.
         same = message.format(2) + "// CHECK:STDOUT: a\n" + source
-        self.assertEqual(check.describe(old, same), "code")
+        self.assertEqual(check.describe(CHECK, old, same), "code")
         for new in (
             message.format(2) + source,
             old.replace("x.carbon", "y.carbon"),
         ):
-            self.assertRegex(check.describe(old, new), " text$")
+            self.assertRegex(check.describe(CHECK, old, new), " text$")
+
+    def test_output(self) -> None:
+        # The errors of the language server are on standard output.
+        old = '// CHECK:STDOUT: "message": "bad",\nfn F();\n'
+        new = "// CHECK:STDOUT: \nfn F();\n"
+        self.assertEqual(check.describe(CHECK, old, new), "code")
+        server = "toolchain/language_server/testdata/a.carbon"
+        self.assertRegex(check.describe(server, old, new), " text$")
 
     def test_reworded(self) -> None:
         old = f"{ERROR}\nfn F();\n"
-        kind = check.describe(old, old.replace("no", "orphan"))
+        kind = check.describe(CHECK, old, old.replace("no", "orphan"))
         self.assertRegex(kind, "^[0-9a-f]{12} text$")
-        self.assertNotEqual(kind, check.describe(old, old.replace("no", "o")))
+        self.assertNotEqual(
+            kind, check.describe(CHECK, old, old.replace("no", "o"))
+        )
 
     def test_errors(self) -> None:
         other = ERROR.replace("ImplIsOrphan", "SemanticsTodo")
         self.assertRegex(
             check.describe(
-                f"{other}\nfn F();\n", f"{ERROR}\n{ERROR}\nfn F();\n"
+                CHECK, f"{other}\nfn F();\n", f"{ERROR}\n{ERROR}\nfn F();\n"
             ),
             r" errors \+ImplIsOrphan\*2 -SemanticsTodo\*1$",
         )
@@ -53,8 +66,8 @@ class DescribeTest(unittest.TestCase):
     def test_extra_error_on_another_line(self) -> None:
         # The counts are equal, and the hash is not.
         old = "fn F();\nfn G();\n"
-        first = check.describe(old, f"{ERROR}\n{old}")
-        second = check.describe(old, f"fn F();\n{ERROR}\nfn G();\n")
+        first = check.describe(CHECK, old, f"{ERROR}\n{old}")
+        second = check.describe(CHECK, old, f"fn F();\n{ERROR}\nfn G();\n")
         self.assertEqual(first.split()[1:], second.split()[1:])
         self.assertNotEqual(first, second)
 
@@ -64,7 +77,9 @@ class DescribeTest(unittest.TestCase):
         block = f"{ERROR}\n" + "// CHECK:STDERR: x\n" * 9
         split = "fn F();\n// --- b.carbon\nfn F();\n"
         self.assertRegex(
-            check.describe(block + split, split[:-8] + block + split[-8:]),
+            check.describe(
+                CHECK, block + split, split[:-8] + block + split[-8:]
+            ),
             r" errors \+ImplIsOrphan\*1 -ImplIsOrphan\*1$",
         )
 

@@ -4,19 +4,21 @@
 The fork edits upstream's golden files when its output differs, so a green test
 run doesn't show how far the fork is from upstream. This check does. It puts
 the `testdata` directories of the last merged upstream commit into the
-checkout, lets the compiler write its own output into them, and compares the
-messages with `fork/upstream_tests.txt`, which holds each known difference:
+checkout, lets the compiler write its own output into them, and compares all of
+it but generated code with `fork/upstream_tests.txt`, which holds each known
+difference:
 
     <file> <hash> text
     <file> <hash> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
 
-The hash is one of every message that differs, with the source lines that it
-stands above and points to, so any other difference in a recorded file fails
-too. `text`: messages differ, but not which errors there are. `errors`: other
-errors than upstream's, with a reason, counted for each source line, so that
-one which moves to another line is both `+` and `-`. A difference that is not
-in the record, or a record without a difference, fails. So does any difference
-in a file that no command may update (`NOAUTOUPDATE`).
+The hash is one of every line of output that differs, with the source lines
+that it stands above and points to, so any other difference in a recorded file
+fails too. `text`: output differs, but not which errors there are. `errors`:
+other errors than upstream's, with a reason, counted for each source line, so
+that one which moves to another line is both `+` and `-`. A difference that is
+not in the record, or a record without a difference, fails. So does any
+difference in a file that no command may update (`NOAUTOUPDATE`), and a test
+that cannot run.
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.
@@ -53,8 +55,15 @@ HEADER = """\
 # How the output of the fork's compiler differs from upstream's golden tests.
 # Written by fork/ci/check_upstream_tests.py --write, except for the reasons.
 """
-# What `file_test` prints for such a file. It exits with 0 all the same.
-NOT_UPDATED = "is NOAUTOUPDATE and its output doesn't match"
+# What `file_test` prints for a file that no command may update, and for a test
+# that it cannot run. It exits with 0 all the same.
+PROBLEM = re.compile(
+    r"^\S+/testdata/\S+: |is NOAUTOUPDATE and its output doesn't match"
+)
+# Standard output is a dump of generated code in these tests. In all others it
+# is compared too: it is what the language server or the formatter answers, for
+# example.
+DUMPS = ("toolchain/check/", "toolchain/lower/")
 POSITION = re.compile(r"\[\[@LINE([+-]\d+)?\]\]")
 DIAGNOSTIC = re.compile(r"CHECK:STDERR:.*\[([A-Z]\w+)\]\s*$")
 
@@ -80,13 +89,14 @@ def testdata(commit: str) -> list[str]:
     return sorted(set(found))
 
 
-def messages(text: str) -> dict[int, list[str]]:
-    """Return the messages above each source line, by the number of the line.
+def messages(file: str, text: str) -> dict[int, list[str]]:
+    """Return the output above each source line, by the number of the line.
 
     An update changes only `CHECK` lines, so the numbers of two versions agree.
     The position in a message is relative to its `CHECK` line, and becomes the
     number of the source line that it means.
     """
+    is_dump = file.startswith(DUMPS)
     lines = text.splitlines()
     sources = []
     source = 0
@@ -95,7 +105,7 @@ def messages(text: str) -> dict[int, list[str]]:
         source += "// CHECK:" not in line
     found: dict[int, list[str]] = collections.defaultdict(list)
     for i, line in enumerate(lines):
-        if "// CHECK:STDERR:" in line:
+        if "// CHECK:" in line and not (is_dump and "// CHECK:STDOUT:" in line):
             found[sources[i]].append(
                 POSITION.sub(
                     lambda m, i=i: f"[[{sources[i + int(m[1] or 0)]}]]", line
@@ -104,9 +114,9 @@ def messages(text: str) -> dict[int, list[str]]:
     return found
 
 
-def describe(old: str, new: str) -> str:
+def describe(file: str, old: str, new: str) -> str:
     """Return the kind of the difference between two versions of a file."""
-    before, after = messages(old), messages(new)
+    before, after = messages(file, old), messages(file, new)
     errors: collections.Counter[str] = collections.Counter()
     changed = []
     for source in sorted(before.keys() | after.keys()):
@@ -184,12 +194,16 @@ def measure(commit: str, command: list[str]) -> dict[str, str]:
             # The compiler crashed, and the tests after that did not run.
             print(done.stdout)
             sys.exit(f"The update failed with exit code {done.returncode}")
-        if problems := [x for x in done.stdout.split("\n") if NOT_UPDATED in x]:
+        if problems := [
+            x for x in done.stdout.split("\n") if PROBLEM.search(x)
+        ]:
             sys.exit("\n".join(problems))
         names = git("diff", "--name-only", "--", *theirs).splitlines()
         return {
             name: describe(
-                git("show", f"{commit}:{name}"), Path(name).read_text("utf-8")
+                name,
+                git("show", f"{commit}:{name}"),
+                Path(name).read_text("utf-8"),
             )
             for name in names
         }

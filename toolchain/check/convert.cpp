@@ -1594,7 +1594,9 @@ static auto CompleteAdapterBase(Context& context, SemIR::LocId loc_id,
                                          {.type_id = base_type_id,
                                           .base_id = target.storage_id,
                                           .index = SemIR::ElementIndex(index)});
-  return AddVtablePtrInit(context, loc_id, base_type_id, *class_type_id,
+  // The result has the type of the class and not `base_type_id`, which has no
+  // initializers if it is abstract.
+  return AddVtablePtrInit(context, loc_id, *class_type_id, *class_type_id,
                           init_id, storage_id);
 }
 
@@ -1839,14 +1841,14 @@ static auto ConvertStructToStructOrClass(
     if (dest_field_type_inst_id != dest_field.type_inst_id) {
       auto base_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      init_id = AddInst<SemIR::AsCompatible>(
-          context, value_loc_id,
-          {.type_id = base_type_id, .source_id = init_id});
       init_id = CompleteAdapterBase(context, value_loc_id, target, base_type_id,
                                     dest_field_index, init_id);
       if (init_id == SemIR::ErrorInst::InstId) {
         return SemIR::ErrorInst::InstId;
       }
+      init_id = AddInst<SemIR::AsCompatible>(
+          context, value_loc_id,
+          {.type_id = base_type_id, .source_id = init_id});
     }
 
     new_block.Set(dest_field_index, init_id);

@@ -766,13 +766,13 @@ fn G() {
 // CHECK:STDOUT:   %.loc39_43.1: ref %.302 = class_element_access %return.param, element0
 // CHECK:STDOUT:   %AbstractAdapter.Make.call: init %.302 to %.loc39_43.1 = call %Make.ref()
 // CHECK:STDOUT:   %.loc39_43.2: %struct_type.base.54c = struct_literal (%AbstractAdapter.Make.call)
-// CHECK:STDOUT:   %.loc39_43.3: init %AbstractAdapter = as_compatible %AbstractAdapter.Make.call
-// CHECK:STDOUT:   %.loc39_43.4: ref %AbstractAdapter = class_element_access %return.param, element0
+// CHECK:STDOUT:   %.loc39_43.3: ref %AbstractAdapter = class_element_access %return.param, element0
 // CHECK:STDOUT:   %Base.vtable_ptr: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc39_43.5: ref %Base = as_compatible %.loc39_43.4
-// CHECK:STDOUT:   %.loc39_43.6: ref %ptr.454 = class_element_access %.loc39_43.5, element0
-// CHECK:STDOUT:   %.loc39_43.7: init %ptr.454 to %.loc39_43.6 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc39_43.8: init %AbstractAdapter = update_init %.loc39_43.3, %.loc39_43.7
+// CHECK:STDOUT:   %.loc39_43.4: ref %Base = as_compatible %.loc39_43.3
+// CHECK:STDOUT:   %.loc39_43.5: ref %ptr.454 = class_element_access %.loc39_43.4, element0
+// CHECK:STDOUT:   %.loc39_43.6: init %ptr.454 to %.loc39_43.5 = in_place_init %Base.vtable_ptr [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc39_43.7: init %Base = update_init %AbstractAdapter.Make.call, %.loc39_43.6
+// CHECK:STDOUT:   %.loc39_43.8: init %AbstractAdapter = as_compatible %.loc39_43.7
 // CHECK:STDOUT:   %.loc39_43.9: init %.519 to %return.param = class_init (%.loc39_43.8)
 // CHECK:STDOUT:   %.loc39_44: init %.519 = converted %.loc39_43.2, %.loc39_43.9
 // CHECK:STDOUT:   return %.loc39_44 to %return.param

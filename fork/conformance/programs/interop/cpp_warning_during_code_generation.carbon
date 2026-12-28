@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes if Clang gives a warning while it generates code (`CHECK failure ... Missing flush before destruction`)
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

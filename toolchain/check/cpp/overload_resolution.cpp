@@ -166,6 +166,16 @@ static auto ComputePassingModeForReferenceBinding(
                                : SemIR::ClangDeclSignature::PassingMode::ByVar;
 }
 
+// Clang determines whether these constructors are deleted or nontrivial
+// when it declares them.
+static auto NeedsConstructorResolution(const clang::CXXRecordDecl& record)
+    -> bool {
+  return (record.needsImplicitMoveConstructor() &&
+          record.needsOverloadResolutionForMoveConstructor()) ||
+         (record.needsImplicitCopyConstructor() &&
+          record.needsOverloadResolutionForCopyConstructor());
+}
+
 // Returns whether move-construction of type `type` is known to be equivalent to
 // a copy. If so, it's safe to map C++ pass-by-value into Carbon pass-by-value
 // instead of pass-by-var.
@@ -188,12 +198,7 @@ static auto IsMoveEquivalentToCopy(clang::QualType type) {
   CARBON_CHECK(record_decl->hasDefinition(),
                "Incomplete class type of an xvalue argument");
 
-  // If an implicit constructor needs overload resolution, Clang only knows
-  // whether it is deleted after declaring it.
-  if ((record_decl->needsImplicitMoveConstructor() &&
-       record_decl->needsOverloadResolutionForMoveConstructor()) ||
-      (record_decl->needsImplicitCopyConstructor() &&
-       record_decl->needsOverloadResolutionForCopyConstructor())) {
+  if (NeedsConstructorResolution(*record_decl)) {
     return false;
   }
 
@@ -336,8 +341,46 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          });
 }
 
-// For a standard non-reference xvalue, ordinary ByValue already required
-// IsMoveEquivalentToCopy, including its implicit constructor deletion checks.
+// Clang also sees borrowed ephemeral references as xvalues. Require an
+// initializer whose own storage the caller can still replace with VarStorage.
+static auto GetPreparedInitializerSlot(Context& context, SemIR::InstId id,
+                                       SemIR::TypeId type_id) -> SemIR::InstId {
+  const auto& ir = context.sem_ir();
+  if (ir.insts().Get(id).type_id() != type_id) {
+    return SemIR::InstId::None;
+  }
+  if (auto converted = ir.insts().TryGetAs<SemIR::Converted>(id)) {
+    // Builtin struct-to-class conversion records the original expression for
+    // tooling. Only its ClassInit result determines the object's storage.
+    id = converted->result_id;
+    if (!ir.insts().Is<SemIR::ClassInit>(id) ||
+        ir.insts().Get(id).type_id() != type_id) {
+      return SemIR::InstId::None;
+    }
+  }
+  // A C++ thunk's MarkInPlaceInit names the exact destination passed by
+  // address to the thunk. The thunk call itself returns the empty tuple.
+  if (!ir.insts()
+           .IsOneOf<SemIR::Call, SemIR::MarkInPlaceInit, SemIR::ClassInit>(
+               id) ||
+      !SemIR::IsInitializerCategory(SemIR::GetExprCategory(ir, id))) {
+    return SemIR::InstId::None;
+  }
+  // A folded ClassInit still has its own destination. Lowering copies the
+  // constant representation into the caller's mutable storage.
+  auto value = ir.constant_values().Get(id);
+  if (value.is_constant() &&
+      (!ir.insts().Is<SemIR::ClassInit>(id) || !value.is_concrete() ||
+       value == SemIR::ErrorInst::ConstantId ||
+       SemIR::RefersToTemporary(ir, ir.constant_values().GetInstId(value)))) {
+    return SemIR::InstId::None;
+  }
+  auto slot_id =
+      SemIR::FindStorageArgForInitializer(ir, id, /*allow_transitive=*/false);
+  auto slot = ir.insts().TryGetAsIfValid<SemIR::TemporaryStorage>(slot_id);
+  return slot && slot->type_id == type_id ? slot_id : SemIR::InstId::None;
+}
+
 static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
                             unsigned i,
                             const clang::ImplicitConversionSequence& conversion,
@@ -348,9 +391,8 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
   auto type = param.getType().getCanonicalType();
   type.removeLocalConst();
   const auto* tag = type->getAsCXXRecordDecl();
-  const auto* record = tag ? tag->getDefinition() : nullptr;
-  if (mode != SemIR::ClangDeclSignature::PassingMode::ByValue ||
-      !arg.isXValue() || !conversion.isStandard() || param.hasAttrs() ||
+  auto* record = tag ? tag->getDefinition() : nullptr;
+  if (!arg.isXValue() || !conversion.isStandard() || param.hasAttrs() ||
       type.hasQualifiers() || !record || record->isInvalidDecl() ||
       !clang::ASTContext::hasSameType(type, arg.getType())) {
     return SemIR::InstId::None;
@@ -364,9 +406,6 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
        (!ctor->isImplicit() || !ctor->isTrivial() || ctor->isDeleted() ||
         ctor->getAccess() != clang::AS_public ||
         ctor->getParent()->getCanonicalDecl() != record->getCanonicalDecl())) ||
-      !record->hasSimpleCopyConstructor() ||
-      !record->hasTrivialCopyConstructor() ||
-      (record->hasMoveConstructor() && !record->hasSimpleMoveConstructor()) ||
       !record->isStandardLayout() || record->getNumBases() != 0 ||
       record->getArgPassingRestrictions() !=
           clang::RecordArgPassingKind::CannotPassInRegs ||
@@ -386,16 +425,12 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
     return SemIR::InstId::None;
   }
 
-  // A borrowed ephemeral is also an xvalue. Require the call's own slot.
   const auto& cls = ir.classes().Get(owned->second.class_id);
   auto t = owned->first;
   if (cls.is_union || cls.is_choice || cls.is_dynamic ||
       cls.adapt_id.has_value() || !t.is_concrete() ||
       !ir.types().IsComplete(t) ||
-      SemIR::InitRepr::ForType(ir, t).kind != SemIR::InitRepr::InPlace ||
-      !ir.insts().Is<SemIR::Call>(id) || ir.insts().Get(id).type_id() != t ||
-      ir.constant_values().Get(id).is_constant() ||
-      !SemIR::IsInitializerCategory(SemIR::GetExprCategory(ir, id))) {
+      SemIR::InitRepr::ForType(ir, t).kind != SemIR::InitRepr::InPlace) {
     return SemIR::InstId::None;
   }
   // Canonicalization erases a typedef's alignment. The selected and imported
@@ -408,10 +443,30 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
       return SemIR::InstId::None;
     }
   }
-  auto slot_id =
-      SemIR::FindStorageArgForInitializer(ir, id, /*allow_transitive=*/false);
-  auto slot = ir.insts().TryGetAsIfValid<SemIR::TemporaryStorage>(slot_id);
-  return slot && slot->type_id == t ? slot_id : SemIR::InstId::None;
+  auto slot_id = GetPreparedInitializerSlot(context, id, t);
+  if (!slot_id.has_value()) {
+    return SemIR::InstId::None;
+  }
+
+  // Mutable record fields can leave the implicit copy constructor unresolved.
+  // Recheck the mode even if an earlier argument of the same type has
+  // already caused Clang to declare the constructors.
+  using Mode = SemIR::ClangDeclSignature::PassingMode;
+  if (mode == Mode::ByVar) {
+    if (NeedsConstructorResolution(*record)) {
+      context.clang_sema().LookupConstructors(record);
+      if (record->isInvalidDecl()) {
+        return SemIR::InstId::None;
+      }
+    }
+    mode = GetPassingModeForCppParameter(conversion, &arg);
+  }
+  if (mode != Mode::ByValue || !record->hasSimpleCopyConstructor() ||
+      !record->hasTrivialCopyConstructor() ||
+      (record->hasMoveConstructor() && !record->hasSimpleMoveConstructor())) {
+    return SemIR::InstId::None;
+  }
+  return slot_id;
 }
 
 // Forward distinct prepared objects and ordinary int arguments. The

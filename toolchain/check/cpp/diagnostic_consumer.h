@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "clang/Basic/Diagnostic.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 
 namespace clang {
 class CompilerInvocation;
@@ -17,6 +18,10 @@ class DiagnosticConsumer;
 namespace Carbon::Diagnostics {
 class Consumer;
 }  // namespace Carbon::Diagnostics
+
+namespace Carbon::SemIR {
+class CppFile;
+}  // namespace Carbon::SemIR
 
 namespace Carbon::Check {
 
@@ -32,6 +37,12 @@ auto MakeDiagnosticConsumer(
 // Flushes any pending diagnostics in the given consumer, which must have been
 // created by `MakeDiagnosticConsumer`.
 auto FlushDiagnosticConsumer(clang::DiagnosticConsumer& consumer) -> void;
+
+// Run an action after checking, routing any Clang diagnostics to the
+// current file's consumer. A null C++ file needs no diagnostic handling.
+auto WithCppDiagnostics(const SemIR::CppFile* file,
+                        Diagnostics::Consumer& consumer,
+                        llvm::function_ref<auto()->void> action) -> void;
 
 // Creates a diagnostic listener attached to the given Carbon context. The
 // returned listener must not outlive the context.

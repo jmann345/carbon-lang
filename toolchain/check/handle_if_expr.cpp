@@ -96,22 +96,23 @@ auto HandleParseNode(Context& context, Parse::IfExprElseId node_id) -> bool {
     return false;
   }
 
-  // A facet type can be used without being complete (see
-  // `ConversionNeedsCompleteTarget`), and a facet type formed with `&` is not
-  // completed when it is formed. But the result is passed from each arm to the
-  // resumption block, which lowering does in the type's value representation,
-  // so complete the type where it can be. A facet type that names an interface
-  // that is not defined yet, such as the interface's own `Self` inside its
-  // definition, can't be completed here and is left incomplete. Lowering still
-  // can't represent such a result if nothing completes the type later.
-  if (context.types().Is<SemIR::FacetType>(result_type_id) &&
+  // Lowering the branch argument needs the result type's value representation.
+  // A no-op conversion can leave an imported function type incomplete (see
+  // `ConversionNeedsCompleteTarget`). A facet type formed with `&` can also be
+  // incomplete. Complete either type here if possible.
+  //
+  // A facet naming an undefined interface, such as the interface's own `Self`
+  // inside its definition, can't be completed here. Lowering still can't
+  // represent the result if nothing completes the type later.
+  if (context.types().IsOneOf<SemIR::FacetType, SemIR::FunctionType>(
+          result_type_id) &&
       TryToCompleteType(context, result_type_id, else_node) &&
       result_type_id.is_symbolic()) {
     // In a generic, the type must also be complete in each specific. The type
     // was just completed, so this has nothing to diagnose.
     RequireCompleteType(context, result_type_id, else_node,
                         []() -> DiagnosticBuilder {
-                          CARBON_FATAL("Facet type completed above");
+                          CARBON_FATAL("Result type completed above");
                         });
   }
 

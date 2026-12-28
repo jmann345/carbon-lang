@@ -77,6 +77,23 @@ fn NeedP[T: P](_: T) {}
 
 fn F[U: Des, T: Add(()) where .Result = U](x: T) { NeedP(x); }
 
+// --- member_rewritten_to_other_facet_with_other_impls.carbon
+library "[[@TEST_NAME]]";
+
+// The query also has a source for `U` for another interface, `Other`. What `U`
+// implements is still found.
+interface Add(U: type) { let Result: type; }
+interface Des {}
+interface Other {}
+
+interface P {}
+impl forall [T: Add(()) where .Result impls Des] T as P {}
+fn NeedP[T: P](_: T) {}
+
+fn F[U: Des, T: Add(()) where .Result = U and .Result impls Other](x: T) {
+  NeedP(x);
+}
+
 // --- fail_member_rewritten_to_self_without_impls.carbon
 library "[[@TEST_NAME]]";
 

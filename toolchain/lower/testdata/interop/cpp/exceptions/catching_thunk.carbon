@@ -101,7 +101,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc16_68.3:                                      ; preds = %.loc16_68.2, %.loc16_68.1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_69.1.temp), !dbg !26
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc16_69.1.temp, ptr %.loc16_68.9.temp), !dbg !26
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc16_69.1.temp, ptr %.loc16_68.9.temp), !dbg !26
 // CHECK:STDOUT:   %.loc16_69.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc16_69.1.temp, i64 0, !dbg !26
 // CHECK:STDOUT:   %.loc16_69.6 = load i8, ptr %.loc16_69.5.discriminant, align 1, !dbg !26
 // CHECK:STDOUT:   %.loc16_69.61 = trunc i8 %.loc16_69.6 to i1, !dbg !26
@@ -113,7 +113,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   %.loc16_69.10.Break = getelementptr inbounds nuw i8, ptr %.loc16_69.9.payload, i64 0, !dbg !26
 // CHECK:STDOUT:   %tuple.elem0.loc16_69.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc16_69.10.Break, i64 0, !dbg !26
 // CHECK:STDOUT:   %.loc16_69.11 = load ptr, ptr %tuple.elem0.loc16_69.1.tuple.elem, align 8, !dbg !26
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc16_69.11), !dbg !26
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc16_69.11), !dbg !26
 // CHECK:STDOUT:   ret void, !dbg !26
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc16_69.2:                                      ; preds = %.loc16_68.3
@@ -245,7 +245,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc20_17.3:                                      ; preds = %.loc20_17.2, %.loc20_17.1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_18.1.temp), !dbg !36
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f"(ptr %.loc20_18.1.temp, ptr %.loc20_17.8.temp), !dbg !36
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f"(ptr %.loc20_18.1.temp, ptr %.loc20_17.8.temp), !dbg !36
 // CHECK:STDOUT:   %.loc20_18.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc20_18.1.temp, i64 0, !dbg !36
 // CHECK:STDOUT:   %.loc20_18.6 = load i8, ptr %.loc20_18.5.discriminant, align 1, !dbg !36
 // CHECK:STDOUT:   %.loc20_18.61 = trunc i8 %.loc20_18.6 to i1, !dbg !36
@@ -257,7 +257,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   %.loc20_18.10.Break = getelementptr inbounds nuw i8, ptr %.loc20_18.9.payload, i64 0, !dbg !36
 // CHECK:STDOUT:   %tuple.elem0.loc20_18.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc20_18.10.Break, i64 0, !dbg !36
 // CHECK:STDOUT:   %.loc20_18.11 = load ptr, ptr %tuple.elem0.loc20_18.1.tuple.elem, align 8, !dbg !36
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f"(ptr %return, ptr %.loc20_18.11), !dbg !36
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f"(ptr %return, ptr %.loc20_18.11), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc20_18.2:                                      ; preds = %.loc20_17.3
@@ -394,7 +394,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc25_22.3:                                      ; preds = %.loc25_22.2, %.loc25_22.1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_23.1.temp), !dbg !47
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc25_23.1.temp, ptr %.loc25_22.9.temp), !dbg !47
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc25_23.1.temp, ptr %.loc25_22.9.temp), !dbg !47
 // CHECK:STDOUT:   %.loc25_23.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc25_23.1.temp, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc25_23.6 = load i8, ptr %.loc25_23.5.discriminant, align 1, !dbg !47
 // CHECK:STDOUT:   %.loc25_23.61 = trunc i8 %.loc25_23.6 to i1, !dbg !47
@@ -406,7 +406,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   %.loc25_23.10.Break = getelementptr inbounds nuw i8, ptr %.loc25_23.9.payload, i64 0, !dbg !47
 // CHECK:STDOUT:   %tuple.elem0.loc25_23.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc25_23.10.Break, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc25_23.11 = load ptr, ptr %tuple.elem0.loc25_23.1.tuple.elem, align 8, !dbg !47
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc25_23.11), !dbg !47
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc25_23.11), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc25_23.2:                                      ; preds = %.loc25_22.3
@@ -435,7 +435,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc26_26.3:                                      ; preds = %.loc26_26.2, %.loc26_26.1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_27.1.temp), !dbg !50
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc26_27.1.temp, ptr %.loc26_26.9.temp), !dbg !50
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %.loc26_27.1.temp, ptr %.loc26_26.9.temp), !dbg !50
 // CHECK:STDOUT:   %.loc26_27.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc26_27.1.temp, i64 0, !dbg !50
 // CHECK:STDOUT:   %.loc26_27.6 = load i8, ptr %.loc26_27.5.discriminant, align 1, !dbg !50
 // CHECK:STDOUT:   %.loc26_27.62 = trunc i8 %.loc26_27.6 to i1, !dbg !50
@@ -447,7 +447,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   %.loc26_27.10.Break = getelementptr inbounds nuw i8, ptr %.loc26_27.9.payload, i64 0, !dbg !50
 // CHECK:STDOUT:   %tuple.elem0.loc26_27.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc26_27.10.Break, i64 0, !dbg !50
 // CHECK:STDOUT:   %.loc26_27.11 = load ptr, ptr %tuple.elem0.loc26_27.1.tuple.elem, align 8, !dbg !50
-// CHECK:STDOUT:   call void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc26_27.11), !dbg !50
+// CHECK:STDOUT:   call void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %.loc26_27.11), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc26_27.2:                                      ; preds = %.loc26_26.3
@@ -699,7 +699,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !67 {
+// CHECK:STDOUT: define linkonce_odr void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !67 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !73
 // CHECK:STDOUT:   %1 = load i8, ptr %discriminant, align 1, !dbg !73
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !73
@@ -730,12 +730,12 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT:
 // CHECK:STDOUT: 12:                                               ; preds = %6
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %self), !dbg !84
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr %return, ptr %self), !dbg !84
 // CHECK:STDOUT:   ret void, !dbg !85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %b) #0 !dbg !87 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %b) #0 !dbg !87 {
 // CHECK:STDOUT:   call void @_CFailure.Result.Core.2f5f6ffb74f6c037(ptr %return, ptr %b), !dbg !93
 // CHECK:STDOUT:   ret void, !dbg !94
 // CHECK:STDOUT: }
@@ -765,7 +765,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !103 {
+// CHECK:STDOUT: define linkonce_odr void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !103 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !109
 // CHECK:STDOUT:   %1 = load i8, ptr %discriminant, align 1, !dbg !109
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !109
@@ -795,12 +795,12 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:   ret void, !dbg !118
 // CHECK:STDOUT:
 // CHECK:STDOUT: 11:                                               ; preds = %5
-// CHECK:STDOUT:   call void @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f"(ptr %return, ptr %self), !dbg !120
+// CHECK:STDOUT:   call void @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f"(ptr %return, ptr %self), !dbg !120
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %b) #0 !dbg !123 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %b) #0 !dbg !123 {
 // CHECK:STDOUT:   call void @_CFailure.Result.Core.ee51b1618614817f(ptr %return, ptr %b), !dbg !129
 // CHECK:STDOUT:   ret void, !dbg !130
 // CHECK:STDOUT: }
@@ -893,8 +893,8 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSuccess.Result.Core.2f5f6ffb74f6c037, { 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CFailure.Result.Core.2f5f6ffb74f6c037, { 0, 3, 2, 1 }
-// CHECK:STDOUT: uselistorder ptr @"_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037", { 0, 3, 2, 1 }
-// CHECK:STDOUT: uselistorder ptr @"_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037", { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037", { 0, 3, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @"_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037", { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSuccess.Result.Core.ee51b1618614817f, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 2, 3, 7, 6, 5, 4 }
 // CHECK:STDOUT: uselistorder ptr @_Z13may_throw_intv, { 1, 0 }
@@ -966,7 +966,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !8)
 // CHECK:STDOUT: !65 = !DILocation(line: 28, column: 1, scope: !63)
 // CHECK:STDOUT: !66 = !{!64}
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037", scope: null, file: !57, line: 42, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !86)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037", scope: null, file: !57, line: 42, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !86)
 // CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !8)
 // CHECK:STDOUT: !73 = !DILocation(line: 44, column: 7, scope: !67)
 // CHECK:STDOUT: !76 = !DILocation(line: 44, column: 39, scope: !67)
@@ -977,7 +977,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: !84 = !DILocation(line: 49, column: 12, scope: !67)
 // CHECK:STDOUT: !85 = !DILocation(line: 49, column: 5, scope: !67)
 // CHECK:STDOUT: !86 = !{!68}
-// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.2f5f6ffb74f6c037", scope: null, file: !57, line: 51, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !95)
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.2f5f6ffb74f6c037", scope: null, file: !57, line: 51, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !95)
 // CHECK:STDOUT: !88 = !DILocalVariable(arg: 1, scope: !87, type: !8)
 // CHECK:STDOUT: !93 = !DILocation(line: 51, column: 39, scope: !87)
 // CHECK:STDOUT: !94 = !DILocation(line: 51, column: 32, scope: !87)
@@ -989,7 +989,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !8)
 // CHECK:STDOUT: !101 = !DILocation(line: 28, column: 1, scope: !99)
 // CHECK:STDOUT: !102 = !{!100}
-// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f", scope: null, file: !57, line: 42, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !122)
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f", scope: null, file: !57, line: 42, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !122)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !8)
 // CHECK:STDOUT: !109 = !DILocation(line: 44, column: 7, scope: !103)
 // CHECK:STDOUT: !112 = !DILocation(line: 44, column: 39, scope: !103)
@@ -1000,7 +1000,7 @@ fn M(c: Cpp.C, p: Cpp.C*) -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: !120 = !DILocation(line: 49, column: 12, scope: !103)
 // CHECK:STDOUT: !121 = !DILocation(line: 49, column: 5, scope: !103)
 // CHECK:STDOUT: !122 = !{!104}
-// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.Result.f15b7207a8078ef6.Core:Try.Core.ee51b1618614817f", scope: null, file: !57, line: 51, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !131)
+// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.Result.4c1ee9441c3f523b.Core:Try.Core.ee51b1618614817f", scope: null, file: !57, line: 51, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !131)
 // CHECK:STDOUT: !124 = !DILocalVariable(arg: 1, scope: !123, type: !8)
 // CHECK:STDOUT: !129 = !DILocation(line: 51, column: 39, scope: !123)
 // CHECK:STDOUT: !130 = !DILocation(line: 51, column: 32, scope: !123)

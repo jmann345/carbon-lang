@@ -236,11 +236,11 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %HasF.type: type = facet_type <@HasF> [concrete]
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.9b3: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.ca2: %pattern_type.9b3 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.33a: %pattern_type.9b3 = wrapper_binding_pattern self, %self.param_patt.ca2 [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.13b: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.368: %HasF.WithSelf.F.type.13b = struct_value () [symbolic]
+// CHECK:STDOUT:   %pattern_type.5df: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.d4f: %pattern_type.5df = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.b55: %pattern_type.5df = wrapper_binding_pattern self, %self.param_patt.d4f [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.121: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.081: %HasF.WithSelf.F.type.121 = struct_value () [symbolic]
 // CHECK:STDOUT:   %HasF.assoc_type: type = assoc_entity_type @HasF [concrete]
 // CHECK:STDOUT:   %assoc0: %HasF.assoc_type = assoc_entity element0, @HasF.WithSelf.%HasF.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
@@ -254,8 +254,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %C.as.HasF.impl.F.type: type = fn_type @C.as.HasF.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.HasF.impl.F: %C.as.HasF.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasF.facet: %HasF.type = facet_value %C, (%HasF.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.cb5: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.fce: %HasF.WithSelf.F.type.cb5 = struct_value () [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.989: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.c19: %HasF.WithSelf.F.type.989 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -286,9 +286,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %HasF.WithSelf.decl = interface_with_self_decl @HasF [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %HasF.WithSelf.F.decl: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.13b) = fn_decl @HasF.WithSelf.F [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.368)] {
-// CHECK:STDOUT:     %self.param_patt.loc5_8.1: @HasF.WithSelf.F.%pattern_type (%pattern_type.9b3) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.ca2)]
-// CHECK:STDOUT:     %self.patt.loc5_8.1: @HasF.WithSelf.F.%pattern_type (%pattern_type.9b3) = wrapper_binding_pattern self, %self.param_patt.loc5_8.1 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.33a)]
+// CHECK:STDOUT:   %HasF.WithSelf.F.decl: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.121) = fn_decl @HasF.WithSelf.F [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.081)] {
+// CHECK:STDOUT:     %self.param_patt.loc5_8.1: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.d4f)]
+// CHECK:STDOUT:     %self.patt.loc5_8.1: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = wrapper_binding_pattern self, %self.param_patt.loc5_8.1 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.b55)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @HasF.WithSelf.F.%Self.as_type.loc5_8.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc5_8.1: type = splice_block %.loc5_8.2 [symbolic = %Self.as_type.loc5_8.1 (constants.%Self.as_type)] {
@@ -337,9 +337,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: generic fn @HasF.WithSelf.F(@HasF.%Self: %HasF.type) {
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc5_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc5_8.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc5_8.1 [symbolic = %pattern_type (constants.%pattern_type.9b3)]
-// CHECK:STDOUT:   %self.param_patt.loc5_8.2: @HasF.WithSelf.F.%pattern_type (%pattern_type.9b3) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.ca2)]
-// CHECK:STDOUT:   %self.patt.loc5_8.2: @HasF.WithSelf.F.%pattern_type (%pattern_type.9b3) = wrapper_binding_pattern self, %self.param_patt.loc5_8.2 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.33a)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc5_8.1 [symbolic = %pattern_type (constants.%pattern_type.5df)]
+// CHECK:STDOUT:   %self.param_patt.loc5_8.2: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.d4f)]
+// CHECK:STDOUT:   %self.patt.loc5_8.2: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = wrapper_binding_pattern self, %self.param_patt.loc5_8.2 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.b55)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @HasF.WithSelf.F.%Self.as_type.loc5_8.1 (%Self.as_type));
 // CHECK:STDOUT: }
@@ -352,23 +352,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.13b
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.368
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.121
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.081
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc5_8.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9b3
-// CHECK:STDOUT:   %self.param_patt.loc5_8.2 => constants.%self.param_patt.ca2
-// CHECK:STDOUT:   %self.patt.loc5_8.2 => constants.%self.patt.33a
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5df
+// CHECK:STDOUT:   %self.param_patt.loc5_8.2 => constants.%self.param_patt.d4f
+// CHECK:STDOUT:   %self.patt.loc5_8.2 => constants.%self.patt.b55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%HasF.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasF.facet
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.cb5
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.fce
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.989
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.c19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%HasF.facet) {
@@ -384,13 +384,13 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %HasG.type: type = facet_type <@HasG> [concrete]
-// CHECK:STDOUT:   %Self.bb2: %HasG.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.94f: type = facet_access_type %Self.bb2 [symbolic]
-// CHECK:STDOUT:   %pattern_type.f81: type = pattern_type %Self.as_type.94f [symbolic]
-// CHECK:STDOUT:   %self.param_patt.7e2: %pattern_type.f81 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.336: %pattern_type.f81 = wrapper_binding_pattern self, %self.param_patt.7e2 [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.3cb: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self.bb2) [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.cf0: %HasG.WithSelf.G.type.3cb = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.1fe: %HasG.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.478: type = facet_access_type %Self.1fe [symbolic]
+// CHECK:STDOUT:   %pattern_type.195: type = pattern_type %Self.as_type.478 [symbolic]
+// CHECK:STDOUT:   %self.param_patt.7b9: %pattern_type.195 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.470: %pattern_type.195 = wrapper_binding_pattern self, %self.param_patt.7b9 [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.472: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self.1fe) [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.552: %HasG.WithSelf.G.type.472 = struct_value () [symbolic]
 // CHECK:STDOUT:   %HasG.assoc_type: type = assoc_entity_type @HasG [concrete]
 // CHECK:STDOUT:   %assoc0: %HasG.assoc_type = assoc_entity element0, @HasG.WithSelf.%HasG.WithSelf.G.decl [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
@@ -405,16 +405,16 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %C.as.HasG.impl.G.type: type = fn_type @C.as.HasG.impl.G [concrete]
 // CHECK:STDOUT:   %C.as.HasG.impl.G: %C.as.HasG.impl.G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasG.facet.6a2: %HasG.type = facet_value %C, (%HasG.impl_witness.abf) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.fee: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet.6a2) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.487: %HasG.WithSelf.G.type.fee = struct_value () [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.90c: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet.6a2) [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.7fb: %HasG.WithSelf.G.type.90c = struct_value () [concrete]
 // CHECK:STDOUT:   %HasF.type: type = facet_type <@HasF> [concrete]
-// CHECK:STDOUT:   %Self.b0a: %HasF.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.347: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self.b0a) [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.bb4: %HasF.WithSelf.F.type.347 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type.afd: type = facet_access_type %Self.b0a [symbolic]
-// CHECK:STDOUT:   %pattern_type.c38: type = pattern_type %Self.as_type.afd [symbolic]
-// CHECK:STDOUT:   %self.param_patt.619: %pattern_type.c38 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.e0d: %pattern_type.c38 = wrapper_binding_pattern self, %self.param_patt.619 [symbolic]
+// CHECK:STDOUT:   %Self.b87: %HasF.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.121: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self.b87) [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.081: %HasF.WithSelf.F.type.121 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.as_type.b42: type = facet_access_type %Self.b87 [symbolic]
+// CHECK:STDOUT:   %pattern_type.5df: type = pattern_type %Self.as_type.b42 [symbolic]
+// CHECK:STDOUT:   %self.param_patt.d4f: %pattern_type.5df = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.b55: %pattern_type.5df = wrapper_binding_pattern self, %self.param_patt.d4f [symbolic]
 // CHECK:STDOUT:   %.db9: <witness> = impl_self_witness %D, @HasF [symbolic_self]
 // CHECK:STDOUT:   %HasF.impl_witness: <witness> = impl_witness @D.as.HasF.impl.%HasF.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.709: type = pattern_type %D [concrete]
@@ -423,15 +423,15 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %D.as.HasF.impl.F.type: type = fn_type @D.as.HasF.impl.F [concrete]
 // CHECK:STDOUT:   %D.as.HasF.impl.F: %D.as.HasF.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasF.facet: %HasF.type = facet_value %D, (%HasF.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.a72: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.8f0: %HasF.WithSelf.F.type.a72 = struct_value () [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.b8e: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.147: %HasF.WithSelf.F.type.b8e = struct_value () [concrete]
 // CHECK:STDOUT:   %.a1f: <witness> = impl_self_witness %D, @HasG [symbolic_self]
 // CHECK:STDOUT:   %HasG.impl_witness.655: <witness> = impl_witness @D.as.HasG.impl.%HasG.impl_witness_table [concrete]
 // CHECK:STDOUT:   %D.as.HasG.impl.G.type: type = fn_type @D.as.HasG.impl.G [concrete]
 // CHECK:STDOUT:   %D.as.HasG.impl.G: %D.as.HasG.impl.G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasG.facet.b5b: %HasG.type = facet_value %D, (%HasG.impl_witness.655) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.a03: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet.b5b) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.f7a: %HasG.WithSelf.G.type.a03 = struct_value () [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.cf9: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet.b5b) [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.22c: %HasG.WithSelf.G.type.cf9 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -448,10 +448,10 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageA.import_ref.8f2: <witness> = import_ref PackageA//default, loc8_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageA.import_ref.ce9 = import_ref PackageA//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageA.HasF: type = import_ref PackageA//default, HasF, loaded [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %PackageA.import_ref.0e6 = import_ref PackageA//default, loc5_13, unloaded
-// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.347) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.bb4)]
-// CHECK:STDOUT:   %PackageA.import_ref.742c58.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self.b0a]
-// CHECK:STDOUT:   %PackageA.import_ref.0e5 = import_ref PackageA//default, loc4_16, unloaded
+// CHECK:STDOUT:   %PackageA.import_ref.35a = import_ref PackageA//default, loc5_13, unloaded
+// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.121) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.081)]
+// CHECK:STDOUT:   %PackageA.import_ref.ee2f7d.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self.b87]
+// CHECK:STDOUT:   %PackageA.import_ref.5f6 = import_ref PackageA//default, loc4_16, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -485,21 +485,21 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasG {
-// CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = constants.%Self.bb2]
+// CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = constants.%Self.1fe]
 // CHECK:STDOUT:   %HasG.WithSelf.decl = interface_with_self_decl @HasG [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %HasG.WithSelf.G.decl: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.3cb) = fn_decl @HasG.WithSelf.G [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.cf0)] {
-// CHECK:STDOUT:     %self.param_patt.loc7_8.1: @HasG.WithSelf.G.%pattern_type (%pattern_type.f81) = value_param_pattern [symbolic = %self.param_patt.loc7_8.2 (constants.%self.param_patt.7e2)]
-// CHECK:STDOUT:     %self.patt.loc7_8.1: @HasG.WithSelf.G.%pattern_type (%pattern_type.f81) = wrapper_binding_pattern self, %self.param_patt.loc7_8.1 [symbolic = %self.patt.loc7_8.2 (constants.%self.patt.336)]
+// CHECK:STDOUT:   %HasG.WithSelf.G.decl: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.472) = fn_decl @HasG.WithSelf.G [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.552)] {
+// CHECK:STDOUT:     %self.param_patt.loc7_8.1: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = value_param_pattern [symbolic = %self.param_patt.loc7_8.2 (constants.%self.param_patt.7b9)]
+// CHECK:STDOUT:     %self.patt.loc7_8.1: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = wrapper_binding_pattern self, %self.param_patt.loc7_8.1 [symbolic = %self.patt.loc7_8.2 (constants.%self.patt.470)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.94f) = value_param call_param0
-// CHECK:STDOUT:     %.loc7_8.1: type = splice_block %.loc7_8.2 [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.94f)] {
-// CHECK:STDOUT:       %Self.ref: %HasG.type = name_ref Self, @HasG.%Self [symbolic = %Self (constants.%Self.bb2)]
-// CHECK:STDOUT:       %Self.as_type.loc7_8.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.94f)]
-// CHECK:STDOUT:       %.loc7_8.2: type = converted %Self.ref, %Self.as_type.loc7_8.2 [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.94f)]
+// CHECK:STDOUT:     %self.param: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.478) = value_param call_param0
+// CHECK:STDOUT:     %.loc7_8.1: type = splice_block %.loc7_8.2 [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.478)] {
+// CHECK:STDOUT:       %Self.ref: %HasG.type = name_ref Self, @HasG.%Self [symbolic = %Self (constants.%Self.1fe)]
+// CHECK:STDOUT:       %Self.as_type.loc7_8.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.478)]
+// CHECK:STDOUT:       %.loc7_8.2: type = converted %Self.ref, %Self.as_type.loc7_8.2 [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.478)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %self: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.94f) = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %self: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.478) = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %assoc0: %HasG.assoc_type = assoc_entity element0, %HasG.WithSelf.G.decl [concrete = constants.%assoc0]
 // CHECK:STDOUT:
@@ -513,8 +513,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasF [from "package_a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.0e5
-// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.0e6
+// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.5f6
+// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.35a
 // CHECK:STDOUT:   witness = (imports.%PackageA.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -590,13 +590,13 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @HasG.WithSelf.G(@HasG.%Self: %HasG.type) {
-// CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.bb2)]
-// CHECK:STDOUT:   %Self.as_type.loc7_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.94f)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc7_8.1 [symbolic = %pattern_type (constants.%pattern_type.f81)]
-// CHECK:STDOUT:   %self.param_patt.loc7_8.2: @HasG.WithSelf.G.%pattern_type (%pattern_type.f81) = value_param_pattern [symbolic = %self.param_patt.loc7_8.2 (constants.%self.param_patt.7e2)]
-// CHECK:STDOUT:   %self.patt.loc7_8.2: @HasG.WithSelf.G.%pattern_type (%pattern_type.f81) = wrapper_binding_pattern self, %self.param_patt.loc7_8.2 [symbolic = %self.patt.loc7_8.2 (constants.%self.patt.336)]
+// CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.1fe)]
+// CHECK:STDOUT:   %Self.as_type.loc7_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc7_8.1 (constants.%Self.as_type.478)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc7_8.1 [symbolic = %pattern_type (constants.%pattern_type.195)]
+// CHECK:STDOUT:   %self.param_patt.loc7_8.2: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = value_param_pattern [symbolic = %self.param_patt.loc7_8.2 (constants.%self.param_patt.7b9)]
+// CHECK:STDOUT:   %self.patt.loc7_8.2: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = wrapper_binding_pattern self, %self.param_patt.loc7_8.2 [symbolic = %self.patt.loc7_8.2 (constants.%self.patt.470)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.94f));
+// CHECK:STDOUT:   fn(%self.param: @HasG.WithSelf.G.%Self.as_type.loc7_8.1 (%Self.as_type.478));
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @C.as.HasG.impl.G(%self.param: %C) {
@@ -604,12 +604,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.742c58.2: %HasF.type) [from "package_a.carbon"] {
-// CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.b0a)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.afd)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.c38)]
-// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.619)]
-// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.e0d)]
+// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.ee2f7d.2: %HasF.type) [from "package_a.carbon"] {
+// CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.b87)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.b42)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.5df)]
+// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.d4f)]
+// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.b55)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -624,26 +624,26 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @HasG.WithSelf(constants.%Self.bb2) {
+// CHECK:STDOUT: specific @HasG.WithSelf(constants.%Self.1fe) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.bb2
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.3cb
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.cf0
+// CHECK:STDOUT:   %Self => constants.%Self.1fe
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.472
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.552
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%Self.bb2) {
-// CHECK:STDOUT:   %Self => constants.%Self.bb2
-// CHECK:STDOUT:   %Self.as_type.loc7_8.1 => constants.%Self.as_type.94f
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f81
-// CHECK:STDOUT:   %self.param_patt.loc7_8.2 => constants.%self.param_patt.7e2
-// CHECK:STDOUT:   %self.patt.loc7_8.2 => constants.%self.patt.336
+// CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%Self.1fe) {
+// CHECK:STDOUT:   %Self => constants.%Self.1fe
+// CHECK:STDOUT:   %Self.as_type.loc7_8.1 => constants.%Self.as_type.478
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.195
+// CHECK:STDOUT:   %self.param_patt.loc7_8.2 => constants.%self.param_patt.7b9
+// CHECK:STDOUT:   %self.patt.loc7_8.2 => constants.%self.patt.470
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%HasG.facet.6a2) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasG.facet.6a2
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.fee
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.487
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.90c
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.7fb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%HasG.facet.6a2) {
@@ -654,26 +654,26 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %self.patt.loc7_8.2 => constants.%self.patt.610
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @HasF.WithSelf(constants.%Self.b0a) {
+// CHECK:STDOUT: specific @HasF.WithSelf(constants.%Self.b87) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.b0a
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.347
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.bb4
+// CHECK:STDOUT:   %Self => constants.%Self.b87
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.121
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.081
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%Self.b0a) {
-// CHECK:STDOUT:   %Self => constants.%Self.b0a
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.afd
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c38
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.619
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.e0d
+// CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%Self.b87) {
+// CHECK:STDOUT:   %Self => constants.%Self.b87
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.b42
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5df
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.d4f
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.b55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%HasF.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasF.facet
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.a72
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.8f0
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.b8e
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.147
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%HasF.facet) {
@@ -687,8 +687,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%HasG.facet.b5b) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasG.facet.b5b
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.a03
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.f7a
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.cf9
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.22c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%HasG.facet.b5b) {
@@ -714,19 +714,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %TestCF: %TestCF.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasF.type: type = facet_type <@HasF> [concrete]
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.347: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.bb4: %HasF.WithSelf.F.type.347 = struct_value () [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.121: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.081: %HasF.WithSelf.F.type.121 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.c38: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.619: %pattern_type.c38 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.e0d: %pattern_type.c38 = wrapper_binding_pattern self, %self.param_patt.619 [symbolic]
+// CHECK:STDOUT:   %pattern_type.5df: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.d4f: %pattern_type.5df = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.b55: %pattern_type.5df = wrapper_binding_pattern self, %self.param_patt.d4f [symbolic]
 // CHECK:STDOUT:   %HasF.assoc_type: type = assoc_entity_type @HasF [concrete]
 // CHECK:STDOUT:   %assoc0: %HasF.assoc_type = assoc_entity element0, imports.%PackageA.F [concrete]
 // CHECK:STDOUT:   %HasF.impl_witness: <witness> = impl_witness imports.%HasF.impl_witness_table [concrete]
 // CHECK:STDOUT:   %HasF.facet: %HasF.type = facet_value %C, (%HasF.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.d99: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.b57: %HasF.WithSelf.F.type.d99 = struct_value () [concrete]
-// CHECK:STDOUT:   %.2e1: type = fn_type_with_self_type %HasF.WithSelf.F.type.d99, %HasF.facet [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.989: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.c19: %HasF.WithSelf.F.type.989 = struct_value () [concrete]
+// CHECK:STDOUT:   %.ece: type = fn_type_with_self_type %HasF.WithSelf.F.type.989, %HasF.facet [concrete]
 // CHECK:STDOUT:   %C.as.HasF.impl.F.type: type = fn_type @C.as.HasF.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.HasF.impl.F: %C.as.HasF.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -745,15 +745,15 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageA.import_ref.8f2: <witness> = import_ref PackageA//default, loc8_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageA.import_ref.ce9 = import_ref PackageA//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageA.HasF: type = import_ref PackageA//default, HasF, loaded [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %PackageA.import_ref.743: %HasF.assoc_type = import_ref PackageA//default, loc5_13, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.347) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.bb4)]
-// CHECK:STDOUT:   %PackageA.import_ref.742c58.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %PackageA.import_ref.0e5 = import_ref PackageA//default, loc4_16, unloaded
+// CHECK:STDOUT:   %PackageA.import_ref.9f1: %HasF.assoc_type = import_ref PackageA//default, loc5_13, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.121) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.081)]
+// CHECK:STDOUT:   %PackageA.import_ref.ee2f7d.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %PackageA.import_ref.5f6 = import_ref PackageA//default, loc4_16, unloaded
 // CHECK:STDOUT:   %PackageA.import_ref.d28: <witness> = import_ref PackageA//default, loc11_16, loaded [concrete = constants.%HasF.impl_witness]
 // CHECK:STDOUT:   %PackageA.import_ref.364: type = import_ref PackageA//default, loc11_6, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %PackageA.import_ref.e71: type = import_ref PackageA//default, loc11_11, loaded [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %PackageA.import_ref.448: %C.as.HasF.impl.F.type = import_ref PackageA//default, loc12_21, loaded [concrete = constants.%C.as.HasF.impl.F]
-// CHECK:STDOUT:   %HasF.impl_witness_table = impl_witness_table (%PackageA.import_ref.448), @C.as.HasF.impl [concrete]
+// CHECK:STDOUT:   %PackageA.import_ref.54f: %C.as.HasF.impl.F.type = import_ref PackageA//default, loc12_21, loaded [concrete = constants.%C.as.HasF.impl.F]
+// CHECK:STDOUT:   %HasF.impl_witness_table = impl_witness_table (%PackageA.import_ref.54f), @C.as.HasF.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -779,8 +779,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasF [from "package_a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.0e5
-// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.743
+// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.5f6
+// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.9f1
 // CHECK:STDOUT:   witness = (imports.%PackageA.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -803,19 +803,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %PackageA.ref.loc7: <namespace> = name_ref PackageA, imports.%PackageA [concrete = imports.%PackageA]
 // CHECK:STDOUT:   %HasF.ref: type = name_ref HasF, imports.%PackageA.HasF [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %F.ref: %HasF.assoc_type = name_ref F, imports.%PackageA.import_ref.743 [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.2e1 = impl_witness_access constants.%HasF.impl_witness, element0 [concrete = constants.%C.as.HasF.impl.F]
+// CHECK:STDOUT:   %F.ref: %HasF.assoc_type = name_ref F, imports.%PackageA.import_ref.9f1 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.ece = impl_witness_access constants.%HasF.impl_witness, element0 [concrete = constants.%C.as.HasF.impl.F]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
 // CHECK:STDOUT:   %C.as.HasF.impl.F.call: init %empty_tuple.type = call %bound_method(%c.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.742c58.2: %HasF.type) [from "package_a.carbon"] {
+// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.ee2f7d.2: %HasF.type) [from "package_a.carbon"] {
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.c38)]
-// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.619)]
-// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.e0d)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.5df)]
+// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.d4f)]
+// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.b55)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -825,23 +825,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.347
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.bb4
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.121
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.081
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c38
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.619
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.e0d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5df
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.d4f
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.b55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%HasF.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasF.facet
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.d99
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.b57
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.989
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.c19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_df.carbon = $use_df
@@ -859,20 +859,20 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %TestDF: %TestDF.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasF.type: type = facet_type <@HasF> [concrete]
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.347: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %HasF.WithSelf.F.bb4: %HasF.WithSelf.F.type.347 = struct_value () [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.121: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %HasF.WithSelf.F.081: %HasF.WithSelf.F.type.121 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.c38: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.619: %pattern_type.c38 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.e0d: %pattern_type.c38 = wrapper_binding_pattern self, %self.param_patt.619 [symbolic]
+// CHECK:STDOUT:   %pattern_type.5df: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.d4f: %pattern_type.5df = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.b55: %pattern_type.5df = wrapper_binding_pattern self, %self.param_patt.d4f [symbolic]
 // CHECK:STDOUT:   %HasF.assoc_type: type = assoc_entity_type @HasF [concrete]
 // CHECK:STDOUT:   %assoc0: %HasF.assoc_type = assoc_entity element0, imports.%PackageA.F [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %HasF.impl_witness: <witness> = impl_witness imports.%HasF.impl_witness_table [concrete]
 // CHECK:STDOUT:   %HasF.facet: %HasF.type = facet_value %D, (%HasF.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.type.493: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
-// CHECK:STDOUT:   %HasF.WithSelf.F.e45: %HasF.WithSelf.F.type.493 = struct_value () [concrete]
-// CHECK:STDOUT:   %.003: type = fn_type_with_self_type %HasF.WithSelf.F.type.493, %HasF.facet [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.type.b8e: type = fn_type @HasF.WithSelf.F, @HasF.WithSelf(%HasF.facet) [concrete]
+// CHECK:STDOUT:   %HasF.WithSelf.F.147: %HasF.WithSelf.F.type.b8e = struct_value () [concrete]
+// CHECK:STDOUT:   %.8df: type = fn_type_with_self_type %HasF.WithSelf.F.type.b8e, %HasF.facet [concrete]
 // CHECK:STDOUT:   %D.as.HasF.impl.F.type: type = fn_type @D.as.HasF.impl.F [concrete]
 // CHECK:STDOUT:   %D.as.HasF.impl.F: %D.as.HasF.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -894,10 +894,10 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageB.import_ref.8f2: <witness> = import_ref PackageB//default, loc10_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageB.import_ref.26f = import_ref PackageB//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageA.HasF: type = import_ref PackageA//default, HasF, loaded [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %PackageA.import_ref.743: %HasF.assoc_type = import_ref PackageA//default, loc5_13, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.347) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.bb4)]
-// CHECK:STDOUT:   %PackageA.import_ref.742c58.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %PackageA.import_ref.0e5 = import_ref PackageA//default, loc4_16, unloaded
+// CHECK:STDOUT:   %PackageA.import_ref.9f1: %HasF.assoc_type = import_ref PackageA//default, loc5_13, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %PackageA.F: @HasF.WithSelf.%HasF.WithSelf.F.type (%HasF.WithSelf.F.type.121) = import_ref PackageA//default, F, loaded [symbolic = @HasF.WithSelf.%HasF.WithSelf.F (constants.%HasF.WithSelf.F.081)]
+// CHECK:STDOUT:   %PackageA.import_ref.ee2f7d.2: %HasF.type = import_ref PackageA//default, loc4_16, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %PackageA.import_ref.5f6 = import_ref PackageA//default, loc4_16, unloaded
 // CHECK:STDOUT:   %PackageA.import_ref.d40 = import_ref PackageA//default, loc11_16, unloaded
 // CHECK:STDOUT:   %PackageA.import_ref.8f2: <witness> = import_ref PackageA//default, loc8_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageA.import_ref.ce9 = import_ref PackageA//default, inst{{[0-9A-F]+}} [no loc], unloaded
@@ -906,8 +906,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageB.import_ref.31f: <witness> = import_ref PackageB//default, loc18_25, loaded [concrete = constants.%HasF.impl_witness]
 // CHECK:STDOUT:   %PackageB.import_ref.624: type = import_ref PackageB//default, loc18_6, loaded [concrete = constants.%D]
 // CHECK:STDOUT:   %PackageB.import_ref.876: type = import_ref PackageB//default, loc18_19, loaded [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %PackageB.import_ref.2df: %D.as.HasF.impl.F.type = import_ref PackageB//default, loc19_21, loaded [concrete = constants.%D.as.HasF.impl.F]
-// CHECK:STDOUT:   %HasF.impl_witness_table = impl_witness_table (%PackageB.import_ref.2df), @D.as.HasF.impl [concrete]
+// CHECK:STDOUT:   %PackageB.import_ref.ab8: %D.as.HasF.impl.F.type = import_ref PackageB//default, loc19_21, loaded [concrete = constants.%D.as.HasF.impl.F]
+// CHECK:STDOUT:   %HasF.impl_witness_table = impl_witness_table (%PackageB.import_ref.ab8), @D.as.HasF.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -935,8 +935,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasF [from "package_a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.0e5
-// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.743
+// CHECK:STDOUT:   .Self = imports.%PackageA.import_ref.5f6
+// CHECK:STDOUT:   .F = imports.%PackageA.import_ref.9f1
 // CHECK:STDOUT:   witness = (imports.%PackageA.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -971,19 +971,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %d.ref: %D = name_ref d, %d
 // CHECK:STDOUT:   %PackageA.ref: <namespace> = name_ref PackageA, imports.%PackageA [concrete = imports.%PackageA]
 // CHECK:STDOUT:   %HasF.ref: type = name_ref HasF, imports.%PackageA.HasF [concrete = constants.%HasF.type]
-// CHECK:STDOUT:   %F.ref: %HasF.assoc_type = name_ref F, imports.%PackageA.import_ref.743 [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.003 = impl_witness_access constants.%HasF.impl_witness, element0 [concrete = constants.%D.as.HasF.impl.F]
+// CHECK:STDOUT:   %F.ref: %HasF.assoc_type = name_ref F, imports.%PackageA.import_ref.9f1 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.8df = impl_witness_access constants.%HasF.impl_witness, element0 [concrete = constants.%D.as.HasF.impl.F]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %d.ref, %impl.elem0
 // CHECK:STDOUT:   %D.as.HasF.impl.F.call: init %empty_tuple.type = call %bound_method(%d.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.742c58.2: %HasF.type) [from "package_a.carbon"] {
+// CHECK:STDOUT: generic fn @HasF.WithSelf.F(imports.%PackageA.import_ref.ee2f7d.2: %HasF.type) [from "package_a.carbon"] {
 // CHECK:STDOUT:   %Self: %HasF.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.c38)]
-// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.619)]
-// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.c38) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.e0d)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.5df)]
+// CHECK:STDOUT:   %self.param_patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.d4f)]
+// CHECK:STDOUT:   %self.patt: @HasF.WithSelf.F.%pattern_type (%pattern_type.5df) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.b55)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -993,23 +993,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.347
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.bb4
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.121
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.081
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf.F(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c38
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.619
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.e0d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5df
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.d4f
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.b55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasF.WithSelf(constants.%HasF.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasF.facet
-// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.493
-// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.e45
+// CHECK:STDOUT:   %HasF.WithSelf.F.type => constants.%HasF.WithSelf.F.type.b8e
+// CHECK:STDOUT:   %HasF.WithSelf.F => constants.%HasF.WithSelf.F.147
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_cg.carbon = $use_cg
@@ -1027,20 +1027,20 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %TestCG: %TestCG.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasG.type: type = facet_type <@HasG> [concrete]
 // CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.da7: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.ee1: %HasG.WithSelf.G.type.da7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.472: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.552: %HasG.WithSelf.G.type.472 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.a9c: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.6c9: %pattern_type.a9c = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.a61: %pattern_type.a9c = wrapper_binding_pattern self, %self.param_patt.6c9 [symbolic]
+// CHECK:STDOUT:   %pattern_type.195: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.7b9: %pattern_type.195 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.470: %pattern_type.195 = wrapper_binding_pattern self, %self.param_patt.7b9 [symbolic]
 // CHECK:STDOUT:   %HasG.assoc_type: type = assoc_entity_type @HasG [concrete]
 // CHECK:STDOUT:   %assoc0: %HasG.assoc_type = assoc_entity element0, imports.%PackageB.G [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %HasG.impl_witness: <witness> = impl_witness imports.%HasG.impl_witness_table [concrete]
 // CHECK:STDOUT:   %HasG.facet: %HasG.type = facet_value %C, (%HasG.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.f0e: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.81b: %HasG.WithSelf.G.type.f0e = struct_value () [concrete]
-// CHECK:STDOUT:   %.cac: type = fn_type_with_self_type %HasG.WithSelf.G.type.f0e, %HasG.facet [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.90c: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet) [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.7fb: %HasG.WithSelf.G.type.90c = struct_value () [concrete]
+// CHECK:STDOUT:   %.0f5: type = fn_type_with_self_type %HasG.WithSelf.G.type.90c, %HasG.facet [concrete]
 // CHECK:STDOUT:   %C.as.HasG.impl.G.type: type = fn_type @C.as.HasG.impl.G [concrete]
 // CHECK:STDOUT:   %C.as.HasG.impl.G: %C.as.HasG.impl.G.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -1062,10 +1062,10 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageA.import_ref.8f2: <witness> = import_ref PackageA//default, loc8_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageA.import_ref.ce9 = import_ref PackageA//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageB.HasG: type = import_ref PackageB//default, HasG, loaded [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %PackageB.import_ref.d1b: %HasG.assoc_type = import_ref PackageB//default, loc7_13, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %PackageB.G: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.da7) = import_ref PackageB//default, G, loaded [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.ee1)]
-// CHECK:STDOUT:   %PackageB.import_ref.257d5d.2: %HasG.type = import_ref PackageB//default, loc6_16, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %PackageB.import_ref.cdb = import_ref PackageB//default, loc6_16, unloaded
+// CHECK:STDOUT:   %PackageB.import_ref.4a3: %HasG.assoc_type = import_ref PackageB//default, loc7_13, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %PackageB.G: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.472) = import_ref PackageB//default, G, loaded [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.552)]
+// CHECK:STDOUT:   %PackageB.import_ref.2c657d.2: %HasG.type = import_ref PackageB//default, loc6_16, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %PackageB.import_ref.ea4 = import_ref PackageB//default, loc6_16, unloaded
 // CHECK:STDOUT:   %PackageB.import_ref.658: <witness> = import_ref PackageB//default, loc13_25, loaded [concrete = constants.%HasG.impl_witness]
 // CHECK:STDOUT:   %PackageB.import_ref.473: type = import_ref PackageB//default, loc13_14, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %PackageB.import_ref.e35e93.1: type = import_ref PackageB//default, loc13_20, loaded [concrete = constants.%HasG.type]
@@ -1074,8 +1074,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageB.import_ref.26f = import_ref PackageB//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageB.import_ref.624: type = import_ref PackageB//default, loc23_6, loaded [concrete = constants.%D]
 // CHECK:STDOUT:   %PackageB.import_ref.e35e93.2: type = import_ref PackageB//default, loc23_11, loaded [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %PackageB.import_ref.98c: %C.as.HasG.impl.G.type = import_ref PackageB//default, loc14_21, loaded [concrete = constants.%C.as.HasG.impl.G]
-// CHECK:STDOUT:   %HasG.impl_witness_table = impl_witness_table (%PackageB.import_ref.98c), @C.as.HasG.impl [concrete]
+// CHECK:STDOUT:   %PackageB.import_ref.7e7: %C.as.HasG.impl.G.type = import_ref PackageB//default, loc14_21, loaded [concrete = constants.%C.as.HasG.impl.G]
+// CHECK:STDOUT:   %HasG.impl_witness_table = impl_witness_table (%PackageB.import_ref.7e7), @C.as.HasG.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1103,8 +1103,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasG [from "package_b.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageB.import_ref.cdb
-// CHECK:STDOUT:   .G = imports.%PackageB.import_ref.d1b
+// CHECK:STDOUT:   .Self = imports.%PackageB.import_ref.ea4
+// CHECK:STDOUT:   .G = imports.%PackageB.import_ref.4a3
 // CHECK:STDOUT:   witness = (imports.%PackageB.G)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -1139,19 +1139,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %PackageB.ref: <namespace> = name_ref PackageB, imports.%PackageB [concrete = imports.%PackageB]
 // CHECK:STDOUT:   %HasG.ref: type = name_ref HasG, imports.%PackageB.HasG [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %G.ref: %HasG.assoc_type = name_ref G, imports.%PackageB.import_ref.d1b [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.cac = impl_witness_access constants.%HasG.impl_witness, element0 [concrete = constants.%C.as.HasG.impl.G]
+// CHECK:STDOUT:   %G.ref: %HasG.assoc_type = name_ref G, imports.%PackageB.import_ref.4a3 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.0f5 = impl_witness_access constants.%HasG.impl_witness, element0 [concrete = constants.%C.as.HasG.impl.G]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %impl.elem0
 // CHECK:STDOUT:   %C.as.HasG.impl.G.call: init %empty_tuple.type = call %bound_method(%c.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HasG.WithSelf.G(imports.%PackageB.import_ref.257d5d.2: %HasG.type) [from "package_b.carbon"] {
+// CHECK:STDOUT: generic fn @HasG.WithSelf.G(imports.%PackageB.import_ref.2c657d.2: %HasG.type) [from "package_b.carbon"] {
 // CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.a9c)]
-// CHECK:STDOUT:   %self.param_patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.a9c) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.6c9)]
-// CHECK:STDOUT:   %self.patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.a9c) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.a61)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.195)]
+// CHECK:STDOUT:   %self.param_patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.7b9)]
+// CHECK:STDOUT:   %self.patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.470)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -1161,23 +1161,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.da7
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.ee1
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.472
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.552
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a9c
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.6c9
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.a61
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.195
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.7b9
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.470
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%HasG.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasG.facet
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.f0e
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.81b
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.90c
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.7fb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_dg.carbon = $use_dg
@@ -1195,20 +1195,20 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %TestDG: %TestDG.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasG.type: type = facet_type <@HasG> [concrete]
 // CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.da7: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %HasG.WithSelf.G.ee1: %HasG.WithSelf.G.type.da7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.472: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %HasG.WithSelf.G.552: %HasG.WithSelf.G.type.472 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.a9c: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.6c9: %pattern_type.a9c = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.a61: %pattern_type.a9c = wrapper_binding_pattern self, %self.param_patt.6c9 [symbolic]
+// CHECK:STDOUT:   %pattern_type.195: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.7b9: %pattern_type.195 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.470: %pattern_type.195 = wrapper_binding_pattern self, %self.param_patt.7b9 [symbolic]
 // CHECK:STDOUT:   %HasG.assoc_type: type = assoc_entity_type @HasG [concrete]
 // CHECK:STDOUT:   %assoc0: %HasG.assoc_type = assoc_entity element0, imports.%PackageB.G [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %HasG.impl_witness: <witness> = impl_witness imports.%HasG.impl_witness_table [concrete]
 // CHECK:STDOUT:   %HasG.facet: %HasG.type = facet_value %D, (%HasG.impl_witness) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.type.be2: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet) [concrete]
-// CHECK:STDOUT:   %HasG.WithSelf.G.4cd: %HasG.WithSelf.G.type.be2 = struct_value () [concrete]
-// CHECK:STDOUT:   %.ded: type = fn_type_with_self_type %HasG.WithSelf.G.type.be2, %HasG.facet [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.type.cf9: type = fn_type @HasG.WithSelf.G, @HasG.WithSelf(%HasG.facet) [concrete]
+// CHECK:STDOUT:   %HasG.WithSelf.G.22c: %HasG.WithSelf.G.type.cf9 = struct_value () [concrete]
+// CHECK:STDOUT:   %.b2d: type = fn_type_with_self_type %HasG.WithSelf.G.type.cf9, %HasG.facet [concrete]
 // CHECK:STDOUT:   %D.as.HasG.impl.G.type: type = fn_type @D.as.HasG.impl.G [concrete]
 // CHECK:STDOUT:   %D.as.HasG.impl.G: %D.as.HasG.impl.G.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -1227,10 +1227,10 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageB.import_ref.8f2: <witness> = import_ref PackageB//default, loc10_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageB.import_ref.26f = import_ref PackageB//default, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %PackageB.HasG: type = import_ref PackageB//default, HasG, loaded [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %PackageB.import_ref.d1b: %HasG.assoc_type = import_ref PackageB//default, loc7_13, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %PackageB.G: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.da7) = import_ref PackageB//default, G, loaded [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.ee1)]
-// CHECK:STDOUT:   %PackageB.import_ref.257d5d.2: %HasG.type = import_ref PackageB//default, loc6_16, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %PackageB.import_ref.cdb = import_ref PackageB//default, loc6_16, unloaded
+// CHECK:STDOUT:   %PackageB.import_ref.4a3: %HasG.assoc_type = import_ref PackageB//default, loc7_13, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %PackageB.G: @HasG.WithSelf.%HasG.WithSelf.G.type (%HasG.WithSelf.G.type.472) = import_ref PackageB//default, G, loaded [symbolic = @HasG.WithSelf.%HasG.WithSelf.G (constants.%HasG.WithSelf.G.552)]
+// CHECK:STDOUT:   %PackageB.import_ref.2c657d.2: %HasG.type = import_ref PackageB//default, loc6_16, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %PackageB.import_ref.ea4 = import_ref PackageB//default, loc6_16, unloaded
 // CHECK:STDOUT:   %PackageB.import_ref.72d = import_ref PackageB//default, loc13_25, unloaded
 // CHECK:STDOUT:   %PackageB.import_ref.8db: <witness> = import_ref PackageB//default, inst{{[0-9A-F]+}} [indirect], loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %PackageB.import_ref.ded = import_ref PackageB//default, inst{{[0-9A-F]+}} [indirect], unloaded
@@ -1239,8 +1239,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %PackageB.import_ref.043: <witness> = import_ref PackageB//default, loc23_16, loaded [concrete = constants.%HasG.impl_witness]
 // CHECK:STDOUT:   %PackageB.import_ref.624: type = import_ref PackageB//default, loc23_6, loaded [concrete = constants.%D]
 // CHECK:STDOUT:   %PackageB.import_ref.e35e93.2: type = import_ref PackageB//default, loc23_11, loaded [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %PackageB.import_ref.98c: %D.as.HasG.impl.G.type = import_ref PackageB//default, loc24_21, loaded [concrete = constants.%D.as.HasG.impl.G]
-// CHECK:STDOUT:   %HasG.impl_witness_table = impl_witness_table (%PackageB.import_ref.98c), @D.as.HasG.impl [concrete]
+// CHECK:STDOUT:   %PackageB.import_ref.e68: %D.as.HasG.impl.G.type = import_ref PackageB//default, loc24_21, loaded [concrete = constants.%D.as.HasG.impl.G]
+// CHECK:STDOUT:   %HasG.impl_witness_table = impl_witness_table (%PackageB.import_ref.e68), @D.as.HasG.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1266,8 +1266,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @HasG [from "package_b.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageB.import_ref.cdb
-// CHECK:STDOUT:   .G = imports.%PackageB.import_ref.d1b
+// CHECK:STDOUT:   .Self = imports.%PackageB.import_ref.ea4
+// CHECK:STDOUT:   .G = imports.%PackageB.import_ref.4a3
 // CHECK:STDOUT:   witness = (imports.%PackageB.G)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -1302,19 +1302,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %d.ref: %D = name_ref d, %d
 // CHECK:STDOUT:   %PackageB.ref.loc7: <namespace> = name_ref PackageB, imports.%PackageB [concrete = imports.%PackageB]
 // CHECK:STDOUT:   %HasG.ref: type = name_ref HasG, imports.%PackageB.HasG [concrete = constants.%HasG.type]
-// CHECK:STDOUT:   %G.ref: %HasG.assoc_type = name_ref G, imports.%PackageB.import_ref.d1b [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.ded = impl_witness_access constants.%HasG.impl_witness, element0 [concrete = constants.%D.as.HasG.impl.G]
+// CHECK:STDOUT:   %G.ref: %HasG.assoc_type = name_ref G, imports.%PackageB.import_ref.4a3 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.b2d = impl_witness_access constants.%HasG.impl_witness, element0 [concrete = constants.%D.as.HasG.impl.G]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %d.ref, %impl.elem0
 // CHECK:STDOUT:   %D.as.HasG.impl.G.call: init %empty_tuple.type = call %bound_method(%d.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HasG.WithSelf.G(imports.%PackageB.import_ref.257d5d.2: %HasG.type) [from "package_b.carbon"] {
+// CHECK:STDOUT: generic fn @HasG.WithSelf.G(imports.%PackageB.import_ref.2c657d.2: %HasG.type) [from "package_b.carbon"] {
 // CHECK:STDOUT:   %Self: %HasG.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.a9c)]
-// CHECK:STDOUT:   %self.param_patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.a9c) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.6c9)]
-// CHECK:STDOUT:   %self.patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.a9c) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.a61)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.195)]
+// CHECK:STDOUT:   %self.param_patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.7b9)]
+// CHECK:STDOUT:   %self.patt: @HasG.WithSelf.G.%pattern_type (%pattern_type.195) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.470)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -1324,23 +1324,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.da7
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.ee1
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.472
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.552
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf.G(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a9c
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.6c9
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.a61
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.195
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.7b9
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.470
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HasG.WithSelf(constants.%HasG.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%HasG.facet
-// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.be2
-// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.4cd
+// CHECK:STDOUT:   %HasG.WithSelf.G.type => constants.%HasG.WithSelf.G.type.cf9
+// CHECK:STDOUT:   %HasG.WithSelf.G => constants.%HasG.WithSelf.G.22c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- associated_interface.carbon = $associated_interface
@@ -1350,12 +1350,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.fc7: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.e51: %pattern_type.fc7 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.814: %pattern_type.fc7 = wrapper_binding_pattern self, %self.param_patt.e51 [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.H.type.f76: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %pattern_type.f07: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.cc7: %pattern_type.f07 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.f60: %pattern_type.f07 = wrapper_binding_pattern self, %self.param_patt.cc7 [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.H.type.b7d: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.H.65e: %Z.WithSelf.H.type.f76 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.H.afc: %Z.WithSelf.H.type.b7d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
 // CHECK:STDOUT:   %assoc0: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z.WithSelf.H.decl [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
@@ -1367,8 +1367,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_tuple.type.as.Z.impl.H.type: type = fn_type @empty_tuple.type.as.Z.impl.H [concrete]
 // CHECK:STDOUT:   %empty_tuple.type.as.Z.impl.H: %empty_tuple.type.as.Z.impl.H.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %empty_tuple.type, (%Z.impl_witness) [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.H.type.e21: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Z.facet) [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.H.88a: %Z.WithSelf.H.type.e21 = struct_value () [concrete]
+// CHECK:STDOUT:   %Z.WithSelf.H.type.3af: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Z.facet) [concrete]
+// CHECK:STDOUT:   %Z.WithSelf.H.6b0: %Z.WithSelf.H.type.3af = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1398,9 +1398,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %Z.WithSelf.decl = interface_with_self_decl @Z [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %Z.WithSelf.H.decl: @Z.WithSelf.%Z.WithSelf.H.type (%Z.WithSelf.H.type.f76) = fn_decl @Z.WithSelf.H [symbolic = @Z.WithSelf.%Z.WithSelf.H (constants.%Z.WithSelf.H.65e)] {
-// CHECK:STDOUT:     %self.param_patt.loc5_8.1: @Z.WithSelf.H.%pattern_type (%pattern_type.fc7) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.e51)]
-// CHECK:STDOUT:     %self.patt.loc5_8.1: @Z.WithSelf.H.%pattern_type (%pattern_type.fc7) = wrapper_binding_pattern self, %self.param_patt.loc5_8.1 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.814)]
+// CHECK:STDOUT:   %Z.WithSelf.H.decl: @Z.WithSelf.%Z.WithSelf.H.type (%Z.WithSelf.H.type.b7d) = fn_decl @Z.WithSelf.H [symbolic = @Z.WithSelf.%Z.WithSelf.H (constants.%Z.WithSelf.H.afc)] {
+// CHECK:STDOUT:     %self.param_patt.loc5_8.1: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.cc7)]
+// CHECK:STDOUT:     %self.patt.loc5_8.1: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = wrapper_binding_pattern self, %self.param_patt.loc5_8.1 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.f60)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @Z.WithSelf.H.%Self.as_type.loc5_8.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc5_8.1: type = splice_block %.loc5_8.2 [symbolic = %Self.as_type.loc5_8.1 (constants.%Self.as_type)] {
@@ -1441,9 +1441,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: generic fn @Z.WithSelf.H(@Z.%Self: %Z.type) {
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc5_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc5_8.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc5_8.1 [symbolic = %pattern_type (constants.%pattern_type.fc7)]
-// CHECK:STDOUT:   %self.param_patt.loc5_8.2: @Z.WithSelf.H.%pattern_type (%pattern_type.fc7) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.e51)]
-// CHECK:STDOUT:   %self.patt.loc5_8.2: @Z.WithSelf.H.%pattern_type (%pattern_type.fc7) = wrapper_binding_pattern self, %self.param_patt.loc5_8.2 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.814)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc5_8.1 [symbolic = %pattern_type (constants.%pattern_type.f07)]
+// CHECK:STDOUT:   %self.param_patt.loc5_8.2: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = value_param_pattern [symbolic = %self.param_patt.loc5_8.2 (constants.%self.param_patt.cc7)]
+// CHECK:STDOUT:   %self.patt.loc5_8.2: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = wrapper_binding_pattern self, %self.param_patt.loc5_8.2 [symbolic = %self.patt.loc5_8.2 (constants.%self.patt.f60)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @Z.WithSelf.H.%Self.as_type.loc5_8.1 (%Self.as_type));
 // CHECK:STDOUT: }
@@ -1456,23 +1456,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.f76
-// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.65e
+// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.b7d
+// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.afc
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf.H(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc5_8.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.fc7
-// CHECK:STDOUT:   %self.param_patt.loc5_8.2 => constants.%self.param_patt.e51
-// CHECK:STDOUT:   %self.patt.loc5_8.2 => constants.%self.patt.814
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f07
+// CHECK:STDOUT:   %self.param_patt.loc5_8.2 => constants.%self.param_patt.cc7
+// CHECK:STDOUT:   %self.patt.loc5_8.2 => constants.%self.patt.f60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Z.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Z.facet
-// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.e21
-// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.88a
+// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.3af
+// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.6b0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf.H(constants.%Z.facet) {
@@ -1493,19 +1493,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.H.type.a09: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.H.3de: %Z.WithSelf.H.type.a09 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.H.type.b7d: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.H.afc: %Z.WithSelf.H.type.b7d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.a80: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.e19: %pattern_type.a80 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.b9f: %pattern_type.a80 = wrapper_binding_pattern self, %self.param_patt.e19 [symbolic]
+// CHECK:STDOUT:   %pattern_type.f07: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.cc7: %pattern_type.f07 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.f60: %pattern_type.f07 = wrapper_binding_pattern self, %self.param_patt.cc7 [symbolic]
 // CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
 // CHECK:STDOUT:   %assoc0: %Z.assoc_type = assoc_entity element0, imports.%PackageAssociatedInterface.H [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness imports.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %empty_tuple.type, (%Z.impl_witness) [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.H.type.074: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Z.facet) [concrete]
-// CHECK:STDOUT:   %Z.WithSelf.H.479: %Z.WithSelf.H.type.074 = struct_value () [concrete]
-// CHECK:STDOUT:   %.6c2: type = fn_type_with_self_type %Z.WithSelf.H.type.074, %Z.facet [concrete]
+// CHECK:STDOUT:   %Z.WithSelf.H.type.3af: type = fn_type @Z.WithSelf.H, @Z.WithSelf(%Z.facet) [concrete]
+// CHECK:STDOUT:   %Z.WithSelf.H.6b0: %Z.WithSelf.H.type.3af = struct_value () [concrete]
+// CHECK:STDOUT:   %.37d: type = fn_type_with_self_type %Z.WithSelf.H.type.3af, %Z.facet [concrete]
 // CHECK:STDOUT:   %empty_tuple.type.as.Z.impl.H.type: type = fn_type @empty_tuple.type.as.Z.impl.H [concrete]
 // CHECK:STDOUT:   %empty_tuple.type.as.Z.impl.H: %empty_tuple.type.as.Z.impl.H.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type.as.Z.impl.H.bound: <bound method> = bound_method %empty_tuple, %empty_tuple.type.as.Z.impl.H [concrete]
@@ -1521,15 +1521,15 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     import PackageAssociatedInterface//default
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PackageAssociatedInterface.Z: type = import_ref PackageAssociatedInterface//default, Z, loaded [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.600: %Z.assoc_type = import_ref PackageAssociatedInterface//default, loc5_13, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %PackageAssociatedInterface.H: @Z.WithSelf.%Z.WithSelf.H.type (%Z.WithSelf.H.type.a09) = import_ref PackageAssociatedInterface//default, H, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.H (constants.%Z.WithSelf.H.3de)]
-// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.d5d61e.2: %Z.type = import_ref PackageAssociatedInterface//default, loc4_13, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.f72 = import_ref PackageAssociatedInterface//default, loc4_13, unloaded
+// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.277: %Z.assoc_type = import_ref PackageAssociatedInterface//default, loc5_13, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %PackageAssociatedInterface.H: @Z.WithSelf.%Z.WithSelf.H.type (%Z.WithSelf.H.type.b7d) = import_ref PackageAssociatedInterface//default, H, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.H (constants.%Z.WithSelf.H.afc)]
+// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.a2714d.2: %Z.type = import_ref PackageAssociatedInterface//default, loc4_13, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.0c9 = import_ref PackageAssociatedInterface//default, loc4_13, unloaded
 // CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.bc9: <witness> = import_ref PackageAssociatedInterface//default, loc8_14, loaded [concrete = constants.%Z.impl_witness]
 // CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.e5c: type = import_ref PackageAssociatedInterface//default, loc8_7, loaded [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.72a: type = import_ref PackageAssociatedInterface//default, loc8_12, loaded [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.7f2: %empty_tuple.type.as.Z.impl.H.type = import_ref PackageAssociatedInterface//default, loc9_21, loaded [concrete = constants.%empty_tuple.type.as.Z.impl.H]
-// CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (%PackageAssociatedInterface.import_ref.7f2), @empty_tuple.type.as.Z.impl [concrete]
+// CHECK:STDOUT:   %PackageAssociatedInterface.import_ref.03f: %empty_tuple.type.as.Z.impl.H.type = import_ref PackageAssociatedInterface//default, loc9_21, loaded [concrete = constants.%empty_tuple.type.as.Z.impl.H]
+// CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (%PackageAssociatedInterface.import_ref.03f), @empty_tuple.type.as.Z.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1545,8 +1545,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Z [from "associated_interface.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageAssociatedInterface.import_ref.f72
-// CHECK:STDOUT:   .H = imports.%PackageAssociatedInterface.import_ref.600
+// CHECK:STDOUT:   .Self = imports.%PackageAssociatedInterface.import_ref.0c9
+// CHECK:STDOUT:   .H = imports.%PackageAssociatedInterface.import_ref.277
 // CHECK:STDOUT:   witness = (imports.%PackageAssociatedInterface.H)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -1562,8 +1562,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %.loc7_4.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %PackageAssociatedInterface.ref: <namespace> = name_ref PackageAssociatedInterface, imports.%PackageAssociatedInterface [concrete = imports.%PackageAssociatedInterface]
 // CHECK:STDOUT:   %Z.ref: type = name_ref Z, imports.%PackageAssociatedInterface.Z [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %H.ref: %Z.assoc_type = name_ref H, imports.%PackageAssociatedInterface.import_ref.600 [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.6c2 = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%empty_tuple.type.as.Z.impl.H]
+// CHECK:STDOUT:   %H.ref: %Z.assoc_type = name_ref H, imports.%PackageAssociatedInterface.import_ref.277 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.37d = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%empty_tuple.type.as.Z.impl.H]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc7_4.1, %impl.elem0 [concrete = constants.%empty_tuple.type.as.Z.impl.H.bound]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %.loc7_4.2: %empty_tuple.type = converted %.loc7_4.1, %empty_tuple [concrete = constants.%empty_tuple]
@@ -1571,12 +1571,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Z.WithSelf.H(imports.%PackageAssociatedInterface.import_ref.d5d61e.2: %Z.type) [from "associated_interface.carbon"] {
+// CHECK:STDOUT: generic fn @Z.WithSelf.H(imports.%PackageAssociatedInterface.import_ref.a2714d.2: %Z.type) [from "associated_interface.carbon"] {
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.a80)]
-// CHECK:STDOUT:   %self.param_patt: @Z.WithSelf.H.%pattern_type (%pattern_type.a80) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.e19)]
-// CHECK:STDOUT:   %self.patt: @Z.WithSelf.H.%pattern_type (%pattern_type.a80) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.b9f)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.f07)]
+// CHECK:STDOUT:   %self.param_patt: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.cc7)]
+// CHECK:STDOUT:   %self.patt: @Z.WithSelf.H.%pattern_type (%pattern_type.f07) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.f60)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -1586,23 +1586,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.a09
-// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.3de
+// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.b7d
+// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.afc
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf.H(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a80
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.e19
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.b9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f07
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.cc7
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.f60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Z.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Z.facet
-// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.074
-// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.479
+// CHECK:STDOUT:   %Z.WithSelf.H.type => constants.%Z.WithSelf.H.type.3af
+// CHECK:STDOUT:   %Z.WithSelf.H => constants.%Z.WithSelf.H.6b0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- has_param.carbon = $has_param
@@ -1613,8 +1613,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
-// CHECK:STDOUT:   %X.patt: %pattern_type.51d = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [symbolic]
+// CHECK:STDOUT:   %X.patt: %pattern_type.e68 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %X: %T = symbolic_binding X, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.type: type = parameterized_class_name_type @AnyParam [concrete]
 // CHECK:STDOUT:   %AnyParam.generic: %AnyParam.type = struct_value () [concrete]
@@ -1624,9 +1624,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
 // CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.5a5: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt: %pattern_type.5a5 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt: %pattern_type.5a5 = wrapper_binding_pattern self, %self.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.465: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type.465 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt: %pattern_type.465 = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %Y.WithSelf.K.type: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Y.WithSelf.K: %Y.WithSelf.K.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Y.assoc_type: type = assoc_entity_type @Y [concrete]
@@ -1650,7 +1650,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %AnyParam.decl: %AnyParam.type = class_decl @AnyParam [concrete = constants.%AnyParam.generic] {
 // CHECK:STDOUT:     %T.patt.loc4_17.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_17.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %X.patt.loc4_26.1: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc4_26.2 (constants.%X.patt)]
+// CHECK:STDOUT:     %X.patt.loc4_26.1: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc4_26.2 (constants.%X.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_19.1: type = splice_block %.loc4_19.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc4_17: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -1672,8 +1672,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
 // CHECK:STDOUT:   %Y.WithSelf.K.decl: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type) = fn_decl @Y.WithSelf.K [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K)] {
-// CHECK:STDOUT:     %self.param_patt.loc7_15.1: @Y.WithSelf.K.%pattern_type (%pattern_type.5a5) = value_param_pattern [symbolic = %self.param_patt.loc7_15.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:     %self.patt.loc7_15.1: @Y.WithSelf.K.%pattern_type (%pattern_type.5a5) = wrapper_binding_pattern self, %self.param_patt.loc7_15.1 [symbolic = %self.patt.loc7_15.2 (constants.%self.patt)]
+// CHECK:STDOUT:     %self.param_patt.loc7_15.1: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt.loc7_15.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:     %self.patt.loc7_15.1: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt.loc7_15.1 [symbolic = %self.patt.loc7_15.2 (constants.%self.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @Y.WithSelf.K.%Self.as_type.loc7_15.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc7_15.1: type = splice_block %.loc7_15.2 [symbolic = %Self.as_type.loc7_15.1 (constants.%Self.as_type)] {
@@ -1696,8 +1696,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: generic class @AnyParam(%T.loc4_17.2: type, %X.loc4_26.2: @AnyParam.%T.loc4_17.1 (%T)) {
 // CHECK:STDOUT:   %T.patt.loc4_17.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_17.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_17.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_17.1 (constants.%T)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_17.1 [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %X.patt.loc4_26.2: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc4_26.2 (constants.%X.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc4_17.1 [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %X.patt.loc4_26.2: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc4_26.2 (constants.%X.patt)]
 // CHECK:STDOUT:   %X.loc4_26.1: @AnyParam.%T.loc4_17.1 (%T) = symbolic_binding X, 1 [symbolic = %X.loc4_26.1 (constants.%X)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -1714,9 +1714,9 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: generic fn @Y.WithSelf.K(@Y.%Self: %Y.type) {
 // CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc7_15.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc7_15.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc7_15.1 [symbolic = %pattern_type (constants.%pattern_type.5a5)]
-// CHECK:STDOUT:   %self.param_patt.loc7_15.2: @Y.WithSelf.K.%pattern_type (%pattern_type.5a5) = value_param_pattern [symbolic = %self.param_patt.loc7_15.2 (constants.%self.param_patt)]
-// CHECK:STDOUT:   %self.patt.loc7_15.2: @Y.WithSelf.K.%pattern_type (%pattern_type.5a5) = wrapper_binding_pattern self, %self.param_patt.loc7_15.2 [symbolic = %self.patt.loc7_15.2 (constants.%self.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc7_15.1 [symbolic = %pattern_type (constants.%pattern_type.465)]
+// CHECK:STDOUT:   %self.param_patt.loc7_15.2: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt.loc7_15.2 (constants.%self.param_patt)]
+// CHECK:STDOUT:   %self.patt.loc7_15.2: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt.loc7_15.2 [symbolic = %self.patt.loc7_15.2 (constants.%self.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type.loc7_15.1 [symbolic = %require_complete (constants.%require_complete)]
@@ -1730,7 +1730,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @AnyParam(constants.%T, constants.%X) {
 // CHECK:STDOUT:   %T.patt.loc4_17.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc4_17.1 => constants.%T
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
 // CHECK:STDOUT:   %X.patt.loc4_26.2 => constants.%X.patt
 // CHECK:STDOUT:   %X.loc4_26.1 => constants.%X
 // CHECK:STDOUT: }
@@ -1745,7 +1745,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc7_15.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5a5
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.465
 // CHECK:STDOUT:   %self.param_patt.loc7_15.2 => constants.%self.param_patt
 // CHECK:STDOUT:   %self.patt.loc7_15.2 => constants.%self.patt
 // CHECK:STDOUT: }
@@ -1761,29 +1761,29 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %GenericInterface.type.cd1: type = generic_interface_type @GenericInterface [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %GenericInterface.generic: %GenericInterface.type.cd1 = struct_value () [concrete]
-// CHECK:STDOUT:   %GenericInterface.type.4e2: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic]
-// CHECK:STDOUT:   %Self.18c: %GenericInterface.type.4e2 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %GenericInterface.type.886: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic]
+// CHECK:STDOUT:   %Self.db4: %GenericInterface.type.886 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.type: type = parameterized_class_name_type @AnyParam [concrete]
 // CHECK:STDOUT:   %AnyParam.generic: %AnyParam.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %X: %T.67d = symbolic_binding X, 1 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
-// CHECK:STDOUT:   %X.patt.9f0: %pattern_type.51d = symbolic_binding_pattern X, 1 [symbolic]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %X: %T.d9f = symbolic_binding X, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %X.patt.aca: %pattern_type.e68 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.ed9: type = pattern_type %GenericInterface.type.cd1 [concrete]
-// CHECK:STDOUT:   %X.patt.ff8: %pattern_type.ed9 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %X.patt.f32: %pattern_type.ed9 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.c70: type = class_type @AnyParam, @AnyParam(%GenericInterface.type.cd1, %GenericInterface.generic) [concrete]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.ac5: %Y.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.aa3: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.ac5) [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.74c: %Y.WithSelf.K.type.aa3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type.9ef: type = facet_access_type %Self.ac5 [symbolic]
-// CHECK:STDOUT:   %pattern_type.962: type = pattern_type %Self.as_type.9ef [symbolic]
-// CHECK:STDOUT:   %self.param_patt.c02: %pattern_type.962 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.4ab: %pattern_type.962 = wrapper_binding_pattern self, %self.param_patt.c02 [symbolic]
-// CHECK:STDOUT:   %require_complete.b96: <witness> = require_complete_type %Self.as_type.9ef [symbolic]
+// CHECK:STDOUT:   %Self.083: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.2fc: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.083) [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.e78: %Y.WithSelf.K.type.2fc = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.as_type.23b: type = facet_access_type %Self.083 [symbolic]
+// CHECK:STDOUT:   %pattern_type.465: type = pattern_type %Self.as_type.23b [symbolic]
+// CHECK:STDOUT:   %self.param_patt.2dd: %pattern_type.465 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.9f7: %pattern_type.465 = wrapper_binding_pattern self, %self.param_patt.2dd [symbolic]
+// CHECK:STDOUT:   %require_complete.409: <witness> = require_complete_type %Self.as_type.23b [symbolic]
 // CHECK:STDOUT:   %.23d: <witness> = impl_self_witness %AnyParam.c70, @Y [symbolic_self]
 // CHECK:STDOUT:   %Y.impl_witness: <witness> = impl_witness @AnyParam.as.Y.impl.%Y.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.17c: type = pattern_type %AnyParam.c70 [concrete]
@@ -1792,8 +1792,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.type: type = fn_type @AnyParam.as.Y.impl.K [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K: %AnyParam.as.Y.impl.K.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.facet: %Y.type = facet_value %AnyParam.c70, (%Y.impl_witness) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.46c: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.d50: %Y.WithSelf.K.type.46c = struct_value () [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.b28: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.abe: %Y.WithSelf.K.type.b28 = struct_value () [concrete]
 // CHECK:STDOUT:   %L.type: type = fn_type @L [concrete]
 // CHECK:STDOUT:   %L: %L.type = struct_value () [concrete]
 // CHECK:STDOUT:   %obj.patt: %pattern_type.17c = ref_binding_pattern obj [concrete]
@@ -1801,8 +1801,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %AnyParam.val: %AnyParam.c70 = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.assoc_type: type = assoc_entity_type @Y [concrete]
-// CHECK:STDOUT:   %assoc0.727: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
-// CHECK:STDOUT:   %.89b: type = fn_type_with_self_type %Y.WithSelf.K.type.46c, %Y.facet [concrete]
+// CHECK:STDOUT:   %assoc0.dd7: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
+// CHECK:STDOUT:   %.6d3: type = fn_type_with_self_type %Y.WithSelf.K.type.b28, %Y.facet [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
@@ -1823,14 +1823,14 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PackageHasParam.AnyParam: %AnyParam.type = import_ref PackageHasParam//default, AnyParam, loaded [concrete = constants.%AnyParam.generic]
 // CHECK:STDOUT:   %PackageHasParam.import_ref.8f2: <witness> = import_ref PackageHasParam//default, loc4_32, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.87c = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b3b: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.67d)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.b23 = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.efc: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.d9f)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
 // CHECK:STDOUT:   %PackageHasParam.Y: type = import_ref PackageHasParam//default, Y, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.95f: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.aa3) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.74c)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.47a32e.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.ac5]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.d81 = import_ref PackageHasParam//default, loc6_13, unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.699: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.2fc) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.e78)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.317dd1.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.083]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.744 = import_ref PackageHasParam//default, loc6_13, unloaded
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -1871,11 +1871,11 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %U.loc6_29.1: type = symbolic_binding U, 0 [symbolic = %U.loc6_29.1 (constants.%U)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericInterface.type: type = facet_type <@GenericInterface, @GenericInterface(%U.loc6_29.1)> [symbolic = %GenericInterface.type (constants.%GenericInterface.type.4e2)]
-// CHECK:STDOUT:   %Self.loc6_37.2: @GenericInterface.%GenericInterface.type (%GenericInterface.type.4e2) = symbolic_binding Self, 1 [symbolic = %Self.loc6_37.2 (constants.%Self.18c)]
+// CHECK:STDOUT:   %GenericInterface.type: type = facet_type <@GenericInterface, @GenericInterface(%U.loc6_29.1)> [symbolic = %GenericInterface.type (constants.%GenericInterface.type.886)]
+// CHECK:STDOUT:   %Self.loc6_37.2: @GenericInterface.%GenericInterface.type (%GenericInterface.type.886) = symbolic_binding Self, 1 [symbolic = %Self.loc6_37.2 (constants.%Self.db4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc6_37.1: @GenericInterface.%GenericInterface.type (%GenericInterface.type.4e2) = symbolic_binding Self, 1 [symbolic = %Self.loc6_37.2 (constants.%Self.18c)]
+// CHECK:STDOUT:     %Self.loc6_37.1: @GenericInterface.%GenericInterface.type (%GenericInterface.type.886) = symbolic_binding Self, 1 [symbolic = %Self.loc6_37.2 (constants.%Self.db4)]
 // CHECK:STDOUT:     %GenericInterface.WithSelf.decl = interface_with_self_decl @GenericInterface [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -1888,8 +1888,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "has_param.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.d81
-// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.95f
+// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.744
+// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.699
 // CHECK:STDOUT:   witness = (imports.%PackageHasParam.K)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -1913,12 +1913,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   witness = %Y.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.b3b: type, imports.%PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d)) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.9f0)]
-// CHECK:STDOUT:   %X: @AnyParam.%T (%T.67d) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
+// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.efc: type, imports.%PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f)) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.aca)]
+// CHECK:STDOUT:   %X: @AnyParam.%T (%T.d9f) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -1926,19 +1926,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%PackageHasParam.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.87c
+// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.b23
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.47a32e.2: %Y.type) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.ac5)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.9ef)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.962)]
-// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.c02)]
-// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.4ab)]
+// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.317dd1.2: %Y.type) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.083)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.23b)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.465)]
+// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.2dd)]
+// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.9f7)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.b96)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.409)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -1969,8 +1969,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %obj.ref: ref %AnyParam.c70 = name_ref obj, %obj
 // CHECK:STDOUT:   %PackageHasParam.ref.loc14: <namespace> = name_ref PackageHasParam, imports.%PackageHasParam [concrete = imports.%PackageHasParam]
 // CHECK:STDOUT:   %Y.ref: type = name_ref Y, imports.%PackageHasParam.Y [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.95f [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %impl.elem0: %.89b = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.699 [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %impl.elem0: %.6d3 = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %obj.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc14: %AnyParam.c70 = acquire_value %obj.ref
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.call: init %empty_tuple.type = call %bound_method(%.loc14)
@@ -1986,46 +1986,46 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %U.loc6_29.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericInterface.WithSelf(constants.%U, constants.%Self.18c) {}
+// CHECK:STDOUT: specific @GenericInterface.WithSelf(constants.%U, constants.%Self.db4) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AnyParam(constants.%T.67d, constants.%X) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.9f0
+// CHECK:STDOUT: specific @AnyParam(constants.%T.d9f, constants.%X) {
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.aca
 // CHECK:STDOUT:   %X => constants.%X
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AnyParam(constants.%GenericInterface.type.cd1, constants.%GenericInterface.generic) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
 // CHECK:STDOUT:   %T => constants.%GenericInterface.type.cd1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ed9
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.ff8
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.f32
 // CHECK:STDOUT:   %X => constants.%GenericInterface.generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.ac5) {
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.083) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.aa3
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.74c
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.2fc
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.e78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.ac5) {
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.9ef
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.962
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.c02
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.4ab
+// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.083) {
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.23b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.465
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.2dd
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.9f7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf(constants.%Y.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Y.facet
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.46c
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.d50
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.b28
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.abe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Y.facet) {
@@ -2047,20 +2047,20 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %AnyParam.generic: %AnyParam.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %X: %T.67d = symbolic_binding X, 1 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
-// CHECK:STDOUT:   %X.patt.9f0: %pattern_type.51d = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %X: %T.d9f = symbolic_binding X, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %X.patt.aca: %pattern_type.e68 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %GenericInterface.type.cd1: type = generic_interface_type @GenericInterface [concrete]
 // CHECK:STDOUT:   %GenericInterface.generic: %GenericInterface.type.cd1 = struct_value () [concrete]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %GenericInterface.type.4e2: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic]
+// CHECK:STDOUT:   %GenericInterface.type.886: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
-// CHECK:STDOUT:   %Self.b14: %GenericInterface.type.4e2 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.db4: %GenericInterface.type.886 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.ed9: type = pattern_type %GenericInterface.type.cd1 [concrete]
-// CHECK:STDOUT:   %X.patt.ff8: %pattern_type.ed9 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %X.patt.f32: %pattern_type.ed9 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.c70: type = class_type @AnyParam, @AnyParam(%GenericInterface.type.cd1, %GenericInterface.generic) [concrete]
 // CHECK:STDOUT:   %pattern_type.17c: type = pattern_type %AnyParam.c70 [concrete]
 // CHECK:STDOUT:   %obj.patt: %pattern_type.17c = ref_binding_pattern obj [concrete]
@@ -2068,21 +2068,21 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %AnyParam.val: %AnyParam.c70 = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.ac5: %Y.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.aa3: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.ac5) [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.74c: %Y.WithSelf.K.type.aa3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type.9ef: type = facet_access_type %Self.ac5 [symbolic]
-// CHECK:STDOUT:   %pattern_type.962: type = pattern_type %Self.as_type.9ef [symbolic]
-// CHECK:STDOUT:   %self.param_patt.c02: %pattern_type.962 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.4ab: %pattern_type.962 = wrapper_binding_pattern self, %self.param_patt.c02 [symbolic]
-// CHECK:STDOUT:   %require_complete.b96: <witness> = require_complete_type %Self.as_type.9ef [symbolic]
+// CHECK:STDOUT:   %Self.083: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.2fc: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.083) [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.e78: %Y.WithSelf.K.type.2fc = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.as_type.23b: type = facet_access_type %Self.083 [symbolic]
+// CHECK:STDOUT:   %pattern_type.465: type = pattern_type %Self.as_type.23b [symbolic]
+// CHECK:STDOUT:   %self.param_patt.2dd: %pattern_type.465 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.9f7: %pattern_type.465 = wrapper_binding_pattern self, %self.param_patt.2dd [symbolic]
+// CHECK:STDOUT:   %require_complete.409: <witness> = require_complete_type %Self.as_type.23b [symbolic]
 // CHECK:STDOUT:   %Y.assoc_type: type = assoc_entity_type @Y [concrete]
-// CHECK:STDOUT:   %assoc0.727: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
+// CHECK:STDOUT:   %assoc0.dd7: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
 // CHECK:STDOUT:   %Y.impl_witness: <witness> = impl_witness imports.%Y.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Y.facet: %Y.type = facet_value %AnyParam.c70, (%Y.impl_witness) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.470: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.492: %Y.WithSelf.K.type.470 = struct_value () [concrete]
-// CHECK:STDOUT:   %.302: type = fn_type_with_self_type %Y.WithSelf.K.type.470, %Y.facet [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.b28: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.abe: %Y.WithSelf.K.type.b28 = struct_value () [concrete]
+// CHECK:STDOUT:   %.6d3: type = fn_type_with_self_type %Y.WithSelf.K.type.b28, %Y.facet [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.type: type = fn_type @AnyParam.as.Y.impl.K [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K: %AnyParam.as.Y.impl.K.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
@@ -2109,22 +2109,22 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PackageHasParam.AnyParam: %AnyParam.type = import_ref PackageHasParam//default, AnyParam, loaded [concrete = constants.%AnyParam.generic]
 // CHECK:STDOUT:   %PackageHasParam.import_ref.8f2: <witness> = import_ref PackageHasParam//default, loc4_32, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.87c = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b3b: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.67d)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.b23 = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.efc: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.d9f)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
 // CHECK:STDOUT:   %PackageGenericInterface.GenericInterface: %GenericInterface.type.cd1 = import_ref PackageGenericInterface//default, GenericInterface, loaded [concrete = constants.%GenericInterface.generic]
-// CHECK:STDOUT:   %PackageGenericInterface.import_ref.ade = import_ref PackageGenericInterface//default, loc6_37, unloaded
-// CHECK:STDOUT:   %PackageGenericInterface.import_ref.b3bc94.2: type = import_ref PackageGenericInterface//default, loc6_29, loaded [symbolic = @GenericInterface.%U (constants.%U)]
+// CHECK:STDOUT:   %PackageGenericInterface.import_ref.9ef = import_ref PackageGenericInterface//default, loc6_37, unloaded
+// CHECK:STDOUT:   %PackageGenericInterface.import_ref.efcd44.2: type = import_ref PackageGenericInterface//default, loc6_29, loaded [symbolic = @GenericInterface.%U (constants.%U)]
 // CHECK:STDOUT:   %PackageHasParam.Y: type = import_ref PackageHasParam//default, Y, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.95f: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.aa3) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.74c)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.47a32e.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.ac5]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.d81 = import_ref PackageHasParam//default, loc6_13, unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.699: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.2fc) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.e78)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.317dd1.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.083]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.744 = import_ref PackageHasParam//default, loc6_13, unloaded
 // CHECK:STDOUT:   %PackageGenericInterface.import_ref.e14: <witness> = import_ref PackageGenericInterface//default, loc8_70, loaded [concrete = constants.%Y.impl_witness]
 // CHECK:STDOUT:   %PackageGenericInterface.import_ref.c4b: type = import_ref PackageGenericInterface//default, loc8_47, loaded [concrete = constants.%AnyParam.c70]
 // CHECK:STDOUT:   %PackageGenericInterface.import_ref.482: type = import_ref PackageGenericInterface//default, loc8_67, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageGenericInterface.import_ref.49f: %AnyParam.as.Y.impl.K.type = import_ref PackageGenericInterface//default, loc9_21, loaded [concrete = constants.%AnyParam.as.Y.impl.K]
-// CHECK:STDOUT:   %Y.impl_witness_table = impl_witness_table (%PackageGenericInterface.import_ref.49f), @AnyParam.as.Y.impl [concrete]
+// CHECK:STDOUT:   %PackageGenericInterface.import_ref.457: %AnyParam.as.Y.impl.K.type = import_ref PackageGenericInterface//default, loc9_21, loaded [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %Y.impl_witness_table = impl_witness_table (%PackageGenericInterface.import_ref.457), @AnyParam.as.Y.impl [concrete]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -2143,17 +2143,17 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %M.decl: %M.type = fn_decl @M [concrete = constants.%M] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic interface @GenericInterface(imports.%PackageGenericInterface.import_ref.b3bc94.2: type) [from "has_generic_interface.carbon"] {
+// CHECK:STDOUT: generic interface @GenericInterface(imports.%PackageGenericInterface.import_ref.efcd44.2: type) [from "has_generic_interface.carbon"] {
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt (constants.%U.patt)]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic = %U (constants.%U)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericInterface.type: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic = %GenericInterface.type (constants.%GenericInterface.type.4e2)]
-// CHECK:STDOUT:   %Self: @GenericInterface.%GenericInterface.type (%GenericInterface.type.4e2) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.b14)]
+// CHECK:STDOUT:   %GenericInterface.type: type = facet_type <@GenericInterface, @GenericInterface(%U)> [symbolic = %GenericInterface.type (constants.%GenericInterface.type.886)]
+// CHECK:STDOUT:   %Self: @GenericInterface.%GenericInterface.type (%GenericInterface.type.886) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.db4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageGenericInterface.import_ref.ade
+// CHECK:STDOUT:     .Self = imports.%PackageGenericInterface.import_ref.9ef
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -2162,8 +2162,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "has_param.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.d81
-// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.95f
+// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.744
+// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.699
 // CHECK:STDOUT:   witness = (imports.%PackageHasParam.K)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -2174,12 +2174,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   witness = imports.%PackageGenericInterface.import_ref.e14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.b3b: type, imports.%PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d)) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.9f0)]
-// CHECK:STDOUT:   %X: @AnyParam.%T (%T.67d) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
+// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.efc: type, imports.%PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f)) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.aca)]
+// CHECK:STDOUT:   %X: @AnyParam.%T (%T.d9f) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -2187,7 +2187,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%PackageHasParam.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.87c
+// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.b23
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2213,23 +2213,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %obj.ref: ref %AnyParam.c70 = name_ref obj, %obj
 // CHECK:STDOUT:   %PackageHasParam.ref.loc10: <namespace> = name_ref PackageHasParam, imports.%PackageHasParam [concrete = imports.%PackageHasParam]
 // CHECK:STDOUT:   %Y.ref: type = name_ref Y, imports.%PackageHasParam.Y [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.95f [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %impl.elem0: %.302 = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.699 [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %impl.elem0: %.6d3 = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %obj.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc10: %AnyParam.c70 = acquire_value %obj.ref
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.call: init %empty_tuple.type = call %bound_method(%.loc10)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.47a32e.2: %Y.type) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.ac5)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.9ef)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.962)]
-// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.c02)]
-// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.4ab)]
+// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.317dd1.2: %Y.type) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.083)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.23b)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.465)]
+// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.2dd)]
+// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.9f7)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.b96)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.409)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -2240,11 +2240,11 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.2(%self.param: ref %AnyParam.c70) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AnyParam(constants.%T.67d, constants.%X) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.9f0
+// CHECK:STDOUT: specific @AnyParam(constants.%T.d9f, constants.%X) {
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.aca
 // CHECK:STDOUT:   %X => constants.%X
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2253,38 +2253,38 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %U => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericInterface.WithSelf(constants.%U, constants.%Self.b14) {}
+// CHECK:STDOUT: specific @GenericInterface.WithSelf(constants.%U, constants.%Self.db4) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AnyParam(constants.%GenericInterface.type.cd1, constants.%GenericInterface.generic) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
 // CHECK:STDOUT:   %T => constants.%GenericInterface.type.cd1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ed9
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.ff8
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.f32
 // CHECK:STDOUT:   %X => constants.%GenericInterface.generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.ac5) {
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.083) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.aa3
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.74c
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.2fc
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.e78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.ac5) {
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.9ef
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.962
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.c02
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.4ab
+// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.083) {
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.23b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.465
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.2dd
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.9f7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf(constants.%Y.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Y.facet
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.470
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.492
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.b28
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.abe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- has_generic_class.carbon = $has_generic_class
@@ -2303,23 +2303,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %AnyParam.type: type = parameterized_class_name_type @AnyParam [concrete]
 // CHECK:STDOUT:   %AnyParam.generic: %AnyParam.type = struct_value () [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %X: %T.67d = symbolic_binding X, 1 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
-// CHECK:STDOUT:   %X.patt.9f0: %pattern_type.51d = symbolic_binding_pattern X, 1 [symbolic]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %X: %T.d9f = symbolic_binding X, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %X.patt.aca: %pattern_type.e68 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e92: type = pattern_type %GenericClass.type [concrete]
-// CHECK:STDOUT:   %X.patt.739: %pattern_type.e92 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %X.patt.3bc: %pattern_type.e92 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.a54: type = class_type @AnyParam, @AnyParam(%GenericClass.type, %GenericClass.generic) [concrete]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.ac5: %Y.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.aa3: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.ac5) [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.74c: %Y.WithSelf.K.type.aa3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type.9ef: type = facet_access_type %Self.ac5 [symbolic]
-// CHECK:STDOUT:   %pattern_type.962: type = pattern_type %Self.as_type.9ef [symbolic]
-// CHECK:STDOUT:   %self.param_patt.c02: %pattern_type.962 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.4ab: %pattern_type.962 = wrapper_binding_pattern self, %self.param_patt.c02 [symbolic]
-// CHECK:STDOUT:   %require_complete.b96: <witness> = require_complete_type %Self.as_type.9ef [symbolic]
+// CHECK:STDOUT:   %Self.083: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.2fc: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.083) [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.e78: %Y.WithSelf.K.type.2fc = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.as_type.23b: type = facet_access_type %Self.083 [symbolic]
+// CHECK:STDOUT:   %pattern_type.465: type = pattern_type %Self.as_type.23b [symbolic]
+// CHECK:STDOUT:   %self.param_patt.2dd: %pattern_type.465 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.9f7: %pattern_type.465 = wrapper_binding_pattern self, %self.param_patt.2dd [symbolic]
+// CHECK:STDOUT:   %require_complete.409: <witness> = require_complete_type %Self.as_type.23b [symbolic]
 // CHECK:STDOUT:   %.977: <witness> = impl_self_witness %AnyParam.a54, @Y [symbolic_self]
 // CHECK:STDOUT:   %Y.impl_witness: <witness> = impl_witness @AnyParam.as.Y.impl.%Y.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.5e9: type = pattern_type %AnyParam.a54 [concrete]
@@ -2328,8 +2328,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.type: type = fn_type @AnyParam.as.Y.impl.K [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K: %AnyParam.as.Y.impl.K.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.facet: %Y.type = facet_value %AnyParam.a54, (%Y.impl_witness) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.30a: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.4f7: %Y.WithSelf.K.type.30a = struct_value () [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.30f: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.8e7: %Y.WithSelf.K.type.30f = struct_value () [concrete]
 // CHECK:STDOUT:   %L.type: type = fn_type @L [concrete]
 // CHECK:STDOUT:   %L: %L.type = struct_value () [concrete]
 // CHECK:STDOUT:   %obj.patt: %pattern_type.5e9 = ref_binding_pattern obj [concrete]
@@ -2337,8 +2337,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %AnyParam.val: %AnyParam.a54 = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.assoc_type: type = assoc_entity_type @Y [concrete]
-// CHECK:STDOUT:   %assoc0.727: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
-// CHECK:STDOUT:   %.221: type = fn_type_with_self_type %Y.WithSelf.K.type.30a, %Y.facet [concrete]
+// CHECK:STDOUT:   %assoc0.dd7: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
+// CHECK:STDOUT:   %.4ec: type = fn_type_with_self_type %Y.WithSelf.K.type.30f, %Y.facet [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
@@ -2359,14 +2359,14 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PackageHasParam.AnyParam: %AnyParam.type = import_ref PackageHasParam//default, AnyParam, loaded [concrete = constants.%AnyParam.generic]
 // CHECK:STDOUT:   %PackageHasParam.import_ref.8f2: <witness> = import_ref PackageHasParam//default, loc4_32, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.87c = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b3b: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.67d)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.b23 = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.efc: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.d9f)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
 // CHECK:STDOUT:   %PackageHasParam.Y: type = import_ref PackageHasParam//default, Y, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.95f: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.aa3) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.74c)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.47a32e.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.ac5]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.d81 = import_ref PackageHasParam//default, loc6_13, unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.699: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.2fc) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.e78)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.317dd1.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.083]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.744 = import_ref PackageHasParam//default, loc6_13, unloaded
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -2404,8 +2404,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "has_param.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.d81
-// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.95f
+// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.744
+// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.699
 // CHECK:STDOUT:   witness = (imports.%PackageHasParam.K)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -2444,12 +2444,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.b3b: type, imports.%PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d)) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.9f0)]
-// CHECK:STDOUT:   %X: @AnyParam.%T (%T.67d) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
+// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.efc: type, imports.%PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f)) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.aca)]
+// CHECK:STDOUT:   %X: @AnyParam.%T (%T.d9f) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -2457,19 +2457,19 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%PackageHasParam.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.87c
+// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.b23
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.47a32e.2: %Y.type) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.ac5)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.9ef)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.962)]
-// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.c02)]
-// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.4ab)]
+// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.317dd1.2: %Y.type) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.083)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.23b)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.465)]
+// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.2dd)]
+// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.9f7)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.b96)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.409)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -2500,8 +2500,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %obj.ref: ref %AnyParam.a54 = name_ref obj, %obj
 // CHECK:STDOUT:   %PackageHasParam.ref.loc14: <namespace> = name_ref PackageHasParam, imports.%PackageHasParam [concrete = imports.%PackageHasParam]
 // CHECK:STDOUT:   %Y.ref: type = name_ref Y, imports.%PackageHasParam.Y [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.95f [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %impl.elem0: %.221 = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.699 [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %impl.elem0: %.4ec = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %obj.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc14: %AnyParam.a54 = acquire_value %obj.ref
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.call: init %empty_tuple.type = call %bound_method(%.loc14)
@@ -2517,44 +2517,44 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %U.loc6_21.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AnyParam(constants.%T.67d, constants.%X) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.9f0
+// CHECK:STDOUT: specific @AnyParam(constants.%T.d9f, constants.%X) {
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.aca
 // CHECK:STDOUT:   %X => constants.%X
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AnyParam(constants.%GenericClass.type, constants.%GenericClass.generic) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
 // CHECK:STDOUT:   %T => constants.%GenericClass.type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e92
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.739
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.3bc
 // CHECK:STDOUT:   %X => constants.%GenericClass.generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.ac5) {
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.083) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.aa3
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.74c
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.2fc
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.e78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.ac5) {
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.9ef
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.962
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.c02
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.4ab
+// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.083) {
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.23b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.465
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.2dd
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.9f7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf(constants.%Y.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Y.facet
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.30a
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.4f7
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.30f
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.8e7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Y.facet) {
@@ -2576,18 +2576,18 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %AnyParam.generic: %AnyParam.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %X: %T.67d = symbolic_binding X, 1 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T.67d [symbolic]
-// CHECK:STDOUT:   %X.patt.9f0: %pattern_type.51d = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %X: %T.d9f = symbolic_binding X, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %X.patt.aca: %pattern_type.e68 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %GenericClass.type: type = parameterized_class_name_type @GenericClass [concrete]
 // CHECK:STDOUT:   %GenericClass.generic: %GenericClass.type = struct_value () [concrete]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e92: type = pattern_type %GenericClass.type [concrete]
-// CHECK:STDOUT:   %X.patt.739: %pattern_type.e92 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %X.patt.3bc: %pattern_type.e92 = symbolic_binding_pattern X, 1 [symbolic]
 // CHECK:STDOUT:   %AnyParam.a54: type = class_type @AnyParam, @AnyParam(%GenericClass.type, %GenericClass.generic) [concrete]
 // CHECK:STDOUT:   %pattern_type.5e9: type = pattern_type %AnyParam.a54 [concrete]
 // CHECK:STDOUT:   %obj.patt: %pattern_type.5e9 = ref_binding_pattern obj [concrete]
@@ -2595,21 +2595,21 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %AnyParam.val: %AnyParam.a54 = struct_value () [concrete]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.ac5: %Y.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.aa3: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.ac5) [symbolic]
-// CHECK:STDOUT:   %Y.WithSelf.K.74c: %Y.WithSelf.K.type.aa3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type.9ef: type = facet_access_type %Self.ac5 [symbolic]
-// CHECK:STDOUT:   %pattern_type.962: type = pattern_type %Self.as_type.9ef [symbolic]
-// CHECK:STDOUT:   %self.param_patt.c02: %pattern_type.962 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.4ab: %pattern_type.962 = wrapper_binding_pattern self, %self.param_patt.c02 [symbolic]
-// CHECK:STDOUT:   %require_complete.b96: <witness> = require_complete_type %Self.as_type.9ef [symbolic]
+// CHECK:STDOUT:   %Self.083: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.2fc: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Self.083) [symbolic]
+// CHECK:STDOUT:   %Y.WithSelf.K.e78: %Y.WithSelf.K.type.2fc = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.as_type.23b: type = facet_access_type %Self.083 [symbolic]
+// CHECK:STDOUT:   %pattern_type.465: type = pattern_type %Self.as_type.23b [symbolic]
+// CHECK:STDOUT:   %self.param_patt.2dd: %pattern_type.465 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.9f7: %pattern_type.465 = wrapper_binding_pattern self, %self.param_patt.2dd [symbolic]
+// CHECK:STDOUT:   %require_complete.409: <witness> = require_complete_type %Self.as_type.23b [symbolic]
 // CHECK:STDOUT:   %Y.assoc_type: type = assoc_entity_type @Y [concrete]
-// CHECK:STDOUT:   %assoc0.727: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
+// CHECK:STDOUT:   %assoc0.dd7: %Y.assoc_type = assoc_entity element0, imports.%PackageHasParam.K [concrete]
 // CHECK:STDOUT:   %Y.impl_witness: <witness> = impl_witness imports.%Y.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Y.facet: %Y.type = facet_value %AnyParam.a54, (%Y.impl_witness) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.type.d3d: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
-// CHECK:STDOUT:   %Y.WithSelf.K.d20: %Y.WithSelf.K.type.d3d = struct_value () [concrete]
-// CHECK:STDOUT:   %.f42: type = fn_type_with_self_type %Y.WithSelf.K.type.d3d, %Y.facet [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.type.30f: type = fn_type @Y.WithSelf.K, @Y.WithSelf(%Y.facet) [concrete]
+// CHECK:STDOUT:   %Y.WithSelf.K.8e7: %Y.WithSelf.K.type.30f = struct_value () [concrete]
+// CHECK:STDOUT:   %.4ec: type = fn_type_with_self_type %Y.WithSelf.K.type.30f, %Y.facet [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.type: type = fn_type @AnyParam.as.Y.impl.K [concrete]
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K: %AnyParam.as.Y.impl.K.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
@@ -2636,23 +2636,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %PackageHasParam.AnyParam: %AnyParam.type = import_ref PackageHasParam//default, AnyParam, loaded [concrete = constants.%AnyParam.generic]
 // CHECK:STDOUT:   %PackageHasParam.import_ref.8f2: <witness> = import_ref PackageHasParam//default, loc4_32, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.87c = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b3b: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.67d)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.b23 = import_ref PackageHasParam//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.efc: type = import_ref PackageHasParam//default, loc4_17, loaded [symbolic = @AnyParam.%T (constants.%T.d9f)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f) = import_ref PackageHasParam//default, loc4_26, loaded [symbolic = @AnyParam.%X (constants.%X)]
 // CHECK:STDOUT:   %PackageGenericClass.GenericClass: %GenericClass.type = import_ref PackageGenericClass//default, GenericClass, loaded [concrete = constants.%GenericClass.generic]
 // CHECK:STDOUT:   %PackageGenericClass.import_ref.8f2: <witness> = import_ref PackageGenericClass//default, loc6_30, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %PackageGenericClass.import_ref.0cd = import_ref PackageGenericClass//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %PackageGenericClass.import_ref.b3b: type = import_ref PackageGenericClass//default, loc6_21, loaded [symbolic = @GenericClass.%U (constants.%U)]
+// CHECK:STDOUT:   %PackageGenericClass.import_ref.bb1 = import_ref PackageGenericClass//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %PackageGenericClass.import_ref.efc: type = import_ref PackageGenericClass//default, loc6_21, loaded [symbolic = @GenericClass.%U (constants.%U)]
 // CHECK:STDOUT:   %PackageHasParam.Y: type = import_ref PackageHasParam//default, Y, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.95f: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.aa3) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.74c)]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.47a32e.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.ac5]
-// CHECK:STDOUT:   %PackageHasParam.import_ref.d81 = import_ref PackageHasParam//default, loc6_13, unloaded
+// CHECK:STDOUT:   %PackageHasParam.import_ref.699: %Y.assoc_type = import_ref PackageHasParam//default, loc7_21, loaded [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %PackageHasParam.K: @Y.WithSelf.%Y.WithSelf.K.type (%Y.WithSelf.K.type.2fc) = import_ref PackageHasParam//default, K, loaded [symbolic = @Y.WithSelf.%Y.WithSelf.K (constants.%Y.WithSelf.K.e78)]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.317dd1.2: %Y.type = import_ref PackageHasParam//default, loc6_13, loaded [symbolic = constants.%Self.083]
+// CHECK:STDOUT:   %PackageHasParam.import_ref.744 = import_ref PackageHasParam//default, loc6_13, unloaded
 // CHECK:STDOUT:   %PackageGenericClass.import_ref.038: <witness> = import_ref PackageGenericClass//default, loc8_66, loaded [concrete = constants.%Y.impl_witness]
 // CHECK:STDOUT:   %PackageGenericClass.import_ref.53d: type = import_ref PackageGenericClass//default, loc8_43, loaded [concrete = constants.%AnyParam.a54]
 // CHECK:STDOUT:   %PackageGenericClass.import_ref.482: type = import_ref PackageGenericClass//default, loc8_63, loaded [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %PackageGenericClass.import_ref.64c: %AnyParam.as.Y.impl.K.type = import_ref PackageGenericClass//default, loc9_21, loaded [concrete = constants.%AnyParam.as.Y.impl.K]
-// CHECK:STDOUT:   %Y.impl_witness_table = impl_witness_table (%PackageGenericClass.import_ref.64c), @AnyParam.as.Y.impl [concrete]
+// CHECK:STDOUT:   %PackageGenericClass.import_ref.d6f: %AnyParam.as.Y.impl.K.type = import_ref PackageGenericClass//default, loc9_21, loaded [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %Y.impl_witness_table = impl_witness_table (%PackageGenericClass.import_ref.d6f), @AnyParam.as.Y.impl [concrete]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -2673,8 +2673,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "has_param.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.d81
-// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.95f
+// CHECK:STDOUT:   .Self = imports.%PackageHasParam.import_ref.744
+// CHECK:STDOUT:   .K = imports.%PackageHasParam.import_ref.699
 // CHECK:STDOUT:   witness = (imports.%PackageHasParam.K)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -2685,12 +2685,12 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   witness = imports.%PackageGenericClass.import_ref.038
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.b3b: type, imports.%PackageHasParam.import_ref.b427: @AnyParam.%T (%T.67d)) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.9f0)]
-// CHECK:STDOUT:   %X: @AnyParam.%T (%T.67d) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
+// CHECK:STDOUT: generic class @AnyParam(imports.%PackageHasParam.import_ref.efc: type, imports.%PackageHasParam.import_ref.a0a: @AnyParam.%T (%T.d9f)) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %X.patt: @AnyParam.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern X, 1 [symbolic = %X.patt (constants.%X.patt.aca)]
+// CHECK:STDOUT:   %X: @AnyParam.%T (%T.d9f) = symbolic_binding X, 1 [symbolic = %X (constants.%X)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -2698,11 +2698,11 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%PackageHasParam.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.87c
+// CHECK:STDOUT:     .Self = imports.%PackageHasParam.import_ref.b23
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @GenericClass(imports.%PackageGenericClass.import_ref.b3b: type) [from "has_generic_class.carbon"] {
+// CHECK:STDOUT: generic class @GenericClass(imports.%PackageGenericClass.import_ref.efc: type) [from "has_generic_class.carbon"] {
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt (constants.%U.patt)]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic = %U (constants.%U)]
 // CHECK:STDOUT:
@@ -2712,7 +2712,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%PackageGenericClass.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%PackageGenericClass.import_ref.0cd
+// CHECK:STDOUT:     .Self = imports.%PackageGenericClass.import_ref.bb1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2738,23 +2738,23 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %obj.ref: ref %AnyParam.a54 = name_ref obj, %obj
 // CHECK:STDOUT:   %PackageHasParam.ref.loc9: <namespace> = name_ref PackageHasParam, imports.%PackageHasParam [concrete = imports.%PackageHasParam]
 // CHECK:STDOUT:   %Y.ref: type = name_ref Y, imports.%PackageHasParam.Y [concrete = constants.%Y.type]
-// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.95f [concrete = constants.%assoc0.727]
-// CHECK:STDOUT:   %impl.elem0: %.f42 = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
+// CHECK:STDOUT:   %K.ref: %Y.assoc_type = name_ref K, imports.%PackageHasParam.import_ref.699 [concrete = constants.%assoc0.dd7]
+// CHECK:STDOUT:   %impl.elem0: %.4ec = impl_witness_access constants.%Y.impl_witness, element0 [concrete = constants.%AnyParam.as.Y.impl.K]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %obj.ref, %impl.elem0
 // CHECK:STDOUT:   %.loc9: %AnyParam.a54 = acquire_value %obj.ref
 // CHECK:STDOUT:   %AnyParam.as.Y.impl.K.call: init %empty_tuple.type = call %bound_method(%.loc9)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.47a32e.2: %Y.type) [from "has_param.carbon"] {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.ac5)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.9ef)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.962)]
-// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.c02)]
-// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.962) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.4ab)]
+// CHECK:STDOUT: generic fn @Y.WithSelf.K(imports.%PackageHasParam.import_ref.317dd1.2: %Y.type) [from "has_param.carbon"] {
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.083)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.23b)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.465)]
+// CHECK:STDOUT:   %self.param_patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.2dd)]
+// CHECK:STDOUT:   %self.patt: @Y.WithSelf.K.%pattern_type (%pattern_type.465) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.9f7)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.b96)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type [symbolic = %require_complete (constants.%require_complete.409)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -2765,11 +2765,11 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.2(%self.param: ref %AnyParam.a54) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AnyParam(constants.%T.67d, constants.%X) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.9f0
+// CHECK:STDOUT: specific @AnyParam(constants.%T.d9f, constants.%X) {
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.aca
 // CHECK:STDOUT:   %X => constants.%X
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2779,35 +2779,35 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AnyParam(constants.%GenericClass.type, constants.%GenericClass.generic) {
-// CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt => constants.%T.patt.f66
 // CHECK:STDOUT:   %T => constants.%GenericClass.type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e92
-// CHECK:STDOUT:   %X.patt => constants.%X.patt.739
+// CHECK:STDOUT:   %X.patt => constants.%X.patt.3bc
 // CHECK:STDOUT:   %X => constants.%GenericClass.generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.ac5) {
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.083) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.aa3
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.74c
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.2fc
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.e78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.ac5) {
-// CHECK:STDOUT:   %Self => constants.%Self.ac5
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.9ef
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.962
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.c02
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.4ab
+// CHECK:STDOUT: specific @Y.WithSelf.K(constants.%Self.083) {
+// CHECK:STDOUT:   %Self => constants.%Self.083
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.23b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.465
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.2dd
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.9f7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf(constants.%Y.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Y.facet
-// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.d3d
-// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.d20
+// CHECK:STDOUT:   %Y.WithSelf.K.type => constants.%Y.WithSelf.K.type.30f
+// CHECK:STDOUT:   %Y.WithSelf.K => constants.%Y.WithSelf.K.8e7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- has_extra_interfaces.carbon = $has_extra_interfaces
@@ -2815,38 +2815,38 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Extra1.type: type = facet_type <@Extra1> [concrete]
-// CHECK:STDOUT:   %Self.a1b: %Extra1.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.3bd: %Extra1.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra2.type: type = facet_type <@Extra2> [concrete]
-// CHECK:STDOUT:   %Self.88f: %Extra2.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.f5d: %Extra2.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra3.type: type = facet_type <@Extra3> [concrete]
-// CHECK:STDOUT:   %Self.b63: %Extra3.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.41c: %Extra3.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra4.type: type = facet_type <@Extra4> [concrete]
-// CHECK:STDOUT:   %Self.114: %Extra4.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.611: %Extra4.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra5.type: type = facet_type <@Extra5> [concrete]
-// CHECK:STDOUT:   %Self.275: %Extra5.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.570: %Extra5.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra6.type: type = facet_type <@Extra6> [concrete]
-// CHECK:STDOUT:   %Self.64a: %Extra6.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.9ac: %Extra6.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra7.type: type = facet_type <@Extra7> [concrete]
-// CHECK:STDOUT:   %Self.07f: %Extra7.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.90c: %Extra7.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra8.type: type = facet_type <@Extra8> [concrete]
-// CHECK:STDOUT:   %Self.cd3: %Extra8.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.5b7: %Extra8.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
-// CHECK:STDOUT:   %C.7e2: type = class_type @C, @C(%T) [symbolic]
+// CHECK:STDOUT:   %C.3ff: type = class_type @C, @C(%T) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.125: %I.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.125 [symbolic]
-// CHECK:STDOUT:   %pattern_type.b24: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.37d: %pattern_type.b24 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.6b3: %pattern_type.b24 = wrapper_binding_pattern self, %self.param_patt.37d [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.type.368: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.125) [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.cbb: %I.WithSelf.F.type.368 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.fe3: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.fe3 [symbolic]
+// CHECK:STDOUT:   %pattern_type.026: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.c79: %pattern_type.026 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.f0e: %pattern_type.026 = wrapper_binding_pattern self, %self.param_patt.c79 [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.type.442: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.fe3) [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.16f: %I.WithSelf.F.type.442 = struct_value () [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
 // CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %tuple.type.cb1: type = tuple_type (type, type, type, type, type, type, type, type) [concrete]
@@ -2861,8 +2861,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %C.as.I.impl.F.type: type = fn_type @C.as.I.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.I.impl.F: %C.as.I.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %I.facet: %I.type = facet_value %C.594, (%I.impl_witness) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.c8c: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.f2c: %I.WithSelf.F.type.c8c = struct_value () [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.2e2: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.49c: %I.WithSelf.F.type.2e2 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2924,7 +2924,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra1 {
-// CHECK:STDOUT:   %Self: %Extra1.type = symbolic_binding Self, 0 [symbolic = constants.%Self.a1b]
+// CHECK:STDOUT:   %Self: %Extra1.type = symbolic_binding Self, 0 [symbolic = constants.%Self.3bd]
 // CHECK:STDOUT:   %Extra1.WithSelf.decl = interface_with_self_decl @Extra1 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2935,7 +2935,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra2 {
-// CHECK:STDOUT:   %Self: %Extra2.type = symbolic_binding Self, 0 [symbolic = constants.%Self.88f]
+// CHECK:STDOUT:   %Self: %Extra2.type = symbolic_binding Self, 0 [symbolic = constants.%Self.f5d]
 // CHECK:STDOUT:   %Extra2.WithSelf.decl = interface_with_self_decl @Extra2 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2946,7 +2946,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra3 {
-// CHECK:STDOUT:   %Self: %Extra3.type = symbolic_binding Self, 0 [symbolic = constants.%Self.b63]
+// CHECK:STDOUT:   %Self: %Extra3.type = symbolic_binding Self, 0 [symbolic = constants.%Self.41c]
 // CHECK:STDOUT:   %Extra3.WithSelf.decl = interface_with_self_decl @Extra3 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2957,7 +2957,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra4 {
-// CHECK:STDOUT:   %Self: %Extra4.type = symbolic_binding Self, 0 [symbolic = constants.%Self.114]
+// CHECK:STDOUT:   %Self: %Extra4.type = symbolic_binding Self, 0 [symbolic = constants.%Self.611]
 // CHECK:STDOUT:   %Extra4.WithSelf.decl = interface_with_self_decl @Extra4 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2968,7 +2968,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra5 {
-// CHECK:STDOUT:   %Self: %Extra5.type = symbolic_binding Self, 0 [symbolic = constants.%Self.275]
+// CHECK:STDOUT:   %Self: %Extra5.type = symbolic_binding Self, 0 [symbolic = constants.%Self.570]
 // CHECK:STDOUT:   %Extra5.WithSelf.decl = interface_with_self_decl @Extra5 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2979,7 +2979,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra6 {
-// CHECK:STDOUT:   %Self: %Extra6.type = symbolic_binding Self, 0 [symbolic = constants.%Self.64a]
+// CHECK:STDOUT:   %Self: %Extra6.type = symbolic_binding Self, 0 [symbolic = constants.%Self.9ac]
 // CHECK:STDOUT:   %Extra6.WithSelf.decl = interface_with_self_decl @Extra6 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -2990,7 +2990,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra7 {
-// CHECK:STDOUT:   %Self: %Extra7.type = symbolic_binding Self, 0 [symbolic = constants.%Self.07f]
+// CHECK:STDOUT:   %Self: %Extra7.type = symbolic_binding Self, 0 [symbolic = constants.%Self.90c]
 // CHECK:STDOUT:   %Extra7.WithSelf.decl = interface_with_self_decl @Extra7 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -3001,7 +3001,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra8 {
-// CHECK:STDOUT:   %Self: %Extra8.type = symbolic_binding Self, 0 [symbolic = constants.%Self.cd3]
+// CHECK:STDOUT:   %Self: %Extra8.type = symbolic_binding Self, 0 [symbolic = constants.%Self.5b7]
 // CHECK:STDOUT:   %Extra8.WithSelf.decl = interface_with_self_decl @Extra8 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -3012,17 +3012,17 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.125]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.fe3]
 // CHECK:STDOUT:   %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.368) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.cbb)] {
-// CHECK:STDOUT:     %self.param_patt.loc14_20.1: @I.WithSelf.F.%pattern_type (%pattern_type.b24) = value_param_pattern [symbolic = %self.param_patt.loc14_20.2 (constants.%self.param_patt.37d)]
-// CHECK:STDOUT:     %self.patt.loc14_20.1: @I.WithSelf.F.%pattern_type (%pattern_type.b24) = wrapper_binding_pattern self, %self.param_patt.loc14_20.1 [symbolic = %self.patt.loc14_20.2 (constants.%self.patt.6b3)]
+// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.442) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.16f)] {
+// CHECK:STDOUT:     %self.param_patt.loc14_20.1: @I.WithSelf.F.%pattern_type (%pattern_type.026) = value_param_pattern [symbolic = %self.param_patt.loc14_20.2 (constants.%self.param_patt.c79)]
+// CHECK:STDOUT:     %self.patt.loc14_20.1: @I.WithSelf.F.%pattern_type (%pattern_type.026) = wrapper_binding_pattern self, %self.param_patt.loc14_20.1 [symbolic = %self.patt.loc14_20.2 (constants.%self.patt.f0e)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @I.WithSelf.F.%Self.as_type.loc14_20.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc14_20.1: type = splice_block %.loc14_20.2 [symbolic = %Self.as_type.loc14_20.1 (constants.%Self.as_type)] {
-// CHECK:STDOUT:       %Self.ref: %I.type = name_ref Self, @I.%Self [symbolic = %Self (constants.%Self.125)]
+// CHECK:STDOUT:       %Self.ref: %I.type = name_ref Self, @I.%Self [symbolic = %Self (constants.%Self.fe3)]
 // CHECK:STDOUT:       %Self.as_type.loc14_20.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc14_20.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:       %.loc14_20.2: type = converted %Self.ref, %Self.as_type.loc14_20.2 [symbolic = %Self.as_type.loc14_20.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     }
@@ -3067,16 +3067,16 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%C.7e2
+// CHECK:STDOUT:     .Self = constants.%C.3ff
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @I.WithSelf.F(@I.%Self: %I.type) {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.125)]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.fe3)]
 // CHECK:STDOUT:   %Self.as_type.loc14_20.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_20.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc14_20.1 [symbolic = %pattern_type (constants.%pattern_type.b24)]
-// CHECK:STDOUT:   %self.param_patt.loc14_20.2: @I.WithSelf.F.%pattern_type (%pattern_type.b24) = value_param_pattern [symbolic = %self.param_patt.loc14_20.2 (constants.%self.param_patt.37d)]
-// CHECK:STDOUT:   %self.patt.loc14_20.2: @I.WithSelf.F.%pattern_type (%pattern_type.b24) = wrapper_binding_pattern self, %self.param_patt.loc14_20.2 [symbolic = %self.patt.loc14_20.2 (constants.%self.patt.6b3)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc14_20.1 [symbolic = %pattern_type (constants.%pattern_type.026)]
+// CHECK:STDOUT:   %self.param_patt.loc14_20.2: @I.WithSelf.F.%pattern_type (%pattern_type.026) = value_param_pattern [symbolic = %self.param_patt.loc14_20.2 (constants.%self.param_patt.c79)]
+// CHECK:STDOUT:   %self.patt.loc14_20.2: @I.WithSelf.F.%pattern_type (%pattern_type.026) = wrapper_binding_pattern self, %self.param_patt.loc14_20.2 [symbolic = %self.patt.loc14_20.2 (constants.%self.patt.f0e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @I.WithSelf.F.%Self.as_type.loc14_20.1 (%Self.as_type));
 // CHECK:STDOUT: }
@@ -3086,40 +3086,40 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra1.WithSelf(constants.%Self.a1b) {}
+// CHECK:STDOUT: specific @Extra1.WithSelf(constants.%Self.3bd) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra2.WithSelf(constants.%Self.88f) {}
+// CHECK:STDOUT: specific @Extra2.WithSelf(constants.%Self.f5d) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra3.WithSelf(constants.%Self.b63) {}
+// CHECK:STDOUT: specific @Extra3.WithSelf(constants.%Self.41c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra4.WithSelf(constants.%Self.114) {}
+// CHECK:STDOUT: specific @Extra4.WithSelf(constants.%Self.611) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra5.WithSelf(constants.%Self.275) {}
+// CHECK:STDOUT: specific @Extra5.WithSelf(constants.%Self.570) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra6.WithSelf(constants.%Self.64a) {}
+// CHECK:STDOUT: specific @Extra6.WithSelf(constants.%Self.9ac) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra7.WithSelf(constants.%Self.07f) {}
+// CHECK:STDOUT: specific @Extra7.WithSelf(constants.%Self.90c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra8.WithSelf(constants.%Self.cd3) {}
+// CHECK:STDOUT: specific @Extra8.WithSelf(constants.%Self.5b7) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc13_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc13_10.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.125) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.fe3) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.125
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.368
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.cbb
+// CHECK:STDOUT:   %Self => constants.%Self.fe3
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.442
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.16f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.125) {
-// CHECK:STDOUT:   %Self => constants.%Self.125
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.fe3) {
+// CHECK:STDOUT:   %Self => constants.%Self.fe3
 // CHECK:STDOUT:   %Self.as_type.loc14_20.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.b24
-// CHECK:STDOUT:   %self.param_patt.loc14_20.2 => constants.%self.param_patt.37d
-// CHECK:STDOUT:   %self.patt.loc14_20.2 => constants.%self.patt.6b3
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.026
+// CHECK:STDOUT:   %self.param_patt.loc14_20.2 => constants.%self.param_patt.c79
+// CHECK:STDOUT:   %self.patt.loc14_20.2 => constants.%self.patt.f0e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(constants.%tuple.type.570) {
@@ -3132,8 +3132,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%I.facet
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.c8c
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.f2c
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.2e2
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.49c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet) {
@@ -3162,31 +3162,31 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.09f: %I.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.type: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.09f) [symbolic]
+// CHECK:STDOUT:   %Self.fe3: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.type: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.fe3) [symbolic]
 // CHECK:STDOUT:   %I.WithSelf.F: %I.WithSelf.F.type = struct_value () [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.09f [symbolic]
-// CHECK:STDOUT:   %pattern_type.8f4: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt: %pattern_type.8f4 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt: %pattern_type.8f4 = wrapper_binding_pattern self, %self.param_patt [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.fe3 [symbolic]
+// CHECK:STDOUT:   %pattern_type.026: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type.026 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt: %pattern_type.026 = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
 // CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, imports.%HasExtraInterfaces.F [concrete]
 // CHECK:STDOUT:   %Extra8.type: type = facet_type <@Extra8> [concrete]
-// CHECK:STDOUT:   %Self.d52: %Extra8.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.5b7: %Extra8.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra7.type: type = facet_type <@Extra7> [concrete]
-// CHECK:STDOUT:   %Self.203: %Extra7.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.90c: %Extra7.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra6.type: type = facet_type <@Extra6> [concrete]
-// CHECK:STDOUT:   %Self.6bf: %Extra6.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.9ac: %Extra6.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra5.type: type = facet_type <@Extra5> [concrete]
-// CHECK:STDOUT:   %Self.7c0: %Extra5.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.570: %Extra5.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra4.type: type = facet_type <@Extra4> [concrete]
-// CHECK:STDOUT:   %Self.da7: %Extra4.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.611: %Extra4.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra3.type: type = facet_type <@Extra3> [concrete]
-// CHECK:STDOUT:   %Self.692: %Extra3.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.41c: %Extra3.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra2.type: type = facet_type <@Extra2> [concrete]
-// CHECK:STDOUT:   %Self.d50: %Extra2.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.f5d: %Extra2.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Extra1.type: type = facet_type <@Extra1> [concrete]
-// CHECK:STDOUT:   %Self.864: %Extra1.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.3bd: %Extra1.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%Extra1.type, %Extra2.type, %Extra3.type, %Extra4.type, %Extra5.type, %Extra6.type, %Extra7.type, %Extra8.type) [concrete]
 // CHECK:STDOUT:   %C.594: type = class_type @C, @C(%tuple.type) [concrete]
 // CHECK:STDOUT: }
@@ -3203,22 +3203,22 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %HasExtraInterfaces.C: %C.type = import_ref HasExtraInterfaces//default, C, loaded [concrete = constants.%C.generic]
 // CHECK:STDOUT:   %HasExtraInterfaces.import_ref.8f2: <witness> = import_ref HasExtraInterfaces//default, loc13_19, loaded [concrete = constants.%complete_type]
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.40c = import_ref HasExtraInterfaces//default, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.b3b: type = import_ref HasExtraInterfaces//default, loc13_10, loaded [symbolic = @C.%T (constants.%T)]
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.50e = import_ref HasExtraInterfaces//default, inst{{[0-9A-F]+}} [no loc], unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.efc: type = import_ref HasExtraInterfaces//default, loc13_10, loaded [symbolic = @C.%T (constants.%T)]
 // CHECK:STDOUT:   %HasExtraInterfaces.I: type = import_ref HasExtraInterfaces//default, I, loaded [concrete = constants.%I.type]
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.ade: %I.assoc_type = import_ref HasExtraInterfaces//default, loc14_25, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.41e: %I.assoc_type = import_ref HasExtraInterfaces//default, loc14_25, loaded [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %HasExtraInterfaces.F: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type) = import_ref HasExtraInterfaces//default, F, loaded [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F)]
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.461fcb.2: %I.type = import_ref HasExtraInterfaces//default, loc14_13, loaded [symbolic = constants.%Self.09f]
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.f50 = import_ref HasExtraInterfaces//default, loc14_13, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.dbb5a1.2: %I.type = import_ref HasExtraInterfaces//default, loc14_13, loaded [symbolic = constants.%Self.fe3]
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.ae7 = import_ref HasExtraInterfaces//default, loc14_13, unloaded
 // CHECK:STDOUT:   %HasExtraInterfaces.import_ref.fd9 = import_ref HasExtraInterfaces//default, loc16_79, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.1a2 = import_ref HasExtraInterfaces//default, loc11_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.5ad = import_ref HasExtraInterfaces//default, loc10_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.c40 = import_ref HasExtraInterfaces//default, loc9_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.5d2 = import_ref HasExtraInterfaces//default, loc8_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.47b = import_ref HasExtraInterfaces//default, loc7_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.53a = import_ref HasExtraInterfaces//default, loc6_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.1f6 = import_ref HasExtraInterfaces//default, loc5_18, unloaded
-// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.0ae = import_ref HasExtraInterfaces//default, loc4_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.133 = import_ref HasExtraInterfaces//default, loc11_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.ff0 = import_ref HasExtraInterfaces//default, loc10_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.b5d = import_ref HasExtraInterfaces//default, loc9_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.e4a = import_ref HasExtraInterfaces//default, loc8_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.6ca = import_ref HasExtraInterfaces//default, loc7_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.5a8 = import_ref HasExtraInterfaces//default, loc6_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.779 = import_ref HasExtraInterfaces//default, loc5_18, unloaded
+// CHECK:STDOUT:   %HasExtraInterfaces.import_ref.441 = import_ref HasExtraInterfaces//default, loc4_18, unloaded
 // CHECK:STDOUT:   %HasExtraInterfaces.import_ref.039: type = import_ref HasExtraInterfaces//default, loc16_72, loaded [concrete = constants.%C.594]
 // CHECK:STDOUT:   %HasExtraInterfaces.import_ref.d6f: type = import_ref HasExtraInterfaces//default, loc16_77, loaded [concrete = constants.%I.type]
 // CHECK:STDOUT: }
@@ -3248,8 +3248,8 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.f50
-// CHECK:STDOUT:   .F = imports.%HasExtraInterfaces.import_ref.ade
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.ae7
+// CHECK:STDOUT:   .F = imports.%HasExtraInterfaces.import_ref.41e
 // CHECK:STDOUT:   witness = (imports.%HasExtraInterfaces.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3257,7 +3257,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra8 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.1a2
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.133
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3265,7 +3265,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra7 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.5ad
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.ff0
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3273,7 +3273,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra6 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.c40
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.b5d
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3281,7 +3281,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra5 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.5d2
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.e4a
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3289,7 +3289,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra4 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.47b
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.6ca
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3297,7 +3297,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra3 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.53a
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.5a8
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3305,7 +3305,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra2 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.1f6
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.779
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3313,7 +3313,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Extra1 [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.0ae
+// CHECK:STDOUT:   .Self = imports.%HasExtraInterfaces.import_ref.441
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -3324,7 +3324,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   witness = imports.%HasExtraInterfaces.import_ref.fd9
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @C(imports.%HasExtraInterfaces.import_ref.b3b: type) [from "has_extra_interfaces.carbon"] {
+// CHECK:STDOUT: generic class @C(imports.%HasExtraInterfaces.import_ref.efc: type) [from "has_extra_interfaces.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:
@@ -3334,7 +3334,7 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:     complete_type_witness = imports.%HasExtraInterfaces.import_ref.8f2
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%HasExtraInterfaces.import_ref.40c
+// CHECK:STDOUT:     .Self = imports.%HasExtraInterfaces.import_ref.50e
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3343,16 +3343,16 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT:   %c.ref: %C.0a6 = name_ref c, %c
 // CHECK:STDOUT:   %HasExtraInterfaces.ref.loc17: <namespace> = name_ref HasExtraInterfaces, imports.%HasExtraInterfaces [concrete = imports.%HasExtraInterfaces]
 // CHECK:STDOUT:   %I.ref: type = name_ref I, imports.%HasExtraInterfaces.I [concrete = constants.%I.type]
-// CHECK:STDOUT:   %F.ref: %I.assoc_type = name_ref F, imports.%HasExtraInterfaces.import_ref.ade [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %F.ref: %I.assoc_type = name_ref F, imports.%HasExtraInterfaces.import_ref.41e [concrete = constants.%assoc0]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @I.WithSelf.F(imports.%HasExtraInterfaces.import_ref.461fcb.2: %I.type) [from "has_extra_interfaces.carbon"] {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.09f)]
+// CHECK:STDOUT: generic fn @I.WithSelf.F(imports.%HasExtraInterfaces.import_ref.dbb5a1.2: %I.type) [from "has_extra_interfaces.carbon"] {
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.fe3)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.8f4)]
-// CHECK:STDOUT:   %self.param_patt: @I.WithSelf.F.%pattern_type (%pattern_type.8f4) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt)]
-// CHECK:STDOUT:   %self.patt: @I.WithSelf.F.%pattern_type (%pattern_type.8f4) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.026)]
+// CHECK:STDOUT:   %self.param_patt: @I.WithSelf.F.%pattern_type (%pattern_type.026) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt)]
+// CHECK:STDOUT:   %self.patt: @I.WithSelf.F.%pattern_type (%pattern_type.026) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -3369,36 +3369,36 @@ fn Test(c: HasExtraInterfaces.C(type)) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.09f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.fe3) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.09f
+// CHECK:STDOUT:   %Self => constants.%Self.fe3
 // CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type
 // CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.09f) {
-// CHECK:STDOUT:   %Self => constants.%Self.09f
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.fe3) {
+// CHECK:STDOUT:   %Self => constants.%Self.fe3
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.8f4
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.026
 // CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt
 // CHECK:STDOUT:   %self.patt => constants.%self.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra8.WithSelf(constants.%Self.d52) {}
+// CHECK:STDOUT: specific @Extra8.WithSelf(constants.%Self.5b7) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra7.WithSelf(constants.%Self.203) {}
+// CHECK:STDOUT: specific @Extra7.WithSelf(constants.%Self.90c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra6.WithSelf(constants.%Self.6bf) {}
+// CHECK:STDOUT: specific @Extra6.WithSelf(constants.%Self.9ac) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra5.WithSelf(constants.%Self.7c0) {}
+// CHECK:STDOUT: specific @Extra5.WithSelf(constants.%Self.570) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra4.WithSelf(constants.%Self.da7) {}
+// CHECK:STDOUT: specific @Extra4.WithSelf(constants.%Self.611) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra3.WithSelf(constants.%Self.692) {}
+// CHECK:STDOUT: specific @Extra3.WithSelf(constants.%Self.41c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra2.WithSelf(constants.%Self.d50) {}
+// CHECK:STDOUT: specific @Extra2.WithSelf(constants.%Self.f5d) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Extra1.WithSelf(constants.%Self.864) {}
+// CHECK:STDOUT: specific @Extra1.WithSelf(constants.%Self.3bd) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(constants.%tuple.type) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt

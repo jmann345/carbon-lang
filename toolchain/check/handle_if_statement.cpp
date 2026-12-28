@@ -78,7 +78,11 @@ auto HandleParseNode(Context& context, Parse::IfConditionId node_id) -> bool {
     // condition, exactly as for a boolean condition.
     auto then_block_id =
         AddDominatedBlockAndBranchIf(context, node_id, result->test.cond_id);
-    auto else_block_id = AddDominatedBlockAndBranch(context, node_id);
+    // The initializer's temporaries live until the end of the `then` block, or
+    // are destroyed on the way to the `else` block.
+    auto else_block_id = AddDominatedBlockAndBranchWithCleanups(
+        context, node_id,
+        context.scope_stack().enclosing_cleanup_scope_depth());
 
     // Start emitting the `then` block, and bind the pattern there: the
     // bindings are initialized only where the pattern matched.

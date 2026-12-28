@@ -89,8 +89,8 @@ class Context {
     global_init_ = function;
   }
 
-  // Finishes lowering and takes ownership of the LLVM module. The context
-  // cannot be used further after calling this.
+  // Finishes lowering and takes ownership of the LLVM module, or returns
+  // null on a diagnosed error. This consumes the context in either case.
   auto Finalize() && -> std::unique_ptr<llvm::Module>;
 
   // Returns location information for use with DebugInfo.
@@ -188,9 +188,13 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
-  // When a late definition changes a symbol's prototype, Clang can
-  // replace the call itself. Follow its returned i32 to the new call.
-  llvm::SmallVector<llvm::WeakTrackingVH, 0> prepared_calls_;
+  struct PreparedCall {
+    // A late definition can change a symbol's prototype. Follow the returned
+    // i32 if Clang replaces the call, and retain the prepared LLVM indices.
+    llvm::WeakTrackingVH call;
+    llvm::SmallVector<unsigned, 2> prepared_args;
+  };
+  llvm::SmallVector<PreparedCall, 0> prepared_calls_;
 
   // The filesystem for source code.
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> file_system_;

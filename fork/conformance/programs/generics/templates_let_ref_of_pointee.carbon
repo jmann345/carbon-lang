@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL in a template, `let ref r: C = *p;` stops the compiler if the type of `p` depends on a parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

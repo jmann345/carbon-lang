@@ -380,12 +380,23 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
 // ephemeral reference expression. Otherwise, returns `expr_id`.
 static auto MaterializeIfInitializer(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId expr_id) -> SemIR::InstId {
-  if (SemIR::IsInitializerCategory(
-          SemIR::GetExprCategory(context.sem_ir(), expr_id))) {
+  auto category = SemIR::GetExprCategory(context.sem_ir(), expr_id);
+  if (SemIR::IsInitializerCategory(category)) {
     return MaterializeTemporary(context, loc_id, expr_id);
-  } else {
-    return expr_id;
   }
+  if (category == SemIR::ExprCategory::Dependent) {
+    // In a template, the category can depend on a parameter, as for
+    // `x as {.a: i32}` that calls a class's `impl` of `Core.As`, which returns
+    // an initializer in that specific. Each specific materializes such an
+    // initializer before its elements are accessed.
+    return AddDependentActionSplice<SemIR::ConvertToCategoryAction>(
+        context, loc_id,
+        {.type_id = SemIR::InstType::TypeId,
+         .inst_id = expr_id,
+         .conversion_kind = ConversionTarget::Kind::ValueOrRef},
+        context.types().GetTypeInstId(context.insts().Get(expr_id).type_id()));
+  }
+  return expr_id;
 }
 
 // Helper to allow `MakeElementAccessInst` to call `AddInst` with either a
@@ -2728,14 +2739,32 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto removed_quals = value_quals & ~target_quals;
       if (CanAddQualifiers(added_quals, category) &&
           CanRemoveQualifiers(removed_quals, category, target.kind)) {
-        // For a struct or tuple literal, perform a category conversion if
-        // necessary.
+        // A struct or tuple literal still initializes each element directly
+        // when the destination adds const. Converting it to a value first
+        // would copy freshly initialized elements.
         if (category == SemIR::ExprCategory::Mixed) {
-          value_id =
-              PerformBuiltinConversion(context, loc_id, value_id,
-                                       {.kind = ConversionTarget::Kind::Value,
-                                        .type_id = value_type_id,
-                                        .diagnose = target.diagnose});
+          ConversionTarget literal_target = {
+              .kind = ConversionTarget::Kind::Value,
+              .type_id = value_type_id,
+              .diagnose = target.diagnose};
+          if (target.is_initializer() &&
+              added_quals == SemIR::TypeQualifiers::Const) {
+            // T and const T have the same representation. Initialize T in
+            // the target storage, then qualify the initializer below.
+            literal_target = target;
+            literal_target.type_id = value_type_id;
+            if (target.storage_id.has_value()) {
+              literal_target.storage_id =
+                  target.storage_access_block->AddInst<SemIR::AsCompatible>(
+                      loc_id, {.type_id = value_type_id,
+                               .source_id = target.storage_id});
+            }
+          }
+          value_id = PerformBuiltinConversion(context, loc_id, value_id,
+                                              literal_target);
+          if (value_id == SemIR::ErrorInst::InstId) {
+            return value_id;
+          }
         }
 
         // `MaybeUnformed(T)` might have a pointer value representation when `T`

@@ -41,7 +41,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @struct.30a.loc31_3 = internal constant { ptr, i32 } { ptr @"_CBase.Main.$vtable", i32 1 }
+// CHECK:STDOUT: @struct.3df.loc31_3 = internal constant { ptr, i32 } { ptr @"_CBase.Main.$vtable", i32 1 }
 // CHECK:STDOUT: @struct.b5e.loc32_51.8 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr null, i32 2 }, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -81,7 +81,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !37
 // CHECK:STDOUT:   %.loc31_30.2.vptr = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !38
 // CHECK:STDOUT:   %.loc31_30.5.a = getelementptr inbounds nuw i8, ptr %b.var, i64 8, !dbg !38
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %b.var, ptr align 8 @struct.30a.loc31_3, i64 16, i1 false), !dbg !37
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %b.var, ptr align 8 @struct.3df.loc31_3, i64 16, i1 false), !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !40
 // CHECK:STDOUT:   %.loc32_51.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
 // CHECK:STDOUT:   %.loc32_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 0, !dbg !42

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: COMPILE-FAIL a template that calls a user's `impl` of `Core.As` for a tuple crashes the compiler, which reads the elements of the call's result as if it were a value
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

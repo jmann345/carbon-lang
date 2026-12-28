@@ -36,4 +36,3 @@ fn Run() {
   Call(A.F);
   Call(B.F);
 }
-

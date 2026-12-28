@@ -258,81 +258,135 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
-// A type that implements an interface also implements what the interface
-// requires with `require impls` (docs/design/generics/details.md, "Interface
-// requiring other interfaces"). For each source in `witnesses`, adds the
-// interfaces that its interface requires, transitively, as sources without a
-// final witness. A symbolic query for one of them is then answered by a
-// `LookupImplWitness` that each specific resolves, where the type is known to
-// implement the required interface because it implements the requiring one.
-static auto AddRequiredInterfaceWitnessSources(
-    Context& context, SemIR::LocId loc_id,
-    llvm::SmallVector<FacetWitnessSource>& witnesses) -> void {
-  auto is_known = [&](SemIR::ConstantId self,
-                      SemIR::SpecificInterface interface) {
-    return llvm::any_of(witnesses, [&](const FacetWitnessSource& source) {
-      return source.witnessed_self == self &&
-             source.witnessed_interface == interface;
-    });
-  };
-  // Sources are appended while this walks them, so iterate by index.
-  for (size_t i = 0; i < witnesses.size(); ++i) {
-    auto source_self = witnesses[i].witnessed_self;
-    auto source_interface = witnesses[i].witnessed_interface;
-    const auto& interface =
-        context.interfaces().Get(source_interface.interface_id);
-    if (!interface.is_complete() ||
-        !interface.require_impls_block_id.has_value()) {
+// Returns a measure of how complicated the query `self impls interface` is:
+// the number of types and values in it, as the termination rule counts them
+// (docs/design/generics/details.md, "Termination rule").
+static auto GetQueryComplexity(Context& context, SemIR::ConstantId self,
+                               SemIR::SpecificInterface interface) -> int {
+  SemIR::TypeIterator iter(&context.sem_ir());
+  iter.Add(interface);
+  auto self_inst_id = context.constant_values().GetInstId(self);
+  if (context.types().IsFacetTypeOrError(
+          context.insts().Get(self_inst_id).type_id())) {
+    iter.Add(self_inst_id);
+  }
+  int complexity = 0;
+  while (!std::holds_alternative<SemIR::TypeIterator::Step::Done>(
+      iter.Next().any)) {
+    ++complexity;
+  }
+  return complexity;
+}
+
+// Calls `add` for each self and interface that `self impls interface` requires
+// through the `require impls` declarations of the interface.
+static auto ForEachDirectRequirement(
+    Context& context, SemIR::LocId loc_id, SemIR::ConstantId self,
+    SemIR::SpecificInterface interface_id,
+    llvm::function_ref<void(SemIR::ConstantId, SemIR::SpecificInterface)> add)
+    -> void {
+  const auto& interface = context.interfaces().Get(interface_id.interface_id);
+  if (!interface.is_complete() ||
+      !interface.require_impls_block_id.has_value()) {
+    return;
+  }
+  auto require_impls_ids =
+      context.require_impls_blocks().Get(interface.require_impls_block_id);
+  if (require_impls_ids.empty()) {
+    return;
+  }
+  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+      context, loc_id, interface.generic_id, interface.generic_with_self_id,
+      interface_id.specific_id, self);
+  if (context.specifics().HasError(interface_with_self_specific_id)) {
+    return;
+  }
+  for (auto require_impls_id : require_impls_ids) {
+    const auto& require = context.require_impls().Get(require_impls_id);
+    auto require_specific_id = CopySpecificToGeneric(
+        context, SemIR::LocId(require.decl_id), interface_with_self_specific_id,
+        require.generic_id);
+    auto require_self = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.self_id);
+    auto require_facet_type = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.facet_type_inst_id);
+    if (require_self == SemIR::ErrorInst::ConstantId ||
+        require_facet_type == SemIR::ErrorInst::ConstantId) {
       continue;
     }
-    auto require_impls_ids =
-        context.require_impls_blocks().Get(interface.require_impls_block_id);
-    if (require_impls_ids.empty()) {
+    auto identified_id = TryToIdentifyFacetType(
+        context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
+        context.types().GetTypeIdForTypeConstantId(require_facet_type),
+        /*allow_partially_identified=*/false);
+    if (!identified_id.has_value()) {
       continue;
     }
-    auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
-        context, loc_id, interface.generic_id, interface.generic_with_self_id,
-        source_interface.specific_id, source_self);
-    if (context.specifics().HasError(interface_with_self_specific_id)) {
-      continue;
-    }
-    for (auto require_impls_id : require_impls_ids) {
-      const auto& require = context.require_impls().Get(require_impls_id);
-      auto require_specific_id = CopySpecificToGeneric(
-          context, SemIR::LocId(require.decl_id),
-          interface_with_self_specific_id, require.generic_id);
-      auto require_self = GetConstantValueInSpecific(
-          context.sem_ir(), require_specific_id, require.self_id);
-      auto require_facet_type = GetConstantValueInSpecific(
-          context.sem_ir(), require_specific_id, require.facet_type_inst_id);
-      if (require_self == SemIR::ErrorInst::ConstantId ||
-          require_facet_type == SemIR::ErrorInst::ConstantId) {
-        continue;
-      }
-      auto identified_id = TryToIdentifyFacetType(
-          context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
-          context.types().GetTypeIdForTypeConstantId(require_facet_type),
-          /*allow_partially_identified=*/false);
-      if (!identified_id.has_value()) {
-        continue;
-      }
-      const auto& identified =
-          context.identified_facet_types().Get(identified_id);
-      for (auto req : identified.required_impls()) {
-        // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
-        IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
-        auto req_self_facet =
-            req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id);
-        auto req_interface =
-            req.interface.EvaluateIdentifiedWitnesses(context, loc_id);
-        if (!is_known(req_self_facet, req_interface)) {
-          witnesses.push_back({.witnessed_self = req_self_facet,
-                               .witnessed_interface = req_interface,
-                               .final_witness_id = SemIR::InstId::None});
-        }
-      }
+    const auto& identified =
+        context.identified_facet_types().Get(identified_id);
+    for (auto req : identified.required_impls()) {
+      // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
+      IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
+      add(req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id),
+          req.interface.EvaluateIdentifiedWitnesses(context, loc_id));
     }
   }
+}
+
+// A type that implements an interface also implements what the interface
+// requires with `require impls` (docs/design/generics/details.md, "Interface
+// requiring other interfaces"). Returns whether the requirements of the
+// witness sources, followed transitively, include `self impls interface`.
+// Then a symbolic query for it is answered by a `LookupImplWitness` that each
+// specific resolves, where the type implements the required interface because
+// it implements the requiring one.
+//
+// A requirement can make the query bigger at each step, as
+// `require Opt(Self) impls H` does. So the search keeps only queries no more
+// complicated than the target or a witness source. There are finitely many of
+// those, so the search ends, and a query reached through a more complicated
+// one is not found.
+static auto FindWitnessThroughRequirements(
+    Context& context, SemIR::LocId loc_id,
+    llvm::ArrayRef<FacetWitnessSource> witness_sources,
+    SemIR::ConstantId req_self_const_id,
+    SemIR::SpecificInterface req_specific_interface) -> bool {
+  llvm::SmallVector<std::pair<SemIR::ConstantId, SemIR::SpecificInterface>>
+      seen;
+  int bound =
+      GetQueryComplexity(context, req_self_const_id, req_specific_interface);
+  for (const auto& source : witness_sources) {
+    std::pair<SemIR::ConstantId, SemIR::SpecificInterface> key = {
+        source.witnessed_self, source.witnessed_interface};
+    if (!llvm::is_contained(seen, key)) {
+      seen.push_back(key);
+      bound = std::max(bound, GetQueryComplexity(context, source.witnessed_self,
+                                                 source.witnessed_interface));
+    }
+  }
+  bool found = false;
+  // Queries are appended while this walks them, so iterate by index.
+  for (size_t i = 0; i < seen.size() && !found; ++i) {
+    auto [self, interface] = seen[i];
+    ForEachDirectRequirement(
+        context, loc_id, self, interface,
+        [&](SemIR::ConstantId req_self, SemIR::SpecificInterface req) {
+          if (found) {
+            return;
+          }
+          if (req_self == req_self_const_id && req == req_specific_interface) {
+            found = true;
+            return;
+          }
+          std::pair<SemIR::ConstantId, SemIR::SpecificInterface> key = {
+              req_self, req};
+          if (llvm::is_contained(seen, key) ||
+              GetQueryComplexity(context, req_self, req) > bound) {
+            return;
+          }
+          seen.push_back(key);
+        });
+  }
+  return found;
 }
 
 // Collect witnesses from facets in the query. The facets' types in the query
@@ -520,7 +574,6 @@ static auto CollectFacetWitnessSources(
     }
   }
 
-  AddRequiredInterfaceWitnessSources(context, loc_id, witnesses);
   return witnesses;
 }
 
@@ -968,6 +1021,11 @@ static auto FindNonFinalWitness(
         witnessed_interface == req_specific_interface) {
       return true;
     }
+  }
+  if (FindWitnessThroughRequirements(context, loc_id, witness_sources,
+                                     req_self_const_id,
+                                     req_specific_interface)) {
+    return true;
   }
 
   // Consider a custom witness for core interfaces.

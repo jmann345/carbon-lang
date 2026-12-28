@@ -190,6 +190,105 @@ fn F(generic T: Z) {
   C(T).(Y.YY)();
 }
 
+// --- fail_todo_rewrite_through_require.carbon
+library "[[@TEST_NAME]]";
+
+class C {}
+
+interface Y {
+  let Y1: type;
+  fn Make() -> Y1;
+}
+
+interface Z {
+  require impls Y where .Y1 = C;
+}
+
+fn F[T: Z](unused x: T) -> C {
+  // TODO: `T: Z` implies `T impls Y where .Y1 = C`, but the rewrite of the
+  // requirement is not applied to `T.(Y.Y1)`.
+  // CHECK:STDERR:        ╭─┤ fail_todo_rewrite_through_require.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   return T.(Y.Make)();
+  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `T.(Y.Y1)` to `C`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return T.(Y.Make)();
+}
+
+// --- require_of_bigger_self.carbon
+library "[[@TEST_NAME]]";
+
+class Opt(T: type) {}
+
+interface H { require Opt(Self) impls H; }
+
+fn G[V: H](unused x: V) {}
+
+// `T: H` implies `Opt(T) impls H`, one requirement away.
+fn F[T: H](unused x: T) {
+  let o: Opt(T) = {};
+  G(o);
+}
+
+// --- fail_require_of_bigger_self_unrelated.carbon
+library "[[@TEST_NAME]]";
+
+interface Y { fn YY(); }
+
+class Opt(T: type) {}
+
+interface H { require Opt(Self) impls H; }
+
+// The requirements of `H` grow without end and never reach `T impls Y`. The
+// search stops at queries more complicated than the one asked.
+fn F[T: H](unused x: T) {
+  // CHECK:STDERR:        ╭─┤ fail_require_of_bigger_self_unrelated.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   T.(Y.YY)();
+  // CHECK:STDERR:        ·   ┳━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `H` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Y`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  T.(Y.YY)();
+}
+
+// --- require_of_bigger_argument.carbon
+library "[[@TEST_NAME]]";
+
+class D {}
+
+interface P(T: type) { require impls P(T*); }
+
+fn G[V: P(D*)](unused x: V) {}
+
+fn F[U: P(D)](x: U) {
+  G(x);
+}
+
+// --- fail_require_of_bigger_argument_unrelated.carbon
+library "[[@TEST_NAME]]";
+
+class D {}
+
+interface Y { fn YY(); }
+
+interface P(T: type) { require impls P(T*); }
+
+fn F[U: P(D)](unused x: U) {
+  // CHECK:STDERR:        ╭─┤ fail_require_of_bigger_argument_unrelated.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   U.(Y.YY)();
+  // CHECK:STDERR:        ·   ┳━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `U` that implements `P(D)` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Y`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  U.(Y.YY)();
+}
+
 // --- require_impls_where.carbon
 library "[[@TEST_NAME]]";
 

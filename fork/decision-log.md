@@ -1311,7 +1311,8 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-077: String literals in C++ calls and initializers (2026-12-28)
 
-Keep a viable view call. On a miss retry all direct zero-free literals as
-arrays under the [literal rules](/docs/design/interoperability/literals.md#string-literals).
-This preserves existing calls and embedded zeros. Replace this rule when
-upstream specifies how C++ receives Carbon string literals.
+Keep a viable view call. On a miss retry all direct zero-free literals as arrays
+under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals). This
+preserves existing calls and embedded zeros. Replace this rule when upstream
+specifies how C++ receives Carbon string literals.

@@ -8,6 +8,7 @@
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/parse/node_ids.h"
@@ -21,7 +22,12 @@ namespace Carbon::Check {
 auto HandleParseNode(Context& context, Parse::ObserveIntroducerId node_id)
     -> bool {
   auto scope_inst_id = context.scope_stack().PeekInstId();
-  if (!context.insts()
+  // In a block inside a function body, the `observe` belongs to the function.
+  if (!scope_inst_id.has_value() && context.scope_stack().IsInFunctionScope()) {
+    scope_inst_id = context.scope_stack().GetReturnScopeDeclId();
+  }
+  if (!scope_inst_id.has_value() ||
+      !context.insts()
            .IsOneOf<SemIR::InterfaceWithSelfDecl, SemIR::FunctionDecl>(
                scope_inst_id)) {
     CARBON_DIAGNOSTIC(
@@ -96,6 +102,42 @@ auto HandleParseNode(Context& context, Parse::ObserveImplsId node_id) -> bool {
   return true;
 }
 
+// Returns whether impl lookup confirms an `observe ... impls` declaration in a
+// function, before it is in scope. Then lookups after it treat the observed
+// interfaces as known, and so their direct requirements count too
+// (docs/design/generics/details.md, "Observing interface requirements"). Until
+// lookup uses `==` and the `observe` declarations of interfaces, which can
+// justify more, one it can't confirm is not an error; it adds nothing, as
+// before.
+static auto IsObserveConfirmed(Context& context, SemIR::LocId loc_id,
+                               SemIR::InstId scope_inst_id,
+                               SemIR::InstBlockId operations_id) -> bool {
+  if (!context.insts().Is<SemIR::FunctionDecl>(scope_inst_id)) {
+    return false;
+  }
+  bool any_impls = false;
+  for (auto op_id : context.inst_blocks().Get(operations_id)) {
+    auto impls = context.insts().TryGetAs<SemIR::ObserveImpls>(op_id);
+    if (!impls) {
+      // An `==` operation.
+      return false;
+    }
+    auto facet_type_const_id = context.constant_values().Get(impls->rhs_id);
+    if (!context.constant_values().TryGetInstAs<SemIR::FacetType>(
+            facet_type_const_id)) {
+      return false;
+    }
+    auto witnesses = LookupImplWitness(
+        context, loc_id, context.constant_values().Get(impls->lhs_id),
+        facet_type_const_id, /*diagnose=*/false);
+    if (!witnesses.has_value() || witnesses.has_error_value()) {
+      return false;
+    }
+    any_impls = true;
+  }
+  return any_impls;
+}
+
 auto HandleParseNode(Context& context, Parse::ObserveDeclId node_id) -> bool {
   context.node_stack().PopAndIgnore();
   auto scope_inst_id =
@@ -115,6 +157,12 @@ auto HandleParseNode(Context& context, Parse::ObserveDeclId node_id) -> bool {
                               .operations_id = operations_id,
                               .enclosing_scope_inst_id = scope_inst_id});
   ReplaceInstBeforeConstantUse(context, decl_id, observe_decl);
+  if (IsObserveConfirmed(context, node_id, scope_inst_id, operations_id)) {
+    // The `observe` applies until the end of the scope it is in, which can be
+    // a block inside the function body.
+    context.confirmed_observes().Insert(observe_decl.observe_id,
+                                        context.scope_stack().PeekIndex());
+  }
   context.observe_stack().AppendToTop(observe_decl.observe_id);
   return true;
 }

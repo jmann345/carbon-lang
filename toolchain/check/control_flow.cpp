@@ -274,6 +274,26 @@ static auto GetOrderedCleanups(Context& context,
   return cleanups;
 }
 
+auto SaveDelayedActionCleanups(Context& context,
+                               ScopeStack::CleanupScopeDepth depth)
+    -> SemIR::InstBlockId {
+  auto ids = context.scope_stack().GetCleanupsSince(depth);
+  if (ids.size() < 2) {
+    return ids.empty() ? SemIR::InstBlockId::Empty
+                       : context.inst_blocks().Add(ids);
+  }
+
+  // A call result may be registered after a later conversion. Order the
+  // calls within this action while its lifetime boundaries are still known.
+  auto cleanups = GetOrderedCleanups(context, depth);
+  auto block_id = context.inst_blocks().AddUninitialized(cleanups.size());
+  auto block = context.inst_blocks().GetMutable(block_id);
+  for (auto [i, cleanup] : llvm::enumerate(cleanups)) {
+    block[i] = cleanup.id;
+  }
+  return block_id;
+}
+
 // Adds cleanups in reverse order of initialization. For delayed actions,
 // emit `DestroyTemporariesAction`s with `value_type_inst_id` and, if given,
 // the location `loc_id`.

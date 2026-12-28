@@ -797,7 +797,7 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
 auto BuildMatchCaseUsefulnessKey(
     Context& context, SemIR::InstId pattern_id,
     const std::optional<Context::MatchCaseContext::Alternative>& alternative,
-    SemIR::TypeId scrutinee_type_id)
+    SemIR::TypeId scrutinee_type_id, Context::MatchStatementContext& match)
     -> std::optional<Context::MatchStatementContext::UsefulnessKey> {
   using Node = Context::MatchStatementContext::UsefulnessKeyNode;
   Context::MatchStatementContext::UsefulnessKey key;
@@ -1002,14 +1002,17 @@ auto BuildMatchCaseUsefulnessKey(
       // values never collide. A bool constant leaf keys by its
       // `SemIR::BoolValue` as 0/1 (`TryGetCaseBoolConstant`, the shared
       // read the coverage recording uses too).
-      auto result_id =
-          context.expr_regions().Get(expr_pattern->expr_region_id).result_id;
+      const auto& region =
+          context.expr_regions().Get(expr_pattern->expr_region_id);
+      auto result_id = region.result_id;
       auto pattern_const_id = context.constant_values().Get(result_id);
       if (!pattern_const_id.is_concrete()) {
         return std::nullopt;
       }
       if (auto int_value = context.insts().TryGetAs<SemIR::IntValue>(
               context.constant_values().GetInstId(pattern_const_id))) {
+        // Comparing a constant against an arbitrary type can run user code.
+        match.may_invalidate_coverage = true;
         key.push_back(
             {.kind = Node::Kind::IntConst, .int_id = int_value->int_id});
         continue;
@@ -1022,6 +1025,22 @@ auto BuildMatchCaseUsefulnessKey(
             position.scrutinee_type_id.has_value() &&
             context.types().Is<SemIR::BoolType>(
                 context.types().GetUnqualifiedType(position.scrutinee_type_id));
+        // A comparison of two bools has the recorded result on an independent
+        // value. On borrowed storage even a known pattern value can involve
+        // temporaries whose destructors mutate the scrutinee between tests.
+        bool stable =
+            is_bool_position && context.types().Is<SemIR::BoolType>(
+                                    context.insts().Get(result_id).type_id());
+        if (stable && !match.has_scrutinee_copy) {
+          stable = context.insts().Is<SemIR::BoolLiteral>(result_id) &&
+                   region.block_ids.size() == 1;
+          if (stable) {
+            auto block = context.inst_blocks().Get(region.block_ids.front());
+            stable = block.empty() ||
+                     (block.size() == 1 && block.front() == result_id);
+          }
+        }
+        match.may_invalidate_coverage |= !stable;
         key.push_back({.kind = Node::Kind::BoolConst,
                        .index = bool_value->ToBool() ? 1 : 0,
                        .domain = is_bool_position ? 2 : 0});
@@ -1254,6 +1273,33 @@ auto MatchContext::DoPreWork(State state,
   }
 }
 
+// Check the converted value, not the operand. For example, reading a
+// variable through a constant reference can produce a runtime value.
+static auto CheckedLetInitializer(Context& context, SemIR::InstId value_id,
+                                  SemIR::TypeId type_id) -> SemIR::InstId {
+  auto value = context.constant_values().Get(value_id);
+  if (!value.is_constant()) {
+    CARBON_DIAGNOSTIC(CompileTimeLetRequiresConstant, Error,
+                      "initializer of compile-time `let` is not a constant");
+    context.emitter().Emit(value_id, CompileTimeLetRequiresConstant);
+    return SemIR::ErrorInst::InstId;
+  }
+  if (value == SemIR::ErrorInst::ConstantId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (value.is_symbolic()) {
+    context.TODO(value_id, "dependent compile-time `let` initializer");
+    return SemIR::ErrorInst::InstId;
+  }
+  auto constant_id = context.constant_values().GetInstId(value);
+  auto integer = context.insts().TryGetAs<SemIR::IntValue>(constant_id);
+  if (!integer || integer->type_id != type_id) {
+    context.TODO(value_id, "non-integer compile-time `let` value");
+    return SemIR::ErrorInst::InstId;
+  }
+  return constant_id;
+}
+
 auto MatchContext::DoPostWork(State state,
                               SemIR::AnyBindingPattern binding_pattern,
                               WorkItem entry) -> void {
@@ -1326,6 +1372,13 @@ auto MatchContext::DoPostWork(State state,
 
   auto bind_name = context_.insts().GetAs<SemIR::AnyBinding>(bind_name_id);
   CARBON_CHECK(!bind_name.value_id.has_value());
+  if (local_state &&
+      binding_pattern.kind == SemIR::SymbolicBindingPattern::Kind) {
+    value_id = CheckedLetInitializer(context_, value_id, expected_type_id);
+    if (value_id == SemIR::ErrorInst::InstId) {
+      bind_name.type_id = SemIR::ErrorInst::TypeId;
+    }
+  }
   bind_name.value_id = value_id;
   ReplaceInstBeforeConstantUse(context_, bind_name_id, bind_name);
   context_.inst_block_stack().AddInstId(bind_name_id);

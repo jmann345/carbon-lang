@@ -452,8 +452,14 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 // Returns how the function being lowered returns its result, as determined
 // when its signature was lowered.
 static auto GetReturnKind(FunctionContext& context) -> ReturnKind {
-  const auto& function_info = context.specific_file_context().GetFunctionInfo(
-      context.specific_sem_ir_function_id(), context.specific_id());
+  auto function_id = context.specific_sem_ir_function_id();
+  const auto& function = context.specific_sem_ir().functions().Get(function_id);
+  // A private specific of a definition has no separate lowered signature.
+  auto specific_id = function.body_specific_id.has_value()
+                         ? SemIR::SpecificId::None
+                         : context.specific_id();
+  const auto& function_info =
+      context.specific_file_context().GetFunctionInfo(function_id, specific_id);
   CARBON_CHECK(function_info, "Lowering body of undeclared function");
   return function_info->return_kind;
 }

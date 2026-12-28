@@ -9,7 +9,7 @@
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
-where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp ExportDestructorToCpp, ExportObjectBytesToCpp"
+where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp DefineExportedDestructor, ExportObjectBytesToCpp"
 needs = []
 programs = [
     "interop/cpp_abstract_without_own_destroy.carbon",
@@ -17,6 +17,7 @@ programs = [
     "interop/cpp_adapter_of_cpp_class_with_carbon_destructor.carbon",
     "interop/cpp_adapter_of_cpp_string.carbon",
     "interop/cpp_adapter_of_destructible_abstract_base.carbon",
+    "interop/cpp_adapter_of_owning_choice.carbon",
     "interop/cpp_adapter_of_tuple_with_destructor.carbon",
     "interop/cpp_adapter_of_tuple_with_own_destructor.carbon",
     "interop/cpp_adapter_with_own_copy.carbon",
@@ -27,6 +28,7 @@ programs = [
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
     "interop/cpp_gets_class_with_own_copy.carbon",
+    "interop/cpp_prepared_named_core_copy.carbon",
     "interop/cpp_virtual_dtor_generic_impl.carbon",
 ]
 
@@ -37,9 +39,13 @@ needs = []
 programs = [
     "interop/cpp_by_value_result_types.carbon",
     "interop/cpp_by_value_static_method.carbon",
+    "interop/cpp_prepared_borrowed_int.carbon",
+    "interop/cpp_prepared_borrowed_ticket_let.carbon",
     "interop/cpp_prepared_cast_literal.carbon",
     "interop/cpp_prepared_cpp_factory.carbon",
+    "interop/cpp_prepared_default_argument.carbon",
     "interop/cpp_prepared_field_destruction.carbon",
+    "interop/cpp_prepared_global_initializer.carbon",
     "interop/cpp_prepared_padded_cpp_field.carbon",
     "interop/cpp_prepared_parameter_catching.carbon",
     "interop/cpp_prepared_parameter_cold.carbon",
@@ -47,14 +53,28 @@ programs = [
     "interop/cpp_prepared_parameter_generic_class.carbon",
     "interop/cpp_prepared_parameter_method.carbon",
     "interop/cpp_prepared_parameters_long.carbon",
+    "interop/cpp_prepared_string_by_value.carbon",
+    "interop/cpp_prepared_template_caller.carbon",
+    "interop/cpp_prepared_temporary_field.carbon",
+    "interop/cpp_prepared_trivial_carbon_by_value.carbon",
     "interop/cpp_prepared_typedef_redeclared_alignment.carbon",
     "interop/cpp_prepared_typedef_reduced_alignment.carbon",
+]
+
+[empty-class-layout]
+what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
+needs = []
+programs = [
+    "interop/cpp_empty_storage_array.carbon",
+    "interop/cpp_empty_storage_delete.carbon",
+    "interop/cpp_empty_storage_local.carbon",
 ]
 
 [cpp-ast-per-file]
 what = "Each Carbon file has a C++ syntax tree of its own, and matches declarations of other trees by name"
 where = "check/cpp/import.cpp FindCorrespondingClangDeclKey; lower/file_context.cpp HandleReferencedCppFunction"
-needs = []
+needs = ["one-cpp-ast"]
 programs = [
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
@@ -70,6 +90,18 @@ programs = [
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
+]
+
+[one-cpp-ast]
+what = "With `--share-cpp-ast`, each Carbon file still parses its C++ code, generates code and exports declarations as if it had the C++ syntax tree for itself"
+where = "check/cpp/generate_ast.cpp; check/cpp/export.cpp; lower/file_context.cpp"
+needs = []
+programs = [
+    "interop/cpp_ast_shared_function_exported_twice/main.carbon",
+    "interop/cpp_ast_shared_returns_class_of_library/main.carbon",
+    "interop/cpp_ast_shared_takes_class_of_library/main.carbon",
+    "interop/cpp_ast_shared_thunk_of_library/main.carbon",
+    "interop/cpp_ast_shared_unnamed_namespace/main.carbon",
 ]
 
 [temporary-cleanup]
@@ -115,6 +147,33 @@ programs = [
     "stdlib/optional_from_literal.carbon",
     "stdlib/struct_equality_with_literal.carbon",
     "stdlib/tuple_eq_literal.carbon",
+]
+
+[cpp-operator-borrow]
+what = "Type-based C++ operator lookup models a borrowed class value as a mutable prvalue, so the winning operator can write the caller's object or demand an unnecessary copy"
+where = "check/cpp/impl_lookup.cpp BuildCppUnaryOperatorWitness, BuildCppBinaryOperatorWitness, BuildCppComparisonWitness and check/cpp/operators.cpp LookupCppOperatorForOperands"
+needs = []
+programs = [
+    "interop/cpp_mutable_operator_on_value.carbon",
+    "interop/cpp_mutable_operator_on_value_template.carbon",
+    "interop/cpp_operator_borrow_and_copy.carbon",
+    "interop/cpp_operator_copy_visibility/main.carbon",
+    "interop/cpp_operator_derived_receiver.carbon",
+    "interop/cpp_operator_late_copy.carbon",
+    "interop/cpp_operator_mixed_operands.carbon",
+    "interop/cpp_operator_negate_compare.carbon",
+    "interop/cpp_operator_value_rank.carbon",
+    "interop/cpp_transfer_carbon_private.carbon",
+]
+
+[cpp-borrowed-copy]
+what = "A C++ thunk copies a borrowed Carbon value through a mutable lvalue, so a constructor can write back to the source"
+where = "check/cpp/overload_resolution.cpp GetPassingModeForCppParameter and check/cpp/thunk.cpp BuildThunkParamRef"
+needs = []
+programs = [
+    "interop/cpp_borrow_method_base.carbon",
+    "interop/cpp_borrow_method_forwarder.carbon",
+    "interop/cpp_rank_by_value_copy.carbon",
 ]
 
 [assignment]
@@ -184,13 +243,13 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice does not copy, move or destroy its payload, so only a list of types can be one"
-where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
-needs = ["temporary-cleanup"]
+what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and any class in a generic choice are rejected"
+where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
+needs = []
 programs = [
+    "interop/choice_owns_cpp_map.carbon",
+    "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
-    "types/choice_payload_owning_class.carbon",
-    "types/choice_payload_tuple_and_str.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since

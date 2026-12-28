@@ -189,6 +189,14 @@ The convention, enforced by discovery (and therefore by `--self-test`):
     <carbon> link --output=<out>/bin/<name> <per-unit objects...>
     ```
 
+-   **One C++ name is one C++ entity.** With `--share-cpp-ast` all units of a
+    program share one C++ AST. A second definition of a name is an error there
+    if one unit imports the other, or if it is a function that isn't inline.
+    Otherwise nothing reports it, and one of the two can be used for both. So a
+    helper gets a name of its own in each unit. A class or function that several
+    units declare on purpose, as if from one header, gets an include guard in
+    each of them.
+
 -   **Fail classes are unchanged**: any unit's compile failure is the
     ordinary `COMPILE-FAIL` (the detail names the failing unit); link, run,
     output, and differential checking work exactly as for single-file

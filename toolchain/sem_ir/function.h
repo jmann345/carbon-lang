@@ -235,6 +235,10 @@ struct FunctionFields {
   // be empty for declarations that don't have a visible definition.
   llvm::SmallVector<InstBlockId> body_block_ids = {};
 
+  // For a nongeneric function with local checked bindings, the one specific
+  // of its definition. The declaration and calls remain nongeneric.
+  SpecificId body_specific_id = SpecificId::None;
+
   friend auto operator<<(llvm::raw_ostream& out, InterfaceModifier modifier)
       -> llvm::raw_ostream& {
     using enum InterfaceModifier;
@@ -328,12 +332,27 @@ struct Function : public EntityWithParamsBase,
     if (deduced_return_kind != DeducedReturnKind::None) {
       out << ", deduced_return_kind: " << deduced_return_kind;
     }
+    if (body_specific_id.has_value()) {
+      out << ", body_specific_id: " << body_specific_id;
+    }
     if (!body_block_ids.empty()) {
       out << llvm::formatv(
           ", body: [{0}]",
           llvm::make_range(body_block_ids.begin(), body_block_ids.end()));
     }
     out << "}";
+  }
+
+  // The generic owning the definition's eval block, if any.
+  auto GetBodyGenericId(const File& file) const -> GenericId;
+
+  // Select the specific used to evaluate the body of a call to this function.
+  auto GetBodySpecificId(SpecificId call_specific_id) const -> SpecificId {
+    if (body_specific_id.has_value()) {
+      CARBON_CHECK(!generic_id.has_value() && !call_specific_id.has_value());
+      return body_specific_id;
+    }
+    return call_specific_id;
   }
 
   // Returns the builtin function kind for this Builtin function, or None if

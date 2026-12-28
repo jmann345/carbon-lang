@@ -62,13 +62,13 @@ fn F() -> i32 {
 // CHECK:STDOUT:   ret i32 %.loc28_24.9, !dbg !25
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc28:                            ; preds = %entry
-// CHECK:STDOUT:   br i1 true, label %match.case.then.loc32, label %match.done, !dbg !26
+// CHECK:STDOUT:   br i1 true, label %match.case.then.loc32, label %match.case.else.loc32, !dbg !26
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc32:                            ; preds = %match.case.else.loc28
+// CHECK:STDOUT: match.case.then.loc32:                            ; preds = %match.case.else.loc32, %match.case.else.loc28
 // CHECK:STDOUT:   ret i32 -1, !dbg !27
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc28
-// CHECK:STDOUT:   ret i32 -2, !dbg !29
+// CHECK:STDOUT: match.case.else.loc32:                            ; preds = %match.case.else.loc28
+// CHECK:STDOUT:   br label %match.case.then.loc32, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -95,5 +95,5 @@ fn F() -> i32 {
 // CHECK:STDOUT: !25 = !DILocation(line: 30, column: 7, scope: !17)
 // CHECK:STDOUT: !26 = !DILocation(line: 32, column: 5, scope: !17)
 // CHECK:STDOUT: !27 = !DILocation(line: 33, column: 7, scope: !17)
-// CHECK:STDOUT: !29 = !DILocation(line: 36, column: 3, scope: !17)
+// CHECK:STDOUT: !28 = !DILocation(line: 27, column: 3, scope: !17)
 // CHECK:STDOUT:

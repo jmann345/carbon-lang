@@ -17,17 +17,15 @@ class Boxy {
   var x: i32;
 }
 
-// The payload restriction admits only scalar payload types and tuples and
-// structs of them, to any depth; class-typed payloads are rejected with a
-// clean diagnostic.
+// A class without a `Core.Copy` is rejected, because an alternative is made from
+// a copy of its payload.
 choice C {
-  // CHECK:STDERR:        ╭─┤ fail_todo_class_payload.carbon:[[@LINE+9]]:7
+  // CHECK:STDERR:        ╭─┤ fail_todo_class_payload.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   Hold(b: Boxy),
-  // CHECK:STDERR:        ·       ━━━━┳━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·       ┳━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·          ┃        `choice alternative payload that cannot be copied`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Hold(b: Boxy),

@@ -4718,16 +4718,15 @@ auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
   }
   CARBON_CHECK(path.has_value(),
                "only derived-to-base conversions can currently be undone");
-  // The only caller undoes the conversion of a thunk's `self` for a Carbon
-  // override, so every C++ class on the path is a base of a Carbon class. A
-  // class with a virtual base, direct or not, is final to Carbon, so no step
-  // converts through a C++ function.
-  CARBON_CHECK(llvm::none_of(*path,
-                             [](const InheritanceEdge& edge) {
-                               return edge.converts_through_cpp_function();
-                             }),
-               "a conversion to a virtual base cannot be undone, and a class "
-               "with a virtual base is final");
+  if (llvm::any_of(*path, [](const InheritanceEdge& edge) {
+        return edge.converts_through_cpp_function();
+      })) {
+    // A conversion to a virtual base can't be undone. The only caller undoes
+    // the conversion of a thunk's `self` for a Carbon override, so every C++
+    // class on the path is a base of a Carbon class. A class with a virtual
+    // base, direct or not, is final to Carbon, so this has been diagnosed.
+    return SemIR::ErrorInst::InstId;
+  }
 
   if (path->empty()) {
     // No-op conversion.

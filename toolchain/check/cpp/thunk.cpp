@@ -5,10 +5,12 @@
 #include "toolchain/check/cpp/thunk.h"
 
 #include <string>
+#include <utility>
 
 #include "clang/AST/ASTConsumer.h"
 #include "clang/AST/Attr.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/ExprCXX.h"
 #include "clang/AST/GlobalDecl.h"
 #include "clang/AST/Mangle.h"
 #include "clang/AST/Stmt.h"
@@ -735,72 +737,49 @@ static auto BuildParamRefForCalleeArg(clang::Sema& sema,
       callee_info.function_type->getParamType(callee_index));
 }
 
-// Builds an argument list for the callee function by creating suitable uses of
-// the corresponding thunk parameters.
-static auto BuildCalleeArgs(clang::Sema& sema,
-                            clang::FunctionDecl* thunk_function_decl,
-                            CppCalleeFunctionInfo callee_info)
-    -> llvm::SmallVector<clang::Expr*> {
-  llvm::SmallVector<clang::Expr*> call_args;
-  call_args.reserve(callee_info.num_callee_params -
-                    callee_info.callee_arg_to_callee_param_offset());
-  for (unsigned callee_index :
-       llvm::seq(callee_info.callee_arg_to_callee_param_offset(),
-                 callee_info.num_callee_params)) {
-    call_args.push_back(BuildParamRefForCalleeArg(sema, thunk_function_decl,
-                                                  callee_info, callee_index));
-  }
-  return call_args;
-}
-
-// A by-value call on *p would initialize a second parameter. Instead, have
-// Clang call a distinct helper taking p itself. Lowering defines the helper
-// using the selected function's indirect, caller-destroyed parameter ABI.
-static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
-                              clang::FunctionDecl* thunk,
-                              const CppCalleeFunctionInfo& callee_info,
-                              bool fence_required) -> clang::ExprResult {
-  auto loc = callee_info.clang_loc;
-  auto* callee = callee_info.decl;
+// A by-value call on *p would initialize a second object. Form a same-type
+// prvalue T marker(T*) to let Clang initialize the parameter directly. Lowering
+// will substitute the actual storage for the marker's result slot.
+static auto BuildPreparedArgument(clang::Sema& sema, clang::FunctionDecl* thunk,
+                                  unsigned index, clang::QualType param_type)
+    -> clang::Expr* {
   auto& ast = sema.getASTContext();
+  auto loc = thunk->getLocation();
   auto* tu = ast.getTranslationUnitDecl();
-  auto type = thunk->getType();
-  if (fence_required) {
-    // The wrapper is noexcept, but the helper must unwind to its handler.
-    auto params = type->castAs<clang::FunctionProtoType>()->getParamTypes();
-    type = ast.getFunctionType(thunk->getReturnType(), params,
-                               clang::FunctionProtoType::ExtProtoInfo());
-  }
-  // Clang uses language linkage to decide whether an int result is noundef.
-  // Match it on the bridge declaration and hence on the thunk's call.
-  clang::DeclContext* scope = tu;
-  if (callee->isExternC()) {
-    auto* spec = clang::LinkageSpecDecl::Create(
-        ast, tu, loc, loc, clang::LinkageSpecLanguageIDs::C, false);
-    tu->addHiddenDecl(spec);
-    scope = spec;
-  }
-  bridge = clang::FunctionDecl::Create(
-      ast, scope, loc, loc,
-      clang::DeclarationName(&ast.Idents.get("__carbon_prepared_bridge")), type,
-      ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
-  bridge->setImplicit();
-  bridge->setParams(BuildThunkParameters(ast, callee_info, loc, bridge));
+  auto pointer_type = thunk->getParamDecl(index)->getType();
+  auto type = ast.getFunctionType(
+      param_type.getUnqualifiedType(), {pointer_type},
+      clang::FunctionProtoType::ExtProtoInfo().withExceptionSpec(
+          clang::EST_BasicNoexcept));
+  auto* marker = clang::FunctionDecl::Create(
+      ast, tu, loc, loc,
+      clang::DeclarationName(&ast.Idents.get("__carbon_prepared_argument")),
+      type, ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
+  marker->setImplicit();
+  marker->setParams(
+      {clang::ParmVarDecl::Create(ast, marker, loc, loc, nullptr, pointer_type,
+                                  nullptr, clang::SC_None, nullptr)});
   auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
-  bridge->addAttr(
-      clang::AsmLabelAttr::CreateImplicit(ast, label + ".bridge", loc));
-  scope->addHiddenDecl(bridge);
+  marker->addAttr(clang::AsmLabelAttr::CreateImplicit(
+      ast, label + ".arg" + std::to_string(index), loc));
+  tu->addHiddenDecl(marker);
 
-  // The AST call references the helper alone. Also request the real target.
-  sema.MarkFunctionReferenced(loc, callee);
-  auto* ref =
-      sema.BuildDeclRefExpr(bridge, bridge->getType(), clang::VK_PRValue, loc);
-  llvm::SmallVector<clang::Expr*> args;
-  for (unsigned i : llvm::seq(thunk->getNumParams())) {
-    args.push_back(BuildThunkParamRef(
-        sema, thunk, i, SemIR::ClangDeclSignature::PassingMode::ByValue));
+  auto* ref = sema.BuildDeclRefExpr(marker, type, clang::VK_PRValue, loc);
+  clang::Expr* args[] = {BuildThunkParamRef(
+      sema, thunk, index, SemIR::ClangDeclSignature::PassingMode::ByValue)};
+  auto result = sema.BuildCallExpr(nullptr, ref, loc, args, loc);
+  if (!result.isUsable()) {
+    return nullptr;
   }
-  return sema.BuildCallExpr(nullptr, ref, loc, args, loc);
+  // Sema checked the destructor. The caller and its unwind guard already
+  // own this object, so discard only the binding on our own marker.
+  auto* bind = dyn_cast<clang::CXXBindTemporaryExpr>(result.get());
+  auto* call = bind ? dyn_cast<clang::CallExpr>(bind->getSubExpr()) : nullptr;
+  if (!call || call->getDirectCallee() != marker || !call->isPRValue() ||
+      !clang::ASTContext::hasSameUnqualifiedType(call->getType(), param_type)) {
+    return nullptr;
+  }
+  return call;
 }
 
 // Builds the expression calling the callee function with the thunk's
@@ -809,7 +788,8 @@ static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
 static auto BuildCalleeCallExpr(clang::Sema& sema,
                                 clang::SourceLocation clang_loc,
                                 clang::FunctionDecl* thunk_function_decl,
-                                CppCalleeFunctionInfo callee_info)
+                                CppCalleeFunctionInfo callee_info,
+                                clang::CallExpr** prepared_call = nullptr)
     -> clang::ExprResult {
   // If the callee has an object parameter, build a member access expression as
   // the callee. Otherwise, build a regular reference to the function.
@@ -859,9 +839,27 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
     return clang::ExprError();
   }
 
-  // Build the argument list.
-  llvm::SmallVector<clang::Expr*> call_args =
-      BuildCalleeArgs(sema, thunk_function_decl, callee_info);
+  llvm::SmallVector<clang::Expr*> call_args;
+  llvm::SmallVector<std::pair<unsigned, clang::Expr*>, 2> markers;
+  for (unsigned i : llvm::seq(callee_info.callee_arg_to_callee_param_offset(),
+                              callee_info.num_callee_params)) {
+    unsigned arg = call_args.size();
+    if (callee_info.signature->GetPassingMode(arg) !=
+        SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
+      call_args.push_back(
+          BuildParamRefForCalleeArg(sema, thunk_function_decl, callee_info, i));
+      continue;
+    }
+    auto* marker = BuildPreparedArgument(
+        sema, thunk_function_decl,
+        i + callee_info.callee_param_to_carbon_param_offset(),
+        callee_info.function_type->getParamType(i));
+    if (!marker) {
+      return clang::ExprError();
+    }
+    markers.push_back({arg, marker});
+    call_args.push_back(marker);
+  }
 
   clang::ExprResult call;
   if (auto info = callee_info.decl ? clang::getConstructorInfo(callee_info.decl)
@@ -884,6 +882,26 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
   } else {
     call = sema.BuildCallExpr(nullptr, callee.get(), clang_loc, call_args,
                               clang_loc);
+  }
+  if (!markers.empty() && call.isUsable()) {
+    // Keep any binding on the result. Each prepared argument must have
+    // undergone copy elision without a new temporary or cleanup.
+    clang::Expr* expr = call.get();
+    if (auto* bind = dyn_cast<clang::CXXBindTemporaryExpr>(expr)) {
+      expr = bind->getSubExpr();
+    }
+    auto* native = dyn_cast<clang::CallExpr>(expr);
+    if (!prepared_call || !native || !native->getDirectCallee() ||
+        native->getDirectCallee()->getCanonicalDecl() !=
+            callee_info.decl->getCanonicalDecl()) {
+      return clang::ExprError();
+    }
+    for (auto [index, marker] : markers) {
+      if (index >= native->getNumArgs() || native->getArg(index) != marker) {
+        return clang::ExprError();
+      }
+    }
+    *prepared_call = native;
   }
   return call;
 }
@@ -1082,9 +1100,12 @@ struct PreparedGuard {
 // Scope the guards inside the try block so Clang destroys the parameters
 // before entering the terminating handler. On success disarm every guard
 // and leave the caller's ordinary cleanups responsible for destruction.
-static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
+static auto BuildGuardedReturn(CppContext& cpp_context, clang::Sema& sema,
+                               clang::FunctionDecl* thunk,
+                               const CppCalleeFunctionInfo& callee_info,
                                llvm::ArrayRef<PreparedGuard> cleanups,
-                               clang::Expr* call) -> clang::StmtResult {
+                               clang::CallExpr*& prepared_call)
+    -> clang::StmtResult {
   auto& ast = sema.getASTContext();
   auto loc = thunk->getLocation();
   llvm::SmallVector<clang::Stmt*> stmts;
@@ -1116,12 +1137,32 @@ static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
     }
     guards.push_back(guard);
   }
-  auto* result = local("__result", thunk->getReturnType(), call, nullptr);
-  if (result->isInvalidDecl()) {
+  // Finish the guard initializers before Sema starts the full expression
+  // for the call. Keep the guards armed through result initialization.
+  auto call =
+      BuildCalleeCallExpr(sema, loc, thunk, callee_info, &prepared_call);
+  if (!call.isUsable()) {
     return clang::StmtError();
   }
+  clang::VarDecl* result = nullptr;
+  if (thunk->getReturnType()->isVoidType()) {
+    auto invoke = callee_info.has_simple_return_type
+                      ? sema.ActOnExprStmt(call.get(), /*DiscardedValue=*/true)
+                      : BuildReturnValueStore(cpp_context, sema, loc, thunk,
+                                              callee_info, call.get());
+    if (!invoke.isUsable()) {
+      return clang::StmtError();
+    }
+    stmts.push_back(invoke.get());
+  } else {
+    result = local("__result", thunk->getReturnType(), call.get(), nullptr);
+    if (result->isInvalidDecl()) {
+      return clang::StmtError();
+    }
+  }
   auto ref = [&](clang::VarDecl* var) {
-    return sema.BuildDeclRefExpr(var, var->getType(), clang::VK_LValue, loc);
+    return sema.BuildDeclRefExpr(var, var->getType().getNonReferenceType(),
+                                 clang::VK_LValue, loc);
   };
   for (auto* guard : guards) {
     auto clear = sema.BuildBinOp(nullptr, loc, clang::BO_Assign, ref(guard),
@@ -1131,7 +1172,13 @@ static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
     }
     stmts.push_back(clear.get());
   }
-  auto ret = sema.BuildReturnStmt(loc, ref(result));
+  clang::Expr* value = result ? ref(result) : nullptr;
+  if (result && result->getType()->isRValueReferenceType()) {
+    value = clang::ImplicitCastExpr::Create(
+        ast, value->getType(), clang::CK_NoOp, value, nullptr, clang::VK_XValue,
+        clang::FPOptionsOverride());
+  }
+  auto ret = sema.BuildReturnStmt(loc, value);
   if (!ret.isUsable()) {
     return clang::StmtError();
   }
@@ -1148,27 +1195,22 @@ static auto BuildThunkBody(
     CppContext& cpp_context, clang::Sema& sema, clang::SourceLocation clang_loc,
     clang::FunctionDecl* thunk_function_decl, CppCalleeFunctionInfo callee_info,
     bool fence_required, llvm::ArrayRef<PreparedGuard> cleanups,
-    clang::FunctionDecl*& prepared_bridge) -> clang::StmtResult {
-  // TODO: Consider building a CompoundStmt holding our created statement to
-  // make our result more closely resemble a real C++ function.
-  clang::ExprResult call =
-      callee_info.signature->has_prepared_value()
-          ? BuildPreparedCall(prepared_bridge, sema, thunk_function_decl,
-                              callee_info, fence_required)
-          : BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
-                                callee_info);
-  if (!call.isUsable()) {
-    return clang::StmtError();
-  }
-
+    clang::CallExpr*& prepared_call) -> clang::StmtResult {
   clang::StmtResult stmt;
   if (!cleanups.empty()) {
-    stmt = BuildGuardedReturn(sema, thunk_function_decl, cleanups, call.get());
-  } else if (callee_info.has_simple_return_type) {
-    stmt = sema.BuildReturnStmt(clang_loc, call.get());
+    stmt = BuildGuardedReturn(cpp_context, sema, thunk_function_decl,
+                              callee_info, cleanups, prepared_call);
   } else {
-    stmt = BuildReturnValueStore(cpp_context, sema, clang_loc,
-                                 thunk_function_decl, callee_info, call.get());
+    auto call = BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
+                                    callee_info, &prepared_call);
+    if (!call.isUsable()) {
+      return clang::StmtError();
+    }
+    stmt = callee_info.has_simple_return_type
+               ? sema.BuildReturnStmt(clang_loc, call.get())
+               : BuildReturnValueStore(cpp_context, sema, clang_loc,
+                                       thunk_function_decl, callee_info,
+                                       call.get());
   }
   if (!stmt.isUsable() || !fence_required) {
     return stmt;
@@ -1274,8 +1316,7 @@ static auto BuildCatchingThunkBody(CppContext& cpp_context, clang::Sema& sema,
 }
 
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
-                   clang::FunctionDecl*& prepared_bridge)
-    -> clang::FunctionDecl* {
+                   clang::CallExpr*& prepared_call) -> clang::FunctionDecl* {
   // Build the thunk function declaration.
   auto thunk_param_types =
       BuildThunkParameterTypes(context.ast_context(), callee_info);
@@ -1312,9 +1353,11 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
   clang::StmtResult body = BuildThunkBody(
       *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
-      callee_info, fence_required, cleanups, prepared_bridge);
+      callee_info, fence_required, cleanups, prepared_call);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
-  if (body.isInvalid()) {
+  if (body.isInvalid() || (callee_info.signature->has_prepared_value() &&
+                           (!body.isUsable() || !prepared_call ||
+                            thunk_function_decl->isInvalidDecl()))) {
     return nullptr;
   }
 

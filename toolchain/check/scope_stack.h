@@ -170,6 +170,20 @@ class ScopeStack {
     return Peek().specific_id;
   }
 
+  // Returns whether the scope with the given index is on the stack.
+  auto IsActive(ScopeIndex index) const -> bool {
+    // Indexes increase from the bottom of the stack to the top.
+    for (const auto& entry : llvm::reverse(scope_stack_)) {
+      if (entry.index == index) {
+        return true;
+      }
+      if (entry.index.index < index.index) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   // Returns true if the current scope is inside a function scope (either the
   // scope itself, or a lexical scope), without an intervening entity scope.
   auto IsInFunctionScope() const -> bool {
@@ -283,6 +297,10 @@ class ScopeStack {
   // there is no such scope.
   auto GetNonConstantAccess(ScopeIndex target_scope_index) const
       -> NonConstantAccess;
+
+  // Does the reference cross an entity boundary? Unlike a runtime read,
+  // a symbolic dependency crosses that boundary even inside `typeof`.
+  auto IsInEnclosingEntity(ScopeIndex target_scope_index) const -> bool;
 
   // Looks up the name `name_id` in the current scope, or in `scope_index` if
   // specified. Returns the existing instruction if the name is already declared

@@ -204,65 +204,65 @@ void delete_new_Base() {
 // CHECK:STDOUT:   ret void, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Final.Main"(ptr %self) #6 !dbg !39 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Final.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !39 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CF.Final.Main(ptr %self), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !41
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_CF.Base.Main(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:A.Cpp:Base.Main"(ptr %self) #6 !dbg !43 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CF.Base.Main(ptr %self), !dbg !46
+// CHECK:STDOUT:   ret void, !dbg !46
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Base.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !48 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CF.Base.Main(ptr %self), !dbg !50
+// CHECK:STDOUT:   ret void, !dbg !50
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Final.Main"(ptr %self) #6 !dbg !52 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: declare void @_ZN1AD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #7
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !43 {
+// CHECK:STDOUT: define weak_odr void @"_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !56 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !45
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc12_13.1.base), !dbg !45
-// CHECK:STDOUT:   ret void, !dbg !45
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.28387b086eba9957:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !47 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc12_13.1.base), !dbg !49
-// CHECK:STDOUT:   ret void, !dbg !49
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Final.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !51 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Final.Main(ptr %self), !dbg !53
-// CHECK:STDOUT:   ret void, !dbg !53
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CF.Base.Main(ptr)
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:A.Cpp:Base.Main"(ptr %self) #6 !dbg !55 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Base.Main(ptr %self), !dbg !58
+// CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !58
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc12_13.1.base), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Base.Main"(ptr %self) #6 !dbg !60 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.28387b086eba9957:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !60 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !62
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc12_13.1.base), !dbg !62
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.294df737cd074d60:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !64 {
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Base.Main"(ptr %self) #6 !dbg !64 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_17.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc17_17.1.base), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Base.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !68 {
+// CHECK:STDOUT: define weak_odr void @"_COp.294df737cd074d60:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !68 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Base.Main(ptr %self), !dbg !70
+// CHECK:STDOUT:   %.loc17_17.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !70
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc17_17.1.base), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -389,37 +389,37 @@ void delete_new_Base() {
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 1, scope: !34, type: !31)
 // CHECK:STDOUT: !37 = !DILocation(line: 14, column: 3, scope: !34)
 // CHECK:STDOUT: !38 = !{!35}
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Final.Main", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !42)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Final.Main", scope: null, file: !29, line: 14, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !42)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !31)
-// CHECK:STDOUT: !41 = !DILocation(line: 12, column: 1, scope: !39)
+// CHECK:STDOUT: !41 = !DILocation(line: 14, column: 3, scope: !39)
 // CHECK:STDOUT: !42 = !{!40}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !46)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:A.Cpp:Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !47)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !31)
-// CHECK:STDOUT: !45 = !DILocation(line: 12, column: 1, scope: !43)
-// CHECK:STDOUT: !46 = !{!44}
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Op", linkageName: "_COp.28387b086eba9957:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !50)
-// CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !31)
-// CHECK:STDOUT: !49 = !DILocation(line: 12, column: 1, scope: !47)
-// CHECK:STDOUT: !50 = !{!48}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Final.Main", scope: null, file: !29, line: 14, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !54)
-// CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !31)
-// CHECK:STDOUT: !53 = !DILocation(line: 14, column: 3, scope: !51)
-// CHECK:STDOUT: !54 = !{!52}
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:A.Cpp:Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !59)
-// CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !31)
-// CHECK:STDOUT: !58 = !DILocation(line: 19, column: 3, scope: !55)
-// CHECK:STDOUT: !59 = !{!56}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Base.Main", scope: null, file: !29, line: 17, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !63)
+// CHECK:STDOUT: !46 = !DILocation(line: 19, column: 3, scope: !43)
+// CHECK:STDOUT: !47 = !{!44}
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !51)
+// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !31)
+// CHECK:STDOUT: !50 = !DILocation(line: 19, column: 3, scope: !48)
+// CHECK:STDOUT: !51 = !{!49}
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Final.Main", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !55)
+// CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !31)
+// CHECK:STDOUT: !54 = !DILocation(line: 12, column: 1, scope: !52)
+// CHECK:STDOUT: !55 = !{!53}
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !59)
+// CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !31)
+// CHECK:STDOUT: !58 = !DILocation(line: 12, column: 1, scope: !56)
+// CHECK:STDOUT: !59 = !{!57}
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Op", linkageName: "_COp.28387b086eba9957:core.SubobjectDestroy.Core", scope: null, file: !29, line: 12, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !63)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !31)
-// CHECK:STDOUT: !62 = !DILocation(line: 17, column: 1, scope: !60)
+// CHECK:STDOUT: !62 = !DILocation(line: 12, column: 1, scope: !60)
 // CHECK:STDOUT: !63 = !{!61}
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "Op", linkageName: "_COp.294df737cd074d60:core.SubobjectDestroy.Core", scope: null, file: !29, line: 17, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !67)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Base.Main", scope: null, file: !29, line: 17, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !67)
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !31)
 // CHECK:STDOUT: !66 = !DILocation(line: 17, column: 1, scope: !64)
 // CHECK:STDOUT: !67 = !{!65}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !71)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "Op", linkageName: "_COp.294df737cd074d60:core.SubobjectDestroy.Core", scope: null, file: !29, line: 17, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !71)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
-// CHECK:STDOUT: !70 = !DILocation(line: 19, column: 3, scope: !68)
+// CHECK:STDOUT: !70 = !DILocation(line: 17, column: 1, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}
 // CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4a698a539354d2a9", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !31)

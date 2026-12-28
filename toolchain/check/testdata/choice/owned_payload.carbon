@@ -121,6 +121,61 @@ choice InClass { Some(b: Box), None }
 // CHECK:STDERR:
 choice InTuple { Some(t: (i32, Cpp.Node)), None }
 
+// --- fail_impl_for_tuple_after_choice.carbon
+library "[[@TEST_NAME]]";
+
+class Tag { extend adapt i32; }
+// CHECK:STDERR:        ╭─┤ fail_impl_for_tuple_after_choice.carbon:[[@LINE+18]]:22
+// CHECK:STDERR: ->     │ choice InTuple { Some(t: (Tag, i32)), None }
+// CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                      ┗━━┫ error: found `impl` that would change the result of an
+// CHECK:STDERR:        ·                         ┃        earlier use of `(Tag, i32) as Copy`
+// CHECK:STDERR:        ·                         ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        │ impl (Tag, i32) as Core.Copy {
+// CHECK:STDERR:        · ──────────────┬───────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/copy.carbon
+// CHECK:STDERR:        │ impl forall [... each T: Copy] (... each T) as Copy {
+// CHECK:STDERR:        · ──────────────────────────┬──────────────────────────
+// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice InTuple { Some(t: (Tag, i32)), None }
+impl (Tag, i32) as Core.Copy {
+  fn Op(self) -> Self { return (self.0, self.1); }
+}
+
+// --- fail_impl_for_struct_after_choice.carbon
+library "[[@TEST_NAME]]";
+
+class Tag { extend adapt i32; }
+// CHECK:STDERR:        ╭─┤ fail_impl_for_struct_after_choice.carbon:[[@LINE+19]]:23
+// CHECK:STDERR: ->     │ choice InStruct { Some(s: {.t: Tag, .n: i32}), None }
+// CHECK:STDERR:        ·                       ┳━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                       ┗━━┫ error: found `impl` that would change the result of
+// CHECK:STDERR:        ·                          ┃        an earlier use of
+// CHECK:STDERR:        ·                          ┃        `{.t: Tag, .n: i32} as DestroyImpl`
+// CHECK:STDERR:        ·                          ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        │ impl {.t: Tag, .n: i32} as Core.DestroyImpl {
+// CHECK:STDERR:        · ──────────────┬──────────────────────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+// CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
+// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
+// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice InStruct { Some(s: {.t: Tag, .n: i32}), None }
+impl {.t: Tag, .n: i32} as Core.DestroyImpl {
+  fn Op(ref unused self) {}
+}
+
 // CHECK:STDOUT: --- owned_payload.carbon = $owned_payload
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

@@ -17,6 +17,7 @@ programs = [
     "interop/cpp_adapter_of_cpp_class_with_carbon_destructor.carbon",
     "interop/cpp_adapter_of_cpp_string.carbon",
     "interop/cpp_adapter_of_destructible_abstract_base.carbon",
+    "interop/cpp_adapter_of_owning_choice.carbon",
     "interop/cpp_adapter_of_tuple_with_destructor.carbon",
     "interop/cpp_adapter_of_tuple_with_own_destructor.carbon",
     "interop/cpp_adapter_with_own_copy.carbon",

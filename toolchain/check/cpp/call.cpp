@@ -70,8 +70,9 @@ auto PerformCallToCppFunction(Context& context, SemIR::LocId loc_id,
     }
     case CARBON_KIND(SemIR::CalleeFunction fn): {
       CARBON_CHECK(!fn.self_id.has_value());
-      if (self_id.has_value()) {
-        // Preserve the `self` argument from the original callee.
+      // Member access provisionally bound the already evaluated object to
+      // the C++ overload set. Only an instance method consumes that binding.
+      if (context.functions().Get(fn.function_id).self_param_id.has_value()) {
         fn.self_id = self_id;
       }
       return PerformCallToFunction(context, loc_id, callee_id, fn,

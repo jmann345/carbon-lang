@@ -889,17 +889,14 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                     ? SemIR::LocId(class_info.first_decl_id())
                     : GetCurrentCppLocId();
 
-  // TODO: support exporting destructors for generic classes.
-  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
-    // A class that is trivially copyable for export gets NO destructor
-    // declaration: Clang's implicitly-declared special members then stay
-    // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
-    // `std::atomic<T>` triviality gate accepts the class. Other classes keep
-    // a destructor that calls Carbon to perform destruction.
-    if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
-                                      class_type)) {
-      class_decl->addDecl(
-          ExportDestructorToCpp(*context_, class_info, class_decl));
+  // Preserve Clang's implicitly declared trivial special members. A
+  // specialization that cannot export a complete destructor also leaves
+  // the declaration to Clang.
+  if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
+                                    class_type)) {
+    if (auto* dtor = ExportDestructorToCpp(*context_, loc_id, class_type_id,
+                                           class_decl)) {
+      class_decl->addDecl(dtor);
     }
   }
 
@@ -962,7 +959,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
 
-  // A generic specialization still uses Clang's implicit destructor.
+  // A dynamic generic specialization still uses Clang's implicit destructor.
   // Declare it before a derived class looks for its nearest override. The
   // checks below need the layout of the class, which is not supported with a
   // virtual base. Carbon has rejected such a class already.

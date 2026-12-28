@@ -2763,51 +2763,80 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
 // class with such a field, supply the complete destructor ourselves so
 // Carbon chooses the array's impl and interleaves all its field cleanups.
 // A base class or virtual destructor can require additional ABI entry points.
-static auto NeedsCompleteArrayDestructor(Context& context,
-                                         const SemIR::Class& class_info)
+static auto NeedsCompleteArrayDestructor(Context& context, SemIR::LocId loc_id,
+                                         const SemIR::Class& class_info,
+                                         SemIR::SpecificId specific_id)
     -> bool {
   const auto& target = context.ast_context().getTargetInfo();
   if (target.getTriple().getArch() != llvm::Triple::x86_64 ||
       !target.getCXXABI().isItaniumFamily() || class_info.is_union ||
       class_info.is_choice || class_info.adapt_id.has_value() ||
-      class_info.generic_id.has_value() ||
+      (class_info.generic_id.has_value() && !specific_id.has_value()) ||
       class_info.inheritance_kind != SemIR::Class::InheritanceKind::Final ||
       !HasTrivialClassShapeForExport(class_info)) {
     return false;
   }
 
   bool has_array = false;
+  llvm::SmallVector<SemIR::TypeId> records;
   const auto& scope = context.name_scopes().Get(class_info.scope_id);
   for (const auto& field : class_info.GetStructTypeFields(
-           context.sem_ir(), SemIR::SpecificId::None)) {
+           context.sem_ir(), specific_id)) {
     auto member = LookupClassFieldByStructField(context, scope, field);
     if (!member) {
       return false;
     }
-    auto* decl = context.clang_decls().Lookup(member->inst_id);
+    auto* decl = context.clang_decls().Lookup(member->inst_id, specific_id);
     if (!decl || decl->decl()->isInvalidDecl()) {
       return false;
     }
     auto type = cast<clang::FieldDecl>(decl->decl())->getType();
     // Leave imported C++ records to the existing C++ destructor path.
     auto element = context.ast_context().getBaseElementType(type);
-    if (auto* record = element->getAsCXXRecordDecl();
-        record && !SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record)) {
-      return false;
+    if (auto* record = element->getAsCXXRecordDecl()) {
+      auto owner = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record);
+      if (!owner) {
+        return false;
+      }
+      if (specific_id.has_value()) {
+        records.push_back(owner->first);
+      }
     }
     has_array |= type->isArrayType();
   }
-  return has_array;
+  // Completing a template for layout alone must not instantiate a C++
+  // subobject destructor. Only admit specializations whose record members
+  // and innermost array elements are known trivial in Carbon.
+  return has_array && llvm::all_of(records, [&](SemIR::TypeId type_id) {
+    return type_id.is_concrete() &&
+           IsTriviallyDestructible(context, loc_id, type_id);
+  });
 }
 
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
+auto ExportDestructorToCpp(Context& context, SemIR::LocId use_loc_id,
+                           SemIR::TypeId owner_id,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl* {
+  auto owner = context.types().GetAs<SemIR::ClassType>(owner_id);
+  const auto& class_info = context.classes().Get(owner.class_id);
+  auto specific_id = owner.specific_id;
+  if (llvm::isa<clang::ClassTemplateSpecializationDecl>(record_decl) &&
+      (!specific_id.has_value() || !owner_id.is_concrete() ||
+       record_decl->isDependentContext())) {
+    return nullptr;
+  }
+  bool complete = NeedsCompleteArrayDestructor(context, use_loc_id, class_info,
+                                               specific_id);
+  // Only export a specialization here as a complete destructor. Its
+  // triviality, like its fields and the type of self, belongs to this
+  // specific and can differ from another specific of the same class.
+  if (specific_id.has_value() &&
+      (!complete || IsTriviallyDestructible(context, use_loc_id, owner_id))) {
+    return nullptr;
+  }
+
   SemIR::LocId loc_id(class_info.first_decl_id());
   auto clang_loc = record_decl->getLocation();
-
-  // TODO: Add support for exporting specific classes.
-  const auto specific_id = SemIR::SpecificId::None;
 
   // Create C++ destructor decl.
   auto class_type = context.ast_context().getCanonicalTagType(record_decl);
@@ -2818,7 +2847,6 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
       context.ast_context().VoidTy, llvm::ArrayRef<clang::QualType>(),
       clang::FunctionProtoType::ExtProtoInfo().withExceptionSpec(
           clang::EST_BasicNoexcept));
-  bool complete = NeedsCompleteArrayDestructor(context, class_info);
   auto* cpp_destructor_decl = clang::CXXDestructorDecl::Create(
       context.ast_context(), record_decl,
       /*StartLoc=*/clang_loc, name_info, type, /*TInfo=*/nullptr,
@@ -2846,7 +2874,7 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   }
 
   auto thunk_function_id =
-      BuildDestroyThunk(context, loc_id, class_info, complete);
+      BuildDestroyThunk(context, loc_id, class_info.scope_id, owner_id, complete);
   if (complete) {
     if (!thunk_function_id.has_value()) {
       cpp_destructor_decl->setInvalidDecl();

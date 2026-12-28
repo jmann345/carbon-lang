@@ -652,16 +652,17 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 }
 
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info, bool complete)
+                       SemIR::NameScopeId scope_id, SemIR::TypeId self_type_id,
+                       bool complete)
     -> SemIR::FunctionId {
   // Create a new function declaration.
   auto thunk_name_id = SemIR::NameId::ForIdentifier(
       context.identifiers().Add("__destroy_thunk"));
   auto [thunk_inst_id, thunk_function_id] =
       MakeGeneratedFunctionDecl(context, loc_id,
-                                {.parent_scope_id = class_info.scope_id,
+                                {.parent_scope_id = scope_id,
                                  .name_id = thunk_name_id,
-                                 .self_type_id = class_info.self_type_id});
+                                 .self_type_id = self_type_id});
 
   context.scope_stack().PushForDeclName();
   StartFunctionDefinition(context, thunk_inst_id, thunk_function_id);

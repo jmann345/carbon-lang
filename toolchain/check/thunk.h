@@ -68,7 +68,8 @@ auto BuildThunkDefinitionForExport(
 // DestroyImpl.Op when C++ supplies the destructor epilogue. Returns None if
 // the complete destructor call was invalid.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info, bool complete)
+                       SemIR::NameScopeId scope_id, SemIR::TypeId self_type_id,
+                       bool complete)
     -> SemIR::FunctionId;
 
 }  // namespace Carbon::Check

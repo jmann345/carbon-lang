@@ -206,7 +206,9 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
 // Normally Carbon runs the owner's `Core.DestroyImpl.Op` and C++ destroys
 // the fields and base. For some classes with array fields, Carbon supplies
 // the complete destructor so that the array's own operation can run.
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
+// Returns null for specializations left to Clang, or if export failed.
+auto ExportDestructorToCpp(Context& context, SemIR::LocId use_loc_id,
+                           SemIR::TypeId owner_id,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;
 

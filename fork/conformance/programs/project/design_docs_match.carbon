@@ -35,8 +35,6 @@ fn Area(s: Shape) -> i32 {
     case .Rect(w: i32, h: i32) => { return w * h; }
     case .Empty => { return 0; }
   }
-  // Still required in 0.1; see the note on exhaustive `match` below.
-  return -1;
 }
 
 fn Classify(n: i32) -> i32 {

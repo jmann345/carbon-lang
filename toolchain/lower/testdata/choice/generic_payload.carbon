@@ -453,41 +453,41 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc14_16.4 = load i8, ptr %.loc14_16.3.discriminant, align 1, !dbg !127
 // CHECK:STDOUT:   %.loc14_16.42 = trunc i8 %.loc14_16.4 to i1, !dbg !127
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc14 = icmp eq i1 true, %.loc14_16.42, !dbg !127
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc14, label %match.case.then.loc14, label %match.done, !dbg !127
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc14, label %match.case.then.loc14, label %match.case.else.loc14, !dbg !127
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc14:                            ; preds = %match.case.else.loc13
+// CHECK:STDOUT: match.case.then.loc14:                            ; preds = %match.case.else.loc14, %match.case.else.loc13
 // CHECK:STDOUT:   ret i32 -1, !dbg !128
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc13
-// CHECK:STDOUT:   ret i32 -2, !dbg !130
+// CHECK:STDOUT: match.case.else.loc14:                            ; preds = %match.case.else.loc13
+// CHECK:STDOUT:   br label %match.case.then.loc14, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !132 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !131 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc21_37.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !135
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc21_37.1.temp), !dbg !135
-// CHECK:STDOUT:   call void @_CSome.Opt.Main.55456748a8a2eb70(ptr %.loc21_37.1.temp, i32 42), !dbg !135
-// CHECK:STDOUT:   %Get.call = call i32 @_CGet.Main(ptr %.loc21_37.1.temp), !dbg !139
-// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Get.call, 42, !dbg !139
-// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !140
+// CHECK:STDOUT:   %.loc21_37.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !134
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc21_37.1.temp), !dbg !134
+// CHECK:STDOUT:   call void @_CSome.Opt.Main.55456748a8a2eb70(ptr %.loc21_37.1.temp, i32 42), !dbg !134
+// CHECK:STDOUT:   %Get.call = call i32 @_CGet.Main(ptr %.loc21_37.1.temp), !dbg !138
+// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Get.call, 42, !dbg !138
+// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !139
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Opt.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !141 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Opt.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !140 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6_21.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !143
-// CHECK:STDOUT:   %.loc6_21.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !143
-// CHECK:STDOUT:   %.loc6_21.5.Some = getelementptr inbounds nuw i8, ptr %.loc6_21.4.payload, i64 0, !dbg !143
-// CHECK:STDOUT:   %.loc7_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !144
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Opt.val.a68.loc6_21.7, i64 8, i1 false), !dbg !143
-// CHECK:STDOUT:   store { i32 } %.loc7_17.1.tuple.init, ptr %.loc6_21.5.Some, align 4, !dbg !143
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_21.5.Some, i64 0, !dbg !144
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !144
-// CHECK:STDOUT:   ret void, !dbg !143
+// CHECK:STDOUT:   %.loc6_21.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !142
+// CHECK:STDOUT:   %.loc6_21.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !142
+// CHECK:STDOUT:   %.loc6_21.5.Some = getelementptr inbounds nuw i8, ptr %.loc6_21.4.payload, i64 0, !dbg !142
+// CHECK:STDOUT:   %.loc7_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !143
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Opt.val.a68.loc6_21.7, i64 8, i1 false), !dbg !142
+// CHECK:STDOUT:   store { i32 } %.loc7_17.1.tuple.init, ptr %.loc6_21.5.Some, align 4, !dbg !142
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_21.5.Some, i64 0, !dbg !143
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !143
+// CHECK:STDOUT:   ret void, !dbg !142
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -511,23 +511,23 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !93 = !DISubroutineType(types: !92)
 // CHECK:STDOUT: !115 = !DIFile(filename: "destructure.carbon", directory: "")
 // CHECK:STDOUT: !116 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !115, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main", scope: null, file: !115, line: 11, type: !11, spFlags: DISPFlagDefinition, unit: !116, retainedNodes: !131)
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main", scope: null, file: !115, line: 11, type: !11, spFlags: DISPFlagDefinition, unit: !116, retainedNodes: !130)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !9)
 // CHECK:STDOUT: !123 = !DILocation(line: 13, column: 5, scope: !117)
 // CHECK:STDOUT: !126 = !DILocation(line: 13, column: 29, scope: !117)
 // CHECK:STDOUT: !127 = !DILocation(line: 14, column: 5, scope: !117)
 // CHECK:STDOUT: !128 = !DILocation(line: 14, column: 21, scope: !117)
-// CHECK:STDOUT: !130 = !DILocation(line: 17, column: 3, scope: !117)
-// CHECK:STDOUT: !131 = !{!118}
-// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !115, line: 20, type: !13, spFlags: DISPFlagDefinition, unit: !116)
-// CHECK:STDOUT: !135 = !DILocation(line: 21, column: 21, scope: !132)
-// CHECK:STDOUT: !139 = !DILocation(line: 22, column: 10, scope: !132)
-// CHECK:STDOUT: !140 = !DILocation(line: 22, column: 3, scope: !132)
-// CHECK:STDOUT: !141 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Opt.Main.55456748a8a2eb70", scope: null, file: !115, line: 6, type: !93, spFlags: DISPFlagDefinition, unit: !116, retainedNodes: !145)
-// CHECK:STDOUT: !142 = !DILocalVariable(arg: 1, scope: !141, type: !7)
-// CHECK:STDOUT: !143 = !DILocation(line: 6, column: 1, scope: !141)
-// CHECK:STDOUT: !144 = !DILocation(line: 7, column: 17, scope: !141)
-// CHECK:STDOUT: !145 = !{!142}
+// CHECK:STDOUT: !129 = !DILocation(line: 12, column: 3, scope: !117)
+// CHECK:STDOUT: !130 = !{!118}
+// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !115, line: 20, type: !13, spFlags: DISPFlagDefinition, unit: !116)
+// CHECK:STDOUT: !134 = !DILocation(line: 21, column: 21, scope: !131)
+// CHECK:STDOUT: !138 = !DILocation(line: 22, column: 10, scope: !131)
+// CHECK:STDOUT: !139 = !DILocation(line: 22, column: 3, scope: !131)
+// CHECK:STDOUT: !140 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Opt.Main.55456748a8a2eb70", scope: null, file: !115, line: 6, type: !93, spFlags: DISPFlagDefinition, unit: !116, retainedNodes: !144)
+// CHECK:STDOUT: !141 = !DILocalVariable(arg: 1, scope: !140, type: !7)
+// CHECK:STDOUT: !142 = !DILocation(line: 6, column: 1, scope: !140)
+// CHECK:STDOUT: !143 = !DILocation(line: 7, column: 17, scope: !140)
+// CHECK:STDOUT: !144 = !{!141}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'optional.carbon'
@@ -540,55 +540,55 @@ fn Run() -> i32 {
 // CHECK:STDOUT: @Optional.val.629.loc5_26.7 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CIsPresent.Main(ptr %o) #0 !dbg !148 {
+// CHECK:STDOUT: define i32 @_CIsPresent.Main(ptr %o) #0 !dbg !147 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_16.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !154
-// CHECK:STDOUT:   %.loc12_16.4 = load i8, ptr %.loc12_16.3.discriminant, align 1, !dbg !154
-// CHECK:STDOUT:   %.loc12_16.41 = trunc i8 %.loc12_16.4 to i1, !dbg !154
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 true, %.loc12_16.41, !dbg !154
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %match.case.then, label %match.case.else, !dbg !154
+// CHECK:STDOUT:   %.loc12_16.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !153
+// CHECK:STDOUT:   %.loc12_16.4 = load i8, ptr %.loc12_16.3.discriminant, align 1, !dbg !153
+// CHECK:STDOUT:   %.loc12_16.41 = trunc i8 %.loc12_16.4 to i1, !dbg !153
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 true, %.loc12_16.41, !dbg !153
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %match.case.then, label %match.case.else, !dbg !153
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then:                                  ; preds = %entry
-// CHECK:STDOUT:   ret i32 0, !dbg !155
+// CHECK:STDOUT:   ret i32 0, !dbg !154
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else:                                  ; preds = %entry
-// CHECK:STDOUT:   ret i32 1, !dbg !156
+// CHECK:STDOUT:   ret i32 1, !dbg !155
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !158 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !157 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc22_47.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !167
-// CHECK:STDOUT:   %IsPresent.call.loc19 = call i32 @_CIsPresent.Main(ptr @Optional.val.067.None.ref), !dbg !164
-// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call = icmp ne i32 %IsPresent.call.loc19, 0, !dbg !164
-// CHECK:STDOUT:   br i1 %Int.as.EqWith.impl.NotEqual.call, label %if.then, label %if.else, !dbg !165
+// CHECK:STDOUT:   %.loc22_47.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !166
+// CHECK:STDOUT:   %IsPresent.call.loc19 = call i32 @_CIsPresent.Main(ptr @Optional.val.067.None.ref), !dbg !163
+// CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.call = icmp ne i32 %IsPresent.call.loc19, 0, !dbg !163
+// CHECK:STDOUT:   br i1 %Int.as.EqWith.impl.NotEqual.call, label %if.then, label %if.else, !dbg !164
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then:                                          ; preds = %entry
-// CHECK:STDOUT:   ret i32 1, !dbg !166
+// CHECK:STDOUT:   ret i32 1, !dbg !165
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_47.1.temp), !dbg !167
-// CHECK:STDOUT:   call void @_CSome.Optional.Main.55456748a8a2eb70(ptr %.loc22_47.1.temp, i32 42), !dbg !167
-// CHECK:STDOUT:   %IsPresent.call.loc23 = call i32 @_CIsPresent.Main(ptr %.loc22_47.1.temp), !dbg !171
-// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %IsPresent.call.loc23, 1, !dbg !171
-// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !172
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_47.1.temp), !dbg !166
+// CHECK:STDOUT:   call void @_CSome.Optional.Main.55456748a8a2eb70(ptr %.loc22_47.1.temp, i32 42), !dbg !166
+// CHECK:STDOUT:   %IsPresent.call.loc23 = call i32 @_CIsPresent.Main(ptr %.loc22_47.1.temp), !dbg !170
+// CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %IsPresent.call.loc23, 1, !dbg !170
+// CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !171
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !173 {
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Main.55456748a8a2eb70(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !172 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_26.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !175
-// CHECK:STDOUT:   %.loc5_26.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !175
-// CHECK:STDOUT:   %.loc5_26.5.Some = getelementptr inbounds nuw i8, ptr %.loc5_26.4.payload, i64 0, !dbg !175
-// CHECK:STDOUT:   %.loc6_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !176
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Optional.val.629.loc5_26.7, i64 8, i1 false), !dbg !175
-// CHECK:STDOUT:   store { i32 } %.loc6_17.1.tuple.init, ptr %.loc5_26.5.Some, align 4, !dbg !175
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_26.5.Some, i64 0, !dbg !176
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !176
-// CHECK:STDOUT:   ret void, !dbg !175
+// CHECK:STDOUT:   %.loc5_26.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !174
+// CHECK:STDOUT:   %.loc5_26.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !174
+// CHECK:STDOUT:   %.loc5_26.5.Some = getelementptr inbounds nuw i8, ptr %.loc5_26.4.payload, i64 0, !dbg !174
+// CHECK:STDOUT:   %.loc6_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !175
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Optional.val.629.loc5_26.7, i64 8, i1 false), !dbg !174
+// CHECK:STDOUT:   store { i32 } %.loc6_17.1.tuple.init, ptr %.loc5_26.5.Some, align 4, !dbg !174
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_26.5.Some, i64 0, !dbg !175
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !175
+// CHECK:STDOUT:   ret void, !dbg !174
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -597,7 +597,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!147}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!146}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -610,24 +610,24 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
 // CHECK:STDOUT: !92 = !{!9, !7}
 // CHECK:STDOUT: !93 = !DISubroutineType(types: !92)
-// CHECK:STDOUT: !146 = !DIFile(filename: "optional.carbon", directory: "")
-// CHECK:STDOUT: !147 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !146, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !148 = distinct !DISubprogram(name: "IsPresent", linkageName: "_CIsPresent.Main", scope: null, file: !146, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !147, retainedNodes: !157)
-// CHECK:STDOUT: !149 = !DILocalVariable(arg: 1, scope: !148, type: !9)
-// CHECK:STDOUT: !154 = !DILocation(line: 12, column: 5, scope: !148)
-// CHECK:STDOUT: !155 = !DILocation(line: 12, column: 21, scope: !148)
-// CHECK:STDOUT: !156 = !DILocation(line: 13, column: 18, scope: !148)
-// CHECK:STDOUT: !157 = !{!149}
-// CHECK:STDOUT: !158 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !146, line: 17, type: !13, spFlags: DISPFlagDefinition, unit: !147)
-// CHECK:STDOUT: !164 = !DILocation(line: 19, column: 7, scope: !158)
-// CHECK:STDOUT: !165 = !DILocation(line: 19, column: 6, scope: !158)
-// CHECK:STDOUT: !166 = !DILocation(line: 20, column: 5, scope: !158)
-// CHECK:STDOUT: !167 = !DILocation(line: 22, column: 26, scope: !158)
-// CHECK:STDOUT: !171 = !DILocation(line: 23, column: 10, scope: !158)
-// CHECK:STDOUT: !172 = !DILocation(line: 23, column: 3, scope: !158)
-// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Main.55456748a8a2eb70", scope: null, file: !146, line: 5, type: !93, spFlags: DISPFlagDefinition, unit: !147, retainedNodes: !177)
-// CHECK:STDOUT: !174 = !DILocalVariable(arg: 1, scope: !173, type: !7)
-// CHECK:STDOUT: !175 = !DILocation(line: 5, column: 1, scope: !173)
-// CHECK:STDOUT: !176 = !DILocation(line: 6, column: 17, scope: !173)
-// CHECK:STDOUT: !177 = !{!174}
+// CHECK:STDOUT: !145 = !DIFile(filename: "optional.carbon", directory: "")
+// CHECK:STDOUT: !146 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !145, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !147 = distinct !DISubprogram(name: "IsPresent", linkageName: "_CIsPresent.Main", scope: null, file: !145, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !146, retainedNodes: !156)
+// CHECK:STDOUT: !148 = !DILocalVariable(arg: 1, scope: !147, type: !9)
+// CHECK:STDOUT: !153 = !DILocation(line: 12, column: 5, scope: !147)
+// CHECK:STDOUT: !154 = !DILocation(line: 12, column: 21, scope: !147)
+// CHECK:STDOUT: !155 = !DILocation(line: 13, column: 18, scope: !147)
+// CHECK:STDOUT: !156 = !{!148}
+// CHECK:STDOUT: !157 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !145, line: 17, type: !13, spFlags: DISPFlagDefinition, unit: !146)
+// CHECK:STDOUT: !163 = !DILocation(line: 19, column: 7, scope: !157)
+// CHECK:STDOUT: !164 = !DILocation(line: 19, column: 6, scope: !157)
+// CHECK:STDOUT: !165 = !DILocation(line: 20, column: 5, scope: !157)
+// CHECK:STDOUT: !166 = !DILocation(line: 22, column: 26, scope: !157)
+// CHECK:STDOUT: !170 = !DILocation(line: 23, column: 10, scope: !157)
+// CHECK:STDOUT: !171 = !DILocation(line: 23, column: 3, scope: !157)
+// CHECK:STDOUT: !172 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Main.55456748a8a2eb70", scope: null, file: !145, line: 5, type: !93, spFlags: DISPFlagDefinition, unit: !146, retainedNodes: !176)
+// CHECK:STDOUT: !173 = !DILocalVariable(arg: 1, scope: !172, type: !7)
+// CHECK:STDOUT: !174 = !DILocation(line: 5, column: 1, scope: !172)
+// CHECK:STDOUT: !175 = !DILocation(line: 6, column: 17, scope: !172)
+// CHECK:STDOUT: !176 = !{!173}
 // CHECK:STDOUT:

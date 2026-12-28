@@ -29,7 +29,6 @@
 #include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
-#include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/overload_set.h"
@@ -48,13 +47,11 @@ class LocalEntities {
     int index;
   };
 
-  // Returns where the entity that `decl_id` declares is, or `nullopt` if it is
-  // not in the body of a function. `file` is the file with this declaration.
+  // Returns where the entity is that `decl_id` declares first. `file` is the
+  // file with this declaration. Returns `nullopt` if no body of a function has
+  // it, which is so in unreachable code too, and in a function that is still
+  // being checked.
   auto Find(const File& file, InstId decl_id) -> std::optional<Location> {
-    const auto* entity = GetDeclaredEntity(file, file.insts().Get(decl_id));
-    if (!entity || entity->parent_scope_id.has_value()) {
-      return std::nullopt;
-    }
     if (indexed_files_.Insert(file.check_ir_id()).is_inserted()) {
       for (auto [function_id, _] : file.functions().enumerate()) {
         // An entity in the initializer of a global is not in a function.
@@ -63,7 +60,7 @@ class LocalEntities {
         }
       }
     }
-    if (auto result = locations_.Lookup(entity->first_decl_id())) {
+    if (auto result = locations_.Lookup(decl_id)) {
       return result.value();
     }
     return std::nullopt;
@@ -81,9 +78,6 @@ class LocalEntities {
       case CARBON_KIND(FunctionDecl decl): {
         return &file.functions().Get(decl.function_id);
       }
-      case CARBON_KIND(ImplDecl decl): {
-        return &file.impls().Get(decl.impl_id);
-      }
       case CARBON_KIND(InterfaceDecl decl): {
         return &file.interfaces().Get(decl.interface_id);
       }
@@ -96,52 +90,11 @@ class LocalEntities {
     }
   }
 
-  // Adds the blocks of the expressions that are operands of `inst`. They are
-  // not blocks of the function, and can have a function without a name.
-  static auto AddNestedBlocks(const File& file, Inst inst,
-                              llvm::SmallVectorImpl<InstBlockId>& block_ids)
-      -> void {
-    CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(SpliceBlock splice): {
-        if (splice.block_id.has_value()) {
-          block_ids.push_back(splice.block_id);
-        }
-        break;
-      }
-      case CARBON_KIND(PackExpansionExpr expansion): {
-        block_ids.push_back(expansion.body_block_id);
-        break;
-      }
-      case CARBON_KIND(PackExpansionStatement expansion): {
-        llvm::append_range(block_ids, GetPackExpansionBodyBlocks(
-                                          file, expansion.body_block_id));
-        break;
-      }
-      case CARBON_KIND(PackSegmentInit init): {
-        block_ids.push_back(init.body_block_id);
-        break;
-      }
-      case CARBON_KIND(TypeOf type_of): {
-        llvm::append_range(
-            block_ids,
-            file.expr_regions().Get(type_of.operand_region_id).block_ids);
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-  }
-
   auto IndexFunction(const File& file, FunctionId function_id) -> void {
     Map<NameId, int> name_counts;
-    llvm::SmallVector<InstBlockId> block_ids(
-        llvm::reverse(file.functions().Get(function_id).body_block_ids));
-    while (!block_ids.empty()) {
-      for (auto inst_id : file.inst_blocks().Get(block_ids.pop_back_val())) {
-        auto inst = file.insts().Get(inst_id);
-        AddNestedBlocks(file, inst, block_ids);
-        const auto* entity = GetDeclaredEntity(file, inst);
+    for (auto block_id : file.functions().Get(function_id).body_block_ids) {
+      for (auto inst_id : file.inst_blocks().Get(block_id)) {
+        const auto* entity = GetDeclaredEntity(file, file.insts().Get(inst_id));
         if (!entity || entity->parent_scope_id.has_value() ||
             entity->first_decl_id() != inst_id) {
           continue;
@@ -506,12 +459,6 @@ struct Worklist {
             : sem_ir->name_scopes().Get(name_scope_id).name_id());
   }
 
-  // Returns whether what `decl_id` declares is declared in a function.
-  auto IsDeclaredInFunction(InstId decl_id) -> bool {
-    auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
-    return store->local_entities().Find(*file, canonical_id).has_value();
-  }
-
   auto Add(NameScopeId name_scope_id) -> void {
     if (!name_scope_id.has_value()) {
       AddInvalid();
@@ -528,8 +475,15 @@ struct Worklist {
       return;
     }
 
-    // For non-package scopes, add the name and parent scope.
     const auto& scope = sem_ir->name_scopes().Get(name_scope_id);
+    if (!sem_ir->name_scopes().InstIs<Namespace>(name_scope_id)) {
+      // The scope of a class, interface, constraint, or impl has no name. Its
+      // declaration identifies it.
+      Add(scope.inst_id());
+      return;
+    }
+
+    // For namespaces, add the name and parent scope.
     Add(scope.name_id());
     if (scope.parent_scope_id().has_value()) {
       auto parent_id = scope.parent_scope_id();
@@ -538,11 +492,8 @@ struct Worklist {
       } else {
         Add(sem_ir->name_scopes().Get(parent_id).inst_id());
       }
-    } else if (IsDeclaredInFunction(scope.inst_id())) {
-      Add(scope.inst_id());
     } else {
-      // TODO: Identify an imported impl, which has no parent scope, as in the
-      // file that declares it.
+      // This is an invalid namespace in a function.
       AddInvalid();
     }
   }
@@ -550,67 +501,65 @@ struct Worklist {
   auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
                        InstId decl_id = InstId::None) -> void {
     Add(parent_scope_id);
+    if (!sem_ir->name_scopes().InstIs<Namespace>(parent_scope_id)) {
+      // If the scope is private, its declaration has the library.
+      return;
+    }
     if (const auto* owner = sem_ir->name_scopes().GetPrivateLibrary(
             name_id, parent_scope_id, decl_id)) {
       AddLibrary(owner);
     }
   }
 
-  // If the entity that `decl_id` declares is declared in the body of a
-  // function, adds this function, and which of the entities of the same name in
-  // it this is. Returns whether it is.
-  auto AddEnclosingFunction(InstId decl_id) -> bool {
-    auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
-    auto location = store->local_entities().Find(*file, canonical_id);
-    if (!location) {
-      return false;
+  // Adds what identifies an entity that has no parent scope, because it is
+  // declared in a function or is a function without a name. This has to be the
+  // file that has the first declaration, `decl_id`.
+  auto AddLocalEntity(InstId decl_id) -> void {
+    if (sem_ir->insts().GetImportSource(decl_id).has_value()) {
+      // This is a C++ class in a function. Its Clang mangled name identifies it.
+      AddInvalid();
+      return;
     }
-    llvm::SaveAndRestore in_file(sem_ir, file);
-    const auto& function = file->functions().Get(location->function_id);
-    Add(function.first_decl_id());
-    // The members of an `overload fn` set have the same name.
-    AddInteger(function.overload_index);
-    // The fingerprint of a function has no class, interface or impl.
-    const auto& scopes = file->name_scopes();
-    for (auto scope_id = function.parent_scope_id;
-         scope_id.has_value() && !scopes.InstIs<Namespace>(scope_id);
-         scope_id = scopes.Get(scope_id).parent_scope_id()) {
-      Add(scopes.Get(scope_id).inst_id());
+    if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
+      const auto& function = sem_ir->functions().Get(location->function_id);
+      Add(function.first_decl_id());
+      // The members of an `overload fn` set have the same name.
+      AddInteger(function.overload_index);
+      AddInteger(location->index);
+      return;
     }
-    AddInteger(location->index);
-    return true;
+    // No function has the declaration, so add its number in the file.
+    // TODO: Find a more stable way to assign fingerprints to unnamed functions
+    // and to entities in unreachable code.
+    AddPackage(NameScopeId::Package);
+    AddLibrary(sem_ir);
+    if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
+      // The implementation files of a library have no other name.
+      AddString("<impl file>");
+      AddString(sem_ir->filename());
+    }
+    AddInteger(sem_ir->insts().GetRawIndex(decl_id));
   }
 
   auto AddEntity(const EntityWithParamsBase& entity) -> void {
-    Add(entity.name_id);
-    if (!entity.parent_scope_id.has_value()) {
-      if (!AddEnclosingFunction(entity.first_decl_id())) {
-        // The program is invalid, or its function is not checked yet.
-        AddInvalid();
-      }
+    // The file that declares the entity knows its scope and whether it is
+    // private. An importing file can have no scope for it, or another
+    // declaration.
+    const auto original =
+        sem_ir->name_scopes().GetImportedDecl(entity.first_decl_id());
+    const auto& declared = original ? *original->entity : entity;
+    llvm::SaveAndRestore in_file(sem_ir, original ? original->file : sem_ir);
+    Add(declared.name_id);
+    if (!declared.parent_scope_id.has_value()) {
+      AddLocalEntity(declared.first_decl_id());
       return;
     }
-    AddEntityParent(entity.name_id, entity.parent_scope_id,
-                    entity.first_owning_decl_id);
+    AddEntityParent(declared.name_id, declared.parent_scope_id,
+                    declared.first_owning_decl_id);
   }
 
   auto Add(FunctionId function_id) -> void {
-    const auto& function = sem_ir->functions().Get(function_id);
-    if (!function.name_id.has_value()) {
-      if (AddEnclosingFunction(function.first_decl_id())) {
-        return;
-      }
-      auto [canonical_ir, canonical_decl_id] =
-          GetCanonicalFileAndInstId(sem_ir, function.first_decl_id());
-      llvm::SaveAndRestore in_file(sem_ir, canonical_ir);
-      AddPackage(NameScopeId::Package);
-      AddLibrary(canonical_ir);
-      // TODO: Find a more stable way to assign fingerprints to unnamed
-      // functions that are not in another function.
-      AddInteger(canonical_decl_id.index);
-      return;
-    }
-    AddEntity(function);
+    AddEntity(sem_ir->functions().Get(function_id));
   }
 
   auto Add(CppOverloadSetId cpp_overload_set_id) -> void {
@@ -640,35 +589,12 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto AddClassEntity(const EntityWithParamsBase& entity) -> void {
-    AddEntity(entity);
-    // A class scope stores no name. Include its class's name so Left.Tag
-    // and Right.Tag in the same library have different fingerprints.
-    const auto& scopes = sem_ir->name_scopes();
-    auto parent_id = entity.parent_scope_id;
-    if (auto parent = scopes.TryGetInstAs<ClassDecl>(parent_id);
-        parent && parent->class_id.has_value() &&
-        !scopes.Get(parent_id).is_cpp_scope()) {
-      Add(sem_ir->classes().Get(parent->class_id).name_id);
-    }
-  }
-
   auto Add(ClassId class_id) -> void {
-    // A synthetic import scope can omit the name or contain a different
-    // declaration. Fingerprint the scope and its privacy in the same file.
-    const auto& cls = sem_ir->classes().Get(class_id);
-    if (auto original =
-            sem_ir->name_scopes().GetImportedDecl(cls.first_owning_decl_id);
-        original && original->entity->parent_scope_id.has_value()) {
-      llvm::SaveAndRestore in_file(sem_ir, original->file);
-      AddClassEntity(*original->entity);
-    } else {
-      AddClassEntity(cls);
-    }
+    AddEntity(sem_ir->classes().Get(class_id));
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++
-    // identity. Carbon classes use the identity from `AddClassEntity`.
+    // identity. Carbon classes use the identity from `AddEntity`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
     if (sem_ir->AppendCppMangledTypeName(class_id, os)) {
@@ -745,7 +671,12 @@ struct Worklist {
       return;
     }
 
-    const auto& impl = sem_ir->impls().Get(impl_id);
+    // An imported impl has no parent scope.
+    auto [file, decl_id] = GetCanonicalFileAndInstId(
+        sem_ir, sem_ir->impls().Get(impl_id).first_decl_id());
+    llvm::SaveAndRestore in_file(sem_ir, file);
+    const auto& impl =
+        file->impls().Get(file->insts().GetAs<ImplDecl>(decl_id).impl_id);
     Add(sem_ir->constant_values().Get(impl.self_id));
     Add(sem_ir->constant_values().Get(impl.constraint_id));
     Add(impl.parent_scope_id);

@@ -112,7 +112,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: define weak_odr void @"_COp.67cec17de39a1956:core.SubobjectDestroy.Core"(ptr %self) #4 !dbg !21 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.d = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !23
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %.1.d), !dbg !23
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.340eaccac037a4a9(ptr %.1.d), !dbg !23
 // CHECK:STDOUT:   ret void, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -120,7 +120,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: define weak_odr void @"_COp.08d9e38b928ba575:core.SubobjectDestroy.Core"(ptr %self) #4 !dbg !25 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.d = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !27
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %.1.d), !dbg !27
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.340eaccac037a4a9(ptr %.1.d), !dbg !27
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -132,7 +132,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ba6567d6c659b121(ptr %t) #4 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.340eaccac037a4a9(ptr %t) #4 !dbg !33 {
 // CHECK:STDOUT:   call void @"_COp.D.Main:DestroyImpl.Core"(ptr %t), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
@@ -148,7 +148,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ba6567d6c659b121, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.340eaccac037a4a9, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -184,7 +184,7 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !14)
 // CHECK:STDOUT: !31 = !DILocation(line: 11, column: 1, scope: !29)
 // CHECK:STDOUT: !32 = !{!30}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ba6567d6c659b121", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !39)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !39)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !14)
 // CHECK:STDOUT: !36 = !DILocation(line: 29, column: 5, scope: !33)
 // CHECK:STDOUT: !38 = !DILocation(line: 28, column: 1, scope: !33)

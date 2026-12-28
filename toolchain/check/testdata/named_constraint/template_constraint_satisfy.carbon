@@ -353,25 +353,25 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
 // CHECK:STDOUT:   %MakeIt.specific_fn: <specific function> = specific_function %MakeIt, @MakeIt(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.94a: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.e60: %HasMake.WithSelf.Make.type.94a = struct_value () [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.e11: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.76b: %HasMake.WithSelf.Make.type.e11 = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.5cd: %C.Make.type = splice_block %Make.ref.b85 [concrete = %C.Make] {
+// CHECK:STDOUT:     %.a72: %C.Make.type = splice_block %Make.ref.161 [concrete = %C.Make] {
 // CHECK:STDOUT:       %as_type: type = facet_access_type %HasMake.facet [concrete = %C]
 // CHECK:STDOUT:       %.752: type = converted %HasMake.facet, %as_type [concrete = %C]
-// CHECK:STDOUT:       %.620: %HasMake.WithSelf.Make.type.94a = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(%HasMake.facet) [concrete = %HasMake.WithSelf.Make.e60]
-// CHECK:STDOUT:       %Make.ref.cce: %HasMake.WithSelf.Make.type.94a = name_ref Make, %.620 [concrete = %HasMake.WithSelf.Make.e60]
-// CHECK:STDOUT:       %Make.ref.b85: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = %C.Make]
+// CHECK:STDOUT:       %.771: %HasMake.WithSelf.Make.type.e11 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(%HasMake.facet) [concrete = %HasMake.WithSelf.Make.76b]
+// CHECK:STDOUT:       %Make.ref.f2e: %HasMake.WithSelf.Make.type.e11 = name_ref Make, %.771 [concrete = %HasMake.WithSelf.Make.76b]
+// CHECK:STDOUT:       %Make.ref.161: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = %C.Make]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f6e: init %C = splice_block %C.Make.call {
+// CHECK:STDOUT:     %.675: init %C = splice_block %C.Make.call {
 // CHECK:STDOUT:       %.b06: ref %C = specific_inst @MakeIt.%return.param, @MakeIt(%HasMake.facet)
 // CHECK:STDOUT:       %C.Make.call: init %C to %.b06 = call %C.Make()
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.5f4: init %C = splice_block %.f6e {}
+// CHECK:STDOUT:     %.274: init %C = splice_block %.675 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
@@ -510,14 +510,14 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasGet.facet: %HasGet.type = facet_value %C, () [concrete]
 // CHECK:STDOUT:   %Box.c60: type = class_type @Box, @Box(%HasGet.facet) [concrete]
-// CHECK:STDOUT:   %Box.Call.type.185: type = fn_type @Box.Call, @Box(%HasGet.facet) [concrete]
-// CHECK:STDOUT:   %Box.Call.f6d: %Box.Call.type.185 = struct_value () [concrete]
+// CHECK:STDOUT:   %Box.Call.type.e84: type = fn_type @Box.Call, @Box(%HasGet.facet) [concrete]
+// CHECK:STDOUT:   %Box.Call.0c8: %Box.Call.type.e84 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.d17: type = pattern_type %Box.c60 [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.d17 = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %b.var_patt: %pattern_type.d17 = var_pattern %b.patt [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %Box.val: %Box.c60 = struct_value () [concrete]
-// CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Box.Call.f6d, @Box.Call(%HasGet.facet) [concrete]
+// CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Box.Call.0c8, @Box.Call(%HasGet.facet) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -557,8 +557,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:     %b.var_patt: %pattern_type.d17 = var_pattern %b.patt [concrete = constants.%b.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.ref: ref %Box.c60 = name_ref b, %b
-// CHECK:STDOUT:   %.loc20_11: %Box.Call.type.185 = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.f6d]
-// CHECK:STDOUT:   %Call.ref: %Box.Call.type.185 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.f6d]
+// CHECK:STDOUT:   %.loc20_11: %Box.Call.type.e84 = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.0c8]
+// CHECK:STDOUT:   %Call.ref: %Box.Call.type.e84 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.0c8]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
@@ -587,8 +587,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.94a: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
-// CHECK:STDOUT:   %HasMake.WithSelf.Make.e60: %HasMake.WithSelf.Make.type.94a = struct_value () [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.type.e11: type = fn_type @HasMake.WithSelf.Make, @HasMake.WithSelf(%HasMake.facet) [concrete]
+// CHECK:STDOUT:   %HasMake.WithSelf.Make.76b: %HasMake.WithSelf.Make.type.e11 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -611,8 +611,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc15_28: %HasMake.type = converted %C.ref.loc15_26, %HasMake.facet [concrete = constants.%HasMake.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc15_28 [concrete = constants.%C]
 // CHECK:STDOUT:   %.loc15_39.1: type = converted %.loc15_28, %as_type [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc15_39.2: %HasMake.WithSelf.Make.type.94a = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(constants.%HasMake.facet) [concrete = constants.%HasMake.WithSelf.Make.e60]
-// CHECK:STDOUT:   %Make.ref.loc15_39.1: %HasMake.WithSelf.Make.type.94a = name_ref Make, %.loc15_39.2 [concrete = constants.%HasMake.WithSelf.Make.e60]
+// CHECK:STDOUT:   %.loc15_39.2: %HasMake.WithSelf.Make.type.e11 = specific_constant @HasMake.WithSelf.%HasMake.WithSelf.Make.decl, @HasMake.WithSelf(constants.%HasMake.facet) [concrete = constants.%HasMake.WithSelf.Make.76b]
+// CHECK:STDOUT:   %Make.ref.loc15_39.1: %HasMake.WithSelf.Make.type.e11 = name_ref Make, %.loc15_39.2 [concrete = constants.%HasMake.WithSelf.Make.76b]
 // CHECK:STDOUT:   %Make.ref.loc15_39.2: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = constants.%C.Make]
 // CHECK:STDOUT:   %.loc15_14.1: ref %C = splice_block %return.param {}
 // CHECK:STDOUT:   %C.Make.call: init %C to %.loc15_14.1 = call %Make.ref.loc15_39.2()

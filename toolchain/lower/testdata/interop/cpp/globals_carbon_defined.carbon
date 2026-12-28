@@ -163,19 +163,19 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !47 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.c2e716885c86304d"(ptr @_Cg.Main), !dbg !48
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.44d6c99c7a88ebec"(ptr @_Cm.Main), !dbg !49
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a42d5198b84d10a4"(ptr @_Cg.Main), !dbg !48
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.5b56c200f0e5e4e5"(ptr @_Cm.Main), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.c2e716885c86304d"(ptr sret([4 x i8]) %return) #2 !dbg !51 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a42d5198b84d10a4"(ptr sret([4 x i8]) %return) #2 !dbg !51 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.652492629afea138.Core:Box.Cpp"(ptr %return), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.44d6c99c7a88ebec"(ptr sret([4 x i8]) %return) #2 !dbg !56 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.5b56c200f0e5e4e5"(ptr sret([4 x i8]) %return) #2 !dbg !56 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.76763489ed3696d2.Core:Plain.Cpp"(ptr %return), !dbg !59
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
@@ -216,10 +216,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !48 = !DILocation(line: 8, column: 1, scope: !47)
 // CHECK:STDOUT: !49 = !DILocation(line: 11, column: 1, scope: !47)
 // CHECK:STDOUT: !50 = !DILocation(line: 0, scope: !47)
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.c2e716885c86304d", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a42d5198b84d10a4", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !54 = !DILocation(line: 9, column: 28, scope: !51)
 // CHECK:STDOUT: !55 = !DILocation(line: 9, column: 21, scope: !51)
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.44d6c99c7a88ebec", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.5b56c200f0e5e4e5", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !59 = !DILocation(line: 9, column: 28, scope: !56)
 // CHECK:STDOUT: !60 = !DILocation(line: 9, column: 21, scope: !56)
 // CHECK:STDOUT: !61 = !{!"Simple C++ TBAA"}
@@ -430,12 +430,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !96 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3b1ef644fb06163f"(ptr @_Ctotal.Main), !dbg !97
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.056bfc626458d993"(ptr @_Ctotal.Main), !dbg !97
 // CHECK:STDOUT:   ret void, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3b1ef644fb06163f"(ptr sret([4 x i8]) %return) #2 !dbg !99 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.056bfc626458d993"(ptr sret([4 x i8]) %return) #2 !dbg !99 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.e327aedc91a14804.Core:Counter.Cpp"(ptr %return), !dbg !102
 // CHECK:STDOUT:   ret void, !dbg !103
 // CHECK:STDOUT: }
@@ -570,7 +570,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !96 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !75, type: !46, spFlags: DISPFlagDefinition, unit: !76)
 // CHECK:STDOUT: !97 = !DILocation(line: 17, column: 1, scope: !96)
 // CHECK:STDOUT: !98 = !DILocation(line: 0, scope: !96)
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3b1ef644fb06163f", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !76)
+// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.056bfc626458d993", scope: null, file: !4, line: 9, type: !27, spFlags: DISPFlagDefinition, unit: !76)
 // CHECK:STDOUT: !102 = !DILocation(line: 9, column: 28, scope: !99)
 // CHECK:STDOUT: !103 = !DILocation(line: 9, column: 21, scope: !99)
 // CHECK:STDOUT: !104 = !{!"p1 _ZTS7CounterIiE", !63, i64 0}

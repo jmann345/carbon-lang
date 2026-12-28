@@ -408,8 +408,8 @@ class C {
 // CHECK:STDOUT:   %b.patt: %pattern_type.cb1 = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%empty_tuple.type, %empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %pattern_type.5b8: type = pattern_type %tuple.type [concrete]
-// CHECK:STDOUT:   %.009: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete]
-// CHECK:STDOUT:   %.var_patt: %pattern_type.5b8 = var_pattern %.009 [concrete]
+// CHECK:STDOUT:   %.cde: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.var_patt: %pattern_type.5b8 = var_pattern %.cde [concrete]
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%empty_tuple, %empty_tuple) [concrete]
 // CHECK:STDOUT:   %tuple.elem0: ref %empty_tuple.type = tuple_access @C.%.var, element0 [concrete]
 // CHECK:STDOUT:   %tuple.elem1: ref %empty_tuple.type = tuple_access @C.%.var, element1 [concrete]
@@ -430,7 +430,7 @@ class C {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.cb1 = ref_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.cb1 = ref_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc6_27: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.009]
+// CHECK:STDOUT:     %.loc6_27: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.cde]
 // CHECK:STDOUT:     %.var_patt: %pattern_type.5b8 = var_pattern %.loc6_27 [concrete = constants.%.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
@@ -475,7 +475,7 @@ class C {
 // CHECK:STDOUT:   %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%empty_tuple.type, %empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %pattern_type.5b8: type = pattern_type %tuple.type [concrete]
-// CHECK:STDOUT:   %.737: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete]
+// CHECK:STDOUT:   %.b3b: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete]
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%empty_tuple, %empty_tuple) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -493,7 +493,7 @@ class C {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.cb1 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:     %b.patt: %pattern_type.cb1 = value_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %.loc6_20: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.737]
+// CHECK:STDOUT:     %.loc6_20: %pattern_type.5b8 = tuple_pattern (%a.patt, %b.patt) [concrete = constants.%.b3b]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   complete_type_witness = %complete_type

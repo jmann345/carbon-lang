@@ -108,20 +108,20 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:   %GenericType.type.d1d: type = generic_named_constaint_type @GenericType [concrete]
 // CHECK:STDOUT:   %empty_struct.b7e: %GenericType.type.d1d = struct_value () [concrete]
 // CHECK:STDOUT:   %GenericType.type.436: type = facet_type <@GenericType, @GenericType(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.1d6: %GenericType.type.436 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.dc5: %GenericType.type.436 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
-// CHECK:STDOUT:   %Self.8e3: %Z.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.e0d: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.073: type = pattern_type %Z.type [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.073 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: %Z.type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %GenericZ.type.c42: type = generic_named_constaint_type @GenericZ [concrete]
 // CHECK:STDOUT:   %empty_struct.a73: %GenericZ.type.c42 = struct_value () [concrete]
 // CHECK:STDOUT:   %GenericZ.type.b6d: type = facet_type <@GenericZ, @GenericZ(%U)> [symbolic]
-// CHECK:STDOUT:   %Self.dc8: %GenericZ.type.b6d = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.373: %GenericZ.type.b6d = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ForwardDeclaredGeneric.type.650: type = generic_named_constaint_type @ForwardDeclaredGeneric [concrete]
 // CHECK:STDOUT:   %empty_struct.43d: %ForwardDeclaredGeneric.type.650 = struct_value () [concrete]
 // CHECK:STDOUT:   %ForwardDeclaredGeneric.type.7ee: type = facet_type <@ForwardDeclaredGeneric, @ForwardDeclaredGeneric(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.039: %ForwardDeclaredGeneric.type.7ee = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.b1d: %ForwardDeclaredGeneric.type.7ee = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -171,7 +171,7 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Z {
-// CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = constants.%Self.8e3]
+// CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = constants.%Self.e0d]
 // CHECK:STDOUT:   %Z.WithSelf.decl = interface_with_self_decl @Z [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -187,10 +187,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %GenericType.type: type = facet_type <@GenericType, @GenericType(%T.loc4_25.1)> [symbolic = %GenericType.type (constants.%GenericType.type.436)]
-// CHECK:STDOUT:   %Self.loc4_33.2: @GenericType.%GenericType.type (%GenericType.type.436) = symbolic_binding Self, 1 [symbolic = %Self.loc4_33.2 (constants.%Self.1d6)]
+// CHECK:STDOUT:   %Self.loc4_33.2: @GenericType.%GenericType.type (%GenericType.type.436) = symbolic_binding Self, 1 [symbolic = %Self.loc4_33.2 (constants.%Self.dc5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc4_33.1: @GenericType.%GenericType.type (%GenericType.type.436) = symbolic_binding Self, 1 [symbolic = %Self.loc4_33.2 (constants.%Self.1d6)]
+// CHECK:STDOUT:     %Self.loc4_33.1: @GenericType.%GenericType.type (%GenericType.type.436) = symbolic_binding Self, 1 [symbolic = %Self.loc4_33.2 (constants.%Self.dc5)]
 // CHECK:STDOUT:     %GenericType.WithSelf.decl = constraint_with_self_decl @GenericType [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -206,10 +206,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %GenericZ.type: type = facet_type <@GenericZ, @GenericZ(%U.loc7_22.1)> [symbolic = %GenericZ.type (constants.%GenericZ.type.b6d)]
-// CHECK:STDOUT:   %Self.loc7_27.2: @GenericZ.%GenericZ.type (%GenericZ.type.b6d) = symbolic_binding Self, 1 [symbolic = %Self.loc7_27.2 (constants.%Self.dc8)]
+// CHECK:STDOUT:   %Self.loc7_27.2: @GenericZ.%GenericZ.type (%GenericZ.type.b6d) = symbolic_binding Self, 1 [symbolic = %Self.loc7_27.2 (constants.%Self.373)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc7_27.1: @GenericZ.%GenericZ.type (%GenericZ.type.b6d) = symbolic_binding Self, 1 [symbolic = %Self.loc7_27.2 (constants.%Self.dc8)]
+// CHECK:STDOUT:     %Self.loc7_27.1: @GenericZ.%GenericZ.type (%GenericZ.type.b6d) = symbolic_binding Self, 1 [symbolic = %Self.loc7_27.2 (constants.%Self.373)]
 // CHECK:STDOUT:     %GenericZ.WithSelf.decl = constraint_with_self_decl @GenericZ [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -225,10 +225,10 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %ForwardDeclaredGeneric.type: type = facet_type <@ForwardDeclaredGeneric, @ForwardDeclaredGeneric(%T.loc9_36.1)> [symbolic = %ForwardDeclaredGeneric.type (constants.%ForwardDeclaredGeneric.type.7ee)]
-// CHECK:STDOUT:   %Self.loc10_44.2: @ForwardDeclaredGeneric.%ForwardDeclaredGeneric.type (%ForwardDeclaredGeneric.type.7ee) = symbolic_binding Self, 1 [symbolic = %Self.loc10_44.2 (constants.%Self.039)]
+// CHECK:STDOUT:   %Self.loc10_44.2: @ForwardDeclaredGeneric.%ForwardDeclaredGeneric.type (%ForwardDeclaredGeneric.type.7ee) = symbolic_binding Self, 1 [symbolic = %Self.loc10_44.2 (constants.%Self.b1d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc10_44.1: @ForwardDeclaredGeneric.%ForwardDeclaredGeneric.type (%ForwardDeclaredGeneric.type.7ee) = symbolic_binding Self, 1 [symbolic = %Self.loc10_44.2 (constants.%Self.039)]
+// CHECK:STDOUT:     %Self.loc10_44.1: @ForwardDeclaredGeneric.%ForwardDeclaredGeneric.type (%ForwardDeclaredGeneric.type.7ee) = symbolic_binding Self, 1 [symbolic = %Self.loc10_44.2 (constants.%Self.b1d)]
 // CHECK:STDOUT:     %ForwardDeclaredGeneric.WithSelf.decl = constraint_with_self_decl @ForwardDeclaredGeneric [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -243,21 +243,21 @@ fn F(unused generic T: Generic((), ())) {}
 // CHECK:STDOUT:   %T.loc4_25.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericType.WithSelf(constants.%T, constants.%Self.1d6) {}
+// CHECK:STDOUT: specific @GenericType.WithSelf(constants.%T, constants.%Self.dc5) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.8e3) {}
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.e0d) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @GenericZ(constants.%U) {
 // CHECK:STDOUT:   %U.patt.loc7_22.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc7_22.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericZ.WithSelf(constants.%U, constants.%Self.dc8) {}
+// CHECK:STDOUT: specific @GenericZ.WithSelf(constants.%U, constants.%Self.373) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ForwardDeclaredGeneric(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc9 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc9_36.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ForwardDeclaredGeneric.WithSelf(constants.%T, constants.%Self.039) {}
+// CHECK:STDOUT: specific @ForwardDeclaredGeneric.WithSelf(constants.%T, constants.%Self.b1d) {}
 // CHECK:STDOUT:

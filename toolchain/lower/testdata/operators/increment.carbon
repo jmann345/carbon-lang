@@ -40,13 +40,13 @@ fn IncrSigned() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp.Int.9452f4c51951679b.Core:Inc.Core.be1e879c1ad406d8"(ptr %self) #0 !dbg !18 {
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4"(ptr %self, i32 1), !dbg !21
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.f3dbcb0eb30bf912.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.9f13f11d0f136da9"(ptr %self, i32 1), !dbg !21
 // CHECK:STDOUT:   ret void, !dbg !24
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4"(ptr %self, i32 %other) #2 !dbg !26 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef"(i32 %other), !dbg !30
+// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.f3dbcb0eb30bf912.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.9f13f11d0f136da9"(ptr %self, i32 %other) #2 !dbg !26 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.9384d87dcfe3a43a"(i32 %other), !dbg !30
 // CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !30
 // CHECK:STDOUT:   %3 = add i32 %2, %1, !dbg !30
 // CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !30
@@ -54,7 +54,7 @@ fn IncrSigned() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef"(i32 %self) #0 !dbg !34 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.9384d87dcfe3a43a"(i32 %self) #0 !dbg !34 {
 // CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.9452f4c51951679b.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !39
 // CHECK:STDOUT:   ret i32 %1, !dbg !41
 // CHECK:STDOUT: }
@@ -92,14 +92,14 @@ fn IncrSigned() {
 // CHECK:STDOUT: !23 = !DISubroutineType(types: !22)
 // CHECK:STDOUT: !24 = !DILocation(line: 396, column: 3, scope: !18)
 // CHECK:STDOUT: !25 = !{!19}
-// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.d1293cca31ac6eb4", scope: null, file: !17, line: 331, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !33)
+// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.f3dbcb0eb30bf912.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.9f13f11d0f136da9", scope: null, file: !17, line: 331, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !33)
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !6)
 // CHECK:STDOUT: !28 = !DILocalVariable(arg: 2, scope: !26, type: !6)
 // CHECK:STDOUT: !30 = !DILocation(line: 331, column: 3, scope: !26)
 // CHECK:STDOUT: !31 = !{!6, !6}
 // CHECK:STDOUT: !32 = !DISubroutineType(types: !31)
 // CHECK:STDOUT: !33 = !{!27, !28}
-// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.119c1493caf6ccef", scope: null, file: !17, line: 64, type: !32, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
+// CHECK:STDOUT: !34 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.52e99fc08a5f8c67:ImplicitAs.c95da57eee1d2d0f.Core.9384d87dcfe3a43a", scope: null, file: !17, line: 64, type: !32, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 1, scope: !34, type: !6)
 // CHECK:STDOUT: !39 = !DILocation(line: 66, column: 17, scope: !34)
 // CHECK:STDOUT: !41 = !DILocation(line: 66, column: 5, scope: !34)

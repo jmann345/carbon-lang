@@ -375,9 +375,9 @@ let n: {.x: ()} = {.x = ()} as {.x = ()};
 // CHECK:STDOUT:   %X.as.As.impl.Convert.type: type = fn_type @X.as.As.impl.Convert [concrete]
 // CHECK:STDOUT:   %X.as.As.impl.Convert: %X.as.As.impl.Convert.type = struct_value () [concrete]
 // CHECK:STDOUT:   %As.facet.4e2: %As.type.dcf = facet_value %X, (%As.impl_witness.020) [concrete]
-// CHECK:STDOUT:   %As.WithSelf.Convert.type.4e9: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%Y, %As.facet.4e2) [concrete]
+// CHECK:STDOUT:   %As.WithSelf.Convert.type.c3c: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%Y, %As.facet.4e2) [concrete]
 // CHECK:STDOUT:   %n.patt: %pattern_type.7ab = value_binding_pattern n [concrete]
-// CHECK:STDOUT:   %.ead: type = fn_type_with_self_type %As.WithSelf.Convert.type.4e9, %As.facet.4e2 [concrete]
+// CHECK:STDOUT:   %.1e5: type = fn_type_with_self_type %As.WithSelf.Convert.type.c3c, %As.facet.4e2 [concrete]
 // CHECK:STDOUT:   %X.as.As.impl.Convert.bound: <bound method> = bound_method %X.val, %X.as.As.impl.Convert [concrete]
 // CHECK:STDOUT:   %.650: ref %X = temporary invalid, %X.val [concrete]
 // CHECK:STDOUT: }
@@ -402,7 +402,7 @@ let n: {.x: ()} = {.x = ()} as {.x = ()};
 // CHECK:STDOUT:   %.loc19_21.6: init %X to %.loc19_21.2 = class_init (%.loc19_21.5) [concrete = constants.%X.val]
 // CHECK:STDOUT:   %.loc19_23.1: init %X = converted %.loc19_21.1, %.loc19_21.6 [concrete = constants.%X.val]
 // CHECK:STDOUT:   %Y.ref: type = name_ref Y, file.%Y.decl [concrete = constants.%Y]
-// CHECK:STDOUT:   %impl.elem0: %.ead = impl_witness_access constants.%As.impl_witness.020, element0 [concrete = constants.%X.as.As.impl.Convert]
+// CHECK:STDOUT:   %impl.elem0: %.1e5 = impl_witness_access constants.%As.impl_witness.020, element0 [concrete = constants.%X.as.As.impl.Convert]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc19_23.1, %impl.elem0 [concrete = constants.%X.as.As.impl.Convert.bound]
 // CHECK:STDOUT:   %.loc19_29.1: ref %Y = temporary_storage
 // CHECK:STDOUT:   %.loc19_23.2: ref %X = temporary %.loc19_21.2, %.loc19_23.1 [concrete = constants.%.650]

@@ -87,9 +87,9 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %Base.generic: %Base.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Base.Take.type.9f3: type = fn_type @Base.Take, @Base(%T) [symbolic]
-// CHECK:STDOUT:   %Base.Take.66b: %Base.Take.type.9f3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Base.Take.specific_fn.f91: <specific function> = specific_function %Base.Take.66b, @Base.Take(%T) [symbolic]
+// CHECK:STDOUT:   %Base.Take.type.5f9: type = fn_type @Base.Take, @Base(%T) [symbolic]
+// CHECK:STDOUT:   %Base.Take.76d: %Base.Take.type.5f9 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Base.Take.specific_fn.895: <specific function> = specific_function %Base.Take.76d, @Base.Take(%T) [symbolic]
 // CHECK:STDOUT:   %Token: type = class_type @Token [concrete]
 // CHECK:STDOUT:   %Base.13b: type = class_type @Base, @Base(%Token) [concrete]
 // CHECK:STDOUT:   %pattern_type.240: type = pattern_type %Token [concrete]
@@ -99,10 +99,10 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %self.patt.ba9: %pattern_type.746 = wrapper_binding_pattern self, %self.param_patt.138 [concrete]
 // CHECK:STDOUT:   %arg.patt: %pattern_type.240 = ref_binding_pattern arg [concrete]
 // CHECK:STDOUT:   %arg.param_patt: %pattern_type.240 = var_param_pattern %arg.patt [concrete]
-// CHECK:STDOUT:   %Derived.Take.type.6fa928.1: type = fn_type @Derived.Take.loc10_56.1 [concrete]
-// CHECK:STDOUT:   %Derived.Take.03e807.1: %Derived.Take.type.6fa928.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Derived.Take.type.6fa928.2: type = fn_type @Derived.Take.loc10_56.2 [concrete]
-// CHECK:STDOUT:   %Derived.Take.03e807.2: %Derived.Take.type.6fa928.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Derived.Take.type.6eb3d2.1: type = fn_type @Derived.Take.loc10_56.1 [concrete]
+// CHECK:STDOUT:   %Derived.Take.2a8607.1: %Derived.Take.type.6eb3d2.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Derived.Take.type.6eb3d2.2: type = fn_type @Derived.Take.loc10_56.2 [concrete]
+// CHECK:STDOUT:   %Derived.Take.2a8607.2: %Derived.Take.type.6eb3d2.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.vtable_decl: ref %ptr.454 = vtable_decl @Derived.vtable [concrete]
 // CHECK:STDOUT:   %struct_type.base.9ad: type = struct_type {.base: %Base.13b} [concrete]
 // CHECK:STDOUT:   %complete_type.9cb: <witness> = complete_type_witness %struct_type.base.9ad [concrete]
@@ -111,8 +111,8 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Token: type = import_ref Main//base, Token, loaded [concrete = constants.%Token]
 // CHECK:STDOUT:   %Main.Base: %Base.type = import_ref Main//base, Base, loaded [concrete = constants.%Base.generic]
-// CHECK:STDOUT:   %Base.Take.decl: @Base.%Base.Take.type (%Base.Take.type.9f3) = fn_decl @Base.Take [symbolic = @Base.%Base.Take (constants.%Base.Take.66b)] {} {}
-// CHECK:STDOUT:   %Main.import_ref.6f6: <specific function> = import_ref Main//base, loc8_1, loaded [symbolic = @Base.%Base.Take.specific_fn (constants.%Base.Take.specific_fn.f91)]
+// CHECK:STDOUT:   %Base.Take.decl: @Base.%Base.Take.type (%Base.Take.type.5f9) = fn_decl @Base.Take [symbolic = @Base.%Base.Take (constants.%Base.Take.76d)] {} {}
+// CHECK:STDOUT:   %Main.import_ref.cb0: <specific function> = import_ref Main//base, loc8_1, loaded [symbolic = @Base.%Base.Take.specific_fn (constants.%Base.Take.specific_fn.895)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -124,7 +124,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %Token.ref: type = name_ref Token, imports.%Main.Token [concrete = constants.%Token]
 // CHECK:STDOUT:   %Base: type = class_type @Base, @Base(constants.%Token) [concrete = constants.%Base.13b]
 // CHECK:STDOUT:   %.loc9: %Derived.elem = base_decl %Base, element0 [concrete]
-// CHECK:STDOUT:   %Derived.Take.decl.loc10_56.1: %Derived.Take.type.6fa928.1 = fn_decl @Derived.Take.loc10_56.1 [concrete = constants.%Derived.Take.03e807.1] {
+// CHECK:STDOUT:   %Derived.Take.decl.loc10_56.1: %Derived.Take.type.6eb3d2.1 = fn_decl @Derived.Take.loc10_56.1 [concrete = constants.%Derived.Take.2a8607.1] {
 // CHECK:STDOUT:     %self.param_patt: %pattern_type.746 = value_param_pattern [concrete = constants.%self.param_patt.138]
 // CHECK:STDOUT:     %self.patt: %pattern_type.746 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.ba9]
 // CHECK:STDOUT:     %arg.patt: %pattern_type.240 = ref_binding_pattern arg [concrete = constants.%arg.patt]
@@ -137,7 +137,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:     %Token.ref: type = name_ref Token, imports.%Main.Token [concrete = constants.%Token]
 // CHECK:STDOUT:     %arg: ref %Token = wrapper_binding arg, %arg.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Derived.Take.decl.loc10_56.2: %Derived.Take.type.6fa928.2 = fn_decl @Derived.Take.loc10_56.2 [concrete = constants.%Derived.Take.03e807.2] {
+// CHECK:STDOUT:   %Derived.Take.decl.loc10_56.2: %Derived.Take.type.6eb3d2.2 = fn_decl @Derived.Take.loc10_56.2 [concrete = constants.%Derived.Take.2a8607.2] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -157,7 +157,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
-// CHECK:STDOUT:   imports.%Main.import_ref.6f6
+// CHECK:STDOUT:   imports.%Main.import_ref.cb0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
@@ -171,7 +171,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: override fn @Derived.Take.loc10_56.2(%self.param: %Base.13b, %x.param: ref %Token) [thunk @Derived.%Derived.Take.decl.loc10_56.1 for imports.%Base.Take.decl, @Base.Take(constants.%Token)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Take.ref: %Derived.Take.type.6fa928.1 = name_ref Take, @Derived.%Derived.Take.decl.loc10_56.1 [concrete = constants.%Derived.Take.03e807.1]
+// CHECK:STDOUT:   %Take.ref: %Derived.Take.type.6eb3d2.1 = name_ref Take, @Derived.%Derived.Take.decl.loc10_56.1 [concrete = constants.%Derived.Take.2a8607.1]
 // CHECK:STDOUT:   %.loc10_56.1: ref %Base.13b = value_as_ref %self.param
 // CHECK:STDOUT:   %.loc10_56.2: ref %Derived = enclosing_class_access %.loc10_56.1, element0
 // CHECK:STDOUT:   %.loc10_56.3: %Derived = acquire_value %.loc10_56.2

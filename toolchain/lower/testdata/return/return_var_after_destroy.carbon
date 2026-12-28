@@ -48,7 +48,7 @@ fn Get() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !25
 // CHECK:STDOUT:   %.loc22_32.2.p = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !28
 // CHECK:STDOUT:   store ptr %v.var, ptr %.loc22_32.2.p, align 8, !dbg !28
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.94c59819f4fdbc0c(ptr %b.var), !dbg !25
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.aa396fb4b24e00c9(ptr %b.var), !dbg !25
 // CHECK:STDOUT:   %.loc21_17 = load i32, ptr %v.var, align 4, !dbg !23
 // CHECK:STDOUT:   ret i32 %.loc21_17, !dbg !30
 // CHECK:STDOUT: }
@@ -57,7 +57,7 @@ fn Get() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.94c59819f4fdbc0c(ptr %t) #0 !dbg !32 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.aa396fb4b24e00c9(ptr %t) #0 !dbg !32 {
 // CHECK:STDOUT:   call void @"_COp.Bump.Main:DestroyImpl.Core"(ptr %t), !dbg !35
 // CHECK:STDOUT:   ret void, !dbg !37
 // CHECK:STDOUT: }
@@ -94,7 +94,7 @@ fn Get() -> i32 {
 // CHECK:STDOUT: !28 = !DILocation(line: 22, column: 24, scope: !19)
 // CHECK:STDOUT: !30 = !DILocation(line: 23, column: 3, scope: !19)
 // CHECK:STDOUT: !31 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.94c59819f4fdbc0c", scope: null, file: !31, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.aa396fb4b24e00c9", scope: null, file: !31, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
 // CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !7)
 // CHECK:STDOUT: !35 = !DILocation(line: 33, column: 5, scope: !32)
 // CHECK:STDOUT: !37 = !DILocation(line: 32, column: 1, scope: !32)

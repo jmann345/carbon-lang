@@ -72,17 +72,17 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %l.var), !dbg !59
 // CHECK:STDOUT:   %.loc44_25.2.p = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !61
 // CHECK:STDOUT:   store ptr %p, ptr %.loc44_25.2.p, align 8, !dbg !61
-// CHECK:STDOUT:   %Getter.WithSelf.Get.call = call i32 @"_CGet.Local.7b4b631ee95c3f55.91d48af86022edce:enclosed:Getter.Main.4aca1d86e0b70b15"(ptr %l.var), !dbg !63
+// CHECK:STDOUT:   %Getter.WithSelf.Get.call = call i32 @"_CGet.Local.7b4b631ee95c3f55:enclosed:Getter.Main.4aca1d86e0b70b15"(ptr %l.var), !dbg !63
 // CHECK:STDOUT:   %.loc46_11.1.p = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !64
 // CHECK:STDOUT:   %.loc46_11.2 = load ptr, ptr %.loc46_11.1.p, align 8, !dbg !64
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ce394669bee3f1bc(ptr %l.var), !dbg !59
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.2ed752963ddd3cd4(ptr %l.var), !dbg !59
 // CHECK:STDOUT:   ret ptr %.loc46_11.2, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CIdOfLocal.Main.e5213e63d0e37a17() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %HasId.WithSelf.Id.call = call i32 @"_CId.Local.4108e5d92be9c39c.25ec965c3ad4e731:enclosed:HasId.Main.e5213e63d0e37a17"(), !dbg !72
+// CHECK:STDOUT:   %HasId.WithSelf.Id.call = call i32 @"_CId.Local.4108e5d92be9c39c:enclosed:HasId.Main.e5213e63d0e37a17"(), !dbg !72
 // CHECK:STDOUT:   ret i32 %HasId.WithSelf.Id.call, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -90,7 +90,7 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.Local.7b4b631ee95c3f55.91d48af86022edce:enclosed:Getter.Main.4aca1d86e0b70b15"(ptr %self) #0 !dbg !74 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.Local.7b4b631ee95c3f55:enclosed:Getter.Main.4aca1d86e0b70b15"(ptr %self) #0 !dbg !74 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %q.var = alloca ptr, align 8, !dbg !79
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %q.var), !dbg !79
@@ -99,30 +99,30 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT:   store ptr %.loc39_23.2, ptr %q.var, align 8, !dbg !79
 // CHECK:STDOUT:   %.loc40_15.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !83
 // CHECK:STDOUT:   %.loc40_15.2 = load ptr, ptr %.loc40_15.1.p, align 8, !dbg !83
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %q.var), !dbg !82
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9b50b4429b11ffe4(ptr %q.var), !dbg !82
 // CHECK:STDOUT:   store ptr %.loc40_15.2, ptr %q.var, align 8, !dbg !82
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %q.var), !dbg !79
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9b50b4429b11ffe4(ptr %q.var), !dbg !79
 // CHECK:STDOUT:   ret i32 5, !dbg !84
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ce394669bee3f1bc(ptr %t) #0 !dbg !86 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.2ed752963ddd3cd4(ptr %t) #0 !dbg !86 {
 // CHECK:STDOUT:   ret void, !dbg !91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CId.Local.4108e5d92be9c39c.25ec965c3ad4e731:enclosed:HasId.Main.e5213e63d0e37a17"() #0 !dbg !93 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CId.Local.4108e5d92be9c39c:enclosed:HasId.Main.e5213e63d0e37a17"() #0 !dbg !93 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 3, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b6cca22aba3afcdd(ptr %t) #0 !dbg !97 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.9b50b4429b11ffe4(ptr %t) #0 !dbg !97 {
 // CHECK:STDOUT:   ret void, !dbg !102
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.b6cca22aba3afcdd, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.9b50b4429b11ffe4, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -162,7 +162,7 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT: !69 = distinct !DISubprogram(name: "IdOfLocal", linkageName: "_CIdOfLocal.Main.e5213e63d0e37a17", scope: null, file: !35, line: 21, type: !51, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !72 = !DILocation(line: 26, column: 10, scope: !69)
 // CHECK:STDOUT: !73 = !DILocation(line: 26, column: 3, scope: !69)
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Local.7b4b631ee95c3f55.91d48af86022edce:enclosed:Getter.Main.4aca1d86e0b70b15", scope: null, file: !35, line: 38, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !85)
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Local.7b4b631ee95c3f55:enclosed:Getter.Main.4aca1d86e0b70b15", scope: null, file: !35, line: 38, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !85)
 // CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !37)
 // CHECK:STDOUT: !79 = !DILocation(line: 39, column: 7, scope: !74)
 // CHECK:STDOUT: !80 = !DILocation(line: 39, column: 19, scope: !74)
@@ -170,13 +170,13 @@ fn Use(p: bool*) -> i32 {
 // CHECK:STDOUT: !83 = !DILocation(line: 40, column: 11, scope: !74)
 // CHECK:STDOUT: !84 = !DILocation(line: 41, column: 7, scope: !74)
 // CHECK:STDOUT: !85 = !{!75}
-// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ce394669bee3f1bc", scope: null, file: !25, line: 28, type: !66, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !92)
+// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.2ed752963ddd3cd4", scope: null, file: !25, line: 28, type: !66, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !92)
 // CHECK:STDOUT: !87 = !DILocalVariable(arg: 1, scope: !86, type: !37)
 // CHECK:STDOUT: !91 = !DILocation(line: 28, column: 1, scope: !86)
 // CHECK:STDOUT: !92 = !{!87}
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Id", linkageName: "_CId.Local.4108e5d92be9c39c.25ec965c3ad4e731:enclosed:HasId.Main.e5213e63d0e37a17", scope: null, file: !35, line: 24, type: !51, spFlags: DISPFlagDefinition, unit: !36)
+// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Id", linkageName: "_CId.Local.4108e5d92be9c39c:enclosed:HasId.Main.e5213e63d0e37a17", scope: null, file: !35, line: 24, type: !51, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !96 = !DILocation(line: 24, column: 22, scope: !93)
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b6cca22aba3afcdd", scope: null, file: !25, line: 28, type: !66, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !103)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9b50b4429b11ffe4", scope: null, file: !25, line: 28, type: !66, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !103)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !37)
 // CHECK:STDOUT: !102 = !DILocation(line: 28, column: 1, scope: !97)
 // CHECK:STDOUT: !103 = !{!98}

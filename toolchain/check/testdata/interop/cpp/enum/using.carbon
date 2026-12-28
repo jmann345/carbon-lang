@@ -69,11 +69,11 @@ fn F() {
 // CHECK:STDOUT:   %int_1.b76: %Color = int_value 1 [concrete]
 // CHECK:STDOUT:   %Zoo: type = class_type @Zoo [concrete]
 // CHECK:STDOUT:   %Animal: type = class_type @Animal [concrete]
-// CHECK:STDOUT:   %pattern_type.8cd: type = pattern_type %Animal [concrete]
-// CHECK:STDOUT:   %pet.patt: %pattern_type.8cd = value_binding_pattern pet [concrete]
-// CHECK:STDOUT:   %int_0.648: %Animal = int_value 0 [concrete]
-// CHECK:STDOUT:   %pet2.patt: %pattern_type.8cd = value_binding_pattern pet2 [concrete]
-// CHECK:STDOUT:   %int_1.e7b: %Animal = int_value 1 [concrete]
+// CHECK:STDOUT:   %pattern_type.b45: type = pattern_type %Animal [concrete]
+// CHECK:STDOUT:   %pet.patt: %pattern_type.b45 = value_binding_pattern pet [concrete]
+// CHECK:STDOUT:   %int_0.af3: %Animal = int_value 0 [concrete]
+// CHECK:STDOUT:   %pet2.patt: %pattern_type.b45 = value_binding_pattern pet2 [concrete]
+// CHECK:STDOUT:   %int_1.157: %Animal = int_value 1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -81,7 +81,7 @@ fn F() {
 // CHECK:STDOUT:     .Color = %Color.decl
 // CHECK:STDOUT:     .Blue = %int_1.b76
 // CHECK:STDOUT:     .Zoo = %Zoo.decl
-// CHECK:STDOUT:     .Dog = %int_1.e7b
+// CHECK:STDOUT:     .Dog = %int_1.157
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Color.decl: type = class_decl @Color [concrete = constants.%Color] {} {}
@@ -89,8 +89,8 @@ fn F() {
 // CHECK:STDOUT:   %int_1.b76: %Color = int_value 1 [concrete = constants.%int_1.b76]
 // CHECK:STDOUT:   %Zoo.decl: type = class_decl @Zoo [concrete = constants.%Zoo] {} {}
 // CHECK:STDOUT:   %Animal.decl: type = class_decl @Animal [concrete = constants.%Animal] {} {}
-// CHECK:STDOUT:   %int_0.648: %Animal = int_value 0 [concrete = constants.%int_0.648]
-// CHECK:STDOUT:   %int_1.e7b: %Animal = int_value 1 [concrete = constants.%int_1.e7b]
+// CHECK:STDOUT:   %int_0.af3: %Animal = int_value 0 [concrete = constants.%int_0.af3]
+// CHECK:STDOUT:   %int_1.157: %Animal = int_value 1 [concrete = constants.%int_1.157]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -123,7 +123,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc10_37: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Zoo.ref.loc10_40: type = name_ref Zoo, imports.%Zoo.decl [concrete = constants.%Zoo]
 // CHECK:STDOUT:   %Animal.ref.loc10_44: type = name_ref Animal, imports.%Animal.decl [concrete = constants.%Animal]
-// CHECK:STDOUT:   %Cat.ref: %Animal = name_ref Cat, imports.%int_0.648 [concrete = constants.%int_0.648]
+// CHECK:STDOUT:   %Cat.ref: %Animal = name_ref Cat, imports.%int_0.af3 [concrete = constants.%int_0.af3]
 // CHECK:STDOUT:   %.loc10: type = splice_block %Animal.ref.loc10_27 [concrete = constants.%Animal] {
 // CHECK:STDOUT:     %Cpp.ref.loc10_20: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %Zoo.ref.loc10_23: type = name_ref Zoo, imports.%Zoo.decl [concrete = constants.%Zoo]
@@ -131,10 +131,10 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %pet: %Animal = wrapper_binding pet, %Cat.ref
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %pet.patt: %pattern_type.8cd = value_binding_pattern pet [concrete = constants.%pet.patt]
+// CHECK:STDOUT:     %pet.patt: %pattern_type.b45 = value_binding_pattern pet [concrete = constants.%pet.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Cpp.ref.loc11_38: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %Dog.ref: %Animal = name_ref Dog, imports.%int_1.e7b [concrete = constants.%int_1.e7b]
+// CHECK:STDOUT:   %Dog.ref: %Animal = name_ref Dog, imports.%int_1.157 [concrete = constants.%int_1.157]
 // CHECK:STDOUT:   %.loc11: type = splice_block %Animal.ref.loc11 [concrete = constants.%Animal] {
 // CHECK:STDOUT:     %Cpp.ref.loc11_21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %Zoo.ref.loc11: type = name_ref Zoo, imports.%Zoo.decl [concrete = constants.%Zoo]
@@ -142,7 +142,7 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %pet2: %Animal = wrapper_binding pet2, %Dog.ref
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %pet2.patt: %pattern_type.8cd = value_binding_pattern pet2 [concrete = constants.%pet2.patt]
+// CHECK:STDOUT:     %pet2.patt: %pattern_type.b45 = value_binding_pattern pet2 [concrete = constants.%pet2.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }

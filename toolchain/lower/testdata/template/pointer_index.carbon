@@ -216,9 +216,9 @@ fn Use(a: array(i32, 3)) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CAt1.Main.706e3454b5f1c0c7(ptr %a) #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.2d8.array.index = getelementptr inbounds i8, ptr %a, i64 4, !dbg !89
-// CHECK:STDOUT:   %.f42 = load i32, ptr %.2d8.array.index, align 4, !dbg !89
-// CHECK:STDOUT:   ret i32 %.f42, !dbg !90
+// CHECK:STDOUT:   %.5c3.array.index = getelementptr inbounds i8, ptr %a, i64 4, !dbg !89
+// CHECK:STDOUT:   %.a8c = load i32, ptr %.5c3.array.index, align 4, !dbg !89
+// CHECK:STDOUT:   ret i32 %.a8c, !dbg !90
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

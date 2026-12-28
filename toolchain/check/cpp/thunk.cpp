@@ -1295,7 +1295,7 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
         continue;
       }
       // Equal types share a callback. Each argument has its own guard.
-      auto prior = llvm::find_if(cleanups, [&](const PreparedGuard& guard) {
+      auto* prior = llvm::find_if(cleanups, [&](const PreparedGuard& guard) {
         return clang::ASTContext::hasSameType(params[i], params[guard.index]);
       });
       auto* cleanup =

@@ -21,13 +21,12 @@ class Boxy {
 // structs of them, to any depth; class-typed payloads are rejected with a
 // clean diagnostic.
 choice C {
-  // CHECK:STDERR:        ╭─┤ fail_todo_class_payload.carbon:[[@LINE+9]]:7
+  // CHECK:STDERR:        ╭─┤ fail_todo_class_payload.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   Hold(b: Boxy),
-  // CHECK:STDERR:        ·       ━━━━┳━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·       ┳━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·          ┃        `choice alternative payload that cannot be copied`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Hold(b: Boxy),

@@ -1016,6 +1016,14 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
         .object_layout.size.bytes();
   };
 
+  auto has_only_trivial_payloads = [&] {
+    context.inst_block_stack().Push();
+    bool result = HasOnlyTrivialPayloads(
+        context, SemIR::LocId(class_info.first_decl_id()), class_type);
+    context.inst_block_stack().PopAndDiscard();
+    return result;
+  };
+
   int64_t size = get_size(class_type_id);
   int64_t covered_size = 0;
   if (class_info.is_union) {
@@ -1037,6 +1045,11 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
       return;
     }
   } else if (!class_info.is_choice) {
+    return;
+  } else if (!has_only_trivial_payloads()) {
+    context.TODO(SemIR::LocId(class_info.first_decl_id()),
+                 "use in C++ of a choice whose payload is not trivially "
+                 "copyable and destructible");
     return;
   }
   if (covered_size == size) {

@@ -127,6 +127,7 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.3d3: type = custom_layout_type {size=4, align=4, .Circle@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
@@ -198,6 +199,10 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shape to %.loc9_17.1 = call %bound_method(%Dot.ref) [concrete = constants.%Shape.val]
 // CHECK:STDOUT:   return %Copy.WithSelf.Op.call to %return.param
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_32.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_32.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MakeCircle(%r.param: %i32) -> out %return.param: %Shape {
 // CHECK:STDOUT: !entry:

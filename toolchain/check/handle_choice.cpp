@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <algorithm>
+#include <array>
 
 #include "common/map.h"
 #include "toolchain/base/kind_switch.h"
@@ -364,6 +365,19 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                   .type_id = context.insts().Get(storage_id).type_id(),
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
+}
+
+// Returns whether an object of the type has a `Core.Copy` and a
+// `Core.SubobjectDestroy`, which a `choice` uses for its payload.
+static auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  return llvm::all_of(
+      std::array{CoreIdentifier::Copy, CoreIdentifier::SubobjectDestroy},
+      [&](CoreIdentifier name) {
+        auto witnesses_id =
+            LookupCoreImplWitness(context, loc_id, name, type_id);
+        return witnesses_id.has_value() && !witnesses_id.has_error_value();
+      });
 }
 
 // Builds the constructor function for a function-like alternative, and adds it
@@ -760,10 +774,30 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         continue;
       }
       if (!IsInSliceChoicePayloadType(context, param_type_id)) {
-        reject(
-            "choice alternative payload that is not trivially copyable and "
-            "destructible");
-        break;
+        // TODO: Allow this in a generic choice, whose constructors store the
+        // payload as bytes.
+        if (is_generic_choice) {
+          reject(
+              "generic choice alternative payload that is not trivially "
+              "copyable and destructible");
+          break;
+        }
+        // TODO: Allow a type that has no copy once objects can be moved.
+        if (!CanCopyAndDestroy(context, name_component.params_loc_id,
+                               param_type_id)) {
+          reject("choice alternative payload that cannot be copied");
+          break;
+        }
+        // TODO: Allow this once objects can be moved. An assignment moves the
+        // choice by copying its bytes.
+        if (context.types()
+                .GetCompleteTypeInfo(param_type_id)
+                .object_layout.has_nontrivial_move) {
+          reject(
+              "choice alternative payload that can't be moved by copying its "
+              "bytes");
+          break;
+        }
       }
       info.param_type_ids.push_back(param_type_id);
     }

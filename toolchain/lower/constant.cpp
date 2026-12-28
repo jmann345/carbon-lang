@@ -63,7 +63,7 @@ class ConstantContext {
   }
 
   // Gets a callable's function. Returns nullptr for a builtin.
-  auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
+  auto GetFunction(SemIR::FunctionId function_id) -> llvm::GlobalValue* {
     return file_context_->GetFunction(function_id);
   }
 

@@ -280,11 +280,13 @@ fn Run() {
 
 ### Overload resolution
 
-A call from Carbon to an imported C++ overload set is resolved under **C++'s
-rules, exactly**: the toolchain hands the candidate set to Clang Sema and
-performs genuine C++ overload resolution, including implicit conversion
-ranking, ambiguity diagnostics, default arguments, and the
-[literal conversion rules](literals.md) for Carbon literal arguments. In the
+For a call from Carbon to an imported C++ overload set, Clang performs
+C++ overload resolution, including implicit conversion ranking, ambiguity
+diagnostics and default arguments. Carbon supplies the arguments under its
+[literal conversion rules](literals.md). In particular, the fork first
+offers a [string literal](literals.md#string-literals) as a counted view.
+A view overload can win where the native C++ literal selects a pointer.
+The array retry on a miss is pending implementation. In the
 other direction, an exported Carbon
 [overload set](../functions_overloading.md) appears to C++ as an ordinary C++
 overload set — every member is its own C++ declaration under the shared name,

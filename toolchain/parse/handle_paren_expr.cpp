@@ -53,7 +53,7 @@ auto HandleParenExpr(Context& context) -> void {
 
   if (context.PositionIs(Lex::TokenKind::CloseParen)) {
     context.PushState(state, StateKind::TupleLiteralFinish);
-  } else if (context.PositionIs(Lex::TokenKind::PeriodPeriodPeriod)) {
+  } else if (context.PositionIsPackExpansion()) {
     // A `...` element makes the parentheses a tuple literal even without a
     // comma: "if the nearest enclosing delimiters around a `...` are
     // parentheses, they will be interpreted as forming a tuple rather than as
@@ -112,7 +112,7 @@ auto HandleTupleLiteralElement(Context& context) -> void {
   // A tuple literal or call argument list element may be a pack expansion,
   // `... expression`, with the same precedence as `,`
   // (docs/design/variadics.md, "Pack expansions").
-  if (context.PositionIs(Lex::TokenKind::PeriodPeriodPeriod)) {
+  if (context.PositionIsPackExpansion()) {
     context.PushState(StateKind::PackExpansionExprFinish);
     context.AddLeafNode(NodeKind::PackExpansionStart, context.Consume());
   }

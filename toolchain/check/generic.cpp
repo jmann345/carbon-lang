@@ -706,7 +706,8 @@ auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
     CARBON_CHECK(block.empty() || llvm::any_of(block, is_checked_let),
                  "Have non-empty eval block {0} in declaration {1} but no "
                  "compile time bindings are in scope.",
-                 context.insts().Get(block.front()), context.insts().Get(decl_id));
+                 context.insts().Get(block.front()),
+                 context.insts().Get(decl_id));
     FinishNonGenericRegion(context);
     return SemIR::GenericId::None;
   }

@@ -3712,7 +3712,8 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
   // local ID space.
   auto bind = source_inst.As<SemIR::SymbolicBinding>();
 
-  auto index = eval_context.source_entity_names().Get(bind.entity_name_id).bind_index();
+  auto index =
+      eval_context.source_entity_names().Get(bind.entity_name_id).bind_index();
   if (bind.value_id.has_value() && !index.has_value()) {
     // The binding isn't an argument. Materialize it only when evaluating a
     // concrete specific. Self and partially symbolic specifics keep the

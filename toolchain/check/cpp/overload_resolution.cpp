@@ -14,7 +14,9 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/cpp/access.h"
@@ -296,7 +298,7 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   return context.clang_decl_signatures().Add(std::move(signature));
 }
 
-// The first forwarder supports int f(T) on Linux x86-64 SysV.
+// The forwarder requires a direct int-returning function on Linux x86-64 SysV.
 static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
                                  const clang::OverloadCandidate& best) -> bool {
   const auto& fn = *best.Function;
@@ -328,7 +330,7 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          !proto->isInstantiationDependentType() &&
          proto->getCallConv() == clang::CC_C &&
          !proto->hasExtParameterInfos() && !fn.isVariadic() &&
-         fn.getNumParams() == 1 && best.Conversions.size() == 1 &&
+         fn.getNumParams() == best.Conversions.size() &&
          clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
          !IsCppThunkFenceRequired(context, &fn) &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
@@ -339,11 +341,13 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
 
 // For a standard non-reference xvalue, ordinary ByValue already required
 // IsMoveEquivalentToCopy, including its implicit constructor deletion checks.
-static auto CanPrepareParameter(
-    Context& context, const clang::FunctionDecl& fn,
-    const clang::ImplicitConversionSequence& conversion, const clang::Expr& arg,
-    SemIR::InstId id, SemIR::ClangDeclSignature::PassingMode mode) -> bool {
-  const auto& param = *fn.getParamDecl(0);
+static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
+                            unsigned i,
+                            const clang::ImplicitConversionSequence& conversion,
+                            const clang::Expr& arg, SemIR::InstId id,
+                            SemIR::ClangDeclSignature::PassingMode mode)
+    -> SemIR::InstId {
+  const auto& param = *fn.getParamDecl(i);
   auto type = param.getType().getCanonicalType();
   type.removeLocalConst();
   const auto* tag = type->getAsCXXRecordDecl();
@@ -352,7 +356,7 @@ static auto CanPrepareParameter(
       !arg.isXValue() || !conversion.isStandard() || param.hasAttrs() ||
       type.hasQualifiers() || !record || record->isInvalidDecl() ||
       !clang::ASTContext::hasSameType(type, arg.getType())) {
-    return false;
+    return SemIR::InstId::None;
   }
   const auto& scs = conversion.Standard;
   const auto* ctor = scs.CopyConstructor;
@@ -372,7 +376,7 @@ static auto CanPrepareParameter(
       type.isDestructedType() != clang::QualType::DK_cxx_destructor ||
       record->isParamDestroyedInCallee() ||
       ast.getTypeAlign(type) > ast.getTargetInfo().getSuitableAlign()) {
-    return false;
+    return SemIR::InstId::None;
   }
   const auto* dtor = record->getDestructor();
   const auto& ir = context.sem_ir();
@@ -382,7 +386,7 @@ static auto CanPrepareParameter(
       dtor->getType()
               ->castAs<clang::FunctionProtoType>()
               ->getExceptionSpecType() != clang::EST_BasicNoexcept) {
-    return false;
+    return SemIR::InstId::None;
   }
 
   // A borrowed ephemeral is also an xvalue. Require the call's own slot.
@@ -395,21 +399,71 @@ static auto CanPrepareParameter(
       !ir.insts().Is<SemIR::Call>(id) || ir.insts().Get(id).type_id() != t ||
       ir.constant_values().Get(id).is_constant() ||
       !SemIR::IsInitializerCategory(SemIR::GetExprCategory(ir, id))) {
-    return false;
+    return SemIR::InstId::None;
   }
   // Canonicalization erases a typedef's alignment. The selected and imported
   // declarations can use different spellings of the same parameter.
   const auto& layout = ir.types().GetCompleteTypeInfo(t).object_layout;
   for (const auto* decl : fn.redecls()) {
-    auto info = ast.getTypeInfoInChars(decl->getParamDecl(0)->getType());
+    auto info = ast.getTypeInfoInChars(decl->getParamDecl(i)->getType());
     if (info.Width.getQuantity() != layout.size.bytes() ||
         info.Align.getQuantity() != layout.alignment.bytes()) {
-      return false;
+      return SemIR::InstId::None;
     }
   }
-  auto slot = ir.insts().TryGetAsIfValid<SemIR::TemporaryStorage>(
-      SemIR::FindStorageArgForInitializer(ir, id, /*allow_transitive=*/false));
-  return slot && slot->type_id == t;
+  auto slot_id =
+      SemIR::FindStorageArgForInitializer(ir, id, /*allow_transitive=*/false);
+  auto slot = ir.insts().TryGetAsIfValid<SemIR::TemporaryStorage>(slot_id);
+  return slot && slot->type_id == t ? slot_id : SemIR::InstId::None;
+}
+
+// Forward distinct prepared objects and ordinary int arguments. The
+// helper bypasses C++ argument construction, so a single unsupported argument
+// requires the original signature for the entire call.
+static auto GetPreparedSignature(Context& context,
+                                 const clang::OverloadCandidate& best,
+                                 llvm::ArrayRef<SemIR::InstId> ids,
+                                 llvm::ArrayRef<clang::Expr*> args,
+                                 SemIR::ClangDeclSignatureId original_id)
+    -> SemIR::ClangDeclSignatureId {
+  using Mode = SemIR::ClangDeclSignature::PassingMode;
+  auto signature = context.clang_decl_signatures().Get(original_id);
+  llvm::SmallVector<SemIR::InstId, 2> slots;
+  for (auto [i, id] : llvm::enumerate(ids)) {
+    auto& mode = signature.passing_modes[i];
+    const auto& param = *best.Function->getParamDecl(i);
+    const auto& conversion = best.Conversions[i];
+    auto slot = GetPreparedSlot(context, *best.Function, i, conversion,
+                                *args[i], id, mode);
+    if (slot.has_value()) {
+      if (llvm::is_contained(slots, slot)) {
+        return original_id;
+      }
+      slots.push_back(slot);
+      mode = Mode::ByPrepared;
+      continue;
+    }
+
+    auto int_type = context.ast_context().IntTy;
+    if (mode != Mode::ByValue || param.hasDefaultArg() || param.hasAttrs() ||
+        !conversion.isStandard() ||
+        !clang::ASTContext::hasSameType(param.getType(), int_type) ||
+        args[i]->getType().isNull() ||
+        !clang::ASTContext::hasSameType(args[i]->getType(), int_type)) {
+      return original_id;
+    }
+    const auto& scs = conversion.Standard;
+    if (scs.ReferenceBinding || scs.FromBracedInitList ||
+        !scs.isIdentityConversion() ||
+        (scs.First != clang::ICK_Identity &&
+         scs.First != clang::ICK_Lvalue_To_Rvalue)) {
+      return original_id;
+    }
+  }
+  if (slots.empty()) {
+    return original_id;
+  }
+  return context.clang_decl_signatures().Add(std::move(signature));
 }
 
 auto PerformCppOverloadResolution(
@@ -474,17 +528,12 @@ auto PerformCppOverloadResolution(
           ComputeClangDeclSignatureFromBestViableFunction(
               context, best_viable_fn, self_expr, arg_exprs);
 
-      if (!self_expr && arg_ids.size() == 1 &&
+      if (!self_expr && !arg_ids.empty() &&
+          arg_ids.size() == arg_exprs.size() &&
+          arg_ids.size() == best_viable_fn->Function->getNumParams() &&
           SupportsPreparedCall(context, loc_id, *best_viable_fn)) {
-        auto signature = context.clang_decl_signatures().Get(signature_id);
-        if (CanPrepareParameter(context, *best_viable_fn->Function,
-                                best_viable_fn->Conversions[0], *arg_exprs[0],
-                                arg_ids[0], signature.passing_modes[0])) {
-          signature.passing_modes[0] =
-              SemIR::ClangDeclSignature::PassingMode::ByPrepared;
-          signature_id =
-              context.clang_decl_signatures().Add(std::move(signature));
-        }
+        signature_id = GetPreparedSignature(context, *best_viable_fn, arg_ids,
+                                            arg_exprs, signature_id);
       }
 
       SemIR::InstId result_id = ImportCppFunctionDecl(

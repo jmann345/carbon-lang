@@ -687,12 +687,19 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   for (auto& arg : fn->args()) {
     unsigned i = arg.getArgNo();
     args.push_back(&arg);
-    CARBON_CHECK(sig.passing_modes[i] ==
-                 SemIR::ClangDeclSignature::PassingMode::ByPrepared);
+    using Mode = SemIR::ClangDeclSignature::PassingMode;
+    const auto& abi = fi.arguments()[i].info;
+    if (sig.passing_modes[i] != Mode::ByPrepared) {
+      CARBON_CHECK(
+          sig.passing_modes[i] == Mode::ByValue &&
+          clang::ASTContext::hasSameType(fi.arguments()[i].type, ast.IntTy) &&
+          arg.getType()->isIntegerTy(32) && abi.isDirect() && !abi.getInReg() &&
+          !abi.getPaddingType() && !abi.getDirectOffset());
+      continue;
+    }
     auto type = target->getParamDecl(i)->getType();
     auto* tag = type->getAsCXXRecordDecl();
     auto* record = tag ? tag->getDefinition() : nullptr;
-    const auto& abi = fi.arguments()[i].info;
     CARBON_CHECK(record && type.isDestructedType() &&
                  !record->isParamDestroyedInCallee() && abi.isIndirect() &&
                  !abi.getIndirectByVal() && !abi.getIndirectRealign() &&
@@ -716,7 +723,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   }
   llvm::IRBuilder<> b(llvm::BasicBlock::Create(*llvm_context_, "entry", fn));
   auto* call = b.CreateCall(ty, callee, args);
-  // This direct i32 result and ordinary indirect parameter need no ABI
+  // Direct i32 values and indirect caller-owned objects need no ABI
   // attributes. An alias or ifunc has no function attributes to copy.
   call->setCallingConv(fi.getEffectiveCallingConvention());
   b.CreateRet(call);

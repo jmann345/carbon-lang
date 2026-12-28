@@ -464,6 +464,30 @@ impl Holder as Get {
   fn Read(ref self) -> ref Locked { return self.item; }
 }
 
+// --- fail_var_parameter_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// The result category changes. A forwarding call would initialize the
+// implementation's parameter by copying the caller's copy.
+interface Get { fn Read(var p: ()*) -> (); }
+impl () as Get {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_reference_result.carbon:[[@LINE+13]]:11
+  // CHECK:STDERR:        │ interface Get { fn Read(var p: ()*) -> (); }
+  // CHECK:STDERR:        ·                 ──┬───────────────────────
+  // CHECK:STDERR:        ·                   ╰──┤ adapting to this signature would copy the parameter again
+  // CHECK:STDERR:        ·                      │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(var p: ()*) -> ref ();
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·              ┃        the interface signature
+  // CHECK:STDERR:        ·              ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(var p: ()*) -> ref ();
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

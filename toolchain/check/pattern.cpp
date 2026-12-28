@@ -268,6 +268,31 @@ auto GetParamPatternKind(Context& context, SemIR::InstId param_inst_id)
   }
 }
 
+// Classify the full parameter pattern. `var x: T` is a VarParamPattern, but
+// `x:? form(var T)` binds a VarPattern around a RefParamPattern. Looking at
+// only the Call parameter would mistake the latter for a borrowed reference.
+auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
+    -> std::optional<ParamPatternKind> {
+  auto id = context.constant_values().GetConstantInstId(pattern_id);
+  if (auto binding =
+          context.insts().TryGetAsIfValid<SemIR::WrapperBindingPattern>(id)) {
+    id = context.constant_values().GetConstantInstId(binding->subpattern_id);
+  }
+  if (!id.has_value()) {
+    return std::nullopt;
+  }
+  auto pattern = context.insts().Get(id);
+  if (pattern.Is<SemIR::AnyVarPattern>()) {
+    return ParamPatternKind::Var;
+  }
+  if (pattern.Is<SemIR::RefParamPattern>() ||
+      pattern.Is<SemIR::ValueParamPattern>()) {
+    return GetParamPatternKind(context, id);
+  }
+  // In particular, a symbolic form can still be a SpliceInst.
+  return std::nullopt;
+}
+
 auto AddParamPattern(Context& context, SemIR::LocId loc_id,
                      SemIR::NameId name_id,
                      SemIR::ExprRegionId type_expr_region_id,

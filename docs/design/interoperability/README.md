@@ -1200,8 +1200,8 @@ C++ operand looks up the C++ operator functions, members and non-members, and
 resolves among them with C++ overload resolution (proposal 6254, "Operator
 calls"). Imported this way are the binary arithmetic, bitwise, shift, and
 relational operators, `==` and `!=`, simple and compound assignment, indexing,
-unary `-` and `*`, prefix `++` and `--`, and `^x` for C++'s `operator~` (pinned by
-`toolchain/check/testdata/interop/cpp/operators/`).
+unary `-` and `*`, prefix `++` and `--`, and `^x` for C++'s `operator~` (pinned
+by `toolchain/check/testdata/interop/cpp/operators/`).
 
 ```carbon
 import Core library "io";
@@ -1238,13 +1238,13 @@ fn Run() -> i32 {
 ```
 
 This prints `42`, `-72`, and `1`. Not imported in 0.1 (fork work item W-045):
-C++20's rewritten comparisons (`!=` from `==`, ordering from `<=>`) and operators
-whose result is not `bool` where Carbon needs a `bool`. Some C++ operators have
-no Carbon operator to map to, by
-design: unary `+`, postfix `++` and `--`, `!`, `&&`, `||`, and the comma
-operator, since Carbon's logical operators are `not`, `and`, and `or` on
-`bool`; the [language overview](../README.md#operator-overloading-1) keeps
-operators like these C++-only.
+C++20's rewritten comparisons (`!=` from `==`, ordering from `<=>`) and
+operators whose result is not `bool` where Carbon needs a `bool`. Some C++
+operators have no Carbon operator to map to, by design: unary `+`, postfix `++`
+and `--`, `!`, `&&`, `||`, and the comma operator, since Carbon's logical
+operators are `not`, `and`, and `or` on `bool`; the
+[language overview](../README.md#operator-overloading-1) keeps operators like
+these C++-only.
 
 For an imported C++ class, `*x` uses C++ overload resolution on the operand
 as written. Carbon treats `x->member` as `(*x).member`, even if the class

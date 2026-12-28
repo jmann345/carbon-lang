@@ -4,64 +4,64 @@
 #
 # How the output of the fork's compiler differs from upstream's golden tests.
 # Written by fork/ci/check_upstream_tests.py --write, except for the reasons.
-toolchain/check/testdata/choice/params.carbon errors +ConversionFailure*1 -SemanticsTodo*4 # alternatives with parameters work
-toolchain/check/testdata/class/abstract/abstract.carbon errors -ConversionFailureTypeToFacet*1 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
-toolchain/check/testdata/class/access/inheritance_access.carbon text 8d632cd0b082
-toolchain/check/testdata/class/access/init_access.carbon text 8d089fe814c3
-toolchain/check/testdata/eval/call.carbon errors -InvalidArrayExpr*1 # a constant call can return a tuple
-toolchain/check/testdata/facet/access.carbon errors +AliasRequiresConstantValue*1 -SemanticsTodo*1 # `auto` works as the type of a file-scope `let`; the alias to it is an error
-toolchain/check/testdata/facet/validate_rewrite_constraints.carbon errors -ConversionFailureTypeToFacet*1 -InitializingGenericParam*1 # one error less that follows from an earlier one
-toolchain/check/testdata/function/definition/terse.carbon errors +CopyOfUncopyableType*1 -MissingImplInMemberAccess*1 # one error less precise, for the same line
-toolchain/check/testdata/generic/template/call.carbon errors +CoreNotFound*1 +InCallToFunctionParam*1 -CallToNonCallable*2 -ResolvingSpecificHere*1 # a dependent call with a runtime argument works; `Core.ImplicitAs` is missing in this test
-toolchain/check/testdata/generic/template/operator.carbon errors +AssignmentToNonAssignable*2 +ResolvingSpecificHere*2 # upstream expects this error (`todo_fail_`)
-toolchain/check/testdata/generic/template/stringify.carbon errors -DerefOfNonPointer*15 # dereferences that depend on a template are checked for each specific
-toolchain/check/testdata/generic/template/unimplemented.carbon errors -DerefOfNonPointer*2 # dereferences that depend on a template are checked for each specific
-toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/classes.carbon errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
-toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/const.carbon errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
-toolchain/check/testdata/impl/custom_witness/destruction/trivial/classes.carbon errors -ConversionFailureTypeToFacet*4 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
-toolchain/check/testdata/impl/import_generic.carbon errors +ImplIsOrphan*2 +ImplIsOrphanDeclaredInApiFile*2 # F-052: upstream allows these `impl`s; no importer can see them
-toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon errors -PoisonedImplLookupCustomResult*1 -PoisonedImplLookupCustomResultNoteBadImpl*1 # the C++ operation is preferred to an `impl` from the start, so no use contradicts it
-toolchain/check/testdata/impl/period_self.carbon text 9828531eace8
-toolchain/check/testdata/impl/redeclaration.carbon errors +ImplIsOrphan*1 +ImplIsOrphanDeclaredInApiFile*1 # F-052: one more error for an `impl` that is an error upstream too
-toolchain/check/testdata/impl/rewrites.carbon text 2c0cc55eed00
-toolchain/check/testdata/interface/fail_todo_assoc_const_default.carbon errors -SemanticsTodo*2 # `default let` works
-toolchain/check/testdata/interface/modifiers.carbon errors -SemanticsTodo*1 # `default let` works
-toolchain/check/testdata/interface/observe.carbon errors +ConversionFailure*4 +InCallToFunctionParam*4 -ConversionFailureFacetToFacet*4 -DeductionGenericHere*4 # `observe` is unsupported in both; another error for the same lines
-toolchain/check/testdata/interop/cpp/basics/unused_internal.carbon errors -CppInteropParseWarning*1 # F-034: Clang does not warn about an unused variable outside its main file
-toolchain/check/testdata/interop/cpp/class/export/class.carbon errors +ArrayBoundNegative*1 +CppInteropParseNote*1 +InTypeCompletion*2 +ResolvingSpecificHere*2 -SemanticsTodo*2 # integer parameters of a generic class are exported; the error is in its specific
-toolchain/check/testdata/interop/cpp/class/export/field.carbon errors +CppInteropParseNote*2 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/interop/cpp/class/export/generic.carbon errors +CppInteropFixItInsertion*1 +CppInteropParseError*1 +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/interop/cpp/class/export/layout.carbon errors +CppInteropParseError*2 +CppInteropParseNote*2 # F-050: the size of a class is a multiple of its alignment; 16 and 24 bytes, not 12 and 16
-toolchain/check/testdata/interop/cpp/class/import/abstract.carbon errors +UnimplementedAbstractFunction*3 +UnimplementedAbstractFunctionHere*3 # F-051: a class that leaves an `abstract` function open is an error
-toolchain/check/testdata/interop/cpp/class/import/base.carbon errors +MemberNameNotFoundInInstScope*1 -ConversionFailure*19 # conversions to any C++ base work
-toolchain/check/testdata/interop/cpp/const/access.carbon errors -ConversionFailure*1 # one error less for the same assignment
-toolchain/check/testdata/interop/cpp/function/export/alias.carbon errors +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/interop/cpp/function/export/array.carbon errors -CppInteropFixItReplacement*2 -CppInteropParseError*2 -CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/interop/cpp/function/export/deduced_return.carbon errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/interop/cpp/function/export/function.carbon errors -CallArgCountMismatch*1 -InImport*1 # explicit generic parameters are exported
-toolchain/check/testdata/interop/cpp/function/export/generic.carbon errors +CppInteropParseNote*2 -CppInteropParseError*2 -SemanticsTodo*1 # integer parameters are exported; F-054
-toolchain/check/testdata/interop/cpp/function/import/class.carbon errors +CppInteropParseError*2 +CppInteropParseNote*4 +InCppInclude*2 +InCppThunk*9 +SemanticsTodo*7 -CppInteropParseError*2 -CppInteropParseNote*4 -InCppInclude*2 -InCppThunk*2 # WORSE: a second error from the wrapper that stops C++ exceptions
-toolchain/check/testdata/interop/cpp/function/import/function.carbon text 205312d28a3e
-toolchain/check/testdata/interop/cpp/function/import/function_ptr.carbon errors +CppInteropParseError*1 +CppInteropParseNote*1 +InCppFunctionPointerThunk*2 +SemanticsTodo*1 -CppInteropParseError*1 -CppInteropParseNote*1 -InCppFunctionPointerThunk*1 # WORSE: a second error from the wrapper that stops C++ exceptions
-toolchain/check/testdata/interop/cpp/function/import/inline.carbon text d7dc52b2ddeb
-toolchain/check/testdata/interop/cpp/function/import/method_ptr.carbon errors +InCppFunctionPointerThunk*1 +SemanticsTodo*1 # WORSE: a second error from the wrapper that stops C++ exceptions
-toolchain/check/testdata/interop/cpp/function/import/struct.carbon errors +InCppThunk*4 +SemanticsTodo*4 # WORSE: a second error from the wrapper that stops C++ exceptions
-toolchain/check/testdata/interop/cpp/function/import/union.carbon errors +InCppThunk*3 +SemanticsTodo*3 # WORSE: a second error from the wrapper that stops C++ exceptions
-toolchain/check/testdata/interop/cpp/impls/copy.carbon errors +CopyOfUncopyableType*5 -ClassInvalidMemberAccess*2 -ClassMemberDeclaration*2 -CppInteropParseError*3 -CppInteropParseNote*3 # a missing copy is a Carbon error; it no longer says why C++ has none
-toolchain/check/testdata/interop/cpp/operators/operators.carbon errors +ConversionFailure*1 +CppCallArgTypeNotSupported*1 +SemanticsTodo*1 -ConversionFailure*1 -MissingImplInMemberAccess*1 # assignment works; WORSE: `!=` adds an error inside `StringBuf`, and `s1 + s2` gives a `StringBuf` and so two errors
-toolchain/check/testdata/interop/cpp/template/fail_stringify.carbon errors -DerefOfNonPointer*1 # dereferences that depend on a template are checked for each specific
-toolchain/check/testdata/interop/cpp/template/non_type_param.carbon errors +CppInteropParseNote*2 +CppInteropParseWarning*1 # the variable has no definition, and Clang warns now that it is instantiated
-toolchain/check/testdata/interop/cpp/template/var_template.carbon errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
-toolchain/check/testdata/interop/cpp/var/export/var.carbon errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
-toolchain/check/testdata/lambda/lambda.carbon errors -CallToNonCallable*1 -ResolvingSpecificHere*1 # a template argument can be a runtime function value
-toolchain/check/testdata/let/fail_generic_import.carbon errors -TypeExprEvaluationFailure*1 # a type from a `let generic` of the API file works
-toolchain/check/testdata/let/generic_import.carbon errors -TypeExprEvaluationFailure*2 # a type from a `let generic` of the API file works
-toolchain/check/testdata/main_run/fail_mismatch_return.carbon text 081188cd8ed9
-toolchain/check/testdata/main_run/fail_mismatch_return_auto.carbon text da0e3f0e0606
-toolchain/check/testdata/named_constraint/invalid_members.carbon errors +FunctionInNonTemplateConstraint*4 +SemanticsTodo*2 -SemanticsTodo*2 -UnrecognizedDecl*2 # `template constraint` is parsed; upstream expects the error (`todo_fail_`)
-toolchain/check/testdata/patterns/unused.carbon errors +NameNotFound*1 # `match` works, so the undeclared `f` in this test is found
-toolchain/check/testdata/return/fail_ref_return.carbon errors +ConversionFailureRefBinding*1 -ConversionFailureNonRefToRef*1 # the same error in other words
-toolchain/check/testdata/variadics/pack_expansion.carbon errors +PackExpansionWithoutEachName*1 -SemanticsTodo*1 # the statement form works; this one names no pack
-toolchain/check/testdata/where_expr/designator.carbon errors +QualifiedExprUnsupported*2 -NameNotFound*2 -NoPeriodSelfForDesignator*2 # WORSE: `.x` in a returned expression is looked up in the return type, with a misleading error
-toolchain/lower/testdata/interop/cpp/globals.carbon errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
-toolchain/parse/testdata/generics/named_constraint/template_constraint.carbon errors -UnrecognizedDecl*2 # `template constraint` is parsed
+toolchain/check/testdata/choice/params.carbon a95667787124 errors +ConversionFailure*1 -SemanticsTodo*4 # alternatives with parameters work
+toolchain/check/testdata/class/abstract/abstract.carbon 4309dc0f6ded errors -ConversionFailureTypeToFacet*1 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/class/access/inheritance_access.carbon 8d632cd0b082 text
+toolchain/check/testdata/class/access/init_access.carbon 8d089fe814c3 text
+toolchain/check/testdata/eval/call.carbon 2516117bb9d3 errors -InvalidArrayExpr*1 # a constant call can return a tuple
+toolchain/check/testdata/facet/access.carbon f513fb99331a errors +AliasRequiresConstantValue*1 -SemanticsTodo*1 # `auto` works as the type of a file-scope `let`; the alias to it is an error
+toolchain/check/testdata/facet/validate_rewrite_constraints.carbon 8ef7fdabf41e errors -ConversionFailureTypeToFacet*1 -InitializingGenericParam*1 # one error less that follows from an earlier one
+toolchain/check/testdata/function/definition/terse.carbon 4ab7e3fdf9a9 errors +CopyOfUncopyableType*1 -MissingImplInMemberAccess*1 # one error less precise, for the same line; the error for `Run` names one more result type
+toolchain/check/testdata/generic/template/call.carbon 6b33572bc3ab errors +CoreNotFound*1 +InCallToFunctionParam*1 -CallToNonCallable*2 -ResolvingSpecificHere*1 # a dependent call with a runtime argument works; `Core.ImplicitAs` is missing in this test
+toolchain/check/testdata/generic/template/operator.carbon 3dcc16845fd5 errors +AssignmentToNonAssignable*2 +ResolvingSpecificHere*2 # upstream expects this error (`todo_fail_`)
+toolchain/check/testdata/generic/template/stringify.carbon 763a9c8b2498 errors -DerefOfNonPointer*15 # dereferences that depend on a template are checked for each specific
+toolchain/check/testdata/generic/template/unimplemented.carbon 89d70edea25a errors -DerefOfNonPointer*2 # dereferences that depend on a template are checked for each specific
+toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/classes.carbon dbd0be62740b errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/const.carbon 502eb6068d35 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/impl/custom_witness/destruction/trivial/classes.carbon 36162d17102d errors -ConversionFailureTypeToFacet*4 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/impl/import_generic.carbon d774528cf7cb errors +ImplIsOrphan*2 +ImplIsOrphanDeclaredInApiFile*2 # F-052: upstream allows these `impl`s; no importer can see them
+toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon bb817d0b303e errors -PoisonedImplLookupCustomResult*1 -PoisonedImplLookupCustomResultNoteBadImpl*1 # the C++ operation is preferred to an `impl` from the start, so no use contradicts it
+toolchain/check/testdata/impl/period_self.carbon 9828531eace8 text
+toolchain/check/testdata/impl/redeclaration.carbon c349f8406bd8 errors +ImplIsOrphan*1 +ImplIsOrphanDeclaredInApiFile*1 # F-052: one more error for an `impl` that is an error upstream too
+toolchain/check/testdata/impl/rewrites.carbon 2c0cc55eed00 text
+toolchain/check/testdata/interface/fail_todo_assoc_const_default.carbon 680edf10b385 errors -SemanticsTodo*2 # `default let` works
+toolchain/check/testdata/interface/modifiers.carbon 4800fc35bf69 errors -SemanticsTodo*1 # `default let` works
+toolchain/check/testdata/interface/observe.carbon c1b07797bca3 errors +ConversionFailure*4 +InCallToFunctionParam*4 -ConversionFailureFacetToFacet*4 -DeductionGenericHere*4 # `observe` is unsupported in both; another error for the same lines
+toolchain/check/testdata/interop/cpp/basics/unused_internal.carbon 3a29c4bd3677 errors -CppInteropParseWarning*1 # F-034: Clang does not warn about an unused variable outside its main file
+toolchain/check/testdata/interop/cpp/class/export/class.carbon 96e5bf0fbe07 errors +ArrayBoundNegative*1 +CppInteropParseNote*1 +InTypeCompletion*2 +ResolvingSpecificHere*2 -SemanticsTodo*2 # integer parameters of a generic class are exported; the error is in its specific
+toolchain/check/testdata/interop/cpp/class/export/field.carbon 1fd59fd195fd errors +CppInteropParseNote*2 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/class/export/generic.carbon d15cd9e63251 errors +CppInteropFixItInsertion*1 +CppInteropParseError*1 +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/class/export/layout.carbon 65894c23b0a3 errors +CppInteropParseError*2 +CppInteropParseNote*2 # F-050: the size of a class is a multiple of its alignment; 16 and 24 bytes, not 12 and 16
+toolchain/check/testdata/interop/cpp/class/import/abstract.carbon dde87a5b3535 errors +UnimplementedAbstractFunction*3 +UnimplementedAbstractFunctionHere*3 # F-051: a class that leaves an `abstract` function open is an error
+toolchain/check/testdata/interop/cpp/class/import/base.carbon 2704b19dc318 errors +MemberNameNotFoundInInstScope*1 -ConversionFailure*19 # conversions to any C++ base work
+toolchain/check/testdata/interop/cpp/const/access.carbon 0f87efd6f823 errors -ConversionFailure*1 # one error less for the same assignment
+toolchain/check/testdata/interop/cpp/function/export/alias.carbon 8e037d1ab381 errors +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/function/export/array.carbon bb08ac65bd08 errors -CppInteropFixItReplacement*2 -CppInteropParseError*2 -CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/function/export/deduced_return.carbon c52c73d05cb7 errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/function/export/function.carbon 1ba86b8b70f2 errors -CallArgCountMismatch*1 -InImport*1 # explicit generic parameters are exported
+toolchain/check/testdata/interop/cpp/function/export/generic.carbon 2e3e17ddac4b errors +CppInteropParseNote*2 -CppInteropParseError*2 -SemanticsTodo*1 # integer parameters are exported; F-054
+toolchain/check/testdata/interop/cpp/function/import/class.carbon 4019992bc7c7 errors +CppInteropParseError*2 +CppInteropParseNote*4 +InCppInclude*2 +InCppThunk*9 +SemanticsTodo*7 -CppInteropParseError*2 -CppInteropParseNote*4 -InCppInclude*2 -InCppThunk*2 # WORSE: a second error from the wrapper that stops C++ exceptions
+toolchain/check/testdata/interop/cpp/function/import/function.carbon 205312d28a3e text
+toolchain/check/testdata/interop/cpp/function/import/function_ptr.carbon 9f1b4afd337f errors +CppInteropParseError*1 +CppInteropParseNote*1 +InCppFunctionPointerThunk*2 +SemanticsTodo*1 -CppInteropParseError*1 -CppInteropParseNote*1 -InCppFunctionPointerThunk*1 # WORSE: a second error from the wrapper that stops C++ exceptions
+toolchain/check/testdata/interop/cpp/function/import/inline.carbon d7dc52b2ddeb text
+toolchain/check/testdata/interop/cpp/function/import/method_ptr.carbon d1b0a874aa99 errors +InCppFunctionPointerThunk*1 +SemanticsTodo*1 # WORSE: a second error from the wrapper that stops C++ exceptions
+toolchain/check/testdata/interop/cpp/function/import/struct.carbon 3fe87239a98d errors +InCppThunk*4 +SemanticsTodo*4 # WORSE: a second error from the wrapper that stops C++ exceptions
+toolchain/check/testdata/interop/cpp/function/import/union.carbon 02ccac37f365 errors +InCppThunk*3 +SemanticsTodo*3 # WORSE: a second error from the wrapper that stops C++ exceptions
+toolchain/check/testdata/interop/cpp/impls/copy.carbon 3c81f792b57d errors +CopyOfUncopyableType*5 -ClassInvalidMemberAccess*2 -ClassMemberDeclaration*2 -CppInteropParseError*3 -CppInteropParseNote*3 # a missing copy is a Carbon error; it no longer says why C++ has none
+toolchain/check/testdata/interop/cpp/operators/operators.carbon 0ba32004241c errors +ConversionFailure*1 +CppCallArgTypeNotSupported*1 +SemanticsTodo*1 -ConversionFailure*1 -MissingImplInMemberAccess*1 # assignment works; WORSE: `!=` adds an error inside `StringBuf`, and `s1 + s2` gives a `StringBuf` and so two errors
+toolchain/check/testdata/interop/cpp/template/fail_stringify.carbon eb488bd05f2b errors -DerefOfNonPointer*1 # dereferences that depend on a template are checked for each specific
+toolchain/check/testdata/interop/cpp/template/non_type_param.carbon 8eb71e69936e errors +CppInteropParseNote*2 +CppInteropParseWarning*1 # the variable has no definition, and Clang warns now that it is instantiated
+toolchain/check/testdata/interop/cpp/template/var_template.carbon 8d6c352d1033 errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
+toolchain/check/testdata/interop/cpp/var/export/var.carbon 820b9da0df22 errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/lambda/lambda.carbon b26e4376b0a0 errors -CallToNonCallable*1 -ResolvingSpecificHere*1 # a template argument can be a runtime function value
+toolchain/check/testdata/let/fail_generic_import.carbon ae73c241a704 errors -TypeExprEvaluationFailure*1 # a type from a `let generic` of the API file works
+toolchain/check/testdata/let/generic_import.carbon 88ba90661806 errors -TypeExprEvaluationFailure*2 # a type from a `let generic` of the API file works
+toolchain/check/testdata/main_run/fail_mismatch_return.carbon 081188cd8ed9 text
+toolchain/check/testdata/main_run/fail_mismatch_return_auto.carbon da0e3f0e0606 text
+toolchain/check/testdata/named_constraint/invalid_members.carbon 7c46f68ff801 errors +FunctionInNonTemplateConstraint*4 +SemanticsTodo*2 -SemanticsTodo*2 -UnrecognizedDecl*2 # `template constraint` is parsed; upstream expects the error (`todo_fail_`)
+toolchain/check/testdata/patterns/unused.carbon 1dd74e0565e4 errors +NameNotFound*1 # `match` works, so the undeclared `f` in this test is found
+toolchain/check/testdata/return/fail_ref_return.carbon 9b1b54b6379c errors +ConversionFailureRefBinding*1 -ConversionFailureNonRefToRef*1 # the same error in other words
+toolchain/check/testdata/variadics/pack_expansion.carbon d2b50c438887 errors +PackExpansionWithoutEachName*1 -SemanticsTodo*1 # the statement form works; this one names no pack
+toolchain/check/testdata/where_expr/designator.carbon f9f804711164 errors +QualifiedExprUnsupported*2 -NameNotFound*2 -NoPeriodSelfForDesignator*2 # WORSE: `.x` in a returned expression is looked up in the return type, with a misleading error
+toolchain/lower/testdata/interop/cpp/globals.carbon b684b9a7e5c2 errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
+toolchain/parse/testdata/generics/named_constraint/template_constraint.carbon 84813df01446 errors -UnrecognizedDecl*2 # `template constraint` is parsed

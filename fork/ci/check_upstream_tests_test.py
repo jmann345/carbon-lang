@@ -29,26 +29,34 @@ class DescribeTest(unittest.TestCase):
     def test_reworded(self) -> None:
         old = f"{ERROR}\nfn F();\n"
         kind = check.describe(old, old.replace("no", "orphan"))
-        self.assertRegex(kind, "^text [0-9a-f]{12}$")
+        self.assertRegex(kind, "^[0-9a-f]{12} text$")
         self.assertNotEqual(kind, check.describe(old, old.replace("no", "o")))
 
     def test_errors(self) -> None:
         other = ERROR.replace("ImplIsOrphan", "SemanticsTodo")
-        self.assertEqual(
+        self.assertRegex(
             check.describe(
                 f"{other}\nfn F();\n", f"{ERROR}\n{ERROR}\nfn F();\n"
             ),
-            "errors +ImplIsOrphan*2 -SemanticsTodo*1",
+            r" errors \+ImplIsOrphan\*2 -SemanticsTodo\*1$",
         )
+
+    def test_extra_error_on_another_line(self) -> None:
+        # The counts are equal, and the hash is not.
+        old = "fn F();\nfn G();\n"
+        first = check.describe(old, f"{ERROR}\n{old}")
+        second = check.describe(old, f"fn F();\n{ERROR}\nfn G();\n")
+        self.assertEqual(first.split()[1:], second.split()[1:])
+        self.assertNotEqual(first, second)
 
     def test_error_moves_to_an_equal_line_of_another_file(self) -> None:
         # The messages are longer than the source between the two places, so a
         # diff would show the source as moved and the messages as unchanged.
         block = f"{ERROR}\n" + "// CHECK:STDERR: x\n" * 9
         split = "fn F();\n// --- b.carbon\nfn F();\n"
-        self.assertEqual(
+        self.assertRegex(
             check.describe(block + split, split[:-8] + block + split[-8:]),
-            "errors +ImplIsOrphan*1 -ImplIsOrphan*1",
+            r" errors \+ImplIsOrphan\*1 -ImplIsOrphan\*1$",
         )
 
 
@@ -86,21 +94,23 @@ class MeasureTest(unittest.TestCase):
 
 class RecordTest(unittest.TestCase):
     def test_same(self) -> None:
-        record = check.parse("# c\na.carbon code\nb.carbon errors +X*1 # why\n")
-        found = {"a.carbon": "code", "b.carbon": "errors +X*1"}
+        record = check.parse(
+            "# c\na.carbon code\nb.carbon 1a errors +X*1 # why\n"
+        )
+        found = {"a.carbon": "code", "b.carbon": "1a errors +X*1"}
         self.assertEqual(check.compare(record, found), [])
         self.assertEqual(check.parse(check.render(record, found)), record)
 
     def test_new_gone_and_changed(self) -> None:
-        record = check.parse("a.carbon code\nb.carbon errors +X*1 # why\n")
-        found = {"b.carbon": "errors +X*2", "c.carbon": "text 12"}
+        record = check.parse("a.carbon code\nb.carbon 1a errors +X*1 # why\n")
+        found = {"b.carbon": "1a errors +X*2", "c.carbon": "1a text"}
         self.assertEqual(len(check.compare(record, found)), 3)
 
     def test_reason_is_needed(self) -> None:
-        found = {"b.carbon": "errors +X*2"}
-        old = check.parse("b.carbon errors +X*1 # why\n")
+        found = {"b.carbon": "1a errors +X*2"}
+        old = check.parse("b.carbon 1a errors +X*1 # why\n")
         text = check.render(old, found)
-        self.assertIn("errors +X*2 # TODO", text)
+        self.assertIn("1a errors +X*2 # TODO", text)
         self.assertEqual(len(check.compare(check.parse(text), found)), 1)
 
 

@@ -7,14 +7,16 @@ the `testdata` directories of the last merged upstream commit into the
 checkout, lets the compiler write its own output into them, and compares the
 messages with `fork/upstream_tests.txt`, which holds each known difference:
 
-    <file> text <hash of the messages that differ>
-    <file> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
+    <file> <hash> text
+    <file> <hash> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
 
-`text`: messages differ, but not which errors there are. `errors`: other errors
-than upstream's, with a reason, counted for each source line, so that one which
-moves to another line is both `+` and `-`. A difference that is not in the
-record, or a record without a difference, fails. So does any difference in a
-file that no command may update (`NOAUTOUPDATE`).
+The hash is one of all messages that differ, each with the number of its source
+line, so any other difference in a recorded file fails too. `text`: messages
+differ, but not which errors there are. `errors`: other errors than upstream's,
+with a reason, counted for each source line, so that one which moves to another
+line is both `+` and `-`. A difference that is not in the record, or a record
+without a difference, fails. So does any difference in a file that no command
+may update (`NOAUTOUPDATE`).
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.
@@ -111,13 +113,13 @@ def describe(old: str, new: str) -> str:
         )
         errors.update({f"-{name}": n for name, n in (lost - gained).items()})
         errors.update({f"+{name}": n for name, n in (gained - lost).items()})
-    if errors:
-        found = (f"{name}*{n}" for name, n in sorted(errors.items()))
-        return "errors " + " ".join(found)
-    if changed:
-        digest = hashlib.sha256(repr(changed).encode()).hexdigest()
-        return f"text {digest[:12]}"
-    return "code"
+    if not changed:
+        return "code"
+    digest = hashlib.sha256(repr(changed).encode()).hexdigest()[:12]
+    if not errors:
+        return f"{digest} text"
+    counts = (f"{name}*{n}" for name, n in sorted(errors.items()))
+    return f"{digest} errors {' '.join(counts)}"
 
 
 def parse(text: str) -> dict[str, tuple[str, str]]:
@@ -141,7 +143,7 @@ def compare(
         new = found.get(file, "no difference")
         if old != new:
             problems.append(f"{file}: recorded: {old}; now: {new}")
-        elif new.startswith("errors") and reason in ("", "TODO"):
+        elif " errors " in new and reason in ("", "TODO"):
             problems.append(f"{file}: the record gives no reason")
     return problems
 
@@ -150,7 +152,7 @@ def render(record: dict[str, tuple[str, str]], found: dict[str, str]) -> str:
     lines = []
     for file, kind in sorted(found.items()):
         old, reason = record.get(file, ("", ""))
-        if kind.startswith("errors"):
+        if " errors " in kind:
             kind += f" # {reason if old == kind and reason else 'TODO'}"
         lines.append(f"{file} {kind}\n")
     return HEADER + "".join(lines)
@@ -197,7 +199,10 @@ def main() -> int:
     if not found:
         # The fork has features that upstream lacks, so this is no result.
         sys.exit("No file differs: the command did not update the tests")
-    kinds = collections.Counter(k.split()[0] for k in found.values())
+    kinds = collections.Counter(
+        next(n for n in ("errors", "text", "code") if n in k.split())
+        for k in found.values()
+    )
     print(f"Upstream {commit[:12]}: {dict(sorted(kinds.items()))}")
     found = {f: k for f, k in found.items() if k != "code"}
     if options.write:

@@ -831,8 +831,9 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         context, node_id,
         SemIR::CustomLayoutType{
             .type_id = SemIR::TypeType::TypeId,
-            .fields_id = context.struct_type_fields().Add(payload_fields),
-            .layout_id = context.custom_layouts().Add(layout)});
+            .fields_id =
+                context.struct_type_fields().AddCanonical(payload_fields),
+            .layout_id = context.custom_layouts().AddCanonical(layout)});
     payload_type_id =
         context.types().GetTypeIdForTypeInstId(payload_type_inst_id);
     struct_type_fields.push_back({

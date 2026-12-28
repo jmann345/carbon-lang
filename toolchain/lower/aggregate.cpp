@@ -124,11 +124,15 @@ auto GetAggregateElement(FunctionContext& context, SemIR::InstId aggr_inst_id,
 
     case SemIR::ExprCategory::DurableRef:
     case SemIR::ExprCategory::EphemeralRef: {
-      // Just locate the aggregate element.
+      // Just locate the aggregate element. The aggregate can be an object of
+      // an adapter of the class, as when an initializer of the class
+      // initializes a variable of the adapter in place.
       auto aggr_type = context.GetTypeIdOfInst(aggr_inst_id);
+      const auto& types = aggr_type.file->types();
       auto object_repr = FunctionContext::TypeInFile{
           .file = aggr_type.file,
-          .type_id = aggr_type.file->types().GetObjectRepr(aggr_type.type_id)};
+          .type_id = types.GetObjectRepr(
+              types.GetTransitiveAdaptedType(aggr_type.type_id))};
       return context.builder().CreateStructGEP(
           context.GetType(object_repr), aggr_value,
           GetElementIndex(object_repr, idx), name);

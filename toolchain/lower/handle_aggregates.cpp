@@ -35,11 +35,14 @@ static auto GetStructFieldName(FunctionContext::TypeInFile struct_type,
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                 SemIR::ClassElementAccess inst) -> void {
-  // Find the class that we're performing access into.
+  // Find the class that we're performing access into, looking through any
+  // adapter of it that the base is an object of.
   auto class_type = context.GetTypeIdOfInst(inst.base_id);
+  const auto& types = class_type.file->types();
   auto object_repr = FunctionContext::TypeInFile{
       .file = class_type.file,
-      .type_id = class_type.file->types().GetObjectRepr(class_type.type_id)};
+      .type_id = types.GetObjectRepr(
+          types.GetTransitiveAdaptedType(class_type.type_id))};
 
   // Translate the class field access into a struct access on the object
   // representation.

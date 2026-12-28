@@ -961,7 +961,37 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
+
+  // A generic specialization still uses Clang's implicit destructor.
+  // Declare it before a derived class looks for its nearest override. The
+  // checks below need the layout of the class, which is not supported with a
+  // virtual base. Carbon has rejected such a class already.
+  //
+  // TODO: Run a `Core.DestroyImpl` of the class here too. See
+  // `interop/cpp_destroys_generic_base` in the conformance suite.
+  auto& sema = context_->clang_sema();
+  clang::CXXDestructorDecl* implicit_dtor = nullptr;
+  if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
+      class_decl->isDynamicClass() && class_decl->getNumVBases() == 0 &&
+      !class_decl->isDependentContext() &&
+      class_decl->needsImplicitDestructor()) {
+    implicit_dtor = sema.DeclareImplicitDestructor(class_decl);
+  }
   class_decl->completeDefinition();
+  if (implicit_dtor) {
+    // Like Sema::ActOnFields, finish the check deferred until layout is known.
+    if (sema.ShouldDeleteSpecialMember(
+            implicit_dtor, clang::CXXSpecialMemberKind::Destructor)) {
+      class_decl->setImplicitDestructorIsDeleted();
+      sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
+    }
+    if (implicit_dtor->isVirtual()) {
+      // C++ classes around this one can still be incomplete, so its exception
+      // specification and its definition have to wait.
+      context_->cpp_context()->pending_virtual_destructors().push_back(
+          implicit_dtor);
+    }
+  }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,
   // only if that can't matter to it: it consists of scalars and pointers, and
@@ -1561,6 +1591,32 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
+// Checks and defines the virtual destructors that were declared for generic
+// classes. All C++ classes that the C++ code completes are complete now.
+//
+// The vtable refers to a virtual destructor. Lowering uses that vtable without
+// a C++ use of the destructor that would define it. Whether lowering will need
+// the vtable is not known here, so this also defines the destructor of a class
+// that C++ only refers to, as for a class that is not generic. See
+// `interop/cpp_virtual_dtor_generic_incomplete` in the conformance suite.
+static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
+  auto& pending = cpp_context.pending_virtual_destructors();
+  // Defining a destructor can complete another generic class.
+  while (!pending.empty()) {
+    // Declaring a destructor in an incomplete class queued the comparison of
+    // its exception specification with the one it overrides. Clang does it
+    // at the end of a C++ class around it, and otherwise only after checking,
+    // when an error no longer stops lowering.
+    cpp_context.sema().CheckDelayedMemberExceptionSpecs();
+    auto* dtor = pending.pop_back_val();
+    // A use in C++ can have defined it.
+    if (!dtor->isDeleted() && !dtor->doesThisDeclarationHaveABody()) {
+      cpp_context.sema().DefineImplicitDestructor(
+          dtor->getParent()->getLocation(), dtor);
+    }
+  }
+}
+
 auto FinalizeCppAstFragment(Context& context) -> void {
   // `FinalizeCppAst` operates very close to where AST fragment is
   // nullified. Builds may call this function with a null AST fragment,
@@ -1575,8 +1631,13 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   // Finalize the per-Context AST fragment. The final ActOnEndOfTranslationUnit
   // call for the CppDomain is performed in FinalizeCppDomain once all files
   // sharing the domain have been checked.
-  context.cpp_context()->sema().ActOnEndOfTranslationUnitFragment(
-      clang::TUFragmentKind::Normal);
+  auto& cpp_context = *context.cpp_context();
+  do {
+    DefinePendingVirtualDestructors(cpp_context);
+    // This can instantiate templates, which complete generic classes.
+    cpp_context.sema().ActOnEndOfTranslationUnitFragment(
+        clang::TUFragmentKind::Normal);
+  } while (!cpp_context.pending_virtual_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();

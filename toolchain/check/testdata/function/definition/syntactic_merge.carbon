@@ -792,10 +792,10 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
-// CHECK:STDOUT:   %a.1bf9e8.1: %C = symbolic_binding a, 0 [symbolic]
+// CHECK:STDOUT:   %a.dd47e1.1: %C = symbolic_binding a, 0 [symbolic]
 // CHECK:STDOUT:   %Foo.type.11c674.1: type = fn_type @Foo.loc7 [concrete]
 // CHECK:STDOUT:   %Foo.12ccef.1: %Foo.type.11c674.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %a.1bf9e8.2: %C = symbolic_binding a, 0 [symbolic]
+// CHECK:STDOUT:   %a.dd47e1.2: %C = symbolic_binding a, 0 [symbolic]
 // CHECK:STDOUT:   %Foo.type.11c674.2: type = fn_type @Foo.loc20 [concrete]
 // CHECK:STDOUT:   %Foo.12ccef.2: %Foo.type.11c674.2 = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -816,7 +816,7 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc7_9.2: %C = symbolic_binding a, 0 [symbolic = %a.loc7_9.1 (constants.%a.1bf9e8.1)]
+// CHECK:STDOUT:     %a.loc7_9.2: %C = symbolic_binding a, 0 [symbolic = %a.loc7_9.1 (constants.%a.dd47e1.1)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Foo.decl.loc20: %Foo.type.11c674.2 = fn_decl @Foo.loc20 [concrete = constants.%Foo.12ccef.2] {
 // CHECK:STDOUT:     %a.patt.loc20_16.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_16.2 (constants.%a.patt)]
@@ -825,7 +825,7 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %D.ref: type = name_ref D, file.%D [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc20_16.3: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.2 (constants.%a.1bf9e8.2)]
+// CHECK:STDOUT:     %a.loc20_16.3: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.2 (constants.%a.dd47e1.2)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -839,15 +839,15 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Foo.loc7(%a.loc7_9.2: %C) {
 // CHECK:STDOUT:   %a.patt.loc7_9.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc7_9.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc7_9.1: %C = symbolic_binding a, 0 [symbolic = %a.loc7_9.1 (constants.%a.1bf9e8.1)]
+// CHECK:STDOUT:   %a.loc7_9.1: %C = symbolic_binding a, 0 [symbolic = %a.loc7_9.1 (constants.%a.dd47e1.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Foo.loc20(%a.loc20_16.3: %C) {
 // CHECK:STDOUT:   %a.patt.loc20_16.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_16.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc20_16.1: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.1 (constants.%a.1bf9e8.1)]
-// CHECK:STDOUT:   %a.loc20_16.2: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.2 (constants.%a.1bf9e8.2)]
+// CHECK:STDOUT:   %a.loc20_16.1: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.1 (constants.%a.dd47e1.1)]
+// CHECK:STDOUT:   %a.loc20_16.2: %C = symbolic_binding a, 0 [symbolic = %a.loc20_16.2 (constants.%a.dd47e1.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -857,15 +857,15 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc7(constants.%a.1bf9e8.1) {
+// CHECK:STDOUT: specific @Foo.loc7(constants.%a.dd47e1.1) {
 // CHECK:STDOUT:   %a.patt.loc7_9.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc7_9.1 => constants.%a.1bf9e8.1
+// CHECK:STDOUT:   %a.loc7_9.1 => constants.%a.dd47e1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc20(constants.%a.1bf9e8.2) {
+// CHECK:STDOUT: specific @Foo.loc20(constants.%a.dd47e1.2) {
 // CHECK:STDOUT:   %a.patt.loc20_16.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc20_16.1 => constants.%a.1bf9e8.2
-// CHECK:STDOUT:   %a.loc20_16.2 => constants.%a.1bf9e8.2
+// CHECK:STDOUT:   %a.loc20_16.1 => constants.%a.dd47e1.2
+// CHECK:STDOUT:   %a.loc20_16.2 => constants.%a.dd47e1.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_alias_in_return.carbon = $fail_alias_in_return

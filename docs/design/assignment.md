@@ -281,11 +281,17 @@ Given `var x: T` and `y: U`:
 
 -   The statement `x = y;` is rewritten to `x.(AssignWith(U).Op)(y);`.
 
-> **Fork status (2026-12-15).** The 0.1 toolchain performs this rewrite when
-> impl lookup, at the statement, finds an impl of `AssignWith(U)` for the type
-> of `x`, with `U` the type of `y` as written. An assignment to a class, struct
-> or union imported from C++ calls the `operator=` that C++ overload resolution
-> selects
+> **Fork status.** The 0.1 toolchain performs this rewrite for a live object
+> when impl lookup, at the statement, finds an impl of `AssignWith(U)` for the
+> type of `x`, with `U` the type of `y` as written. A write through a compatible
+> cast that removes a layer of `MaybeUnformed`, as in `slot unsafe as T = y;`
+> for `slot: Core.MaybeUnformed(T)`, initializes the first object in the slot.
+> It requires a valid initializer and skips assignment operator lookup and
+> destruction of an old object. A reference to that live object can then be used
+> for ordinary assignment.
+>
+> An assignment to a live class, struct or union imported from C++ calls
+> the `operator=` that C++ overload resolution selects
 > ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
 > C++ decides which right operands that assignment accepts, except as described
 > below for a right operand that C++ accepts only as a value: a conversion to

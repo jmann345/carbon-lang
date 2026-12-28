@@ -12,12 +12,9 @@
 // (fork/string/plan.md; working slice: string_basic.carbon). `a == b` is the
 // byte-wise `String as EqWith(String)` impl and `a + b` is `String as
 // AddWith(String)`, whose result is the owning `Core.StringBuf`, so `c` is a
-// `var` that owns it; both are in core/prelude/types/string.carbon. At the
-// un-SKIP the test-first `let c: str = a + b;` became
-// `var c: Core.StringBuf = a + b;`, the EXPECT unchanged: a `str` view of that
-// temporary would be used after its full-expression, which the fork's design
-// rejects (F-013 D-SAFE-12) and which this toolchain allows only because it
-// destroys a declaration's temporaries at the end of the block.
+// `var` that owns it; both are in core/prelude/types/string.carbon. `let c: str =
+// a + b;` would be valid too: the temporary lives as long as `c`
+// (docs/design/ownership.md, rule 3).
 
 import Core library "io";
 

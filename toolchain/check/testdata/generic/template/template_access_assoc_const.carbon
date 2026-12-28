@@ -38,7 +38,7 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:   %.af5dbc.1: %.c8bd56.1 = splice_inst @I.%I1 [template]
 // CHECK:STDOUT:   %.942bfe.1: type = splice_inst @I.%.loc16_35.3 [template]
 // CHECK:STDOUT:   %pattern_type.23a627.1: type = pattern_type %.942bfe.1 [template]
-// CHECK:STDOUT:   %N.patt.0f7fdd.1: %pattern_type.23a627.1 = symbolic_binding_pattern N, 1 [template]
+// CHECK:STDOUT:   %N.patt.61290c.1: %pattern_type.23a627.1 = symbolic_binding_pattern N, 1 [template]
 // CHECK:STDOUT:   %N: %.942bfe.1 = symbolic_binding N, 1 [template]
 // CHECK:STDOUT:   %I1: <instruction> = access_member_action %T, I1 [template]
 // CHECK:STDOUT:   %.c8bd56.2: type = type_of_inst %I1 [template]
@@ -46,11 +46,11 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:   %.80d: <instruction> = convert_to_value_action %.af5dbc.2, type [template]
 // CHECK:STDOUT:   %.942bfe.2: type = splice_inst %.80d [template]
 // CHECK:STDOUT:   %pattern_type.23a627.2: type = pattern_type %.942bfe.2 [template]
-// CHECK:STDOUT:   %N.patt.0f7fdd.2: %pattern_type.23a627.2 = symbolic_binding_pattern N, 1 [template]
+// CHECK:STDOUT:   %N.patt.61290c.2: %pattern_type.23a627.2 = symbolic_binding_pattern N, 1 [template]
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
-// CHECK:STDOUT:   %I.type.2f5: type = facet_type <@I, @I(%T, %N)> [template]
-// CHECK:STDOUT:   %Self: %I.type.2f5 = symbolic_binding Self, 2 [template]
+// CHECK:STDOUT:   %I.type.3f9: type = facet_type <@I, @I(%T, %N)> [template]
+// CHECK:STDOUT:   %Self: %I.type.3f9 = symbolic_binding Self, 2 [template]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I, @I(%T, %N) [template]
 // CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I1.loc17_11.1 [template]
 // CHECK:STDOUT: }
@@ -58,7 +58,7 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %I.decl: %I.type.335 = interface_decl @I [concrete = constants.%I.generic] {
 // CHECK:STDOUT:     %T.patt.loc16_23.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc16_23.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %N.patt.loc16_32.1: @I.%pattern_type (%pattern_type.23a627.1) = symbolic_binding_pattern N, 1 [template = %N.patt.loc16_32.2 (constants.%N.patt.0f7fdd.1)]
+// CHECK:STDOUT:     %N.patt.loc16_32.1: @I.%pattern_type (%pattern_type.23a627.1) = symbolic_binding_pattern N, 1 [template = %N.patt.loc16_32.2 (constants.%N.patt.61290c.1)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc16_25.1: type = splice_block %.loc16_25.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc16_23: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -85,15 +85,15 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:   %.loc16_35.3: <instruction> = convert_to_value_action %.loc16_35.7, type [template]
 // CHECK:STDOUT:   %.loc16_35.4: type = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.942bfe.1)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %.loc16_35.4 [template = %pattern_type (constants.%pattern_type.23a627.1)]
-// CHECK:STDOUT:   %N.patt.loc16_32.2: @I.%pattern_type (%pattern_type.23a627.1) = symbolic_binding_pattern N, 1 [template = %N.patt.loc16_32.2 (constants.%N.patt.0f7fdd.1)]
+// CHECK:STDOUT:   %N.patt.loc16_32.2: @I.%pattern_type (%pattern_type.23a627.1) = symbolic_binding_pattern N, 1 [template = %N.patt.loc16_32.2 (constants.%N.patt.61290c.1)]
 // CHECK:STDOUT:   %N.loc16_32.1: @I.%.loc16_35.4 (%.942bfe.1) = symbolic_binding N, 1 [template = %N.loc16_32.1 (constants.%N)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc16_23.1, %N.loc16_32.1)> [template = %I.type (constants.%I.type.2f5)]
-// CHECK:STDOUT:   %Self.loc16_40.2: @I.%I.type (%I.type.2f5) = symbolic_binding Self, 2 [template = %Self.loc16_40.2 (constants.%Self)]
+// CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc16_23.1, %N.loc16_32.1)> [template = %I.type (constants.%I.type.3f9)]
+// CHECK:STDOUT:   %Self.loc16_40.2: @I.%I.type (%I.type.3f9) = symbolic_binding Self, 2 [template = %Self.loc16_40.2 (constants.%Self)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc16_40.1: @I.%I.type (%I.type.2f5) = symbolic_binding Self, 2 [template = %Self.loc16_40.2 (constants.%Self)]
+// CHECK:STDOUT:     %Self.loc16_40.1: @I.%I.type (%I.type.3f9) = symbolic_binding Self, 2 [template = %Self.loc16_40.2 (constants.%Self)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -119,7 +119,7 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:   %.loc16_35.3 => constants.%.80d
 // CHECK:STDOUT:   %.loc16_35.4 => constants.%.942bfe.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.23a627.2
-// CHECK:STDOUT:   %N.patt.loc16_32.2 => constants.%N.patt.0f7fdd.2
+// CHECK:STDOUT:   %N.patt.loc16_32.2 => constants.%N.patt.61290c.2
 // CHECK:STDOUT:   %N.loc16_32.1 => constants.%N
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

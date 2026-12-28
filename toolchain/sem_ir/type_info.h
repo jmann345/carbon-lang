@@ -179,11 +179,13 @@ struct ObjectLayout {
   // Returns the object layout to use for an array of `count` elements. The
   // result never has tail padding, so this is *not* the same as adding the
   // element to itself `count` times in general.
+  // An empty array keeps the element alignment but has no objects to move.
   static auto ForArray(ObjectLayout element_layout, int64_t count)
       -> ObjectLayout {
     return {.size = element_layout.size * count,
             .alignment = element_layout.alignment,
-            .has_nontrivial_move = element_layout.has_nontrivial_move};
+            .has_nontrivial_move =
+                count != 0 && element_layout.has_nontrivial_move};
   }
 
   // Returns the offset that a field with the given layout would have if

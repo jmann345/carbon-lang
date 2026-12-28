@@ -70,8 +70,6 @@ allow that its destructor runs or does not run, and that it is assigned to.
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.
-    -   The temporaries of the scrutinee of a pattern that can fail end before
-        its names are bound (PR 414 repairs this).
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`

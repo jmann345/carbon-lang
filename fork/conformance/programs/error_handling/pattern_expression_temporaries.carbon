@@ -28,10 +28,11 @@
 //   -60
 //   7
 //
-// An expression in a pattern is evaluated only if the parts before it matched
-// (docs/design/pattern_matching.md, "Evaluation order"). A temporary that it
-// makes is destroyed once if it was evaluated, and otherwise not at all: in each
-// form the discriminant can differ, the payload can differ, or both match.
+// The expressions in the payload of a pattern are evaluated only if the
+// discriminant matched (docs/design/pattern_matching.md, "Evaluation order"). A
+// temporary that one makes is destroyed once if it was evaluated, and otherwise
+// not at all: in each form the discriminant can differ, the payload can differ,
+// or both match.
 
 import Core library "io";
 

@@ -205,6 +205,65 @@ fn F() -> A.(I.T);
 
 impl A as I {}
 
+
+// --- where_names_default.carbon
+library "[[@TEST_NAME]]";
+
+// An impl's `where` clause can name an associated constant that the impl
+// leaves to the interface's default.
+interface I {
+  default let T: type = i32;
+  let U: type;
+}
+
+class A {}
+impl A as I where .U = .T* {}
+
+class C {}
+class B {}
+impl B as I where .T = C and .U = .T* {}
+
+fn F(p: A.(I.U)) -> i32* { return p; }
+fn G(p: B.(I.U)) -> C* { return p; }
+
+// --- use_before_impl_definition_with_where.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  default let T: type = Self;
+  let U: type;
+}
+
+class A {}
+impl A as I where .U = .T*;
+
+// The declaration's `where` clause fills the witness table, defaults
+// included, so the values are known before the definition.
+fn F(p: A.(I.T)*) -> A* { return p; }
+fn G(p: A.(I.U)) -> A* { return p; }
+
+impl A as I where .U = .T* {}
+
+// --- fail_copy_of_defaulted_type.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  default let T: type = Self;
+}
+
+class A {}
+impl A as I {}
+
+// The diagnostic names the type as written, through the impl's witness.
+// CHECK:STDERR:        ╭─┤ fail_copy_of_defaulted_type.carbon:[[@LINE+7]]:32
+// CHECK:STDERR: ->     │ fn H(p: A.(I.T)) -> A { return p; }
+// CHECK:STDERR:        ·                                ┳
+// CHECK:STDERR:        ·                                ┗━━┫ error: cannot copy value of type `A.(I.T)`
+// CHECK:STDERR:        ·                                   ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H(p: A.(I.T)) -> A { return p; }
+
 // CHECK:STDOUT: --- generic_impl.carbon = $generic_impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

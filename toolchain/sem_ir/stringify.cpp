@@ -1373,9 +1373,26 @@ class Stringifier {
     auto witness_inst_id =
         sem_ir_->constant_values().GetConstantInstId(inst.witness_id);
 
+    // The impl of a concrete witness, as in a type named `A.(I.T)` through an
+    // impl that a lookup found.
+    const Impl* witness_impl = nullptr;
+    if (auto impl_witness =
+            sem_ir_->insts().TryGetAs<ImplWitness>(witness_inst_id)) {
+      auto table = sem_ir_->insts().GetAs<ImplWitnessTable>(
+          impl_witness->witness_table_id);
+      if (!table.impl_id.has_value()) {
+        step_stack_->Push("<witness ", witness_inst_id, ">.(TODO: element ",
+                          inst.index, ")");
+        return;
+      }
+      witness_impl = &sem_ir_->impls().Get(table.impl_id);
+    }
+
     auto specific_interface = SemIR::SpecificInterface::None;
-    if (auto self_witness =
-            sem_ir_->insts().TryGetAs<ImplSelfWitness>(witness_inst_id)) {
+    if (witness_impl) {
+      specific_interface = witness_impl->interface;
+    } else if (auto self_witness = sem_ir_->insts().TryGetAs<ImplSelfWitness>(
+                   witness_inst_id)) {
       specific_interface = sem_ir_->specific_interfaces().Get(
           self_witness->specific_interface_id);
     } else if (auto id_witness = sem_ir_->insts().TryGetAs<IdentifiedWitness>(
@@ -1410,8 +1427,10 @@ class Stringifier {
       step_stack_->Push(".(");
     }
 
-    if (auto self_witness =
-            sem_ir_->insts().TryGetAs<ImplSelfWitness>(witness_inst_id)) {
+    if (witness_impl) {
+      step_stack_->PushInstId(witness_impl->self_id);
+    } else if (auto self_witness = sem_ir_->insts().TryGetAs<ImplSelfWitness>(
+                   witness_inst_id)) {
       bool is_period_self = false;
       if (auto sym_name = sem_ir_->insts().TryGetAs<SymbolicBinding>(
               self_witness->period_self)) {

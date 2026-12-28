@@ -577,6 +577,98 @@ static auto SetTableEntry(Context& context, SemIR::LocId loc_id,
        .inst_id = value_id});
 }
 
+// Fills entries of an impl's witness table with the defaults that the interface
+// gives its associated constants with `default let`
+// (docs/design/generics/details.md, "Interface defaults").
+class ImplWitnessDefaults {
+ public:
+  ImplWitnessDefaults(Context& context, SemIR::LocId loc_id,
+                      const SemIR::Impl& impl, SemIR::InstId witness_id,
+                      const SemIR::Interface& interface)
+      : context_(&context),
+        loc_id_(loc_id),
+        impl_(&impl),
+        witness_id_(witness_id),
+        interface_(&interface) {}
+
+  // Fills the entry at `index` with its default, if the associated constant
+  // there has one.
+  auto Fill(llvm::MutableArrayRef<SemIR::InstId> table,
+            SemIR::InstId assoc_entity, SemIR::ElementIndex index) -> void {
+    // At an impl declaration the interface's entities may not be loaded yet,
+    // or have constant values yet.
+    LoadImportRef(*context_, assoc_entity);
+    auto decl_const_id = context_->constant_values().Get(assoc_entity);
+    auto decl_id = decl_const_id.has_value()
+                       ? context_->constant_values().GetInstId(decl_const_id)
+                       : assoc_entity;
+    auto decl =
+        context_->insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id);
+    if (!decl) {
+      return;
+    }
+    auto default_value_id = context_->associated_constants()
+                                .Get(decl->assoc_const_id)
+                                .default_value_id;
+    if (!default_value_id.has_value()) {
+      return;
+    }
+    // The default of an imported interface is loaded on first use.
+    LoadImportRef(*context_, default_value_id);
+    auto value_const_id = SubstConstant(
+        *context_, loc_id_, context_->constant_values().Get(default_value_id),
+        GetSubstitutions());
+    if (!value_const_id.is_constant()) {
+      return;
+    }
+    SetTableEntry(*context_, loc_id_, *impl_, *interface_, table, index,
+                  context_->constant_values().GetInstId(value_const_id),
+                  /*convert_symbolic_only=*/true);
+  }
+
+ private:
+  // The interface's arguments followed by the impl's `Self`, as in
+  // `MakeSpecificWithInnerSelf`, without forming that specific: resolving it
+  // would evaluate every default at once, before the defaults that others name
+  // are in the table. Built on first use, so that an impl without defaults
+  // adds nothing.
+  auto GetSubstitutions() -> Substitutions {
+    if (!substitutions_.empty()) {
+      return substitutions_;
+    }
+    auto self_facet = GetCanonicalFacet(
+        context_->sem_ir(),
+        GetConstantFacetValueForTypeAndInterface(
+            *context_, impl_->self_id, impl_->interface, witness_id_));
+    const auto& generic =
+        context_->generics().Get(interface_->generic_with_self_id);
+    auto bindings = context_->inst_blocks().Get(generic.bindings_id);
+    llvm::SmallVector<SemIR::ConstantId> args;
+    for (auto arg_id :
+         context_->inst_blocks().Get(context_->specifics().GetArgsOrEmpty(
+             impl_->interface.specific_id))) {
+      args.push_back(context_->constant_values().Get(arg_id));
+    }
+    args.push_back(self_facet);
+    for (auto [binding_id, arg] : llvm::zip_equal(bindings, args)) {
+      auto binding = context_->insts().GetAs<SemIR::SymbolicBinding>(
+          context_->constant_values().GetConstantInstId(binding_id));
+      substitutions_.push_back({.bind_id = context_->entity_names()
+                                               .Get(binding.entity_name_id)
+                                               .bind_index(),
+                                .replacement_id = arg});
+    }
+    return substitutions_;
+  }
+
+  Context* context_;
+  SemIR::LocId loc_id_;
+  const SemIR::Impl* impl_;
+  SemIR::InstId witness_id_;
+  const SemIR::Interface* interface_;
+  llvm::SmallVector<Substitution> substitutions_;
+};
+
 auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
                                   SemIR::LocId constraint_loc_id,
                                   const SemIR::Impl& impl,
@@ -634,7 +726,32 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
   // An `impl as` statement has exactly one extended interface, and the rewrites
   // in the IdentifiedFacetType only contains rewrites into extended interfaces.
   // So we don't need to filter them any further here.
-  for (auto rewrite : identified.rewrites()) {
+  //
+  // The entries are filled in declaration order. An entry that no rewrite gives
+  // a value takes the interface's default, if it has one, so that a later
+  // rewrite can name it (docs/design/generics/details.md, "Interface
+  // defaults").
+  llvm::SmallVector<std::pair<int32_t, size_t>> rewrite_order;
+  for (auto [i, rewrite] : llvm::enumerate(identified.rewrites())) {
+    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
+        rewrite.lhs.RawValue());
+    rewrite_order.push_back({target.index.index, i});
+  }
+  llvm::stable_sort(rewrite_order);
+  ImplWitnessDefaults defaults(context, constraint_loc_id, impl,
+                               witness_inst_id, interface);
+  int32_t next_default_index = 0;
+  auto fill_defaults_before = [&](int32_t end) {
+    for (int32_t index = next_default_index; index < end; ++index) {
+      if (table[index] == SemIR::InstId::ImplWitnessTablePlaceholder) {
+        defaults.Fill(table, assoc_entities[index], SemIR::ElementIndex(index));
+      }
+    }
+    next_default_index = std::max(next_default_index, end);
+  };
+  for (auto [target_index, rewrite_index] : rewrite_order) {
+    auto rewrite = identified.rewrites()[rewrite_index];
+    fill_defaults_before(target_index);
     // We use the rewrite LHS without replacing and evaluating the RewriteTarget
     // away.
     auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
@@ -665,6 +782,7 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
                   target.index, context.constant_values().GetInstId(rhs),
                   /*convert_symbolic_only=*/true);
   }
+  fill_defaults_before(static_cast<int32_t>(table.size()));
   return witness_inst_id;
 }
 
@@ -742,70 +860,14 @@ auto ImplWitnessUseDefaults(Context& context, const SemIR::Impl& impl) -> void {
       assoc_entities.size()) {
     return;
   }
-
-  // The interface's arguments followed by the impl's `Self`, as in
-  // `MakeSpecificWithInnerSelf`, without forming that specific: resolving it
-  // would evaluate every default at once, before the defaults that others name
-  // are in the table. Built on first use, so that an impl without defaults
-  // adds nothing.
-  llvm::SmallVector<Substitution> substitutions;
-  auto get_substitutions = [&]() -> Substitutions {
-    if (!substitutions.empty()) {
-      return substitutions;
-    }
-    auto self_facet = GetCanonicalFacet(
-        context.sem_ir(),
-        GetConstantFacetValueForTypeAndInterface(
-            context, impl.self_id, impl.interface, impl.witness_id));
-    const auto& generic =
-        context.generics().Get(interface.generic_with_self_id);
-    auto bindings = context.inst_blocks().Get(generic.bindings_id);
-    llvm::SmallVector<SemIR::ConstantId> args;
-    for (auto arg_id : context.inst_blocks().Get(
-             context.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
-      args.push_back(context.constant_values().Get(arg_id));
-    }
-    args.push_back(self_facet);
-    for (auto [binding_id, arg] : llvm::zip_equal(bindings, args)) {
-      auto binding = context.insts().GetAs<SemIR::SymbolicBinding>(
-          context.constant_values().GetConstantInstId(binding_id));
-      substitutions.push_back(
-          {.bind_id =
-               context.entity_names().Get(binding.entity_name_id).bind_index(),
-           .replacement_id = arg});
-    }
-    return substitutions;
-  };
+  ImplWitnessDefaults defaults(context, SemIR::LocId(impl.definition_id), impl,
+                               impl.witness_id, interface);
   for (auto [index, assoc_entity] : llvm::enumerate(assoc_entities)) {
-    if (context.inst_blocks().Get(witness_table.elements_id)[index] !=
-        SemIR::InstId::ImplWitnessTablePlaceholder) {
+    auto table = context.inst_blocks().GetMutable(witness_table.elements_id);
+    if (table[index] != SemIR::InstId::ImplWitnessTablePlaceholder) {
       continue;
     }
-    auto decl_id = context.constant_values().GetConstantInstId(assoc_entity);
-    auto decl =
-        context.insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id);
-    if (!decl) {
-      continue;
-    }
-    auto default_value_id = context.associated_constants()
-                                .Get(decl->assoc_const_id)
-                                .default_value_id;
-    if (!default_value_id.has_value()) {
-      continue;
-    }
-    // The default of an imported interface is loaded on first use.
-    LoadImportRef(context, default_value_id);
-    auto value_const_id = SubstConstant(
-        context, SemIR::LocId(impl.definition_id),
-        context.constant_values().Get(default_value_id), get_substitutions());
-    if (!value_const_id.is_constant()) {
-      continue;
-    }
-    auto value_id = context.constant_values().GetInstId(value_const_id);
-    SetTableEntry(context, SemIR::LocId(impl.definition_id), impl, interface,
-                  context.inst_blocks().GetMutable(witness_table.elements_id),
-                  SemIR::ElementIndex(index), value_id,
-                  /*convert_symbolic_only=*/true);
+    defaults.Fill(table, assoc_entity, SemIR::ElementIndex(index));
   }
 }
 

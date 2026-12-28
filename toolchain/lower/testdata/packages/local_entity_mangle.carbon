@@ -102,10 +102,10 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CV.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.0cf575d267a32a0c" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.5e66f8fdea3fc22b.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.66d06e4e56a3cce7" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.5e66f8fdea3fc22b.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @Local.val.216.loc16_29.5 = internal constant { { ptr } } zeroinitializer
-// CHECK:STDOUT: @Local.val.433.loc33_31.5 = internal constant { { ptr } } zeroinitializer
+// CHECK:STDOUT: @Local.val.60d.loc33_31.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CV.Base.Main(ptr %self) #0 !dbg !23 {
@@ -136,26 +136,26 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CV.Local:enclosed.0cf575d267a32a0c"(ptr %self) #0 !dbg !42 {
+// CHECK:STDOUT: define void @"_CV.Local:enclosed.44430f8144a2fb54"(ptr %self) #0 !dbg !42 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CG.Local:enclosed.45566d39dae19bb2"() #0 !dbg !47 {
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.b1e36a067c1fd0e3"() #0 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local:enclosed.0cf575d267a32a0c"(ptr %self) #1 !dbg !49 {
+// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54"(ptr %self) #1 !dbg !49 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CV.Local:enclosed.0cf575d267a32a0c"(ptr %self), !dbg !52
+// CHECK:STDOUT:   call void @"_CV.Local:enclosed.44430f8144a2fb54"(ptr %self), !dbg !52
 // CHECK:STDOUT:   ret void, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CG.Local:enclosed.daad2c5c9c48d27d"() #0 !dbg !54 {
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.97aebf1e794b5cd0"() #0 !dbg !54 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
@@ -169,40 +169,40 @@ fn Use() {
 // CHECK:STDOUT:   %.loc33_30.2.vptr = getelementptr inbounds nuw i8, ptr %.loc33_31.2.base, i64 0, !dbg !59
 // CHECK:STDOUT:   %.loc33_31.6.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
 // CHECK:STDOUT:   %.loc33_31.7.vptr = getelementptr inbounds nuw i8, ptr %.loc33_31.6.base, i64 0, !dbg !58
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.433.loc33_31.5, i64 8, i1 false), !dbg !58
-// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.5e66f8fdea3fc22b.$vtable", ptr %.loc33_31.7.vptr, align 8, !dbg !58
-// CHECK:STDOUT:   call void @_CCallG.Main.b048501c4455e06a(), !dbg !61
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.60d.loc33_31.5, i64 8, i1 false), !dbg !58
+// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable", ptr %.loc33_31.7.vptr, align 8, !dbg !58
+// CHECK:STDOUT:   call void @_CCallG.Main.83bc23528a6bebf6(), !dbg !61
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CThird.C.Main() #0 !dbg !63 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CLocal:enclosed.fde53f7a60ad7dd5"(), !dbg !64
+// CHECK:STDOUT:   call void @"_CLocal:enclosed.35c769df7e683896"(), !dbg !64
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CV.Local:enclosed.66d06e4e56a3cce7"(ptr %self) #0 !dbg !66 {
+// CHECK:STDOUT: define void @"_CV.Local:enclosed.5035cd1822605387"(ptr %self) #0 !dbg !66 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !69
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CG.Local:enclosed.a042e0e7f8a3c187"() #0 !dbg !71 {
+// CHECK:STDOUT: define void @"_CG.Local:enclosed.ff433d1c388cac92"() #0 !dbg !71 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local:enclosed.66d06e4e56a3cce7"(ptr %self) #1 !dbg !73 {
+// CHECK:STDOUT: define weak_odr void @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387"(ptr %self) #1 !dbg !73 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CV.Local:enclosed.66d06e4e56a3cce7"(ptr %self), !dbg !76
+// CHECK:STDOUT:   call void @"_CV.Local:enclosed.5035cd1822605387"(ptr %self), !dbg !76
 // CHECK:STDOUT:   ret void, !dbg !76
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CLocal:enclosed.fde53f7a60ad7dd5"() #0 !dbg !78 {
+// CHECK:STDOUT: define void @"_CLocal:enclosed.35c769df7e683896"() #0 !dbg !78 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !79
 // CHECK:STDOUT: }
@@ -229,21 +229,21 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.6c10542f0bb09098() #0 !dbg !85 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.45566d39dae19bb2"(), !dbg !86
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.b1e36a067c1fd0e3"(), !dbg !86
 // CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.e90d0c55c2a24839() #0 !dbg !88 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.daad2c5c9c48d27d"(), !dbg !89
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.97aebf1e794b5cd0"(), !dbg !89
 // CHECK:STDOUT:   ret void, !dbg !90
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.b048501c4455e06a() #0 !dbg !91 {
+// CHECK:STDOUT: define linkonce_odr void @_CCallG.Main.83bc23528a6bebf6() #0 !dbg !91 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.a042e0e7f8a3c187"(), !dbg !92
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.ff433d1c388cac92"(), !dbg !92
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -282,17 +282,17 @@ fn Use() {
 // CHECK:STDOUT: !39 = !DILocation(line: 18, column: 3, scope: !28)
 // CHECK:STDOUT: !40 = !DILocation(line: 10, column: 1, scope: !28)
 // CHECK:STDOUT: !41 = !{!29}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.0cf575d267a32a0c", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !46)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.44430f8144a2fb54", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !46)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !18)
 // CHECK:STDOUT: !45 = !DILocation(line: 13, column: 5, scope: !42)
 // CHECK:STDOUT: !46 = !{!43}
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.45566d39dae19bb2", scope: null, file: !16, line: 14, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.b1e36a067c1fd0e3", scope: null, file: !16, line: 14, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !48 = !DILocation(line: 14, column: 5, scope: !47)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local:enclosed.0cf575d267a32a0c", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !53)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54", scope: null, file: !16, line: 13, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !53)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !18)
 // CHECK:STDOUT: !52 = !DILocation(line: 13, column: 5, scope: !49)
 // CHECK:STDOUT: !53 = !{!50}
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.daad2c5c9c48d27d", scope: null, file: !16, line: 20, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.97aebf1e794b5cd0", scope: null, file: !16, line: 20, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !55 = !DILocation(line: 20, column: 7, scope: !54)
 // CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.C.Main", scope: null, file: !16, line: 27, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !57 = !DILocation(line: 33, column: 5, scope: !56)
@@ -303,17 +303,17 @@ fn Use() {
 // CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Third", linkageName: "_CThird.C.Main", scope: null, file: !16, line: 36, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !64 = !DILocation(line: 38, column: 5, scope: !63)
 // CHECK:STDOUT: !65 = !DILocation(line: 36, column: 3, scope: !63)
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.66d06e4e56a3cce7", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !70)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "V", linkageName: "_CV.Local:enclosed.5035cd1822605387", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !70)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !18)
 // CHECK:STDOUT: !69 = !DILocation(line: 30, column: 7, scope: !66)
 // CHECK:STDOUT: !70 = !{!67}
-// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.a042e0e7f8a3c187", scope: null, file: !16, line: 31, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.ff433d1c388cac92", scope: null, file: !16, line: 31, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !72 = !DILocation(line: 31, column: 7, scope: !71)
-// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local:enclosed.66d06e4e56a3cce7", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !77)
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "V", linkageName: "_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387", scope: null, file: !16, line: 30, type: !20, spFlags: DISPFlagDefinition, unit: !17, retainedNodes: !77)
 // CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !18)
 // CHECK:STDOUT: !76 = !DILocation(line: 30, column: 7, scope: !73)
 // CHECK:STDOUT: !77 = !{!74}
-// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.fde53f7a60ad7dd5", scope: null, file: !16, line: 37, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "Local", linkageName: "_CLocal:enclosed.35c769df7e683896", scope: null, file: !16, line: 37, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !79 = !DILocation(line: 37, column: 5, scope: !78)
 // CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Fourth", linkageName: "_CFourth.Main", scope: null, file: !16, line: 42, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !81 = !DILocation(line: 44, column: 3, scope: !80)
@@ -326,7 +326,7 @@ fn Use() {
 // CHECK:STDOUT: !88 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.e90d0c55c2a24839", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !89 = !DILocation(line: 8, column: 30, scope: !88)
 // CHECK:STDOUT: !90 = !DILocation(line: 8, column: 1, scope: !88)
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.b048501c4455e06a", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "CallG", linkageName: "_CCallG.Main.83bc23528a6bebf6", scope: null, file: !16, line: 8, type: !22, spFlags: DISPFlagDefinition, unit: !17)
 // CHECK:STDOUT: !92 = !DILocation(line: 8, column: 30, scope: !91)
 // CHECK:STDOUT: !93 = !DILocation(line: 8, column: 1, scope: !91)
 // CHECK:STDOUT:
@@ -374,23 +374,23 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CGeneric_a.Main.e43630e9a6c38c3f() #0 !dbg !104 {
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.900b302bb9851e06.e43630e9a6c38c3f"(), !dbg !105
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f"(), !dbg !105
 // CHECK:STDOUT:   ret void, !dbg !106
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CGeneric_b.Main.e43630e9a6c38c3f() #0 !dbg !107 {
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.f8636efd5296fccb.e43630e9a6c38c3f"(), !dbg !108
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f"(), !dbg !108
 // CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.900b302bb9851e06.e43630e9a6c38c3f"() #0 !dbg !110 {
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f"() #0 !dbg !110 {
 // CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.f8636efd5296fccb.e43630e9a6c38c3f"() #0 !dbg !112 {
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f"() #0 !dbg !112 {
 // CHECK:STDOUT:   ret void, !dbg !113
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -417,8 +417,8 @@ fn Use() {
 // CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Generic_b", linkageName: "_CGeneric_b.Main.e43630e9a6c38c3f", scope: null, file: !96, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !108 = !DILocation(line: 8, column: 3, scope: !107)
 // CHECK:STDOUT: !109 = !DILocation(line: 4, column: 1, scope: !107)
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.900b302bb9851e06.e43630e9a6c38c3f", scope: null, file: !94, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f", scope: null, file: !94, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !111 = !DILocation(line: 6, column: 5, scope: !110)
-// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.f8636efd5296fccb.e43630e9a6c38c3f", scope: null, file: !96, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f", scope: null, file: !96, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !113 = !DILocation(line: 6, column: 5, scope: !112)
 // CHECK:STDOUT:

@@ -129,7 +129,7 @@ jobs:
           uv run --script fork/ci/check_gate_wiring_test.py
           python3 -B fork/ci/check_pr_policy_test.py
           python3 -B fork/ci/check_upstream_tests_test.py
-          python3 -B fork/ci/check_causes_test.py
+          uv run --script fork/ci/check_causes_test.py
           python3 -B fork/devkit/pack_test.py
           python3 -B fork/devkit/kit_test.py
           python3 -B .claude/hooks/post_edit_invariants_test.py
@@ -182,7 +182,7 @@ jobs:
             git show "$BASE:$CHECK" > "$RUNNER_TEMP/base_check_causes.py"
             CHECK="$RUNNER_TEMP/base_check_causes.py"
           fi
-          python3 -B "$CHECK" --repo . --check "$BASE" "$HEAD_SHA" \
+          uv run --script "$CHECK" --repo . --check "$BASE" "$HEAD_SHA" \
             --branch "$GITHUB_HEAD_REF"
 
       - name: Run prek on changed files (plus repo-wide check-links)

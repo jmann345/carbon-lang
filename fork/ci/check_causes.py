@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Checks that a compiler change fixes a root cause whose needs are met."""
 
 __copyright__ = """
@@ -6,6 +6,11 @@ Part of the Carbon Language project, under the Apache License v2.0 with LLVM
 Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
+
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 
 # `fork/causes.toml` lists the root causes that several known failures share,
 # with those programs. A cause is open while one of its programs has a

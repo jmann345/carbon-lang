@@ -184,6 +184,18 @@ fn Run() -> i32 {
 }
 //@dump-sem-ir-end
 
+// --- self_pointer.carbon
+library "[[@TEST_NAME]]";
+
+// A generic choice can hold a pointer to itself: a pointer is complete while
+// the choice is being defined.
+choice L(T: type) {
+  Nil,
+  Cons(head: T, tail: Self*)
+}
+
+fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
+
 // CHECK:STDOUT: --- optional.carbon = $optional.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

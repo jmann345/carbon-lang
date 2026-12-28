@@ -1247,6 +1247,28 @@ deliberations are archived in git history at commit `cb7821735`.
     has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
 
+### F-074: `...and` and `...or` as a statement expansion over a `bool` variable (2026-12-28)
+
+-   Decision: `...and E` and `...or E` parse as an expression whose operand is
+    an operand of `and` or `or`, so `...and each n > 0` needs no parentheses,
+    and which can itself be an operand of `and` or `or` (`x and ...and y`).
+    Check builds them from what statement expansions already have: a `bool`
+    variable `$R`, set to `true` for `...and` and `false` for `...or`, and a
+    statement expansion whose element branches on `$R` and evaluates `E`
+    into `$R` only while `$R` still has its first value. That is the design's
+    "`$R = $R and` _expression_ ... terminated early"
+    (docs/design/variadics.md, "Execution Semantics"): no operand is
+    evaluated after the result is decided. The value of the expression is
+    `$R` after the expansion.
+-   In a tuple literal or call argument list, `...and` and `...or` start an
+    element expression, not a `...` pack expansion element, and at the start
+    of a statement they start an expression statement
+    (`...and F(each x);`), not a statement expansion.
+-   Not covered: `...and` or `...or` outside a function (a semantics TODO, as
+    for other control-flow expressions there, W-036), and inside another pack
+    expansion, which the design forbids.
+-   Prune when upstream implements `...and` and `...or`: adopt its SemIR.
+
 ### F-075: An `override fn` cannot override a function with `var self` in 0.1 (2026-12-28)
 
 -   Shipping default: an `override fn` of a `virtual` or `abstract` function
@@ -1271,3 +1293,17 @@ deliberations are archived in git history at commit `cb7821735`.
 -   C++23 forbids more: a function with an explicit object parameter cannot be
     virtual.
 -   Prune when upstream supports or forbids it: adopt its rule.
+
+### F-076: A choice alternative can carry a pointer to the choice (2026-12-28)
+
+-   Decision: the check that rejects a payload mentioning the choice being
+    defined (`TypeContainsChoice`, `toolchain/check/handle_choice.cpp`) no
+    longer looks through pointers. A pointer to the choice is complete while the
+    choice is being defined, so a linked list such as `choice List { Empty,
+    Link(head: i32, tail: List*) }`, a tree with two such pointers, a generic
+    `L(T)` with `tail: L(T)*`, and a pointer inside a tuple payload are
+    accepted. A pointer is in the trivial payload rule already.
+-   A payload that holds the choice by value, directly or inside a tuple or
+    struct, is still rejected with the semantics TODO, since the choice would
+    contain itself.
+-   Prune when upstream sets its own choice payload rule.

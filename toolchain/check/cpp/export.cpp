@@ -2135,7 +2135,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     const auto& thunk = context.thunks().Get(thunk_id);
     const auto& thunk_signature = context.functions().Get(thunk.signature_id);
     if (const auto* clang_decl =
-            context.clang_decls().Lookup(thunk_signature.first_decl_id())) {
+            FindExportedDecl(context, thunk_signature.first_decl_id())) {
       thunk_function_type = cast<clang::FunctionDecl>(clang_decl->decl())
                                 ->getType()
                                 ->getAs<clang::FunctionProtoType>();

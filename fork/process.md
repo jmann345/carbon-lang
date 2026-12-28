@@ -55,7 +55,10 @@ write yourself.
     that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
     batch (step 7) needs none either.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone. When several pull requests are ready, land
+    allows it, without asking anyone. But look first for an open pull request
+    from a branch `dev/batch-*`: while its job runs, nothing else lands, because
+    each landing makes it start again. Write a comment there, and it takes yours
+    in, or yours is next. When several pull requests are ready, land
     them with one run: merge their branches with `git merge --no-ff` into a
     branch `dev/batch-<name>` from `trunk`, run the golden tests and the
     conformance suite on it, and open a pull request that lists the review

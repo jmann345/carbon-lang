@@ -576,6 +576,15 @@ auto PerformCppOverloadResolution(
     case clang::OverloadingResult::OR_Success: {
       CARBON_CHECK(best_viable_fn->Function);
       CARBON_CHECK(!best_viable_fn->RewriteKind);
+      // With no object Clang still ranks instance overloads, leaving their
+      // object conversion uninitialized. Diagnose an instance winner before
+      // computing its passing mode.
+      if (!self_expr && IsObjectMemberFunction(*best_viable_fn->Function)) {
+        sema.Diag(loc, clang::diag::err_member_call_without_object)
+            << callee_range
+            << best_viable_fn->Function->hasCXXExplicitFunctionObjectParameter();
+        return SemIR::ErrorInst::InstId;
+      }
       SemIR::ClangDeclSignatureId signature_id =
           ComputeClangDeclSignatureFromBestViableFunction(
               context, best_viable_fn, self_expr, arg_exprs);

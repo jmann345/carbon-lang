@@ -28,6 +28,7 @@ programs = [
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
     "interop/cpp_gets_class_with_own_copy.carbon",
+    "interop/cpp_prepared_named_core_copy.carbon",
     "interop/cpp_virtual_dtor_generic_impl.carbon",
 ]
 
@@ -42,7 +43,7 @@ programs = [
     "interop/cpp_prepared_cpp_factory.carbon",
     "interop/cpp_prepared_default_argument.carbon",
     "interop/cpp_prepared_field_destruction.carbon",
-    "interop/cpp_prepared_named_core_copy.carbon",
+    "interop/cpp_prepared_global_initializer.carbon",
     "interop/cpp_prepared_padded_cpp_field.carbon",
     "interop/cpp_prepared_parameter_catching.carbon",
     "interop/cpp_prepared_parameter_cold.carbon",

@@ -3,37 +3,41 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
+// KNOWN-FAIL: OUTPUT-MISMATCH the file-scope initializer passes a copy of the ticket to C++
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   1014
 //   14
-//   1
+//   16
 //
-// The global stores only the integer result. The fresh parameter must
-// be destroyed once, with its updated id, before Run starts.
+// Take must see the address saved in Make, both at file scope and in Run.
+// A different address returns -1. The test makes no assumption about the
+// destruction of objects with static storage.
 
 import Core library "io";
-import Cpp;
-
-var destroyed: i32 = 0;
+import Cpp inline '''c++
+using Address = __UINTPTR_TYPE__;
+static Address born;
+inline void Born(int* _Nonnull p) noexcept {
+  born = reinterpret_cast<Address>(p);
+}
+''';
 
 class Ticket {
   var id: i32;
   impl as Core.DestroyImpl {
-    fn Op(ref self) {
-      Core.Print(1000 + self.id);
-      destroyed += 1;
-    }
+    fn Op(ref self) {}
   }
 }
 
 fn Make(n: i32) -> Ticket {
   returned var t: Ticket = {.id = n};
+  Cpp.Born(&t.id);
   return var;
 }
 
 inline Cpp '''c++
-int Take(Carbon::Ticket t) noexcept {
+[[gnu::noinline]] int Take(Carbon::Ticket t) noexcept {
+  if (reinterpret_cast<Address>(&t.id) != born) return -1;
   t.id += 10;
   return t.id;
 }
@@ -43,6 +47,6 @@ var result: i32 = Cpp.Take(Make(4));
 
 fn Run() -> i32 {
   Core.Print(result);
-  Core.Print(destroyed);
+  Core.Print(Cpp.Take(Make(6)));
   return 0;
 }

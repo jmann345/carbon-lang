@@ -39,9 +39,12 @@ inline int Take(Carbon::Ticket t) noexcept {
 }
 ''';
 
+// The new ticket lives through the return statement of Call.
+fn Call(t: Ticket*) -> i32 { return Cpp.Take(*t); }
+
 fn Run() {
   var original: Ticket = {.id = 3};
-  let result: i32 = Cpp.Take(original);
+  let result: i32 = Call(&original);
   Core.Print(result);
   Core.Print(original.id);
 }

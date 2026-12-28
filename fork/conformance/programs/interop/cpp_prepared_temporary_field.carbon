@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a reference to a temporary field causes the ticket argument to be copied
+// KNOWN-FAIL: OUTPUT-MISMATCH a field of a temporary beside a ticket makes C++ receive a copy of the ticket
 // COMPILE-ARGS: --cpp-exceptions=catch
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
@@ -11,8 +11,9 @@
 //   12
 //   5
 //
-// The first temporary owns the field borrowed by F. It lives through
-// Print and is destroyed after the second, directly initialized ticket.
+// The field supplies the value of a const int& parameter. Its owner must
+// live through Print and die after the directly initialized second ticket.
+// Only the by-value Ticket parameter needs an address check in F.
 
 import Core library "io";
 import Cpp inline '''c++

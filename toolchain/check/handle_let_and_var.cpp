@@ -4,6 +4,7 @@
 
 #include <optional>
 
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
@@ -155,12 +156,20 @@ auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
     return true;
   }
 
+  bool returned =
+      context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
+          KeywordModifierSet::Returned);
+  if (returned &&
+      llvm::is_contained(context.full_pattern_stack().PeekAutoBindings(),
+                         subpattern_id)) {
+    // The storage of a `returned var` depends on its type, which `auto` leaves
+    // unknown until the initializer is checked.
+    return context.TODO(node_id, "`returned var` with type `auto`");
+  }
+
   auto add_local_var = [&]() -> SemIR::InstId {
     auto pattern_id = AddInst<SemIR::VarPattern>(
         context, node_id, {.type_id = type_id, .subpattern_id = subpattern_id});
-    bool returned =
-        context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
-            KeywordModifierSet::Returned);
     auto storage_id = GetOrAddVarStorage(context, pattern_id, returned);
     context.full_pattern_stack().AddLocalVarPattern(
         {.pattern_id = pattern_id, .storage_id = storage_id});
@@ -364,10 +373,22 @@ static auto HandleDecl(Context& context, Parse::NodeId node_id) -> DeclInfo {
     // is initialized by calling `(T as Core.DefaultOrUnformed).Op()`.
     if (!in_non_static_field_decl) {
       if constexpr (IntroducerNodeKind == Parse::NodeKind::VariableIntroducer) {
-        StartPatternInitializer(context);
-        decl_info.init_id = MakeDefaultInit(context, node_id,
-                                            context.node_stack().PeekPattern());
-        EndPatternInitializer(context);
+        if (!context.full_pattern_stack().PeekAutoBindings().empty()) {
+          // There is no initializer whose type `auto` could take.
+          CARBON_DIAGNOSTIC(AutoBindingWithoutInitializer, Error,
+                            "`var` declaration with type `auto` must have an "
+                            "initializer");
+          context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
+                                 AutoBindingWithoutInitializer);
+          StartPatternInitializer(context);
+          decl_info.init_id = SemIR::ErrorInst::InstId;
+          EndPatternInitializer(context);
+        } else {
+          StartPatternInitializer(context);
+          decl_info.init_id = MakeDefaultInit(
+              context, node_id, context.node_stack().PeekPattern());
+          EndPatternInitializer(context);
+        }
       }
     }
   }
@@ -416,10 +437,18 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
                                       /*is_definition=*/false);
 
   if (decl_info.init_id.has_value()) {
+    if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                             decl_info.init_id)) {
+      return false;
+    }
     LocalPatternMatch(context, node_id, decl_info.pattern_id,
                       decl_info.init_id);
   } else {
     DiagnoseExpectedInitializerAfterLet(context, node_id);
+    if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                             SemIR::InstId::None)) {
+      return false;
+    }
   }
 
   auto pattern_block_id = context.pattern_block_stack().Pop();
@@ -470,22 +499,37 @@ auto HandleParseNode(Context& context, Parse::AssociatedConstantDeclId node_id)
   auto decl = context.insts().GetAs<SemIR::AssociatedConstantDecl>(
       decl_info.pattern_id);
 
-  if (decl_info.introducer.modifier_set.HasAnyOf(
-          KeywordModifierSet::Interface)) {
+  bool is_default =
+      decl_info.introducer.modifier_set.HasAnyOf(KeywordModifierSet::Default);
+  if (decl_info.introducer.modifier_set.HasAnyOf(KeywordModifierSet::Final)) {
     context.TODO(decl_info.introducer.modifier_node_id(ModifierOrder::Decl),
                  "interface modifier");
   }
 
-  // If there was an initializer, convert it and store it on the constant.
+  // A `default let` gives the value that an impl uses when it gives none
+  // (docs/design/generics/details.md, "Interface defaults").
   if (decl_info.init_id.has_value()) {
-    // TODO: Diagnose if the `default` modifier was not used.
     auto default_value_id =
         ConvertToValueOfType(context, node_id, decl_info.init_id, decl.type_id);
-    auto& assoc_const = context.associated_constants().Get(decl.assoc_const_id);
-    assoc_const.default_value_id = default_value_id;
-  } else {
-    // TODO: Either allow redeclarations of associated constants or diagnose if
-    // the `default` modifier was used.
+    // TODO: Diagnose an initializer without `default`, which gives impls no
+    // value.
+    if (is_default) {
+      if (!context.constant_values().Get(default_value_id).is_constant()) {
+        CARBON_DIAGNOSTIC(AssociatedConstantDefaultNotConstant, Error,
+                          "default value of an associated constant is not "
+                          "constant");
+        context.emitter().Emit(decl_info.init_id,
+                               AssociatedConstantDefaultNotConstant);
+      } else {
+        auto& assoc_const =
+            context.associated_constants().Get(decl.assoc_const_id);
+        assoc_const.default_value_id = default_value_id;
+      }
+    }
+  } else if (is_default) {
+    CARBON_DIAGNOSTIC(AssociatedConstantDefaultWithoutValue, Error,
+                      "`default` associated constant must have a value");
+    context.emitter().Emit(node_id, AssociatedConstantDefaultWithoutValue);
   }
 
   // Store the decl block on the declaration.
@@ -629,6 +673,10 @@ auto HandleParseNode(Context& context, Parse::VariableDeclId node_id) -> bool {
                            KeywordModifierSet::Returned |
                            KeywordModifierSet::Static);
 
+  if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                           decl_info.init_id)) {
+    return false;
+  }
   LocalPatternMatch(context, node_id, decl_info.pattern_id, decl_info.init_id);
 
   auto pattern_block_id = context.pattern_block_stack().Pop();

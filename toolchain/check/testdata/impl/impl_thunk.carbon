@@ -437,6 +437,33 @@ impl () as I({}) {
   //@dump-sem-ir-end
 }
 
+// --- fail_copy_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// The interface promises a new object. Returning a reference from the
+// implementation requires a copy even though the result types match.
+class Locked { var p: ()*; }
+interface Get { fn Read(ref self) -> Locked; }
+class Holder { var item: Locked; }
+impl Holder as Get {
+  // CHECK:STDERR:        ╭─┤ fail_copy_reference_result.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ interface Get { fn Read(ref self) -> Locked; }
+  // CHECK:STDERR:        ·                 ┬───────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                    │ function
+  // CHECK:STDERR:        ·                    │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(ref self) -> ref Locked { return self.item; }
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·      ┃        `<type component of form form(ref Locked)>`
+  // CHECK:STDERR:        ·      ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(ref self) -> ref Locked { return self.item; }
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

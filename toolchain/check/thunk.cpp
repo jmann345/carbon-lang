@@ -272,6 +272,33 @@ static auto HasDeclaredReturnType(Context& context,
   return context.functions().Get(function_id).return_type_inst_id.has_value();
 }
 
+// A reference is returned as an address. A caller that sees only the
+// interface expects a new object instead, even when the types agree. Use
+// the thunk's return statement to initialize it, including any user copy.
+static auto NeedsReferenceResultThunk(Context& context,
+                                      const SemIR::Function& callee,
+                                      const SemIR::Function& signature,
+                                      SemIR::SpecificId signature_specific_id)
+    -> bool {
+  // C++ operator witnesses can use the result form of the operator itself.
+  // For example, CppUnsafeDeref.Op exposes the reference from operator* even
+  // though its interface declares only a result type.
+  if (callee.name_id == SemIR::NameId::CppOperator) {
+    return false;
+  }
+  auto callee_form_id = callee.GetDeclaredReturnForm(context.sem_ir());
+  if (!callee_form_id.has_value() ||
+      !context.insts().Is<SemIR::RefForm>(callee_form_id)) {
+    return false;
+  }
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
+  // Keep the existing exception for calls that can run during compilation.
+  return form_id.has_value() && context.insts().Is<SemIR::InitForm>(form_id) &&
+         !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
+         !IsEvaluatedDuringCompilation(context.sem_ir(), signature);
+}
+
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool {
   LoadImportRef(context, thunk_info.callee_id);
@@ -306,6 +333,10 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
           GetTupleType(context, {})) {
     // The callee returns `()` without saying so.
     return false;
+  }
+  if (NeedsReferenceResultThunk(context, callee, signature,
+                                thunk_info.specific_id)) {
+    return true;
   }
   return !CheckFunctionReturnTypeMatches(context, callee, signature,
                                          thunk_info.specific_id,
@@ -563,7 +594,10 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
       CheckFunctionTypeMatches(
           context, context.functions().Get(callee.function_id),
           context.functions().Get(signature_id), signature_specific_id,
-          /*check_syntax=*/false, /*diagnose=*/false)) {
+          /*check_syntax=*/false, /*diagnose=*/false) &&
+      !NeedsReferenceResultThunk(
+          context, context.functions().Get(callee.function_id),
+          context.functions().Get(signature_id), signature_specific_id)) {
     return callee_id;
   }
 

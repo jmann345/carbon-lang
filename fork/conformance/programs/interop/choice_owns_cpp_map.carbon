@@ -3,15 +3,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
+// KNOWN-FAIL: COMPILE-FAIL a choice can't hold a C++ object that can't be moved by copying its bytes
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3003
 //   6004
 //   3003
+//   6004
 //
 // A `std::map` points into itself, so its bytes can't be copied to move it. A
-// choice that holds one is copied with its copy constructor: directly, inside of
-// a Carbon class, and when the choice is in a `Core.Optional`.
+// choice owns such a payload too (docs/design/ownership.md, rule 7): directly,
+// inside of a Carbon class, when the choice is in a `Core.Optional`, and after an
+// assignment.
 
 import Core library "io";
 import Cpp inline '''
@@ -67,4 +70,6 @@ fn Run() {
   ShowBoxed(d);
   var o: Core.Optional(Data) = Core.Optional(Data).Some(a);
   Show(o.Get());
+  b = Data.Some(Cpp.MakeMap(4));
+  Show(b);
 }

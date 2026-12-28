@@ -122,7 +122,6 @@ what = "Assignment does not destroy the old value, or builds the new one over it
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
 needs = []
 programs = [
-    "interop/choice_assigns_cpp_payload.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
@@ -185,10 +184,11 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice is built from a copy of its payload, and a generic choice from its bytes, so a class without a copy and any class in a generic choice are rejected"
+what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and any class in a generic choice are rejected"
 where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
 needs = []
 programs = [
+    "interop/choice_owns_cpp_map.carbon",
     "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
 ]

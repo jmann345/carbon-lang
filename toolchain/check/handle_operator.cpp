@@ -267,17 +267,6 @@ static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
   return DestroyOldValue::Never;
 }
 
-// Returns whether `type_id` is a `choice` that can hold a C++ object that has
-// to be moved by its own constructor.
-static auto IsChoiceWithNontrivialMove(Context& context, SemIR::TypeId type_id)
-    -> bool {
-  auto class_type = context.types().TryGetAsIfValid<SemIR::ClassType>(type_id);
-  return class_type && context.classes().Get(class_type->class_id).is_choice &&
-         context.types()
-             .GetCompleteTypeInfo(type_id)
-             .object_layout.has_nontrivial_move;
-}
-
 // Performs the simple assignment `lhs_id = rhs_id` directly, and returns the
 // left operand, which is the result of the assignment, or `ErrorInst` if the
 // right operand can't initialize it. `lhs_block` holds the pending instructions
@@ -291,15 +280,6 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
                            SemIR::InstId lhs_id, SemIR::InstId rhs_id,
                            PendingBlock&& lhs_block) -> SemIR::InstId {
   auto type_id = context.insts().Get(lhs_id).type_id();
-  // TODO: Move the new value out of a temporary. Initializing it in place would
-  // write over the old payload without destroying it.
-  if (IsChoiceWithNontrivialMove(context, type_id) &&
-      !IsRawStorage(context, lhs_id)) {
-    context.TODO(loc_id,
-                 "assignment to a choice with a payload that can't be moved by "
-                 "copying its bytes");
-    return SemIR::ErrorInst::InstId;
-  }
   // The type can still be incomplete here, as in `*p = (x, y)`: the
   // initialization completes it.
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);

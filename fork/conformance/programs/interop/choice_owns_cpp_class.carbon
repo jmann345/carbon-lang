@@ -8,22 +8,23 @@
 //   11
 //   21
 //   0
-//   2
+//   21
+//   4
 //   0
 //
 // A choice copies and destroys an object of a C++ class with the copy constructor
-// and the destructor of the class.
+// and the destructor of the class. An assignment moves it by copying its bytes,
+// which the attribute allows, as `std::shared_ptr` does in this toolchain.
 
 import Core library "io";
 import Cpp inline '''
 inline int copies = 0;
 inline int objects = 0;
-struct Counted {
-  explicit Counted(int n) : self(this), n(n) { ++objects; }
-  Counted(const Counted& o) : self(this), n(o.n + 10) { ++copies; ++objects; }
+struct [[clang::trivial_abi]] Counted {
+  explicit Counted(int n) : n(n) { ++objects; }
+  Counted(const Counted& o) : n(o.n + 10) { ++copies; ++objects; }
   auto operator=(const Counted&) -> Counted& = delete;
-  ~Counted() { objects -= self == this ? 1 : 100; }
-  Counted* self;
+  ~Counted() { --objects; }
   int n;
 };
 ''';
@@ -45,6 +46,9 @@ fn Use() {
   Core.Print(Number(first));
   Core.Print(Number(second));
   Core.Print(Number(third));
+  third = first;
+  Core.Print(Number(third));
+  third = Holder.Some(Cpp.Counted.Counted(5));
 }
 
 fn Run() {

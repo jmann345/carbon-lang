@@ -73,7 +73,7 @@ fn F(p: Holder*) {
   Cpp.Use(*p);
 }
 
-// --- fail_todo_assign_cpp_payload.carbon
+// --- fail_todo_cpp_payload.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp inline '''
@@ -85,33 +85,41 @@ struct Node {
 };
 ''';
 
-choice Holder { Some(n: Cpp.Node), None }
-
-fn Assign(p: Holder*, q: Holder*) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_assign_cpp_payload.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   *p = *q;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        · ┏━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `assignment to a choice with a payload that can't be moved by copying its bytes`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  *p = *q;
+class Box {
+  var n: Cpp.Node;
+  impl as Core.Copy { fn Op(self) -> Self { return {.n = self.n}; } }
 }
 
-fn AssignNew(p: Holder*) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_assign_cpp_payload.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   *p = Holder.None;
-  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `assignment to a choice with a payload that can't be moved by copying its bytes`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  *p = Holder.None;
-}
+// CHECK:STDERR:        ╭─┤ fail_todo_cpp_payload.carbon:[[@LINE+9]]:21
+// CHECK:STDERR: ->     │ choice Direct { Some(n: Cpp.Node), None }
+// CHECK:STDERR:        ·                     ━━━━━━┳━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `choice alternative payload that can't be moved by copying its bytes`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice Direct { Some(n: Cpp.Node), None }
+// CHECK:STDERR:        ╭─┤ fail_todo_cpp_payload.carbon:[[@LINE+9]]:22
+// CHECK:STDERR: ->     │ choice InClass { Some(b: Box), None }
+// CHECK:STDERR:        ·                      ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `choice alternative payload that can't be moved by copying its bytes`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice InClass { Some(b: Box), None }
+// CHECK:STDERR:        ╭─┤ fail_todo_cpp_payload.carbon:[[@LINE+9]]:22
+// CHECK:STDERR: ->     │ choice InTuple { Some(t: (i32, Cpp.Node)), None }
+// CHECK:STDERR:        ·                      ━━━━━━━━━━┳━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `choice alternative payload that can't be moved by copying its bytes`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+choice InTuple { Some(t: (i32, Cpp.Node)), None }
 
 // CHECK:STDOUT: --- owned_payload.carbon = $owned_payload
 // CHECK:STDOUT:

@@ -950,20 +950,10 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   // TODO: Should we support other value representations for custom layout
   // types?
   const auto& layout = context_->custom_layouts().Get(inst.layout_id);
-  // One of the fields can be the object that is there: the payload of an
-  // alternative of a `choice`. A C++ class replaces this layout with its own.
-  bool has_nontrivial_move = false;
-  for (auto field : context_->struct_type_fields().Get(inst.fields_id)) {
-    has_nontrivial_move |=
-        GetNestedInfo(
-            context_->types().GetTypeIdForTypeInstId(field.type_inst_id))
-            .object_layout.has_nontrivial_move;
-  }
-  return {
-      .value_repr = MakePointerValueRepr(type_id),
-      .object_layout = {.size = layout[SemIR::CustomLayoutId::SizeIndex],
-                        .alignment = layout[SemIR::CustomLayoutId::AlignIndex],
-                        .has_nontrivial_move = has_nontrivial_move}};
+  return {.value_repr = MakePointerValueRepr(type_id),
+          .object_layout = {
+              .size = layout[SemIR::CustomLayoutId::SizeIndex],
+              .alignment = layout[SemIR::CustomLayoutId::AlignIndex]}};
 }
 
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,

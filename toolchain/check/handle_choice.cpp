@@ -797,6 +797,16 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
           reject("choice alternative payload that cannot be copied");
           break;
         }
+        // TODO: Allow this once objects can be moved. An assignment moves the
+        // choice by copying its bytes.
+        if (context.types()
+                .GetCompleteTypeInfo(param_type_id)
+                .object_layout.has_nontrivial_move) {
+          reject(
+              "choice alternative payload that can't be moved by copying its "
+              "bytes");
+          break;
+        }
       }
       info.param_type_ids.push_back(param_type_id);
     }

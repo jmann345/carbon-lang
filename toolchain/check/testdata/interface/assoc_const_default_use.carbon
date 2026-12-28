@@ -205,6 +205,189 @@ fn F() -> A.(I.T);
 
 impl A as I {}
 
+
+// --- where_names_default.carbon
+library "[[@TEST_NAME]]";
+
+// An impl's `where` clause can name an associated constant that the impl
+// leaves to the interface's default.
+interface I {
+  default let T: type = i32;
+  let U: type;
+}
+
+class A {}
+impl A as I where .U = .T* {}
+
+class C {}
+class B {}
+impl B as I where .T = C and .U = .T* {}
+
+fn F(p: A.(I.U)) -> i32* { return p; }
+fn G(p: B.(I.U)) -> C* { return p; }
+
+// --- use_before_impl_definition_with_where.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  default let T: type = Self;
+  let U: type;
+}
+
+class A {}
+impl A as I where .U = .T*;
+
+// The declaration's `where` clause fills the witness table, defaults
+// included, so the values are known before the definition.
+fn F(p: A.(I.T)*) -> A* { return p; }
+fn G(p: A.(I.U)) -> A* { return p; }
+
+impl A as I where .U = .T* {}
+
+// --- fail_copy_of_defaulted_type.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  default let T: type = Self;
+}
+
+class A {}
+impl A as I {}
+
+// The diagnostic names the type as written, through the impl's witness.
+// CHECK:STDERR:        ╭─┤ fail_copy_of_defaulted_type.carbon:[[@LINE+7]]:32
+// CHECK:STDERR: ->     │ fn H(p: A.(I.T)) -> A { return p; }
+// CHECK:STDERR:        ·                                ┳
+// CHECK:STDERR:        ·                                ┗━━┫ error: cannot copy value of type `A.(I.T)`
+// CHECK:STDERR:        ·                                   ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H(p: A.(I.T)) -> A { return p; }
+
+interface J(X: type) {
+  default let T: type = Self;
+}
+
+class B {}
+impl forall [X: type] X as J(X*) {}
+
+// A generic impl's witness is named with its specific's arguments.
+// CHECK:STDERR:        ╭─┤ fail_copy_of_defaulted_type.carbon:[[@LINE+8]]:37
+// CHECK:STDERR: ->     │ fn H2(p: B.(J(B*).T)) -> B { return p; }
+// CHECK:STDERR:        ·                                     ┳
+// CHECK:STDERR:        ·                                     ┗━━┫ error: cannot copy value of type
+// CHECK:STDERR:        ·                                        ┃        `B.(J(B*).T)`
+// CHECK:STDERR:        ·                                        ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H2(p: B.(J(B*).T)) -> B { return p; }
+
+// --- generic_impl_where_names_default.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  default let T: type = Self;
+  let U: type;
+}
+
+class A {}
+class B {}
+impl forall [X: type] X as I where .U = .T* {}
+
+fn F(p: A.(I.U)) -> A* { return p; }
+fn G(p: B.(I.T)*) -> B* { return p; }
+
+// --- generic_interface_where_names_default.carbon
+library "[[@TEST_NAME]]";
+
+interface I(X: type) {
+  default let T: type = X;
+  let U: type;
+}
+
+class A {}
+class C {}
+impl forall [Y: type] A as I(Y) where .U = .T* {}
+
+fn F(p: A.(I(C).U)) -> C* { return p; }
+
+// --- default_reads_later_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+// `.V` reads `U`, whose default reads `T`, which a later rewrite sets.
+interface I {
+  let T: type;
+  default let U: type = T*;
+  let V: type;
+}
+
+class A {}
+class C {}
+impl A as I where .V = .U* and .T = C {}
+
+fn F(p: A.(I.V)) -> C** { return p; }
+
+// --- rewrite_reads_entry_through_eval_fn.carbon
+library "[[@TEST_NAME]]";
+
+// A rewrite can read another entry of the table through an `eval fn`, whether
+// that entry's rewrite is written before or after it.
+interface I {
+  let A: type;
+  let B: type;
+}
+
+eval fn LookupB(template T: I) -> type { return T.(I.B); }
+
+class C {}
+impl C as I where .B = () and .A = LookupB(.Self) {}
+class D {}
+impl D as I where .A = LookupB(.Self) and .B = () {}
+
+fn F(p: C.(I.A)) -> () { return p; }
+fn G(p: D.(I.A)) -> () { return p; }
+
+// --- fail_default_reads_itself_through_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let U: type;
+  // CHECK:STDERR:        ╭─┤ fail_default_reads_itself_through_rewrite.carbon:[[@LINE+19]]:25
+  // CHECK:STDERR: ->     │   default let T: type = U*;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: accessing member from impl before it has a
+  // CHECK:STDERR:        ·                            ┃        defined value
+  // CHECK:STDERR:        ·                            ┃        [ImplAccessMemberBeforeSet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ eval fn LookupT(template X: I) -> type { return X.(I.T); }
+  // CHECK:STDERR:        ·                                                 ┬──────
+  // CHECK:STDERR:        ·                                                 ╰──┤ in monomorphization of `I`
+  // CHECK:STDERR:        ·                                                    │ here
+  // CHECK:STDERR:        ·                                                    │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl A as I where .U = LookupT(.Self) {}
+  // CHECK:STDERR:        · ───────────────────┬───────────────────
+  // CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `LookupT(A as I)` here
+  // CHECK:STDERR:        ·                       │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  default let T: type = U*;
+}
+
+eval fn LookupT(template X: I) -> type { return X.(I.T); }
+
+class A {}
+// CHECK:STDERR:        ╭─┤ fail_default_reads_itself_through_rewrite.carbon:[[@LINE+9]]:11
+// CHECK:STDERR: ->     │ impl A as I where .U = LookupT(.Self) {}
+// CHECK:STDERR:        · ──────────━━┳━━━━━━━━━━━━━━━━━━━━━━━━──
+// CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
+// CHECK:STDERR:        ·             │  ┃        [ImplAccessMemberBeforeSet]
+// CHECK:STDERR:        ·             ╰────┤ in monomorphization of `LookupT(A as I)` here
+// CHECK:STDERR:        ·                  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl A as I where .U = LookupT(.Self) {}
+
 // CHECK:STDOUT: --- generic_impl.carbon = $generic_impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

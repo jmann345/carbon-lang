@@ -304,6 +304,41 @@ fn Run() {
 }
 //@dump-sem-ir-end
 
+
+// --- fail_as_aggregate_shape.carbon
+
+library "[[@TEST_NAME]]";
+
+// A conversion of `x as` an aggregate is deferred to each instantiation, but its
+// result's shape is checked here, where the template is defined.
+fn WrongField[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_as_aggregate_shape.carbon:[[@LINE+10]]:31
+  // CHECK:STDERR: ->     │   let s: {.a: i32, .c: i32} = x as {.a: i32, .b: i32};
+  // CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert from struct type
+  // CHECK:STDERR:        ·                                  ┃        `{.a: i32, .b: i32}` to
+  // CHECK:STDERR:        ·                                  ┃        `{.a: i32, .c: i32}`: unexpected field
+  // CHECK:STDERR:        ·                                  ┃        `b` in source type
+  // CHECK:STDERR:        ·                                  ┃        [StructInitUnexpectedFieldInConversion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let s: {.a: i32, .c: i32} = x as {.a: i32, .b: i32};
+  return s.a;
+}
+
+fn WrongCount[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_as_aggregate_shape.carbon:[[@LINE+8]]:28
+  // CHECK:STDERR: ->     │   let t: (i32, i32, i32) = x as (i32, i32);
+  // CHECK:STDERR:        ·                            ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: cannot initialize tuple of 3 elements
+  // CHECK:STDERR:        ·                               ┃        from tuple with 2 elements
+  // CHECK:STDERR:        ·                               ┃        [TupleInitElementCountMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let t: (i32, i32, i32) = x as (i32, i32);
+  return t.0;
+}
+
 // CHECK:STDOUT: --- convert.carbon = $convert
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

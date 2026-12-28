@@ -36,26 +36,32 @@ allow that its destructor runs or does not run, and that it is assigned to.
 
 1.  **An object exists from the moment its initialization is complete.** From
     then on something ends its life: a field ends with the object that it is a
-    part of, and a variable or a temporary ends with a scope. An object whose
-    initialization did not complete, or did not run on this path, is not
-    destroyed.
+    part of, and a variable or a temporary ends with a scope. A part that is
+    finished while the whole is not is destroyed on its own if the whole is
+    never completed. Nothing else is destroyed of an object whose initialization
+    did not complete or did not run on this path.
 2.  **Objects that end with the same scope are destroyed in the reverse order in
     which their initialization completed.** The order in which the compiler
     gives them storage does not matter. There is one exception: a local `var` is
     destroyed after the temporaries of its own initializer, although it was
     completed last.
 3.  **A temporary lives until the end of its statement:** the `;` of an
-    expression statement, the `)` of an `if` or `while` condition. One that is
-    made in the initializer of a `let` or `var` lives as long as the scope of
-    that declaration, unless rule 4 ends it earlier. One that is made in the
-    scrutinee of a `match`, `if (let` or `while (let` lives as long as the names
-    that the pattern binds.
-4.  **Code that runs only on some paths has a scope of its own for its
-    temporaries.** This is the case for an arm of an `if` expression, the right
-    side of `and` and `or`, and an expression in a pattern. The scope ends in
-    the block that evaluated the code, so no other path sees its objects. The
-    result of an `if` expression is not in the scope of an arm: each arm
-    initializes the same object outside of it, or the program is an error.
+    expression statement, the `)` of an `if` or `while` condition. In a `for`,
+    those of the implied call of `HasValue` end after it. One that is made in
+    the initializer of a `let` or `var` lives as long as the scope of that
+    declaration. One that is made in the scrutinee of a `match`, `if (let` or
+    `while (let` lives as long as the names that the pattern binds. One that is
+    made in code that runs only on some paths is destroyed only if that code
+    ran.
+4.  **In the 0.1 toolchain, such a temporary ends earlier.** An arm of an `if`
+    expression, the right side of `and` and `or`, and an expression in a pattern
+    have a scope of their own, which ends in the block that evaluated them. This
+    is a limit and not the goal: a pointer that an arm gets from a temporary
+    dangles, where rule 3 keeps the object. Upstream has the same limit and a
+    TODO for it (`BeginConditionalExprOperand` in `control_flow.h`). An arm that
+    is an initializing expression initializes the result, outside of its scope,
+    or the program is an error. The value of an arm can also refer to an object
+    that outlives it, such as a variable.
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`
@@ -116,8 +122,8 @@ The requirements are known:
 | --- | --- |
 | 1 | upstream: [object destruction](values.md#object-destruction) |
 | 2 | upstream for [fields](classes.md); the fork for temporaries (F-046, F-064 in the [decision log](/fork/decision-log.md)) |
-| 3 | upstream's leads, informally, for statements, conditions and declarations ([#7513](https://github.com/carbon-language/carbon-lang/pull/7513)); the fork for patterns |
-| 4 | the fork; it follows from rule 1 |
+| 3 | upstream's leads, informally, for statements, conditions and declarations ([#7513](https://github.com/carbon-language/carbon-lang/pull/7513)); the fork for patterns and conditional code |
+| 4 | a limit of the toolchain, upstream's too |
 | 5 | upstream's leads ([#686](https://github.com/carbon-language/carbon-lang/issues/686)), described in [assignment](assignment.md#tuples-structs-choice-types-and-data-classes); upstream has no design page for it yet ([#2489](https://github.com/carbon-language/carbon-lang/issues/2489)) |
 | 6 | upstream: [initializing expressions](values.md#initializing-expressions) and [value bindings](values.md#value-expressions); the C++ ABI |
 | 7 | the fork |

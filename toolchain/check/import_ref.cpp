@@ -21,6 +21,7 @@
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/identified_facet_type.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
@@ -5070,19 +5071,131 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                  .declared_facet_type_id = declared_facet_type_id});
 }
 
+// Returns the C++ scope of a class or enumeration that was imported from C++,
+// or `None` for any other type.
+static auto GetCppClassScope(const SemIR::File& file,
+                             SemIR::TypeInstId type_inst_id)
+    -> SemIR::NameScopeId {
+  auto class_type = file.insts().TryGetAs<SemIR::ClassType>(
+      file.constant_values().GetConstantInstId(type_inst_id));
+  if (!class_type) {
+    return SemIR::NameScopeId::None;
+  }
+  auto scope_id = file.classes().Get(class_type->class_id).scope_id;
+  return scope_id.has_value() && file.name_scopes().Get(scope_id).is_cpp_scope()
+             ? scope_id
+             : SemIR::NameScopeId::None;
+}
+
+// Looks up the witness that the C++ of this file gives the class `type_inst_id`
+// for an interface of `Core`. Diagnoses and returns an error if it has none.
+static auto LookupCppClassWitness(Context& context,
+                                  SemIR::TypeInstId type_inst_id,
+                                  SemIR::SpecificInterface specific_interface)
+    -> SemIR::InstId {
+  // TODO: Find a location to use here.
+  auto loc_id = SemIR::LocId::None;
+  SemIR::LookupImplWitness query = {
+      .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+      .query_self_inst_id = type_inst_id,
+      .query_specific_interface_id =
+          context.specific_interfaces().Add(specific_interface)};
+
+  // The lookup can make a thunk. Its instructions don't belong to the code that
+  // needs the import.
+  context.inst_block_stack().Push();
+  auto witness_id = EvalLookupSingleFinalWitness(
+      context, loc_id, query,
+      /*self_facet_value_inst_id=*/SemIR::InstId::None,
+      EvalImplLookupMode::Normal);
+  llvm::append_range(context.generated(),
+                     context.inst_block_stack().PeekCurrentBlockContents());
+  context.inst_block_stack().PopAndDiscard();
+
+  if (witness_id == SemIR::ErrorInst::ConstantId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto witness_inst_id = context.constant_values().GetInstIdIfValid(witness_id);
+  // An `impl` in Carbon is not the witness of the other file.
+  if (!witness_inst_id.has_value() ||
+      !context.insts().Is<SemIR::CustomWitness>(witness_inst_id)) {
+    context.TODO(loc_id,
+                 "use of imported C++ class that doesn't have the same "
+                 "functions here");
+    return SemIR::ErrorInst::InstId;
+  }
+  return witness_inst_id;
+}
+
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::FacetValue inst) -> ResolveResult {
   auto type_id = GetLocalConstantId(resolver, inst.type_id);
   auto type_inst_id = GetLocalTypeInstId(resolver, inst.type_inst_id);
-  auto witnesses = GetLocalInstBlockContents(resolver, inst.witnesses_block_id);
+
+  // The witness that C++ gives a class for an interface of `Core` has C++
+  // functions, or thunks for them that each file makes for itself. So don't
+  // import it: look it up in the C++ of this file. The result is then the facet
+  // value that this file makes for the class. A witness from an `impl` in
+  // Carbon is imported.
+  auto import_scope_id =
+      GetCppClassScope(resolver.import_ir(), inst.type_inst_id);
+  llvm::SmallVector<SemIR::InstId> witnesses;
+  llvm::SmallVector<std::pair<SemIR::SpecificInterface, SpecificInterfaceData>>
+      cpp_interfaces;
+  for (auto import_inst_id :
+       resolver.import_inst_blocks().GetOrEmpty(inst.witnesses_block_id)) {
+    auto cpp_witness =
+        import_scope_id.has_value()
+            ? resolver.import_insts().TryGetAs<SemIR::CustomWitness>(
+                  resolver.import_constant_values().GetConstantInstId(
+                      import_inst_id))
+            : std::nullopt;
+    if (cpp_witness) {
+      const auto& specific_interface =
+          resolver.import_specific_interfaces().Get(
+              cpp_witness->query_specific_interface_id);
+      cpp_interfaces.push_back(
+          {specific_interface,
+           GetLocalSpecificInterfaceData(resolver, specific_interface)});
+    } else {
+      witnesses.push_back(GetLocalConstantInstId(resolver, import_inst_id));
+    }
+  }
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
+  auto& context = resolver.local_context();
+  auto error = ResolveResult::Done(SemIR::ErrorInst::ConstantId,
+                                   SemIR::ErrorInst::InstId);
+  if (!cpp_interfaces.empty()) {
+    auto scope_id = GetCppClassScope(context.sem_ir(), type_inst_id);
+    if (!scope_id.has_value()) {
+      // The class isn't in the C++ of this file, which was diagnosed.
+      return error;
+    }
+    if (!HasSameCppDefinition(context.sem_ir(), scope_id, resolver.import_ir(),
+                              import_scope_id)) {
+      context.TODO(
+          SemIR::LocId::None,
+          "use of imported C++ class that has no definition or another "
+          "definition here");
+      return error;
+    }
+  }
+  for (const auto& [import_specific_interface, data] : cpp_interfaces) {
+    auto witness_id = LookupCppClassWitness(
+        context, type_inst_id,
+        GetLocalSpecificInterface(resolver, import_specific_interface, data));
+    if (witness_id == SemIR::ErrorInst::InstId) {
+      return error;
+    }
+    witnesses.push_back(witness_id);
+  }
+
   auto witnesses_block_id = SemIR::InstBlockId::None;
   if (inst.witnesses_block_id.has_value()) {
-    witnesses_block_id =
-        AddCanonicalWitnessesBlock(resolver.local_context(), witnesses);
+    witnesses_block_id = AddCanonicalWitnessesBlock(context, witnesses);
   }
 
   return ResolveResult::Deduplicated<SemIR::FacetValue>(

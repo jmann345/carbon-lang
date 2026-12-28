@@ -658,10 +658,11 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 
 // A type-based lookup can retry a failed value call with private objects.
 // Only class operands to which we added const have a distinct private form.
-static auto FindClangOperator(
-    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
-    llvm::ArrayRef<clang::Expr*> arg_exprs,
-    llvm::ArrayRef<clang::Expr*> private_args = {}) -> SemIR::InstId;
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              llvm::ArrayRef<clang::Expr*> private_args = {})
+    -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
@@ -946,10 +947,11 @@ static auto AddMixedOperatorCandidates(
   return borrowed_indices;
 }
 
-static auto FindClangOperator(
-    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
-    llvm::ArrayRef<clang::Expr*> arg_exprs,
-    llvm::ArrayRef<clang::Expr*> private_args) -> SemIR::InstId {
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              llvm::ArrayRef<clang::Expr*> private_args)
+    -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -975,8 +977,8 @@ static auto FindClangOperator(
     // Rank all eligible operators together. The mixed candidates occupy
     // the first slots and already passed the transfer check.
     arg_exprs = private_args;
-    sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
-                               arg_exprs);
+    sema.LookupOverloadedBinOp(candidate_set, op_kind,
+                               clang::UnresolvedSet<0>{}, arg_exprs);
     candidate_set.InjectNonDeducedTemplateCandidates(sema);
     for (auto& candidate : llvm::drop_begin(candidate_set, mixed.size())) {
       if (!candidate.Viable) {

@@ -22,13 +22,7 @@ base class Base {
 base class Derived {
   extend base: Base;
   fn Make() -> partial Self { return {.base = {.n = 4}}; }
-  // CHECK:STDERR:        ╭─┤ partial_as_value.carbon:[[@LINE+6]]:17
-  // CHECK:STDERR: ->     │   override fn F(self) -> i32 { return 1; }
-  // CHECK:STDERR:        ·                 ━━┳━
-  // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  override fn F(self) -> i32 { return 1; }
+  override fn F(unused self) -> i32 { return 1; }
 }
 
 fn Use(b: Base) -> i32 { return b.F(); }
@@ -100,26 +94,26 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CPassBase.Main() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc36_45.1.temp = alloca { ptr, i32 }, align 8, !dbg !72
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc36_45.1.temp), !dbg !72
-// CHECK:STDOUT:   call void @_CMake.Base.Main(ptr %.loc36_45.1.temp), !dbg !72
-// CHECK:STDOUT:   %.loc36_45.2.vptr = getelementptr inbounds nuw i8, ptr %.loc36_45.1.temp, i64 0, !dbg !72
-// CHECK:STDOUT:   store ptr @"_CBase.Main.$vtable", ptr %.loc36_45.2.vptr, align 8, !dbg !72
-// CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc36_45.1.temp), !dbg !73
+// CHECK:STDOUT:   %.loc30_45.1.temp = alloca { ptr, i32 }, align 8, !dbg !72
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_45.1.temp), !dbg !72
+// CHECK:STDOUT:   call void @_CMake.Base.Main(ptr %.loc30_45.1.temp), !dbg !72
+// CHECK:STDOUT:   %.loc30_45.2.vptr = getelementptr inbounds nuw i8, ptr %.loc30_45.1.temp, i64 0, !dbg !72
+// CHECK:STDOUT:   store ptr @"_CBase.Main.$vtable", ptr %.loc30_45.2.vptr, align 8, !dbg !72
+// CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc30_45.1.temp), !dbg !73
 // CHECK:STDOUT:   ret i32 %Use.call, !dbg !74
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CPassDerived.Main() #0 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc38_51.1.temp = alloca { { ptr, i32 } }, align 8, !dbg !78
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc38_51.1.temp), !dbg !78
-// CHECK:STDOUT:   call void @_CMake.Derived.Main(ptr %.loc38_51.1.temp), !dbg !78
-// CHECK:STDOUT:   %.loc38_51.2.base = getelementptr inbounds nuw i8, ptr %.loc38_51.1.temp, i64 0, !dbg !78
-// CHECK:STDOUT:   %.loc38_51.3.vptr = getelementptr inbounds nuw i8, ptr %.loc38_51.2.base, i64 0, !dbg !78
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc38_51.3.vptr, align 8, !dbg !78
-// CHECK:STDOUT:   %.loc38_51.7.base = getelementptr inbounds nuw i8, ptr %.loc38_51.1.temp, i64 0, !dbg !78
-// CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc38_51.7.base), !dbg !79
+// CHECK:STDOUT:   %.loc32_51.1.temp = alloca { { ptr, i32 } }, align 8, !dbg !78
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_51.1.temp), !dbg !78
+// CHECK:STDOUT:   call void @_CMake.Derived.Main(ptr %.loc32_51.1.temp), !dbg !78
+// CHECK:STDOUT:   %.loc32_51.2.base = getelementptr inbounds nuw i8, ptr %.loc32_51.1.temp, i64 0, !dbg !78
+// CHECK:STDOUT:   %.loc32_51.3.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 0, !dbg !78
+// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.3.vptr, align 8, !dbg !78
+// CHECK:STDOUT:   %.loc32_51.7.base = getelementptr inbounds nuw i8, ptr %.loc32_51.1.temp, i64 0, !dbg !78
+// CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc32_51.7.base), !dbg !79
 // CHECK:STDOUT:   ret i32 %Use.call, !dbg !80
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -168,25 +162,25 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT: !46 = !DILocation(line: 24, column: 38, scope: !43)
 // CHECK:STDOUT: !47 = !DILocation(line: 24, column: 47, scope: !43)
 // CHECK:STDOUT: !48 = !DILocation(line: 24, column: 31, scope: !43)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "F", linkageName: "_CF.Derived.Main", scope: null, file: !20, line: 31, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !55)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "F", linkageName: "_CF.Derived.Main", scope: null, file: !20, line: 25, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !55)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !23)
-// CHECK:STDOUT: !54 = !DILocation(line: 31, column: 32, scope: !49)
+// CHECK:STDOUT: !54 = !DILocation(line: 25, column: 39, scope: !49)
 // CHECK:STDOUT: !55 = !{!50}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:Base.Main:Derived.Main", scope: null, file: !20, line: 31, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !60)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:Base.Main:Derived.Main", scope: null, file: !20, line: 25, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !60)
 // CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !23)
-// CHECK:STDOUT: !59 = !DILocation(line: 31, column: 3, scope: !56)
+// CHECK:STDOUT: !59 = !DILocation(line: 25, column: 3, scope: !56)
 // CHECK:STDOUT: !60 = !{!57}
-// CHECK:STDOUT: !61 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !20, line: 34, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !68)
+// CHECK:STDOUT: !61 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !20, line: 28, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !68)
 // CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !23)
-// CHECK:STDOUT: !66 = !DILocation(line: 34, column: 33, scope: !61)
-// CHECK:STDOUT: !67 = !DILocation(line: 34, column: 26, scope: !61)
+// CHECK:STDOUT: !66 = !DILocation(line: 28, column: 33, scope: !61)
+// CHECK:STDOUT: !67 = !DILocation(line: 28, column: 26, scope: !61)
 // CHECK:STDOUT: !68 = !{!62}
-// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "PassBase", linkageName: "_CPassBase.Main", scope: null, file: !20, line: 36, type: !29, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !72 = !DILocation(line: 36, column: 35, scope: !69)
-// CHECK:STDOUT: !73 = !DILocation(line: 36, column: 31, scope: !69)
-// CHECK:STDOUT: !74 = !DILocation(line: 36, column: 24, scope: !69)
-// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "PassDerived", linkageName: "_CPassDerived.Main", scope: null, file: !20, line: 38, type: !29, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !78 = !DILocation(line: 38, column: 38, scope: !75)
-// CHECK:STDOUT: !79 = !DILocation(line: 38, column: 34, scope: !75)
-// CHECK:STDOUT: !80 = !DILocation(line: 38, column: 27, scope: !75)
+// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "PassBase", linkageName: "_CPassBase.Main", scope: null, file: !20, line: 30, type: !29, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !72 = !DILocation(line: 30, column: 35, scope: !69)
+// CHECK:STDOUT: !73 = !DILocation(line: 30, column: 31, scope: !69)
+// CHECK:STDOUT: !74 = !DILocation(line: 30, column: 24, scope: !69)
+// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "PassDerived", linkageName: "_CPassDerived.Main", scope: null, file: !20, line: 32, type: !29, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !78 = !DILocation(line: 32, column: 38, scope: !75)
+// CHECK:STDOUT: !79 = !DILocation(line: 32, column: 34, scope: !75)
+// CHECK:STDOUT: !80 = !DILocation(line: 32, column: 27, scope: !75)
 // CHECK:STDOUT:

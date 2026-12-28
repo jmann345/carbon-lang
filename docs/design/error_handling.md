@@ -670,7 +670,8 @@ ReturnT __carbon_thunk__f(Args... args) {
 ```
 
 If an exception reaches the fence, the program prints a diagnostic identifying
-the boundary and terminates by way of `std::terminate`. This is a **defined,
+the boundary and terminates by way of `std::terminate`. Objects that Carbon passed
+by value are destroyed before that. This is a **defined,
 documented** behavior — the language-boundary analog of an exception escaping
 a `noexcept` C++ function — and replaces the undefined behavior of unwinding
 through frames with no unwind support. Termination is not an error-handling

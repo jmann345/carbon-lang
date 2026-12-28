@@ -1031,6 +1031,27 @@ that returns `false` can first modify a referenced object. The new value can
 be one whose case has already been tried. The toolchain is conservative
 about such guards and about expression patterns that can run user code.
 
+In this example the first case sees `true`. The guard changes `b` to `false`
+and rejects the second arm. The final case now sees `false`, so no arm
+runs. The toolchain reports
+``missing `return` at end of function with declared return type``.
+
+```carbon
+fn Reject(ref b: bool) -> bool {
+  b = false;
+  return false;
+}
+
+fn Test() -> i32 {
+  var b: bool = true;
+  match (b) {
+    case false => { return 1; }
+    case ref r: bool if (Reject(ref r)) => { return 2; }
+    case true => { return 3; }
+  }
+}
+```
+
 An alternative pattern nested in a tuple pattern is read as an expression:
 
 ```carbon

@@ -15,21 +15,23 @@ struct VtableFields {
   // The class this is the vtable for.
   ClassId class_id;
 
-  // A block containing all the virtual functions in this class and
-  // non-overriden functions in base classes, forming the complete vtable for
-  // the class.
+  // One instruction per physical function slot. A Carbon virtual introduced
+  // on a C++ vtable has a C++ slot followed by a Carbon slot. Only the slot
+  // of the current implementation holds a function here. The other slot,
+  // destructor entries and unused slots contain InstId::None.
   InstBlockId virtual_functions_id;
 
-  // Optional parallel block for overridden virtuals on native tables.
-  // Each occupied entry is the original slot signature in this class's
-  // specific. Slots still using their own declaration contain InstId::None.
+  // Optional parallel block of original Carbon signatures in this class's
+  // specific. Unlike the SpecificId on a ThunkInfo, these instructions
+  // are specialized again when a derived class inherits a slot.
+  // A native slot records its first declaration when overridden.
+  // On a C++ table each pair records its introducer at the Carbon slot,
+  // even if the C++ slot is active. All other slots contain InstId::None.
   InstBlockId carbon_introducers_id = InstBlockId::None;
 
-  // Specifies that this vtable uses Carbon's native vtable layout, rather than
-  // an Itanium-compatible vtable layout for C++ interop.
-  // TODO: This might change to an enum representing more diverse vtable layouts
-  // (eg: Carbon type with a C++ vtable distinct from a C++ type with a C++
-  // vtable, maybe other language interop, etc)
+  // The first dynamic class determines the layout. Carbon roots use relative
+  // entries. A C++ root uses an Itanium vtable emitted by Clang. A virtual
+  // introduced by C++ always has a single slot.
   bool carbon_native_vtable = true;
 };
 
@@ -37,6 +39,9 @@ struct Vtable : public VtableFields, public Printable<Vtable> {
   auto Print(llvm::raw_ostream& out) const -> void {
     out << "{class: " << class_id << ", {";
     virtual_functions_id.Print(out);
+    if (carbon_introducers_id.has_value()) {
+      out << "}, {introducers: " << carbon_introducers_id;
+    }
     out << "}}";
   }
 };

@@ -6,6 +6,7 @@
 
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/control_flow.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/generic_region_stack.h"
 #include "toolchain/check/inst.h"
@@ -823,10 +824,7 @@ auto Internal::EndPerformDelayedAction(Context& context,
     auto depth = context.scope_stack().ambient_cleanup_scope_depth();
     if (auto* records = context.delayed_action_cleanups();
         records && action_id.has_value()) {
-      auto cleanups = context.scope_stack().GetCleanupsSince(depth);
-      records->Update(action_id, cleanups.empty()
-                                     ? SemIR::InstBlockId::Empty
-                                     : context.inst_blocks().Add(cleanups));
+      records->Update(action_id, SaveDelayedActionCleanups(context, depth));
     }
     context.scope_stack().DiscardCleanupsSince(depth);
     context.scope_stack().Pop();

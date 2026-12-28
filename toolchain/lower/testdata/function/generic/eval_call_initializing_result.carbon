@@ -64,8 +64,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc27_23.2.temp, ptr align 1 @Three.val.loc27_23.4, i64 0, i1 false), !dbg !25
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_21.2.temp), !dbg !28
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc28_21.2.temp, ptr align 1 @Five.val.loc28_21.4, i64 0, i1 false), !dbg !28
-// CHECK:STDOUT:   %Second.call.loc29_22 = call i32 @_CSecond.Main.12e0a643423cca86(ptr @Three.val.loc27_23.4), !dbg !32
-// CHECK:STDOUT:   %Second.call.loc29_37 = call i32 @_CSecond.Main.f24dffa1bb999f1e(ptr @Five.val.loc28_21.4), !dbg !36
+// CHECK:STDOUT:   %Second.call.loc29_22 = call i32 @_CSecond.Main.9c0aee1141d0751d(ptr @Three.val.loc27_23.4), !dbg !32
+// CHECK:STDOUT:   %Second.call.loc29_37 = call i32 @_CSecond.Main.8f88dbe063c90e1d(ptr @Five.val.loc28_21.4), !dbg !36
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Second.call.loc29_22, %Second.call.loc29_37, !dbg !32
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !37
 // CHECK:STDOUT: }
@@ -77,7 +77,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.12e0a643423cca86(ptr %x) #0 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.9c0aee1141d0751d(ptr %x) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc24_67.1.temp = alloca { i32, i32 }, align 4, !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_67.1.temp), !dbg !43
@@ -88,7 +88,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.f24dffa1bb999f1e(ptr %x) #0 !dbg !46 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.8f88dbe063c90e1d(ptr %x) #0 !dbg !46 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc24_67.1.temp = alloca { i32, i32 }, align 4, !dbg !51
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc24_67.1.temp), !dbg !51
@@ -132,12 +132,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
 // CHECK:STDOUT: !36 = !DILocation(line: 29, column: 26, scope: !22)
 // CHECK:STDOUT: !37 = !DILocation(line: 29, column: 3, scope: !22)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.12e0a643423cca86", scope: null, file: !4, line: 24, type: !34, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !45)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.9c0aee1141d0751d", scope: null, file: !4, line: 24, type: !34, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !45)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !7)
 // CHECK:STDOUT: !43 = !DILocation(line: 24, column: 54, scope: !38)
 // CHECK:STDOUT: !44 = !DILocation(line: 24, column: 47, scope: !38)
 // CHECK:STDOUT: !45 = !{!39}
-// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.f24dffa1bb999f1e", scope: null, file: !4, line: 24, type: !34, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !53)
+// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.8f88dbe063c90e1d", scope: null, file: !4, line: 24, type: !34, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !53)
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 1, scope: !46, type: !7)
 // CHECK:STDOUT: !51 = !DILocation(line: 24, column: 54, scope: !46)
 // CHECK:STDOUT: !52 = !DILocation(line: 24, column: 47, scope: !46)

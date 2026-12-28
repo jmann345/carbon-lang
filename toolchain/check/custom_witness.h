@@ -101,6 +101,13 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
 auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool;
 
+// Whether the special members of a plain adapter of an imported C++ class
+// may delegate to that class alone. Both types must be complete and concrete.
+// A successful answer depends on the absence of a Copy impl for the adapter.
+auto CanDelegateAdapterToCpp(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId adapter_id, SemIR::TypeId adapted_id)
+    -> bool;
+
 // Returns true if copying the bytes of an object of the given concrete,
 // complete type copies the object, and destroying the object does nothing: the
 // type is trivially copyable as defined in docs/design/unions.md, "Trivially

@@ -2258,12 +2258,19 @@ C++ cannot name what is in a `choice`, nor the object that an adapter has. It
 sees a class with one private member that covers the whole object, and copies,
 passes and stores an object of it by its bytes.
 
-There is an exception, which is a defect of the toolchain. C++ takes an adapter
-for an empty class if its object cannot be copied by its bytes, because it or a
-part of it has a destructor or a copy operation. C++ then neither copies nor
-destroys the object, and can place a member over it. If that destructor or copy
-operation is an `impl` for a tuple, struct or array type itself, or an `impl` in
-Carbon for a C++ class, C++ copies the bytes, but does not use the `impl`.
+For a plain `adapt` of a C++ class such as `std::string`, the private member
+can instead be an object of that class. C++ then constructs, copies, assigns
+and destroys the member as usual. This applies to a non-generic final adapter
+of a complete, nontrivially copyable C++ class with the same size and alignment.
+The class must allow default construction, copy construction and assignment
+from a const object, and destruction. The adapter must have no `Core.Copy`
+implementation, and neither type can have a Carbon destructor with work to do.
+
+There is still a defect for other adapters whose objects cannot be copied by
+their bytes. C++ takes such an adapter for an empty class. It then neither
+copies nor destroys the object, and can place a member over it. For an object
+copied as bytes, C++ ignores an `impl` of destruction or copy for a tuple,
+struct or array type itself, or an `impl` in Carbon for a C++ class.
 
 These rules are fork decisions [F-050](/fork/decision-log.md) and
 [F-057](/fork/decision-log.md).

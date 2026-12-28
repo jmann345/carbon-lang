@@ -1008,6 +1008,30 @@ static auto LookupBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
              : BaseDestroyImpl::Own;
 }
 
+// A concrete query whose missing result determines generated code must
+// be repeated if a later impl could change that result.
+static auto RecordMissingImpl(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id,
+                              SemIR::InterfaceId interface_id) -> void {
+  SemIR::LookupImplWitness query = {
+      .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+      .query_self_inst_id = context.types().GetTypeInstId(type_id),
+      .query_specific_interface_id = context.specific_interfaces().Add(
+          {.interface_id = interface_id,
+           .specific_id = SemIR::SpecificId::None})};
+  auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+  if (llvm::none_of(poisoned, [&](const auto& poison) {
+        return !poison.witness_id.has_value() &&
+               poison.query.query_self_inst_id == query.query_self_inst_id &&
+               poison.query.query_specific_interface_id ==
+                   query.query_specific_interface_id;
+      })) {
+    poisoned.push_back({.loc_id = loc_id,
+                        .query = query,
+                        .witness_id = SemIR::ConstantId::None});
+  }
+}
+
 // Returns whether the base class `base_type_id` has a `Core.DestroyImpl` of its
 // own for this specific: an impl that impl lookup finds for it and that isn't
 // the prelude's. When a concrete query finds no impl at all, as for an abstract
@@ -1028,23 +1052,7 @@ static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
       LookupBaseDestroyImpl(context, loc_id, destroy_impl_id, base_type_id);
   if (found == BaseDestroyImpl::None &&
       context.types().GetConstantId(base_type_id).is_concrete()) {
-    SemIR::LookupImplWitness query = {
-        .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-        .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
-        .query_specific_interface_id = context.specific_interfaces().Add(
-            {.interface_id = destroy_impl_id,
-             .specific_id = SemIR::SpecificId::None})};
-    auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
-    if (llvm::none_of(poisoned, [&](const auto& poison) {
-          return !poison.witness_id.has_value() &&
-                 poison.query.query_self_inst_id == query.query_self_inst_id &&
-                 poison.query.query_specific_interface_id ==
-                     query.query_specific_interface_id;
-        })) {
-      poisoned.push_back({.loc_id = loc_id,
-                          .query = query,
-                          .witness_id = SemIR::ConstantId::None});
-    }
+    RecordMissingImpl(context, loc_id, base_type_id, destroy_impl_id);
   }
   return found == BaseDestroyImpl::Own;
 }
@@ -1176,6 +1184,35 @@ static auto IsDestroyedByImpl(Context& context, SemIR::LocId loc_id,
   return format != DestroyFormat::NonTrivial ||
          witness_context->IsDestroyOpNoOp(context, loc_id, type_inst_id) !=
              true;
+}
+
+auto CanDelegateAdapterToCpp(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId adapter_id, SemIR::TypeId adapted_id)
+    -> bool {
+  auto adapter = context.types().GetAs<SemIR::ClassType>(adapter_id);
+  auto adapted = context.types().GetAs<SemIR::ClassType>(adapted_id);
+  if (IsDestroyedByImpl(context, loc_id, adapter) ||
+      IsDestroyedByImpl(context, loc_id, adapted)) {
+    return false;
+  }
+
+  // A plain adapter doesn't inherit the C++ constructor. Any Copy impl it
+  // selects needs a Carbon call. Do not export an implicit C++ copy in
+  // that case. An error also counts as a result here.
+  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!copy_id.has_value()) {
+    return false;
+  }
+  auto copy = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(adapter_id),
+      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (copy.has_value()) {
+    return false;
+  }
+  RecordMissingImpl(context, loc_id, adapter_id, copy_id);
+  return true;
 }
 
 // Returns whether `self_const_id` in `sem_ir` is a struct type, when

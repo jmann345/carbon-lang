@@ -1025,6 +1025,15 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Why bytes, also if the adapted type has a C++ type: a member of that type
     takes operations away from the adapter that it has today, such as the
     default constructor if a C++ class has none.
+-   For a final, non-generic plain adapter directly holding a nontrivially
+    copyable C++ class, a private member of the adapted type lets C++ copy
+    and destroy the object. It must have the same layout and public, usable
+    default construction, copy construction and assignment from a const
+    object, and destruction. The adapter must have no `Core.Copy` impl and
+    neither type may need Carbon destructor work. A later `Core.Copy` impl
+    that changes this decision is an error. See
+    `interop/cpp_adapter_of_cpp_string` and
+    `interop/cpp_adapter_cpp_owned_lifetime`.
 -   A union has such a member too if it has tail padding, so that C++ places
     nothing there (F-050). It is public, so that a union without private fields
     stays an aggregate.
@@ -1036,11 +1045,10 @@ deliberations are archived in git history at commit `cb7821735`.
     still appear after C++ completes the class, so two files could disagree
     on the calling convention.
 -   Not covered, in this order:
-    1.  Adapters of types that only C++ copies and destroys, such as
-        `std::string`: a member of the adapted type, after PR 231
-        (`interop/cpp_adapter_of_cpp_string`).
+    1.  Other adapters of types that only C++ copies and destroys.
     2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
-        (`interop/cpp_copies_class_with_own_copy`).
+        (`interop/cpp_copies_class_with_own_copy`), and the by-value calling
+        convention for it (`interop/cpp_gets_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
         `cpp_adapter_of_destructible_abstract_base`,
         `cpp_adapter_with_own_copy`, `cpp_adapter_of_tuple_with_destructor`,

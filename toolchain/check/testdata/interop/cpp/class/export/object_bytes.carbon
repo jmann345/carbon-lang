@@ -70,6 +70,8 @@ class OwnCopy {
 }
 class OfOwnDestroy { adapt OwnDestroy; }
 class OfOwnCopy { adapt (OwnCopy, i32); }
+
+// Clang copies this class by copying the adapted C++ member.
 class OfCppCopy { adapt Cpp.CppCopy; }
 
 inline Cpp '''c++
@@ -126,7 +128,8 @@ static_assert(__is_empty(Carbon::OwnDestroy));
 static_assert(__is_empty(Carbon::OwnCopy));
 static_assert(__is_empty(Carbon::OfOwnDestroy));
 static_assert(__is_empty(Carbon::OfOwnCopy));
-static_assert(__is_empty(Carbon::OfCppCopy));
+static_assert(!__is_empty(Carbon::OfCppCopy));
+static_assert(!__is_trivially_copyable(Carbon::OfCppCopy));
 ''';
 
 // --- import.carbon

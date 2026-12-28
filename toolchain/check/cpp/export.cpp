@@ -1006,6 +1006,76 @@ auto ExportAllFieldsToCpp(Context& context,
   }
 }
 
+// A plain adapter directly containing an imported C++ object can let
+// Clang copy and destroy a member of that type. Keep the byte representation
+// for trivial records. Do not introduce a member that would delete a usable
+// default constructor, copy constructor or copy assignment operator.
+static auto TryExportAdaptedCppObject(Context& context, SemIR::TypeId type_id,
+                                      clang::CXXRecordDecl* class_decl)
+    -> void {
+  auto adapter = context.types().GetAs<SemIR::ClassType>(type_id);
+  const auto& info = context.classes().Get(adapter.class_id);
+  auto adapt = context.insts().TryGetAsIfValid<SemIR::AdaptDecl>(info.adapt_id);
+  if (!adapt || adapt->is_extending.ToBool() ||
+      adapter.specific_id.has_value() || info.generic_id.has_value() ||
+      info.inheritance_kind != SemIR::Class::InheritanceKind::Final) {
+    return;
+  }
+  auto adapted_id = info.GetAdaptedType(context.sem_ir(), adapter.specific_id);
+  auto* decl = GetImportedCppRecordDecl(context, adapted_id);
+  auto* record = decl ? decl->getDefinition() : nullptr;
+  if (!record || &record->getASTContext() != &context.ast_context() ||
+      !record->isCompleteDefinition() || record->isInvalidDecl() ||
+      record->isDependentContext() || record->isUnion() ||
+      record->isAbstract() || record->hasFlexibleArrayMember() ||
+      record->isTriviallyCopyable()) {
+    return;
+  }
+
+  auto& ast = context.ast_context();
+  auto member_type = ast.getCanonicalTagType(record);
+  auto layout = context.types().GetCompleteTypeInfo(type_id).object_layout;
+  if (!layout.has_value() ||
+      ast.getTypeSizeInChars(member_type).getQuantity() != layout.size.bytes() ||
+      ast.getTypeAlignInChars(member_type).getQuantity() !=
+          layout.alignment.bytes()) {
+    return;
+  }
+
+  auto& sema = context.clang_sema();
+  auto usable = [](const clang::CXXMethodDecl* method) {
+    return method && !method->isInvalidDecl() && !method->isDeleted() &&
+           method->getAccess() == clang::AS_public;
+  };
+  if (!usable(sema.LookupDestructor(record)) ||
+      !usable(sema.LookupDefaultConstructor(record)) ||
+      !usable(sema.LookupCopyingConstructor(record, clang::Qualifiers::Const)) ||
+      !usable(sema.LookupCopyingAssignment(record, clang::Qualifiers::Const,
+                                           /*RValueThis=*/false,
+                                           /*ThisQuals=*/0))) {
+    return;
+  }
+  context.inst_block_stack().Push();
+  bool delegate = CanDelegateAdapterToCpp(
+      context, SemIR::LocId(info.first_decl_id()), type_id, adapted_id);
+  context.inst_block_stack().PopAndDiscard();
+  if (!delegate) {
+    return;
+  }
+
+  // As for the private byte array, no Carbon field corresponds to this
+  // member. The layout source places it at offset zero. It must not be
+  // mutable: copying a const adapter copies a const C++ object.
+  auto loc = class_decl->getLocation();
+  auto* name =
+      sema.getPreprocessor().getIdentifierInfo("<adapted C++ object>");
+  auto* field = clang::FieldDecl::Create(
+      ast, class_decl, loc, loc, name, member_type, /*TInfo=*/nullptr,
+      /*BW=*/nullptr, /*Mutable=*/false, clang::ICIS_NoInit);
+  field->setAccess(clang::AS_private);
+  class_decl->addHiddenDecl(field);
+}
+
 auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
                             clang::CXXRecordDecl* class_decl) -> void {
   auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
@@ -1026,14 +1096,12 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
           get_size(context.types().GetTypeIdForTypeInstId(field.type_inst_id)));
     }
   } else if (class_info.adapt_id.has_value()) {
-    // TODO: Export the object of the other adapters, once C++ copies and
-    // destroys a Carbon object as Carbon does. Until then, C++ takes them for
-    // empty classes.
     context.inst_block_stack().Push();
     bool is_trivially_copyable = IsTriviallyCopyable(
         context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
     context.inst_block_stack().PopAndDiscard();
     if (!is_trivially_copyable) {
+      TryExportAdaptedCppObject(context, class_type_id, class_decl);
       return;
     }
   } else if (!class_info.is_choice) {

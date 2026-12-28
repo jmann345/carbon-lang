@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ takes an adapter of a class with a C++ copy constructor for an empty class, so copying it copies nothing
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   41

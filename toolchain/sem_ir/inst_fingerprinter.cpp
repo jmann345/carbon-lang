@@ -483,7 +483,7 @@ struct Worklist {
     // declaration. Fingerprint the scope and its privacy in the same file.
     const auto& cls = sem_ir->classes().Get(class_id);
     if (auto original =
-            sem_ir->name_scopes().GetImportedTypeDecl(cls.first_owning_decl_id);
+            sem_ir->name_scopes().GetImportedDecl(cls.first_owning_decl_id);
         original && original->entity->parent_scope_id.has_value()) {
       llvm::SaveAndRestore in_file(sem_ir, original->file);
       AddClassEntity(*original->entity);

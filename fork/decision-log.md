@@ -1307,3 +1307,15 @@ deliberations are archived in git history at commit `cb7821735`.
     struct, is still rejected with the semantics TODO, since the choice would
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
+
+### F-077: An exact impl takes priority on a `const` receiver (2026-12-28)
+
+-   [Values](/docs/design/values.md) makes the methods of `T` available
+    on `const T`. It does not say what to do when both types implement the
+    same interface. Keep an impl found for `const T`, as before. If lookup
+    fails for a concrete receiver and concrete interface arguments, a
+    compound instance member can use a declared Carbon impl for `T`.
+    Binding the method still checks the original receiver.
+-   C++ overload resolution uses the qualified operands. A synthesized
+    witness for a different receiver cannot supply the method.
+-   Prune when upstream specifies how these impls compete.

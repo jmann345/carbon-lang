@@ -5,7 +5,10 @@
 library "store";
 
 import Cpp inline '''c++
+#ifndef COUNTER_H_
+#define COUNTER_H_
 struct Counter { int value; };
+#endif
 ''';
 
 fn CountTo[T: type](unused of: T) -> i32 {

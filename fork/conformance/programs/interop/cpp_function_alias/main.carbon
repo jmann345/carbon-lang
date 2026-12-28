@@ -12,8 +12,8 @@
 //   2
 //
 // A C++ function that is an alias of another one is called by its own name, as
-// C++ calls it: `replacement.carbon` defines `Weak` again, which replaces the
-// weak alias but not the function that it stands for. The functions are
+// C++ calls it: `replacement.carbon` defines the symbol `Weak`, which replaces
+// the weak alias but not the function that it stands for. The functions are
 // `noexcept`, so Carbon calls them directly.
 
 import Core library "io";

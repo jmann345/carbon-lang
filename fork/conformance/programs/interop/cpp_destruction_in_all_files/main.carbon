@@ -28,7 +28,7 @@ import Cpp inline '''c++
 #include <type_traits>
 // One digit for each class, 1 if C++ has to destroy its objects.
 template <typename... Classes>
-constexpr int NeedDestruction() {
+constexpr int NeedDestructionInMain() {
   int digits = 0;
   ((digits = digits * 10 + !std::is_trivially_destructible_v<Classes>), ...);
   return digits;
@@ -40,7 +40,7 @@ int AskInLibrary();
 int AskInOther();
 int AskWithLibrary();
 int AskInMain() {
-  constexpr int answer = NeedDestruction<
+  constexpr int answer = NeedDestructionInMain<
       Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
       Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
       Carbon::HasBox>();

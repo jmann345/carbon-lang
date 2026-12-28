@@ -104,8 +104,8 @@ class ForwardDeclared {
 
 library "[[@TEST_NAME]]";
 
-// Classes in different functions can have the same mangled name, so their
-// vtables are internal.
+// Each file that uses the vtable of a class in a function has its own, so they
+// are internal.
 fn InFunction() {
   base class Local {
     virtual fn F(unused self) {}

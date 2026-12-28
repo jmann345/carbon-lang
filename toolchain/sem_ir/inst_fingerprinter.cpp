@@ -519,8 +519,9 @@ struct Worklist {
 
   // Adds what identifies an entity that has no parent scope, because it is
   // declared in a function or is a function without a name. This has to be the
-  // file that has the first declaration, `decl_id`.
-  auto AddLocalEntity(InstId decl_id) -> void {
+  // file that has the first declaration of the entity.
+  auto AddLocalEntity(const EntityWithParamsBase& entity) -> void {
+    auto decl_id = entity.first_decl_id();
     if (sem_ir->insts().GetImportSource(decl_id).has_value()) {
       // This is a C++ class in a function. `Add(ClassId)` adds its Clang
       // mangled name, which identifies it.
@@ -540,17 +541,22 @@ struct Worklist {
       AddString(sem_ir->filename());
       AddInteger(decl_id.index);
     }
-    if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
-      const auto& function = sem_ir->functions().Get(location->function_id);
-      Add(function.first_decl_id());
-      // The members of an `overload fn` set have the same name.
-      AddInteger(function.overload_index);
-      AddInteger(location->index);
-      return;
+    // The function that declares the entity identifies it together with its
+    // name. A function without a name doesn't rely on that, because not every
+    // function has a fingerprint of its own: see the TODOs in this file.
+    if (entity.name_id.has_value()) {
+      if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
+        const auto& function = sem_ir->functions().Get(location->function_id);
+        Add(function.first_decl_id());
+        // The members of an `overload fn` set have the same name.
+        AddInteger(function.overload_index);
+        AddInteger(location->index);
+        return;
+      }
+      // The block that has the declaration is not a part of a function's body.
+      // That is so in unreachable code, in the operand of `typeof` and in a
+      // pack expansion.
     }
-    // The block that has the declaration is not a part of a function's body.
-    // That is so for an unnamed function outside of functions, in the operand
-    // of `typeof` or in a pack expansion, and for entities in unreachable code.
     // Add the number of the declaration in the file.
     // TODO: Find a more stable way to assign fingerprints to these.
     AddPackage(NameScopeId::Package);
@@ -568,7 +574,7 @@ struct Worklist {
     llvm::SaveAndRestore in_file(sem_ir, original ? original->file : sem_ir);
     Add(declared.name_id);
     if (!declared.parent_scope_id.has_value()) {
-      AddLocalEntity(declared.first_decl_id());
+      AddLocalEntity(declared);
       return;
     }
     AddEntityParent(declared.name_id, declared.parent_scope_id,

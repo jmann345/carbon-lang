@@ -83,6 +83,21 @@ programs = [
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
 ]
 
+[operand-conversions]
+what = "An operand keeps a reference until the whole list is checked, so a later operand can change the value that an earlier one copies"
+where = "check/param_and_arg_refs_stack.h ApplyComma, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep"
+needs = []
+programs = [
+    "interop/cpp_int_argument_before_write.carbon",
+    "interop/cpp_method_int_argument_before_write.carbon",
+    "types/array_element_before_write.carbon",
+    "types/nested_tuple_elements_before_write.carbon",
+    "types/nested_var_arguments_before_write.carbon",
+    "types/struct_field_before_write.carbon",
+    "types/tuple_element_before_write.carbon",
+    "types/var_argument_before_write.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"

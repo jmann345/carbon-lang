@@ -572,14 +572,15 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
-// Returns whether a confirmed `observe` declaration is in scope, so that
-// lookup can use it.
+// Returns whether `observe_id` was confirmed and the scope it is in is active.
 static auto IsConfirmedObserveInScope(Context& context,
                                       SemIR::ObserveId observe_id) -> bool {
   auto result = context.confirmed_observes().Lookup(observe_id);
   return result && context.scope_stack().IsActive(result.value());
 }
 
+// Returns whether a confirmed `observe` declaration is in scope, so that
+// lookup can use it.
 static auto HasConfirmedObserveInScope(Context& context) -> bool {
   return llvm::any_of(context.observe_stack().PeekAllValues(),
                       [&](SemIR::ObserveId observe_id) {

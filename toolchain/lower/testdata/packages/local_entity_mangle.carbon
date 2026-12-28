@@ -102,8 +102,8 @@ fn Use() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CV.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @Local.val.216.loc16_29.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT: @Local.val.60d.loc33_31.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:

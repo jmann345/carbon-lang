@@ -570,9 +570,9 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CLocal:enclosed.999a7e14bc330cae.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF.Local:enclosed.9996e1e87ee0496f" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CG.Local:enclosed.83e7760804bbea44" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360" to i64), i64 ptrtoint (ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.999a7e14bc330cae.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF.Local:enclosed.9996e1e87ee0496f" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CG.Local:enclosed.83e7760804bbea44" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360" to i64), i64 ptrtoint (ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" to i64)) to i32)]
 // CHECK:STDOUT: @Local.val.807.loc10_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable" }
 // CHECK:STDOUT: @Local.val.d53.loc17_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" }
 // CHECK:STDOUT: @Local.val.18b.loc26_3.1 = internal constant { ptr } { ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" }
@@ -645,8 +645,6 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable", { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 2, 1 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 2, 1 }
 // CHECK:STDOUT:

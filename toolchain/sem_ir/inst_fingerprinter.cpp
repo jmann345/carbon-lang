@@ -51,6 +51,8 @@ class LocalEntities {
   // file with this declaration. Returns `nullopt` if no body of a function has
   // it, which is so in unreachable code too, and in a function that is still
   // being checked.
+  // TODO: So a fingerprint that is taken while the function is checked, such as
+  // one for a symbol that C++ uses, differs from the one in lowering.
   auto Find(const File& file, InstId decl_id) -> std::optional<Location> {
     if (indexed_files_.Insert(file.check_ir_id()).is_inserted()) {
       for (auto [function_id, _] : file.functions().enumerate()) {
@@ -525,9 +527,13 @@ struct Worklist {
       return;
     }
     if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
-      // Only this implementation file can use the entity, and another one of
-      // the library can have a function with the same name. An implementation
-      // file has no name but that of the file.
+      // Only this implementation file can use the entity, and another one can
+      // have a function with the same name, which is private without saying so.
+      // An implementation file has no name but that of the file.
+      // TODO: Two implementation files of a library can have the same file
+      // name, if they are compiled from different directories.
+      AddPackage(NameScopeId::Package);
+      AddLibrary(sem_ir);
       AddString("<impl file>");
       AddString(sem_ir->filename());
     }

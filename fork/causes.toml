@@ -186,7 +186,7 @@ programs = [
 [choices-own-payloads]
 what = "A choice is built from a copy of its payload, and a generic choice from its bytes, so a class without a copy and any class in a generic choice are rejected"
 where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
-needs = ["temporary-cleanup"]
+needs = []
 programs = [
     "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",

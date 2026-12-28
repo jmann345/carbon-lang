@@ -665,16 +665,15 @@ struct OperatorValueArgs {
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs,
-                              OperatorValueArgs values = {})
-    -> SemIR::InstId;
+                              OperatorValueArgs values = {}) -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
   llvm::SmallVector<CppOperatorOperand, 2> operands;
   for (SemIR::TypeId arg_type_id : arg_type_ids) {
-    operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::Value});
+    operands.push_back(
+        {.type_id = arg_type_id, .category = CppOperandCategory::Value});
   }
   return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
                                                     operands);
@@ -746,7 +745,8 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
         // Non-class prvalues can't be const-qualified in C++.
         if (cpp_type->isRecordType() && !cpp_type.isConstQualified()) {
           if (op.interface_name != CoreIdentifier::AssignWith) {
-            private_exprs[i].emplace(clang::SourceLocation(), cpp_type, value_kind);
+            private_exprs[i].emplace(clang::SourceLocation(), cpp_type,
+                                     value_kind);
             can_transfer = true;
           }
           cpp_type = context.ast_context().getConstType(cpp_type);
@@ -755,9 +755,10 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
       case CppOperandCategory::AsMappedPRValue:
         break;
     }
-    arg_exprs.push_back(
-        &operand_exprs[i].emplace(clang::SourceLocation(), cpp_type, value_kind));
-    private_args.push_back(private_exprs[i] ? &*private_exprs[i] : arg_exprs.back());
+    arg_exprs.push_back(&operand_exprs[i].emplace(clang::SourceLocation(),
+                                                  cpp_type, value_kind));
+    private_args.push_back(private_exprs[i] ? &*private_exprs[i]
+                                            : arg_exprs.back());
   }
   OperatorValueArgs values;
   if (can_transfer) {
@@ -850,7 +851,8 @@ static auto CanTransferOperatorValue(
   }
   if (conversion.isStandard()) {
     const auto& binding = conversion.Standard;
-    return !binding.ReferenceBinding || binding.getToType(2).isConstQualified() ||
+    return !binding.ReferenceBinding ||
+           binding.getToType(2).isConstQualified() ||
            (!binding.IsLvalueReference &&
             !binding.BindsImplicitObjectArgumentWithoutRefQualifier);
   }
@@ -858,7 +860,8 @@ static auto CanTransferOperatorValue(
     return false;
   }
   const auto& user = conversion.UserDefined;
-  if (auto* fn = dyn_cast_or_null<clang::CXXConversionDecl>(user.ConversionFunction)) {
+  if (auto* fn =
+          dyn_cast_or_null<clang::CXXConversionDecl>(user.ConversionFunction)) {
     auto object = fn->getFunctionObjectParameterReferenceType();
     return !object->isReferenceType() ||
            object.getNonReferenceType().isConstQualified();
@@ -871,8 +874,7 @@ static auto CanTransferOperatorValue(
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs,
-                              OperatorValueArgs values)
-    -> SemIR::InstId {
+                              OperatorValueArgs values) -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -902,8 +904,8 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
         if (!CanTransferOperatorValue(conversion)) {
           candidate.Viable = false;
           candidate.FailureKind = clang::ovl_fail_bad_conversion;
-          conversion.setBad(clang::BadConversionSequence::no_conversion,
-                            arg, arg_exprs[i]->getType());
+          conversion.setBad(clang::BadConversionSequence::no_conversion, arg,
+                            arg_exprs[i]->getType());
           break;
         }
       }

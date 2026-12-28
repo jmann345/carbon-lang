@@ -411,8 +411,7 @@ static auto BuildCppBinaryOperatorWitness(
   auto fn_id = LookupCppOperatorRequiringCompleteOperands(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
       {{.type_id = self_type_id, .category = self_category},
-       {.type_id = arg_type_id,
-        .category = CppOperandCategory::Value}});
+       {.type_id = arg_type_id, .category = CppOperandCategory::Value}});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }

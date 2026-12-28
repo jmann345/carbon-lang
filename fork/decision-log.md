@@ -368,9 +368,9 @@ deliberations are archived in git history at commit `cb7821735`.
     class, struct or union imported from C++ through the operator that C++
     selects for a non-const lvalue object (`CppOperandCategory::NonConstLValue`,
     `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand follows
-    the value rule below. Any other `Self` keeps the prvalue object. A non-member
-    that takes the class by `&` is viable, a member declared `&&` is not, and
-    the object of a non-const member is passed by reference.
+    the value rule below. Any other `Self` keeps the prvalue object. A
+    non-member that takes the class by `&` is viable, a member declared `&&` is
+    not, and the object of a non-const member is passed by reference.
 -   Upstream models the object as a prvalue (type-based `LookupCppOperator`;
     upstream `trunk` `eb019713b`,
     `toolchain/check/cpp/impl_lookup.cpp:302-345`). The object of a non-const

@@ -42,13 +42,13 @@ fn IsTrue(b: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc22:                            ; preds = %entry
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc23 = icmp eq i1 true, %b, !dbg !18
-// CHECK:STDOUT:   br i1 %bool.as.EqWith.impl.Equal.call.loc23, label %match.case.then.loc23, label %match.done, !dbg !18
+// CHECK:STDOUT:   br i1 %bool.as.EqWith.impl.Equal.call.loc23, label %match.case.then.loc23, label %match.case.else.loc23, !dbg !18
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc23:                            ; preds = %match.case.else.loc22
+// CHECK:STDOUT: match.case.then.loc23:                            ; preds = %match.case.else.loc23, %match.case.else.loc22
 // CHECK:STDOUT:   ret i32 1, !dbg !19
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc22
-// CHECK:STDOUT:   ret i32 -1, !dbg !21
+// CHECK:STDOUT: match.case.else.loc23:                            ; preds = %match.case.else.loc22
+// CHECK:STDOUT:   br label %match.case.then.loc23, !dbg !20
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -64,12 +64,12 @@ fn IsTrue(b: bool) -> i32 {
 // CHECK:STDOUT: !7 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !8 = !{!6, !7}
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
-// CHECK:STDOUT: !10 = distinct !DISubprogram(name: "IsTrue", linkageName: "_CIsTrue.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !22)
+// CHECK:STDOUT: !10 = distinct !DISubprogram(name: "IsTrue", linkageName: "_CIsTrue.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !21)
 // CHECK:STDOUT: !11 = !DILocalVariable(arg: 1, scope: !10, type: !7)
 // CHECK:STDOUT: !16 = !DILocation(line: 22, column: 5, scope: !10)
 // CHECK:STDOUT: !17 = !DILocation(line: 22, column: 21, scope: !10)
 // CHECK:STDOUT: !18 = !DILocation(line: 23, column: 5, scope: !10)
 // CHECK:STDOUT: !19 = !DILocation(line: 23, column: 20, scope: !10)
-// CHECK:STDOUT: !21 = !DILocation(line: 25, column: 3, scope: !10)
-// CHECK:STDOUT: !22 = !{!11}
+// CHECK:STDOUT: !20 = !DILocation(line: 21, column: 3, scope: !10)
+// CHECK:STDOUT: !21 = !{!11}
 // CHECK:STDOUT:

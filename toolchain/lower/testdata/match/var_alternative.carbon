@@ -85,50 +85,50 @@ fn PayloadVar(o: OptInt) -> i32 {
 // CHECK:STDOUT:   %.loc25_16.4 = load i8, ptr %.loc25_16.3.discriminant, align 1, !dbg !31
 // CHECK:STDOUT:   %.loc25_16.42 = trunc i8 %.loc25_16.4 to i1, !dbg !31
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc25 = icmp eq i1 true, %.loc25_16.42, !dbg !31
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc25, label %match.case.then.loc25, label %match.done, !dbg !31
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc25, label %match.case.then.loc25, label %match.case.else.loc25, !dbg !31
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc25:                            ; preds = %match.case.else.loc24
+// CHECK:STDOUT: match.case.then.loc25:                            ; preds = %match.case.else.loc25, %match.case.else.loc24
 // CHECK:STDOUT:   ret i32 0, !dbg !32
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc24
-// CHECK:STDOUT:   ret i32 -1, !dbg !34
+// CHECK:STDOUT: match.case.else.loc25:                            ; preds = %match.case.else.loc24
+// CHECK:STDOUT:   br label %match.case.then.loc25, !dbg !33
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CPayloadVar.Main(ptr %o) #0 !dbg !36 {
+// CHECK:STDOUT: define i32 @_CPayloadVar.Main(ptr %o) #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !43
-// CHECK:STDOUT:   %.loc32_28.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !42
-// CHECK:STDOUT:   %.loc32_28.4 = load i8, ptr %.loc32_28.3.discriminant, align 1, !dbg !42
-// CHECK:STDOUT:   %.loc32_28.41 = trunc i8 %.loc32_28.4 to i1, !dbg !42
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc32 = icmp eq i1 false, %.loc32_28.41, !dbg !42
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc32, label %match.case.then.loc32, label %match.case.else.loc32, !dbg !42
+// CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !42
+// CHECK:STDOUT:   %.loc32_28.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc32_28.4 = load i8, ptr %.loc32_28.3.discriminant, align 1, !dbg !41
+// CHECK:STDOUT:   %.loc32_28.41 = trunc i8 %.loc32_28.4 to i1, !dbg !41
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc32 = icmp eq i1 false, %.loc32_28.41, !dbg !41
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc32, label %match.case.then.loc32, label %match.case.else.loc32, !dbg !41
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc32:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc32_28.7.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !42
-// CHECK:STDOUT:   %.loc32_28.8.Some = getelementptr inbounds nuw i8, ptr %.loc32_28.7.payload, i64 0, !dbg !42
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc32_28.8.Some, i64 0, !dbg !42
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !43
-// CHECK:STDOUT:   %.loc32_28.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !42
-// CHECK:STDOUT:   store i32 %.loc32_28.9, ptr %n.var, align 4, !dbg !43
-// CHECK:STDOUT:   %.loc32_37 = load i32, ptr %n.var, align 4, !dbg !46
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc32_37, 2, !dbg !46
-// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %n.var, align 4, !dbg !45
-// CHECK:STDOUT:   %.loc32_51 = load i32, ptr %n.var, align 4, !dbg !47
-// CHECK:STDOUT:   ret i32 %.loc32_51, !dbg !48
+// CHECK:STDOUT:   %.loc32_28.7.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !41
+// CHECK:STDOUT:   %.loc32_28.8.Some = getelementptr inbounds nuw i8, ptr %.loc32_28.7.payload, i64 0, !dbg !41
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc32_28.8.Some, i64 0, !dbg !41
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !42
+// CHECK:STDOUT:   %.loc32_28.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !41
+// CHECK:STDOUT:   store i32 %.loc32_28.9, ptr %n.var, align 4, !dbg !42
+// CHECK:STDOUT:   %.loc32_37 = load i32, ptr %n.var, align 4, !dbg !45
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc32_37, 2, !dbg !45
+// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %n.var, align 4, !dbg !44
+// CHECK:STDOUT:   %.loc32_51 = load i32, ptr %n.var, align 4, !dbg !46
+// CHECK:STDOUT:   ret i32 %.loc32_51, !dbg !47
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc32:                            ; preds = %entry
-// CHECK:STDOUT:   %.loc33_16.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !49
-// CHECK:STDOUT:   %.loc33_16.4 = load i8, ptr %.loc33_16.3.discriminant, align 1, !dbg !49
-// CHECK:STDOUT:   %.loc33_16.42 = trunc i8 %.loc33_16.4 to i1, !dbg !49
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc33 = icmp eq i1 true, %.loc33_16.42, !dbg !49
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc33, label %match.case.then.loc33, label %match.done, !dbg !49
+// CHECK:STDOUT:   %.loc33_16.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !48
+// CHECK:STDOUT:   %.loc33_16.4 = load i8, ptr %.loc33_16.3.discriminant, align 1, !dbg !48
+// CHECK:STDOUT:   %.loc33_16.42 = trunc i8 %.loc33_16.4 to i1, !dbg !48
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc33 = icmp eq i1 true, %.loc33_16.42, !dbg !48
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc33, label %match.case.then.loc33, label %match.case.else.loc33, !dbg !48
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc33:                            ; preds = %match.case.else.loc32
-// CHECK:STDOUT:   ret i32 0, !dbg !50
+// CHECK:STDOUT: match.case.then.loc33:                            ; preds = %match.case.else.loc33, %match.case.else.loc32
+// CHECK:STDOUT:   ret i32 0, !dbg !49
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc32
-// CHECK:STDOUT:   ret i32 -1, !dbg !52
+// CHECK:STDOUT: match.case.else.loc33:                            ; preds = %match.case.else.loc32
+// CHECK:STDOUT:   br label %match.case.then.loc33, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -158,7 +158,7 @@ fn PayloadVar(o: OptInt) -> i32 {
 // CHECK:STDOUT: !15 = !DILocation(line: 17, column: 1, scope: !13)
 // CHECK:STDOUT: !16 = !DILocation(line: 18, column: 15, scope: !13)
 // CHECK:STDOUT: !17 = !{!14}
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "RootVar", linkageName: "_CRootVar.Main", scope: null, file: !4, line: 22, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !35)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "RootVar", linkageName: "_CRootVar.Main", scope: null, file: !4, line: 22, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !34)
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !8)
 // CHECK:STDOUT: !24 = !DILocation(line: 24, column: 5, scope: !18)
 // CHECK:STDOUT: !25 = !DILocation(line: 24, column: 10, scope: !18)
@@ -168,18 +168,18 @@ fn PayloadVar(o: OptInt) -> i32 {
 // CHECK:STDOUT: !30 = !DILocation(line: 24, column: 44, scope: !18)
 // CHECK:STDOUT: !31 = !DILocation(line: 25, column: 5, scope: !18)
 // CHECK:STDOUT: !32 = !DILocation(line: 25, column: 21, scope: !18)
-// CHECK:STDOUT: !34 = !DILocation(line: 27, column: 3, scope: !18)
-// CHECK:STDOUT: !35 = !{!19}
-// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "PayloadVar", linkageName: "_CPayloadVar.Main", scope: null, file: !4, line: 30, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !53)
-// CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !8)
-// CHECK:STDOUT: !42 = !DILocation(line: 32, column: 5, scope: !36)
-// CHECK:STDOUT: !43 = !DILocation(line: 32, column: 16, scope: !36)
-// CHECK:STDOUT: !45 = !DILocation(line: 32, column: 33, scope: !36)
-// CHECK:STDOUT: !46 = !DILocation(line: 32, column: 37, scope: !36)
-// CHECK:STDOUT: !47 = !DILocation(line: 32, column: 51, scope: !36)
-// CHECK:STDOUT: !48 = !DILocation(line: 32, column: 44, scope: !36)
-// CHECK:STDOUT: !49 = !DILocation(line: 33, column: 5, scope: !36)
-// CHECK:STDOUT: !50 = !DILocation(line: 33, column: 21, scope: !36)
-// CHECK:STDOUT: !52 = !DILocation(line: 35, column: 3, scope: !36)
-// CHECK:STDOUT: !53 = !{!37}
+// CHECK:STDOUT: !33 = !DILocation(line: 23, column: 3, scope: !18)
+// CHECK:STDOUT: !34 = !{!19}
+// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "PayloadVar", linkageName: "_CPayloadVar.Main", scope: null, file: !4, line: 30, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
+// CHECK:STDOUT: !36 = !DILocalVariable(arg: 1, scope: !35, type: !8)
+// CHECK:STDOUT: !41 = !DILocation(line: 32, column: 5, scope: !35)
+// CHECK:STDOUT: !42 = !DILocation(line: 32, column: 16, scope: !35)
+// CHECK:STDOUT: !44 = !DILocation(line: 32, column: 33, scope: !35)
+// CHECK:STDOUT: !45 = !DILocation(line: 32, column: 37, scope: !35)
+// CHECK:STDOUT: !46 = !DILocation(line: 32, column: 51, scope: !35)
+// CHECK:STDOUT: !47 = !DILocation(line: 32, column: 44, scope: !35)
+// CHECK:STDOUT: !48 = !DILocation(line: 33, column: 5, scope: !35)
+// CHECK:STDOUT: !49 = !DILocation(line: 33, column: 21, scope: !35)
+// CHECK:STDOUT: !50 = !DILocation(line: 31, column: 3, scope: !35)
+// CHECK:STDOUT: !51 = !{!36}
 // CHECK:STDOUT:

@@ -71,9 +71,9 @@ fn RefAlias() -> i32 {
 // CHECK:STDOUT:   ret i32 %.loc22_55, !dbg !27
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc22_21.2:                                      ; preds = %.loc22_30.2, %entry
-// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.done, !dbg !28
+// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.case.else, !dbg !28
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then:                                  ; preds = %.loc22_21.2
+// CHECK:STDOUT: match.case.then:                                  ; preds = %match.case.else, %.loc22_21.2
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !29
 // CHECK:STDOUT:   store i32 %x, ptr %b.var, align 4, !dbg !29
 // CHECK:STDOUT:   %.loc23_30 = load i32, ptr %b.var, align 4, !dbg !32
@@ -82,57 +82,57 @@ fn RefAlias() -> i32 {
 // CHECK:STDOUT:   %.loc23_44 = load i32, ptr %b.var, align 4, !dbg !33
 // CHECK:STDOUT:   ret i32 %.loc23_44, !dbg !34
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %.loc22_21.2
-// CHECK:STDOUT:   ret i32 -2, !dbg !36
+// CHECK:STDOUT: match.case.else:                                  ; preds = %.loc22_21.2
+// CHECK:STDOUT:   br label %match.case.then, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CVarTuple.Main(ptr %p) #0 !dbg !38 {
+// CHECK:STDOUT: define i32 @_CVarTuple.Main(ptr %p) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.var = alloca { i32, i32 }, align 4, !dbg !45
-// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.done, !dbg !44
+// CHECK:STDOUT:   %.var = alloca { i32, i32 }, align 4, !dbg !44
+// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.case.else, !dbg !43
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then:                                  ; preds = %entry
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.var), !dbg !45
-// CHECK:STDOUT:   %tuple.elem0.loc29_10.1.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !43
-// CHECK:STDOUT:   %tuple.elem0.loc29_10.1.tuple.elem.load = load i32, ptr %tuple.elem0.loc29_10.1.tuple.elem, align 4, !dbg !43
-// CHECK:STDOUT:   %tuple.elem0.loc29_10.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !43
-// CHECK:STDOUT:   store i32 %tuple.elem0.loc29_10.1.tuple.elem.load, ptr %tuple.elem0.loc29_10.2.tuple.elem, align 4, !dbg !43
-// CHECK:STDOUT:   %tuple.elem1.loc29_10.1.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !43
-// CHECK:STDOUT:   %tuple.elem1.loc29_10.1.tuple.elem.load = load i32, ptr %tuple.elem1.loc29_10.1.tuple.elem, align 4, !dbg !43
-// CHECK:STDOUT:   %tuple.elem1.loc29_10.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 4, !dbg !43
-// CHECK:STDOUT:   store i32 %tuple.elem1.loc29_10.1.tuple.elem.load, ptr %tuple.elem1.loc29_10.2.tuple.elem, align 4, !dbg !43
-// CHECK:STDOUT:   %tuple.elem0.loc30.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !45
-// CHECK:STDOUT:   %tuple.elem1.loc30.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 4, !dbg !45
-// CHECK:STDOUT:   %.loc30_40 = load i32, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !49
-// CHECK:STDOUT:   %.loc30_44 = load i32, ptr %tuple.elem1.loc30.tuple.elem, align 4, !dbg !50
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc30_40, %.loc30_44, !dbg !49
-// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !48
-// CHECK:STDOUT:   %.loc30_54 = load i32, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !51
-// CHECK:STDOUT:   ret i32 %.loc30_54, !dbg !52
-// CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %entry
-// CHECK:STDOUT:   ret i32 -2, !dbg !54
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CRefAlias.Main() #0 !dbg !56 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %x.var = alloca i32, align 4, !dbg !59
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !59
-// CHECK:STDOUT:   store i32 5, ptr %x.var, align 4, !dbg !59
-// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.case.else, !dbg !62
-// CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then:                                  ; preds = %entry
-// CHECK:STDOUT:   store i32 7, ptr %x.var, align 4, !dbg !64
-// CHECK:STDOUT:   br label %match.done, !dbg !65
+// CHECK:STDOUT: match.case.then:                                  ; preds = %match.case.else, %entry
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.var), !dbg !44
+// CHECK:STDOUT:   %tuple.elem0.loc29_10.1.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !42
+// CHECK:STDOUT:   %tuple.elem0.loc29_10.1.tuple.elem.load = load i32, ptr %tuple.elem0.loc29_10.1.tuple.elem, align 4, !dbg !42
+// CHECK:STDOUT:   %tuple.elem0.loc29_10.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !42
+// CHECK:STDOUT:   store i32 %tuple.elem0.loc29_10.1.tuple.elem.load, ptr %tuple.elem0.loc29_10.2.tuple.elem, align 4, !dbg !42
+// CHECK:STDOUT:   %tuple.elem1.loc29_10.1.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !42
+// CHECK:STDOUT:   %tuple.elem1.loc29_10.1.tuple.elem.load = load i32, ptr %tuple.elem1.loc29_10.1.tuple.elem, align 4, !dbg !42
+// CHECK:STDOUT:   %tuple.elem1.loc29_10.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 4, !dbg !42
+// CHECK:STDOUT:   store i32 %tuple.elem1.loc29_10.1.tuple.elem.load, ptr %tuple.elem1.loc29_10.2.tuple.elem, align 4, !dbg !42
+// CHECK:STDOUT:   %tuple.elem0.loc30.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !44
+// CHECK:STDOUT:   %tuple.elem1.loc30.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 4, !dbg !44
+// CHECK:STDOUT:   %.loc30_40 = load i32, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !48
+// CHECK:STDOUT:   %.loc30_44 = load i32, ptr %tuple.elem1.loc30.tuple.elem, align 4, !dbg !49
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc30_40, %.loc30_44, !dbg !48
+// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !47
+// CHECK:STDOUT:   %.loc30_54 = load i32, ptr %tuple.elem0.loc30.tuple.elem, align 4, !dbg !50
+// CHECK:STDOUT:   ret i32 %.loc30_54, !dbg !51
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else:                                  ; preds = %entry
-// CHECK:STDOUT:   br label %match.done, !dbg !65
+// CHECK:STDOUT:   br label %match.case.then, !dbg !52
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CRefAlias.Main() #0 !dbg !54 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %x.var = alloca i32, align 4, !dbg !57
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !57
+// CHECK:STDOUT:   store i32 5, ptr %x.var, align 4, !dbg !57
+// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.case.else, !dbg !60
+// CHECK:STDOUT:
+// CHECK:STDOUT: match.case.then:                                  ; preds = %entry
+// CHECK:STDOUT:   store i32 7, ptr %x.var, align 4, !dbg !62
+// CHECK:STDOUT:   br label %match.done, !dbg !63
+// CHECK:STDOUT:
+// CHECK:STDOUT: match.case.else:                                  ; preds = %entry
+// CHECK:STDOUT:   br label %match.done, !dbg !63
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.done:                                       ; preds = %match.case.else, %match.case.then
-// CHECK:STDOUT:   %.loc40 = load i32, ptr %x.var, align 4, !dbg !66
-// CHECK:STDOUT:   ret i32 %.loc40, !dbg !67
+// CHECK:STDOUT:   %.loc40 = load i32, ptr %x.var, align 4, !dbg !64
+// CHECK:STDOUT:   ret i32 %.loc40, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -159,7 +159,7 @@ fn RefAlias() -> i32 {
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
 // CHECK:STDOUT: !12 = !{!6}
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
-// CHECK:STDOUT: !14 = distinct !DISubprogram(name: "TwoVarArms", linkageName: "_CTwoVarArms.Main", scope: null, file: !4, line: 20, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !37)
+// CHECK:STDOUT: !14 = distinct !DISubprogram(name: "TwoVarArms", linkageName: "_CTwoVarArms.Main", scope: null, file: !4, line: 20, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
 // CHECK:STDOUT: !15 = !DILocalVariable(arg: 1, scope: !14, type: !6)
 // CHECK:STDOUT: !20 = !DILocation(line: 22, column: 21, scope: !14)
 // CHECK:STDOUT: !21 = !DILocation(line: 22, column: 10, scope: !14)
@@ -174,25 +174,25 @@ fn RefAlias() -> i32 {
 // CHECK:STDOUT: !32 = !DILocation(line: 23, column: 30, scope: !14)
 // CHECK:STDOUT: !33 = !DILocation(line: 23, column: 44, scope: !14)
 // CHECK:STDOUT: !34 = !DILocation(line: 23, column: 37, scope: !14)
-// CHECK:STDOUT: !36 = !DILocation(line: 25, column: 3, scope: !14)
-// CHECK:STDOUT: !37 = !{!15}
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "VarTuple", linkageName: "_CVarTuple.Main", scope: null, file: !4, line: 28, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !55)
-// CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !9)
-// CHECK:STDOUT: !43 = !DILocation(line: 29, column: 10, scope: !38)
-// CHECK:STDOUT: !44 = !DILocation(line: 30, column: 5, scope: !38)
-// CHECK:STDOUT: !45 = !DILocation(line: 30, column: 10, scope: !38)
-// CHECK:STDOUT: !48 = !DILocation(line: 30, column: 36, scope: !38)
-// CHECK:STDOUT: !49 = !DILocation(line: 30, column: 40, scope: !38)
-// CHECK:STDOUT: !50 = !DILocation(line: 30, column: 44, scope: !38)
-// CHECK:STDOUT: !51 = !DILocation(line: 30, column: 54, scope: !38)
-// CHECK:STDOUT: !52 = !DILocation(line: 30, column: 47, scope: !38)
-// CHECK:STDOUT: !54 = !DILocation(line: 32, column: 3, scope: !38)
-// CHECK:STDOUT: !55 = !{!39}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "RefAlias", linkageName: "_CRefAlias.Main", scope: null, file: !4, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !59 = !DILocation(line: 36, column: 3, scope: !56)
-// CHECK:STDOUT: !62 = !DILocation(line: 38, column: 5, scope: !56)
-// CHECK:STDOUT: !64 = !DILocation(line: 38, column: 26, scope: !56)
-// CHECK:STDOUT: !65 = !DILocation(line: 37, column: 3, scope: !56)
-// CHECK:STDOUT: !66 = !DILocation(line: 40, column: 10, scope: !56)
-// CHECK:STDOUT: !67 = !DILocation(line: 40, column: 3, scope: !56)
+// CHECK:STDOUT: !35 = !DILocation(line: 21, column: 3, scope: !14)
+// CHECK:STDOUT: !36 = !{!15}
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "VarTuple", linkageName: "_CVarTuple.Main", scope: null, file: !4, line: 28, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !53)
+// CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !9)
+// CHECK:STDOUT: !42 = !DILocation(line: 29, column: 10, scope: !37)
+// CHECK:STDOUT: !43 = !DILocation(line: 30, column: 5, scope: !37)
+// CHECK:STDOUT: !44 = !DILocation(line: 30, column: 10, scope: !37)
+// CHECK:STDOUT: !47 = !DILocation(line: 30, column: 36, scope: !37)
+// CHECK:STDOUT: !48 = !DILocation(line: 30, column: 40, scope: !37)
+// CHECK:STDOUT: !49 = !DILocation(line: 30, column: 44, scope: !37)
+// CHECK:STDOUT: !50 = !DILocation(line: 30, column: 54, scope: !37)
+// CHECK:STDOUT: !51 = !DILocation(line: 30, column: 47, scope: !37)
+// CHECK:STDOUT: !52 = !DILocation(line: 29, column: 3, scope: !37)
+// CHECK:STDOUT: !53 = !{!38}
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "RefAlias", linkageName: "_CRefAlias.Main", scope: null, file: !4, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !57 = !DILocation(line: 36, column: 3, scope: !54)
+// CHECK:STDOUT: !60 = !DILocation(line: 38, column: 5, scope: !54)
+// CHECK:STDOUT: !62 = !DILocation(line: 38, column: 26, scope: !54)
+// CHECK:STDOUT: !63 = !DILocation(line: 37, column: 3, scope: !54)
+// CHECK:STDOUT: !64 = !DILocation(line: 40, column: 10, scope: !54)
+// CHECK:STDOUT: !65 = !DILocation(line: 40, column: 3, scope: !54)
 // CHECK:STDOUT:

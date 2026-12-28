@@ -9,10 +9,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 import argparse
 import hashlib
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # The original v2.2.4 header, not a system-wide copy.
@@ -65,33 +65,55 @@ def polygons():
         ring.extend((x, 1 + x % 2) for x in reversed(range(count + 1)))
         for direction in (1, -1):
             points = " ".join(f"{x} {y}" for x, y in ring[::direction])
-            yield f"saw {count} direction {direction}", f"1 {len(ring)} {points}"
+            yield (
+                f"saw {count} direction {direction}",
+                f"1 {len(ring)} {points}",
+            )
 
 
 def run(command, data=None):
     return subprocess.run(
-        command, cwd=ROOT, input=data,
-        stdout=subprocess.PIPE, check=True, timeout=180
+        command,
+        cwd=ROOT,
+        input=data,
+        stdout=subprocess.PIPE,
+        check=True,
+        timeout=180,
     ).stdout
 
 
 def compare(label, names, expected, result):
     lines = result.splitlines()
     if len(lines) != len(names):
-        raise ValueError(f"{label} returned {len(lines)} rows for {len(names)} polygons")
+        raise ValueError(
+            f"{label} returned {len(lines)} rows for {len(names)} polygons"
+        )
     for name, want, got in zip(names, expected, lines, strict=True):
         if want != got:
             a, b = want.split(), got.split()
-            i = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
-            raise ValueError(f"{label} differs on {name} at field {i}. C++ {a[i:i+4]}, Carbon {b[i:i+4]}")
+            i = next(
+                (i for i in range(min(len(a), len(b))) if a[i] != b[i]),
+                min(len(a), len(b)),
+            )
+            raise ValueError(
+                f"{label} differs on {name} at field {i}. "
+                f"C++ {a[i : i + 4]}, Carbon {b[i : i + 4]}"
+            )
     count = sum(int(row.split()[0]) // 3 for row in lines)
     print(f"{label} matched {len(names)} polygons and {count} triangles")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--carbon", default="carbon", help="Path to the Carbon driver")
-    parser.add_argument("--include", type=Path, required=True, help="Mapbox earcut.hpp v2.2.4 include directory")
+    parser.add_argument(
+        "--carbon", default="carbon", help="Path to the Carbon driver"
+    )
+    parser.add_argument(
+        "--include",
+        type=Path,
+        required=True,
+        help="Mapbox earcut.hpp v2.2.4 include directory",
+    )
     args = parser.parse_args()
     driver = shutil.which(args.carbon)
     if not driver:
@@ -99,7 +121,10 @@ def main():
     carbon = Path(driver).absolute()
     include = args.include.resolve()
     header = include / "mapbox/earcut.hpp"
-    if not header.is_file() or hashlib.sha256(header.read_bytes()).hexdigest() != HEADER_HASH:
+    if (
+        not header.is_file()
+        or hashlib.sha256(header.read_bytes()).hexdigest() != HEADER_HASH
+    ):
         parser.error(f"Expected the unmodified v2.2.4 header at {header}")
 
     names, lines = zip(*polygons(), strict=True)
@@ -107,18 +132,47 @@ def main():
     with tempfile.TemporaryDirectory(prefix="earcut-") as temp:
         build = Path(temp)
         cpp = build / "original"
-        run([carbon, "clang", "--", "--driver-mode=g++", "-std=c++17", "-O2",
-             "-ffp-contract=off", f"-I{include}", "-x", "c++", "-", "-o", cpp],
-             REFERENCE.encode("ascii"))
+        run(
+            [
+                carbon,
+                "clang",
+                "--",
+                "--driver-mode=g++",
+                "-std=c++17",
+                "-O2",
+                "-ffp-contract=off",
+                f"-I{include}",
+                "-x",
+                "c++",
+                "-",
+                "-o",
+                cpp,
+            ],
+            REFERENCE.encode("ascii"),
+        )
         expected = run([cpp], data).splitlines()
-        if len(expected) != len(names) or expected[names.index("square")] != b"6 2 3 0 0 1 2":
-            raise ValueError("The reference failed its row count or unit square check")
+        if (
+            len(expected) != len(names)
+            or expected[names.index("square")] != b"6 2 3 0 0 1 2"
+        ):
+            raise ValueError(
+                "The reference failed its row count or unit square check"
+            )
 
         for mode in ("default", "none", "speed"):
             obj, binary = build / f"{mode}.o", build / mode
             flags = [] if mode == "default" else [f"--optimize={mode}"]
-            run([carbon, "compile", "--verify-llvm-ir", f"--clang-arg=-I{ROOT}",
-                 *flags, f"--output={obj}", "earcut.carbon"])
+            run(
+                [
+                    carbon,
+                    "compile",
+                    "--verify-llvm-ir",
+                    f"--clang-arg=-I{ROOT}",
+                    *flags,
+                    f"--output={obj}",
+                    "earcut.carbon",
+                ]
+            )
             run([carbon, "link", f"--output={binary}", obj])
             compare(mode, names, expected, run([binary], data))
 

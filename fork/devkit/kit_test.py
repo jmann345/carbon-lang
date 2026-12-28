@@ -71,6 +71,18 @@ def compile_step(name: str, at: str = "toolchain/base") -> dict[str, Any]:
     return {"out": out, "args": args, "source": source, "objects": []}
 
 
+def artifact(number: int, sha: str, **more: Any) -> dict[str, Any]:
+    run = {"head_sha": sha, "repository_id": 5, "head_repository_id": 5}
+    return {
+        "id": number,
+        "expired": False,
+        "size_in_bytes": 1,
+        "created_at": f"2026-01-01T00:00:{number}Z",
+        "workflow_run": {**run, **more.pop("run", {})},
+        **more,
+    }
+
+
 class KitTest(unittest.TestCase):
     def setUp(self) -> None:
         place = tempfile.TemporaryDirectory()
@@ -411,6 +423,64 @@ class KitTest(unittest.TestCase):
         self.build()
         self.assertNotEqual(self.exec, first)
 
+    def other_checkout(self) -> Path:
+        """Build the first checkout, go on with a copy of it, and return the
+        first one's workspace."""
+        self.call_main("build")
+        (first,) = (self.root / "cache/work").iterdir()
+        self.repo = shutil.copytree(self.repo, self.root / "other")
+        self.call_main("build")
+        return first
+
+    def test_builds_of_a_deleted_checkout_are_deleted(self) -> None:
+        first = self.other_checkout()
+        self.assertTrue(first.exists())
+        shutil.rmtree(self.root / "repo")
+        self.call_main("build")
+        (left,) = (self.root / "cache/work").iterdir()
+        self.assertNotEqual(left, first)
+        self.assertEqual((left / "checkout").read_text(), str(self.repo))
+
+    def test_stopped_first_run_is_deleted_with_its_checkout(self) -> None:
+        with mock.patch.object(
+            shutil, "copytree", side_effect=KeyboardInterrupt
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                self.call_main("build")
+        self.assertEqual(len(list((self.root / "cache/work").iterdir())), 1)
+        self.repo = Path(shutil.move(self.repo, self.root / "other"))
+        self.call_main("build")
+        self.assertEqual(len(list((self.root / "cache/work").iterdir())), 1)
+
+    def test_workspace_of_an_older_version_gets_a_note(self) -> None:
+        first = self.other_checkout()
+        (first / "checkout").unlink()
+        self.repo = self.root / "repo"
+        self.call_main("build")
+        self.assertEqual((first / "checkout").read_text(), str(self.repo))
+
+    def test_stopped_deletion_is_finished_later(self) -> None:
+        def stop(place: Path) -> None:
+            (place / "checkout").unlink()
+            raise KeyboardInterrupt
+
+        first = self.other_checkout()
+        shutil.rmtree(self.root / "repo")
+        with mock.patch.object(shutil, "rmtree", stop):
+            with self.assertRaises(KeyboardInterrupt):
+                self.call_main("build")
+        # What is left can't be taken for something whole.
+        self.assertFalse(first.exists())
+        self.assertEqual(len(list(first.parent.iterdir())), 2)
+        self.call_main("build")
+        self.assertEqual(len(list(first.parent.iterdir())), 1)
+
+    def test_stopped_download_is_deleted(self) -> None:
+        cache = self.root / "cache"
+        write(cache / "kits/5.part/kit.zip", "")
+        self.call_main("build")
+        self.assertEqual([k.name for k in cache.glob("kits/*")], ["1"])
+
     def test_failed_link_is_not_kept(self) -> None:
         self.edit("no-link", "")
         for _ in range(2):
@@ -527,6 +597,8 @@ class KitTest(unittest.TestCase):
         data = io.BytesIO()
         with tarfile.open(fileobj=data, mode="w:gz") as tar:
             tar.add(self.kit / "graph.json", "graph.json")
+            if "llvm" in answers:
+                tar.add(answers["llvm"], "llvm")
         fake.mkdir(exist_ok=True)
         with zipfile.ZipFile(fake / "zip", "w") as archive:
             archive.writestr("devkit.tar.gz", data.getvalue())
@@ -548,18 +620,43 @@ class KitTest(unittest.TestCase):
         self.assertTrue((place / "graph.json").exists())
         return place.name
 
-    def test_fetch_chooses(self) -> None:
-        def artifact(number: int, sha: str, **more: Any) -> dict[str, Any]:
-            run = {"head_sha": sha, "repository_id": 5, "head_repository_id": 5}
-            return {
-                "id": number,
-                "expired": False,
-                "size_in_bytes": 1,
-                "created_at": f"2026-01-01T00:00:{number}Z",
-                "workflow_run": {**run, **more.pop("run", {})},
-                **more,
-            }
+    def test_kits_share_equal_files(self) -> None:
+        large = "x" * kit.SHARED_SIZE
+        for name in ("equal", "differs", "mode"):
+            write(self.kit / "llvm" / name, large)
+        write(self.kit / "llvm/small", "x")
+        (self.kit / "llvm/link").symlink_to("equal")
+        packed = shutil.copytree(
+            self.kit / "llvm", self.root / "llvm", symlinks=True
+        )
+        # Only the content tells it apart.
+        write(packed / "differs", f"{large[1:]}y")
+        shutil.copystat(self.kit / "llvm/differs", packed / "differs")
+        write(packed / "only_here", large)
+        (packed / "mode").chmod(0o755)
+        # A link can lead to another file system, so nothing is linked there.
+        shutil.copytree(packed, self.root / "elsewhere/llvm", symlinks=True)
+        (self.root / "cache/kits/3").symlink_to(self.root / "elsewhere")
+        # The kit of this link is gone.
+        (self.root / "cache/kits/12").symlink_to(self.root / "nowhere")
+        name = self.fetch([artifact(12, self.commit())], llvm=str(packed))
+        new = self.kit.with_name(name) / "llvm"
+        shared = [
+            file.name
+            for file in sorted(new.iterdir())
+            if file.is_file()
+            and not file.is_symlink()
+            and file.stat().st_nlink > 1
+        ]
+        self.assertEqual(shared, ["equal"])
+        for file in packed.iterdir():
+            if file.is_file():
+                self.assertEqual(
+                    (new / file.name).read_text(), file.read_text()
+                )
+        self.assertTrue((new / "link").is_symlink())
 
+    def test_fetch_chooses(self) -> None:
         old, new = self.git("rev-parse", "HEAD"), self.commit()
         kits = [
             artifact(11, old),
@@ -575,7 +672,7 @@ class KitTest(unittest.TestCase):
         self.assertEqual(self.fetch([kits[2]]), "13")
         # The kit of a pull request's head, and no other.
         self.assertEqual(self.fetch(kits, head="f" * 40), "13")
-        with self.assertRaisesRegex(SystemExit, "No kit"):
+        with self.assertRaisesRegex(SystemExit, "without `--pr`"):
             self.fetch(kits, head="e" * 40)
         with self.assertRaisesRegex(SystemExit, "No kit"):
             self.fetch(kits[3:])

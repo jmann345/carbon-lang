@@ -68,9 +68,7 @@ auto EndRefutableBindingPattern(Context& context) -> void;
 // dispatch on: an integer shape, plain `bool`, a matchable choice, or a tuple
 // or struct whose element/field types are recursively matchable (tuple and
 // struct scrutinees dispatch elementwise/fieldwise, so each element or field
-// must itself be dispatchable, and a tuple or struct of trivially destructible
-// member types is trivially destructible — the temporary-cleanup argument at
-// the gate extends memberwise). Adapter classes over struct types stay behind
+// must itself be dispatchable). Adapter classes over struct types stay behind
 // the scrutinee TODO, matching the int/bool strictness. Iterative worklist
 // (misc-no-recursion); nothing the walk visits can form a cycle.
 auto IsSupportedScrutineeType(Context& context, SemIR::TypeId type_id) -> bool;
@@ -79,8 +77,9 @@ auto IsSupportedScrutineeType(Context& context, SemIR::TypeId type_id) -> bool;
 // scrutinee to a value or reference expression (it is used once per test),
 // requires its type complete (with the `IncompleteTypeInMatchScrutinee`
 // context note), gates the shape (`todo_string` names the form for the
-// TODO), and destroys the scrutinee expression's temporaries. Returns the
-// converted scrutinee, or `None` after a diagnostic that aborts checking.
+// TODO), and keeps the scrutinee expression's temporaries until the end of the
+// current scope. Returns the converted scrutinee, or `None` after a diagnostic
+// that aborts checking.
 auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
                              SemIR::InstId scrutinee_id,
                              llvm::StringLiteral todo_string) -> SemIR::InstId;

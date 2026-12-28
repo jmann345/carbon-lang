@@ -92,6 +92,9 @@ auto EndExprRegionForPattern(Context& context, NodeStack& node_stack) -> void {
             SemIR::GetExprCategory(context.sem_ir(), *maybe_expr_id))) {
       *maybe_expr_id = ConvertToValueExpr(context, *maybe_expr_id);
     }
+    // An expression pattern is supported only if its value is a constant
+    // integer or `bool`, which can't refer to a temporary.
+    AddAndDiscardPatternExprCleanups(context);
     auto expr_region_id = PopExprRegion(context, *maybe_expr_id);
     auto pattern_type_id =
         GetPatternType(context, context.insts().Get(*maybe_expr_id).type_id());

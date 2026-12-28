@@ -192,7 +192,7 @@ auto HandleParseNode(Context& context, Parse::MatchConditionId node_id)
 
   // The scrutinee gate shared with the pattern-condition and `let`-`else`
   // forms (refutable_binding.h): value-or-ref conversion, the completeness
-  // requirement, the shape gate, and temporary cleanup. `None` after a
+  // requirement, the shape gate, and temporary lifetimes. `None` after a
   // diagnostic that aborts checking the `match`.
   scrutinee_id = CheckRefutableScrutinee(context, node_id, scrutinee_id,
                                          "match on unsupported scrutinee type");
@@ -204,8 +204,11 @@ auto HandleParseNode(Context& context, Parse::MatchConditionId node_id)
   return true;
 }
 
-auto HandleParseNode(Context& /*context*/, Parse::MatchIntroducerId /*node_id*/)
+auto HandleParseNode(Context& context, Parse::MatchIntroducerId /*node_id*/)
     -> bool {
+  // This scope owns the temporaries of the scrutinee, which live until the end
+  // of the statement; `MatchStatement` pops it.
+  context.scope_stack().PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
   return true;
 }
 
@@ -1664,6 +1667,11 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
   if (num_blocks >= 2) {
     AddConvergenceBlockAndPush(context, node_id, num_blocks);
   }
+
+  // Destroy the scrutinee's temporaries. An arm that leaves the statement in
+  // another way, such as with a `return`, has destroyed them itself.
+  AddAndDiscardScopeCleanups(context);
+  context.scope_stack().Pop(/*check_unused=*/true);
   return true;
 }
 

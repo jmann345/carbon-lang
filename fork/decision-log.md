@@ -755,8 +755,9 @@ deliberations are archived in git history at commit `cb7821735`.
     destroyed before them. A local `var` is destroyed after them
     (`PendingBlock::AddPendingCleanups` in `toolchain/check/pending_block.h`,
     PR 205; pinned by `types/class_destroy_order_diff`).
--   Not decided here: when temporaries die. The toolchain destroys those of a
-    declaration at the end of its scope, and C++ at the end of the declaration.
+-   When temporaries die is in [ownership.md](/docs/design/ownership.md): those
+    of a declaration at the end of its scope, where C++ ends them with the
+    declaration.
 -   Upstream leaves this open: `docs/design/values.md` at `428a0800c` has the
     open question "The lifetimes of temporaries is not yet specified." Its
     `PendingBlock` registers a `var` parameter with its storage, so only the

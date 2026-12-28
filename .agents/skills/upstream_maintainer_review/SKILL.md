@@ -129,6 +129,17 @@ Before forming any opinion:
 4.  Read the description: it must say why the change exists and what is true
     afterwards. When it does not, or says something false about the behaviour,
     that is a `FIX` finding.
+    -   **Cause first.** For a change of the compiler or the library, find out
+        for yourself why the defect or the gap exists, and what else the same
+        cause breaks. Begin the findings with one line, `Cause: ...`, that says
+        it, and whether the change removes the cause, removes a part of it, or
+        only treats a symptom (`A2`). Look in
+        [causes.toml](/fork/causes.toml): when the change repairs a program of
+        a cause that `needs` another one with programs that still fail, that is
+        `A4`, unless the author shows that the need is wrong.
+    -   **New known failures.** When the change adds one, say whether it has the
+        same cause. If it has, the change must repair more of that cause than it
+        adds, or it is a symptom patch.
 5.  Check PR scope and decomposition:
     -   If a PR mixes orthogonal refactors, unrelated test dumps, or multiple
         features into a diff too large to audit without skimming, stop and

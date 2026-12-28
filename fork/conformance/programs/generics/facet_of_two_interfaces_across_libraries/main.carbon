@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: LINK-FAIL the order of the interfaces in a facet type is that of their import, and so is the name of an impl that has one as an argument
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

@@ -1129,6 +1129,47 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
 
+### F-070: A choice alternative can carry a tuple or a struct of admitted payload types (2026-12-27)
+
+-   Decision: `IsInSliceChoicePayloadType` (`toolchain/check/type.cpp`), the
+    one predicate behind the choice payload rule, admits a tuple or a struct
+    whose elements it admits, to any depth, besides the scalar types, payload
+    free choices, `Core.Optional` of a pointer and `()` it admitted before.
+    Such a payload is trivially copyable and destructible, as the rule
+    requires, so a choice still copies and destroys its payload as bytes.
+-   With it, the usefulness key of a `match` arm gives an alternative's
+    payload slot the alternative's payload element type in the scrutinee's
+    specific (`BuildMatchCaseUsefulnessKey`, `pattern_match.cpp`), so a
+    nested tuple or struct pattern in a payload is checked for usefulness
+    like any other, whatever the order or subset of its struct fields.
+-   Still rejected: a class, a `str` and every other payload that the rule
+    does not admit (conformance types/choice_payload_tuple_and_str stays a
+    known failure for its `str`).
+-   Prune when upstream sets its own choice payload rule.
+
+### F-071: A `bool` or choice position inside a tuple, struct or payload counts toward coverage (2026-12-27)
+
+-   Decision: usefulness and exhaustiveness of `match` arms are computed over
+    the arms' keys as a matrix (`UsefulnessKeyIsUseful`,
+    `toolchain/check/handle_match.cpp`), so a union of arms can cover a value
+    that no single arm subsumes through a `bool` or choice position inside a
+    tuple, a struct or a choice payload. `(_: u8, true)` and `(_: u8, false)`,
+    or `.Set(true)`, `.Set(false)` and `.Unset`, need no `default`; a later
+    arm or `default` that they cover is diagnosed as never matching.
+-   This follows docs/design/pattern_matching.md, which treats constant tuples
+    and structs as tuple and struct patterns and `bool` like a choice. It
+    replaces the earlier root-only coverage, which the toolchain notes listed
+    as work item W-189.
+-   An integer position stays open: constants never cover it.
+-   The analysis gives up and answers "useful" past a fixed budget of
+    subproblems. For a `case` arm or a `default` that can only miss a
+    diagnostic, but a very large exhaustive set of arms without `default` is
+    then reported as nonexhaustive (conformance
+    control_flow/match_many_bool_arms_exhaustive, a known failure).
+-   A `bool` constant counts toward coverage only at a position of type
+    `bool`; matched against another type through `EqWith`, it is one value of
+    an open domain.
+
 ### F-072: `auto` as the type of a `let` or `var` binding (2026-12-28)
 
 -   Decision: `auto` as the whole type of a binding that is the whole pattern

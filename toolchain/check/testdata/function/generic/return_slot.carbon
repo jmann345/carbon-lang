@@ -30,22 +30,22 @@ fn G() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Wrap.type: type = parameterized_class_name_type @Wrap [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Wrap.generic: %Wrap.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Wrap.eda: type = class_type @Wrap, @Wrap(%T.67d) [symbolic]
-// CHECK:STDOUT:   %.184347.1: Core.Form = init_form %T.67d [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T.67d [symbolic]
-// CHECK:STDOUT:   %return.param_patt.41d2d9.1: %pattern_type.51d1c4.1 = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.b39: %pattern_type.51d1c4.1 = return_slot_pattern %return.param_patt.41d2d9.1, %T.67d [symbolic]
-// CHECK:STDOUT:   %Wrap.Make.type.c47: type = fn_type @Wrap.Make, @Wrap(%T.67d) [symbolic]
-// CHECK:STDOUT:   %Wrap.Make.1b6: %Wrap.Make.type.c47 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Wrap.ff2: type = class_type @Wrap, @Wrap(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %.5ef01f.1: Core.Form = init_form %T.d9f [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %return.param_patt.984818.1: %pattern_type.e6836e.1 = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.a0e: %pattern_type.e6836e.1 = return_slot_pattern %return.param_patt.984818.1, %T.d9f [symbolic]
+// CHECK:STDOUT:   %Wrap.Make.type.3fa: type = fn_type @Wrap.Make, @Wrap(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %Wrap.Make.645: %Wrap.Make.type.3fa = struct_value () [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67d [symbolic]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.74a: <specific function> = specific_function %Wrap.Make.1b6, @Wrap.Make(%T.67d) [symbolic]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.66e: <specific function> = specific_function %Wrap.Make.645, @Wrap.Make(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
@@ -66,33 +66,33 @@ fn G() {
 // CHECK:STDOUT:   %a.patt: %pattern_type.d94 = ref_binding_pattern a [concrete]
 // CHECK:STDOUT:   %a.var_patt: %pattern_type.d94 = var_pattern %a.patt [concrete]
 // CHECK:STDOUT:   %Wrap.cab: type = class_type @Wrap, @Wrap(%i32) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.type.c6a: type = fn_type @Wrap.Make, @Wrap(%i32) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.f2f: %Wrap.Make.type.c6a = struct_value () [concrete]
+// CHECK:STDOUT:   %Wrap.Make.type.527: type = fn_type @Wrap.Make, @Wrap(%i32) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.18f: %Wrap.Make.type.527 = struct_value () [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.ace: <specific function> = specific_function %Wrap.Make.f2f, @Wrap.Make(%i32) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.dac: <specific function> = specific_function %Wrap.Make.18f, @Wrap.Make(%i32) [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.cb1: type = pattern_type %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.cb1 = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %b.var_patt: %pattern_type.cb1 = var_pattern %b.patt [concrete]
 // CHECK:STDOUT:   %Wrap.df7: type = class_type @Wrap, @Wrap(%empty_tuple.type) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.type.97e: type = fn_type @Wrap.Make, @Wrap(%empty_tuple.type) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.6ee: %Wrap.Make.type.97e = struct_value () [concrete]
+// CHECK:STDOUT:   %Wrap.Make.type.0f1: type = fn_type @Wrap.Make, @Wrap(%empty_tuple.type) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.9d6: %Wrap.Make.type.0f1 = struct_value () [concrete]
 // CHECK:STDOUT:   %.262: Core.Form = init_form %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %return.param_patt.900: %pattern_type.cb1 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.427: %pattern_type.cb1 = return_slot_pattern %return.param_patt.900, %empty_tuple.type [concrete]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.eb2: <specific function> = specific_function %Wrap.Make.6ee, @Wrap.Make(%empty_tuple.type) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.207: <specific function> = specific_function %Wrap.Make.9d6, @Wrap.Make(%empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = ref_binding_pattern c [concrete]
 // CHECK:STDOUT:   %c.var_patt: %pattern_type.98b = var_pattern %c.patt [concrete]
 // CHECK:STDOUT:   %Wrap.263: type = class_type @Wrap, @Wrap(%C) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.type.1db: type = fn_type @Wrap.Make, @Wrap(%C) [concrete]
-// CHECK:STDOUT:   %Wrap.Make.b55: %Wrap.Make.type.1db = struct_value () [concrete]
+// CHECK:STDOUT:   %Wrap.Make.type.382: type = fn_type @Wrap.Make, @Wrap(%C) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.950: %Wrap.Make.type.382 = struct_value () [concrete]
 // CHECK:STDOUT:   %.a44: Core.Form = init_form %C [concrete]
 // CHECK:STDOUT:   %return.param_patt.89a: %pattern_type.98b = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.e4a: %pattern_type.98b = return_slot_pattern %return.param_patt.89a, %C [concrete]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.f23: <specific function> = specific_function %Wrap.Make.b55, @Wrap.Make(%C) [concrete]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.c8a: <specific function> = specific_function %Wrap.Make.950, @Wrap.Make(%C) [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
@@ -125,42 +125,42 @@ fn G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %Wrap.decl: %Wrap.type = class_decl @Wrap [concrete = constants.%Wrap.generic] {
-// CHECK:STDOUT:     %T.patt.loc15_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_13.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %T.patt.loc15_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_13.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc15_15.1: type = splice_block %.loc15_15.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc15_15.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc15_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc15_13.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %T.loc15_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc15_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @Wrap(%T.loc15_13.2: type) {
-// CHECK:STDOUT:   %T.patt.loc15_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_13.2 (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T.loc15_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc15_13.1 (constants.%T.67d)]
+// CHECK:STDOUT:   %T.patt.loc15_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_13.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc15_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc15_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.Make.type: type = fn_type @Wrap.Make, @Wrap(%T.loc15_13.1) [symbolic = %Wrap.Make.type (constants.%Wrap.Make.type.c47)]
-// CHECK:STDOUT:   %Wrap.Make: @Wrap.%Wrap.Make.type (%Wrap.Make.type.c47) = struct_value () [symbolic = %Wrap.Make (constants.%Wrap.Make.1b6)]
+// CHECK:STDOUT:   %Wrap.Make.type: type = fn_type @Wrap.Make, @Wrap(%T.loc15_13.1) [symbolic = %Wrap.Make.type (constants.%Wrap.Make.type.3fa)]
+// CHECK:STDOUT:   %Wrap.Make: @Wrap.%Wrap.Make.type (%Wrap.Make.type.3fa) = struct_value () [symbolic = %Wrap.Make (constants.%Wrap.Make.645)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %Wrap.Make.decl: @Wrap.%Wrap.Make.type (%Wrap.Make.type.c47) = fn_decl @Wrap.Make [symbolic = @Wrap.%Wrap.Make (constants.%Wrap.Make.1b6)] {
-// CHECK:STDOUT:       %return.param_patt.loc16_16.1: @Wrap.Make.%pattern_type (%pattern_type.51d1c4.1) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.41d2d9.1)]
-// CHECK:STDOUT:       %return.patt.loc16_13.1: @Wrap.Make.%pattern_type (%pattern_type.51d1c4.1) = return_slot_pattern %return.param_patt.loc16_16.1, %T.ref [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:     %Wrap.Make.decl: @Wrap.%Wrap.Make.type (%Wrap.Make.type.3fa) = fn_decl @Wrap.Make [symbolic = @Wrap.%Wrap.Make (constants.%Wrap.Make.645)] {
+// CHECK:STDOUT:       %return.param_patt.loc16_16.1: @Wrap.Make.%pattern_type (%pattern_type.e6836e.1) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.984818.1)]
+// CHECK:STDOUT:       %return.patt.loc16_13.1: @Wrap.Make.%pattern_type (%pattern_type.e6836e.1) = return_slot_pattern %return.param_patt.loc16_16.1, %T.ref [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc16_16.3: type = specific_constant @Wrap.%T.loc15_13.2, @Wrap(constants.%T.67d) [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc16_16.3 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:       %.loc16_16.4: Core.Form = init_form %T.ref [symbolic = %.loc16_16.2 (constants.%.184347.1)]
-// CHECK:STDOUT:       %return.param: ref @Wrap.Make.%T (%T.67d) = out_param call_param0
-// CHECK:STDOUT:       %return: ref @Wrap.Make.%T (%T.67d) = return_slot %return.param
+// CHECK:STDOUT:       %.loc16_16.3: type = specific_constant @Wrap.%T.loc15_13.2, @Wrap(constants.%T.d9f) [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc16_16.3 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:       %.loc16_16.4: Core.Form = init_form %T.ref [symbolic = %.loc16_16.2 (constants.%.5ef01f.1)]
+// CHECK:STDOUT:       %return.param: ref @Wrap.Make.%T (%T.d9f) = out_param call_param0
+// CHECK:STDOUT:       %return: ref @Wrap.Make.%T (%T.d9f) = return_slot %return.param
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Wrap.eda
+// CHECK:STDOUT:     .Self = constants.%Wrap.ff2
 // CHECK:STDOUT:     .T = <poisoned>
 // CHECK:STDOUT:     .Make = %Wrap.Make.decl
 // CHECK:STDOUT:   }
@@ -181,25 +181,25 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Wrap.Make(@Wrap.%T.loc15_13.2: type) {
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %.loc16_16.2: Core.Form = init_form %T [symbolic = %.loc16_16.2 (constants.%.184347.1)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.51d1c4.1)]
-// CHECK:STDOUT:   %return.param_patt.loc16_16.2: @Wrap.Make.%pattern_type (%pattern_type.51d1c4.1) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.41d2d9.1)]
-// CHECK:STDOUT:   %return.patt.loc16_13.2: @Wrap.Make.%pattern_type (%pattern_type.51d1c4.1) = return_slot_pattern %return.param_patt.loc16_16.2, %T [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.b39)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %.loc16_16.2: Core.Form = init_form %T [symbolic = %.loc16_16.2 (constants.%.5ef01f.1)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T [symbolic = %pattern_type (constants.%pattern_type.e6836e.1)]
+// CHECK:STDOUT:   %return.param_patt.loc16_16.2: @Wrap.Make.%pattern_type (%pattern_type.e6836e.1) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.984818.1)]
+// CHECK:STDOUT:   %return.patt.loc16_13.2: @Wrap.Make.%pattern_type (%pattern_type.e6836e.1) = return_slot_pattern %return.param_patt.loc16_16.2, %T [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.a0e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T [symbolic = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %Wrap.Make.type: type = fn_type @Wrap.Make, @Wrap(%T) [symbolic = %Wrap.Make.type (constants.%Wrap.Make.type.c47)]
-// CHECK:STDOUT:   %Wrap.Make: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.c47) = struct_value () [symbolic = %Wrap.Make (constants.%Wrap.Make.1b6)]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2: <specific function> = specific_function %Wrap.Make, @Wrap.Make(%T) [symbolic = %Wrap.Make.specific_fn.loc16_27.2 (constants.%Wrap.Make.specific_fn.74a)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T [symbolic = %require_complete (constants.%require_complete.4b7)]
+// CHECK:STDOUT:   %Wrap.Make.type: type = fn_type @Wrap.Make, @Wrap(%T) [symbolic = %Wrap.Make.type (constants.%Wrap.Make.type.3fa)]
+// CHECK:STDOUT:   %Wrap.Make: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.3fa) = struct_value () [symbolic = %Wrap.Make (constants.%Wrap.Make.645)]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2: <specific function> = specific_function %Wrap.Make, @Wrap.Make(%T) [symbolic = %Wrap.Make.specific_fn.loc16_27.2 (constants.%Wrap.Make.specific_fn.66e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn() -> out %return.param: @Wrap.Make.%T (%T.67d) {
+// CHECK:STDOUT:   fn() -> out %return.param: @Wrap.Make.%T (%T.d9f) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %.loc16_27: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.c47) = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%T.67d) [symbolic = %Wrap.Make (constants.%Wrap.Make.1b6)]
-// CHECK:STDOUT:     %Make.ref: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.c47) = name_ref Make, %.loc16_27 [symbolic = %Wrap.Make (constants.%Wrap.Make.1b6)]
-// CHECK:STDOUT:     %Wrap.Make.specific_fn.loc16_27.1: <specific function> = specific_function %Make.ref, @Wrap.Make(constants.%T.67d) [symbolic = %Wrap.Make.specific_fn.loc16_27.2 (constants.%Wrap.Make.specific_fn.74a)]
-// CHECK:STDOUT:     %.loc16_16.1: ref @Wrap.Make.%T (%T.67d) = splice_block %return.param {}
-// CHECK:STDOUT:     %Wrap.Make.call: init @Wrap.Make.%T (%T.67d) to %.loc16_16.1 = call %Wrap.Make.specific_fn.loc16_27.1()
+// CHECK:STDOUT:     %.loc16_27: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.3fa) = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%T.d9f) [symbolic = %Wrap.Make (constants.%Wrap.Make.645)]
+// CHECK:STDOUT:     %Make.ref: @Wrap.Make.%Wrap.Make.type (%Wrap.Make.type.3fa) = name_ref Make, %.loc16_27 [symbolic = %Wrap.Make (constants.%Wrap.Make.645)]
+// CHECK:STDOUT:     %Wrap.Make.specific_fn.loc16_27.1: <specific function> = specific_function %Make.ref, @Wrap.Make(constants.%T.d9f) [symbolic = %Wrap.Make.specific_fn.loc16_27.2 (constants.%Wrap.Make.specific_fn.66e)]
+// CHECK:STDOUT:     %.loc16_16.1: ref @Wrap.Make.%T (%T.d9f) = splice_block %return.param {}
+// CHECK:STDOUT:     %Wrap.Make.call: init @Wrap.Make.%T (%T.d9f) to %.loc16_16.1 = call %Wrap.Make.specific_fn.loc16_27.1()
 // CHECK:STDOUT:     return %Wrap.Make.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -210,9 +210,9 @@ fn G() {
 // CHECK:STDOUT:   %Wrap.ref.loc22: %Wrap.type = name_ref Wrap, file.%Wrap.decl [concrete = constants.%Wrap.generic]
 // CHECK:STDOUT:   %i32.loc22_28: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %Wrap.loc22: type = class_type @Wrap, @Wrap(constants.%i32) [concrete = constants.%Wrap.cab]
-// CHECK:STDOUT:   %.loc22: %Wrap.Make.type.c6a = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%i32) [concrete = constants.%Wrap.Make.f2f]
-// CHECK:STDOUT:   %Make.ref.loc22: %Wrap.Make.type.c6a = name_ref Make, %.loc22 [concrete = constants.%Wrap.Make.f2f]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc22: <specific function> = specific_function %Make.ref.loc22, @Wrap.Make(constants.%i32) [concrete = constants.%Wrap.Make.specific_fn.ace]
+// CHECK:STDOUT:   %.loc22: %Wrap.Make.type.527 = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%i32) [concrete = constants.%Wrap.Make.18f]
+// CHECK:STDOUT:   %Make.ref.loc22: %Wrap.Make.type.527 = name_ref Make, %.loc22 [concrete = constants.%Wrap.Make.18f]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc22: <specific function> = specific_function %Make.ref.loc22, @Wrap.Make(constants.%i32) [concrete = constants.%Wrap.Make.specific_fn.dac]
 // CHECK:STDOUT:   %Wrap.Make.call.loc22: init %i32 = call %Wrap.Make.specific_fn.loc22()
 // CHECK:STDOUT:   assign %a.var, %Wrap.Make.call.loc22
 // CHECK:STDOUT:   %i32.loc22_17: type = type_literal constants.%i32 [concrete = constants.%i32]
@@ -226,9 +226,9 @@ fn G() {
 // CHECK:STDOUT:   %.loc23_28: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %.loc23_29: type = converted %.loc23_28, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   %Wrap.loc23: type = class_type @Wrap, @Wrap(constants.%empty_tuple.type) [concrete = constants.%Wrap.df7]
-// CHECK:STDOUT:   %.loc23_30: %Wrap.Make.type.97e = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%empty_tuple.type) [concrete = constants.%Wrap.Make.6ee]
-// CHECK:STDOUT:   %Make.ref.loc23: %Wrap.Make.type.97e = name_ref Make, %.loc23_30 [concrete = constants.%Wrap.Make.6ee]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc23: <specific function> = specific_function %Make.ref.loc23, @Wrap.Make(constants.%empty_tuple.type) [concrete = constants.%Wrap.Make.specific_fn.eb2]
+// CHECK:STDOUT:   %.loc23_30: %Wrap.Make.type.0f1 = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%empty_tuple.type) [concrete = constants.%Wrap.Make.9d6]
+// CHECK:STDOUT:   %Make.ref.loc23: %Wrap.Make.type.0f1 = name_ref Make, %.loc23_30 [concrete = constants.%Wrap.Make.9d6]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc23: <specific function> = specific_function %Make.ref.loc23, @Wrap.Make(constants.%empty_tuple.type) [concrete = constants.%Wrap.Make.specific_fn.207]
 // CHECK:STDOUT:   %Wrap.Make.call.loc23: init %empty_tuple.type = call %Wrap.Make.specific_fn.loc23()
 // CHECK:STDOUT:   assign %b.var, %Wrap.Make.call.loc23
 // CHECK:STDOUT:   %.loc23_18.1: type = splice_block %.loc23_18.3 [concrete = constants.%empty_tuple.type] {
@@ -244,9 +244,9 @@ fn G() {
 // CHECK:STDOUT:   %Wrap.ref.loc24: %Wrap.type = name_ref Wrap, file.%Wrap.decl [concrete = constants.%Wrap.generic]
 // CHECK:STDOUT:   %C.ref.loc24_26: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Wrap.loc24: type = class_type @Wrap, @Wrap(constants.%C) [concrete = constants.%Wrap.263]
-// CHECK:STDOUT:   %.loc24_28: %Wrap.Make.type.1db = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%C) [concrete = constants.%Wrap.Make.b55]
-// CHECK:STDOUT:   %Make.ref.loc24: %Wrap.Make.type.1db = name_ref Make, %.loc24_28 [concrete = constants.%Wrap.Make.b55]
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc24: <specific function> = specific_function %Make.ref.loc24, @Wrap.Make(constants.%C) [concrete = constants.%Wrap.Make.specific_fn.f23]
+// CHECK:STDOUT:   %.loc24_28: %Wrap.Make.type.382 = specific_constant @Wrap.%Wrap.Make.decl, @Wrap(constants.%C) [concrete = constants.%Wrap.Make.950]
+// CHECK:STDOUT:   %Make.ref.loc24: %Wrap.Make.type.382 = name_ref Make, %.loc24_28 [concrete = constants.%Wrap.Make.950]
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc24: <specific function> = specific_function %Make.ref.loc24, @Wrap.Make(constants.%C) [concrete = constants.%Wrap.Make.specific_fn.c8a]
 // CHECK:STDOUT:   %.loc24_3: ref %C = splice_block %c.var {}
 // CHECK:STDOUT:   %Wrap.Make.call.loc24: init %C to %.loc24_3 = call %Wrap.Make.specific_fn.loc24()
 // CHECK:STDOUT:   assign %c.var, %Wrap.Make.call.loc24
@@ -271,36 +271,36 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Wrap(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T.loc15_13.1 => constants.%T.67d
+// CHECK:STDOUT: specific @Wrap(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc15_13.1 => constants.%T.d9f
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.c47
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.1b6
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.3fa
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.645
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Wrap.Make(constants.%T.67d) {
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %.loc16_16.2 => constants.%.184347.1
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.1
-// CHECK:STDOUT:   %return.param_patt.loc16_16.2 => constants.%return.param_patt.41d2d9.1
-// CHECK:STDOUT:   %return.patt.loc16_13.2 => constants.%return.patt.b39
+// CHECK:STDOUT: specific @Wrap.Make(constants.%T.d9f) {
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %.loc16_16.2 => constants.%.5ef01f.1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.1
+// CHECK:STDOUT:   %return.param_patt.loc16_16.2 => constants.%return.param_patt.984818.1
+// CHECK:STDOUT:   %return.patt.loc16_13.2 => constants.%return.patt.a0e
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.944
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.c47
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.1b6
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.74a
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.4b7
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.3fa
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.645
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.66e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap(constants.%i32) {
-// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc15_13.1 => constants.%i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.c6a
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.f2f
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.527
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.18f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap.Make(constants.%i32) {
@@ -312,18 +312,18 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.c6a
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.f2f
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.ace
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.527
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.18f
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.dac
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap(constants.%empty_tuple.type) {
-// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc15_13.1 => constants.%empty_tuple.type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.97e
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.6ee
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.0f1
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.9d6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap.Make(constants.%empty_tuple.type) {
@@ -335,18 +335,18 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.782
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.97e
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.6ee
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.eb2
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.0f1
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.9d6
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.207
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap(constants.%C) {
-// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt.loc15_13.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc15_13.1 => constants.%C
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.1db
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.b55
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.382
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.950
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap.Make(constants.%C) {
@@ -358,8 +358,8 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.cc0
-// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.1db
-// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.b55
-// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.f23
+// CHECK:STDOUT:   %Wrap.Make.type => constants.%Wrap.Make.type.382
+// CHECK:STDOUT:   %Wrap.Make => constants.%Wrap.Make.950
+// CHECK:STDOUT:   %Wrap.Make.specific_fn.loc16_27.2 => constants.%Wrap.Make.specific_fn.c8a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a library uses a class of another library that adapts a C++ class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

@@ -247,46 +247,46 @@ void CallPaint() { Carbon::Paint<Green>(); }
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %N.fe9: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %N.586: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %N.patt.d64: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic]
-// CHECK:STDOUT:   %N.c34: %i32 = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %N.patt.0d4: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic]
+// CHECK:STDOUT:   %N.ff0: %i32 = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Constant.type: type = fn_type @Constant [concrete]
 // CHECK:STDOUT:   %Constant: %Constant.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.fe9) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.190: <bound method> = bound_method %N.c34, %Int.as.Copy.impl.Op.ec0 [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
-// CHECK:STDOUT:   %bound_method.b61: <bound method> = bound_method %N.c34, %Int.as.Copy.impl.Op.specific_fn [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.586) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.2b9) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.0a9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.14c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.0a9, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.54f: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.702: <bound method> = bound_method %N.ff0, %Int.as.Copy.impl.Op.429 [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method.317d: <bound method> = bound_method %N.ff0, %Int.as.Copy.impl.Op.specific_fn [symbolic]
 // CHECK:STDOUT:   %int_3: %i32 = int_value 3 [concrete]
 // CHECK:STDOUT:   %Constant.specific_fn.be2: <specific function> = specific_function %Constant, @Constant(%int_3) [concrete]
 // CHECK:STDOUT:   %int_-4: %i32 = int_value -4 [concrete]
 // CHECK:STDOUT:   %Constant.specific_fn.3ec: <specific function> = specific_function %Constant, @Constant(%int_-4) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.576: <bound method> = bound_method %int_3, %Int.as.Copy.impl.Op.ec0 [concrete]
-// CHECK:STDOUT:   %bound_method.f97: <bound method> = bound_method %int_3, %Int.as.Copy.impl.Op.specific_fn [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.b89: <bound method> = bound_method %int_-4, %Int.as.Copy.impl.Op.ec0 [concrete]
-// CHECK:STDOUT:   %bound_method.fd6: <bound method> = bound_method %int_-4, %Int.as.Copy.impl.Op.specific_fn [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.41f: <bound method> = bound_method %int_3, %Int.as.Copy.impl.Op.429 [concrete]
+// CHECK:STDOUT:   %bound_method.3174: <bound method> = bound_method %int_3, %Int.as.Copy.impl.Op.specific_fn [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.af5: <bound method> = bound_method %int_-4, %Int.as.Copy.impl.Op.429 [concrete]
+// CHECK:STDOUT:   %bound_method.c0d: <bound method> = bound_method %int_-4, %Int.as.Copy.impl.Op.specific_fn [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Constant.decl: %Constant.type = fn_decl @Constant [concrete = constants.%Constant] {
-// CHECK:STDOUT:     %N.patt.loc6_14.1: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_14.2 (constants.%N.patt.d64)]
+// CHECK:STDOUT:     %N.patt.loc6_14.1: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_14.2 (constants.%N.patt.0d4)]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32.loc6_26 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
@@ -296,28 +296,28 @@ void CallPaint() { Carbon::Paint<Green>(); }
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %i32.loc6_16: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %N.loc6_14.2: %i32 = symbolic_binding N, 0 [symbolic = %N.loc6_14.1 (constants.%N.c34)]
+// CHECK:STDOUT:     %N.loc6_14.2: %i32 = symbolic_binding N, 0 [symbolic = %N.loc6_14.1 (constants.%N.ff0)]
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param0
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Constant(%N.loc6_14.2: %i32) {
-// CHECK:STDOUT:   %N.patt.loc6_14.2: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_14.2 (constants.%N.patt.d64)]
-// CHECK:STDOUT:   %N.loc6_14.1: %i32 = symbolic_binding N, 0 [symbolic = %N.loc6_14.1 (constants.%N.c34)]
+// CHECK:STDOUT:   %N.patt.loc6_14.2: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_14.2 (constants.%N.patt.0d4)]
+// CHECK:STDOUT:   %N.loc6_14.1: %i32 = symbolic_binding N, 0 [symbolic = %N.loc6_14.1 (constants.%N.ff0)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound: <bound method> = bound_method %N.loc6_14.1, constants.%Int.as.Copy.impl.Op.ec0 [symbolic = %Int.as.Copy.impl.Op.bound (constants.%Int.as.Copy.impl.Op.bound.190)]
-// CHECK:STDOUT:   %bound_method.loc6_39.3: <bound method> = bound_method %N.loc6_14.1, constants.%Int.as.Copy.impl.Op.specific_fn [symbolic = %bound_method.loc6_39.3 (constants.%bound_method.b61)]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound: <bound method> = bound_method %N.loc6_14.1, constants.%Int.as.Copy.impl.Op.429 [symbolic = %Int.as.Copy.impl.Op.bound (constants.%Int.as.Copy.impl.Op.bound.702)]
+// CHECK:STDOUT:   %bound_method.loc6_39.3: <bound method> = bound_method %N.loc6_14.1, constants.%Int.as.Copy.impl.Op.specific_fn [symbolic = %bound_method.loc6_39.3 (constants.%bound_method.317d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %N.ref: %i32 = name_ref N, %N.loc6_14.2 [symbolic = %N.loc6_14.1 (constants.%N.c34)]
-// CHECK:STDOUT:     %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:     %bound_method.loc6_39.1: <bound method> = bound_method %N.ref, %impl.elem0 [symbolic = %Int.as.Copy.impl.Op.bound (constants.%Int.as.Copy.impl.Op.bound.190)]
+// CHECK:STDOUT:     %N.ref: %i32 = name_ref N, %N.loc6_14.2 [symbolic = %N.loc6_14.1 (constants.%N.ff0)]
+// CHECK:STDOUT:     %impl.elem0: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
+// CHECK:STDOUT:     %bound_method.loc6_39.1: <bound method> = bound_method %N.ref, %impl.elem0 [symbolic = %Int.as.Copy.impl.Op.bound (constants.%Int.as.Copy.impl.Op.bound.702)]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc6_39.2: <bound method> = bound_method %N.ref, %specific_fn [symbolic = %bound_method.loc6_39.3 (constants.%bound_method.b61)]
-// CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc6_39.2(%N.ref) [symbolic = %N.loc6_14.1 (constants.%N.c34)]
+// CHECK:STDOUT:     %bound_method.loc6_39.2: <bound method> = bound_method %N.ref, %specific_fn [symbolic = %bound_method.loc6_39.3 (constants.%bound_method.317d)]
+// CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc6_39.2(%N.ref) [symbolic = %N.loc6_14.1 (constants.%N.ff0)]
 // CHECK:STDOUT:     return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -340,26 +340,26 @@ void CallPaint() { Carbon::Paint<Green>(); }
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Constant(constants.%N.c34) {
-// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.d64
-// CHECK:STDOUT:   %N.loc6_14.1 => constants.%N.c34
+// CHECK:STDOUT: specific @Constant(constants.%N.ff0) {
+// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.0d4
+// CHECK:STDOUT:   %N.loc6_14.1 => constants.%N.ff0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Constant(constants.%int_3) {
-// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.d64
+// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.0d4
 // CHECK:STDOUT:   %N.loc6_14.1 => constants.%int_3
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound => constants.%Int.as.Copy.impl.Op.bound.576
-// CHECK:STDOUT:   %bound_method.loc6_39.3 => constants.%bound_method.f97
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound => constants.%Int.as.Copy.impl.Op.bound.41f
+// CHECK:STDOUT:   %bound_method.loc6_39.3 => constants.%bound_method.3174
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Constant(constants.%int_-4) {
-// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.d64
+// CHECK:STDOUT:   %N.patt.loc6_14.2 => constants.%N.patt.0d4
 // CHECK:STDOUT:   %N.loc6_14.1 => constants.%int_-4
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound => constants.%Int.as.Copy.impl.Op.bound.b89
-// CHECK:STDOUT:   %bound_method.loc6_39.3 => constants.%bound_method.fd6
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound => constants.%Int.as.Copy.impl.Op.bound.af5
+// CHECK:STDOUT:   %bound_method.loc6_39.3 => constants.%bound_method.c0d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

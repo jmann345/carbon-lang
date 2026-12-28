@@ -87,7 +87,7 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT:   %.loc8_34.2.temp = alloca {}, align 1, !dbg !27
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_34.2.temp), !dbg !27
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc8_34.2.temp, ptr align 1 @Seven.val.loc8_36.1, i64 0, i1 false), !dbg !27
-// CHECK:STDOUT:   %Second.call = call i32 @_CSecond.Main.4fa033cea8f85dd4(ptr @Seven.val.loc8_36.1), !dbg !28
+// CHECK:STDOUT:   %Second.call = call i32 @_CSecond.Main.90527f6646cd3416(ptr @Seven.val.loc8_36.1), !dbg !28
 // CHECK:STDOUT:   ret i32 %Second.call, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -100,7 +100,7 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.4fa033cea8f85dd4(ptr %x) #0 !dbg !32 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CSecond.Main.90527f6646cd3416(ptr %x) #0 !dbg !32 {
 // CHECK:STDOUT:   %temp = alloca { i32, i32 }, align 4, !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !37
 // CHECK:STDOUT:   call void @_CPair.Main(ptr %temp, i32 7), !dbg !37
@@ -130,7 +130,7 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT: !29 = !{!6, !7}
 // CHECK:STDOUT: !30 = !DISubroutineType(types: !29)
 // CHECK:STDOUT: !31 = !DILocation(line: 8, column: 19, scope: !24)
-// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.4fa033cea8f85dd4", scope: null, file: !4, line: 8, type: !30, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !39)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Main.90527f6646cd3416", scope: null, file: !4, line: 8, type: !30, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !39)
 // CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !7)
 // CHECK:STDOUT: !37 = !DILocation(line: 8, column: 54, scope: !32)
 // CHECK:STDOUT: !38 = !DILocation(line: 8, column: 47, scope: !32)

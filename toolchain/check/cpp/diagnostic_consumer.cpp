@@ -21,6 +21,7 @@
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/diagnostics/emitter.h"
+#include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/diagnostic_loc_converter.h"
 
 namespace Carbon::Check {
@@ -548,6 +549,23 @@ auto MakeDiagnosticConsumer(
 
 auto FlushDiagnosticConsumer(clang::DiagnosticConsumer& consumer) -> void {
   static_cast<CarbonClangDiagnosticConsumer&>(consumer).Flush();
+}
+
+auto WithCppDiagnostics(const SemIR::CppFile* file,
+                        Diagnostics::Consumer& consumer,
+                        llvm::function_ref<auto()->void> action) -> void {
+  if (!file) {
+    action();
+    return;
+  }
+
+  // The checker's error tracker is gone. A shared AST can also be used
+  // for lowering a different file from the one that created it.
+  auto& clang_consumer = static_cast<CarbonClangDiagnosticConsumer&>(
+      *file->diagnostics().getClient());
+  FallbackDiagnosticListener listener(clang_consumer, consumer);
+  action();
+  clang_consumer.Flush();
 }
 
 auto MakeContextDiagnosticListener(clang::DiagnosticConsumer& consumer,

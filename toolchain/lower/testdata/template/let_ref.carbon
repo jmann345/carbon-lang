@@ -40,7 +40,7 @@ fn Test(p: Counter*) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Counter.val.661 = internal constant { i32 } { i32 5 }
+// CHECK:STDOUT: @Counter.val.fd6 = internal constant { i32 } { i32 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main(ptr %p) #0 !dbg !10 {
@@ -66,7 +66,7 @@ fn Test(p: Counter*) {
 // CHECK:STDOUT:   %.617.assign.temp = alloca { i32 }, align 4, !dbg !39
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.617.assign.temp), !dbg !39
 // CHECK:STDOUT:   %.5fe.n = getelementptr inbounds nuw i8, ptr %.617.assign.temp, i64 0, !dbg !40
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.617.assign.temp, ptr align 4 @Counter.val.661, i64 4, i1 false), !dbg !39
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.617.assign.temp, ptr align 4 @Counter.val.fd6, i64 4, i1 false), !dbg !39
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %p, ptr align 4 %.617.assign.temp, i64 4, i1 false), !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }

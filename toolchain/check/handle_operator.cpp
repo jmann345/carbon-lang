@@ -101,8 +101,9 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
 // Returns whether the simple assignment `lhs_id = rhs_id` is performed by
 // `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
 // "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
-// and it is for a type that implements that interface. The caller handles every
-// other assignment directly.
+// and it is for a live object of a type that implements that interface.
+// Removing a layer of MaybeUnformed initializes storage. There is no object
+// on which to call either an assignment operator or a destructor.
 //
 // An assignment to an imported C++ class, struct or union is performed that way
 // too: `BuildBinaryOperator` calls the `operator=` that C++ overload resolution
@@ -137,7 +138,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
   auto lhs_type_id = context.insts().Get(lhs_id).type_id();
   auto rhs_type_id = context.insts().Get(rhs_id).type_id();
   if (lhs_type_id == SemIR::ErrorInst::TypeId ||
-      rhs_type_id == SemIR::ErrorInst::TypeId) {
+      rhs_type_id == SemIR::ErrorInst::TypeId ||
+      IsRawStorage(context, lhs_id)) {
     return false;
   }
   if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&

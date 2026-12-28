@@ -25,13 +25,19 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT. It
-# stays there, 1.6 GB for each kit: delete that directory to free the space.
+# `test` and `update` don't link `carbon`. So after a change or a merge, run
+# `build` again and use the path that it prints then. It is another one if there
+# is a newer kit, and the earlier path can lead to the old compiler for good.
+#
+# What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT: 1.6
+# GB for the first kit, and less for each other one, because equal files are
+# stored once. The first run after a checkout is deleted deletes its builds.
 # The C++ unit tests are not in the kit: only `Fork CI` runs them.
 
 import argparse
 import concurrent.futures
 import fcntl
+import filecmp
 import functools
 import hashlib
 import json
@@ -55,6 +61,8 @@ TEST_LIST = f"{BIN}/toolchain/testing/file_test_autogen_manifest.cpp"
 RUNTIMES = f"{BIN}/toolchain/base/runtimes_build_info.h"
 ENV = {"PATH": "/bin:/usr/bin", "PWD": "/proc/self/cwd", "LANG": "C.UTF-8"}
 UPDATE_PASSES = 4
+# Smaller files take little space, and there are many of them.
+SHARED_SIZE = 1 << 16
 
 
 def fetch(repo: Path, pull: int | None) -> Path:
@@ -74,6 +82,8 @@ def fetch(repo: Path, pull: int | None) -> Path:
         head = ["gh", "api", f"repos/{SLUG}/pulls/{pull}", "--jq", ".head.sha"]
         sha = subprocess.check_output(head, text=True).strip()
         kits = [a for a in kits if a["workflow_run"]["head_sha"] == sha]
+    if not kits and pull:
+        sys.exit(f"No kit of the head of #{pull} yet: try it without `--pr`.")
     if not kits:
         sys.exit("No kit: run `Fork CI` on a branch with mode=gate.")
 
@@ -101,8 +111,49 @@ def fetch(repo: Path, pull: int | None) -> Path:
                 with tarfile.open(fileobj=data, mode="r|gz") as tar:
                     tar.extractall(part, filter="data")
         (part / "kit.zip").unlink()
+        share(part)
+        # A link to a kit that another cache no longer has.
+        place.unlink(missing_ok=True)
         part.rename(place)
     return place
+
+
+def share(kit: Path) -> None:
+    """Replace the files of a new kit that another kit has too by links.
+
+    Most of a kit is LLVM, which seldom changes. Nothing writes into a kit.
+    """
+    # A link can lead to another file system.
+    others = [
+        k
+        for k in kit.parent.iterdir()
+        if k.is_dir() and not k.is_symlink() and k != kit
+    ]
+    for file in [f for f in kit.rglob("*") if not f.is_symlink()]:
+        if not file.is_file() or file.stat().st_size < SHARED_SIZE:
+            continue
+        for other in others:
+            twin = other / file.relative_to(kit)
+            if (
+                twin.is_file()
+                and not twin.is_symlink()
+                and twin.stat().st_mode == file.stat().st_mode
+                and filecmp.cmp(twin, file, shallow=False)
+            ):
+                file.unlink()
+                file.hardlink_to(twin)
+                break
+
+
+def prune() -> None:
+    """Delete what was built for checkouts that are gone."""
+    # What is left of a deletion or of a download that was stopped.
+    for rest in [*CACHE.glob("work/*.gone"), *CACHE.glob("kits/*.part")]:
+        shutil.rmtree(rest)
+    for note in list(CACHE.glob("work/*/checkout")):
+        if not Path(note.read_text("utf-8")).exists():
+            root = note.parent
+            shutil.rmtree(root.rename(root.with_name(f"{root.name}.gone")))
 
 
 class Workspace:
@@ -120,6 +171,7 @@ class Workspace:
         if not self.state.exists():
             shutil.rmtree(self.root, ignore_errors=True)
             self.exec.mkdir(parents=True)
+            self.put(self.root / "checkout", str(repo))
             shutil.copytree(
                 kit / "root/bazel-out",
                 self.exec / "bazel-out",
@@ -137,6 +189,8 @@ class Workspace:
             steps = [s for s in self.graph["steps"] if s["source"]]
             self.built = {s["out"]: s["signature"] for s in steps}
             self.save()
+        # An older version of this didn't write it.
+        self.put(self.root / "checkout", str(repo))
         self.built = json.loads(self.state.read_text("utf-8"))
         self.lay_out()
         old, new = self.graph["inputs"], build_inputs(repo)
@@ -153,8 +207,9 @@ class Workspace:
     def put(self, path: Path, text: str) -> None:
         """Write a file of the workspace, never the kit's through a link."""
         if not path.exists() or path.read_text("utf-8") != text:
-            path.unlink(missing_ok=True)
-            path.write_text(text, "utf-8")
+            part = path.with_name(f"{path.name}.part")
+            part.write_text(text, "utf-8")
+            part.replace(path)
 
     def save(self) -> None:
         """Record what is built; this process may be stopped at any time."""
@@ -408,6 +463,7 @@ def main() -> int:
     with (CACHE / "lock").open("w") as lock:
         # One build at a time: it uses every core.
         fcntl.flock(lock, fcntl.LOCK_EX)
+        prune()
         workspace = Workspace(repo, fetch(repo, options.pr), lock.fileno())
         if options.command in ("build", "test", "update"):
             workspace.build(FILE_TEST)

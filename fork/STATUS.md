@@ -42,14 +42,12 @@ the code finds no serious defect with programs written from the design pages.
     places in the compiler. Before other known failures, take these, in order:
     -   **Names of an entity in several files:** PR 404, then PR 411.
     -   **Ownership:** all parts of the compiler follow
-        [ownership.md](/docs/design/ownership.md) and ask for a type's answers.
-        No change adds a type or a signature to a list of supported cases. The
-        steps, each of which removes such lists: the functions that answer;
-        cleanup on the paths that made an object (PR 414); moves with
-        `Core.Movable`, and `Core.Buf.Make` that initializes its elements;
-        assignment (the gate's record on PR 264 has the analysis); payloads of a
-        `choice`; arguments by value to C++; the C++ destructor and copy
-        constructor of a Carbon class.
+        [ownership.md](/docs/design/ownership.md). No change adds a type or a
+        signature to a list of supported cases. The steps: functions that give a
+        type's answers; cleanup by path (PR 414); moves, and `Core.Buf.Make`
+        that initializes its elements; assignment (analysis: gate of PR 264);
+        payloads of a `choice`; arguments by value to C++; the C++ destructor
+        and copy constructor of a Carbon class.
     -   **C++ code in several files:** build on upstream's `--share-cpp-ast`.
     -   **Three real C++ programs** ported to Carbon. What stops them comes
         before every other known failure.

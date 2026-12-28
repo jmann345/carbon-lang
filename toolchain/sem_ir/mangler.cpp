@@ -51,16 +51,14 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                               char initial_prefix) -> void {
   // The lexical scope of an impl need not contain Self or the interface.
   // Include each private identity where its name is rendered.
-  auto mangle_impl_component = [&](const EntityWithParamsBase& entity,
-                                   SpecificId specific,
-                                   bool is_ambiguous = false) {
-    MangleUnqualifiedName(os, entity, specific);
-    if (is_ambiguous || sem_ir().name_scopes().GetPrivateLibrary(
-                            entity.name_id, entity.parent_scope_id,
-                            entity.first_owning_decl_id)) {
-      os << ".";
-      MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
-    }
+  auto is_private = [&](const EntityWithParamsBase& entity) -> bool {
+    return sem_ir().name_scopes().GetPrivateLibrary(
+               entity.name_id, entity.parent_scope_id,
+               entity.first_owning_decl_id) != nullptr;
+  };
+  auto append_fingerprint = [&](const EntityWithParamsBase& entity) {
+    os << ".";
+    MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
   };
 
   // Maintain a stack of names for delayed rendering of interface impls.
@@ -130,14 +128,16 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .specific_id = class_type.specific_id,
                  .prefix = '.'});
 
+            MangleUnqualifiedName(os, class_info, class_type.specific_id);
             // The qualified name of a C++ class doesn't identify it: the class
             // can be local to a function, a member of a specialization, or have
-            // no name. Its fingerprint has the name that Clang mangles.
+            // no name.
             bool is_cpp_class =
                 class_info.scope_id.has_value() &&
                 sem_ir().name_scopes().Get(class_info.scope_id).is_cpp_scope();
-            mangle_impl_component(class_info, class_type.specific_id,
-                                  /*is_ambiguous=*/is_cpp_class);
+            if (is_cpp_class || is_private(class_info)) {
+              append_fingerprint(class_info);
+            }
             break;
           }
           case SemIR::AutoType::Kind:
@@ -184,9 +184,12 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
         break;
       }
       case CARBON_KIND(SemIR::InterfaceDecl interface_decl): {
-        mangle_impl_component(
-            sem_ir().interfaces().Get(interface_decl.interface_id),
-            specific_id);
+        const auto& interface =
+            sem_ir().interfaces().Get(interface_decl.interface_id);
+        MangleUnqualifiedName(os, interface, specific_id);
+        if (is_private(interface)) {
+          append_fingerprint(interface);
+        }
         break;
       }
       case CARBON_KIND(SemIR::InterfaceWithSelfDecl interface_with_self_decl): {

@@ -4,15 +4,20 @@
 
 #include "toolchain/sem_ir/file.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
+#include "clang/AST/DeclTemplate.h"
+#include "clang/AST/DynamicRecursiveASTVisitor.h"
 #include "clang/AST/Mangle.h"
+#include "clang/Basic/SourceManager.h"
 #include "common/check.h"
 #include "common/error.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "toolchain/base/block_value_store_impl.h"
 #include "toolchain/base/canonical_value_store_impl.h"
 #include "toolchain/base/shared_value_stores.h"
@@ -276,6 +281,83 @@ auto File::set_cpp_file(std::unique_ptr<SemIR::CppFile> cpp_file) -> void {
   cpp_file_ = std::move(cpp_file);
 }
 
+namespace {
+
+// Prints the position of each declaration without external linkage that a C++
+// class is made from: the class, the entities that contain it, and their
+// template arguments.
+class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
+ public:
+  explicit LocalDeclPositionPrinter(const clang::SourceManager* source_manager,
+                                    llvm::raw_ostream* out)
+      : source_manager_(source_manager), out_(out) {}
+
+  auto Print(const clang::Decl* decl) -> void {
+    const auto* named_decl = dyn_cast<clang::NamedDecl>(decl);
+    if (!named_decl || named_decl->isExternallyVisible() ||
+        !printed_.insert(named_decl->getCanonicalDecl()).second) {
+      return;
+    }
+    PrintPosition(named_decl->getCanonicalDecl()->getLocation());
+    if (const auto* spec =
+            dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
+      TraverseTemplateArguments(spec->getTemplateArgs().asArray());
+    } else if (const auto* function = dyn_cast<clang::FunctionDecl>(decl)) {
+      if (const auto* args = function->getTemplateSpecializationArgs()) {
+        TraverseTemplateArguments(args->asArray());
+      }
+    }
+    Print(cast<clang::Decl>(decl->getDeclContext()));
+  }
+
+  auto VisitType(const clang::Type* type) -> bool override {
+    if (const auto* tag_decl = type->getAsTagDecl()) {
+      Print(tag_decl);
+    }
+    return true;
+  }
+
+  auto TraverseTemplateArgument(const clang::TemplateArgument& arg)
+      -> bool override {
+    switch (arg.getKind()) {
+      case clang::TemplateArgument::Declaration:
+        Print(arg.getAsDecl());
+        return true;
+      case clang::TemplateArgument::Integral:
+        return TraverseType(arg.getIntegralType());
+      case clang::TemplateArgument::Template:
+        Print(arg.getAsTemplate().getAsTemplateDecl());
+        return true;
+      default:
+        return ConstDynamicRecursiveASTVisitor::TraverseTemplateArgument(arg);
+    }
+  }
+
+ private:
+  // Prints the position in the file, and the one in each macro that expands to
+  // the declaration.
+  auto PrintPosition(clang::SourceLocation loc) -> void {
+    while (true) {
+      auto position =
+          source_manager_->getPresumedLoc(source_manager_->getSpellingLoc(loc));
+      if (position.isValid()) {
+        *out_ << ' ' << position.getFilename() << ':' << position.getLine()
+              << ':' << position.getColumn();
+      }
+      if (!loc.isMacroID()) {
+        return;
+      }
+      loc = source_manager_->getImmediateMacroCallerLoc(loc);
+    }
+  }
+
+  const clang::SourceManager* source_manager_;
+  llvm::raw_ostream* out_;
+  llvm::SmallPtrSet<const clang::Decl*, 4> printed_;
+};
+
+}  // namespace
+
 auto File::AppendCppMangledTypeName(ClassId class_id,
                                     llvm::raw_ostream& out) const -> bool {
   // Only classes imported *from* C++ need this. A C++ scope records the Clang
@@ -297,8 +379,21 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
   // A C++ class's scope always maps to a Clang tag declaration.
   auto* tag_decl =
       clang::cast<clang::TagDecl>(clang_decls().Get(clang_decl_id).decl());
-  cpp_file_->mangle_context().mangleCanonicalTypeName(
-      cpp_file_->ast_context().getCanonicalTagType(tag_decl), out);
+  auto type = cpp_file_->ast_context().getCanonicalTagType(tag_decl);
+  if (tag_decl->isExternallyVisible()) {
+    cpp_file_->mangle_context().mangleCanonicalTypeName(type, out);
+    return true;
+  }
+
+  // Other files can have another class for which Clang mangles the same name,
+  // such as one in an unnamed namespace. Clang also gives numbers to classes
+  // that have no name at all, in the order in which one `MangleContext` is
+  // asked for them. So add the positions of the declarations, and use a context
+  // that was not asked for another class.
+  std::unique_ptr<clang::MangleContext> mangle_context(
+      cpp_file_->ast_context().createMangleContext());
+  mangle_context->mangleCanonicalTypeName(type, out);
+  LocalDeclPositionPrinter(&cpp_file_->source_manager(), &out).Print(tag_decl);
   return true;
 }
 

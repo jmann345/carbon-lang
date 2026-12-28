@@ -189,7 +189,7 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
 // the arm then records nothing and diagnoses nothing, never a false
 // positive (a deliberately soft path, not a CHECK, so a future pattern kind
 // added to the engine but not this walk stays silent rather than crashing).
-// Read-only: emits no insts and no diagnostics.
+// Emits no insts and no diagnostics.
 //
 // `scrutinee_type_id` is the match scrutinee's type: struct positions key
 // as `Struct` nodes NORMALIZED to the scrutinee struct type's full field
@@ -198,10 +198,12 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
 // design's discard rule), so field-subset and reordered patterns compare
 // slot-wise by matched value set — and the walk threads each position's
 // scrutinee type down through tuple and struct nodes to make that possible.
+// Sets `match.may_invalidate_coverage` if evaluation or comparison of an
+// expression pattern could change what a later test observes.
 auto BuildMatchCaseUsefulnessKey(
     Context& context, SemIR::InstId pattern_id,
     const std::optional<Context::MatchCaseContext::Alternative>& alternative,
-    SemIR::TypeId scrutinee_type_id)
+    SemIR::TypeId scrutinee_type_id, Context::MatchStatementContext& match)
     -> std::optional<Context::MatchStatementContext::UsefulnessKey>;
 
 // Returns whether a `match` `case` (sub)pattern tree contains any binding

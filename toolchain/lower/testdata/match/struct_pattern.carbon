@@ -66,9 +66,9 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT:   ret i32 %.loc21_10.3.value.load, !dbg !23
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc23:                            ; preds = %match.case.else.loc22
-// CHECK:STDOUT:   br i1 true, label %match.case.then.loc24, label %match.done, !dbg !24
+// CHECK:STDOUT:   br i1 true, label %match.case.then.loc24, label %match.case.else.loc24, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc24:                            ; preds = %match.case.else.loc23
+// CHECK:STDOUT: match.case.then.loc24:                            ; preds = %match.case.else.loc24, %match.case.else.loc23
 // CHECK:STDOUT:   %.loc21_10.4.tag = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !17
 // CHECK:STDOUT:   %.loc21_10.4.tag.load = load i32, ptr %.loc21_10.4.tag, align 4, !dbg !17
 // CHECK:STDOUT:   %.loc21_10.5.value = getelementptr inbounds nuw i8, ptr %p, i64 4, !dbg !17
@@ -76,30 +76,30 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc21_10.4.tag.load, %.loc21_10.5.value.load, !dbg !27
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !29
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc23
-// CHECK:STDOUT:   ret i32 -2, !dbg !31
+// CHECK:STDOUT: match.case.else.loc24:                            ; preds = %match.case.else.loc23
+// CHECK:STDOUT:   br label %match.case.then.loc24, !dbg !30
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CVarScrutinee.Main() #0 !dbg !33 {
+// CHECK:STDOUT: define i32 @_CVarScrutinee.Main() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %s.var = alloca { i32, i32 }, align 4, !dbg !36
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !36
-// CHECK:STDOUT:   %.loc30_46.3.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !37
-// CHECK:STDOUT:   %.loc30_46.6.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !37
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %s.var, ptr align 4 @struct.940.loc30_3, i64 8, i1 false), !dbg !36
-// CHECK:STDOUT:   %.loc31_10.1.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !39
-// CHECK:STDOUT:   %.loc31_10.2 = load i32, ptr %.loc31_10.1.a, align 4, !dbg !39
-// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call = icmp eq i32 1, %.loc31_10.2, !dbg !40
-// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call, label %match.case.then, label %match.case.else, !dbg !40
+// CHECK:STDOUT:   %s.var = alloca { i32, i32 }, align 4, !dbg !35
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !35
+// CHECK:STDOUT:   %.loc30_46.3.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !36
+// CHECK:STDOUT:   %.loc30_46.6.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !36
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %s.var, ptr align 4 @struct.940.loc30_3, i64 8, i1 false), !dbg !35
+// CHECK:STDOUT:   %.loc31_10.1.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !38
+// CHECK:STDOUT:   %.loc31_10.2 = load i32, ptr %.loc31_10.1.a, align 4, !dbg !38
+// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call = icmp eq i32 1, %.loc31_10.2, !dbg !39
+// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call, label %match.case.then, label %match.case.else, !dbg !39
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then:                                  ; preds = %entry
-// CHECK:STDOUT:   %.loc31_10.3.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !39
-// CHECK:STDOUT:   %.loc31_10.4 = load i32, ptr %.loc31_10.3.b, align 4, !dbg !39
-// CHECK:STDOUT:   ret i32 %.loc31_10.4, !dbg !43
+// CHECK:STDOUT:   %.loc31_10.3.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !38
+// CHECK:STDOUT:   %.loc31_10.4 = load i32, ptr %.loc31_10.3.b, align 4, !dbg !38
+// CHECK:STDOUT:   ret i32 %.loc31_10.4, !dbg !42
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else:                                  ; preds = %entry
-// CHECK:STDOUT:   ret i32 -1, !dbg !44
+// CHECK:STDOUT:   ret i32 -1, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -124,7 +124,7 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
 // CHECK:STDOUT: !10 = !{!6}
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
-// CHECK:STDOUT: !12 = distinct !DISubprogram(name: "Dispatch", linkageName: "_CDispatch.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !32)
+// CHECK:STDOUT: !12 = distinct !DISubprogram(name: "Dispatch", linkageName: "_CDispatch.Main", scope: null, file: !4, line: 20, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !31)
 // CHECK:STDOUT: !13 = !DILocalVariable(arg: 1, scope: !12, type: !7)
 // CHECK:STDOUT: !17 = !DILocation(line: 21, column: 10, scope: !12)
 // CHECK:STDOUT: !18 = !DILocation(line: 22, column: 5, scope: !12)
@@ -134,13 +134,13 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT: !24 = !DILocation(line: 24, column: 5, scope: !12)
 // CHECK:STDOUT: !27 = !DILocation(line: 24, column: 45, scope: !12)
 // CHECK:STDOUT: !29 = !DILocation(line: 24, column: 38, scope: !12)
-// CHECK:STDOUT: !31 = !DILocation(line: 26, column: 3, scope: !12)
-// CHECK:STDOUT: !32 = !{!13}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "VarScrutinee", linkageName: "_CVarScrutinee.Main", scope: null, file: !4, line: 29, type: !11, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !36 = !DILocation(line: 30, column: 3, scope: !33)
-// CHECK:STDOUT: !37 = !DILocation(line: 30, column: 31, scope: !33)
-// CHECK:STDOUT: !39 = !DILocation(line: 31, column: 10, scope: !33)
-// CHECK:STDOUT: !40 = !DILocation(line: 32, column: 5, scope: !33)
-// CHECK:STDOUT: !43 = !DILocation(line: 32, column: 32, scope: !33)
-// CHECK:STDOUT: !44 = !DILocation(line: 33, column: 18, scope: !33)
+// CHECK:STDOUT: !30 = !DILocation(line: 21, column: 3, scope: !12)
+// CHECK:STDOUT: !31 = !{!13}
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "VarScrutinee", linkageName: "_CVarScrutinee.Main", scope: null, file: !4, line: 29, type: !11, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !35 = !DILocation(line: 30, column: 3, scope: !32)
+// CHECK:STDOUT: !36 = !DILocation(line: 30, column: 31, scope: !32)
+// CHECK:STDOUT: !38 = !DILocation(line: 31, column: 10, scope: !32)
+// CHECK:STDOUT: !39 = !DILocation(line: 32, column: 5, scope: !32)
+// CHECK:STDOUT: !42 = !DILocation(line: 32, column: 32, scope: !32)
+// CHECK:STDOUT: !43 = !DILocation(line: 33, column: 18, scope: !32)
 // CHECK:STDOUT:

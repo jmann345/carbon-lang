@@ -333,7 +333,7 @@ fn SecondGuard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:     %i32.loc6_48: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i32.loc6_53: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %MyResult.loc6_56: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
-// CHECK:STDOUT:     %.loc6_56.6: Core.Form = init_form %MyResult.loc6_56 [concrete = constants.%.109]
+// CHECK:STDOUT:     %.loc6_56.5: Core.Form = init_form %MyResult.loc6_56 [concrete = constants.%.109]
 // CHECK:STDOUT:     %r.param: %MyResult.0b0 = value_param call_param0
 // CHECK:STDOUT:     %.loc6_33: type = splice_block %MyResult.loc6_33 [concrete = constants.%MyResult.0b0] {
 // CHECK:STDOUT:       %MyResult.ref.loc6_16: %MyResult.type = name_ref MyResult, imports.%Main.MyResult [concrete = constants.%MyResult.generic]
@@ -576,35 +576,15 @@ fn SecondGuard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %i32.loc13_53: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %MyResult.loc13: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
 // CHECK:STDOUT:   %.loc13_57: %MyResult.Failure.type.f59 = specific_constant imports.%Main.import_ref.fdd, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %Failure.ref.loc13: %MyResult.Failure.type.f59 = name_ref Failure, %.loc13_57 [concrete = constants.%MyResult.Failure.696]
+// CHECK:STDOUT:   %Failure.ref: %MyResult.Failure.type.f59 = name_ref Failure, %.loc13_57 [concrete = constants.%MyResult.Failure.696]
 // CHECK:STDOUT:   %e.ref: %i32 = name_ref e, %e
-// CHECK:STDOUT:   %MyResult.Failure.specific_fn.loc13: <specific function> = specific_function %Failure.ref.loc13, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
+// CHECK:STDOUT:   %MyResult.Failure.specific_fn: <specific function> = specific_function %Failure.ref, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
 // CHECK:STDOUT:   %.loc6_56.4: ref %MyResult.0b0 = splice_block %return.param {}
-// CHECK:STDOUT:   %MyResult.Failure.call.loc13: init %MyResult.0b0 to %.loc6_56.4 = call %MyResult.Failure.specific_fn.loc13(%e.ref)
-// CHECK:STDOUT:   return %MyResult.Failure.call.loc13 to %return.param
+// CHECK:STDOUT:   %MyResult.Failure.call: init %MyResult.0b0 to %.loc6_56.4 = call %MyResult.Failure.specific_fn(%e.ref)
+// CHECK:STDOUT:   return %MyResult.Failure.call to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc13:
-// CHECK:STDOUT:   br !match.done
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.done:
-// CHECK:STDOUT:   %MyResult.ref.loc15: %MyResult.type = name_ref MyResult, imports.%Main.MyResult [concrete = constants.%MyResult.generic]
-// CHECK:STDOUT:   %i32.loc15_19: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %i32.loc15_24: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %MyResult.loc15: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
-// CHECK:STDOUT:   %.loc15_28: %MyResult.Failure.type.f59 = specific_constant imports.%Main.import_ref.fdd, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %Failure.ref.loc15: %MyResult.Failure.type.f59 = name_ref Failure, %.loc15_28 [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %int_0.loc15: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %MyResult.Failure.specific_fn.loc15: <specific function> = specific_function %Failure.ref.loc15, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
-// CHECK:STDOUT:   %.loc6_56.5: ref %MyResult.0b0 = splice_block %return.param {}
-// CHECK:STDOUT:   %impl.elem0.loc15: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
-// CHECK:STDOUT:   %bound_method.loc15_37.1: <bound method> = bound_method %int_0.loc15, %impl.elem0.loc15 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.c5f]
-// CHECK:STDOUT:   %specific_fn.loc15: <specific function> = specific_function %impl.elem0.loc15, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
-// CHECK:STDOUT:   %bound_method.loc15_37.2: <bound method> = bound_method %int_0.loc15, %specific_fn.loc15 [concrete = constants.%bound_method.98b]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc15: init %i32 = call %bound_method.loc15_37.2(%int_0.loc15) [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %.loc15_37.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc15 [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %.loc15_37.2: %i32 = converted %int_0.loc15, %.loc15_37.1 [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %MyResult.Failure.call.loc15: init %MyResult.0b0 to %.loc6_56.5 = call %MyResult.Failure.specific_fn.loc15(%.loc15_37.2)
-// CHECK:STDOUT:   return %MyResult.Failure.call.loc15 to %return.param
+// CHECK:STDOUT:   br !match.case.then.loc13
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_24.1(%self.param: ref %u1.builtin) = "no_op";

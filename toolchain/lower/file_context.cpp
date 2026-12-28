@@ -591,15 +591,17 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
 }
 
 auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
-    -> llvm::Function* {
+    -> llvm::GlobalValue* {
   // Create the LLVM function (`CodeGenModule::GetOrCreateLLVMFunction()`)
   // so that code generation (`CodeGenModule::EmitGlobal()`) would see this
   // function name (`CodeGenModule::getMangledName()`), and will generate
   // its definition.
   // TODO: This code generator can be for the wrong AST if we're not using
   // --share-cpp-ast.
-  auto* function_address =
-      dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
+  // The result can be an alias. Use the alias itself, as C++ does: a weak one
+  // can be replaced, and it can have another type than what it stands for.
+  auto* function_address = dyn_cast<llvm::GlobalValue>(
+      context().cpp_code_generator()->GetAddrOfGlobal(
           CreateGlobalDecl(cpp_decl),
           /*isForDefinition=*/false));
   CARBON_CHECK(function_address);
@@ -767,7 +769,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
 
 auto FileContext::GetOrCreateLLVMFunction(
     const FunctionTypeInfo& function_type_info, SemIR::FunctionId function_id,
-    SemIR::SpecificId specific_id) -> llvm::Function* {
+    SemIR::SpecificId specific_id) -> llvm::GlobalValue* {
   const auto& function = sem_ir().functions().Get(function_id);
 
   // If this is a C++ function, tell Clang that we referenced it.
@@ -894,7 +896,7 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
       {fallback_file, fallback_function_id, fallback_specific_id}};
   auto function_type_info =
       BuildFunctionTypeInfo(llvm::ArrayRef(func_infos, fallback_file ? 2 : 1));
-  llvm::Function* llvm_function = nullptr;
+  llvm::GlobalValue* llvm_function = nullptr;
   // If we're calling a function pointer, we don't need an LLVM function.
   if (function.special_function_kind !=
       SemIR::Function::SpecialFunctionKind::CppFunctionPointerThunk) {
@@ -998,6 +1000,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   CARBON_CHECK(!function_info->inexact,
                "Attempting to emit definition of inexact function: {0}",
                *function_info->llvm_function);
+  auto* llvm_function = cast<llvm::Function>(function_info->llvm_function);
 
   const auto& body_block_ids = definition_function.body_block_ids;
   CARBON_DCHECK(!body_block_ids.empty(),
@@ -1034,7 +1037,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     // LinkOnceODRLinkage.
     linkage = llvm::Function::WeakODRLinkage;
   }
-  function_info->llvm_function->setLinkage(linkage);
+  llvm_function->setLinkage(linkage);
 
   // Set attributes on the function definition.
   {
@@ -1065,13 +1068,13 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
       // TODO: Should we generate an InlineHint for some functions? Perhaps for
       // those defined in the API file?
     }
-    function_info->llvm_function->addFnAttrs(attr_builder);
+    llvm_function->addFnAttrs(attr_builder);
   }
 
   auto* subprogram = BuildDISubprogram(declaration_function, *function_info);
   FunctionContext function_lowering(
-      definition_context, function_info->llvm_function, *this, function_id,
-      specific_id, definition_function.generic_id,
+      definition_context, llvm_function, *this, function_id, specific_id,
+      definition_function.generic_id,
       coalescer_.InitializeFingerprintForSpecific(specific_id), subprogram,
       vlog_stream_);
 
@@ -1081,9 +1084,8 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   // Add local variables for the parameters.
   for (auto [llvm_index, index] :
        llvm::enumerate(function_info->lowered_param_indices)) {
-    function_lowering.SetLocal(
-        call_param_ids[index.index],
-        function_info->llvm_function->getArg(llvm_index));
+    function_lowering.SetLocal(call_param_ids[index.index],
+                               llvm_function->getArg(llvm_index));
   }
 
   // A `Result`-returning entry point (D10) has no LLVM return parameter — its
@@ -1134,7 +1136,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     CARBON_VLOG("Lowering {0}\n", block_id);
     auto* llvm_block = function_lowering.GetBlock(block_id);
     // Keep the LLVM blocks in lexical order.
-    llvm_block->moveBefore(function_info->llvm_function->end());
+    llvm_block->moveBefore(llvm_function->end());
     function_lowering.builder().SetInsertPoint(llvm_block);
     function_lowering.LowerBlockContents(block_id);
   };
@@ -1146,7 +1148,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     // and give the return slot real storage, which the in-place initializer
     // targets and the `ReturnExpr` epilogue reads the alternative back from.
     auto* entry_block = function_lowering.GetBlock(decl_block_id);
-    entry_block->moveBefore(function_info->llvm_function->end());
+    entry_block->moveBefore(llvm_function->end());
     function_lowering.builder().SetInsertPoint(entry_block);
     function_lowering.SetLocal(
         result_return_param_id,
@@ -1179,10 +1181,10 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   // of returning nothing.
   if (declaration_function.special_function_kind ==
           SemIR::Function::SpecialFunctionKind::CppThunk &&
-      !function_info->llvm_function->getReturnType()->isVoidTy() &&
+      !llvm_function->getReturnType()->isVoidTy() &&
       function_info->type->getReturnType()->isVoidTy()) {
-    auto* this_arg = function_info->llvm_function->getArg(0);
-    for (auto& llvm_block : *function_info->llvm_function) {
+    auto* this_arg = llvm_function->getArg(0);
+    for (auto& llvm_block : *llvm_function) {
       auto* ret = dyn_cast<llvm::ReturnInst>(llvm_block.getTerminator());
       if (ret && !ret->getReturnValue()) {
         llvm::ReturnInst::Create(llvm_context(), this_arg, ret->getIterator());
@@ -1192,10 +1194,10 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   }
 
   // LLVM requires that the entry block has no predecessors.
-  auto* entry_block = &function_info->llvm_function->getEntryBlock();
+  auto* entry_block = &llvm_function->getEntryBlock();
   if (entry_block->hasNPredecessorsOrMore(1)) {
     auto* new_entry_block = llvm::BasicBlock::Create(
-        llvm_context(), "entry", function_info->llvm_function, entry_block);
+        llvm_context(), "entry", llvm_function, entry_block);
     llvm::UncondBrInst::Create(entry_block, new_entry_block);
   }
 
@@ -1507,7 +1509,7 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
       }
     }
     // An abstract function has no definition to point to.
-    llvm::Function* llvm_function =
+    llvm::GlobalValue* llvm_function =
         sem_ir().functions().Get(fn_id).virtual_modifier ==
                 SemIR::Function::VirtualModifier::Abstract
             ? GetAbstractFunctionStub()

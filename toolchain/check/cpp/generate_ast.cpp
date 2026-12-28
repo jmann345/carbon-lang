@@ -449,6 +449,24 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
   tu_decl->addDecl(lookup_carbon_namespace);
   lookup_carbon_namespace->setHasExternalVisibleStorage();
 
+  // Create a per-file namespace for the operators that this file implements for
+  // the classes of other files. The C++ code of this file finds them without
+  // argument-dependent lookup, as if it had declared them.
+  auto* operator_namespace = clang::NamespaceDecl::Create(
+      ast_context, tu_decl, /*Inline=*/false, clang::SourceLocation(),
+      clang::SourceLocation(), &ast_context.Idents.get("carbon operators"),
+      /*PrevDecl=*/nullptr, /*Nested=*/false);
+  operator_namespace->clearIdentifierNamespace();
+  tu_decl->addHiddenDecl(operator_namespace);
+  operator_namespace->setHasExternalVisibleStorage();
+  auto* using_directive = clang::UsingDirectiveDecl::Create(
+      ast_context, tu_decl, clang::SourceLocation(), clang::SourceLocation(),
+      clang::NestedNameSpecifierLoc(), clang::SourceLocation(),
+      operator_namespace, /*CommonAncestor=*/tu_decl);
+  using_directive->setImplicit();
+  tu_decl->addDecl(using_directive);
+  context_->cpp_context()->set_operator_namespace(operator_namespace);
+
   context_->cpp_context()->set_carbon_lookup_namespace(lookup_carbon_namespace);
   context_->cpp_context()->lookup_namespaces().Insert(
       SemIR::NameScopeId::Package, lookup_carbon_namespace);
@@ -469,6 +487,41 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
       lookup_map->erase(it);
     }
   }
+}
+
+// Makes Clang ask this source again on the next lookup of `decl_name`, which it
+// adds to what it has. Returns whether that is anything.
+static auto KeepAskingForName(clang::DeclContext* primary_context,
+                              clang::DeclarationName decl_name) -> bool {
+  ForgetNegativeLookup(primary_context, decl_name);
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      it->second.setHasExternalDecls();
+      return true;
+    }
+  }
+  return false;
+}
+
+// Adds the declarations that `decl_context` doesn't have to it.
+static auto AddOperators(clang::DeclContext* decl_context,
+                         clang::DeclarationName decl_name,
+                         llvm::ArrayRef<clang::NamedDecl*> decls)
+    -> llvm::SmallVector<clang::NamedDecl*> {
+  auto* primary_context = decl_context->getPrimaryContext();
+  llvm::SmallVector<clang::NamedDecl*> added;
+  for (auto* decl : decls) {
+    bool found = false;
+    if (auto* lookup_map = primary_context->getLookupPtr()) {
+      if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+        found = llvm::is_contained(it->second.getLookupResult(), decl);
+      }
+    }
+    if (!found) {
+      added.push_back(decl);
+    }
+  }
+  return added;
 }
 
 // Given a name in Carbon for which nothing was exported, returns whether it is
@@ -565,6 +618,43 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // Clang expects us to modify the DeclContext but passes it as `const`.
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
+
+  // An `impl` declares an operator, so the set of them is not that of a scope.
+  // More of them can be declared until the end of the file, so Clang asks each
+  // time.
+  auto op_kind = decl_name.getCXXOverloadedOperator();
+  auto* primary_context = decl_context->getPrimaryContext();
+  bool is_operator =
+      op_kind != clang::OO_None && !GetCoreOperatorMembers(op_kind).empty();
+  if (auto* namespace_decl = dyn_cast<clang::NamespaceDecl>(decl_context);
+      namespace_decl && namespace_decl->getIdentifierNamespace() == 0) {
+    if (!is_operator) {
+      SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+      return false;
+    }
+    if (auto added =
+            AddOperators(decl_context, decl_name,
+                         ExportNonMemberOperatorsToCpp(*context_, decl_context,
+                                                       op_kind));
+        !added.empty()) {
+      SetExternalVisibleDeclsForName(decl_context, decl_name, added);
+    }
+    return KeepAskingForName(primary_context, decl_name);
+  }
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && is_operator) {
+    if (auto class_info =
+            SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl)) {
+      if (auto added =
+              AddOperators(decl_context, decl_name,
+                           ExportOperatorsToCpp(*context_, record_decl,
+                                                class_info->second, op_kind));
+          !added.empty()) {
+        SetExternalVisibleDeclsForName(decl_context, decl_name, added);
+      }
+      return KeepAskingForName(primary_context, decl_name);
+    }
+  }
 
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,

@@ -662,8 +662,8 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId;
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              bool in_expression = false) -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
@@ -810,13 +810,18 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
     return SemIR::ErrorInst::InstId;
   }
 
-  return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
+  return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs,
+                           /*in_expression=*/true);
 }
 
 // Returns whether `function` is a member of a Carbon class, which here is a
 // Carbon impl's operator member exported to C++.
 static auto IsCarbonExport(Context& context,
                            const clang::FunctionDecl* function) -> bool {
+  if (function &&
+      context.cpp_context()->operator_functions().contains(function)) {
+    return true;
+  }
   const auto* record_decl =
       function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())
                : nullptr;
@@ -827,8 +832,8 @@ static auto IsCarbonExport(Context& context,
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId {
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              bool in_expression) -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -838,8 +843,23 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   clang::Sema& sema = context.clang_sema();
 
   // This works for both unary and binary operators.
-  sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
-                             arg_exprs);
+  // An expression finds what the C++ code of this file finds, and impl lookup
+  // only what C++ finds in each file.
+  clang::UnresolvedSet<4> functions;
+  if (in_expression) {
+    auto add_functions = [&](clang::OverloadedOperatorKind kind) {
+      for (auto* decl : context.cpp_context()->operator_namespace()->lookup(
+               context.ast_context().DeclarationNames.getCXXOperatorName(
+                   kind))) {
+        functions.addDecl(decl);
+      }
+    };
+    add_functions(op_kind);
+    if (auto rewritten = clang::getRewrittenOverloadedOperator(op_kind)) {
+      add_functions(rewritten);
+    }
+  }
+  sema.LookupOverloadedBinOp(candidate_set, op_kind, functions, arg_exprs);
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
   switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {

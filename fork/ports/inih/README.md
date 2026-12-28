@@ -19,12 +19,13 @@ and `ErrorOnLine` names the first bad line. A file read error takes precedence.
 `Parse` opens and closes a file by name. With `ParseFile` the caller owns
 the open stream.
 
-The [conformance program](../../conformance/programs/project/inih_parser/main.carbon)
+The
+[conformance program](../../conformance/programs/project/inih_parser/main.carbon)
 uses this same library through a relative symlink. It supplies a temporary
-stream and prints the callback sequence. The 200-byte line buffer reserves
-one byte for the terminator. Section and name buffers each hold 49 bytes
-of text. A 50-byte key and its continuation therefore reach the handler
-under the same truncated name. Earlier inih releases can differ here.
+stream and prints the callback sequence. The 200-byte line buffer reserves one
+byte for the terminator. Section and name buffers each hold 49 bytes of text. A
+50-byte key and its continuation therefore reach the handler under the same
+truncated name. Earlier inih releases can differ here.
 
 The reference files have these SHA-256 digests with their original LF endings.
 

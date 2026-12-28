@@ -709,9 +709,11 @@ class SubstConstantCallbacks final : public SubstInstCallbacks {
             context().insts().TryGetAs<SemIR::SymbolicBinding>(inst_id)) {
       // The absent index of a checked let isn't a parameter, including when
       // substituting for the unindexed `.Self` binding.
-      if (bind->value_id.has_value() &&
-          !context().entity_names().Get(bind->entity_name_id)
-               .bind_index().has_value()) {
+      if (bind->value_id.has_value() && !context()
+                                             .entity_names()
+                                             .Get(bind->entity_name_id)
+                                             .bind_index()
+                                             .has_value()) {
         return SubstResult::FullySubstituted;
       }
       entity_name_id = bind->entity_name_id;

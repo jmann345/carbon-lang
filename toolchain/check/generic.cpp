@@ -379,7 +379,8 @@ class CloseLetUses : public SubstInstCallbacks {
     substitute_ = true;
     auto result = values.Get(SubstInst(context(), root, *this));
     if (!result.is_concrete()) {
-      context().TODO(loc_id_, "non-concrete result of checked let substitution");
+      context().TODO(loc_id_,
+                     "non-concrete result of checked let substitution");
     } else {
       values.SetClosedValue(value, result);
     }
@@ -400,7 +401,9 @@ class CloseLetUses : public SubstInstCallbacks {
       return FullySubstituted;
     }
     if (values.GetDependence(value) != SemIR::ConstantDependence::Checked ||
-        context().insts().Get(values.GetInstId(value))
+        context()
+            .insts()
+            .Get(values.GetInstId(value))
             .IsOneOf<SemIR::SymbolicBinding, SemIR::SymbolicBindingPattern,
                      SemIR::PackIndex>()) {
       open_ = true;
@@ -696,15 +699,18 @@ auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
 
   if (all_bindings.empty()) {
     auto block = context.generic_region_stack().PeekEvalBlock();
-    CARBON_CHECK(block.empty() || llvm::any_of(block, [&](SemIR::InstId id) {
-                   auto binding =
-                       context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
-                   return binding && binding->value_id.has_value();
-                 }),
-                 "Have non-empty eval block {0} in declaration {1} but no "
-                 "compile time bindings are in scope.",
-                 context.insts().Get(block.front()),
-                 context.insts().Get(decl_id));
+    CARBON_CHECK(
+        block.empty() ||
+            llvm::any_of(block,
+                         [&](SemIR::InstId id) {
+                           auto binding =
+                               context.insts().TryGetAs<SemIR::SymbolicBinding>(
+                                   id);
+                           return binding && binding->value_id.has_value();
+                         }),
+        "Have non-empty eval block {0} in declaration {1} but no "
+        "compile time bindings are in scope.",
+        context.insts().Get(block.front()), context.insts().Get(decl_id));
     FinishNonGenericRegion(context);
     return SemIR::GenericId::None;
   }

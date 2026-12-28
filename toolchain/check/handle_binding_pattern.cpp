@@ -820,8 +820,9 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
               node_id,
               "local generic `let` bindings are currently unsupported");
         }
-        context.TODO(node_id,
-                     "`let` compile time binding outside function or interface");
+        context.TODO(
+            node_id,
+            "`let` compile time binding outside function or interface");
         node_kind = Parse::NodeKind::LetBindingPattern;
       }
 

@@ -11,6 +11,7 @@
 //
 // A call of a `virtual` method runs the implementation of the class of the
 // object that it is called on, also if the method gets a copy of that object.
+// `override_takes_var_self` has the form that works: `self` in the base class.
 
 import Core library "io";
 

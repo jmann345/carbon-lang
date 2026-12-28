@@ -124,18 +124,30 @@ fn F() {
 // --- fail_self_dependent.carbon
 library "[[@TEST_NAME]]";
 
-// The narrowed Self-dependence gate (plan §6): a symbolic payload type in a
-// generic choice proceeds to synthesis, but one that mentions the choice
-// being defined keeps a definition-time rejection with the narrowed string.
+// A payload that holds the choice being defined by value, here in a tuple,
+// would make the choice contain itself, and is rejected at the definition.
+// A pointer to it is fine (see `self_pointer` below).
 choice P(T: type) {
   // CHECK:STDERR:        ╭─┤ fail_self_dependent.carbon:[[@LINE+8]]:4
-  // CHECK:STDERR: ->     │   A(x: Self*),
-  // CHECK:STDERR:        ·    ┳━━━━━━━━━
+  // CHECK:STDERR: ->     │   A(x: (T, Self)),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━━━━━━
   // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
   // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
   // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  A(x: Self*),
+  A(x: (T, Self)),
   B
 }
+
+// --- self_pointer.carbon
+library "[[@TEST_NAME]]";
+
+// A generic choice can hold a pointer to itself: a pointer is complete while
+// the choice is being defined.
+choice L(T: type) {
+  Nil,
+  Cons(head: T, tail: Self*)
+}
+
+fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }

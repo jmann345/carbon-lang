@@ -215,10 +215,12 @@ struct ChoiceAlternativeFunctionInfo {
 };
 }  // namespace
 
-// Returns whether `type_id` mentions the choice currently being defined
-// (`Self`-dependence), looking through qualifiers, pointers, and aggregates.
-// Other class types are not recursed into: a completed class cannot contain
-// the choice being defined.
+// Returns whether `type_id` holds the choice currently being defined by value
+// (`Self`-dependence), looking through qualifiers and aggregates, which would
+// make the choice contain itself. A pointer to the choice is complete while
+// the choice is being defined, so a pointer is not looked through: a linked
+// list's `Cons(head: i32, tail: Self*)` is fine. Other class types are not
+// recursed into: a completed class cannot contain the choice being defined.
 static auto TypeContainsChoice(Context& context, SemIR::TypeId type_id,
                                SemIR::ClassId class_id) -> bool {
   // Iterative worklist (upstream bans recursion, misc-no-recursion). The
@@ -233,11 +235,6 @@ static auto TypeContainsChoice(Context& context, SemIR::TypeId type_id,
         if (class_type.class_id == class_id) {
           return true;
         }
-        break;
-      }
-      case CARBON_KIND(SemIR::PointerType pointer_type): {
-        worklist.push_back(
-            context.types().GetTypeIdForTypeInstId(pointer_type.pointee_id));
         break;
       }
       case CARBON_KIND(SemIR::ArrayType array_type): {

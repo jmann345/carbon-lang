@@ -1246,3 +1246,17 @@ deliberations are archived in git history at commit `cb7821735`.
     "accessing member from impl before it has a defined value"; the design
     has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
+
+### F-075: A choice alternative can carry a pointer to the choice (2026-12-28)
+
+-   Decision: the check that rejects a payload mentioning the choice being
+    defined (`TypeContainsChoice`, `toolchain/check/handle_choice.cpp`) no
+    longer looks through pointers. A pointer to the choice is complete while
+    the choice is being defined, so `choice List { Nil, Cons(head: i32,
+    tail: List*) }`, a tree with two such pointers, a generic
+    `L(T)` with `tail: L(T)*`, and a pointer inside a tuple payload are
+    accepted. A pointer is in the trivial payload rule already.
+-   A payload that holds the choice by value, directly or inside a tuple or
+    struct, is still rejected with the semantics TODO, since the choice
+    would contain itself.
+-   Prune when upstream sets its own choice payload rule.

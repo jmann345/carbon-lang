@@ -66,7 +66,13 @@ PROBLEM = re.compile(
 # Standard output is a dump of generated code in these tests. In all others it
 # is compared too: it is what the language server or the formatter answers, for
 # example.
-DUMPS = ("toolchain/check/", "toolchain/lower/")
+DUMPS = (
+    "toolchain/check/",
+    "toolchain/driver/testdata/compile/optimize/",
+    "toolchain/driver/testdata/compile/target_cpu.carbon",
+    "toolchain/driver/testdata/stdin.carbon",
+    "toolchain/lower/",
+)
 POSITION = re.compile(r"\[\[@LINE([+-]\d+)?\]\]")
 DIAGNOSTIC = re.compile(r"CHECK:STDERR:.*\[([A-Z]\w+)\]\s*$")
 

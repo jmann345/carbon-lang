@@ -12,6 +12,7 @@
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
+#include "clang/Basic/TargetInfo.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Lookup.h"
@@ -19,6 +20,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
 #include "llvm/Support/Casting.h"
+#include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
 #include "toolchain/check/core_identifier.h"
@@ -2757,6 +2759,47 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
   return IsTriviallyDestructible(context, loc_id, class_info.self_type_id);
 }
 
+// C++ arrays have no array-level destructor. For an ordinary final Carbon
+// class with such a field, supply the complete destructor ourselves so
+// Carbon chooses the array's impl and interleaves all its field cleanups.
+// A base class or virtual destructor can require additional ABI entry points.
+static auto NeedsCompleteArrayDestructor(Context& context,
+                                         const SemIR::Class& class_info)
+    -> bool {
+  const auto& target = context.ast_context().getTargetInfo();
+  if (target.getTriple().getArch() != llvm::Triple::x86_64 ||
+      !target.getCXXABI().isItaniumFamily() || class_info.is_union ||
+      class_info.is_choice || class_info.adapt_id.has_value() ||
+      class_info.generic_id.has_value() ||
+      class_info.inheritance_kind != SemIR::Class::InheritanceKind::Final ||
+      !HasTrivialClassShapeForExport(class_info)) {
+    return false;
+  }
+
+  bool has_array = false;
+  const auto& scope = context.name_scopes().Get(class_info.scope_id);
+  for (const auto& field : class_info.GetStructTypeFields(
+           context.sem_ir(), SemIR::SpecificId::None)) {
+    auto member = LookupClassFieldByStructField(context, scope, field);
+    if (!member) {
+      return false;
+    }
+    auto* decl = context.clang_decls().Lookup(member->inst_id);
+    if (!decl || decl->decl()->isInvalidDecl()) {
+      return false;
+    }
+    auto type = cast<clang::FieldDecl>(decl->decl())->getType();
+    // Leave imported C++ records to the existing C++ destructor path.
+    auto element = context.ast_context().getBaseElementType(type);
+    if (auto* record = element->getAsCXXRecordDecl();
+        record && !SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record)) {
+      return false;
+    }
+    has_array |= type->isArrayType();
+  }
+  return has_array;
+}
+
 auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl* {
@@ -2775,11 +2818,12 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
       context.ast_context().VoidTy, llvm::ArrayRef<clang::QualType>(),
       clang::FunctionProtoType::ExtProtoInfo().withExceptionSpec(
           clang::EST_BasicNoexcept));
+  bool complete = NeedsCompleteArrayDestructor(context, class_info);
   auto* cpp_destructor_decl = clang::CXXDestructorDecl::Create(
       context.ast_context(), record_decl,
       /*StartLoc=*/clang_loc, name_info, type, /*TInfo=*/nullptr,
-      /*UsesFPIntrin=*/false, /*isInline=*/true, /*isImplicitlyDeclared=*/true,
-      clang::ConstexprSpecKind::Unspecified);
+      /*UsesFPIntrin=*/false, /*isInline=*/!complete,
+      /*isImplicitlyDeclared=*/true, clang::ConstexprSpecKind::Unspecified);
   cpp_destructor_decl->setAccess(clang::AS_public);
 
   clang::Sema& sema = context.clang_sema();
@@ -2801,11 +2845,27 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
     }
   }
 
-  // Create the Carbon thunk that runs the class's own `DestroyImpl.Op`, and
-  // get a C++ function decl for calling it.
-  // TODO: Once we support exporting specific classes, export the specific
-  // destructor here rather than a generic one.
-  auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_info);
+  auto thunk_function_id =
+      BuildDestroyThunk(context, loc_id, class_info, complete);
+  if (complete) {
+    if (!thunk_function_id.has_value()) {
+      cpp_destructor_decl->setInvalidDecl();
+      return cpp_destructor_decl;
+    }
+    // Define Clang's complete destructor entry point directly in Carbon.
+    // Attaching a Clang body here would destroy the fields a second time.
+    auto signature_id = context.clang_decl_signatures().Add(
+        SemIR::ClangDeclSignature::Make({}));
+    context.clang_decls().Add(
+        {.key = SemIR::ClangDeclKey::ForFunctionDecl(cpp_destructor_decl,
+                                                     signature_id),
+         .inst_id =
+             context.functions().Get(thunk_function_id).first_decl_id()});
+    return cpp_destructor_decl;
+  }
+
+  // The ordinary thunk runs only the owner's DestroyImpl.Op. C++
+  // destroys the fields and base in its destructor epilogue.
   FunctionInfo thunk_target(context, thunk_function_id, SemIR::SpecificId::None,
                             SemIR::SpecificId::None,
                             context.functions().Get(thunk_function_id),

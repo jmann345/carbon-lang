@@ -895,7 +895,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // declaration: Clang's implicitly-declared special members then stay
     // trivial, so `__is_trivially_copyable` genuinely holds and libc++'s
     // `std::atomic<T>` triviality gate accepts the class. Other classes keep
-    // the thunk-bodied destructor calling the Carbon `Destroy` operator.
+    // a destructor that calls Carbon to perform destruction.
     if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
                                       class_type)) {
       class_decl->addDecl(

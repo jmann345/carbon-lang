@@ -19,6 +19,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/pattern_match.h"
@@ -651,7 +652,8 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 }
 
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info) -> SemIR::FunctionId {
+                       const SemIR::Class& class_info, bool complete)
+    -> SemIR::FunctionId {
   // Create a new function declaration.
   auto thunk_name_id = SemIR::NameId::ForIdentifier(
       context.identifiers().Add("__destroy_thunk"));
@@ -661,28 +663,45 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                                  .name_id = thunk_name_id,
                                  .self_type_id = class_info.self_type_id});
 
-  auto& thunk_function = context.functions().Get(thunk_function_id);
-  thunk_function.SetThunk(SemIR::ThunkId::None);
-
   context.scope_stack().PushForDeclName();
   StartFunctionDefinition(context, thunk_inst_id, thunk_function_id);
 
-  // Get `self` arg.
-  auto params = context.inst_blocks().Get(thunk_function.call_params_id);
+  auto params = context.inst_blocks().Get(
+      context.functions().Get(thunk_function_id).call_params_id);
   auto self_inst_id = params[0];
-
-  // Build the function body. This runs only the class's own `DestroyImpl.Op`
-  // on `self`. The C++ destructor that calls this thunk goes on to destroy the
-  // fields and base class of the object, so they must not be destroyed here.
-  auto destroy_inst_id = BuildUnaryOperator(
-      context, loc_id, {.interface_name = CoreIdentifier::DestroyImpl},
-      self_inst_id);
+  auto destroy_inst_id = SemIR::InstId::None;
+  if (complete) {
+    // Use the same checked operation as a Carbon object leaving scope.
+    // It runs the owner's DestroyImpl and then its SubobjectDestroy.
+    destroy_inst_id = PerformCall(
+        context, loc_id,
+        LookupNameInCore(context, loc_id, CoreIdentifier::SelfDestruct),
+        {self_inst_id}, /*is_desugared=*/true);
+    if (destroy_inst_id != SemIR::ErrorInst::InstId) {
+      auto call = context.insts().GetAs<SemIR::Call>(destroy_inst_id);
+      auto callee =
+          SemIR::GetCalleeAsFunction(context.sem_ir(), call.callee_id);
+      auto callee_id =
+          context.functions().Get(callee.function_id).first_decl_id();
+      auto thunk_id = context.thunks().Add(
+          {.callee_id = callee_id, .specific_id = callee.resolved_specific_id});
+      context.functions().Get(thunk_function_id).SetCppThunk(thunk_id);
+    }
+  } else {
+    context.functions().Get(thunk_function_id).SetThunk(SemIR::ThunkId::None);
+    destroy_inst_id = BuildUnaryOperator(
+        context, loc_id, {.interface_name = CoreIdentifier::DestroyImpl},
+        self_inst_id);
+  }
   DiscardExpr(context, destroy_inst_id);
   BuildReturnWithNoExpr(context, loc_id);
 
   FinishFunctionDefinition(context, thunk_function_id);
   context.scope_stack().Pop();
 
+  if (complete && destroy_inst_id == SemIR::ErrorInst::InstId) {
+    return SemIR::FunctionId::None;
+  }
   return thunk_function_id;
 }
 

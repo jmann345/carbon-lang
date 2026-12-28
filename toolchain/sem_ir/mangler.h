@@ -56,6 +56,10 @@ class Mangler {
   auto MangleVTable(const SemIR::Class& class_info,
                     SemIR::SpecificId specific_id) -> std::string;
 
+  // Returns the fingerprint that the mangled name of a private entity ends
+  // with, for the entity that `decl_id` declares.
+  auto MangleDeclFingerprint(SemIR::InstId decl_id) -> std::string;
+
  private:
   auto MangleImpl(SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
                   llvm::raw_ostream& os) -> void;

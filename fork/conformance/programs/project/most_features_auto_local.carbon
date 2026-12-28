@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Project: toolchain implements most 0.1 language features incl. C++ interop without undermining evaluation
-// KNOWN-FAIL: COMPILE-FAIL `auto` as the type of a local is not implemented
 // EXPECT-EXIT: 5
 //
 // `auto` as the type of a `let` or a `var` takes the type of the initializer:

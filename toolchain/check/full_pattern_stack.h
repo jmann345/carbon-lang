@@ -96,6 +96,7 @@ class FullPatternStack {
     kind_stack_.push_back(Kind::NotInEitherParamList);
     bind_name_stack_.PushArray();
     var_pattern_stack_.PushArray();
+    auto_binding_stack_.PushArray();
     next_var_index_stack_.push_back(-1);
   }
 
@@ -104,6 +105,7 @@ class FullPatternStack {
     kind_stack_.push_back(kind);
     bind_name_stack_.PushArray();
     var_pattern_stack_.PushArray();
+    auto_binding_stack_.PushArray();
     next_var_index_stack_.push_back(-1);
   }
 
@@ -122,6 +124,7 @@ class FullPatternStack {
     kind_stack_.push_back(Kind::MatchCaseArm);
     bind_name_stack_.PushArray();
     var_pattern_stack_.PushArray();
+    auto_binding_stack_.PushArray();
     next_var_index_stack_.push_back(-1);
   }
 
@@ -173,6 +176,7 @@ class FullPatternStack {
                                   var_pattern_stack_.PeekArray().size(),
                  "`GetLocalVarStorage` not called for all var patterns");
     var_pattern_stack_.PopArray();
+    auto_binding_stack_.PopArray();
   }
 
   // Records that `name_id` was introduced by the current full-pattern.
@@ -229,6 +233,21 @@ class FullPatternStack {
         std::max(0, next_var_index_stack_.back()));
   }
 
+  // Records a binding pattern of the current full-pattern whose type is
+  // `auto`, so that the declaration can give it the type of its initializer.
+  auto AddAutoBinding(SemIR::InstId binding_pattern_id) -> void {
+    auto_binding_stack_.AppendToTop(binding_pattern_id);
+  }
+
+  // Returns the binding patterns of the current full-pattern whose type is
+  // `auto`.
+  auto PeekAutoBindings() const -> llvm::ArrayRef<SemIR::InstId> {
+    if (empty()) {
+      return {};
+    }
+    return auto_binding_stack_.PeekArray();
+  }
+
   // Runs verification that the processing cleanly finished.
   auto VerifyOnFinish() const -> void {
     CARBON_CHECK(kind_stack_.empty(),
@@ -262,6 +281,10 @@ class FullPatternStack {
 
   // The `var` patterns introduced by the currently pending full-patterns.
   ArrayStack<VarInfo> var_pattern_stack_;
+
+  // The binding patterns whose type is `auto` in the currently pending
+  // full-patterns.
+  ArrayStack<SemIR::InstId> auto_binding_stack_;
 
   // For each full pattern, the index of the first un-consumed `VarInfo` in
   // the corresponding frame of `var_pattern_stack_`, or -1 if the contents

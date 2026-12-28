@@ -495,25 +495,14 @@ auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
   return binding.value_id.has_value() && !name.bind_index().has_value();
 }
 
-auto FindLocalCheckedBindingInEvalBlock(Context& context,
-                                        bool nongeneric_owner_only)
-    -> SemIR::InstId {
+auto HasLocalCheckedBindingInEvalBlock(Context& context) -> bool {
   for (auto id : context.generic_region_stack().PeekEvalBlock()) {
     auto binding = context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
     if (binding && IsLocalCheckedBinding(context, *binding)) {
-      // Only parameters inherited from the owner keep a nested specific
-      // symbolic while the enclosing body is checked.
-      if (nongeneric_owner_only) {
-        auto owner = context.generic_region_stack().FindEnclosingBindingOwner(
-            context.constant_values().GetConstantInstId(id));
-        if (context.generics().GetSelfSpecific(owner).has_value()) {
-          continue;
-        }
-      }
-      return id;
+      return true;
     }
   }
-  return SemIR::InstId::None;
+  return false;
 }
 
 auto MarkFunctionBodyForSpecific(Context& context) -> void {
@@ -623,37 +612,16 @@ auto AddAliasUseCheckToCurrentGeneric(Context& context, SemIR::LocId loc_id,
        .value_id = use_id});
 }
 
-// Check the finished region, including dependencies through aliases.
-static auto DiagnoseLocalBindingInNestedDecl(
-    Context& context, SemIR::GenericId definition = SemIR::GenericId::None)
-    -> bool {
-  // Class fields are checked here. Function bodies can read outer bindings.
-  if (context.region_stack().empty() ||
-      (definition.has_value() &&
-       context.insts().Is<SemIR::FunctionDecl>(
-           context.generics().Get(definition).decl_id))) {
-    return false;
-  }
-  auto id = FindLocalCheckedBindingInEvalBlock(context,
-                                               /*nongeneric_owner_only=*/true);
-  if (!id.has_value()) {
-    return false;
-  }
-  context.TODO(id, "nested declaration depending on a local compile-time let");
-  return true;
-}
-
 auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
   auto all_bindings =
       context.scope_stack().compile_time_binding_stack().PeekAllValues();
 
-  bool diagnosed = DiagnoseLocalBindingInNestedDecl(context);
   if (all_bindings.empty()) {
-    auto block = context.generic_region_stack().PeekEvalBlock();
-    CARBON_CHECK(block.empty() || diagnosed,
+    CARBON_CHECK(context.generic_region_stack().PeekEvalBlock().empty(),
                  "Have non-empty eval block {0} in declaration {1} but no "
                  "compile time bindings are in scope.",
-                 context.insts().Get(block.front()),
+                 context.insts().Get(
+                     context.generic_region_stack().PeekEvalBlock().front()),
                  context.insts().Get(decl_id));
     DiscardGenericDecl(context);
     return SemIR::GenericId::None;
@@ -784,7 +752,6 @@ static auto ReattachType(Context& context, SemIR::GenericId generic_id,
 
 auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
     -> void {
-  DiagnoseLocalBindingInNestedDecl(context);
   if (!generic_id.has_value()) {
     DiscardGenericDecl(context);
     return;
@@ -857,7 +824,6 @@ auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
 
 auto FinishGenericDefinition(Context& context, SemIR::GenericId generic_id)
     -> void {
-  DiagnoseLocalBindingInNestedDecl(context, generic_id);
   if (!generic_id.has_value()) {
     DiscardGenericDecl(context);
     return;

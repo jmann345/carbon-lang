@@ -344,6 +344,20 @@ auto ScopeStack::GetNonConstantAccess(ScopeIndex target_scope_index) const
   return NonConstantAccess::Permitted;
 }
 
+auto ScopeStack::IsInEnclosingEntity(ScopeIndex target_scope_index) const
+    -> bool {
+  for (const auto& entry : llvm::reverse(scope_stack_)) {
+    if (entry.index <= target_scope_index) {
+      break;
+    }
+    if (entry.non_constant_access == NonConstantAccess::Disallowed ||
+        entry.non_constant_access == NonConstantAccess::Captured) {
+      return true;
+    }
+  }
+  return false;
+}
+
 auto ScopeStack::LookupOrAddName(SemIR::NameId name_id, SemIR::InstId target_id,
                                  ScopeIndex scope_index, bool is_decl_reachable)
     -> SemIR::InstId {

@@ -1019,7 +1019,7 @@ auto FinishFunctionDefinition(Context& context, SemIR::FunctionId function_id)
   // including uses of enclosing bindings rebuilt for a nested function.
   // Retain this definition's block before popping its function scope.
   if (!context.functions().Get(function_id).generic_id.has_value() &&
-      FindLocalCheckedBindingInEvalBlock(context).has_value()) {
+      HasLocalCheckedBindingInEvalBlock(context)) {
     MarkFunctionBodyForSpecific(context);
   }
 

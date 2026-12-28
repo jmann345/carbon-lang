@@ -23,10 +23,8 @@ auto StartGenericDefinition(Context& context, SemIR::GenericId generic_id)
 auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
     -> bool;
 
-// Find the first checked let used by the pending declaration or definition.
-auto FindLocalCheckedBindingInEvalBlock(Context& context,
-                                        bool nongeneric_owner_only = false)
-    -> SemIR::InstId;
+// Does the current definition use a local checked binding?
+auto HasLocalCheckedBindingInEvalBlock(Context& context) -> bool;
 
 // Retain the enclosing function's definition eval block for a local checked
 // binding, even when the declaration has no generic parameters.

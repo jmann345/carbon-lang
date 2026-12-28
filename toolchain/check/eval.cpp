@@ -157,7 +157,7 @@ class EvalContext {
       if (owner.has_value() &&
           owner != local_specifics().Get(local_specific_id_).generic_id) {
         context().TODO(fallback_loc_id(),
-                       "compile-time call reading an enclosing constant");
+                       "compile-time call reading an enclosing local `let`");
         return SemIR::ErrorInst::ConstantId;
       }
     }

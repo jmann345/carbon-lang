@@ -32,19 +32,6 @@ fn Run() -> i32 {
   fn Inner(generic N: i32, p: array(i32, W)*) -> i32 { return (*p)[0] + N; }
   var a: array(i32, W);
   a[0] = 40;
-  // CHECK:STDERR:        ╭─┤ fail_nested_signature.carbon:[[@LINE+13]]:19
-  // CHECK:STDERR:        │   fn Inner(generic N: i32, p: array(i32, W)*) -> i32 { return (*p)[0] + N; }
-  // CHECK:STDERR:        ·                            ────────┬────────
-  // CHECK:STDERR:        ·                                    ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                       │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return Inner(2, &a);
-  // CHECK:STDERR:        ·                   ┳━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                      ┃        `array(i32, (W).Convert())*` to `array(i32, 2)*`
-  // CHECK:STDERR:        ·                      ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return Inner(2, &a);
 }
 
@@ -89,8 +76,130 @@ fn Run() -> i32 {
   class C(N: i32) { var x: array(i32, W)*; }
   var a: array(i32, 2);
   a[0] = 42;
+  // CHECK:STDERR:        ╭─┤ fail_nested_class.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   var c: C(1) = {.x = &a};
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `C(1)` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   var c: C(1) = {.x = &a};
   return (*c.x)[0];
+}
+
+// A use after the diagnostic must not evaluate a discarded dependency
+// in the caller. Cover both a function parameter and a class field.
+
+// --- fail_nested_computed_param.carbon
+
+library "[[@TEST_NAME]]";
+
+eval fn Next(n: i32) -> i32 { return n + 1; }
+fn Run() -> i32 {
+  let generic W: i32 = 1;
+  // CHECK:STDERR:        ╭─┤ fail_nested_computed_param.carbon:[[@LINE+9]]:31
+  // CHECK:STDERR: ->     │   fn Inner(p: array(i32, Next(W))*) -> i32 { return (*p)[0]; }
+  // CHECK:STDERR:        ·                               ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `nested declaration depending on a local compile-time let`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Inner(p: array(i32, Next(W))*) -> i32 { return (*p)[0]; }
+  var a: array(i32, 2) = (42, 0);
+  return Inner(&a);
+}
+
+// --- fail_nested_computed_field.carbon
+
+library "[[@TEST_NAME]]";
+
+eval fn Next(n: i32) -> i32 { return n + 1; }
+fn Run() -> i32 {
+  let generic W: i32 = 1;
+  // CHECK:STDERR:        ╭─┤ fail_nested_computed_field.carbon:[[@LINE+9]]:36
+  // CHECK:STDERR: ->     │   class C { var p: array(i32, Next(W))*; }
+  // CHECK:STDERR:        ·                                    ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `nested declaration depending on a local compile-time let`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  class C { var p: array(i32, Next(W))*; }
+  var a: array(i32, 2) = (42, 0);
+  // CHECK:STDERR:        ╭─┤ fail_nested_computed_field.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   var c: C = {.p = &a};
+  // CHECK:STDERR:        ·   ━━━━┳━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `C` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var c: C = {.p = &a};
+  return (*c.p)[0];
+}
+
+// Evaluating an alias can require actions from the enclosing body.
+
+// --- fail_nested_alias_use.carbon
+
+library "[[@TEST_NAME]]";
+
+eval fn Next(n: i32) -> i32 { return n + 1; }
+
+class Packet(N: i32) { var id: i32; }
+
+fn Run() -> i32 {
+  let generic W: i32 = 1;
+  alias Payload = Packet(Next(W));
+  fn Mid(id: i32) -> i32 {
+    // CHECK:STDERR:        ╭─┤ fail_nested_alias_use.carbon:[[@LINE+9]]:12
+    // CHECK:STDERR: ->     │     var p: Payload = {.id = id};
+    // CHECK:STDERR:        ·            ━━━┳━━━
+    // CHECK:STDERR:        · ┏━━━━━━━━━━━━━┛
+    // CHECK:STDERR:        · ┃ error: semantics TODO:
+    // CHECK:STDERR:        · ┃        `nested declaration depending on a local compile-time let`
+    // CHECK:STDERR:        · ┃        [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    var p: Payload = {.id = id};
+    return p.id;
+  }
+  return Mid(42);
+}
+
+// An unevaluated operand still occurs in the nested signature.
+
+// --- fail_nested_typeof.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Run() -> i32 {
+  let generic W: i32 = 1;
+  // CHECK:STDERR:        ╭─┤ fail_nested_typeof.carbon:[[@LINE+9]]:29
+  // CHECK:STDERR: ->     │   fn Inner(unused n: typeof(W)) -> i32 { return 42; }
+  // CHECK:STDERR:        ·                             ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `nested declaration depending on a local compile-time let`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Inner(unused n: typeof(W)) -> i32 { return 42; }
+  return Inner(1);
 }
 
 // A compile-time call has no evaluation frame for the enclosing binding.
@@ -106,7 +215,7 @@ fn Run() -> i32 {
   // CHECK:STDERR: ->     │   return Get();
   // CHECK:STDERR:        ·          ┳━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·          │  ┃        `compile-time call reading an enclosing constant`
+  // CHECK:STDERR:        ·          │  ┃        `compile-time call reading an enclosing local `let``
   // CHECK:STDERR:        ·          │  ┃        [SemanticsTodo]
   // CHECK:STDERR:        ·          ╰────┤ in call to Get here [InCallToEvalFn]
   // CHECK:STDERR:        ╰────
@@ -125,7 +234,7 @@ fn Run() -> i32 {
   // CHECK:STDERR: ->     │   return Get(1);
   // CHECK:STDERR:        ·          ┳━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·          │  ┃        `compile-time call reading an enclosing constant`
+  // CHECK:STDERR:        ·          │  ┃        `compile-time call reading an enclosing local `let``
   // CHECK:STDERR:        ·          │  ┃        [SemanticsTodo]
   // CHECK:STDERR:        ·          ╰────┤ in call to Get here [InCallToEvalFn]
   // CHECK:STDERR:        ╰────

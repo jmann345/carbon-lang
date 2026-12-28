@@ -100,20 +100,15 @@ class GenericRegionStack {
     return constants_in_generic_stack_.Peek();
   }
 
-  // Find the outermost definition of a local binding. Intermediate regions
-  // can also have rebuilt copies, and the current region is the use.
-  auto FindEnclosingBindingOwner(SemIR::InstId constant_id) const
-      -> SemIR::GenericId {
-    auto depth = constants_in_generic_stack_.size();
-    for (int i = 0; i + 1 < depth; ++i) {
-      auto pending = pending_generic_ids_[i];
-      const auto& constants = constants_in_generic_stack_.Peek(depth - 1 - i);
-      if (pending.region == SemIR::GenericInstIndex::Definition &&
-          constants.Contains(constant_id)) {
-        return pending.generic_id;
+  // Whether a symbolic reference comes from a definition being checked.
+  auto HasDefinition(SemIR::GenericId id) const -> bool {
+    for (auto pending : pending_generic_ids_) {
+      if (pending.generic_id == id &&
+          pending.region == SemIR::GenericInstIndex::Definition) {
+        return true;
       }
     }
-    return SemIR::GenericId::None;
+    return false;
   }
 
   // Returns the total number of instructions tracked by all pending generic

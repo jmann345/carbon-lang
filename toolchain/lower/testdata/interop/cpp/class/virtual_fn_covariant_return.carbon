@@ -92,38 +92,38 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT:   ret i32 5, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CH:cpp_thunk.D.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !39 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %D.H.call = call i32 @_CH.D.Main(ptr %self), !dbg !42
+// CHECK:STDOUT:   store i32 %D.H.call, ptr %_, align 4, !dbg !42
+// CHECK:STDOUT:   ret void, !dbg !42
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallH.Main(ptr %d) #1 !dbg !44 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %D.H.call.vtable = load ptr, ptr %d, align 8, !dbg !49
+// CHECK:STDOUT:   %D.H.call = getelementptr i8, ptr %D.H.call.vtable, i64 16, !dbg !49
+// CHECK:STDOUT:   %D.H.call.memptr.virtualfn = load ptr, ptr %D.H.call, align 8, !dbg !49
+// CHECK:STDOUT:   %D.H.call1 = call i32 %D.H.call.memptr.virtualfn(ptr %d), !dbg !49
+// CHECK:STDOUT:   ret i32 %D.H.call1, !dbg !50
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define ptr @_CCallF.Main(ptr %c) #1 !dbg !52 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %C.f.call.vtable = load ptr, ptr %c, align 8, !dbg !57
+// CHECK:STDOUT:   %C.f.call = getelementptr i8, ptr %C.f.call.vtable, i64 8, !dbg !57
+// CHECK:STDOUT:   %C.f.call.memptr.virtualfn = load ptr, ptr %C.f.call, align 8, !dbg !57
+// CHECK:STDOUT:   %C.f.call1 = call ptr %C.f.call.memptr.virtualfn(ptr %c), !dbg !57
+// CHECK:STDOUT:   ret ptr %C.f.call1, !dbg !58
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.D.Main"(ptr %self) #2 !dbg !39 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.D.Main"(ptr %self) #3 !dbg !60 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !41
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CH:cpp_thunk.D.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !43 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %D.H.call = call i32 @_CH.D.Main(ptr %self), !dbg !46
-// CHECK:STDOUT:   store i32 %D.H.call, ptr %_, align 4, !dbg !46
-// CHECK:STDOUT:   ret void, !dbg !46
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCallH.Main(ptr %d) #1 !dbg !48 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %D.H.call.vtable = load ptr, ptr %d, align 8, !dbg !53
-// CHECK:STDOUT:   %D.H.call = getelementptr i8, ptr %D.H.call.vtable, i64 16, !dbg !53
-// CHECK:STDOUT:   %D.H.call.memptr.virtualfn = load ptr, ptr %D.H.call, align 8, !dbg !53
-// CHECK:STDOUT:   %D.H.call1 = call i32 %D.H.call.memptr.virtualfn(ptr %d), !dbg !53
-// CHECK:STDOUT:   ret i32 %D.H.call1, !dbg !54
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CCallF.Main(ptr %c) #1 !dbg !56 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %C.f.call.vtable = load ptr, ptr %c, align 8, !dbg !61
-// CHECK:STDOUT:   %C.f.call = getelementptr i8, ptr %C.f.call.vtable, i64 8, !dbg !61
-// CHECK:STDOUT:   %C.f.call.memptr.virtualfn = load ptr, ptr %C.f.call, align 8, !dbg !61
-// CHECK:STDOUT:   %C.f.call1 = call ptr %C.f.call.memptr.virtualfn(ptr %c), !dbg !61
-// CHECK:STDOUT:   ret ptr %C.f.call1, !dbg !62
+// CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind uwtable
@@ -166,8 +166,8 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nounwind }
-// CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
-// CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #4 = { nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #5 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
@@ -185,33 +185,33 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
 // CHECK:STDOUT: !26 = !{!22, !23}
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
-// CHECK:STDOUT: !28 = !{null, !23}
+// CHECK:STDOUT: !28 = !{null, !23, !22}
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
-// CHECK:STDOUT: !30 = !{null, !23, !22}
+// CHECK:STDOUT: !30 = !{null, !23}
 // CHECK:STDOUT: !31 = !DISubroutineType(types: !30)
 // CHECK:STDOUT: !32 = distinct !DISubprogram(name: "H", linkageName: "_CH.D.Main", scope: null, file: !20, line: 8, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !38)
 // CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !23)
 // CHECK:STDOUT: !37 = !DILocation(line: 8, column: 38, scope: !32)
 // CHECK:STDOUT: !38 = !{!33}
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.D.Main", scope: null, file: !20, line: 6, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !42)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "H", linkageName: "_CH:cpp_thunk.D.Main", scope: null, file: !20, line: 8, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !43)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !23)
-// CHECK:STDOUT: !41 = !DILocation(line: 6, column: 1, scope: !39)
-// CHECK:STDOUT: !42 = !{!40}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "H", linkageName: "_CH:cpp_thunk.D.Main", scope: null, file: !20, line: 8, type: !31, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !47)
-// CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !23)
-// CHECK:STDOUT: !45 = !DILocalVariable(arg: 2, scope: !43, type: !22)
-// CHECK:STDOUT: !46 = !DILocation(line: 8, column: 3, scope: !43)
-// CHECK:STDOUT: !47 = !{!44, !45}
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "CallH", linkageName: "_CCallH.Main", scope: null, file: !20, line: 11, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !55)
-// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !23)
-// CHECK:STDOUT: !53 = !DILocation(line: 12, column: 10, scope: !48)
-// CHECK:STDOUT: !54 = !DILocation(line: 12, column: 3, scope: !48)
-// CHECK:STDOUT: !55 = !{!49}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !20, line: 15, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !63)
-// CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !23)
-// CHECK:STDOUT: !61 = !DILocation(line: 16, column: 10, scope: !56)
-// CHECK:STDOUT: !62 = !DILocation(line: 16, column: 3, scope: !56)
-// CHECK:STDOUT: !63 = !{!57}
+// CHECK:STDOUT: !41 = !DILocalVariable(arg: 2, scope: !39, type: !22)
+// CHECK:STDOUT: !42 = !DILocation(line: 8, column: 3, scope: !39)
+// CHECK:STDOUT: !43 = !{!40, !41}
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "CallH", linkageName: "_CCallH.Main", scope: null, file: !20, line: 11, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !51)
+// CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !23)
+// CHECK:STDOUT: !49 = !DILocation(line: 12, column: 10, scope: !44)
+// CHECK:STDOUT: !50 = !DILocation(line: 12, column: 3, scope: !44)
+// CHECK:STDOUT: !51 = !{!45}
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !20, line: 15, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !59)
+// CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !23)
+// CHECK:STDOUT: !57 = !DILocation(line: 16, column: 10, scope: !52)
+// CHECK:STDOUT: !58 = !DILocation(line: 16, column: 3, scope: !52)
+// CHECK:STDOUT: !59 = !{!53}
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.D.Main", scope: null, file: !20, line: 6, type: !31, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !63)
+// CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !23)
+// CHECK:STDOUT: !62 = !DILocation(line: 6, column: 1, scope: !60)
+// CHECK:STDOUT: !63 = !{!61}
 // CHECK:STDOUT: !64 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !65 = !{!"omnipotent char", !64, i64 0}
 // CHECK:STDOUT: !66 = !{!"any pointer", !65, i64 0}
@@ -261,29 +261,29 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT:   ret ptr %E.f.call, !dbg !88
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.E.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #2 !dbg !90 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %E.f.call = call ptr @_Cf.E.Main(ptr %self), !dbg !93
+// CHECK:STDOUT:   store ptr %E.f.call, ptr %_, align 8, !dbg !93
+// CHECK:STDOUT:   ret void, !dbg !93
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define ptr @_CCallF.Main(ptr %e) #3 !dbg !95 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw i8, ptr %e, i64 0, !dbg !100
+// CHECK:STDOUT:   %C.f.call.vtable = load ptr, ptr %.loc12_11.2.base, align 8, !dbg !100
+// CHECK:STDOUT:   %C.f.call = getelementptr i8, ptr %C.f.call.vtable, i64 8, !dbg !100
+// CHECK:STDOUT:   %C.f.call.memptr.virtualfn = load ptr, ptr %C.f.call, align 8, !dbg !100
+// CHECK:STDOUT:   %C.f.call1 = call ptr %C.f.call.memptr.virtualfn(ptr %.loc12_11.2.base), !dbg !100
+// CHECK:STDOUT:   ret ptr %C.f.call1, !dbg !101
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.E.Main"(ptr %self) #1 !dbg !90 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.E.Main"(ptr %self) #1 !dbg !103 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !92
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.E.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self, ptr noundef nonnull align 8 dereferenceable(8) %_) #2 !dbg !94 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %E.f.call = call ptr @_Cf.E.Main(ptr %self), !dbg !97
-// CHECK:STDOUT:   store ptr %E.f.call, ptr %_, align 8, !dbg !97
-// CHECK:STDOUT:   ret void, !dbg !97
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define ptr @_CCallF.Main(ptr %e) #3 !dbg !99 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_11.2.base = getelementptr inbounds nuw i8, ptr %e, i64 0, !dbg !104
-// CHECK:STDOUT:   %C.f.call.vtable = load ptr, ptr %.loc12_11.2.base, align 8, !dbg !104
-// CHECK:STDOUT:   %C.f.call = getelementptr i8, ptr %C.f.call.vtable, i64 8, !dbg !104
-// CHECK:STDOUT:   %C.f.call.memptr.virtualfn = load ptr, ptr %C.f.call, align 8, !dbg !104
-// CHECK:STDOUT:   %C.f.call1 = call ptr %C.f.call.memptr.virtualfn(ptr %.loc12_11.2.base), !dbg !104
-// CHECK:STDOUT:   ret ptr %C.f.call1, !dbg !105
+// CHECK:STDOUT:   ret void, !dbg !105
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind uwtable
@@ -362,8 +362,8 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT: !23 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !24 = !{!23, !23}
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
-// CHECK:STDOUT: !28 = !{null, !23}
-// CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
+// CHECK:STDOUT: !30 = !{null, !23}
+// CHECK:STDOUT: !31 = !DISubroutineType(types: !30)
 // CHECK:STDOUT: !64 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !65 = !{!"omnipotent char", !64, i64 0}
 // CHECK:STDOUT: !66 = !{!"any pointer", !65, i64 0}
@@ -384,20 +384,20 @@ fn CallF(e: E*) -> Cpp.R* {
 // CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !23)
 // CHECK:STDOUT: !88 = !DILocation(line: 8, column: 3, scope: !85)
 // CHECK:STDOUT: !89 = !{!86}
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.E.Main", scope: null, file: !81, line: 6, type: !29, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !93)
+// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.E.Main", scope: null, file: !81, line: 8, type: !84, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !94)
 // CHECK:STDOUT: !91 = !DILocalVariable(arg: 1, scope: !90, type: !23)
-// CHECK:STDOUT: !92 = !DILocation(line: 6, column: 1, scope: !90)
-// CHECK:STDOUT: !93 = !{!91}
-// CHECK:STDOUT: !94 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.E.Main", scope: null, file: !81, line: 8, type: !84, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !98)
-// CHECK:STDOUT: !95 = !DILocalVariable(arg: 1, scope: !94, type: !23)
-// CHECK:STDOUT: !96 = !DILocalVariable(arg: 2, scope: !94, type: !23)
-// CHECK:STDOUT: !97 = !DILocation(line: 8, column: 3, scope: !94)
-// CHECK:STDOUT: !98 = !{!95, !96}
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !81, line: 11, type: !25, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !106)
-// CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !23)
-// CHECK:STDOUT: !104 = !DILocation(line: 12, column: 10, scope: !99)
-// CHECK:STDOUT: !105 = !DILocation(line: 12, column: 3, scope: !99)
-// CHECK:STDOUT: !106 = !{!100}
+// CHECK:STDOUT: !92 = !DILocalVariable(arg: 2, scope: !90, type: !23)
+// CHECK:STDOUT: !93 = !DILocation(line: 8, column: 3, scope: !90)
+// CHECK:STDOUT: !94 = !{!91, !92}
+// CHECK:STDOUT: !95 = distinct !DISubprogram(name: "CallF", linkageName: "_CCallF.Main", scope: null, file: !81, line: 11, type: !25, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !102)
+// CHECK:STDOUT: !96 = !DILocalVariable(arg: 1, scope: !95, type: !23)
+// CHECK:STDOUT: !100 = !DILocation(line: 12, column: 10, scope: !95)
+// CHECK:STDOUT: !101 = !DILocation(line: 12, column: 3, scope: !95)
+// CHECK:STDOUT: !102 = !{!96}
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.E.Main", scope: null, file: !81, line: 6, type: !31, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !106)
+// CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !23)
+// CHECK:STDOUT: !105 = !DILocation(line: 6, column: 1, scope: !103)
+// CHECK:STDOUT: !106 = !{!104}
 // CHECK:STDOUT: !107 = !{!"p1 _ZTSN6Carbon4Main1EE", !66, i64 0}
 // CHECK:STDOUT: !108 = !{!107, !107, i64 0}
 // CHECK:STDOUT:

@@ -11,6 +11,7 @@
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic_region_stack.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -484,6 +485,48 @@ auto StartGenericDefinition(Context& context, SemIR::GenericId generic_id)
         context, generic_id,
         context.generic_region_stack().PeekConstantsInGenericMap());
   }
+}
+
+auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
+    -> bool {
+  // A parameter has an argument index. An unindexed `.Self` binding
+  // has no initializer.
+  const auto& name = context.entity_names().Get(binding.entity_name_id);
+  return binding.value_id.has_value() && !name.bind_index().has_value();
+}
+
+auto HasLocalCheckedBindingInEvalBlock(Context& context) -> bool {
+  for (auto id : context.generic_region_stack().PeekEvalBlock()) {
+    auto binding = context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
+    if (binding && IsLocalCheckedBinding(context, *binding)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+auto MarkFunctionBodyForSpecific(Context& context) -> void {
+  auto& function = GetCurrentFunctionForReturn(context);
+  if (function.generic_id.has_value() ||
+      function.body_specific_id.has_value()) {
+    // A generic function already evaluates its body in the caller's specific.
+    return;
+  }
+
+  // Reuse the owner of any symbolic instructions already attached to the
+  // definition. No declaration or call is parameterized by the local binding.
+  auto [generic_id, region] = GetOrCreatePendingGeneric(context);
+  CARBON_CHECK(region == SemIR::GenericInstIndex::Definition);
+  auto& generic = context.generics().Get(generic_id);
+  CARBON_CHECK(!generic.decl_id.has_value());
+  generic.decl_id = context.scope_stack().GetReturnScopeDeclId();
+  generic.bindings_id = SemIR::InstBlockId::Empty;
+  generic.decl_block_id = SemIR::InstBlockId::Empty;
+
+  // Leave self_specific_id unset. Interning a self specific with no arguments
+  // would give it the same identity as the concrete specific below.
+  function.body_specific_id = context.specifics().GetOrAdd(
+      generic_id, SemIR::InstBlockId::Empty, /*identified=*/false);
 }
 
 auto DiscardGenericDecl(Context& context) -> void {

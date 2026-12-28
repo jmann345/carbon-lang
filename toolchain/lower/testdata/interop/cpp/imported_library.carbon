@@ -202,73 +202,73 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CSidesOfTile.Main() #0 !dbg !50 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %tile.var = alloca <{ [8 x i8], i32, [4 x i8] }>, align 8, !dbg !53
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tile.var), !dbg !53
+// CHECK:STDOUT:   %.loc25_58.1.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !54
+// CHECK:STDOUT:   call void @_ZN5ShapeC1Ev.carbon_thunk.(ptr %.loc25_58.1.base), !dbg !55
+// CHECK:STDOUT:   %.loc25_58.7.color = getelementptr inbounds nuw i8, ptr %tile.var, i64 8, !dbg !54
+// CHECK:STDOUT:   store i32 1, ptr %.loc25_58.7.color, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc25_58.10.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !54
+// CHECK:STDOUT:   %.loc25_58.11.vptr = getelementptr inbounds nuw i8, ptr %.loc25_58.10.base, i64 0, !dbg !54
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main4TileE, i64 16), ptr %.loc25_58.11.vptr, align 8, !dbg !54
+// CHECK:STDOUT:   %.loc26_10.1.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !57
+// CHECK:STDOUT:   %Sides__carbon_thunk.call = call i32 @_ZNK5Shape5SidesEv.carbon_thunk._(ptr %.loc26_10.1.base), !dbg !57
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.245e76e1548623e8(ptr %tile.var), !dbg !53
+// CHECK:STDOUT:   ret i32 %Sides__carbon_thunk.call, !dbg !58
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.845a76629a443ae0:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !59 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc25_3.1.color = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !61
+// CHECK:STDOUT:   %.loc25_3.2.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !61
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8dcc1dcef0ad0590(ptr %.loc25_3.2.base), !dbg !61
+// CHECK:STDOUT:   ret void, !dbg !61
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !63 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc25_3.1.color = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !65
+// CHECK:STDOUT:   %.loc25_3.2.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !65
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8dcc1dcef0ad0590(ptr %.loc25_3.2.base), !dbg !65
+// CHECK:STDOUT:   ret void, !dbg !65
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CCount.Main() #0 !dbg !67 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   store i32 1, ptr @count, align 4, !dbg !68
+// CHECK:STDOUT:   ret void, !dbg !69
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CGet.Holder.Main(ptr %self) #0 !dbg !70 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc33_41.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !75
+// CHECK:STDOUT:   %.loc33_41.2 = load ptr, ptr %.loc33_41.1.p, align 8, !dbg !75
+// CHECK:STDOUT:   %.loc33_36.2 = load i32, ptr %.loc33_41.2, align 4, !dbg !76
+// CHECK:STDOUT:   ret i32 %.loc33_36.2, !dbg !77
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCountOfHolder.Main() #0 !dbg !79 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc37_53.2.temp = alloca { ptr }, align 8, !dbg !82
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc37_53.2.temp), !dbg !82
+// CHECK:STDOUT:   %.loc37_53.3.p = getelementptr inbounds nuw i8, ptr %.loc37_53.2.temp, i64 0, !dbg !82
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc37_53.2.temp, ptr align 8 @Holder.val.loc37_55.1, i64 8, i1 false), !dbg !82
+// CHECK:STDOUT:   %Holder.Get.call = call i32 @_CGet.Holder.Main(ptr %.loc37_53.2.temp), !dbg !83
+// CHECK:STDOUT:   ret i32 %Holder.Get.call, !dbg !84
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Tile.Main"(ptr %self) #3 !dbg !50 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Tile.Main"(ptr %self) #3 !dbg !85 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !52
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.845a76629a443ae0:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !54 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_12.1.color = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !56
-// CHECK:STDOUT:   %.loc19_12.2.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !56
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8dcc1dcef0ad0590(ptr %.loc19_12.2.base), !dbg !56
-// CHECK:STDOUT:   ret void, !dbg !56
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !58 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_12.1.color = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !60
-// CHECK:STDOUT:   %.loc19_12.2.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !60
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8dcc1dcef0ad0590(ptr %.loc19_12.2.base), !dbg !60
-// CHECK:STDOUT:   ret void, !dbg !60
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CSidesOfTile.Main() #0 !dbg !62 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tile.var = alloca <{ [8 x i8], i32, [4 x i8] }>, align 8, !dbg !65
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tile.var), !dbg !65
-// CHECK:STDOUT:   %.loc25_58.1.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_ZN5ShapeC1Ev.carbon_thunk.(ptr %.loc25_58.1.base), !dbg !67
-// CHECK:STDOUT:   %.loc25_58.7.color = getelementptr inbounds nuw i8, ptr %tile.var, i64 8, !dbg !66
-// CHECK:STDOUT:   store i32 1, ptr %.loc25_58.7.color, align 4, !dbg !66
-// CHECK:STDOUT:   %.loc25_58.10.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !66
-// CHECK:STDOUT:   %.loc25_58.11.vptr = getelementptr inbounds nuw i8, ptr %.loc25_58.10.base, i64 0, !dbg !66
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main4TileE, i64 16), ptr %.loc25_58.11.vptr, align 8, !dbg !66
-// CHECK:STDOUT:   %.loc26_10.1.base = getelementptr inbounds nuw i8, ptr %tile.var, i64 0, !dbg !69
-// CHECK:STDOUT:   %Sides__carbon_thunk.call = call i32 @_ZNK5Shape5SidesEv.carbon_thunk._(ptr %.loc26_10.1.base), !dbg !69
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.245e76e1548623e8(ptr %tile.var), !dbg !65
-// CHECK:STDOUT:   ret i32 %Sides__carbon_thunk.call, !dbg !70
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCount.Main() #0 !dbg !71 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store i32 1, ptr @count, align 4, !dbg !72
-// CHECK:STDOUT:   ret void, !dbg !73
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CGet.Holder.Main(ptr %self) #0 !dbg !74 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc33_41.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !79
-// CHECK:STDOUT:   %.loc33_41.2 = load ptr, ptr %.loc33_41.1.p, align 8, !dbg !79
-// CHECK:STDOUT:   %.loc33_36.2 = load i32, ptr %.loc33_41.2, align 4, !dbg !80
-// CHECK:STDOUT:   ret i32 %.loc33_36.2, !dbg !81
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CCountOfHolder.Main() #0 !dbg !83 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc37_53.2.temp = alloca { ptr }, align 8, !dbg !86
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc37_53.2.temp), !dbg !86
-// CHECK:STDOUT:   %.loc37_53.3.p = getelementptr inbounds nuw i8, ptr %.loc37_53.2.temp, i64 0, !dbg !86
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc37_53.2.temp, ptr align 8 @Holder.val.loc37_55.1, i64 8, i1 false), !dbg !86
-// CHECK:STDOUT:   %Holder.Get.call = call i32 @_CGet.Holder.Main(ptr %.loc37_53.2.temp), !dbg !87
-// CHECK:STDOUT:   ret i32 %Holder.Get.call, !dbg !88
+// CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -412,37 +412,37 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT: !44 = !DILocation(line: 14, column: 26, scope: !40)
 // CHECK:STDOUT: !48 = !DILocation(line: 15, column: 10, scope: !40)
 // CHECK:STDOUT: !49 = !DILocation(line: 15, column: 3, scope: !40)
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Tile.Main", scope: null, file: !20, line: 19, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !53)
-// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !23)
-// CHECK:STDOUT: !52 = !DILocation(line: 19, column: 1, scope: !50)
-// CHECK:STDOUT: !53 = !{!51}
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Op", linkageName: "_COp.845a76629a443ae0:core.SubobjectDestroy.Core", scope: null, file: !20, line: 19, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !57)
-// CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !23)
-// CHECK:STDOUT: !56 = !DILocation(line: 19, column: 1, scope: !54)
-// CHECK:STDOUT: !57 = !{!55}
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "Op", linkageName: "_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core", scope: null, file: !20, line: 19, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !61)
-// CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !23)
-// CHECK:STDOUT: !60 = !DILocation(line: 19, column: 1, scope: !58)
-// CHECK:STDOUT: !61 = !{!59}
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "SidesOfTile", linkageName: "_CSidesOfTile.Main", scope: null, file: !20, line: 24, type: !27, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !65 = !DILocation(line: 25, column: 3, scope: !62)
-// CHECK:STDOUT: !66 = !DILocation(line: 25, column: 20, scope: !62)
-// CHECK:STDOUT: !67 = !DILocation(line: 25, column: 29, scope: !62)
-// CHECK:STDOUT: !69 = !DILocation(line: 26, column: 10, scope: !62)
-// CHECK:STDOUT: !70 = !DILocation(line: 26, column: 3, scope: !62)
-// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "Count", linkageName: "_CCount.Main", scope: null, file: !20, line: 29, type: !31, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !72 = !DILocation(line: 29, column: 14, scope: !71)
-// CHECK:STDOUT: !73 = !DILocation(line: 29, column: 1, scope: !71)
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Holder.Main", scope: null, file: !20, line: 33, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !82)
-// CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !23)
-// CHECK:STDOUT: !79 = !DILocation(line: 33, column: 37, scope: !74)
-// CHECK:STDOUT: !80 = !DILocation(line: 33, column: 36, scope: !74)
-// CHECK:STDOUT: !81 = !DILocation(line: 33, column: 29, scope: !74)
-// CHECK:STDOUT: !82 = !{!75}
-// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "CountOfHolder", linkageName: "_CCountOfHolder.Main", scope: null, file: !20, line: 37, type: !27, spFlags: DISPFlagDefinition, unit: !21)
-// CHECK:STDOUT: !86 = !DILocation(line: 37, column: 37, scope: !83)
-// CHECK:STDOUT: !87 = !DILocation(line: 37, column: 36, scope: !83)
-// CHECK:STDOUT: !88 = !DILocation(line: 37, column: 29, scope: !83)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SidesOfTile", linkageName: "_CSidesOfTile.Main", scope: null, file: !20, line: 24, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !53 = !DILocation(line: 25, column: 3, scope: !50)
+// CHECK:STDOUT: !54 = !DILocation(line: 25, column: 20, scope: !50)
+// CHECK:STDOUT: !55 = !DILocation(line: 25, column: 29, scope: !50)
+// CHECK:STDOUT: !57 = !DILocation(line: 26, column: 10, scope: !50)
+// CHECK:STDOUT: !58 = !DILocation(line: 26, column: 3, scope: !50)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "Op", linkageName: "_COp.845a76629a443ae0:core.SubobjectDestroy.Core", scope: null, file: !20, line: 25, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !62)
+// CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !23)
+// CHECK:STDOUT: !61 = !DILocation(line: 25, column: 3, scope: !59)
+// CHECK:STDOUT: !62 = !{!60}
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Op", linkageName: "_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core", scope: null, file: !20, line: 25, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !66)
+// CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !23)
+// CHECK:STDOUT: !65 = !DILocation(line: 25, column: 3, scope: !63)
+// CHECK:STDOUT: !66 = !{!64}
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "Count", linkageName: "_CCount.Main", scope: null, file: !20, line: 29, type: !31, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !68 = !DILocation(line: 29, column: 14, scope: !67)
+// CHECK:STDOUT: !69 = !DILocation(line: 29, column: 1, scope: !67)
+// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Holder.Main", scope: null, file: !20, line: 33, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !78)
+// CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !23)
+// CHECK:STDOUT: !75 = !DILocation(line: 33, column: 37, scope: !70)
+// CHECK:STDOUT: !76 = !DILocation(line: 33, column: 36, scope: !70)
+// CHECK:STDOUT: !77 = !DILocation(line: 33, column: 29, scope: !70)
+// CHECK:STDOUT: !78 = !{!71}
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "CountOfHolder", linkageName: "_CCountOfHolder.Main", scope: null, file: !20, line: 37, type: !27, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !82 = !DILocation(line: 37, column: 37, scope: !79)
+// CHECK:STDOUT: !83 = !DILocation(line: 37, column: 36, scope: !79)
+// CHECK:STDOUT: !84 = !DILocation(line: 37, column: 29, scope: !79)
+// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Tile.Main", scope: null, file: !20, line: 19, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !88)
+// CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !23)
+// CHECK:STDOUT: !87 = !DILocation(line: 19, column: 1, scope: !85)
+// CHECK:STDOUT: !88 = !{!86}
 // CHECK:STDOUT: !89 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.8dcc1dcef0ad0590", scope: null, file: !12, line: 28, type: !29, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !95)
 // CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !23)
 // CHECK:STDOUT: !93 = !DILocation(line: 30, column: 5, scope: !89)
@@ -497,19 +497,19 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOfLocal.Main()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_C__destroy_thunk:thunk.Tile.Main"(ptr)
+// CHECK:STDOUT: declare i32 @_CSidesOfTile.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.845a76629a443ae0:core.SubobjectDestroy.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core"(ptr)
-// CHECK:STDOUT:
-// CHECK:STDOUT: declare i32 @_CSidesOfTile.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCount.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CGet.Holder.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CCountOfHolder.Main()
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @"_C__destroy_thunk:thunk.Tile.Main"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
@@ -566,19 +566,19 @@ fn Use(n: i32) -> i32 { return Same(n); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CSidesOfLocal.Main()
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_C__destroy_thunk:thunk.Tile.Main"(ptr)
+// CHECK:STDOUT: declare i32 @_CSidesOfTile.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.845a76629a443ae0:core.SubobjectDestroy.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.79d5d974ffe5e358:core.SubobjectDestroy.Core"(ptr)
-// CHECK:STDOUT:
-// CHECK:STDOUT: declare i32 @_CSidesOfTile.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CCount.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CGet.Holder.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CCountOfHolder.Main()
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @"_C__destroy_thunk:thunk.Tile.Main"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:

@@ -31,6 +31,7 @@ toolchain/check/testdata/interface/modifiers.carbon 0cdf111b0caa errors -Semanti
 toolchain/check/testdata/interface/observe.carbon f881765644e2 errors +ConversionFailure*4 +InCallToFunctionParam*4 -ConversionFailureFacetToFacet*5 -DeductionGenericHere*5 # `observe T impls X` adds a direct requirement to lookup; `observe ... ==` is unsupported in both, with another error for the same lines
 toolchain/check/testdata/interface/require.carbon 1f2222497183 errors -ConversionFailureFacetToFacet*4 -ConversionFailureTypeToFacet*1 -MissingImplInMemberAccess*3 # a generic can use a direct `require impls` requirement
 toolchain/check/testdata/interop/cpp/basics/unused_internal.carbon 223a205f9233 errors -CppInteropParseWarning*1 # F-034: Clang does not warn about an unused variable outside its main file
+toolchain/check/testdata/interop/cpp/class/export/base.carbon 23905e04b384 errors +MissingImplInMemberAccess*2 -MissingImplInMemberAccess*2 # the same errors for the same classes, after those of the C++ code: C++ destructors are defined at the end of the file
 toolchain/check/testdata/interop/cpp/class/export/class.carbon bc471a692973 errors +ArrayBoundNegative*1 +CppInteropParseNote*1 +InTypeCompletion*2 +ResolvingSpecificHere*2 -SemanticsTodo*2 # integer parameters of a generic class are exported; the error is in its specific
 toolchain/check/testdata/interop/cpp/class/export/field.carbon ad4532cc404f errors +CppInteropParseNote*2 # F-054: C++ sees a name that it cannot use as deleted
 toolchain/check/testdata/interop/cpp/class/export/generic.carbon 4c2a01a2ecb1 errors +CppInteropFixItInsertion*1 +CppInteropParseError*1 +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
@@ -57,6 +58,7 @@ toolchain/check/testdata/interop/cpp/template/non_type_param.carbon b79ee45a736d
 toolchain/check/testdata/interop/cpp/template/var_template.carbon c1cc4d529fe2 errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
 toolchain/check/testdata/interop/cpp/var/export/var.carbon 6925479d26a8 errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
 toolchain/check/testdata/lambda/lambda.carbon 20ae788c94a0 errors -CallToNonCallable*1 -ResolvingSpecificHere*1 # a template argument can be a runtime function value
+toolchain/check/testdata/let/compile_time_bindings.carbon 2dbe673bb571 errors -SemanticsTodo*2 # local checked integer bindings work in a function and a block
 toolchain/check/testdata/let/fail_generic_import.carbon 1709033a5ed9 errors -TypeExprEvaluationFailure*1 # a type from a `let generic` of the API file works
 toolchain/check/testdata/let/generic_import.carbon bdc2759e602d errors -TypeExprEvaluationFailure*2 # a type from a `let generic` of the API file works
 toolchain/check/testdata/main_run/fail_mismatch_return.carbon 4ac3f1b56976 text

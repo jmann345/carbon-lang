@@ -132,12 +132,20 @@ auto ReadOnlyASTSource::layoutRecordType(
     llvm::DenseMap<const clang::FieldDecl*, uint64_t>& field_offsets,
     llvm::DenseMap<const clang::CXXRecordDecl*, clang::CharUnits>& base_offsets,
     llvm::DenseMap<const clang::CXXRecordDecl*, clang::CharUnits>&
-        vbase_offsets) -> bool {
+    /*vbase_offsets*/) -> bool {
   auto carbon_class_info = GetAsCarbonOwnedClass(sem_ir_, record_decl);
   if (!carbon_class_info) {
     return false;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
+
+  const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(record_decl);
+  if (class_decl && class_decl->getNumVBases() != 0) {
+    // TODO: Support deriving from a C++ class with virtual bases. Such a class
+    // is final in Carbon for now, so this class has been diagnosed, and any
+    // layout will do. Clang makes one.
+    return false;
+  }
 
   // Set the overall size and alignment.
   auto layout =
@@ -173,19 +181,13 @@ auto ReadOnlyASTSource::layoutRecordType(
   }
 
   // Add offset for base class, if any.
-  if (const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(record_decl);
-      class_decl && !class_decl->bases().empty()) {
+  if (class_decl && !class_decl->bases().empty()) {
     CARBON_CHECK(class_decl->getNumBases() == 1,
                  "Carbon class with multiple bases");
     const auto& base = *class_decl->bases_begin();
     base_offsets.insert(
         {base.getType()->getAsCXXRecordDecl()->getCanonicalDecl(),
          base_offset});
-
-    // TODO: Support deriving from a C++ class with virtual bases.
-    CARBON_CHECK(class_decl->getNumVBases() == 0,
-                 "Carbon class with multiple bases");
-    static_cast<void>(vbase_offsets);
   }
 
   return true;

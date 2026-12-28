@@ -577,7 +577,8 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
   }
   function_start += "fn";
   PrepareToFormatDecl(fn.first_owning_decl_id);
-  FormatEntityStart(function_start, fn, id);
+  auto body_generic_id = fn.GetBodyGenericId(*sem_ir_);
+  FormatEntityStart(function_start, body_generic_id, id);
 
   llvm::SaveAndRestore function_scope(scope_, inst_namer_.GetScopeFor(id));
 
@@ -646,7 +647,7 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
 
   out() << '\n';
 
-  FormatEntityEnd(fn.generic_id);
+  FormatEntityEnd(body_generic_id);
 }
 
 auto Formatter::FormatSpecificRegion(const Generic& generic,

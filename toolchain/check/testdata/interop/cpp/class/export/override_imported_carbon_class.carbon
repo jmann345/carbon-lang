@@ -196,6 +196,18 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @Z.f.cpp_thunk(%self.param: ref %X) [cpp_thunk @Z.%Z.f.decl.loc6_30.2] {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %f.ref.loc6_30.1: %Z.f.type.700f6b.2 = name_ref f, @Z.%Z.f.decl.loc6_30.2 [concrete = constants.%Z.f.0158ae.2]
+// CHECK:STDOUT:   %Z.f.bound.loc6_30.1: <bound method> = bound_method %self.param, %f.ref.loc6_30.1
+// CHECK:STDOUT:   %f.ref.loc6_30.2: %Z.f.type.700f6b.1 = name_ref f, @Z.%Z.f.decl.loc6_30.1 [concrete = constants.%Z.f.0158ae.1]
+// CHECK:STDOUT:   %.loc6_30.1: ref %Z = enclosing_class_access %self.param, element0
+// CHECK:STDOUT:   %Z.f.bound.loc6_30.2: <bound method> = bound_method %.loc6_30.1, %f.ref.loc6_30.2
+// CHECK:STDOUT:   %.loc6_30.2: %Z = acquire_value %.loc6_30.1
+// CHECK:STDOUT:   %Z.f.call: init %empty_tuple.type = call %Z.f.bound.loc6_30.2(%.loc6_30.2)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Z.__destroy_thunk(%self.param: ref %Z) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %impl.elem0: %.d36 = impl_witness_access constants.%DestroyImpl.impl_witness.bd7, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.7b5]
@@ -211,18 +223,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_14.1(%self.param: ref %struct_type.base.de7) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4_14.2(%self.param: ref %Z) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @Z.f.cpp_thunk(%self.param: ref %X) [cpp_thunk @Z.%Z.f.decl.loc6_30.2] {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %f.ref.loc6_30.1: %Z.f.type.700f6b.2 = name_ref f, @Z.%Z.f.decl.loc6_30.2 [concrete = constants.%Z.f.0158ae.2]
-// CHECK:STDOUT:   %Z.f.bound.loc6_30.1: <bound method> = bound_method %self.param, %f.ref.loc6_30.1
-// CHECK:STDOUT:   %f.ref.loc6_30.2: %Z.f.type.700f6b.1 = name_ref f, @Z.%Z.f.decl.loc6_30.1 [concrete = constants.%Z.f.0158ae.1]
-// CHECK:STDOUT:   %.loc6_30.1: ref %Z = enclosing_class_access %self.param, element0
-// CHECK:STDOUT:   %Z.f.bound.loc6_30.2: <bound method> = bound_method %.loc6_30.1, %f.ref.loc6_30.2
-// CHECK:STDOUT:   %.loc6_30.2: %Z = acquire_value %.loc6_30.1
-// CHECK:STDOUT:   %Z.f.call: init %empty_tuple.type = call %Z.f.bound.loc6_30.2(%.loc6_30.2)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- override_again.carbon = $override_again
 // CHECK:STDOUT:
@@ -260,6 +260,20 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %D.vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete]
 // CHECK:STDOUT:   %struct_type.base.c92: type = struct_type {.base: %Z} [concrete]
 // CHECK:STDOUT:   %complete_type.a50: <witness> = complete_type_witness %struct_type.base.c92 [concrete]
+// CHECK:STDOUT:   %Z.f.type.700f6b.2: type = fn_type @Z.f.2 [concrete]
+// CHECK:STDOUT:   %Z.f.0158ae.2: %Z.f.type.700f6b.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.d57: type = ptr_type %D [concrete]
+// CHECK:STDOUT:   %pattern_type.02f: type = pattern_type %ptr.d57 [concrete]
+// CHECK:STDOUT:   %d.param_patt: %pattern_type.02f = value_param_pattern [concrete]
+// CHECK:STDOUT:   %d.patt: %pattern_type.02f = wrapper_binding_pattern d, %d.param_patt [concrete]
+// CHECK:STDOUT:   %Call.type: type = fn_type @Call [concrete]
+// CHECK:STDOUT:   %Call: %Call.type = struct_value () [concrete]
+// CHECK:STDOUT:   %X.CallF.cpp_overload_set.type: type = cpp_overload_set_type @X.CallF.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %X.CallF.type: type = fn_type @X.CallF [concrete]
+// CHECK:STDOUT:   %X.CallF: %X.CallF.type = struct_value () [concrete]
+// CHECK:STDOUT:   %CallF__carbon_thunk.type: type = fn_type @CallF__carbon_thunk [concrete]
+// CHECK:STDOUT:   %CallF__carbon_thunk: %CallF__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Self.e92: %DestroyImpl.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.38e: type = fn_type @DestroyImpl.WithSelf.Op, @DestroyImpl.WithSelf(%Self.e92) [symbolic]
@@ -281,8 +295,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.ccb: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.4c6) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.7b5: %T.as_type.as.DestroyImpl.impl.Op.type.ccb = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.specific_fn.b10: <specific function> = specific_function %T.as_type.as.DestroyImpl.impl.Op.7b5, @T.as_type.as.DestroyImpl.impl.Op(%SubobjectDestroy.facet.4c6) [concrete]
-// CHECK:STDOUT:   %Z.f.type.700f6b.2: type = fn_type @Z.f.2 [concrete]
-// CHECK:STDOUT:   %Z.f.0158ae.2: %Z.f.type.700f6b.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc6_9.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.4: %SubobjectDestroy.WithSelf.Op.type.2cb159.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.4), @SubobjectDestroy [concrete]
@@ -294,18 +306,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.2cf: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.dba) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.b2b: %T.as_type.as.DestroyImpl.impl.Op.type.2cf = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.specific_fn.2c5: <specific function> = specific_function %T.as_type.as.DestroyImpl.impl.Op.b2b, @T.as_type.as.DestroyImpl.impl.Op(%SubobjectDestroy.facet.dba) [concrete]
-// CHECK:STDOUT:   %ptr.d57: type = ptr_type %D [concrete]
-// CHECK:STDOUT:   %pattern_type.02f: type = pattern_type %ptr.d57 [concrete]
-// CHECK:STDOUT:   %d.param_patt: %pattern_type.02f = value_param_pattern [concrete]
-// CHECK:STDOUT:   %d.patt: %pattern_type.02f = wrapper_binding_pattern d, %d.param_patt [concrete]
-// CHECK:STDOUT:   %Call.type: type = fn_type @Call [concrete]
-// CHECK:STDOUT:   %Call: %Call.type = struct_value () [concrete]
-// CHECK:STDOUT:   %X.CallF.cpp_overload_set.type: type = cpp_overload_set_type @X.CallF.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %X.CallF.type: type = fn_type @X.CallF [concrete]
-// CHECK:STDOUT:   %X.CallF: %X.CallF.type = struct_value () [concrete]
-// CHECK:STDOUT:   %CallF__carbon_thunk.type: type = fn_type @CallF__carbon_thunk [concrete]
-// CHECK:STDOUT:   %CallF__carbon_thunk: %CallF__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -335,12 +335,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:     %self: ref %X = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Z.f.decl.cd1382.1: %Z.f.type.700f6b.1 = fn_decl @Z.f.1 [concrete = constants.%Z.f.0158ae.1] {} {}
-// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.import_ref.746: %DestroyImpl.assoc_type = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.ef4]
-// CHECK:STDOUT:   %Core.Op: @DestroyImpl.WithSelf.%DestroyImpl.WithSelf.Op.type (%DestroyImpl.WithSelf.Op.type.38e) = import_ref Core//prelude/parts/destroy, Op, loaded [symbolic = @DestroyImpl.WithSelf.%DestroyImpl.WithSelf.Op (constants.%DestroyImpl.WithSelf.Op.e2d)]
-// CHECK:STDOUT:   %Main.import_ref.28a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Main//base, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Main.import_ref.28a), @T.as_type.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %X.CallF.cpp_overload_set.value: %X.CallF.cpp_overload_set.type = cpp_overload_set_value @X.CallF.cpp_overload_set [concrete = constants.%X.CallF.cpp_overload_set.value]
 // CHECK:STDOUT:   %X.CallF.decl: %X.CallF.type = fn_decl @X.CallF [concrete = constants.%X.CallF] {
 // CHECK:STDOUT:     %self.param_patt: %pattern_type.fa7 = ref_param_pattern [concrete = constants.%self.param_patt.a14]
@@ -356,6 +350,12 @@ fn Call(d: D*) {
 // CHECK:STDOUT:     %this.param: %X = value_param call_param0
 // CHECK:STDOUT:     %this: %X = wrapper_binding this, %this.param
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
+// CHECK:STDOUT:   %Core.import_ref.746: %DestroyImpl.assoc_type = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.ef4]
+// CHECK:STDOUT:   %Core.Op: @DestroyImpl.WithSelf.%DestroyImpl.WithSelf.Op.type (%DestroyImpl.WithSelf.Op.type.38e) = import_ref Core//prelude/parts/destroy, Op, loaded [symbolic = @DestroyImpl.WithSelf.%DestroyImpl.WithSelf.Op (constants.%DestroyImpl.WithSelf.Op.e2d)]
+// CHECK:STDOUT:   %Main.import_ref.28a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Main//base, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Main.import_ref.28a), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -475,23 +475,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Z.__destroy_thunk(%self.param: ref %Z) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Op.ref: %DestroyImpl.assoc_type = name_ref Op, imports.%Core.import_ref.746 [concrete = constants.%assoc0.ef4]
-// CHECK:STDOUT:   %impl.elem0: %.d36 = impl_witness_access constants.%DestroyImpl.impl_witness.bd7, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.7b5]
-// CHECK:STDOUT:   %bound_method.1: <bound method> = bound_method %self.param, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.4c6) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.b10]
-// CHECK:STDOUT:   %bound_method.2: <bound method> = bound_method %self.param, %specific_fn
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.2(%self.param)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @X.cpp_destructor(%self.param: ref %X) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.2(%self.param: ref %struct_type.base.de7) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.3(%self.param: ref %Z) = "no_op";
-// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Z.f.cpp_thunk(%self.param: ref %X) [cpp_thunk imports.%Z.f.decl.cd1382.1] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %f.ref.1: %Z.f.type.700f6b.1 = name_ref f, imports.%Z.f.decl.cd1382.1 [concrete = constants.%Z.f.0158ae.1]
@@ -505,20 +488,6 @@ fn Call(d: D*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: override fn @Z.f.2 [from "base.carbon"];
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @D.__destroy_thunk(%self.param: ref %D) {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %impl.elem0: %.342 = impl_witness_access constants.%DestroyImpl.impl_witness.a79, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.b2b]
-// CHECK:STDOUT:   %bound_method.loc6_9.1: <bound method> = bound_method %self.param, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.dba) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.2c5]
-// CHECK:STDOUT:   %bound_method.loc6_9.2: <bound method> = bound_method %self.param, %specific_fn
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.loc6_9.2(%self.param)
-// CHECK:STDOUT:   return
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_9.1(%self.param: ref %struct_type.base.c92) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_9.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @D.f.cpp_thunk(%self.param: ref %X) [cpp_thunk @D.%D.f.decl.loc8_30.2] {
 // CHECK:STDOUT: !entry:
@@ -549,4 +518,35 @@ fn Call(d: D*) {
 // CHECK:STDOUT: fn @X.CallF(%self.param: ref %X);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @CallF__carbon_thunk(%this.param: %X) [cpp_thunk imports.%X.CallF.decl];
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Z.__destroy_thunk(%self.param: ref %Z) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Op.ref: %DestroyImpl.assoc_type = name_ref Op, imports.%Core.import_ref.746 [concrete = constants.%assoc0.ef4]
+// CHECK:STDOUT:   %impl.elem0: %.d36 = impl_witness_access constants.%DestroyImpl.impl_witness.bd7, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.7b5]
+// CHECK:STDOUT:   %bound_method.1: <bound method> = bound_method %self.param, %impl.elem0
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.4c6) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.b10]
+// CHECK:STDOUT:   %bound_method.2: <bound method> = bound_method %self.param, %specific_fn
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.2(%self.param)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @X.cpp_destructor(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.2(%self.param: ref %struct_type.base.de7) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.3(%self.param: ref %Z) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @D.__destroy_thunk(%self.param: ref %D) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %impl.elem0: %.342 = impl_witness_access constants.%DestroyImpl.impl_witness.a79, element0 [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.b2b]
+// CHECK:STDOUT:   %bound_method.loc6_9.1: <bound method> = bound_method %self.param, %impl.elem0
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.DestroyImpl.impl.Op(constants.%SubobjectDestroy.facet.dba) [concrete = constants.%T.as_type.as.DestroyImpl.impl.Op.specific_fn.2c5]
+// CHECK:STDOUT:   %bound_method.loc6_9.2: <bound method> = bound_method %self.param, %specific_fn
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.call: init %empty_tuple.type = call %bound_method.loc6_9.2(%self.param)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_9.1(%self.param: ref %struct_type.base.c92) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_9.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:

@@ -43,14 +43,6 @@ fn F() -> i32 {
   return c.n;
 }
 
-// --- returned_var.carbon
-library "[[@TEST_NAME]]";
-
-fn F(a: i32) -> i32 {
-  returned var x: auto = a;
-  return var;
-}
-
 // --- global.carbon
 library "[[@TEST_NAME]]";
 
@@ -73,23 +65,33 @@ fn F(arr: array(i32, 3)) -> i32 {
   return sum;
 }
 
-// --- fail_returned_var_type_mismatch.carbon
+// --- fail_todo_returned_var.carbon
 library "[[@TEST_NAME]]";
 
-fn F(a: i32) -> i64 {
-  // CHECK:STDERR:        ╭─┤ fail_returned_var_type_mismatch.carbon:[[@LINE+12]]:16
-  // CHECK:STDERR:        │ fn F(a: i32) -> i64 {
-  // CHECK:STDERR:        ·                 ─┬─
-  // CHECK:STDERR:        ·                  ╰──┤ return type of function is `i64` [ReturnTypeHereNote]
-  // CHECK:STDERR:        ┆
+fn F(a: i32) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_todo_returned_var.carbon:[[@LINE+7]]:12
   // CHECK:STDERR: ->     │   returned var x: auto = a;
-  // CHECK:STDERR:        ·                ┳━━━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: type `i32` of `returned var` does not match return
-  // CHECK:STDERR:        ·                   ┃        type of enclosing function
-  // CHECK:STDERR:        ·                   ┃        [ReturnedVarWrongType]
+  // CHECK:STDERR:        ·            ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: semantics TODO: ``returned var` with type `auto``
+  // CHECK:STDERR:        ·                    ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   returned var x: auto = a;
+  return var;
+}
+
+// --- fail_todo_returned_var_deduced_return.carbon
+library "[[@TEST_NAME]]";
+
+fn F() -> auto {
+  // CHECK:STDERR:        ╭─┤ fail_todo_returned_var_deduced_return.carbon:[[@LINE+7]]:12
+  // CHECK:STDERR: ->     │   returned var x: auto = 1 as i32;
+  // CHECK:STDERR:        ·            ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: semantics TODO: ``returned var` with type `auto``
+  // CHECK:STDERR:        ·                    ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  returned var x: auto = 1 as i32;
   return var;
 }
 

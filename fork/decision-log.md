@@ -1140,11 +1140,17 @@ deliberations are archived in git history at commit `cb7821735`.
     `let k: Core.IntLiteral = 5;` does. The binding is built with type
     `auto` when its pattern is checked and its pattern, binding, entity name
     and, for a `var`, `var` pattern and storage get the initializer's type
-    before the declaration's pattern match. A `returned var` is registered
-    then.
+    before the declaration's pattern match. The first, `auto`-typed pattern
+    constants stay in the constant store, unused.
+-   `HandleAutoTypeLiteral` recognizes the binding position by looking at the
+    next parse node, as it already did for return types, which upstream's
+    comment there calls a hack; adopting upstream's replacement removes this
+    case too.
 -   Upstream at `428a0800c` reports ``semantics TODO: `HandleAutoTypeLiteral` ``
     for any `auto` that is not a return type.
--   Not covered, and still a semantics TODO: `auto` nested in a type
+-   Not covered, and still a semantics TODO: a `returned var` whose type is
+    `auto` (its type decides its storage, which is chosen before the
+    initializer is checked), and `auto` nested in a type
     (`auto*`), in a parameter, in a class field, in a `match` arm or
     `let`-`else`, and in a tuple or struct pattern
     (`let (a: auto, b: i32) = ...`), which needs the pattern's type built

@@ -816,8 +816,8 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
         CARBON_CHECK(!is_generic);
 
-        // A `returned var` whose type is `auto` is registered once the
-        // declaration has given it the type of its initializer.
+        // A `returned var` whose type is `auto` is a semantics TODO, which the
+        // `var` pattern reports.
         if (introducer.modifier_set.HasAnyOf(KeywordModifierSet::Returned) &&
             type_expr.type_component_inst_id != SemIR::AutoType::TypeInstId) {
           // TODO: Should we check this for the `var` as a whole, rather than

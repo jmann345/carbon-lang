@@ -9,10 +9,8 @@
 #include "toolchain/check/class.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
-#include "toolchain/check/decl_introducer_state.h"
 #include "toolchain/check/full_pattern_stack.h"
 #include "toolchain/check/inst.h"
-#include "toolchain/check/keyword_modifier_set.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -425,8 +423,8 @@ auto ExtractParameterDefault(Context& context,
 // binding that is the whole pattern, or the whole subpattern of a `var`, is
 // supported. Returns false if checking can't continue.
 auto ResolveAutoBindings(Context& context, Parse::NodeId node_id,
-                         SemIR::InstId pattern_id, SemIR::InstId init_id,
-                         const DeclIntroducerState* introducer) -> bool {
+                         SemIR::InstId pattern_id, SemIR::InstId init_id)
+    -> bool {
   auto auto_binding_ids = context.full_pattern_stack().PeekAutoBindings();
   if (auto_binding_ids.empty() || pattern_id == SemIR::ErrorInst::InstId) {
     return true;
@@ -492,16 +490,6 @@ auto ResolveAutoBindings(Context& context, Parse::NodeId node_id,
     auto bind = context.insts().Get(bind_id);
     bind.SetType(type_id);
     ReplaceInstBeforeConstantUse(context, bind_id, bind);
-  }
-  if (var_pattern_id.has_value() && introducer &&
-      introducer->modifier_set.HasAnyOf(KeywordModifierSet::Returned)) {
-    if (auto bind_name = context.bind_name_map().Lookup(leaf_id)) {
-      RegisterReturnedVar(context,
-                          introducer->modifier_node_id(ModifierOrder::Decl),
-                          context.insts().GetCanonicalLocId(leaf_id).node_id(),
-                          type_id, bind_name.value().bind_name_id,
-                          context.entity_names().Get(entity_name_id).name_id);
-    }
   }
   if (var_pattern_id.has_value()) {
     auto var_pattern = context.insts().Get(var_pattern_id);

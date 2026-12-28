@@ -4,6 +4,7 @@
 
 #include <optional>
 
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
@@ -155,12 +156,20 @@ auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
     return true;
   }
 
+  bool returned =
+      context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
+          KeywordModifierSet::Returned);
+  if (returned &&
+      llvm::is_contained(context.full_pattern_stack().PeekAutoBindings(),
+                         subpattern_id)) {
+    // The storage of a `returned var` depends on its type, which `auto` leaves
+    // unknown until the initializer is checked.
+    return context.TODO(node_id, "`returned var` with type `auto`");
+  }
+
   auto add_local_var = [&]() -> SemIR::InstId {
     auto pattern_id = AddInst<SemIR::VarPattern>(
         context, node_id, {.type_id = type_id, .subpattern_id = subpattern_id});
-    bool returned =
-        context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
-            KeywordModifierSet::Returned);
     auto storage_id = GetOrAddVarStorage(context, pattern_id, returned);
     context.full_pattern_stack().AddLocalVarPattern(
         {.pattern_id = pattern_id, .storage_id = storage_id});
@@ -429,7 +438,7 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
 
   if (decl_info.init_id.has_value()) {
     if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
-                             decl_info.init_id, &decl_info.introducer)) {
+                             decl_info.init_id)) {
       return false;
     }
     LocalPatternMatch(context, node_id, decl_info.pattern_id,
@@ -437,7 +446,7 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
   } else {
     DiagnoseExpectedInitializerAfterLet(context, node_id);
     if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
-                             SemIR::InstId::None, &decl_info.introducer)) {
+                             SemIR::InstId::None)) {
       return false;
     }
   }
@@ -650,7 +659,7 @@ auto HandleParseNode(Context& context, Parse::VariableDeclId node_id) -> bool {
                            KeywordModifierSet::Static);
 
   if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
-                           decl_info.init_id, &decl_info.introducer)) {
+                           decl_info.init_id)) {
     return false;
   }
   LocalPatternMatch(context, node_id, decl_info.pattern_id, decl_info.init_id);

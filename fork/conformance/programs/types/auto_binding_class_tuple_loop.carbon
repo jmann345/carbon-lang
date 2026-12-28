@@ -11,15 +11,14 @@
 //   3
 //   9
 //   2
-//   10
 //   66
 //   103
 //   102
 //
 // `auto` as the type of a `let` or `var` takes the type of the initializer
 // (docs/design/README.md, "`auto`"): a class object initialized from a call,
-// a tuple, a struct, a copy of another binding, a `returned var` and the
-// patterns of `for` loops behave as
+// a tuple, a struct, a copy of another binding and the patterns of `for`
+// loops behave as
 // they would with the type written out, and `c` and `d` are destroyed in
 // reverse order at the end of the scope.
 
@@ -34,12 +33,6 @@ class C {
 }
 
 fn Pair() -> (i32, bool) { return (7, true); }
-
-fn Ten() -> i32 {
-  returned var t: auto = 4 as i32;
-  t = t + 6;
-  return var;
-}
 
 fn Run() -> i32 {
   var c: auto = C.Make(1);
@@ -57,7 +50,6 @@ fn Run() -> i32 {
   Core.Print(s.a);
   Core.Print(q.0);
   Core.Print(r);
-  Core.Print(Ten());
   var arr: array(i32, 3) = (1, 2, 3);
   var sum: i32 = 0;
   for (x: auto in arr) { sum = sum + x; }

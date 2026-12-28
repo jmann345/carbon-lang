@@ -134,16 +134,16 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT:   %PublicCopy__carbon_thunk: %PublicCopy__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %PublicCopy.Op.type: type = fn_type @PublicCopy.Op [concrete]
 // CHECK:STDOUT:   %PublicCopy.Op: %PublicCopy.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d0d: <witness> = custom_witness (%PublicCopy.Op), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.loc10 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet.06d: %Copy.type = facet_value %PublicCopy, (%custom_witness.d0d) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.20e: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.06d) [concrete]
-// CHECK:STDOUT:   %.199: type = fn_type_with_self_type %Copy.WithSelf.Op.type.20e, %Copy.facet.06d [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.f84: %Copy.type = facet_value %W, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7e8: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f84) [concrete]
-// CHECK:STDOUT:   %.fe9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.7e8, %Copy.facet.f84 [concrete]
+// CHECK:STDOUT:   %custom_witness.247: <witness> = custom_witness (%PublicCopy.Op), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.loc10 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.c73: %Copy.type = facet_value %PublicCopy, (%custom_witness.247) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.133: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.c73) [concrete]
+// CHECK:STDOUT:   %.643: type = fn_type_with_self_type %Copy.WithSelf.Op.type.133, %Copy.facet.c73 [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.86f: %Copy.type = facet_value %W, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.1f9: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.86f) [concrete]
+// CHECK:STDOUT:   %.5da: type = fn_type_with_self_type %Copy.WithSelf.Op.type.1f9, %Copy.facet.86f [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -163,7 +163,7 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %W = name_ref x, %x
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.fe9 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.5da = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %W to %.loc8_23.1 = call %bound_method(%x.ref)
@@ -174,7 +174,7 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc10_10.1: ref %PublicCopy = as_compatible %return.param
 // CHECK:STDOUT:   %.loc10_10.2: %PublicCopy = as_compatible %self.param
-// CHECK:STDOUT:   %impl.elem0: %.199 = impl_witness_access constants.%custom_witness.d0d, element0 [concrete = constants.%PublicCopy.Op]
+// CHECK:STDOUT:   %impl.elem0: %.643 = impl_witness_access constants.%custom_witness.247, element0 [concrete = constants.%PublicCopy.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc10_10.2, %impl.elem0
 // CHECK:STDOUT:   %.loc10_10.3: ref %PublicCopy = temporary_storage
 // CHECK:STDOUT:   %Op.ref: %PublicCopy.PublicCopy.type = name_ref Op, imports.%PublicCopy.PublicCopy.decl [concrete = constants.%PublicCopy.PublicCopy]
@@ -207,16 +207,16 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT:   %Derived__carbon_thunk: %Derived__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.Op.type: type = fn_type @Derived.Op [concrete]
 // CHECK:STDOUT:   %Derived.Op: %Derived.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d0d: <witness> = custom_witness (%Derived.Op), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.loc11 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.facet.0c9: %Copy.type = facet_value %Derived, (%custom_witness.d0d) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.5bf: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.0c9) [concrete]
-// CHECK:STDOUT:   %.f97: type = fn_type_with_self_type %Copy.WithSelf.Op.type.5bf, %Copy.facet.0c9 [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.f84: %Copy.type = facet_value %W, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7e8: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f84) [concrete]
-// CHECK:STDOUT:   %.fe9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.7e8, %Copy.facet.f84 [concrete]
+// CHECK:STDOUT:   %custom_witness.397: <witness> = custom_witness (%Derived.Op), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.loc11 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %Copy.facet.a09: %Copy.type = facet_value %Derived, (%custom_witness.397) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.e12: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.a09) [concrete]
+// CHECK:STDOUT:   %.98f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e12, %Copy.facet.a09 [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.86f: %Copy.type = facet_value %W, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.1f9: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.86f) [concrete]
+// CHECK:STDOUT:   %.5da: type = fn_type_with_self_type %Copy.WithSelf.Op.type.1f9, %Copy.facet.86f [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -236,7 +236,7 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %W = name_ref x, %x
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.fe9 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.5da = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %W to %.loc9_23.1 = call %bound_method(%x.ref)
@@ -247,7 +247,7 @@ fn Duplicate(x: W) -> W {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc11_10.1: ref %Derived = as_compatible %return.param
 // CHECK:STDOUT:   %.loc11_10.2: %Derived = as_compatible %self.param
-// CHECK:STDOUT:   %impl.elem0: %.f97 = impl_witness_access constants.%custom_witness.d0d, element0 [concrete = constants.%Derived.Op]
+// CHECK:STDOUT:   %impl.elem0: %.98f = impl_witness_access constants.%custom_witness.397, element0 [concrete = constants.%Derived.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc11_10.2, %impl.elem0
 // CHECK:STDOUT:   %.loc11_10.3: ref %Derived = temporary_storage
 // CHECK:STDOUT:   %Op.ref: %Derived.Derived.type = name_ref Op, imports.%Derived.Derived.decl [concrete = constants.%Derived.Derived]

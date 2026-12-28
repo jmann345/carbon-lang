@@ -525,10 +525,10 @@ fn UseF() { Other.F(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %F.type.2a8c71.1: type = fn_type @F.1 [concrete]
-// CHECK:STDOUT:   %F.1be9f8.1: %F.type.2a8c71.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %F.type.2a8c71.2: type = fn_type @F.loc30 [concrete]
-// CHECK:STDOUT:   %F.1be9f8.2: %F.type.2a8c71.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %F.type.65b: type = fn_type @F.1 [concrete]
+// CHECK:STDOUT:   %F.c8e: %F.type.65b = struct_value () [concrete]
+// CHECK:STDOUT:   %F.type.2a8: type = fn_type @F.loc30 [concrete]
+// CHECK:STDOUT:   %F.1be: %F.type.2a8 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -537,7 +537,7 @@ fn UseF() { Other.F(); }
 // CHECK:STDOUT:     .F = %Other.F
 // CHECK:STDOUT:     import Other//other_fn
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Other.F: %F.type.2a8c71.1 = import_ref Other//other_fn, F, loaded [concrete = constants.%F.1be9f8.1]
+// CHECK:STDOUT:   %Other.F: %F.type.65b = import_ref Other//other_fn, F, loaded [concrete = constants.%F.c8e]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -546,7 +546,7 @@ fn UseF() { Other.F(); }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import = import <none>
 // CHECK:STDOUT:   %Other.import = import Other
-// CHECK:STDOUT:   %F.decl: %F.type.2a8c71.2 = fn_decl @F.loc30 [concrete = constants.%F.1be9f8.2] {} {}
+// CHECK:STDOUT:   %F.decl: %F.type.2a8 = fn_decl @F.loc30 [concrete = constants.%F.1be] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F.1 [from "other_fn.carbon"];

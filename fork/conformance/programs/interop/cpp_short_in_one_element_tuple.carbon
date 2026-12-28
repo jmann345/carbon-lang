@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when the only element of a tuple is the result of a C++ function that returns a `short`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

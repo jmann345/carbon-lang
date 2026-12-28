@@ -10,10 +10,13 @@ private var num: i32 = 1;
 alias num_a = num;
 
 inline Cpp '''c++
+#ifndef NEXT_H_
+#define NEXT_H_
 template <int* P> [[gnu::noinline]] inline int Next() {
   static int count = 0;
   return ++count;
 }
+#endif
 inline int NextInA() { return Next<&Carbon::num>(); }
 ''';
 

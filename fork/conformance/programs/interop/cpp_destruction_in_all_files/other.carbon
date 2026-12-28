@@ -10,7 +10,7 @@ import Cpp inline '''c++
 #include <type_traits>
 // One digit for each class, 1 if C++ has to destroy its objects.
 template <typename... Classes>
-constexpr int NeedDestruction() {
+constexpr int NeedDestructionInOther() {
   int digits = 0;
   ((digits = digits * 10 + !std::is_trivially_destructible_v<Classes>), ...);
   return digits;
@@ -27,7 +27,7 @@ impl forall [T: type] (File, T) as Core.DestroyImpl {
 
 inline Cpp '''c++
 int AskInOther() {
-  constexpr int answer = NeedDestruction<
+  constexpr int answer = NeedDestructionInOther<
       Carbon::HasInClass, Carbon::HasAfterClass, Carbon::HasSpecific,
       Carbon::HasGeneric, Carbon::Scalars, Carbon::HasOtherSpecific,
       Carbon::HasBox>();

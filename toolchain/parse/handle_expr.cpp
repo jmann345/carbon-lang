@@ -20,6 +20,40 @@ static auto DiagnoseStatementOperatorAsSubExpr(Context& context) -> void {
 auto HandleExpr(Context& context) -> void {
   auto state = context.PopState();
 
+  // `...and` or `...or`, a pack expansion that reduces its elements with `and`
+  // or `or` (docs/design/variadics.md, "Pack expansions"). Its operand is an
+  // operand of the `and` or `or` operator, as in a chain of them, so it can be
+  // a comparison: `...and each n > 0`.
+  if (context.PositionIsPackExpansionReduce()) {
+    auto precedence =
+        PrecedenceGroup::ForTrailing(context.PositionKind(Lookahead::NextToken),
+                                     /*infix=*/true)
+            ->level;
+    // Like `not`, it can be an operand of `and` and `or`: `x and ...and y`.
+    if (PrecedenceGroup::GetPriority(
+            state.ambient_precedence,
+            *PrecedenceGroup::ForLeading(Lex::TokenKind::Not)) !=
+        OperatorPriority::RightFirst) {
+      CARBON_DIAGNOSTIC(PackExpansionReduceRequiresParentheses, Error,
+                        "parentheses are required around this `...{0}` "
+                        "expansion",
+                        Lex::TokenKind);
+      context.emitter().Emit(*context.position(),
+                             PackExpansionReduceRequiresParentheses,
+                             context.PositionKind(Lookahead::NextToken));
+    }
+    bool is_and = context.PositionIs(Lex::TokenKind::And, Lookahead::NextToken);
+    context.PushStateForExprLoop(is_and ? StateKind::ExprLoopForPackExpansionAnd
+                                        : StateKind::ExprLoopForPackExpansionOr,
+                                 state.ambient_precedence, precedence);
+    context.AddLeafNode(is_and ? NodeKind::PackExpansionAndStart
+                               : NodeKind::PackExpansionOrStart,
+                        context.Consume());
+    context.ConsumeAndDiscard();
+    context.PushStateForExpr(precedence);
+    return;
+  }
+
   // Check for a prefix operator.
   if (auto operator_precedence =
           PrecedenceGroup::ForLeading(context.PositionKind())) {
@@ -520,6 +554,16 @@ auto HandleExprLoopForInfixOperator(Context& context) -> void {
     default:
       CARBON_FATAL("Unexpected token kind for infix operator: {0}", token_kind);
   }
+}
+
+auto HandleExprLoopForPackExpansionAnd(Context& context) -> void {
+  auto state = context.PopState();
+  HandleExprLoopForOperator(context, state, NodeKind::PackExpansionAndExpr);
+}
+
+auto HandleExprLoopForPackExpansionOr(Context& context) -> void {
+  auto state = context.PopState();
+  HandleExprLoopForOperator(context, state, NodeKind::PackExpansionOrExpr);
 }
 
 auto HandleExprLoopForPrefixOperator(Context& context) -> void {

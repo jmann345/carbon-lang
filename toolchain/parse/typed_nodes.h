@@ -1099,6 +1099,39 @@ struct PackExpansionExpr {
   Lex::PeriodPeriodPeriodTokenIndex token;
 };
 
+// The start of a reducing pack expansion: the `...` of `...and` or `...or`.
+// The `and` or `or` keyword follows it.
+using PackExpansionAndStart = LeafNode<NodeKind::PackExpansionAndStart,
+                                       Lex::PeriodPeriodPeriodTokenIndex>;
+using PackExpansionOrStart =
+    LeafNode<NodeKind::PackExpansionOrStart, Lex::PeriodPeriodPeriodTokenIndex>;
+
+// A reducing pack expansion: `...and expression`.
+struct PackExpansionAndExpr {
+  static constexpr auto Kind = NodeKind::PackExpansionAndExpr.Define(
+      {.category = NodeCategory::Expr,
+       .bracketed_by = PackExpansionAndStart::Kind,
+       .child_count = 2});
+
+  PackExpansionAndStartId start;
+  AnyExprId body;
+  // This is a virtual token. The `...` token is owned by the start node.
+  Lex::PeriodPeriodPeriodTokenIndex token;
+};
+
+// A reducing pack expansion: `...or expression`.
+struct PackExpansionOrExpr {
+  static constexpr auto Kind = NodeKind::PackExpansionOrExpr.Define(
+      {.category = NodeCategory::Expr,
+       .bracketed_by = PackExpansionOrStart::Kind,
+       .child_count = 2});
+
+  PackExpansionOrStartId start;
+  AnyExprId body;
+  // This is a virtual token. The `...` token is owned by the start node.
+  Lex::PeriodPeriodPeriodTokenIndex token;
+};
+
 // A pack expansion element of a tuple pattern or parameter list:
 // `... pattern`.
 struct PackExpansionPattern {

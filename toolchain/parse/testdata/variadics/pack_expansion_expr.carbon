@@ -41,37 +41,46 @@ fn F() {
   G(...);
 }
 
-// --- fail_todo_and_or.carbon
+// --- and_or.carbon
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+13]]:16
-  // CHECK:STDERR: ->     │   let b: bool = ...and G(each x);
-  // CHECK:STDERR:        ·                ┳
-  // CHECK:STDERR:        ·                ┗━━┫ error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+7]]:16
-  // CHECK:STDERR: ->     │   let b: bool = ...and G(each x);
-  // CHECK:STDERR:        ·                ┳
-  // CHECK:STDERR:        ·                ┗━━┫ error: `let` declarations must end with a `;`
-  // CHECK:STDERR:        ·                   ┃        [ExpectedDeclSemi]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let b: bool = ...and G(each x);
-  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+13]]:16
-  // CHECK:STDERR: ->     │   let c: bool = ...or G(each x);
-  // CHECK:STDERR:        ·                ┳
-  // CHECK:STDERR:        ·                ┗━━┫ error: expected expression [ExpectedExpr]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_and_or.carbon:[[@LINE+7]]:16
-  // CHECK:STDERR: ->     │   let c: bool = ...or G(each x);
-  // CHECK:STDERR:        ·                ┳
-  // CHECK:STDERR:        ·                ┗━━┫ error: `let` declarations must end with a `;`
-  // CHECK:STDERR:        ·                   ┃        [ExpectedDeclSemi]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let c: bool = ...or G(each x);
+}
+
+// --- and_or_precedence.carbon
+
+fn F() {
+  // An operand of `and`, whose own operand can be a comparison.
+  let b: bool = x and ...and each y > 0 and z;
+}
+
+// --- fail_and_or_operand_of_arithmetic.carbon
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_and_or_operand_of_arithmetic.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR: ->     │   let b: bool = 1 + ...and each y;
+  // CHECK:STDERR:        ·                     ┳━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: parentheses are required around this `...and`
+  // CHECK:STDERR:        ·                        ┃        expansion
+  // CHECK:STDERR:        ·                        ┃        [PackExpansionReduceRequiresParentheses]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let b: bool = 1 + ...and each y;
+}
+
+// --- fail_and_or_mixed.carbon
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_and_or_mixed.carbon:[[@LINE+8]]:31
+  // CHECK:STDERR: ->     │   let b: bool = ...and each y or z;
+  // CHECK:STDERR:        ·                               ┳━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: parentheses are required to
+  // CHECK:STDERR:        ·                                  ┃        disambiguate operator precedence
+  // CHECK:STDERR:        ·                                  ┃        [OperatorRequiresParentheses]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let b: bool = ...and each y or z;
 }
 
 // CHECK:STDOUT: - filename: call_args.carbon
@@ -196,7 +205,7 @@ fn F() {
 // CHECK:STDOUT:   ├─FunctionDefinition '}'
 // CHECK:STDOUT:   ├─FileEnd ''
 // CHECK:STDOUT:   (root)
-// CHECK:STDOUT: - filename: fail_todo_and_or.carbon
+// CHECK:STDOUT: - filename: and_or.carbon
 // CHECK:STDOUT:   ╭─FileStart ''
 // CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
 // CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
@@ -209,16 +218,104 @@ fn F() {
 // CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
 // CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
 // CHECK:STDOUT:   │ │ ├─LetInitializer '='
-// CHECK:STDOUT:   │ │ ├─InvalidParse '...' has_error
-// CHECK:STDOUT:   │ ├─LetDecl ';' has_error
+// CHECK:STDOUT:   │ │ │ ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │ │ │   ╭─IdentifierNameExpr 'G'
+// CHECK:STDOUT:   │ │ │ │ ╭─CallExprStart '('
+// CHECK:STDOUT:   │ │ │ │ │ ╭─IdentifierNameNotBeforeSignature 'x'
+// CHECK:STDOUT:   │ │ │ │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │ ├─CallExpr ')'
+// CHECK:STDOUT:   │ │ ├─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ ├─LetDecl ';'
 // CHECK:STDOUT:   │ │ ╭─LetIntroducer 'let'
 // CHECK:STDOUT:   │ │ │ ╭─IdentifierNameNotBeforeSignature 'c'
 // CHECK:STDOUT:   │ │ │ ├─BindingPatternTypeStart ':'
 // CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
 // CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
 // CHECK:STDOUT:   │ │ ├─LetInitializer '='
-// CHECK:STDOUT:   │ │ ├─InvalidParse '...' has_error
-// CHECK:STDOUT:   │ ├─LetDecl ';' has_error
+// CHECK:STDOUT:   │ │ │ ╭─PackExpansionOrStart '...'
+// CHECK:STDOUT:   │ │ │ │   ╭─IdentifierNameExpr 'G'
+// CHECK:STDOUT:   │ │ │ │ ╭─CallExprStart '('
+// CHECK:STDOUT:   │ │ │ │ │ ╭─IdentifierNameNotBeforeSignature 'x'
+// CHECK:STDOUT:   │ │ │ │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │ ├─CallExpr ')'
+// CHECK:STDOUT:   │ │ ├─PackExpansionOrExpr '...'
+// CHECK:STDOUT:   │ ├─LetDecl ';'
+// CHECK:STDOUT:   ├─FunctionDefinition '}'
+// CHECK:STDOUT:   ├─FileEnd ''
+// CHECK:STDOUT:   (root)
+// CHECK:STDOUT: - filename: and_or_precedence.carbon
+// CHECK:STDOUT:   ╭─FileStart ''
+// CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
+// CHECK:STDOUT:   │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ │ ╭─LetIntroducer 'let'
+// CHECK:STDOUT:   │ │ │ ╭─IdentifierNameNotBeforeSignature 'b'
+// CHECK:STDOUT:   │ │ │ ├─BindingPatternTypeStart ':'
+// CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
+// CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
+// CHECK:STDOUT:   │ │ ├─LetInitializer '='
+// CHECK:STDOUT:   │ │ │       ╭─IdentifierNameExpr 'x'
+// CHECK:STDOUT:   │ │ │     ╭─ShortCircuitOperandAnd 'and'
+// CHECK:STDOUT:   │ │ │     │ ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │ │     │ │   ╭─IdentifierNameNotBeforeSignature 'y'
+// CHECK:STDOUT:   │ │ │     │ │ ╭─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │     │ │ ├─IntLiteral '0'
+// CHECK:STDOUT:   │ │ │     │ ├─InfixOperatorGreater '>'
+// CHECK:STDOUT:   │ │ │     ├─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ │ │   ╭─ShortCircuitOperatorAnd 'and'
+// CHECK:STDOUT:   │ │ │ ╭─ShortCircuitOperandAnd 'and'
+// CHECK:STDOUT:   │ │ │ ├─IdentifierNameExpr 'z'
+// CHECK:STDOUT:   │ │ ├─ShortCircuitOperatorAnd 'and'
+// CHECK:STDOUT:   │ ├─LetDecl ';'
+// CHECK:STDOUT:   ├─FunctionDefinition '}'
+// CHECK:STDOUT:   ├─FileEnd ''
+// CHECK:STDOUT:   (root)
+// CHECK:STDOUT: - filename: fail_and_or_operand_of_arithmetic.carbon
+// CHECK:STDOUT:   ╭─FileStart ''
+// CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
+// CHECK:STDOUT:   │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ │ ╭─LetIntroducer 'let'
+// CHECK:STDOUT:   │ │ │ ╭─IdentifierNameNotBeforeSignature 'b'
+// CHECK:STDOUT:   │ │ │ ├─BindingPatternTypeStart ':'
+// CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
+// CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
+// CHECK:STDOUT:   │ │ ├─LetInitializer '='
+// CHECK:STDOUT:   │ │ │ ╭─IntLiteral '1'
+// CHECK:STDOUT:   │ │ │ │ ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │ │ │ │ ╭─IdentifierNameNotBeforeSignature 'y'
+// CHECK:STDOUT:   │ │ │ │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │ ├─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ │ ├─InfixOperatorPlus '+'
+// CHECK:STDOUT:   │ ├─LetDecl ';'
+// CHECK:STDOUT:   ├─FunctionDefinition '}'
+// CHECK:STDOUT:   ├─FileEnd ''
+// CHECK:STDOUT:   (root)
+// CHECK:STDOUT: - filename: fail_and_or_mixed.carbon
+// CHECK:STDOUT:   ╭─FileStart ''
+// CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
+// CHECK:STDOUT:   │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ │ ╭─LetIntroducer 'let'
+// CHECK:STDOUT:   │ │ │ ╭─IdentifierNameNotBeforeSignature 'b'
+// CHECK:STDOUT:   │ │ │ ├─BindingPatternTypeStart ':'
+// CHECK:STDOUT:   │ │ │ ├─BoolTypeLiteral 'bool'
+// CHECK:STDOUT:   │ │ ├─LetBindingPattern ':'
+// CHECK:STDOUT:   │ │ ├─LetInitializer '='
+// CHECK:STDOUT:   │ │ │     ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │ │     │ ╭─IdentifierNameNotBeforeSignature 'y'
+// CHECK:STDOUT:   │ │ │     ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │ │   ╭─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ │ │ ╭─ShortCircuitOperandOr 'or' has_error
+// CHECK:STDOUT:   │ │ │ ├─IdentifierNameExpr 'z'
+// CHECK:STDOUT:   │ │ ├─ShortCircuitOperatorOr 'or' has_error
+// CHECK:STDOUT:   │ ├─LetDecl ';'
 // CHECK:STDOUT:   ├─FunctionDefinition '}'
 // CHECK:STDOUT:   ├─FileEnd ''
 // CHECK:STDOUT:   (root)

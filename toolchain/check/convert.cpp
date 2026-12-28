@@ -2739,14 +2739,32 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto removed_quals = value_quals & ~target_quals;
       if (CanAddQualifiers(added_quals, category) &&
           CanRemoveQualifiers(removed_quals, category, target.kind)) {
-        // For a struct or tuple literal, perform a category conversion if
-        // necessary.
+        // A struct or tuple literal still initializes each element directly
+        // when the destination adds const. Converting it to a value first
+        // would copy freshly initialized elements.
         if (category == SemIR::ExprCategory::Mixed) {
+          ConversionTarget literal_target = {
+              .kind = ConversionTarget::Kind::Value,
+              .type_id = value_type_id,
+              .diagnose = target.diagnose};
+          if (target.is_initializer() &&
+              added_quals == SemIR::TypeQualifiers::Const) {
+            // T and const T have the same representation. Initialize T in
+            // the target storage, then qualify the initializer below.
+            literal_target = target;
+            literal_target.type_id = value_type_id;
+            if (target.storage_id.has_value()) {
+              literal_target.storage_id =
+                  target.storage_access_block->AddInst<SemIR::AsCompatible>(
+                      loc_id, {.type_id = value_type_id,
+                               .source_id = target.storage_id});
+            }
+          }
           value_id =
-              PerformBuiltinConversion(context, loc_id, value_id,
-                                       {.kind = ConversionTarget::Kind::Value,
-                                        .type_id = value_type_id,
-                                        .diagnose = target.diagnose});
+              PerformBuiltinConversion(context, loc_id, value_id, literal_target);
+          if (value_id == SemIR::ErrorInst::InstId) {
+            return value_id;
+          }
         }
 
         // `MaybeUnformed(T)` might have a pointer value representation when `T`

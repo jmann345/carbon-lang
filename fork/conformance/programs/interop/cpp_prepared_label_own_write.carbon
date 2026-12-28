@@ -4,7 +4,6 @@
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
 // COMPILE-ARGS: --optimize=speed
-// KNOWN-FAIL: OUTPUT-MISMATCH dead_on_return hides the write from the destructor
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1023

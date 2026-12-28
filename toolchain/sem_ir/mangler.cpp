@@ -210,18 +210,21 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
 auto Mangler::MangleImpl(SemIR::FunctionId function_id,
                          SemIR::SpecificId specific_id, llvm::raw_ostream& os)
     -> void {
-  // The name of a thunk has a fingerprint of the witness that its interface has
-  // for `Self`, and an imported witness has another one. So the name of a thunk
-  // comes from the file that defines it. If the thunk is generic, each file
-  // that uses it defines the specific.
+  // A thunk or an impl member can have a witness in its name, including
+  // one in a type argument of Self. An imported witness can lack its impl's
+  // lexical scope. Use the declaring file unless the caller supplies a
+  // specific, whose arguments belong to that caller.
   const auto* file = sem_ir_;
+  const auto& local = sem_ir().functions().Get(function_id);
+  bool is_impl_member =
+      local.special_function_kind == Function::SpecialFunctionKind::None &&
+      sem_ir().name_scopes().InstIs<ImplDecl>(local.parent_scope_id);
   if (!specific_id.has_value() &&
-      sem_ir().functions().Get(function_id).thunk_id().has_value()) {
-    auto [thunk_file, thunk_decl_id] = GetCanonicalFileAndInstId(
-        &sem_ir(), sem_ir().functions().Get(function_id).first_decl_id());
-    file = thunk_file;
-    function_id =
-        file->insts().GetAs<SemIR::FunctionDecl>(thunk_decl_id).function_id;
+      (local.thunk_id().has_value() || is_impl_member)) {
+    auto [owner, decl_id] =
+        GetCanonicalFileAndInstId(&sem_ir(), local.first_decl_id());
+    file = owner;
+    function_id = file->insts().GetAs<SemIR::FunctionDecl>(decl_id).function_id;
   }
   llvm::SaveAndRestore in_file(sem_ir_, file);
 
@@ -398,10 +401,11 @@ auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
     CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
   }
 
-  // Use the name of the first binding in the variable as its mangled name.
-  auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  return MangleGlobalBinding(var_name_id, pattern_id);
+  // Only the declaring file can tell us that the binding is private.
+  auto [file, id] = GetCanonicalFileAndInstId(&sem_ir(), pattern_id);
+  llvm::SaveAndRestore in_file(sem_ir_, file);
+  auto var_name_id = SemIR::GetFirstBindingNameFromPatternId(*file, id);
+  return MangleGlobalBinding(var_name_id, id);
 }
 
 auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,

@@ -125,14 +125,14 @@ fn G() {
 // CHECK:STDOUT: define void @_CG.B() #0 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF.Array.c34a6de08fb29ead.Core:I.A"(), !dbg !44
-// CHECK:STDOUT:   call void @"_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c"(), !dbg !45
+// CHECK:STDOUT:   call void @"_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c"(), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CF.Array.c34a6de08fb29ead.Core:I.A"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c"() #0 !dbg !47 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c"() #0 !dbg !47 {
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -152,7 +152,7 @@ fn G() {
 // CHECK:STDOUT: !44 = !DILocation(line: 7, column: 3, scope: !43)
 // CHECK:STDOUT: !45 = !DILocation(line: 10, column: 3, scope: !43)
 // CHECK:STDOUT: !46 = !DILocation(line: 4, column: 1, scope: !43)
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c", scope: null, file: !35, line: 14, type: !38, spFlags: DISPFlagDefinition, unit: !42)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c", scope: null, file: !35, line: 14, type: !38, spFlags: DISPFlagDefinition, unit: !42)
 // CHECK:STDOUT: !48 = !DILocation(line: 14, column: 3, scope: !47)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -186,34 +186,34 @@ fn G() {
 // CHECK:STDOUT:   call void @"_CF.Array.64dce905b462d459.Core:I.A"(), !dbg !59
 // CHECK:STDOUT:   call void @"_CF.Array.c34a6de08fb29ead.Core:I.C"(), !dbg !60
 // CHECK:STDOUT:   call void @"_CF.Array.64dce905b462d459.Core:I.C"(), !dbg !61
-// CHECK:STDOUT:   call void @"_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c"(), !dbg !62
-// CHECK:STDOUT:   call void @"_CF.Array.3fc281a4708ed92c.Core:I.A.91a8a89714fbc21c"(), !dbg !63
-// CHECK:STDOUT:   call void @"_CF.Array.4bcaa430271e27dc.Core:I.C.91a8a89714fbc21c"(), !dbg !64
-// CHECK:STDOUT:   call void @"_CF.Array.3fc281a4708ed92c.Core:I.C.91a8a89714fbc21c"(), !dbg !65
+// CHECK:STDOUT:   call void @"_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c"(), !dbg !62
+// CHECK:STDOUT:   call void @"_CF.Array.a707546a9f8f8692.Core:I.A.91a8a89714fbc21c"(), !dbg !63
+// CHECK:STDOUT:   call void @"_CF.Array.1a465fd71e63bef3.Core:I.C.91a8a89714fbc21c"(), !dbg !64
+// CHECK:STDOUT:   call void @"_CF.Array.a707546a9f8f8692.Core:I.C.91a8a89714fbc21c"(), !dbg !65
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CF.Array.c34a6de08fb29ead.Core:I.A"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c"() #0 !dbg !67 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c"() #0 !dbg !67 {
 // CHECK:STDOUT:   ret void, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.3fc281a4708ed92c.Core:I.A.91a8a89714fbc21c"() #0 !dbg !69 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.a707546a9f8f8692.Core:I.A.91a8a89714fbc21c"() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.4bcaa430271e27dc.Core:I.C.91a8a89714fbc21c"() #0 !dbg !71 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.1a465fd71e63bef3.Core:I.C.91a8a89714fbc21c"() #0 !dbg !71 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.3fc281a4708ed92c.Core:I.C.91a8a89714fbc21c"() #0 !dbg !73 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.Array.a707546a9f8f8692.Core:I.C.91a8a89714fbc21c"() #0 !dbg !73 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !74
 // CHECK:STDOUT: }
@@ -246,12 +246,12 @@ fn G() {
 // CHECK:STDOUT: !64 = !DILocation(line: 45, column: 3, scope: !57)
 // CHECK:STDOUT: !65 = !DILocation(line: 46, column: 3, scope: !57)
 // CHECK:STDOUT: !66 = !DILocation(line: 35, column: 1, scope: !57)
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.4bcaa430271e27dc.Core:I.A.91a8a89714fbc21c", scope: null, file: !35, line: 14, type: !38, spFlags: DISPFlagDefinition, unit: !50)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.1a465fd71e63bef3.Core:I.A.91a8a89714fbc21c", scope: null, file: !35, line: 14, type: !38, spFlags: DISPFlagDefinition, unit: !50)
 // CHECK:STDOUT: !68 = !DILocation(line: 14, column: 3, scope: !67)
-// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.3fc281a4708ed92c.Core:I.A.91a8a89714fbc21c", scope: null, file: !49, line: 24, type: !38, spFlags: DISPFlagDefinition, unit: !50)
+// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.a707546a9f8f8692.Core:I.A.91a8a89714fbc21c", scope: null, file: !49, line: 24, type: !38, spFlags: DISPFlagDefinition, unit: !50)
 // CHECK:STDOUT: !70 = !DILocation(line: 24, column: 3, scope: !69)
-// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.4bcaa430271e27dc.Core:I.C.91a8a89714fbc21c", scope: null, file: !49, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !50)
+// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.1a465fd71e63bef3.Core:I.C.91a8a89714fbc21c", scope: null, file: !49, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !50)
 // CHECK:STDOUT: !72 = !DILocation(line: 32, column: 3, scope: !71)
-// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.3fc281a4708ed92c.Core:I.C.91a8a89714fbc21c", scope: null, file: !49, line: 16, type: !38, spFlags: DISPFlagDefinition, unit: !50)
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "F", linkageName: "_CF.Array.a707546a9f8f8692.Core:I.C.91a8a89714fbc21c", scope: null, file: !49, line: 16, type: !38, spFlags: DISPFlagDefinition, unit: !50)
 // CHECK:STDOUT: !74 = !DILocation(line: 16, column: 3, scope: !73)
 // CHECK:STDOUT:

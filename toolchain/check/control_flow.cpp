@@ -541,6 +541,48 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
   AddInst<SemIR::Branch>(context, loc_id, {.target_id = target_id});
 }
 
+auto AddAndDiscardPatternExprCleanups(Context& context) -> void {
+  if (!context.scope_stack().IsCleanupScope()) {
+    return;
+  }
+  auto is_in_region = [&](SemIR::InstId inst_id) {
+    auto block_ids = context.region_stack().PeekRegion();
+    return llvm::is_contained(
+               context.inst_block_stack().PeekCurrentBlockContents(),
+               inst_id) ||
+           llvm::any_of(block_ids.drop_back(), [&](SemIR::InstBlockId id) {
+             return llvm::is_contained(context.inst_blocks().Get(id), inst_id);
+           });
+  };
+  // Other parts of the pattern can have cleanups too, such as a variable. They
+  // are older, because a region is checked in one go.
+  auto ambient_depth = context.scope_stack().ambient_cleanup_scope_depth();
+  auto cleanups = context.scope_stack().GetCleanupsSince(ambient_depth);
+  auto others = cleanups.size();
+  while (others > 0 && is_in_region(cleanups[others - 1])) {
+    --others;
+  }
+  ScopeStack::CleanupScopeDepth depth(ambient_depth.index + others);
+  AddCleanups(context, depth);
+  context.scope_stack().DiscardCleanupsSince(depth);
+}
+
+auto AddDominatedBlockAndBranchWithCleanups(Context& context,
+                                            Parse::NodeId node_id,
+                                            ScopeStack::CleanupScopeDepth depth)
+    -> SemIR::InstBlockId {
+  // Destroy instructions can't sit between a `BranchIf` and the branch after
+  // it.
+  if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
+    auto cleanup_block_id = AddDominatedBlockAndBranch(context, node_id);
+    context.inst_block_stack().Pop();
+    context.inst_block_stack().Push(cleanup_block_id);
+    context.region_stack().AddToRegion(cleanup_block_id, node_id);
+    AddCleanups(context, depth);
+  }
+  return AddDominatedBlockAndBranch(context, node_id);
+}
+
 auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
                             const EarlyReturn& early_return, bool before_result)
     -> void {

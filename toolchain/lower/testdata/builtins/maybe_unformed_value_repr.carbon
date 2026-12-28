@@ -100,7 +100,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: define ptr @_CFromOptionalPointer.Main(ptr %m) #0 !dbg !17 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8_19.1 = load ptr, ptr %m, align 8, !dbg !22
-// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3"(ptr %.loc8_19.1), !dbg !22
+// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99"(ptr %.loc8_19.1), !dbg !22
 // CHECK:STDOUT:   ret ptr %Optional.as.Copy.impl.Op.call, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -111,12 +111,12 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_16.1), !dbg !30
 // CHECK:STDOUT:   store ptr %o, ptr %.loc13_16.1, align 8, !dbg !30
 // CHECK:STDOUT:   %.loc14_19.1 = load ptr, ptr %.loc13_16.1, align 8, !dbg !33
-// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3"(ptr %.loc14_19.1), !dbg !33
+// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99"(ptr %.loc14_19.1), !dbg !33
 // CHECK:STDOUT:   ret ptr %Optional.as.Copy.impl.Op.call, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3"(ptr %self) #0 !dbg !40 {
+// CHECK:STDOUT: define linkonce_odr ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99"(ptr %self) #0 !dbg !40 {
 // CHECK:STDOUT:   ret ptr %self, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -124,7 +124,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99", { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -156,7 +156,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !34 = !DILocation(line: 14, column: 3, scope: !25)
 // CHECK:STDOUT: !35 = !{!26}
 // CHECK:STDOUT: !39 = !DIFile(filename: "{{.*}}/prelude/types/optional.carbon", directory: "")
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !48)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !48)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !6)
 // CHECK:STDOUT: !47 = !DILocation(line: 51, column: 5, scope: !40)
 // CHECK:STDOUT: !48 = !{!41}
@@ -172,26 +172,26 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallBool.Main(ptr %m) #0 !dbg !54 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call i1 @_CUnwrap.Main.7b31c5fd250cc38a(ptr %m), !dbg !60
+// CHECK:STDOUT:   %Unwrap.call = call i1 @_CUnwrap.Main.ff41ae0cfd484ecd(ptr %m), !dbg !60
 // CHECK:STDOUT:   ret i1 %Unwrap.call, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCallI32.Main(i32 %m) #0 !dbg !63 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call i32 @_CUnwrap.Main.772bfcb3c68a801a(i32 %m), !dbg !69
+// CHECK:STDOUT:   %Unwrap.call = call i32 @_CUnwrap.Main.1095f693b8cad66b(i32 %m), !dbg !69
 // CHECK:STDOUT:   ret i32 %Unwrap.call, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CCallOptionalPointer.Main(ptr %m) #0 !dbg !72 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call ptr @_CUnwrap.Main.44d9d9c7ab46f674(ptr %m), !dbg !78
+// CHECK:STDOUT:   %Unwrap.call = call ptr @_CUnwrap.Main.e525b0a3bd617084(ptr %m), !dbg !78
 // CHECK:STDOUT:   ret ptr %Unwrap.call, !dbg !79
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CUnwrap.Main.7b31c5fd250cc38a(ptr %m) #0 !dbg !81 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CUnwrap.Main.ff41ae0cfd484ecd(ptr %m) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_19.1 = load i8, ptr %m, align 1, !dbg !86
 // CHECK:STDOUT:   %.loc5_19.11 = trunc i8 %.loc5_19.1 to i1, !dbg !86
@@ -199,21 +199,21 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CUnwrap.Main.772bfcb3c68a801a(i32 %m) #0 !dbg !89 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CUnwrap.Main.1095f693b8cad66b(i32 %m) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %m, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CUnwrap.Main.44d9d9c7ab46f674(ptr %m) #0 !dbg !97 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CUnwrap.Main.e525b0a3bd617084(ptr %m) #0 !dbg !97 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_19.1 = load ptr, ptr %m, align 8, !dbg !102
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3"(ptr %.loc5_19.1), !dbg !102
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call = call ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99"(ptr %.loc5_19.1), !dbg !102
 // CHECK:STDOUT:   ret ptr %Copy.WithSelf.Op.call, !dbg !103
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3"(ptr %self) #0 !dbg !105 {
+// CHECK:STDOUT: define linkonce_odr ptr @"_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99"(ptr %self) #0 !dbg !105 {
 // CHECK:STDOUT:   ret ptr %self, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -248,21 +248,21 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !78 = !DILocation(line: 14, column: 10, scope: !72)
 // CHECK:STDOUT: !79 = !DILocation(line: 14, column: 3, scope: !72)
 // CHECK:STDOUT: !80 = !{!73}
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.7b31c5fd250cc38a", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !88)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.ff41ae0cfd484ecd", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !88)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !6)
 // CHECK:STDOUT: !86 = !DILocation(line: 5, column: 10, scope: !81)
 // CHECK:STDOUT: !87 = !DILocation(line: 5, column: 3, scope: !81)
 // CHECK:STDOUT: !88 = !{!82}
-// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.772bfcb3c68a801a", scope: null, file: !49, line: 4, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !96)
+// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.1095f693b8cad66b", scope: null, file: !49, line: 4, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !96)
 // CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !51)
 // CHECK:STDOUT: !95 = !DILocation(line: 5, column: 3, scope: !89)
 // CHECK:STDOUT: !96 = !{!90}
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.44d9d9c7ab46f674", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !104)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.e525b0a3bd617084", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !104)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !6)
 // CHECK:STDOUT: !102 = !DILocation(line: 5, column: 10, scope: !97)
 // CHECK:STDOUT: !103 = !DILocation(line: 5, column: 3, scope: !97)
 // CHECK:STDOUT: !104 = !{!98}
-// CHECK:STDOUT: !105 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.ffd7d1b73d8f70b3", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !113)
+// CHECK:STDOUT: !105 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Optional.1b3606060c17f4d6.Core:Copy.Core.40bb34ac6014ee99", scope: null, file: !39, line: 50, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !113)
 // CHECK:STDOUT: !106 = !DILocalVariable(arg: 1, scope: !105, type: !6)
 // CHECK:STDOUT: !112 = !DILocation(line: 51, column: 5, scope: !105)
 // CHECK:STDOUT: !113 = !{!106}
@@ -322,7 +322,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc26_67.3.temp = alloca { { i32, i64 } }, align 8, !dbg !156
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_67.3.temp), !dbg !156
-// CHECK:STDOUT:   call void @_CUnwrap.Main.0a55da8e297f08d5(ptr %.loc26_67.3.temp, ptr %m), !dbg !156
+// CHECK:STDOUT:   call void @_CUnwrap.Main.eee6663bbe7a6182(ptr %.loc26_67.3.temp, ptr %m), !dbg !156
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc26_67.3.temp, i64 0, !dbg !156
 // CHECK:STDOUT:   %.loc26_70.1.n = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 0, !dbg !156
 // CHECK:STDOUT:   %.loc26_70.2 = load i32, ptr %.loc26_70.1.n, align 4, !dbg !156
@@ -333,7 +333,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CUnwrap.Main.0a55da8e297f08d5(ptr sret({ { i32, i64 } }) %return, ptr %m) #0 !dbg !159 {
+// CHECK:STDOUT: define linkonce_odr void @_CUnwrap.Main.eee6663bbe7a6182(ptr sret({ { i32, i64 } }) %return, ptr %m) #0 !dbg !159 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_19.1.value = alloca { ptr }, align 8, !dbg !164
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_19.1.value), !dbg !164
@@ -341,12 +341,12 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT:   %.loc23_19.11 = getelementptr inbounds nuw i8, ptr %.loc23_19.1.value, i64 0, !dbg !164
 // CHECK:STDOUT:   store ptr %.loc23_19.1, ptr %.loc23_19.11, align 8, !dbg !164
 // CHECK:STDOUT:   %.loc23_19.12 = load { ptr }, ptr %.loc23_19.1.value, align 8, !dbg !164
-// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.34905616c5ddcb24"(ptr %return, { ptr } %.loc23_19.12), !dbg !164
+// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.ac3cee155e4dfce4"(ptr %return, { ptr } %.loc23_19.12), !dbg !164
 // CHECK:STDOUT:   ret void, !dbg !165
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.34905616c5ddcb24"(ptr sret({ { i32, i64 } }) %return, { ptr } %self) #0 !dbg !168 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.ac3cee155e4dfce4"(ptr sret({ { i32, i64 } }) %return, { ptr } %self) #0 !dbg !168 {
 // CHECK:STDOUT:   %pack = alloca { ptr }, align 8, !dbg !174
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %pack), !dbg !174
 // CHECK:STDOUT:   %tuple.elem = extractvalue { ptr } %self, 0, !dbg !174
@@ -402,13 +402,13 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !156 = !DILocation(line: 26, column: 59, scope: !150)
 // CHECK:STDOUT: !157 = !DILocation(line: 26, column: 52, scope: !150)
 // CHECK:STDOUT: !158 = !{!151}
-// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.0a55da8e297f08d5", scope: null, file: !114, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !166)
+// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.eee6663bbe7a6182", scope: null, file: !114, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !166)
 // CHECK:STDOUT: !160 = !DILocalVariable(arg: 1, scope: !159, type: !6)
 // CHECK:STDOUT: !164 = !DILocation(line: 23, column: 10, scope: !159)
 // CHECK:STDOUT: !165 = !DILocation(line: 23, column: 3, scope: !159)
 // CHECK:STDOUT: !166 = !{!160}
 // CHECK:STDOUT: !167 = !DIFile(filename: "{{.*}}/prelude/copy.carbon", directory: "")
-// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.34905616c5ddcb24", scope: null, file: !167, line: 51, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !180)
+// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.ac3cee155e4dfce4", scope: null, file: !167, line: 51, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !180)
 // CHECK:STDOUT: !169 = !DILocalVariable(arg: 1, scope: !168, type: !6)
 // CHECK:STDOUT: !174 = !DILocation(line: 52, column: 10, scope: !168)
 // CHECK:STDOUT: !178 = !DILocation(line: 53, column: 12, scope: !168)

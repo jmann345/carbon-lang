@@ -110,12 +110,12 @@ class Foo[T: type];
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.04a: type = class_type @C, @C(%T) [symbolic]
-// CHECK:STDOUT:   %GenericNoParams.a5e: type = class_type @GenericNoParams, @GenericNoParams(%T) [symbolic]
+// CHECK:STDOUT:   %GenericNoParams.f16: type = class_type @GenericNoParams, @GenericNoParams(%T) [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.type.96d: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%T) [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.generic.e7c: %GenericAndParams.type.96d = struct_value () [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.7f4: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U) [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.type.9e8: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%T) [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.generic.cec: %GenericAndParams.type.9e8 = struct_value () [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.d3e: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U) [symbolic]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %pattern_type.2dc: type = pattern_type %NotGenericNoParams [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.2dc = ref_binding_pattern a [concrete]
@@ -132,18 +132,18 @@ class Foo[T: type];
 // CHECK:STDOUT:   %c.var_patt: %pattern_type.cd9 = var_pattern %c.patt [concrete]
 // CHECK:STDOUT:   %GenericAndParams.val.fd4: %GenericAndParams.b6f = struct_value () [concrete]
 // CHECK:STDOUT:   %C.c5c: type = class_type @C, @C(%X) [concrete]
-// CHECK:STDOUT:   %GenericNoParams.9ec: type = class_type @GenericNoParams, @GenericNoParams(%X) [concrete]
-// CHECK:STDOUT:   %GenericAndParams.type.a34: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%X) [concrete]
-// CHECK:STDOUT:   %GenericAndParams.generic.7d1: %GenericAndParams.type.a34 = struct_value () [concrete]
-// CHECK:STDOUT:   %pattern_type.8fd: type = pattern_type %GenericNoParams.9ec [concrete]
-// CHECK:STDOUT:   %d.patt: %pattern_type.8fd = ref_binding_pattern d [concrete]
-// CHECK:STDOUT:   %d.var_patt: %pattern_type.8fd = var_pattern %d.patt [concrete]
-// CHECK:STDOUT:   %GenericNoParams.val: %GenericNoParams.9ec = struct_value () [concrete]
-// CHECK:STDOUT:   %GenericAndParams.0e4: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X) [concrete]
-// CHECK:STDOUT:   %pattern_type.05e: type = pattern_type %GenericAndParams.0e4 [concrete]
-// CHECK:STDOUT:   %e.patt: %pattern_type.05e = ref_binding_pattern e [concrete]
-// CHECK:STDOUT:   %e.var_patt: %pattern_type.05e = var_pattern %e.patt [concrete]
-// CHECK:STDOUT:   %GenericAndParams.val.495: %GenericAndParams.0e4 = struct_value () [concrete]
+// CHECK:STDOUT:   %GenericNoParams.938: type = class_type @GenericNoParams, @GenericNoParams(%X) [concrete]
+// CHECK:STDOUT:   %GenericAndParams.type.949: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%X) [concrete]
+// CHECK:STDOUT:   %GenericAndParams.generic.5d2: %GenericAndParams.type.949 = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.efd: type = pattern_type %GenericNoParams.938 [concrete]
+// CHECK:STDOUT:   %d.patt: %pattern_type.efd = ref_binding_pattern d [concrete]
+// CHECK:STDOUT:   %d.var_patt: %pattern_type.efd = var_pattern %d.patt [concrete]
+// CHECK:STDOUT:   %GenericNoParams.val: %GenericNoParams.938 = struct_value () [concrete]
+// CHECK:STDOUT:   %GenericAndParams.e35: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X) [concrete]
+// CHECK:STDOUT:   %pattern_type.4cb: type = pattern_type %GenericAndParams.e35 [concrete]
+// CHECK:STDOUT:   %e.patt: %pattern_type.4cb = ref_binding_pattern e [concrete]
+// CHECK:STDOUT:   %e.var_patt: %pattern_type.4cb = var_pattern %e.patt [concrete]
+// CHECK:STDOUT:   %GenericAndParams.val.00d: %GenericAndParams.e35 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -208,33 +208,33 @@ class Foo[T: type];
 // CHECK:STDOUT:     %c.patt: %pattern_type.cd9 = ref_binding_pattern c [concrete = constants.%c.patt]
 // CHECK:STDOUT:     %c.var_patt: %pattern_type.cd9 = var_pattern %c.patt [concrete = constants.%c.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %d.var: ref %GenericNoParams.9ec = var_storage %d.var_patt [concrete]
-// CHECK:STDOUT:   %.loc18_12.1: type = splice_block %GenericNoParams.ref [concrete = constants.%GenericNoParams.9ec] {
+// CHECK:STDOUT:   %d.var: ref %GenericNoParams.938 = var_storage %d.var_patt [concrete]
+// CHECK:STDOUT:   %.loc18_12.1: type = splice_block %GenericNoParams.ref [concrete = constants.%GenericNoParams.938] {
 // CHECK:STDOUT:     %C.ref.loc18: %C.type = name_ref C, %C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %X.ref.loc18: type = name_ref X, %X.decl [concrete = constants.%X]
 // CHECK:STDOUT:     %C.loc18: type = class_type @C, @C(constants.%X) [concrete = constants.%C.c5c]
-// CHECK:STDOUT:     %.loc18_12.2: type = specific_constant @C.%GenericNoParams.decl, @C(constants.%X) [concrete = constants.%GenericNoParams.9ec]
-// CHECK:STDOUT:     %GenericNoParams.ref: type = name_ref GenericNoParams, %.loc18_12.2 [concrete = constants.%GenericNoParams.9ec]
+// CHECK:STDOUT:     %.loc18_12.2: type = specific_constant @C.%GenericNoParams.decl, @C(constants.%X) [concrete = constants.%GenericNoParams.938]
+// CHECK:STDOUT:     %GenericNoParams.ref: type = name_ref GenericNoParams, %.loc18_12.2 [concrete = constants.%GenericNoParams.938]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %d: ref %GenericNoParams.9ec = wrapper_binding d, %d.var [concrete = %d.var]
+// CHECK:STDOUT:   %d: ref %GenericNoParams.938 = wrapper_binding d, %d.var [concrete = %d.var]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %d.patt: %pattern_type.8fd = ref_binding_pattern d [concrete = constants.%d.patt]
-// CHECK:STDOUT:     %d.var_patt: %pattern_type.8fd = var_pattern %d.patt [concrete = constants.%d.var_patt]
+// CHECK:STDOUT:     %d.patt: %pattern_type.efd = ref_binding_pattern d [concrete = constants.%d.patt]
+// CHECK:STDOUT:     %d.var_patt: %pattern_type.efd = var_pattern %d.patt [concrete = constants.%d.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %e.var: ref %GenericAndParams.0e4 = var_storage %e.var_patt [concrete]
-// CHECK:STDOUT:   %.loc19_31: type = splice_block %GenericAndParams.loc19 [concrete = constants.%GenericAndParams.0e4] {
+// CHECK:STDOUT:   %e.var: ref %GenericAndParams.e35 = var_storage %e.var_patt [concrete]
+// CHECK:STDOUT:   %.loc19_31: type = splice_block %GenericAndParams.loc19 [concrete = constants.%GenericAndParams.e35] {
 // CHECK:STDOUT:     %C.ref.loc19: %C.type = name_ref C, %C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %X.ref.loc19_10: type = name_ref X, %X.decl [concrete = constants.%X]
 // CHECK:STDOUT:     %C.loc19: type = class_type @C, @C(constants.%X) [concrete = constants.%C.c5c]
-// CHECK:STDOUT:     %.loc19_12: %GenericAndParams.type.a34 = specific_constant @C.%GenericAndParams.decl, @C(constants.%X) [concrete = constants.%GenericAndParams.generic.7d1]
-// CHECK:STDOUT:     %GenericAndParams.ref.loc19: %GenericAndParams.type.a34 = name_ref GenericAndParams, %.loc19_12 [concrete = constants.%GenericAndParams.generic.7d1]
+// CHECK:STDOUT:     %.loc19_12: %GenericAndParams.type.949 = specific_constant @C.%GenericAndParams.decl, @C(constants.%X) [concrete = constants.%GenericAndParams.generic.5d2]
+// CHECK:STDOUT:     %GenericAndParams.ref.loc19: %GenericAndParams.type.949 = name_ref GenericAndParams, %.loc19_12 [concrete = constants.%GenericAndParams.generic.5d2]
 // CHECK:STDOUT:     %X.ref.loc19_30: type = name_ref X, %X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %GenericAndParams.loc19: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X) [concrete = constants.%GenericAndParams.0e4]
+// CHECK:STDOUT:     %GenericAndParams.loc19: type = class_type @GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X) [concrete = constants.%GenericAndParams.e35]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %e: ref %GenericAndParams.0e4 = wrapper_binding e, %e.var [concrete = %e.var]
+// CHECK:STDOUT:   %e: ref %GenericAndParams.e35 = wrapper_binding e, %e.var [concrete = %e.var]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %e.patt: %pattern_type.05e = ref_binding_pattern e [concrete = constants.%e.patt]
-// CHECK:STDOUT:     %e.var_patt: %pattern_type.05e = var_pattern %e.patt [concrete = constants.%e.var_patt]
+// CHECK:STDOUT:     %e.patt: %pattern_type.4cb = ref_binding_pattern e [concrete = constants.%e.patt]
+// CHECK:STDOUT:     %e.var_patt: %pattern_type.4cb = var_pattern %e.patt [concrete = constants.%e.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -274,13 +274,13 @@ class Foo[T: type];
 // CHECK:STDOUT:   %T.loc8_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc8_10.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericNoParams: type = class_type @GenericNoParams, @GenericNoParams(%T.loc8_10.1) [symbolic = %GenericNoParams (constants.%GenericNoParams.a5e)]
-// CHECK:STDOUT:   %GenericAndParams.type: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%T.loc8_10.1) [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.96d)]
-// CHECK:STDOUT:   %GenericAndParams.generic: @C.%GenericAndParams.type (%GenericAndParams.type.96d) = struct_value () [symbolic = %GenericAndParams.generic (constants.%GenericAndParams.generic.e7c)]
+// CHECK:STDOUT:   %GenericNoParams: type = class_type @GenericNoParams, @GenericNoParams(%T.loc8_10.1) [symbolic = %GenericNoParams (constants.%GenericNoParams.f16)]
+// CHECK:STDOUT:   %GenericAndParams.type: type = parameterized_class_name_type @GenericAndParams.loc10, @C(%T.loc8_10.1) [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.9e8)]
+// CHECK:STDOUT:   %GenericAndParams.generic: @C.%GenericAndParams.type (%GenericAndParams.type.9e8) = struct_value () [symbolic = %GenericAndParams.generic (constants.%GenericAndParams.generic.cec)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %GenericNoParams.decl: type = class_decl @GenericNoParams [symbolic = @C.%GenericNoParams (constants.%GenericNoParams.a5e)] {} {}
-// CHECK:STDOUT:     %GenericAndParams.decl: @C.%GenericAndParams.type (%GenericAndParams.type.96d) = class_decl @GenericAndParams.loc10 [symbolic = @C.%GenericAndParams.generic (constants.%GenericAndParams.generic.e7c)] {
+// CHECK:STDOUT:     %GenericNoParams.decl: type = class_decl @GenericNoParams [symbolic = @C.%GenericNoParams (constants.%GenericNoParams.f16)] {} {}
+// CHECK:STDOUT:     %GenericAndParams.decl: @C.%GenericAndParams.type (%GenericAndParams.type.9e8) = class_decl @GenericAndParams.loc10 [symbolic = @C.%GenericAndParams.generic (constants.%GenericAndParams.generic.cec)] {
 // CHECK:STDOUT:       %U.patt.loc10_27.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc10_27.2 (constants.%U.patt)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc10_29.1: type = splice_block %.loc10_29.2 [concrete = type] {
@@ -307,7 +307,7 @@ class Foo[T: type];
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%GenericNoParams.a5e
+// CHECK:STDOUT:     .Self = constants.%GenericNoParams.f16
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -322,7 +322,7 @@ class Foo[T: type];
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%GenericAndParams.7f4
+// CHECK:STDOUT:     .Self = constants.%GenericAndParams.d3e
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -349,12 +349,12 @@ class Foo[T: type];
 // CHECK:STDOUT:   %.loc17_1: init %GenericAndParams.b6f = converted %.loc17_31.1, %.loc17_31.2 [concrete = constants.%GenericAndParams.val.fd4]
 // CHECK:STDOUT:   assign file.%c.var, %.loc17_1
 // CHECK:STDOUT:   %.loc18_32.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc18_32.2: init %GenericNoParams.9ec to file.%d.var = class_init () [concrete = constants.%GenericNoParams.val]
-// CHECK:STDOUT:   %.loc18_1: init %GenericNoParams.9ec = converted %.loc18_32.1, %.loc18_32.2 [concrete = constants.%GenericNoParams.val]
+// CHECK:STDOUT:   %.loc18_32.2: init %GenericNoParams.938 to file.%d.var = class_init () [concrete = constants.%GenericNoParams.val]
+// CHECK:STDOUT:   %.loc18_1: init %GenericNoParams.938 = converted %.loc18_32.1, %.loc18_32.2 [concrete = constants.%GenericNoParams.val]
 // CHECK:STDOUT:   assign file.%d.var, %.loc18_1
 // CHECK:STDOUT:   %.loc19_36.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc19_36.2: init %GenericAndParams.0e4 to file.%e.var = class_init () [concrete = constants.%GenericAndParams.val.495]
-// CHECK:STDOUT:   %.loc19_1: init %GenericAndParams.0e4 = converted %.loc19_36.1, %.loc19_36.2 [concrete = constants.%GenericAndParams.val.495]
+// CHECK:STDOUT:   %.loc19_36.2: init %GenericAndParams.e35 to file.%e.var = class_init () [concrete = constants.%GenericAndParams.val.00d]
+// CHECK:STDOUT:   %.loc19_1: init %GenericAndParams.e35 = converted %.loc19_36.1, %.loc19_36.2 [concrete = constants.%GenericAndParams.val.00d]
 // CHECK:STDOUT:   assign file.%e.var, %.loc19_1
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
@@ -388,9 +388,9 @@ class Foo[T: type];
 // CHECK:STDOUT:   %T.loc8_10.1 => constants.%X
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericNoParams => constants.%GenericNoParams.9ec
-// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.a34
-// CHECK:STDOUT:   %GenericAndParams.generic => constants.%GenericAndParams.generic.7d1
+// CHECK:STDOUT:   %GenericNoParams => constants.%GenericNoParams.938
+// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.949
+// CHECK:STDOUT:   %GenericAndParams.generic => constants.%GenericAndParams.generic.5d2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @GenericNoParams(constants.%X) {

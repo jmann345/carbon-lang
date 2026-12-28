@@ -75,7 +75,7 @@ fn Pass() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ticket.var)
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %ticket.var)
 // CHECK:STDOUT:   %Take__carbon_thunk.call = call i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p(ptr %ticket.var)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.be13822abd35b22e(ptr %ticket.var)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b9aa1b3bc579da6f(ptr %ticket.var)
 // CHECK:STDOUT:   ret i32 %Take__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -100,7 +100,7 @@ fn Pass() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.be13822abd35b22e(ptr %t) #2 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b9aa1b3bc579da6f(ptr %t) #2 {
 // CHECK:STDOUT:   call void @"_COp.Ticket.Main:DestroyImpl.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

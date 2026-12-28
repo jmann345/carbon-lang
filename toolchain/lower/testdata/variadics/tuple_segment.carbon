@@ -166,17 +166,17 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @.c3e.loc8_22.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
+// CHECK:STDOUT: @.c4a.loc8_22.5 = internal constant { i64, i1, i32 } { i64 1, i1 true, i32 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i64, i1, i32 }) %return) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakeTuple.Main.4582b5da7ee50d8f(ptr %return, ptr @.c3e.loc8_22.5), !dbg !45
+// CHECK:STDOUT:   call void @_CMakeTuple.Main.023d78b61398e21e(ptr %return, ptr @.c4a.loc8_22.5), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMakeTuple.Main.4582b5da7ee50d8f(ptr sret({ i64, i1, i32 }) %return, ptr %x) #0 !dbg !49 {
+// CHECK:STDOUT: define linkonce_odr void @_CMakeTuple.Main.023d78b61398e21e(ptr sret({ i64, i1, i32 }) %return, ptr %x) #0 !dbg !49 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc4_21.7.pack.elem.load = load i64, ptr %.loc4_21.7.pack.elem, align 8, !dbg !55
@@ -212,7 +212,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !46 = !{!38, !38}
 // CHECK:STDOUT: !47 = !DISubroutineType(types: !46)
 // CHECK:STDOUT: !48 = !DILocation(line: 8, column: 3, scope: !41)
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.4582b5da7ee50d8f", scope: null, file: !35, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !57)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.023d78b61398e21e", scope: null, file: !35, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !57)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !38)
 // CHECK:STDOUT: !55 = !DILocation(line: 4, column: 10, scope: !49)
 // CHECK:STDOUT: !56 = !DILocation(line: 4, column: 3, scope: !49)
@@ -422,17 +422,17 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @.129.loc8_22.5 = internal constant { i64 } { i64 5 }
+// CHECK:STDOUT: @.0a1.loc8_22.5 = internal constant { i64 } { i64 5 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define { i64 } @_CCall.Main() #0 !dbg !158 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %MakeTuple.call = call { i64 } @_CMakeTuple.Main.c9b9b4ab97d7d60a(ptr @.129.loc8_22.5), !dbg !162
+// CHECK:STDOUT:   %MakeTuple.call = call { i64 } @_CMakeTuple.Main.ba656a593ead3800(ptr @.0a1.loc8_22.5), !dbg !162
 // CHECK:STDOUT:   ret { i64 } %MakeTuple.call, !dbg !163
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr { i64 } @_CMakeTuple.Main.c9b9b4ab97d7d60a(ptr %x) #0 !dbg !164 {
+// CHECK:STDOUT: define linkonce_odr { i64 } @_CMakeTuple.Main.ba656a593ead3800(ptr %x) #0 !dbg !164 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc4_21.2.tuple.init = alloca { i64 }, align 8, !dbg !170
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc4_21.2.tuple.init), !dbg !170
@@ -465,7 +465,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !158 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !156, line: 7, type: !40, spFlags: DISPFlagDefinition, unit: !157)
 // CHECK:STDOUT: !162 = !DILocation(line: 8, column: 10, scope: !158)
 // CHECK:STDOUT: !163 = !DILocation(line: 8, column: 3, scope: !158)
-// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.c9b9b4ab97d7d60a", scope: null, file: !156, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !157, retainedNodes: !172)
+// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "MakeTuple", linkageName: "_CMakeTuple.Main.ba656a593ead3800", scope: null, file: !156, line: 3, type: !47, spFlags: DISPFlagDefinition, unit: !157, retainedNodes: !172)
 // CHECK:STDOUT: !165 = !DILocalVariable(arg: 1, scope: !164, type: !38)
 // CHECK:STDOUT: !170 = !DILocation(line: 4, column: 10, scope: !164)
 // CHECK:STDOUT: !171 = !DILocation(line: 4, column: 3, scope: !164)
@@ -613,12 +613,12 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i64 @_CCall.Main(ptr %t) #0 !dbg !229 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd"(ptr %t), !dbg !234
+// CHECK:STDOUT:   %tuple.type.as.Sum.impl.Get.call = call i64 @"_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7"(ptr %t), !dbg !234
 // CHECK:STDOUT:   ret i64 %tuple.type.as.Sum.impl.Get.call, !dbg !235
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd"(ptr %self) #0 !dbg !237 {
+// CHECK:STDOUT: define linkonce_odr i64 @"_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7"(ptr %self) #0 !dbg !237 {
 // CHECK:STDOUT:   %1 = alloca i64, align 8, !dbg !242
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !242
 // CHECK:STDOUT:   store i64 0, ptr %1, align 8, !dbg !242
@@ -658,7 +658,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT: !234 = !DILocation(line: 6, column: 10, scope: !229)
 // CHECK:STDOUT: !235 = !DILocation(line: 6, column: 3, scope: !229)
 // CHECK:STDOUT: !236 = !{!230}
-// CHECK:STDOUT: !237 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.6a61586cf0b886bf:Sum.Main.05b490e458b185cd", scope: null, file: !225, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !228, retainedNodes: !250)
+// CHECK:STDOUT: !237 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.6a61586cf0b886bf:Sum.Main.1bcb10aa123c5be7", scope: null, file: !225, line: 16, type: !63, spFlags: DISPFlagDefinition, unit: !228, retainedNodes: !250)
 // CHECK:STDOUT: !238 = !DILocalVariable(arg: 1, scope: !237, type: !38)
 // CHECK:STDOUT: !242 = !DILocation(line: 17, column: 5, scope: !237)
 // CHECK:STDOUT: !245 = !DILocation(line: 18, column: 9, scope: !237)

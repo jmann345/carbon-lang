@@ -88,16 +88,16 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CMoveInTemplate.Main(ptr %p) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %MoveAny.call = call i32 @_CMoveAny.Main.c1e78edb0fdb70ce(ptr %p), !dbg !45
+// CHECK:STDOUT:   %MoveAny.call = call i32 @_CMoveAny.Main.5011f2b0ff5f6b1a(ptr %p), !dbg !45
 // CHECK:STDOUT:   ret i32 %MoveAny.call, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CMoveAny.Main.c1e78edb0fdb70ce(ptr %p) #0 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CMoveAny.Main.5011f2b0ff5f6b1a(ptr %p) #0 !dbg !48 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %move__carbon_thunk.call = call ptr @_ZSt4moveIRiEONSt16remove_referenceIT_E4typeEOS2_.carbon_thunk.r(ptr %p), !dbg !56
-// CHECK:STDOUT:   %.2f2 = load i32, ptr %move__carbon_thunk.call, align 4, !dbg !56
-// CHECK:STDOUT:   ret i32 %.2f2, !dbg !57
+// CHECK:STDOUT:   %.092 = load i32, ptr %move__carbon_thunk.call, align 4, !dbg !56
+// CHECK:STDOUT:   ret i32 %.092, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -125,7 +125,7 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT: !45 = !DILocation(line: 25, column: 10, scope: !39)
 // CHECK:STDOUT: !46 = !DILocation(line: 25, column: 3, scope: !39)
 // CHECK:STDOUT: !47 = !{!40}
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "MoveAny", linkageName: "_CMoveAny.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !58)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "MoveAny", linkageName: "_CMoveAny.Main.5011f2b0ff5f6b1a", scope: null, file: !20, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !58)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !23)
 // CHECK:STDOUT: !56 = !DILocation(line: 21, column: 10, scope: !48)
 // CHECK:STDOUT: !57 = !DILocation(line: 21, column: 3, scope: !48)

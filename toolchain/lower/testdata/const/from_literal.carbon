@@ -95,7 +95,7 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca i1, align 1, !dbg !51
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !51
-// CHECK:STDOUT:   %const.as.Copy.impl.Op.call = call i1 @"_COp.52b08fd2ad6c3e09:Copy.Core.fe21bc844604a478"(i1 true), !dbg !51
+// CHECK:STDOUT:   %const.as.Copy.impl.Op.call = call i1 @"_COp.52b08fd2ad6c3e09:Copy.Core.14fef1630526d0e2"(i1 true), !dbg !51
 // CHECK:STDOUT:   %0 = zext i1 %const.as.Copy.impl.Op.call to i8, !dbg !51
 // CHECK:STDOUT:   store i8 %0, ptr %c.var, align 1, !dbg !51
 // CHECK:STDOUT:   %.loc40_11.3 = load i8, ptr %c.var, align 1, !dbg !56
@@ -114,7 +114,7 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_COp.52b08fd2ad6c3e09:Copy.Core.fe21bc844604a478"(i1 %self) #0 !dbg !65 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_COp.52b08fd2ad6c3e09:Copy.Core.14fef1630526d0e2"(i1 %self) #0 !dbg !65 {
 // CHECK:STDOUT:   ret i1 %self, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -177,7 +177,7 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: !62 = !DISubroutineType(types: !61)
 // CHECK:STDOUT: !63 = !DILocation(line: 49, column: 3, scope: !57)
 // CHECK:STDOUT: !64 = !DIFile(filename: "{{.*}}/prelude/copy.carbon", directory: "")
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Op", linkageName: "_COp.52b08fd2ad6c3e09:Copy.Core.fe21bc844604a478", scope: null, file: !64, line: 23, type: !53, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "Op", linkageName: "_COp.52b08fd2ad6c3e09:Copy.Core.14fef1630526d0e2", scope: null, file: !64, line: 23, type: !53, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !13)
 // CHECK:STDOUT: !72 = !DILocation(line: 23, column: 25, scope: !65)
 // CHECK:STDOUT: !73 = !{!66}

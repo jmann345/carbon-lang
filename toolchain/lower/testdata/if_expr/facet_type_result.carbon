@@ -74,7 +74,7 @@ fn Use(p: i32*, b: bool*) -> i32* {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc25_8:                                         ; preds = %if.expr.result
 // CHECK:STDOUT:   %.loc26 = load ptr, ptr %q.var, align 8, !dbg !34
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f423b9f01c8c6e27(ptr %q.var), !dbg !29
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9a909e029567989d(ptr %q.var), !dbg !29
 // CHECK:STDOUT:   ret ptr %.loc26, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -101,7 +101,7 @@ fn Use(p: i32*, b: bool*) -> i32* {
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc30_8:                                         ; preds = %if.expr.result
 // CHECK:STDOUT:   %.loc31 = load ptr, ptr %q.var, align 8, !dbg !51
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f423b9f01c8c6e27(ptr %q.var), !dbg !46
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9a909e029567989d(ptr %q.var), !dbg !46
 // CHECK:STDOUT:   ret ptr %.loc31, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -109,13 +109,13 @@ fn Use(p: i32*, b: bool*) -> i32* {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f423b9f01c8c6e27(ptr %t) #0 !dbg !55 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.9a909e029567989d(ptr %t) #0 !dbg !55 {
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.f423b9f01c8c6e27, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.9a909e029567989d, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -159,7 +159,7 @@ fn Use(p: i32*, b: bool*) -> i32* {
 // CHECK:STDOUT: !52 = !DILocation(line: 31, column: 3, scope: !39)
 // CHECK:STDOUT: !53 = !{!40, !41}
 // CHECK:STDOUT: !54 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f423b9f01c8c6e27", scope: null, file: !54, line: 32, type: !36, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !61)
+// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9a909e029567989d", scope: null, file: !54, line: 32, type: !36, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !61)
 // CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !6)
 // CHECK:STDOUT: !60 = !DILocation(line: 32, column: 1, scope: !55)
 // CHECK:STDOUT: !61 = !{!56}

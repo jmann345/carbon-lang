@@ -128,7 +128,7 @@ fn G(b: Core.StringBuf) {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.StringBuf: type = import_ref Core//prelude/types/string, StringBuf, loaded [concrete = constants.%StringBuf]
-// CHECK:STDOUT:   %Core.import_ref.ea4: %StringBuf.AsStr.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.AsStr]
+// CHECK:STDOUT:   %Core.import_ref.71d: %StringBuf.AsStr.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.AsStr]
 // CHECK:STDOUT:   %Core.String: type = import_ref Core//prelude/types/string, String, loaded [concrete = constants.%str]
 // CHECK:STDOUT:   %Consume.cpp_overload_set.value: %Consume.cpp_overload_set.type = cpp_overload_set_value @Consume.cpp_overload_set [concrete = constants.%Consume.cpp_overload_set.value]
 // CHECK:STDOUT:   %Consume__carbon_thunk.decl: %Consume__carbon_thunk.type = fn_decl @Consume__carbon_thunk [concrete = constants.%Consume__carbon_thunk] {
@@ -158,7 +158,7 @@ fn G(b: Core.StringBuf) {
 // CHECK:STDOUT: fn @F(%b.param: %StringBuf) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.ref: %StringBuf = name_ref b, %b
-// CHECK:STDOUT:   %AsStr.ref: %StringBuf.AsStr.type = name_ref AsStr, imports.%Core.import_ref.ea4 [concrete = constants.%StringBuf.AsStr]
+// CHECK:STDOUT:   %AsStr.ref: %StringBuf.AsStr.type = name_ref AsStr, imports.%Core.import_ref.71d [concrete = constants.%StringBuf.AsStr]
 // CHECK:STDOUT:   %StringBuf.AsStr.bound: <bound method> = bound_method %b.ref, %AsStr.ref
 // CHECK:STDOUT:   %.loc8_24.1: ref %str = temporary_storage
 // CHECK:STDOUT:   %StringBuf.AsStr.call: init %str to %.loc8_24.1 = call %StringBuf.AsStr.bound(%b.ref)

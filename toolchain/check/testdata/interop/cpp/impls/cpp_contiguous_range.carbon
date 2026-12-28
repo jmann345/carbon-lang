@@ -219,8 +219,8 @@ fn Test() {
 // CHECK:STDOUT:   %N.531: type = class_type @N [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
-// CHECK:STDOUT:   %IsContiguous.impl_witness.07f: <witness> = impl_witness imports.%IsContiguous.impl_witness_table.28d, @T.as.IsContiguous.impl(%N.531) [concrete]
-// CHECK:STDOUT:   %facet_value: %IsContiguous_where.type.eed = facet_value %N.531, (%IsContiguous.impl_witness.07f) [concrete]
+// CHECK:STDOUT:   %IsContiguous.impl_witness.b21: <witness> = impl_witness imports.%IsContiguous.impl_witness_table.fcf, @T.as.IsContiguous.impl(%N.531) [concrete]
+// CHECK:STDOUT:   %facet_value: %IsContiguous_where.type.eed = facet_value %N.531, (%IsContiguous.impl_witness.b21) [concrete]
 // CHECK:STDOUT:   %AssertIsNotContiguous.specific_fn: <specific function> = specific_function %AssertIsNotContiguous, @AssertIsNotContiguous(%facet_value) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -239,7 +239,7 @@ fn Test() {
 // CHECK:STDOUT:   %Core.AssertIsNotContiguous: %AssertIsNotContiguous.type = import_ref Core//cpp_contiguous_range, AssertIsNotContiguous, loaded [concrete = constants.%AssertIsNotContiguous]
 // CHECK:STDOUT:   %N.decl: type = class_decl @N [concrete = constants.%N.531] {} {}
 // CHECK:STDOUT:   %Core.import_ref.d18: bool = import_ref Core//cpp_contiguous_range, loc{{\d+_\d+}}, loaded [concrete = constants.%false]
-// CHECK:STDOUT:   %IsContiguous.impl_witness_table.28d = impl_witness_table (%Core.import_ref.d18), @T.as.IsContiguous.impl [concrete]
+// CHECK:STDOUT:   %IsContiguous.impl_witness_table.fcf = impl_witness_table (%Core.import_ref.d18), @T.as.IsContiguous.impl [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -253,7 +253,7 @@ fn Test() {
 // CHECK:STDOUT:   %AssertIsNotContiguous.ref: %AssertIsNotContiguous.type = name_ref AssertIsNotContiguous, imports.%Core.AssertIsNotContiguous [concrete = constants.%AssertIsNotContiguous]
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %N.ref: type = name_ref N, imports.%N.decl [concrete = constants.%N.531]
-// CHECK:STDOUT:   %facet_value: %IsContiguous_where.type.eed = facet_value %N.ref, (constants.%IsContiguous.impl_witness.07f) [concrete = constants.%facet_value]
+// CHECK:STDOUT:   %facet_value: %IsContiguous_where.type.eed = facet_value %N.ref, (constants.%IsContiguous.impl_witness.b21) [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %.loc17: %IsContiguous_where.type.eed = converted %N.ref, %facet_value [concrete = constants.%facet_value]
 // CHECK:STDOUT:   %AssertIsNotContiguous.specific_fn: <specific function> = specific_function %AssertIsNotContiguous.ref, @AssertIsNotContiguous(constants.%facet_value) [concrete = constants.%AssertIsNotContiguous.specific_fn]
 // CHECK:STDOUT:   %AssertIsNotContiguous.call: init %empty_tuple.type = call %AssertIsNotContiguous.specific_fn()

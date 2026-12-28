@@ -94,10 +94,10 @@ interface Class { }
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Interface.type.88dbc3.1: type = facet_type <@Interface.loc4> [concrete]
-// CHECK:STDOUT:   %Self.5c7787.1: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.29d980.1: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Interface.type.88dbc3.2: type = facet_type <@Interface.loc16> [concrete]
-// CHECK:STDOUT:   %Self.5c7787.2: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf.loc16(%Self.5c7787.2) [symbolic]
+// CHECK:STDOUT:   %Self.29d980.2: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf.loc16(%Self.29d980.2) [symbolic]
 // CHECK:STDOUT:   %Interface.WithSelf.F: %Interface.WithSelf.F.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Interface.assoc_type: type = assoc_entity_type @Interface.loc16 [concrete]
 // CHECK:STDOUT:   %assoc0: %Interface.assoc_type = assoc_entity element0, @Interface.WithSelf.loc16.%Interface.WithSelf.F.decl [concrete]
@@ -112,7 +112,7 @@ interface Class { }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Interface.loc4 {
-// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic = constants.%Self.5c7787.1]
+// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic = constants.%Self.29d980.1]
 // CHECK:STDOUT:   %Interface.WithSelf.decl = interface_with_self_decl @Interface.loc4 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -123,7 +123,7 @@ interface Class { }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Interface.loc16 {
-// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = constants.%Self.5c7787.2]
+// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = constants.%Self.29d980.2]
 // CHECK:STDOUT:   %Interface.WithSelf.decl = interface_with_self_decl @Interface.loc16 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -142,25 +142,25 @@ interface Class { }
 // CHECK:STDOUT:   fn();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.loc4(constants.%Self.5c7787.1) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.loc4(constants.%Self.29d980.1) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.loc16(constants.%Self.5c7787.2) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.loc16(constants.%Self.29d980.2) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.5c7787.2) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.29d980.2) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_redefine_with_dependents.carbon = $fail_redefine_with_dependents
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Interface.type.88dbc3.1: type = facet_type <@Interface.loc4> [concrete]
-// CHECK:STDOUT:   %Self.5c7787.1: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.29d980.1: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Interface.type.88dbc3.2: type = facet_type <@Interface.loc16> [concrete]
-// CHECK:STDOUT:   %Self.5c7787.2: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.5c7787.2 [symbolic]
+// CHECK:STDOUT:   %Self.29d980.2: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.29d980.2 [symbolic]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic]
 // CHECK:STDOUT:   %self.param_patt: %pattern_type = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt [symbolic]
-// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf.loc16(%Self.5c7787.2) [symbolic]
+// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf.loc16(%Self.29d980.2) [symbolic]
 // CHECK:STDOUT:   %Interface.WithSelf.F: %Interface.WithSelf.F.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Interface.assoc_type: type = assoc_entity_type @Interface.loc16 [concrete]
 // CHECK:STDOUT:   %assoc0: %Interface.assoc_type = assoc_entity element0, @Interface.WithSelf.loc16.%Interface.WithSelf.F.decl [concrete]
@@ -175,7 +175,7 @@ interface Class { }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Interface.loc4 {
-// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic = constants.%Self.5c7787.1]
+// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.1 = symbolic_binding Self, 0 [symbolic = constants.%Self.29d980.1]
 // CHECK:STDOUT:   %Interface.WithSelf.decl = interface_with_self_decl @Interface.loc4 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -186,7 +186,7 @@ interface Class { }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Interface.loc16 {
-// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = constants.%Self.5c7787.2]
+// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = constants.%Self.29d980.2]
 // CHECK:STDOUT:   %Interface.WithSelf.decl = interface_with_self_decl @Interface.loc16 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -196,7 +196,7 @@ interface Class { }
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @Interface.WithSelf.F.%Self.as_type.loc17_8.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc17_8.1: type = splice_block %.loc17_8.2 [symbolic = %Self.as_type.loc17_8.1 (constants.%Self.as_type)] {
-// CHECK:STDOUT:       %Self.ref: %Interface.type.88dbc3.2 = name_ref Self, @Interface.loc16.%Self [symbolic = %Self (constants.%Self.5c7787.2)]
+// CHECK:STDOUT:       %Self.ref: %Interface.type.88dbc3.2 = name_ref Self, @Interface.loc16.%Self [symbolic = %Self (constants.%Self.29d980.2)]
 // CHECK:STDOUT:       %Self.as_type.loc17_8.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc17_8.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:       %.loc17_8.2: type = converted %Self.ref, %Self.as_type.loc17_8.2 [symbolic = %Self.as_type.loc17_8.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     }
@@ -213,7 +213,7 @@ interface Class { }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Interface.WithSelf.F(@Interface.loc16.%Self: %Interface.type.88dbc3.2) {
-// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.5c7787.2)]
+// CHECK:STDOUT:   %Self: %Interface.type.88dbc3.2 = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.29d980.2)]
 // CHECK:STDOUT:   %Self.as_type.loc17_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc17_8.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc17_8.1 [symbolic = %pattern_type (constants.%pattern_type)]
 // CHECK:STDOUT:   %self.param_patt.loc17_8.2: @Interface.WithSelf.F.%pattern_type (%pattern_type) = value_param_pattern [symbolic = %self.param_patt.loc17_8.2 (constants.%self.param_patt)]
@@ -222,12 +222,12 @@ interface Class { }
 // CHECK:STDOUT:   fn(%self.param: @Interface.WithSelf.F.%Self.as_type.loc17_8.1 (%Self.as_type));
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.loc4(constants.%Self.5c7787.1) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.loc4(constants.%Self.29d980.1) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.loc16(constants.%Self.5c7787.2) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.loc16(constants.%Self.29d980.2) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.5c7787.2) {
-// CHECK:STDOUT:   %Self => constants.%Self.5c7787.2
+// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.29d980.2) {
+// CHECK:STDOUT:   %Self => constants.%Self.29d980.2
 // CHECK:STDOUT:   %Self.as_type.loc17_8.1 => constants.%Self.as_type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type
 // CHECK:STDOUT:   %self.param_patt.loc17_8.2 => constants.%self.param_patt

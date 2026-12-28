@@ -62,10 +62,10 @@ fn G[X: type, U: J(X) & I](unused x: X*, p: U*) -> U* {
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.dc7: <witness> = lookup_impl_witness %ptr.dea, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.dea, (%Copy.lookup_impl_witness.dc7) [symbolic]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.915: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic]
-// CHECK:STDOUT:   %.44f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.915, %Copy.facet [symbolic]
-// CHECK:STDOUT:   %impl.elem0.461: %.44f = impl_witness_access %Copy.lookup_impl_witness.dc7, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.c34: <specific function> = specific_impl_function %impl.elem0.461, @Copy.WithSelf.Op(%Copy.facet) [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.5e5: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic]
+// CHECK:STDOUT:   %.b55: type = fn_type_with_self_type %Copy.WithSelf.Op.type.5e5, %Copy.facet [symbolic]
+// CHECK:STDOUT:   %impl.elem0.f89: %.b55 = impl_witness_access %Copy.lookup_impl_witness.dc7, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.e1c: <specific function> = specific_impl_function %impl.elem0.f89, @Copy.WithSelf.Op(%Copy.facet) [symbolic]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.175: <witness> = lookup_impl_witness %ptr.dea, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f75: <witness> = lookup_impl_witness %ptr.dea, @SubobjectDestroy [symbolic]
@@ -82,10 +82,10 @@ fn G[X: type, U: J(X) & I](unused x: X*, p: U*) -> U* {
 // CHECK:STDOUT:   %q.var_patt.loc8_3.2: @G.%pattern_type.loc6_43 (%pattern_type.27e) = var_pattern %q.patt.loc8_8.2 [symbolic = %q.var_patt.loc8_3.2 (constants.%q.var_patt)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %ptr.loc6_46.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.dc7)]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.loc6_46.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.915)]
-// CHECK:STDOUT:   %.loc8_37: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc8_37 (constants.%.44f)]
-// CHECK:STDOUT:   %impl.elem0.loc8_37.2: @G.%.loc8_37 (%.44f) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc8_37.2 (constants.%impl.elem0.461)]
-// CHECK:STDOUT:   %specific_impl_fn.loc8_37.2: <specific function> = specific_impl_function %impl.elem0.loc8_37.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc8_37.2 (constants.%specific_impl_fn.c34)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.5e5)]
+// CHECK:STDOUT:   %.loc8_37: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc8_37 (constants.%.b55)]
+// CHECK:STDOUT:   %impl.elem0.loc8_37.2: @G.%.loc8_37 (%.b55) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc8_37.2 (constants.%impl.elem0.f89)]
+// CHECK:STDOUT:   %specific_impl_fn.loc8_37.2: <specific function> = specific_impl_function %impl.elem0.loc8_37.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc8_37.2 (constants.%specific_impl_fn.e1c)]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ptr.loc6_46.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.175)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ptr.loc6_46.1, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.f75)]
 // CHECK:STDOUT:   %Destroy.facet.loc8_3.3: %Destroy.type = facet_value %ptr.loc6_46.1, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc8_3.3 (constants.%Destroy.facet)]
@@ -95,9 +95,9 @@ fn G[X: type, U: J(X) & I](unused x: X*, p: U*) -> U* {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %q.var: ref @G.%ptr.loc6_46.1 (%ptr.dea) = var_storage %q.var_patt.loc8_3.1
 // CHECK:STDOUT:     %p.ref: @G.%ptr.loc6_46.1 (%ptr.dea) = name_ref p, %p
-// CHECK:STDOUT:     %impl.elem0.loc8_37.1: @G.%.loc8_37 (%.44f) = impl_witness_access constants.%Copy.lookup_impl_witness.dc7, element0 [symbolic = %impl.elem0.loc8_37.2 (constants.%impl.elem0.461)]
+// CHECK:STDOUT:     %impl.elem0.loc8_37.1: @G.%.loc8_37 (%.b55) = impl_witness_access constants.%Copy.lookup_impl_witness.dc7, element0 [symbolic = %impl.elem0.loc8_37.2 (constants.%impl.elem0.f89)]
 // CHECK:STDOUT:     %bound_method.loc8_37.1: <bound method> = bound_method %p.ref, %impl.elem0.loc8_37.1
-// CHECK:STDOUT:     %specific_impl_fn.loc8_37.1: <specific function> = specific_impl_function %impl.elem0.loc8_37.1, @Copy.WithSelf.Op(constants.%Copy.facet) [symbolic = %specific_impl_fn.loc8_37.2 (constants.%specific_impl_fn.c34)]
+// CHECK:STDOUT:     %specific_impl_fn.loc8_37.1: <specific function> = specific_impl_function %impl.elem0.loc8_37.1, @Copy.WithSelf.Op(constants.%Copy.facet) [symbolic = %specific_impl_fn.loc8_37.2 (constants.%specific_impl_fn.e1c)]
 // CHECK:STDOUT:     %bound_method.loc8_37.2: <bound method> = bound_method %p.ref, %specific_impl_fn.loc8_37.1
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc8: init @G.%ptr.loc6_46.1 (%ptr.dea) = call %bound_method.loc8_37.2(%p.ref)
 // CHECK:STDOUT:     assign %q.var, %Copy.WithSelf.Op.call.loc8

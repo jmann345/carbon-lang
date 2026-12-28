@@ -149,12 +149,12 @@ fn Specifics(c: C) {
 // CHECK:STDOUT:   %returned_by_copy.var = alloca { i32 }, align 4, !dbg !48
 // CHECK:STDOUT:   %returned_in_place.var = alloca { { i32, i32 } }, align 4, !dbg !51
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %by_copy.var), !dbg !39
-// CHECK:STDOUT:   %Wrap.call.loc20 = call { i32 } @_CWrap.Main.c1e78edb0fdb70ce(i32 1), !dbg !40
+// CHECK:STDOUT:   %Wrap.call.loc20 = call { i32 } @_CWrap.Main.5011f2b0ff5f6b1a(i32 1), !dbg !40
 // CHECK:STDOUT:   store { i32 } %Wrap.call.loc20, ptr %by_copy.var, align 4, !dbg !39
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %in_place.var), !dbg !44
 // CHECK:STDOUT:   call void @_CWrap.Main.dce95c4c09e95f0e(ptr %in_place.var, ptr %c), !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %returned_by_copy.var), !dbg !48
-// CHECK:STDOUT:   %WrapReturned.call.loc22 = call { i32 } @_CWrapReturned.Main.c1e78edb0fdb70ce(i32 1), !dbg !49
+// CHECK:STDOUT:   %WrapReturned.call.loc22 = call { i32 } @_CWrapReturned.Main.5011f2b0ff5f6b1a(i32 1), !dbg !49
 // CHECK:STDOUT:   store { i32 } %WrapReturned.call.loc22, ptr %returned_by_copy.var, align 4, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %returned_in_place.var), !dbg !51
 // CHECK:STDOUT:   call void @_CWrapReturned.Main.dce95c4c09e95f0e(ptr %returned_in_place.var, ptr %c), !dbg !53
@@ -165,7 +165,7 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr { i32 } @_CWrap.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !57 {
+// CHECK:STDOUT: define linkonce_odr { i32 } @_CWrap.Main.5011f2b0ff5f6b1a(i32 %x) #0 !dbg !57 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %tuple.elem0.return = alloca { i32 }, align 4, !dbg !63
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.elem0.return), !dbg !63
@@ -183,7 +183,7 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr { i32 } @_CWrapReturned.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !75 {
+// CHECK:STDOUT: define linkonce_odr { i32 } @_CWrapReturned.Main.5011f2b0ff5f6b1a(i32 %x) #0 !dbg !75 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.ref.return = alloca { i32 }, align 4, !dbg !80
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %return.ref.return), !dbg !80
@@ -239,7 +239,7 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: !53 = !DILocation(line: 23, column: 40, scope: !36)
 // CHECK:STDOUT: !55 = !DILocation(line: 19, column: 1, scope: !36)
 // CHECK:STDOUT: !56 = !{!37}
-// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Wrap", linkageName: "_CWrap.Main.c1e78edb0fdb70ce", scope: null, file: !30, line: 9, type: !42, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !65)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Wrap", linkageName: "_CWrap.Main.5011f2b0ff5f6b1a", scope: null, file: !30, line: 9, type: !42, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !65)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !6)
 // CHECK:STDOUT: !63 = !DILocation(line: 10, column: 10, scope: !57)
 // CHECK:STDOUT: !64 = !DILocation(line: 10, column: 3, scope: !57)
@@ -250,7 +250,7 @@ fn Specifics(c: C) {
 // CHECK:STDOUT: !72 = !DILocation(line: 10, column: 10, scope: !66)
 // CHECK:STDOUT: !73 = !DILocation(line: 10, column: 3, scope: !66)
 // CHECK:STDOUT: !74 = !{!67}
-// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "WrapReturned", linkageName: "_CWrapReturned.Main.c1e78edb0fdb70ce", scope: null, file: !30, line: 14, type: !42, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !86)
+// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "WrapReturned", linkageName: "_CWrapReturned.Main.5011f2b0ff5f6b1a", scope: null, file: !30, line: 14, type: !42, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !86)
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !6)
 // CHECK:STDOUT: !80 = !DILocation(line: 15, column: 12, scope: !75)
 // CHECK:STDOUT: !82 = !DILocation(line: 15, column: 26, scope: !75)

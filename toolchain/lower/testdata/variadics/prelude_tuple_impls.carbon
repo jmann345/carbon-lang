@@ -80,12 +80,12 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ i32, i32, i32, i32 }) %return, ptr %t) #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.bb670238a86ebda7"(ptr %return, ptr %t), !dbg !15
+// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.cbe8d40f13f7a23d"(ptr %return, ptr %t), !dbg !15
 // CHECK:STDOUT:   ret void, !dbg !16
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.bb670238a86ebda7"(ptr sret({ i32, i32, i32, i32 }) %return, ptr %self) #0 !dbg !19 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.cbe8d40f13f7a23d"(ptr sret({ i32, i32, i32, i32 }) %return, ptr %self) #0 !dbg !19 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !29
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !29
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !29
@@ -123,7 +123,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !16 = !DILocation(line: 4, column: 3, scope: !10)
 // CHECK:STDOUT: !17 = !{!11}
 // CHECK:STDOUT: !18 = !DIFile(filename: "{{.*}}/prelude/copy.carbon", directory: "")
-// CHECK:STDOUT: !19 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.bb670238a86ebda7", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !31)
+// CHECK:STDOUT: !19 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.cbe8d40f13f7a23d", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !31)
 // CHECK:STDOUT: !20 = !DILocalVariable(arg: 1, scope: !19, type: !7)
 // CHECK:STDOUT: !29 = !DILocation(line: 53, column: 12, scope: !19)
 // CHECK:STDOUT: !30 = !DILocation(line: 53, column: 5, scope: !19)
@@ -138,12 +138,12 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.type.as.EqWith.impl.Equal.call = call i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.488cd3d4e3927561"(ptr %a, ptr %b), !dbg !44
+// CHECK:STDOUT:   %tuple.type.as.EqWith.impl.Equal.call = call i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.d7e47496470f2bfb"(ptr %a, ptr %b), !dbg !44
 // CHECK:STDOUT:   ret i1 %tuple.type.as.EqWith.impl.Equal.call, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.488cd3d4e3927561"(ptr %self, ptr %other) #0 !dbg !49 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.d7e47496470f2bfb"(ptr %self, ptr %other) #0 !dbg !49 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !65
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !65
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %other, i64 0, !dbg !66
@@ -196,7 +196,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !46 = !DILocation(line: 4, column: 3, scope: !37)
 // CHECK:STDOUT: !47 = !{!38, !39}
 // CHECK:STDOUT: !48 = !DIFile(filename: "{{.*}}/prelude/operators/comparison.carbon", directory: "")
-// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.488cd3d4e3927561", scope: null, file: !48, line: 77, type: !36, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !71)
+// CHECK:STDOUT: !49 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.d7e47496470f2bfb", scope: null, file: !48, line: 77, type: !36, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !71)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 1, scope: !49, type: !7)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 2, scope: !49, type: !7)
 // CHECK:STDOUT: !64 = !DILocation(line: 80, column: 5, scope: !49)
@@ -224,11 +224,11 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT:   %tuple.elem0.loc13_22.tuple.elem = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !81
 // CHECK:STDOUT:   %tuple.elem0.loc13_22.tuple.elem.load = load i32, ptr %tuple.elem0.loc13_22.tuple.elem, align 4, !dbg !81
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_24.3.temp), !dbg !82
-// CHECK:STDOUT:   call void @_CDup.Main.c1e78edb0fdb70ce(ptr %.loc13_24.3.temp, i32 %tuple.elem0.loc13_22.tuple.elem.load), !dbg !82
+// CHECK:STDOUT:   call void @_CDup.Main.5011f2b0ff5f6b1a(ptr %.loc13_24.3.temp, i32 %tuple.elem0.loc13_22.tuple.elem.load), !dbg !82
 // CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !85
 // CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem.load = load i32, ptr %tuple.elem0.loc13_32.tuple.elem, align 4, !dbg !85
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_34.3.temp), !dbg !86
-// CHECK:STDOUT:   call void @_CDup.Main.c1e78edb0fdb70ce(ptr %.loc13_34.3.temp, i32 %tuple.elem0.loc13_32.tuple.elem.load), !dbg !86
+// CHECK:STDOUT:   call void @_CDup.Main.5011f2b0ff5f6b1a(ptr %.loc13_34.3.temp, i32 %tuple.elem0.loc13_32.tuple.elem.load), !dbg !86
 // CHECK:STDOUT:   %tuple.elem0.loc13_24.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_24.3.temp, i64 0, !dbg !82
 // CHECK:STDOUT:   %.loc13_24.5 = load i32, ptr %tuple.elem0.loc13_24.tuple.elem, align 4, !dbg !82
 // CHECK:STDOUT:   %tuple.elem1.loc13_24.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_24.3.temp, i64 4, !dbg !82
@@ -247,11 +247,11 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT:   store i32 %.loc13_34.5, ptr %tuple.loc13_343, align 4, !dbg !86
 // CHECK:STDOUT:   %tuple.loc13_344 = getelementptr inbounds nuw i8, ptr %tuple.loc13_34, i64 4, !dbg !86
 // CHECK:STDOUT:   store i32 %.loc13_34.6, ptr %tuple.loc13_344, align 4, !dbg !86
-// CHECK:STDOUT:   %Before.call.loc13_35 = call i1 @_CBefore.Main.562805f2a7bd0d20(ptr %tuple.loc13_24, ptr %tuple.loc13_34), !dbg !87
+// CHECK:STDOUT:   %Before.call.loc13_35 = call i1 @_CBefore.Main.63e54e3d0d3bed64(ptr %tuple.loc13_24, ptr %tuple.loc13_34), !dbg !87
 // CHECK:STDOUT:   br i1 %Before.call.loc13_35, label %and.rhs, label %and.result, !dbg !87
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.rhs:                                          ; preds = %entry
-// CHECK:STDOUT:   %Before.call.loc13_52 = call i1 @_CBefore.Main.27863a150671435a(ptr %a, ptr %b), !dbg !90
+// CHECK:STDOUT:   %Before.call.loc13_52 = call i1 @_CBefore.Main.f9a2a3c31b7830a7(ptr %a, ptr %b), !dbg !90
 // CHECK:STDOUT:   br label %and.result, !dbg !87
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.result:                                       ; preds = %and.rhs, %entry
@@ -263,7 +263,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CDup.Main.c1e78edb0fdb70ce(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !93 {
+// CHECK:STDOUT: define linkonce_odr void @_CDup.Main.5011f2b0ff5f6b1a(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !93 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %tuple.loc4 = alloca { i32, i32 }, align 4, !dbg !100
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc4), !dbg !100
@@ -271,26 +271,26 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.loc41, align 4, !dbg !100
 // CHECK:STDOUT:   %tuple.loc42 = getelementptr inbounds nuw i8, ptr %tuple.loc4, i64 4, !dbg !100
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.loc42, align 4, !dbg !100
-// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.45084ebd44270936"(ptr %return, ptr %tuple.loc4), !dbg !103
+// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.294d2e3a8c964e10"(ptr %return, ptr %tuple.loc4), !dbg !103
 // CHECK:STDOUT:   ret void, !dbg !104
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CBefore.Main.562805f2a7bd0d20(ptr %a, ptr %b) #0 !dbg !106 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CBefore.Main.63e54e3d0d3bed64(ptr %a, ptr %b) #0 !dbg !106 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.fba5a59ce16ee0bc"(ptr %a, ptr %b), !dbg !113
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.8d5f458544c4ccd1"(ptr %a, ptr %b), !dbg !113
 // CHECK:STDOUT:   ret i1 %OrderedWith.WithSelf.Less.call, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CBefore.Main.27863a150671435a(ptr %a, ptr %b) #0 !dbg !117 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CBefore.Main.f9a2a3c31b7830a7(ptr %a, ptr %b) #0 !dbg !117 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.9ef61ffa2d9bde3e"(ptr %a, ptr %b), !dbg !124
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.e03edc005afbc852"(ptr %a, ptr %b), !dbg !124
 // CHECK:STDOUT:   ret i1 %OrderedWith.WithSelf.Less.call, !dbg !126
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.45084ebd44270936"(ptr sret({ i32, i32 }) %return, ptr %self) #0 !dbg !128 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.294d2e3a8c964e10"(ptr sret({ i32, i32 }) %return, ptr %self) #0 !dbg !128 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !138
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !138
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !138
@@ -303,7 +303,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.fba5a59ce16ee0bc"(ptr %self, ptr %other) #0 !dbg !141 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.8d5f458544c4ccd1"(ptr %self, ptr %other) #0 !dbg !141 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !157
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !157
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %other, i64 0, !dbg !158
@@ -358,7 +358,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.9ef61ffa2d9bde3e"(ptr %self, ptr %other) #0 !dbg !168 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.e03edc005afbc852"(ptr %self, ptr %other) #0 !dbg !168 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !184
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !184
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %other, i64 0, !dbg !185
@@ -414,7 +414,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 4, 3, 2, 1 }
-// CHECK:STDOUT: uselistorder ptr @_CDup.Main.c1e78edb0fdb70ce, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CDup.Main.5011f2b0ff5f6b1a, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -447,30 +447,30 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !90 = !DILocation(line: 13, column: 41, scope: !74)
 // CHECK:STDOUT: !91 = !DILocation(line: 13, column: 3, scope: !74)
 // CHECK:STDOUT: !92 = !{!75, !76}
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Dup", linkageName: "_CDup.Main.c1e78edb0fdb70ce", scope: null, file: !72, line: 3, type: !84, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !105)
+// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Dup", linkageName: "_CDup.Main.5011f2b0ff5f6b1a", scope: null, file: !72, line: 3, type: !84, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !105)
 // CHECK:STDOUT: !94 = !DILocalVariable(arg: 1, scope: !93, type: !6)
 // CHECK:STDOUT: !100 = !DILocation(line: 4, column: 19, scope: !93)
 // CHECK:STDOUT: !103 = !DILocation(line: 5, column: 10, scope: !93)
 // CHECK:STDOUT: !104 = !DILocation(line: 5, column: 3, scope: !93)
 // CHECK:STDOUT: !105 = !{!94}
-// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "Before", linkageName: "_CBefore.Main.562805f2a7bd0d20", scope: null, file: !72, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !116)
+// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "Before", linkageName: "_CBefore.Main.63e54e3d0d3bed64", scope: null, file: !72, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !116)
 // CHECK:STDOUT: !107 = !DILocalVariable(arg: 1, scope: !106, type: !7)
 // CHECK:STDOUT: !108 = !DILocalVariable(arg: 2, scope: !106, type: !7)
 // CHECK:STDOUT: !113 = !DILocation(line: 9, column: 10, scope: !106)
 // CHECK:STDOUT: !115 = !DILocation(line: 9, column: 3, scope: !106)
 // CHECK:STDOUT: !116 = !{!107, !108}
-// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Before", linkageName: "_CBefore.Main.27863a150671435a", scope: null, file: !72, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !127)
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Before", linkageName: "_CBefore.Main.f9a2a3c31b7830a7", scope: null, file: !72, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !127)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !7)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 2, scope: !117, type: !7)
 // CHECK:STDOUT: !124 = !DILocation(line: 9, column: 10, scope: !117)
 // CHECK:STDOUT: !126 = !DILocation(line: 9, column: 3, scope: !117)
 // CHECK:STDOUT: !127 = !{!118, !119}
-// CHECK:STDOUT: !128 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.45084ebd44270936", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !140)
+// CHECK:STDOUT: !128 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.294d2e3a8c964e10", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !140)
 // CHECK:STDOUT: !129 = !DILocalVariable(arg: 1, scope: !128, type: !7)
 // CHECK:STDOUT: !138 = !DILocation(line: 53, column: 12, scope: !128)
 // CHECK:STDOUT: !139 = !DILocation(line: 53, column: 5, scope: !128)
 // CHECK:STDOUT: !140 = !{!129}
-// CHECK:STDOUT: !141 = distinct !DISubprogram(name: "Less", linkageName: "_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.fba5a59ce16ee0bc", scope: null, file: !48, line: 96, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !167)
+// CHECK:STDOUT: !141 = distinct !DISubprogram(name: "Less", linkageName: "_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.8d5f458544c4ccd1", scope: null, file: !48, line: 96, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !167)
 // CHECK:STDOUT: !142 = !DILocalVariable(arg: 1, scope: !141, type: !7)
 // CHECK:STDOUT: !143 = !DILocalVariable(arg: 2, scope: !141, type: !7)
 // CHECK:STDOUT: !156 = !DILocation(line: 99, column: 5, scope: !141)
@@ -484,7 +484,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !164 = !DILocation(line: 102, column: 7, scope: !141)
 // CHECK:STDOUT: !166 = !DILocation(line: 104, column: 5, scope: !141)
 // CHECK:STDOUT: !167 = !{!142, !143}
-// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "Less", linkageName: "_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.9ef61ffa2d9bde3e", scope: null, file: !48, line: 96, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !194)
+// CHECK:STDOUT: !168 = distinct !DISubprogram(name: "Less", linkageName: "_CLess.84c4e1f94e47d9a2:OrderedWith.0a6185004372e9b5.Core.e03edc005afbc852", scope: null, file: !48, line: 96, type: !36, spFlags: DISPFlagDefinition, unit: !73, retainedNodes: !194)
 // CHECK:STDOUT: !169 = !DILocalVariable(arg: 1, scope: !168, type: !7)
 // CHECK:STDOUT: !170 = !DILocalVariable(arg: 2, scope: !168, type: !7)
 // CHECK:STDOUT: !183 = !DILocation(line: 99, column: 5, scope: !168)
@@ -523,12 +523,12 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret({ { i32 }, i32 }) %return, ptr %t) #0 !dbg !210 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1"(ptr %return, ptr %t), !dbg !215
+// CHECK:STDOUT:   call void @"_COp.e95eea6de6dc681a:Copy.Core.f381eeefb1039905"(ptr %return, ptr %t), !dbg !215
 // CHECK:STDOUT:   ret void, !dbg !216
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1"(ptr sret({ { i32 }, i32 }) %return, ptr %self) #0 !dbg !218 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.e95eea6de6dc681a:Copy.Core.f381eeefb1039905"(ptr sret({ { i32 }, i32 }) %return, ptr %self) #0 !dbg !218 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !228
 // CHECK:STDOUT:   %pack.elem.load = load ptr, ptr %pack.elem, align 8, !dbg !228
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !228
@@ -566,7 +566,7 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !215 = !DILocation(line: 16, column: 10, scope: !210)
 // CHECK:STDOUT: !216 = !DILocation(line: 16, column: 3, scope: !210)
 // CHECK:STDOUT: !217 = !{!211}
-// CHECK:STDOUT: !218 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.6bb2693f177927b1", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !196, retainedNodes: !230)
+// CHECK:STDOUT: !218 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e95eea6de6dc681a:Copy.Core.f381eeefb1039905", scope: null, file: !18, line: 51, type: !9, spFlags: DISPFlagDefinition, unit: !196, retainedNodes: !230)
 // CHECK:STDOUT: !219 = !DILocalVariable(arg: 1, scope: !218, type: !7)
 // CHECK:STDOUT: !228 = !DILocation(line: 53, column: 12, scope: !218)
 // CHECK:STDOUT: !229 = !DILocation(line: 53, column: 5, scope: !218)
@@ -581,19 +581,19 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !233 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Same.call = call i1 @_CSame.Main.23213ac9ec3e1105(ptr %a, ptr %b), !dbg !242
+// CHECK:STDOUT:   %Same.call = call i1 @_CSame.Main.2f989c8f9795a460(ptr %a, ptr %b), !dbg !242
 // CHECK:STDOUT:   ret i1 %Same.call, !dbg !243
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CSame.Main.23213ac9ec3e1105(ptr %a, ptr %b) #0 !dbg !245 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CSame.Main.2f989c8f9795a460(ptr %a, ptr %b) #0 !dbg !245 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.ff92ace1a5c4cc85"(ptr %a, ptr %b), !dbg !252
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.f89fd3d3ffc3eb50"(ptr %a, ptr %b), !dbg !252
 // CHECK:STDOUT:   ret i1 %EqWith.WithSelf.Equal.call, !dbg !254
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.ff92ace1a5c4cc85"(ptr %self, ptr %other) #0 !dbg !256 {
+// CHECK:STDOUT: define linkonce_odr i1 @"_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.f89fd3d3ffc3eb50"(ptr %self, ptr %other) #0 !dbg !256 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !272
 // CHECK:STDOUT:   %pack.elem.load = load i32, ptr %pack.elem, align 4, !dbg !272
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %other, i64 0, !dbg !273
@@ -648,13 +648,13 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: !242 = !DILocation(line: 9, column: 10, scope: !233)
 // CHECK:STDOUT: !243 = !DILocation(line: 9, column: 3, scope: !233)
 // CHECK:STDOUT: !244 = !{!234, !235}
-// CHECK:STDOUT: !245 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.23213ac9ec3e1105", scope: null, file: !231, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !232, retainedNodes: !255)
+// CHECK:STDOUT: !245 = distinct !DISubprogram(name: "Same", linkageName: "_CSame.Main.2f989c8f9795a460", scope: null, file: !231, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !232, retainedNodes: !255)
 // CHECK:STDOUT: !246 = !DILocalVariable(arg: 1, scope: !245, type: !7)
 // CHECK:STDOUT: !247 = !DILocalVariable(arg: 2, scope: !245, type: !7)
 // CHECK:STDOUT: !252 = !DILocation(line: 5, column: 10, scope: !245)
 // CHECK:STDOUT: !254 = !DILocation(line: 5, column: 3, scope: !245)
 // CHECK:STDOUT: !255 = !{!246, !247}
-// CHECK:STDOUT: !256 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.ff92ace1a5c4cc85", scope: null, file: !48, line: 77, type: !36, spFlags: DISPFlagDefinition, unit: !232, retainedNodes: !278)
+// CHECK:STDOUT: !256 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual.af8a1027b83188e7:EqWith.cca879c835229430.Core.f89fd3d3ffc3eb50", scope: null, file: !48, line: 77, type: !36, spFlags: DISPFlagDefinition, unit: !232, retainedNodes: !278)
 // CHECK:STDOUT: !257 = !DILocalVariable(arg: 1, scope: !256, type: !7)
 // CHECK:STDOUT: !258 = !DILocalVariable(arg: 2, scope: !256, type: !7)
 // CHECK:STDOUT: !271 = !DILocation(line: 80, column: 5, scope: !256)

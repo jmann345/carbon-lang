@@ -90,15 +90,15 @@ let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 // CHECK:STDOUT:   %addr.62b: %ptr.dc0 = addr_of imports.%var.var.46c [concrete]
 // CHECK:STDOUT:   %pwa.patt: %pattern_type.1fa = value_binding_pattern pwa [concrete]
 // CHECK:STDOUT:   %Wrap: type = class_type @Wrap [concrete]
-// CHECK:STDOUT:   %var.type.30e: type = cpp_type_template_type r#var [concrete]
-// CHECK:STDOUT:   %var.template.28b: %var.type.30e = struct_value () [concrete]
-// CHECK:STDOUT:   %var.patt.4ff: %pattern_type.3fa = ref_binding_pattern r#var [concrete]
-// CHECK:STDOUT:   %var.var_patt.c1f: %pattern_type.3fa = var_pattern %var.patt.4ff [concrete]
-// CHECK:STDOUT:   %addr.c42: %ptr.25f = addr_of imports.%var.var.515 [concrete]
+// CHECK:STDOUT:   %var.type.43f: type = cpp_type_template_type r#var [concrete]
+// CHECK:STDOUT:   %var.template.6a2: %var.type.43f = struct_value () [concrete]
+// CHECK:STDOUT:   %var.patt.a9f: %pattern_type.3fa = ref_binding_pattern r#var [concrete]
+// CHECK:STDOUT:   %var.var_patt.ce6: %pattern_type.3fa = var_pattern %var.patt.a9f [concrete]
+// CHECK:STDOUT:   %addr.71b: %ptr.25f = addr_of imports.%var.var.f83 [concrete]
 // CHECK:STDOUT:   %pwb.patt: %pattern_type.733 = value_binding_pattern pwb [concrete]
-// CHECK:STDOUT:   %var.patt.96f: %pattern_type.65a = ref_binding_pattern r#var [concrete]
-// CHECK:STDOUT:   %var.var_patt.891: %pattern_type.65a = var_pattern %var.patt.96f [concrete]
-// CHECK:STDOUT:   %addr.cd4: %ptr.dc0 = addr_of imports.%var.var.302 [concrete]
+// CHECK:STDOUT:   %var.patt.a08: %pattern_type.65a = ref_binding_pattern r#var [concrete]
+// CHECK:STDOUT:   %var.var_patt.46d: %pattern_type.65a = var_pattern %var.patt.a08 [concrete]
+// CHECK:STDOUT:   %addr.059: %ptr.dc0 = addr_of imports.%var.var.79f [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -119,13 +119,13 @@ let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 // CHECK:STDOUT:   %var.var_patt.72d: %pattern_type.65a = var_pattern %var.patt.de6 [concrete = constants.%var.var_patt.72d]
 // CHECK:STDOUT:   %var.var.46c: ref %B = var_storage %var.var_patt.72d [concrete]
 // CHECK:STDOUT:   %Wrap.decl: type = class_decl @Wrap [concrete = constants.%Wrap] {} {}
-// CHECK:STDOUT:   %var.template.28b: %var.type.30e = struct_value () [concrete = constants.%var.template.28b]
-// CHECK:STDOUT:   %var.patt.4ff: %pattern_type.3fa = ref_binding_pattern r#var [concrete = constants.%var.patt.4ff]
-// CHECK:STDOUT:   %var.var_patt.c1f: %pattern_type.3fa = var_pattern %var.patt.4ff [concrete = constants.%var.var_patt.c1f]
-// CHECK:STDOUT:   %var.var.515: ref %A = var_storage %var.var_patt.c1f [concrete]
-// CHECK:STDOUT:   %var.patt.96f: %pattern_type.65a = ref_binding_pattern r#var [concrete = constants.%var.patt.96f]
-// CHECK:STDOUT:   %var.var_patt.891: %pattern_type.65a = var_pattern %var.patt.96f [concrete = constants.%var.var_patt.891]
-// CHECK:STDOUT:   %var.var.302: ref %B = var_storage %var.var_patt.891 [concrete]
+// CHECK:STDOUT:   %var.template.6a2: %var.type.43f = struct_value () [concrete = constants.%var.template.6a2]
+// CHECK:STDOUT:   %var.patt.a9f: %pattern_type.3fa = ref_binding_pattern r#var [concrete = constants.%var.patt.a9f]
+// CHECK:STDOUT:   %var.var_patt.ce6: %pattern_type.3fa = var_pattern %var.patt.a9f [concrete = constants.%var.var_patt.ce6]
+// CHECK:STDOUT:   %var.var.f83: ref %A = var_storage %var.var_patt.ce6 [concrete]
+// CHECK:STDOUT:   %var.patt.a08: %pattern_type.65a = ref_binding_pattern r#var [concrete = constants.%var.patt.a08]
+// CHECK:STDOUT:   %var.var_patt.46d: %pattern_type.65a = var_pattern %var.patt.a08 [concrete = constants.%var.var_patt.46d]
+// CHECK:STDOUT:   %var.var.79f: ref %B = var_storage %var.var_patt.46d [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -181,16 +181,16 @@ let pwa: Cpp.A* = &Cpp.Wrap.r#var(Cpp.A);
 // CHECK:STDOUT:   %addr.loc8: %ptr.dc0 = addr_of imports.%var.var.46c [concrete = constants.%addr.62b]
 // CHECK:STDOUT:   %Cpp.ref.loc9_20: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Wrap.ref.loc9: type = name_ref Wrap, imports.%Wrap.decl [concrete = constants.%Wrap]
-// CHECK:STDOUT:   %var.ref.loc9: %var.type.30e = name_ref r#var, imports.%var.template.28b [concrete = constants.%var.template.28b]
+// CHECK:STDOUT:   %var.ref.loc9: %var.type.43f = name_ref r#var, imports.%var.template.6a2 [concrete = constants.%var.template.6a2]
 // CHECK:STDOUT:   %Cpp.ref.loc9_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %A.ref.loc9: type = name_ref A, imports.%A.decl [concrete = constants.%A]
-// CHECK:STDOUT:   %addr.loc9: %ptr.25f = addr_of imports.%var.var.515 [concrete = constants.%addr.c42]
+// CHECK:STDOUT:   %addr.loc9: %ptr.25f = addr_of imports.%var.var.f83 [concrete = constants.%addr.71b]
 // CHECK:STDOUT:   %Cpp.ref.loc10_20: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Wrap.ref.loc10: type = name_ref Wrap, imports.%Wrap.decl [concrete = constants.%Wrap]
-// CHECK:STDOUT:   %var.ref.loc10: %var.type.30e = name_ref r#var, imports.%var.template.28b [concrete = constants.%var.template.28b]
+// CHECK:STDOUT:   %var.ref.loc10: %var.type.43f = name_ref r#var, imports.%var.template.6a2 [concrete = constants.%var.template.6a2]
 // CHECK:STDOUT:   %Cpp.ref.loc10_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %B.ref.loc10: type = name_ref B, imports.%B.decl [concrete = constants.%B]
-// CHECK:STDOUT:   %addr.loc10: %ptr.dc0 = addr_of imports.%var.var.302 [concrete = constants.%addr.cd4]
+// CHECK:STDOUT:   %addr.loc10: %ptr.dc0 = addr_of imports.%var.var.79f [concrete = constants.%addr.059]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

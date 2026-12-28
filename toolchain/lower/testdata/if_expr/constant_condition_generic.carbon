@@ -134,7 +134,7 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallTemplate.Main() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Test.call = call i1 @_CTest.Main.c1e78edb0fdb70ce(i32 1), !dbg !35
+// CHECK:STDOUT:   %Test.call = call i1 @_CTest.Main.5011f2b0ff5f6b1a(i32 1), !dbg !35
 // CHECK:STDOUT:   br i1 %Test.call, label %and.rhs, label %and.result, !dbg !35
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.rhs:                                          ; preds = %entry
@@ -148,12 +148,12 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CTest.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !40 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CTest.Main.5011f2b0ff5f6b1a(i32 %x) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   br i1 true, label %and.rhs, label %and.result, !dbg !45
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.rhs:                                          ; preds = %entry
-// CHECK:STDOUT:   %One.call = call i32 @_COne.Main.c1e78edb0fdb70ce(i32 %x), !dbg !47
+// CHECK:STDOUT:   %One.call = call i32 @_COne.Main.5011f2b0ff5f6b1a(i32 %x), !dbg !47
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call = icmp eq i32 %One.call, 1, !dbg !47
 // CHECK:STDOUT:   br label %and.result, !dbg !45
 // CHECK:STDOUT:
@@ -186,7 +186,7 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_COne.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !58 {
+// CHECK:STDOUT: define linkonce_odr i32 @_COne.Main.5011f2b0ff5f6b1a(i32 %x) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 1, !dbg !63
 // CHECK:STDOUT: }
@@ -212,7 +212,7 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: !37 = !DISubroutineType(types: !36)
 // CHECK:STDOUT: !38 = !DILocation(line: 13, column: 55, scope: !32)
 // CHECK:STDOUT: !39 = !DILocation(line: 13, column: 29, scope: !32)
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main.c1e78edb0fdb70ce", scope: null, file: !27, line: 5, type: !37, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !51)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main.5011f2b0ff5f6b1a", scope: null, file: !27, line: 5, type: !37, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !51)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !6)
 // CHECK:STDOUT: !45 = !DILocation(line: 6, column: 10, scope: !40)
 // CHECK:STDOUT: !47 = !DILocation(line: 6, column: 19, scope: !40)
@@ -224,7 +224,7 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: !55 = !DILocation(line: 10, column: 13, scope: !52)
 // CHECK:STDOUT: !56 = !DILocation(line: 10, column: 10, scope: !52)
 // CHECK:STDOUT: !57 = !DILocation(line: 10, column: 3, scope: !52)
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "One", linkageName: "_COne.Main.c1e78edb0fdb70ce", scope: null, file: !27, line: 3, type: !49, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !64)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "One", linkageName: "_COne.Main.5011f2b0ff5f6b1a", scope: null, file: !27, line: 3, type: !49, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !64)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !6)
 // CHECK:STDOUT: !63 = !DILocation(line: 3, column: 44, scope: !58)
 // CHECK:STDOUT: !64 = !{!59}

@@ -47,10 +47,10 @@ fn Use() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %b.var = alloca { i64, i32 }, align 8, !dbg !13
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !13
-// CHECK:STDOUT:   call void @_CMake.Box.Main.e35051056dd95430(ptr %b.var, i32 1, i64 0), !dbg !14
-// CHECK:STDOUT:   call void @"_CAdd:overload0.Box.Main.e35051056dd95430"(ptr %b.var, i32 1), !dbg !19
-// CHECK:STDOUT:   call void @"_CAdd:overload1.Box.Main.e35051056dd95430"(ptr %b.var, i1 true), !dbg !22
-// CHECK:STDOUT:   %Box.Get.call = call i32 @_CGet.Box.Main.e35051056dd95430(ptr %b.var), !dbg !25
+// CHECK:STDOUT:   call void @_CMake.Box.Main.5c171ba921ab964e(ptr %b.var, i32 1, i64 0), !dbg !14
+// CHECK:STDOUT:   call void @"_CAdd:overload0.Box.Main.5c171ba921ab964e"(ptr %b.var, i32 1), !dbg !19
+// CHECK:STDOUT:   call void @"_CAdd:overload1.Box.Main.5c171ba921ab964e"(ptr %b.var, i1 true), !dbg !22
+// CHECK:STDOUT:   %Box.Get.call = call i32 @_CGet.Box.Main.5c171ba921ab964e(ptr %b.var), !dbg !25
 // CHECK:STDOUT:   ret i32 %Box.Get.call, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -58,7 +58,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.e35051056dd95430(ptr sret({ i64, i32 }) %return, i32 %x, i64 %t) #0 !dbg !29 {
+// CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.5c171ba921ab964e(ptr sret({ i64, i32 }) %return, i32 %x, i64 %t) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_65.2.tag = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !38
 // CHECK:STDOUT:   store i64 %t, ptr %.loc7_65.2.tag, align 8, !dbg !38
@@ -68,7 +68,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload0.Box.Main.e35051056dd95430"(ptr %self, i32 %n) #0 !dbg !41 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload0.Box.Main.5c171ba921ab964e"(ptr %self, i32 %n) #0 !dbg !41 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8_43.total = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !46
 // CHECK:STDOUT:   %.loc8_56.1.total = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !47
@@ -79,7 +79,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload1.Box.Main.e35051056dd95430"(ptr %self, i1 %b) #0 !dbg !51 {
+// CHECK:STDOUT: define linkonce_odr void @"_CAdd:overload1.Box.Main.5c171ba921ab964e"(ptr %self, i1 %b) #0 !dbg !51 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   br i1 %b, label %if.then, label %if.else, !dbg !57
 // CHECK:STDOUT:
@@ -96,7 +96,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CGet.Box.Main.e35051056dd95430(ptr %self) #0 !dbg !63 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CGet.Box.Main.5c171ba921ab964e(ptr %self) #0 !dbg !63 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_36.1.total = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !68
 // CHECK:STDOUT:   %.loc10_36.2 = load i32, ptr %.loc10_36.1.total, align 4, !dbg !68
@@ -133,20 +133,20 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !26 = !{!6, !15}
 // CHECK:STDOUT: !27 = !DISubroutineType(types: !26)
 // CHECK:STDOUT: !28 = !DILocation(line: 17, column: 3, scope: !10)
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Box.Main.e35051056dd95430", scope: null, file: !4, line: 7, type: !17, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !40)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Box.Main.5c171ba921ab964e", scope: null, file: !4, line: 7, type: !17, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !40)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !6)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 2, scope: !29, type: !7)
 // CHECK:STDOUT: !38 = !DILocation(line: 7, column: 44, scope: !29)
 // CHECK:STDOUT: !39 = !DILocation(line: 7, column: 37, scope: !29)
 // CHECK:STDOUT: !40 = !{!30, !31}
-// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload0.Box.Main.e35051056dd95430", scope: null, file: !4, line: 8, type: !21, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !41 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload0.Box.Main.5c171ba921ab964e", scope: null, file: !4, line: 8, type: !21, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 1, scope: !41, type: !15)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 2, scope: !41, type: !6)
 // CHECK:STDOUT: !46 = !DILocation(line: 8, column: 39, scope: !41)
 // CHECK:STDOUT: !47 = !DILocation(line: 8, column: 52, scope: !41)
 // CHECK:STDOUT: !49 = !DILocation(line: 8, column: 3, scope: !41)
 // CHECK:STDOUT: !50 = !{!42, !43}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload1.Box.Main.e35051056dd95430", scope: null, file: !4, line: 9, type: !24, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !62)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload1.Box.Main.5c171ba921ab964e", scope: null, file: !4, line: 9, type: !24, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !62)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !15)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 2, scope: !51, type: !15)
 // CHECK:STDOUT: !57 = !DILocation(line: 9, column: 43, scope: !51)
@@ -155,7 +155,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !60 = !DILocation(line: 9, column: 40, scope: !51)
 // CHECK:STDOUT: !61 = !DILocation(line: 9, column: 3, scope: !51)
 // CHECK:STDOUT: !62 = !{!52, !53}
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Box.Main.e35051056dd95430", scope: null, file: !4, line: 10, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Box.Main.5c171ba921ab964e", scope: null, file: !4, line: 10, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !15)
 // CHECK:STDOUT: !68 = !DILocation(line: 10, column: 32, scope: !63)
 // CHECK:STDOUT: !69 = !DILocation(line: 10, column: 25, scope: !63)

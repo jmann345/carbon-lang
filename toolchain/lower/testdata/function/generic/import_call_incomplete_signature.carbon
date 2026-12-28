@@ -103,13 +103,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !25 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CTake.Main.d371a96090df5675(), !dbg !28
+// CHECK:STDOUT:   call void @_CTake.Main.7b8e556277dd0ed7(), !dbg !28
 // CHECK:STDOUT:   %CallMake.call = call i32 @_CCallMake.Main.55456748a8a2eb70(i32 1), !dbg !29
 // CHECK:STDOUT:   ret i32 %CallMake.call, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CTake.Main.d371a96090df5675() #0 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @_CTake.Main.7b8e556277dd0ed7() #0 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
@@ -161,7 +161,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !30 = !{!6, !6}
 // CHECK:STDOUT: !31 = !DISubroutineType(types: !30)
 // CHECK:STDOUT: !32 = !DILocation(line: 12, column: 3, scope: !25)
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Take", linkageName: "_CTake.Main.d371a96090df5675", scope: null, file: !19, line: 6, type: !24, spFlags: DISPFlagDefinition, unit: !20)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Take", linkageName: "_CTake.Main.7b8e556277dd0ed7", scope: null, file: !19, line: 6, type: !24, spFlags: DISPFlagDefinition, unit: !20)
 // CHECK:STDOUT: !35 = !DILocation(line: 6, column: 1, scope: !33)
 // CHECK:STDOUT: !36 = distinct !DISubprogram(name: "CallMake", linkageName: "_CCallMake.Main.55456748a8a2eb70", scope: null, file: !4, line: 13, type: !31, spFlags: DISPFlagDefinition, unit: !20, retainedNodes: !50)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !6)

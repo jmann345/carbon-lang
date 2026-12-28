@@ -264,12 +264,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
 // CHECK:STDOUT:   %I.type.188: type = facet_type <@I, @I(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.81f: %I.type.188 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.cf3: %I.type.188 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %J.type.23c: type = generic_interface_type @J [concrete]
 // CHECK:STDOUT:   %J.generic: %J.type.23c = struct_value () [concrete]
 // CHECK:STDOUT:   %J.type.1e9: type = facet_type <@J, @J(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.149: %J.type.1e9 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.149 [symbolic]
+// CHECK:STDOUT:   %Self.31f: %J.type.1e9 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.31f [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -303,10 +303,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc3_14.1)> [symbolic = %I.type (constants.%I.type.188)]
-// CHECK:STDOUT:   %Self.loc3_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:   %Self.loc3_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc3_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:     %Self.loc3_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -323,10 +323,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T.loc4_14.1)> [symbolic = %J.type (constants.%J.type.1e9)]
-// CHECK:STDOUT:   %Self.loc4_22.2: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc4_22.2 (constants.%Self.149)]
+// CHECK:STDOUT:   %Self.loc4_22.2: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc4_22.2 (constants.%Self.31f)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc4_22.1: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc4_22.2 (constants.%Self.149)]
+// CHECK:STDOUT:     %Self.loc4_22.1: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc4_22.2 (constants.%Self.31f)]
 // CHECK:STDOUT:     %J.WithSelf.decl = interface_with_self_decl @J [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -339,7 +339,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc5 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:       %I.type.loc5_27.1: type = facet_type <@I, @I(constants.%T)> [symbolic = %I.type.loc5_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc5: type = specific_constant @J.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc5_27.1, @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.149) [symbolic = %I.type (constants.%I.type.188)]
+// CHECK:STDOUT:     %.loc5: type = specific_constant @J.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc5_27.1, @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.31f) [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc4_22.1
@@ -360,7 +360,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(@J.%T.loc4_14.2: type, @J.%Self.loc4_22.1: @J.%J.type (%J.type.1e9)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.1e9)]
-// CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.149)]
+// CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.31f)]
 // CHECK:STDOUT:   %Self.as_type.loc5_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc5_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %I.type.loc5_27.2: type = facet_type <@I, @I(%T)> [symbolic = %I.type.loc5_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT: }
@@ -371,10 +371,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
-// CHECK:STDOUT:   %Self.loc3_22.2 => constants.%Self.81f
+// CHECK:STDOUT:   %Self.loc3_22.2 => constants.%Self.cf3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.81f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.cf3) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -383,12 +383,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T.loc4_14.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.149) {}
+// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.31f) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.149) {
+// CHECK:STDOUT: specific @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.31f) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %J.type => constants.%J.type.1e9
-// CHECK:STDOUT:   %Self => constants.%Self.149
+// CHECK:STDOUT:   %Self => constants.%Self.31f
 // CHECK:STDOUT:   %Self.as_type.loc5_18.2 => constants.%Self.as_type
 // CHECK:STDOUT:   %I.type.loc5_27.2 => constants.%I.type.188
 // CHECK:STDOUT: }
@@ -429,14 +429,14 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.I: %I.type.335 = import_ref Main//basic_import_generic_interface, I, loaded [concrete = constants.%I.generic]
 // CHECK:STDOUT:   %Main.J: %J.type.23c = import_ref Main//basic_import_generic_interface, J, loaded [concrete = constants.%J.generic]
-// CHECK:STDOUT:   %Main.import_ref.547 = import_ref Main//basic_import_generic_interface, loc3_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.49c = import_ref Main//basic_import_generic_interface, loc3_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//basic_import_generic_interface, loc3_14, loaded [symbolic = @I.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.c57 = import_ref Main//basic_import_generic_interface, loc5_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.c62: type = import_ref Main//basic_import_generic_interface, loc5_18, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.e17 = import_ref Main//basic_import_generic_interface, loc5_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.ed4: type = import_ref Main//basic_import_generic_interface, loc5_18, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.e6d: type = import_ref Main//basic_import_generic_interface, loc5_27, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//basic_import_generic_interface, loc4_14, loaded [symbolic = @J.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.2f0311.2: @J.%J.type (%J.type.1e9) = import_ref Main//basic_import_generic_interface, loc4_22, loaded [symbolic = @J.%Self (constants.%Self.44e)]
-// CHECK:STDOUT:   %Main.import_ref.4a9 = import_ref Main//basic_import_generic_interface, loc4_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.c4d54b.2: @J.%J.type (%J.type.1e9) = import_ref Main//basic_import_generic_interface, loc4_22, loaded [symbolic = @J.%Self (constants.%Self.44e)]
+// CHECK:STDOUT:   %Main.import_ref.1fd = import_ref Main//basic_import_generic_interface, loc4_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.5: type = import_ref Main//basic_import_generic_interface, loc4_14, loaded [symbolic = @J.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -477,7 +477,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.547
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.49c
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -494,18 +494,18 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.4a9
-// CHECK:STDOUT:     extend imports.%Main.import_ref.c57
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.1fd
+// CHECK:STDOUT:     extend imports.%Main.import_ref.e17
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @J.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.c62 impls imports.%Main.import_ref.e6d
+// CHECK:STDOUT:       require imports.%Main.import_ref.ed4 impls imports.%Main.import_ref.e6d
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.4: type, imports.%Main.import_ref.2f0311.2: @J.%J.type (%J.type.1e9)) [from "basic_import_generic_interface.carbon"] {
+// CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.4: type, imports.%Main.import_ref.c4d54b.2: @J.%J.type (%J.type.1e9)) [from "basic_import_generic_interface.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.1e9)]
 // CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.44e)]
@@ -633,12 +633,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
 // CHECK:STDOUT:   %I.type.188: type = facet_type <@I, @I(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.81f: %I.type.188 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.cf3: %I.type.188 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %J.type.28e: type = generic_named_constaint_type @J [concrete]
 // CHECK:STDOUT:   %empty_struct: %J.type.28e = struct_value () [concrete]
 // CHECK:STDOUT:   %J.type.0a2: type = facet_type <@J, @J(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.c0c: %J.type.0a2 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.c0c [symbolic]
+// CHECK:STDOUT:   %Self.71c: %J.type.0a2 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.71c [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -672,10 +672,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc3_14.1)> [symbolic = %I.type (constants.%I.type.188)]
-// CHECK:STDOUT:   %Self.loc3_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:   %Self.loc3_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc3_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:     %Self.loc3_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -692,10 +692,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T.loc4_15.1)> [symbolic = %J.type (constants.%J.type.0a2)]
-// CHECK:STDOUT:   %Self.loc4_23.2: @J.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self.loc4_23.2 (constants.%Self.c0c)]
+// CHECK:STDOUT:   %Self.loc4_23.2: @J.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self.loc4_23.2 (constants.%Self.71c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc4_23.1: @J.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self.loc4_23.2 (constants.%Self.c0c)]
+// CHECK:STDOUT:     %Self.loc4_23.1: @J.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self.loc4_23.2 (constants.%Self.71c)]
 // CHECK:STDOUT:     %J.WithSelf.decl = constraint_with_self_decl @J [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -708,7 +708,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc5 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:       %I.type.loc5_27.1: type = facet_type <@I, @I(constants.%T)> [symbolic = %I.type.loc5_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc5: type = specific_constant @J.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc5_27.1, @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.c0c) [symbolic = %I.type (constants.%I.type.188)]
+// CHECK:STDOUT:     %.loc5: type = specific_constant @J.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc5_27.1, @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.71c) [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc4_23.1
@@ -728,7 +728,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(@J.%T.loc4_15.2: type, @J.%Self.loc4_23.1: @J.%J.type (%J.type.0a2)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.0a2)]
-// CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.c0c)]
+// CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.71c)]
 // CHECK:STDOUT:   %Self.as_type.loc5_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc5_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %I.type.loc5_27.2: type = facet_type <@I, @I(%T)> [symbolic = %I.type.loc5_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT: }
@@ -739,10 +739,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
-// CHECK:STDOUT:   %Self.loc3_22.2 => constants.%Self.81f
+// CHECK:STDOUT:   %Self.loc3_22.2 => constants.%Self.cf3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.81f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.cf3) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -751,12 +751,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T.loc4_15.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.c0c) {}
+// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.71c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.c0c) {
+// CHECK:STDOUT: specific @J.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.71c) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %J.type => constants.%J.type.0a2
-// CHECK:STDOUT:   %Self => constants.%Self.c0c
+// CHECK:STDOUT:   %Self => constants.%Self.71c
 // CHECK:STDOUT:   %Self.as_type.loc5_18.2 => constants.%Self.as_type
 // CHECK:STDOUT:   %I.type.loc5_27.2 => constants.%I.type.188
 // CHECK:STDOUT: }
@@ -796,14 +796,14 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.I = import_ref Main//basic_import_generic_constraint, I, unloaded
 // CHECK:STDOUT:   %Main.J: %J.type.28e = import_ref Main//basic_import_generic_constraint, J, loaded [concrete = constants.%empty_struct.f37]
-// CHECK:STDOUT:   %Main.import_ref.9a2 = import_ref Main//basic_import_generic_constraint, loc5_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.547 = import_ref Main//basic_import_generic_constraint, loc3_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.7fe = import_ref Main//basic_import_generic_constraint, loc5_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.49c = import_ref Main//basic_import_generic_constraint, loc3_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//basic_import_generic_constraint, loc3_14, loaded [symbolic = @I.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.e8b: type = import_ref Main//basic_import_generic_constraint, loc5_18, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.c25: type = import_ref Main//basic_import_generic_constraint, loc5_18, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.e6d: type = import_ref Main//basic_import_generic_constraint, loc5_27, loaded [symbolic = @J.WithSelf.Self.as_type.impls.I.type.require.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//basic_import_generic_constraint, loc4_15, loaded [symbolic = @J.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.21996f.2: @J.%J.type (%J.type.0a2) = import_ref Main//basic_import_generic_constraint, loc4_23, loaded [symbolic = @J.%Self (constants.%Self.a10)]
-// CHECK:STDOUT:   %Main.import_ref.e44 = import_ref Main//basic_import_generic_constraint, loc4_23, unloaded
+// CHECK:STDOUT:   %Main.import_ref.74778e.2: @J.%J.type (%J.type.0a2) = import_ref Main//basic_import_generic_constraint, loc4_23, loaded [symbolic = @J.%Self (constants.%Self.a10)]
+// CHECK:STDOUT:   %Main.import_ref.596 = import_ref Main//basic_import_generic_constraint, loc4_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.5: type = import_ref Main//basic_import_generic_constraint, loc4_15, loaded [symbolic = @J.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -836,7 +836,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.547
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.49c
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -853,17 +853,17 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.e44
-// CHECK:STDOUT:     extend imports.%Main.import_ref.9a2
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.596
+// CHECK:STDOUT:     extend imports.%Main.import_ref.7fe
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @J.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.e8b impls imports.%Main.import_ref.e6d
+// CHECK:STDOUT:       require imports.%Main.import_ref.c25 impls imports.%Main.import_ref.e6d
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.4: type, imports.%Main.import_ref.21996f.2: @J.%J.type (%J.type.0a2)) [from "basic_import_generic_constraint.carbon"] {
+// CHECK:STDOUT: generic require @J.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.4: type, imports.%Main.import_ref.74778e.2: @J.%J.type (%J.type.0a2)) [from "basic_import_generic_constraint.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.0a2)]
 // CHECK:STDOUT:   %Self: @J.WithSelf.Self.as_type.impls.I.type.require.%J.type (%J.type.0a2) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.a10)]
@@ -996,7 +996,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
 // CHECK:STDOUT:   %I.type.188: type = facet_type <@I, @I(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.81f: %I.type.188 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.cf3: %I.type.188 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %.855: <witness> = impl_self_witness %C, @I, @I(%T) [symbolic]
 // CHECK:STDOUT:   %I.impl_witness.072: <witness> = impl_witness @C.as.I.impl.bef.%I.impl_witness_table, @C.as.I.impl.bef(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete.00e: <witness> = require_complete_type %I.type.188 [symbolic]
@@ -1005,14 +1005,14 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type.6e4: type = facet_type <@I, @I(%ptr)> [symbolic]
 // CHECK:STDOUT:   %.f39: <witness> = impl_self_witness %C, @I, @I(%ptr) [symbolic]
 // CHECK:STDOUT:   %I.impl_witness.d75: <witness> = impl_witness @C.as.I.impl.02b.%I.impl_witness_table, @C.as.I.impl.02b(%T) [symbolic]
-// CHECK:STDOUT:   %Self.3ad: %I.type.6e4 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.a03: %I.type.6e4 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %require_complete.7dd: <witness> = require_complete_type %I.type.6e4 [symbolic]
 // CHECK:STDOUT:   %I.facet.4a7: %I.type.6e4 = facet_value %C, (%I.impl_witness.d75) [symbolic]
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
 // CHECK:STDOUT:   %N.type.7fa: type = facet_type <@N, @N(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.e30: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.e30 [symbolic]
+// CHECK:STDOUT:   %Self.82c: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.82c [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1091,10 +1091,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc5_14.1)> [symbolic = %I.type (constants.%I.type.188)]
-// CHECK:STDOUT:   %Self.loc5_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:   %Self.loc5_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc5_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:     %Self.loc5_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -1111,10 +1111,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T.loc14_15.1)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self.loc14_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc14_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self.loc14_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc14_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc14_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc14_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:     %Self.loc14_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc14_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:     %N.WithSelf.decl = constraint_with_self_decl @N [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -1127,7 +1127,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc15 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:       %I.type.loc15_27.1: type = facet_type <@I, @I(constants.%T)> [symbolic = %I.type.loc15_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc15: type = specific_constant @N.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc15_27.1, @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.e30) [symbolic = %I.type (constants.%I.type.188)]
+// CHECK:STDOUT:     %.loc15: type = specific_constant @N.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc15_27.1, @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.82c) [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc14_23.1
@@ -1147,7 +1147,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(@N.%T.loc14_15.2: type, @N.%Self.loc14_23.1: @N.%N.type (%N.type.7fa)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.82c)]
 // CHECK:STDOUT:   %Self.as_type.loc15_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc15_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %I.type.loc15_27.2: type = facet_type <@I, @I(%T)> [symbolic = %I.type.loc15_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT: }
@@ -1207,10 +1207,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
-// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.81f
+// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.cf3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.81f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.cf3) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1232,7 +1232,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.6e4
-// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.3ad
+// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.a03
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @C.as.I.impl.02b(constants.%T) {
@@ -1244,7 +1244,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.impl_witness.loc12_34.2 => constants.%I.impl_witness.d75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%ptr, constants.%Self.81f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%ptr, constants.%Self.cf3) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1257,12 +1257,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T.loc14_15.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.e30) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.82c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.e30) {
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.82c) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %N.type => constants.%N.type.7fa
-// CHECK:STDOUT:   %Self => constants.%Self.e30
+// CHECK:STDOUT:   %Self => constants.%Self.82c
 // CHECK:STDOUT:   %Self.as_type.loc15_18.2 => constants.%Self.as_type
 // CHECK:STDOUT:   %I.type.loc15_27.2 => constants.%I.type.188
 // CHECK:STDOUT: }
@@ -1282,13 +1282,13 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.855: <witness> = impl_self_witness %C, @I, @I(%T) [symbolic]
-// CHECK:STDOUT:   %I.impl_witness.1df: <witness> = impl_witness imports.%I.impl_witness_table.27f, @C.as.I.impl.e1d(%T) [symbolic]
+// CHECK:STDOUT:   %I.impl_witness.072: <witness> = impl_witness imports.%I.impl_witness_table.913, @C.as.I.impl.bef541.1(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete.00e: <witness> = require_complete_type %I.type.188 [symbolic]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %.f39: <witness> = impl_self_witness %C, @I, @I(%ptr) [symbolic]
 // CHECK:STDOUT:   %I.type.6e4: type = facet_type <@I, @I(%ptr)> [symbolic]
 // CHECK:STDOUT:   %Self.117: %I.type.6e4 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %I.impl_witness.1bf: <witness> = impl_witness imports.%I.impl_witness_table.bea, @C.as.I.impl.ba0(%T) [symbolic]
+// CHECK:STDOUT:   %I.impl_witness.d75: <witness> = impl_witness imports.%I.impl_witness_table.009, @C.as.I.impl.02b65a.1(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete.7dd: <witness> = require_complete_type %I.type.6e4 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
@@ -1309,28 +1309,28 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//import_generic, C, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.I: %I.type.335 = import_ref Main//import_generic, I, loaded [concrete = constants.%I.generic]
 // CHECK:STDOUT:   %Main.N: %N.type.b76 = import_ref Main//import_generic, N, loaded [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %Main.import_ref.547 = import_ref Main//import_generic, loc5_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.49c = import_ref Main//import_generic, loc5_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//import_generic, loc5_14, loaded [symbolic = @I.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.ec7 = import_ref Main//import_generic, loc8_32, unloaded
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//import_generic, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//import_generic, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %I.impl_witness_table.27f = impl_witness_table (), @C.as.I.impl.e1d [concrete]
+// CHECK:STDOUT:   %I.impl_witness_table.913 = impl_witness_table (), @C.as.I.impl.bef541.1 [concrete]
 // CHECK:STDOUT:   %Main.import_ref.335f1c.1: type = import_ref Main//import_generic, loc8_23, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic, loc8_31, loaded [symbolic = @C.as.I.impl.e1d.%I.type (constants.%I.type.188)]
+// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic, loc8_31, loaded [symbolic = @C.as.I.impl.bef541.1.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.804 = import_ref Main//import_generic, loc8_31, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic, loc8_15, loaded [symbolic = @C.as.I.impl.e1d.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic, loc8_15, loaded [symbolic = @C.as.I.impl.bef541.1.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.6a0 = import_ref Main//import_generic, loc12_34, unloaded
-// CHECK:STDOUT:   %I.impl_witness_table.bea = impl_witness_table (), @C.as.I.impl.ba0 [concrete]
+// CHECK:STDOUT:   %I.impl_witness_table.009 = impl_witness_table (), @C.as.I.impl.02b65a.1 [concrete]
 // CHECK:STDOUT:   %Main.import_ref.335f1c.2: type = import_ref Main//import_generic, loc12_23, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.import_ref.452: type = import_ref Main//import_generic, loc12_32, loaded [symbolic = @C.as.I.impl.ba0.%I.type (constants.%I.type.6e4)]
+// CHECK:STDOUT:   %Main.import_ref.452: type = import_ref Main//import_generic, loc12_32, loaded [symbolic = @C.as.I.impl.02b65a.1.%I.type (constants.%I.type.6e4)]
 // CHECK:STDOUT:   %Main.import_ref.4e1 = import_ref Main//import_generic, loc12_32, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//import_generic, loc12_15, loaded [symbolic = @C.as.I.impl.ba0.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.d31 = import_ref Main//import_generic, loc15_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a2e: type = import_ref Main//import_generic, loc15_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//import_generic, loc12_15, loaded [symbolic = @C.as.I.impl.02b65a.1.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.a70 = import_ref Main//import_generic, loc15_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.fbd: type = import_ref Main//import_generic, loc15_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.e6d400.2: type = import_ref Main//import_generic, loc15_27, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.6: type = import_ref Main//import_generic, loc14_15, loaded [symbolic = @N.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic, loc14_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
-// CHECK:STDOUT:   %Main.import_ref.8e5 = import_ref Main//import_generic, loc14_23, unloaded
+// CHECK:STDOUT:   %Main.import_ref.589592.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic, loc14_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
+// CHECK:STDOUT:   %Main.import_ref.19b = import_ref Main//import_generic, loc14_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.7: type = import_ref Main//import_generic, loc14_15, loaded [symbolic = @N.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1342,7 +1342,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import.loc2_30.1 = import <none>
 // CHECK:STDOUT:   %default.import.loc2_30.2 = import <none>
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.bef541.1 [concrete] {
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.bef541.2 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc10_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
@@ -1355,8 +1355,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc10_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc10_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc10: <witness> = impl_self_witness @C.as.I.impl.bef541.1.%C.ref, @I, @I(constants.%T) [symbolic = @C.as.I.impl.bef541.1.%.loc10_32 (constants.%.855)]
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.bef541.2 [concrete] {
+// CHECK:STDOUT:   %.loc10: <witness> = impl_self_witness @C.as.I.impl.bef541.2.%C.ref, @I, @I(constants.%T) [symbolic = @C.as.I.impl.bef541.2.%.loc10_32 (constants.%.855)]
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.bef541.3 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc18_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
@@ -1369,8 +1369,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc18_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc18_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @C.as.I.impl.bef541.2.%C.ref, @I, @I(constants.%T) [symbolic = @C.as.I.impl.bef541.2.%.loc18_33 (constants.%.855)]
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.02b65a.1 [concrete] {
+// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @C.as.I.impl.bef541.3.%C.ref, @I, @I(constants.%T) [symbolic = @C.as.I.impl.bef541.3.%.loc18_33 (constants.%.855)]
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.02b65a.2 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc26_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc26_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
@@ -1384,8 +1384,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc26_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc26_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc26: <witness> = impl_self_witness @C.as.I.impl.02b65a.1.%C.ref, @I, @I(constants.%ptr) [symbolic = @C.as.I.impl.02b65a.1.%.loc26_33 (constants.%.f39)]
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.02b65a.2 [concrete] {
+// CHECK:STDOUT:   %.loc26: <witness> = impl_self_witness @C.as.I.impl.02b65a.2.%C.ref, @I, @I(constants.%ptr) [symbolic = @C.as.I.impl.02b65a.2.%.loc26_33 (constants.%.f39)]
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.02b65a.3 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc34_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc34_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
@@ -1399,7 +1399,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc34_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc34_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @C.as.I.impl.02b65a.2.%C.ref, @I, @I(constants.%ptr) [symbolic = @C.as.I.impl.02b65a.2.%.loc34_34 (constants.%.f39)]
+// CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @C.as.I.impl.02b65a.3.%C.ref, @I, @I(constants.%ptr) [symbolic = @C.as.I.impl.02b65a.3.%.loc34_34 (constants.%.f39)]
 // CHECK:STDOUT:   impl_decl @C.as.I.impl.c1e [concrete] {
 // CHECK:STDOUT:     %T.patt.loc42_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc42_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
@@ -1441,7 +1441,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.547
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.49c
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -1458,17 +1458,17 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.8e5
-// CHECK:STDOUT:     extend imports.%Main.import_ref.d31
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.19b
+// CHECK:STDOUT:     extend imports.%Main.import_ref.a70
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @N.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.a2e impls imports.%Main.import_ref.e6d400.2
+// CHECK:STDOUT:       require imports.%Main.import_ref.fbd impls imports.%Main.import_ref.e6d400.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.6: type, imports.%Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa)) [from "import_generic.carbon"] {
+// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.6: type, imports.%Main.import_ref.589592.2: @N.%N.type (%N.type.7fa)) [from "import_generic.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
 // CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.b8a)]
@@ -1476,12 +1476,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.e1d(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic.carbon"] {
+// CHECK:STDOUT: generic impl @C.as.I.impl.bef541.1(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%C, @I, @I(%T) [symbolic = %.1 (constants.%.855)]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table.27f, @C.as.I.impl.e1d(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.1df)]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table.913, @C.as.I.impl.bef541.1(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.072)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %I.type [symbolic = %require_complete (constants.%require_complete.00e)]
@@ -1493,13 +1493,13 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.ba0(imports.%Main.import_ref.b3bc94.4: type) [from "import_generic.carbon"] {
+// CHECK:STDOUT: generic impl @C.as.I.impl.02b65a.1(imports.%Main.import_ref.b3bc94.4: type) [from "import_generic.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic = %ptr (constants.%ptr)]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%ptr)> [symbolic = %I.type (constants.%I.type.6e4)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%C, @I, @I(%ptr) [symbolic = %.1 (constants.%.f39)]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table.bea, @C.as.I.impl.ba0(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.1bf)]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table.009, @C.as.I.impl.02b65a.1(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.d75)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %I.type [symbolic = %require_complete (constants.%require_complete.7dd)]
@@ -1511,7 +1511,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.bef541.1(%T.loc10_15.1: type) {
+// CHECK:STDOUT: generic impl @C.as.I.impl.bef541.2(%T.loc10_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc10_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc10_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc10_15.2 (constants.%T)]
 // CHECK:STDOUT:   %I.type.loc10_31.2: type = facet_type <@I, @I(%T.loc10_15.2)> [symbolic = %I.type.loc10_31.2 (constants.%I.type.188)]
@@ -1520,7 +1520,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   impl: %C.ref as %I.type.loc10_31.1;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.bef541.2(%T.loc18_15.1: type) {
+// CHECK:STDOUT: generic impl @C.as.I.impl.bef541.3(%T.loc18_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc18_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc18_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc18_15.2 (constants.%T)]
 // CHECK:STDOUT:   %I.type.loc18_31.2: type = facet_type <@I, @I(%T.loc18_15.2)> [symbolic = %I.type.loc18_31.2 (constants.%I.type.188)]
@@ -1535,7 +1535,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.02b65a.1(%T.loc26_15.1: type) {
+// CHECK:STDOUT: generic impl @C.as.I.impl.02b65a.2(%T.loc26_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc26_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc26_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc26_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc26_15.2 (constants.%T)]
 // CHECK:STDOUT:   %ptr.loc26_31.2: type = ptr_type %T.loc26_15.2 [symbolic = %ptr.loc26_31.2 (constants.%ptr)]
@@ -1545,7 +1545,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   impl: %C.ref as %I.type.loc26_32.1;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.02b65a.2(%T.loc34_15.1: type) {
+// CHECK:STDOUT: generic impl @C.as.I.impl.02b65a.3(%T.loc34_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc34_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc34_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc34_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc34_15.2 (constants.%T)]
 // CHECK:STDOUT:   %ptr.loc34_31.2: type = ptr_type %T.loc34_15.2 [symbolic = %ptr.loc34_31.2 (constants.%ptr)]
@@ -1600,12 +1600,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.e1d(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.bef541.1(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
 // CHECK:STDOUT:   %.1 => constants.%.855
-// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.1df
+// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.072
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I(constants.%ptr) {
@@ -1617,30 +1617,30 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %Self => constants.%Self.117
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.ba0(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.02b65a.1(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %ptr => constants.%ptr
 // CHECK:STDOUT:   %I.type => constants.%I.type.6e4
 // CHECK:STDOUT:   %.1 => constants.%.f39
-// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.1bf
+// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.d75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.bef541.1(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.bef541.2(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc10_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc10_15.2 => constants.%T
 // CHECK:STDOUT:   %I.type.loc10_31.2 => constants.%I.type.188
 // CHECK:STDOUT:   %.loc10_32 => constants.%.855
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.bef541.2(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.bef541.3(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc18_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc18_15.2 => constants.%T
 // CHECK:STDOUT:   %I.type.loc18_31.2 => constants.%I.type.188
 // CHECK:STDOUT:   %.loc18_33 => constants.%.855
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.02b65a.1(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.02b65a.2(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc26_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc26_15.2 => constants.%T
 // CHECK:STDOUT:   %ptr.loc26_31.2 => constants.%ptr
@@ -1648,7 +1648,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %.loc26_33 => constants.%.f39
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.02b65a.2(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.02b65a.3(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc34_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc34_15.2 => constants.%T
 // CHECK:STDOUT:   %ptr.loc34_31.2 => constants.%ptr
@@ -1755,7 +1755,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
 // CHECK:STDOUT:   %I.type.188: type = facet_type <@I, @I(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.81f: %I.type.188 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.cf3: %I.type.188 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %.855: <witness> = impl_self_witness %C, @I, @I(%T) [symbolic]
 // CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @C.as.I.impl.%I.impl_witness_table, @C.as.I.impl(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %I.type.188 [symbolic]
@@ -1763,8 +1763,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
 // CHECK:STDOUT:   %N.type.7fa: type = facet_type <@N, @N(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.e30: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.e30 [symbolic]
+// CHECK:STDOUT:   %Self.82c: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.82c [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1814,10 +1814,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc5_14.1)> [symbolic = %I.type (constants.%I.type.188)]
-// CHECK:STDOUT:   %Self.loc5_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:   %Self.loc5_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc5_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.81f)]
+// CHECK:STDOUT:     %Self.loc5_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.cf3)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -1834,10 +1834,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T.loc9_15.1)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self.loc9_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc9_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self.loc9_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc9_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc9_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc9_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:     %Self.loc9_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc9_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:     %N.WithSelf.decl = constraint_with_self_decl @N [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -1850,7 +1850,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc10 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:       %I.type.loc10_27.1: type = facet_type <@I, @I(constants.%T)> [symbolic = %I.type.loc10_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc10: type = specific_constant @N.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc10_27.1, @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.e30) [symbolic = %I.type (constants.%I.type.188)]
+// CHECK:STDOUT:     %.loc10: type = specific_constant @N.WithSelf.Self.as_type.impls.I.type.require.%I.type.loc10_27.1, @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.82c) [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc9_23.1
@@ -1870,7 +1870,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(@N.%T.loc9_15.2: type, @N.%Self.loc9_23.1: @N.%N.type (%N.type.7fa)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.82c)]
 // CHECK:STDOUT:   %Self.as_type.loc10_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc10_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %I.type.loc10_27.2: type = facet_type <@I, @I(%T)> [symbolic = %I.type.loc10_27.2 (constants.%I.type.188)]
 // CHECK:STDOUT: }
@@ -1909,10 +1909,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
-// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.81f
+// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.cf3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.81f) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%T, constants.%Self.cf3) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1933,12 +1933,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T.loc9_15.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.e30) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.82c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.e30) {
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.I.type.require(constants.%T, constants.%Self.82c) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %N.type => constants.%N.type.7fa
-// CHECK:STDOUT:   %Self => constants.%Self.e30
+// CHECK:STDOUT:   %Self => constants.%Self.82c
 // CHECK:STDOUT:   %Self.as_type.loc10_18.2 => constants.%Self.as_type
 // CHECK:STDOUT:   %I.type.loc10_27.2 => constants.%I.type.188
 // CHECK:STDOUT: }
@@ -1958,7 +1958,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.855: <witness> = impl_self_witness %C, @I, @I(%T) [symbolic]
-// CHECK:STDOUT:   %I.impl_witness.1df: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.e1d(%T) [symbolic]
+// CHECK:STDOUT:   %I.impl_witness.072: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.bef(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete.00e: <witness> = require_complete_type %I.type.188 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T [symbolic]
@@ -1991,22 +1991,22 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//import_generic_with_different_specific, C, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.I: %I.type.335 = import_ref Main//import_generic_with_different_specific, I, loaded [concrete = constants.%I.generic]
 // CHECK:STDOUT:   %Main.N: %N.type.b76 = import_ref Main//import_generic_with_different_specific, N, loaded [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %Main.import_ref.547 = import_ref Main//import_generic_with_different_specific, loc5_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.49c = import_ref Main//import_generic_with_different_specific, loc5_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//import_generic_with_different_specific, loc5_14, loaded [symbolic = @I.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.ec7 = import_ref Main//import_generic_with_different_specific, loc7_33, unloaded
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//import_generic_with_different_specific, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//import_generic_with_different_specific, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.e1d [concrete]
+// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.bef [concrete]
 // CHECK:STDOUT:   %Main.import_ref.335: type = import_ref Main//import_generic_with_different_specific, loc7_23, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic_with_different_specific, loc7_31, loaded [symbolic = @C.as.I.impl.e1d.%I.type (constants.%I.type.188)]
+// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic_with_different_specific, loc7_31, loaded [symbolic = @C.as.I.impl.bef.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.804 = import_ref Main//import_generic_with_different_specific, loc7_31, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_with_different_specific, loc7_15, loaded [symbolic = @C.as.I.impl.e1d.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.d31 = import_ref Main//import_generic_with_different_specific, loc10_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a2e: type = import_ref Main//import_generic_with_different_specific, loc10_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_with_different_specific, loc7_15, loaded [symbolic = @C.as.I.impl.bef.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.a70 = import_ref Main//import_generic_with_different_specific, loc10_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.fbd: type = import_ref Main//import_generic_with_different_specific, loc10_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.e6d400.2: type = import_ref Main//import_generic_with_different_specific, loc10_27, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.5: type = import_ref Main//import_generic_with_different_specific, loc9_15, loaded [symbolic = @N.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_with_different_specific, loc9_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
-// CHECK:STDOUT:   %Main.import_ref.8e5 = import_ref Main//import_generic_with_different_specific, loc9_23, unloaded
+// CHECK:STDOUT:   %Main.import_ref.589592.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_with_different_specific, loc9_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
+// CHECK:STDOUT:   %Main.import_ref.19b = import_ref Main//import_generic_with_different_specific, loc9_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.6: type = import_ref Main//import_generic_with_different_specific, loc9_15, loaded [symbolic = @N.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2061,7 +2061,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.547
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.49c
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -2078,17 +2078,17 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.8e5
-// CHECK:STDOUT:     extend imports.%Main.import_ref.d31
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.19b
+// CHECK:STDOUT:     extend imports.%Main.import_ref.a70
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @N.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.a2e impls imports.%Main.import_ref.e6d400.2
+// CHECK:STDOUT:       require imports.%Main.import_ref.fbd impls imports.%Main.import_ref.e6d400.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.5: type, imports.%Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa)) [from "import_generic_with_different_specific.carbon"] {
+// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.5: type, imports.%Main.import_ref.589592.2: @N.%N.type (%N.type.7fa)) [from "import_generic_with_different_specific.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
 // CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.b8a)]
@@ -2096,12 +2096,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.e1d(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic_with_different_specific.carbon"] {
+// CHECK:STDOUT: generic impl @C.as.I.impl.bef(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic_with_different_specific.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%C, @I, @I(%T) [symbolic = %.1 (constants.%.855)]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.e1d(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.1df)]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.bef(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.072)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %I.type [symbolic = %require_complete (constants.%require_complete.00e)]
@@ -2176,12 +2176,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.e1d(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.bef(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
 // CHECK:STDOUT:   %.1 => constants.%.855
-// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.1df
+// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.072
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I(constants.%ptr.e8f) {
@@ -2300,7 +2300,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.855: <witness> = impl_self_witness %C, @I, @I(%T) [symbolic]
-// CHECK:STDOUT:   %I.impl_witness.1df: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.e1d(%T) [symbolic]
+// CHECK:STDOUT:   %I.impl_witness.072: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.bef(%T) [symbolic]
 // CHECK:STDOUT:   %require_complete.00e: <witness> = require_complete_type %I.type.188 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %D.type: type = parameterized_class_name_type @D [concrete]
@@ -2335,22 +2335,22 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//import_generic_with_different_specific, C, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.I: %I.type.335 = import_ref Main//import_generic_with_different_specific, I, loaded [concrete = constants.%I.generic]
 // CHECK:STDOUT:   %Main.N: %N.type.b76 = import_ref Main//import_generic_with_different_specific, N, loaded [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %Main.import_ref.547 = import_ref Main//import_generic_with_different_specific, loc5_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.49c = import_ref Main//import_generic_with_different_specific, loc5_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//import_generic_with_different_specific, loc5_14, loaded [symbolic = @I.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.ec7 = import_ref Main//import_generic_with_different_specific, loc7_33, unloaded
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//import_generic_with_different_specific, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//import_generic_with_different_specific, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.e1d [concrete]
+// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.bef [concrete]
 // CHECK:STDOUT:   %Main.import_ref.335: type = import_ref Main//import_generic_with_different_specific, loc7_23, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic_with_different_specific, loc7_31, loaded [symbolic = @C.as.I.impl.e1d.%I.type (constants.%I.type.188)]
+// CHECK:STDOUT:   %Main.import_ref.e6d400.1: type = import_ref Main//import_generic_with_different_specific, loc7_31, loaded [symbolic = @C.as.I.impl.bef.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.804 = import_ref Main//import_generic_with_different_specific, loc7_31, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_with_different_specific, loc7_15, loaded [symbolic = @C.as.I.impl.e1d.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.d31 = import_ref Main//import_generic_with_different_specific, loc10_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a2e: type = import_ref Main//import_generic_with_different_specific, loc10_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_with_different_specific, loc7_15, loaded [symbolic = @C.as.I.impl.bef.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.a70 = import_ref Main//import_generic_with_different_specific, loc10_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.fbd: type = import_ref Main//import_generic_with_different_specific, loc10_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.e6d400.2: type = import_ref Main//import_generic_with_different_specific, loc10_27, loaded [symbolic = @N.WithSelf.Self.as_type.impls.I.type.require.%I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.5: type = import_ref Main//import_generic_with_different_specific, loc9_15, loaded [symbolic = @N.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_with_different_specific, loc9_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
-// CHECK:STDOUT:   %Main.import_ref.8e5 = import_ref Main//import_generic_with_different_specific, loc9_23, unloaded
+// CHECK:STDOUT:   %Main.import_ref.589592.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_with_different_specific, loc9_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
+// CHECK:STDOUT:   %Main.import_ref.19b = import_ref Main//import_generic_with_different_specific, loc9_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.6: type = import_ref Main//import_generic_with_different_specific, loc9_15, loaded [symbolic = @N.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2417,7 +2417,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.547
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.49c
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -2434,17 +2434,17 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.8e5
-// CHECK:STDOUT:     extend imports.%Main.import_ref.d31
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.19b
+// CHECK:STDOUT:     extend imports.%Main.import_ref.a70
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @N.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.a2e impls imports.%Main.import_ref.e6d400.2
+// CHECK:STDOUT:       require imports.%Main.import_ref.fbd impls imports.%Main.import_ref.e6d400.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.5: type, imports.%Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa)) [from "import_generic_with_different_specific.carbon"] {
+// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.b3bc94.5: type, imports.%Main.import_ref.589592.2: @N.%N.type (%N.type.7fa)) [from "import_generic_with_different_specific.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
 // CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.I.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.b8a)]
@@ -2452,12 +2452,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @C.as.I.impl.e1d(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic_with_different_specific.carbon"] {
+// CHECK:STDOUT: generic impl @C.as.I.impl.bef(imports.%Main.import_ref.b3bc94.3: type) [from "import_generic_with_different_specific.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T)> [symbolic = %I.type (constants.%I.type.188)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%C, @I, @I(%T) [symbolic = %.1 (constants.%.855)]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.e1d(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.1df)]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table, @C.as.I.impl.bef(%T) [symbolic = %I.impl_witness (constants.%I.impl_witness.072)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %I.type [symbolic = %require_complete (constants.%require_complete.00e)]
@@ -2547,12 +2547,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.as.I.impl.e1d(constants.%T) {
+// CHECK:STDOUT: specific @C.as.I.impl.bef(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %I.type => constants.%I.type.188
 // CHECK:STDOUT:   %.1 => constants.%.855
-// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.1df
+// CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.072
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @D(constants.%T) {
@@ -2675,12 +2675,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %J.type.23c: type = generic_interface_type @J [concrete]
 // CHECK:STDOUT:   %J.generic: %J.type.23c = struct_value () [concrete]
 // CHECK:STDOUT:   %J.type.1e9: type = facet_type <@J, @J(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.149: %J.type.1e9 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.31f: %J.type.1e9 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
 // CHECK:STDOUT:   %N.type.7fa: type = facet_type <@N, @N(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.e30: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.e30 [symbolic]
+// CHECK:STDOUT:   %Self.82c: %N.type.7fa = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.82c [symbolic]
 // CHECK:STDOUT:   %.c85: <witness> = impl_self_witness %D, @J, @J(%T) [symbolic]
 // CHECK:STDOUT:   %J.impl_witness.8f5: <witness> = impl_witness @D.as.J.impl.08d.%J.impl_witness_table, @D.as.J.impl.08d(%T) [symbolic]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic]
@@ -2751,10 +2751,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T.loc5_14.1)> [symbolic = %J.type (constants.%J.type.1e9)]
-// CHECK:STDOUT:   %Self.loc5_22.2: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.149)]
+// CHECK:STDOUT:   %Self.loc5_22.2: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.31f)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc5_22.1: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.149)]
+// CHECK:STDOUT:     %Self.loc5_22.1: @J.%J.type (%J.type.1e9) = symbolic_binding Self, 1 [symbolic = %Self.loc5_22.2 (constants.%Self.31f)]
 // CHECK:STDOUT:     %J.WithSelf.decl = interface_with_self_decl @J [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -2771,10 +2771,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T.loc7_15.1)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self.loc7_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc7_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self.loc7_23.2: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc7_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc7_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc7_23.2 (constants.%Self.e30)]
+// CHECK:STDOUT:     %Self.loc7_23.1: @N.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self.loc7_23.2 (constants.%Self.82c)]
 // CHECK:STDOUT:     %N.WithSelf.decl = constraint_with_self_decl @N [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -2787,7 +2787,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc8 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:       %J.type.loc8_27.1: type = facet_type <@J, @J(constants.%T)> [symbolic = %J.type.loc8_27.2 (constants.%J.type.1e9)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc8: type = specific_constant @N.WithSelf.Self.as_type.impls.J.type.require.%J.type.loc8_27.1, @N.WithSelf.Self.as_type.impls.J.type.require(constants.%T, constants.%Self.e30) [symbolic = %J.type (constants.%J.type.1e9)]
+// CHECK:STDOUT:     %.loc8: type = specific_constant @N.WithSelf.Self.as_type.impls.J.type.require.%J.type.loc8_27.1, @N.WithSelf.Self.as_type.impls.J.type.require(constants.%T, constants.%Self.82c) [symbolic = %J.type (constants.%J.type.1e9)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc7_23.1
@@ -2807,7 +2807,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.J.type.require(@N.%T.loc7_15.2: type, @N.%Self.loc7_23.1: @N.%N.type (%N.type.7fa)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
-// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.J.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.e30)]
+// CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.J.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.82c)]
 // CHECK:STDOUT:   %Self.as_type.loc8_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc8_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %J.type.loc8_27.2: type = facet_type <@J, @J(%T)> [symbolic = %J.type.loc8_27.2 (constants.%J.type.1e9)]
 // CHECK:STDOUT: }
@@ -2847,10 +2847,10 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %J.type => constants.%J.type.1e9
-// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.149
+// CHECK:STDOUT:   %Self.loc5_22.2 => constants.%Self.31f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.149) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%T, constants.%Self.31f) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2859,12 +2859,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T.loc7_15.1 => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.e30) {}
+// CHECK:STDOUT: specific @N.WithSelf(constants.%T, constants.%Self.82c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.J.type.require(constants.%T, constants.%Self.e30) {
+// CHECK:STDOUT: specific @N.WithSelf.Self.as_type.impls.J.type.require(constants.%T, constants.%Self.82c) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %N.type => constants.%N.type.7fa
-// CHECK:STDOUT:   %Self => constants.%Self.e30
+// CHECK:STDOUT:   %Self => constants.%Self.82c
 // CHECK:STDOUT:   %Self.as_type.loc8_18.2 => constants.%Self.as_type
 // CHECK:STDOUT:   %J.type.loc8_27.2 => constants.%J.type.1e9
 // CHECK:STDOUT: }
@@ -2906,11 +2906,11 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.c85: <witness> = impl_self_witness %D, @J, @J(%T) [symbolic]
-// CHECK:STDOUT:   %J.impl_witness.21a: <witness> = impl_witness imports.%J.impl_witness_table.c24, @D.as.J.impl.515(%T) [symbolic]
+// CHECK:STDOUT:   %J.impl_witness.8f5: <witness> = impl_witness imports.%J.impl_witness_table.dd9, @D.as.J.impl.08db36.1(%T) [symbolic]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %.d76: <witness> = impl_self_witness %D, @J, @J(%ptr) [symbolic]
 // CHECK:STDOUT:   %J.type.ff3: type = facet_type <@J, @J(%ptr)> [symbolic]
-// CHECK:STDOUT:   %J.impl_witness.38c: <witness> = impl_witness imports.%J.impl_witness_table.a7d, @D.as.J.impl.cc7(%T) [symbolic]
+// CHECK:STDOUT:   %J.impl_witness.fd3: <witness> = impl_witness imports.%J.impl_witness_table.e6c, @D.as.J.impl.2ff8b3.1(%T) [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %N.type.b76: type = generic_named_constaint_type @N [concrete]
 // CHECK:STDOUT:   %empty_struct: %N.type.b76 = struct_value () [concrete]
@@ -2930,24 +2930,24 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %Main.D: type = import_ref Main//import_generic_decl, D, loaded [concrete = constants.%D]
 // CHECK:STDOUT:   %Main.J: %J.type.23c = import_ref Main//import_generic_decl, J, loaded [concrete = constants.%J.generic]
 // CHECK:STDOUT:   %Main.N: %N.type.b76 = import_ref Main//import_generic_decl, N, loaded [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %Main.import_ref.4a9 = import_ref Main//import_generic_decl, loc5_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.1fd = import_ref Main//import_generic_decl, loc5_22, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//import_generic_decl, loc5_14, loaded [symbolic = @J.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//import_generic_decl, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.54a = import_ref Main//import_generic_decl, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %J.impl_witness_table.c24 = impl_witness_table (), @D.as.J.impl.515 [concrete]
+// CHECK:STDOUT:   %J.impl_witness_table.dd9 = impl_witness_table (), @D.as.J.impl.08db36.1 [concrete]
 // CHECK:STDOUT:   %Main.import_ref.2e2cf0.1: type = import_ref Main//import_generic_decl, loc18_23, loaded [concrete = constants.%D]
-// CHECK:STDOUT:   %Main.import_ref.ab7c59.1: type = import_ref Main//import_generic_decl, loc18_31, loaded [symbolic = @D.as.J.impl.515.%J.type (constants.%J.type.1e9)]
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_decl, loc18_15, loaded [symbolic = @D.as.J.impl.515.%T (constants.%T)]
-// CHECK:STDOUT:   %J.impl_witness_table.a7d = impl_witness_table (), @D.as.J.impl.cc7 [concrete]
+// CHECK:STDOUT:   %Main.import_ref.ab7c59.1: type = import_ref Main//import_generic_decl, loc18_31, loaded [symbolic = @D.as.J.impl.08db36.1.%J.type (constants.%J.type.1e9)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//import_generic_decl, loc18_15, loaded [symbolic = @D.as.J.impl.08db36.1.%T (constants.%T)]
+// CHECK:STDOUT:   %J.impl_witness_table.e6c = impl_witness_table (), @D.as.J.impl.2ff8b3.1 [concrete]
 // CHECK:STDOUT:   %Main.import_ref.2e2cf0.2: type = import_ref Main//import_generic_decl, loc27_23, loaded [concrete = constants.%D]
-// CHECK:STDOUT:   %Main.import_ref.fb3: type = import_ref Main//import_generic_decl, loc27_32, loaded [symbolic = @D.as.J.impl.cc7.%J.type (constants.%J.type.ff3)]
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//import_generic_decl, loc27_15, loaded [symbolic = @D.as.J.impl.cc7.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.c44 = import_ref Main//import_generic_decl, loc8_28, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a2e: type = import_ref Main//import_generic_decl, loc8_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.J.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.fb3: type = import_ref Main//import_generic_decl, loc27_32, loaded [symbolic = @D.as.J.impl.2ff8b3.1.%J.type (constants.%J.type.ff3)]
+// CHECK:STDOUT:   %Main.import_ref.b3bc94.4: type = import_ref Main//import_generic_decl, loc27_15, loaded [symbolic = @D.as.J.impl.2ff8b3.1.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.c2a = import_ref Main//import_generic_decl, loc8_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.fbd: type = import_ref Main//import_generic_decl, loc8_18, loaded [symbolic = @N.WithSelf.Self.as_type.impls.J.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.ab7c59.2: type = import_ref Main//import_generic_decl, loc8_27, loaded [symbolic = @N.WithSelf.Self.as_type.impls.J.type.require.%J.type (constants.%J.type.1e9)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.6: type = import_ref Main//import_generic_decl, loc7_15, loaded [symbolic = @N.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_decl, loc7_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
-// CHECK:STDOUT:   %Main.import_ref.8e5 = import_ref Main//import_generic_decl, loc7_23, unloaded
+// CHECK:STDOUT:   %Main.import_ref.589592.2: @N.%N.type (%N.type.7fa) = import_ref Main//import_generic_decl, loc7_23, loaded [symbolic = @N.%Self (constants.%Self.b8a)]
+// CHECK:STDOUT:   %Main.import_ref.19b = import_ref Main//import_generic_decl, loc7_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.7: type = import_ref Main//import_generic_decl, loc7_15, loaded [symbolic = @N.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2959,7 +2959,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import.loc2_35.1 = import <none>
 // CHECK:STDOUT:   %default.import.loc2_35.2 = import <none>
-// CHECK:STDOUT:   impl_decl @D.as.J.impl.08db36.1 [concrete] {
+// CHECK:STDOUT:   impl_decl @D.as.J.impl.08db36.2 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc10_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, imports.%Main.D [concrete = constants.%D]
@@ -2972,8 +2972,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc10_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc10_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc10: <witness> = impl_self_witness @D.as.J.impl.08db36.1.%D.ref, @J, @J(constants.%T) [symbolic = @D.as.J.impl.08db36.1.%.loc10_32 (constants.%.c85)]
-// CHECK:STDOUT:   impl_decl @D.as.J.impl.08db36.2 [concrete] {
+// CHECK:STDOUT:   %.loc10: <witness> = impl_self_witness @D.as.J.impl.08db36.2.%D.ref, @J, @J(constants.%T) [symbolic = @D.as.J.impl.08db36.2.%.loc10_32 (constants.%.c85)]
+// CHECK:STDOUT:   impl_decl @D.as.J.impl.08db36.3 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc18_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, imports.%Main.D [concrete = constants.%D]
@@ -2986,8 +2986,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc18_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc18_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @D.as.J.impl.08db36.2.%D.ref, @J, @J(constants.%T) [symbolic = @D.as.J.impl.08db36.2.%.loc18_33 (constants.%.c85)]
-// CHECK:STDOUT:   impl_decl @D.as.J.impl.2ff8b3.1 [concrete] {
+// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @D.as.J.impl.08db36.3.%D.ref, @J, @J(constants.%T) [symbolic = @D.as.J.impl.08db36.3.%.loc18_33 (constants.%.c85)]
+// CHECK:STDOUT:   impl_decl @D.as.J.impl.2ff8b3.2 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc26_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc26_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, imports.%Main.D [concrete = constants.%D]
@@ -3001,8 +3001,8 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc26_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc26_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc26: <witness> = impl_self_witness @D.as.J.impl.2ff8b3.1.%D.ref, @J, @J(constants.%ptr) [symbolic = @D.as.J.impl.2ff8b3.1.%.loc26_33 (constants.%.d76)]
-// CHECK:STDOUT:   impl_decl @D.as.J.impl.2ff8b3.2 [concrete] {
+// CHECK:STDOUT:   %.loc26: <witness> = impl_self_witness @D.as.J.impl.2ff8b3.2.%D.ref, @J, @J(constants.%ptr) [symbolic = @D.as.J.impl.2ff8b3.2.%.loc26_33 (constants.%.d76)]
+// CHECK:STDOUT:   impl_decl @D.as.J.impl.2ff8b3.3 [concrete] {
 // CHECK:STDOUT:     %T.patt.loc34_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc34_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, imports.%Main.D [concrete = constants.%D]
@@ -3016,7 +3016,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc34_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc34_15.2 (constants.%T)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @D.as.J.impl.2ff8b3.2.%D.ref, @J, @J(constants.%ptr) [symbolic = @D.as.J.impl.2ff8b3.2.%.loc34_34 (constants.%.d76)]
+// CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @D.as.J.impl.2ff8b3.3.%D.ref, @J, @J(constants.%ptr) [symbolic = @D.as.J.impl.2ff8b3.3.%.loc34_34 (constants.%.d76)]
 // CHECK:STDOUT:   impl_decl @D.as.J.impl.06a [concrete] {
 // CHECK:STDOUT:     %T.patt.loc42_15.1: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc42_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
@@ -3058,7 +3058,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.4a9
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.1fd
 // CHECK:STDOUT:     witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -3075,17 +3075,17 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.8e5
-// CHECK:STDOUT:     extend imports.%Main.import_ref.c44
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.19b
+// CHECK:STDOUT:     extend imports.%Main.import_ref.c2a
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:     @N.WithSelf.Self.as_type.impls.J.type.require {
-// CHECK:STDOUT:       require imports.%Main.import_ref.a2e impls imports.%Main.import_ref.ab7c59.2
+// CHECK:STDOUT:       require imports.%Main.import_ref.fbd impls imports.%Main.import_ref.ab7c59.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.J.type.require(imports.%Main.import_ref.b3bc94.6: type, imports.%Main.import_ref.1bf47e.2: @N.%N.type (%N.type.7fa)) [from "fail_import_generic_decl.carbon"] {
+// CHECK:STDOUT: generic require @N.WithSelf.Self.as_type.impls.J.type.require(imports.%Main.import_ref.b3bc94.6: type, imports.%Main.import_ref.589592.2: @N.%N.type (%N.type.7fa)) [from "fail_import_generic_decl.carbon"] {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %N.type: type = facet_type <@N, @N(%T)> [symbolic = %N.type (constants.%N.type.7fa)]
 // CHECK:STDOUT:   %Self: @N.WithSelf.Self.as_type.impls.J.type.require.%N.type (%N.type.7fa) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.b8a)]
@@ -3093,28 +3093,28 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.1e9)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.515(imports.%Main.import_ref.b3bc94.3: type) [from "fail_import_generic_decl.carbon"] {
+// CHECK:STDOUT: generic impl @D.as.J.impl.08db36.1(imports.%Main.import_ref.b3bc94.3: type) [from "fail_import_generic_decl.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%T)> [symbolic = %J.type (constants.%J.type.1e9)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%D, @J, @J(%T) [symbolic = %.1 (constants.%.c85)]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness imports.%J.impl_witness_table.c24, @D.as.J.impl.515(%T) [symbolic = %J.impl_witness (constants.%J.impl_witness.21a)]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness imports.%J.impl_witness_table.dd9, @D.as.J.impl.08db36.1(%T) [symbolic = %J.impl_witness (constants.%J.impl_witness.8f5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   impl: imports.%Main.import_ref.2e2cf0.1 as imports.%Main.import_ref.ab7c59.1;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.cc7(imports.%Main.import_ref.b3bc94.4: type) [from "fail_import_generic_decl.carbon"] {
+// CHECK:STDOUT: generic impl @D.as.J.impl.2ff8b3.1(imports.%Main.import_ref.b3bc94.4: type) [from "fail_import_generic_decl.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic = %ptr (constants.%ptr)]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J, @J(%ptr)> [symbolic = %J.type (constants.%J.type.ff3)]
 // CHECK:STDOUT:   %.1: <witness> = impl_self_witness constants.%D, @J, @J(%ptr) [symbolic = %.1 (constants.%.d76)]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness imports.%J.impl_witness_table.a7d, @D.as.J.impl.cc7(%T) [symbolic = %J.impl_witness (constants.%J.impl_witness.38c)]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness imports.%J.impl_witness_table.e6c, @D.as.J.impl.2ff8b3.1(%T) [symbolic = %J.impl_witness (constants.%J.impl_witness.fd3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   impl: imports.%Main.import_ref.2e2cf0.2 as imports.%Main.import_ref.fb3;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.08db36.1(%T.loc10_15.1: type) {
+// CHECK:STDOUT: generic impl @D.as.J.impl.08db36.2(%T.loc10_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc10_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc10_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc10_15.2 (constants.%T)]
 // CHECK:STDOUT:   %J.type.loc10_31.2: type = facet_type <@J, @J(%T.loc10_15.2)> [symbolic = %J.type.loc10_31.2 (constants.%J.type.1e9)]
@@ -3123,7 +3123,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   impl: %D.ref as %J.type.loc10_31.1;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.08db36.2(%T.loc18_15.1: type) {
+// CHECK:STDOUT: generic impl @D.as.J.impl.08db36.3(%T.loc18_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc18_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc18_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc18_15.2 (constants.%T)]
 // CHECK:STDOUT:   %J.type.loc18_31.2: type = facet_type <@J, @J(%T.loc18_15.2)> [symbolic = %J.type.loc18_31.2 (constants.%J.type.1e9)]
@@ -3138,7 +3138,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.2ff8b3.1(%T.loc26_15.1: type) {
+// CHECK:STDOUT: generic impl @D.as.J.impl.2ff8b3.2(%T.loc26_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc26_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc26_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc26_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc26_15.2 (constants.%T)]
 // CHECK:STDOUT:   %ptr.loc26_31.2: type = ptr_type %T.loc26_15.2 [symbolic = %ptr.loc26_31.2 (constants.%ptr)]
@@ -3148,7 +3148,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   impl: %D.ref as %J.type.loc26_32.1;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic impl @D.as.J.impl.2ff8b3.2(%T.loc34_15.1: type) {
+// CHECK:STDOUT: generic impl @D.as.J.impl.2ff8b3.3(%T.loc34_15.1: type) {
 // CHECK:STDOUT:   %T.patt.loc34_15.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc34_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc34_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc34_15.2 (constants.%T)]
 // CHECK:STDOUT:   %ptr.loc34_31.2: type = ptr_type %T.loc34_15.2 [symbolic = %ptr.loc34_31.2 (constants.%ptr)]
@@ -3215,12 +3215,12 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.515(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.08db36.1(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %J.type => constants.%J.type.1e9
 // CHECK:STDOUT:   %.1 => constants.%.c85
-// CHECK:STDOUT:   %J.impl_witness => constants.%J.impl_witness.21a
+// CHECK:STDOUT:   %J.impl_witness => constants.%J.impl_witness.8f5
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J(constants.%ptr) {
@@ -3228,30 +3228,30 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %T => constants.%ptr
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.cc7(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.2ff8b3.1(constants.%T) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %ptr => constants.%ptr
 // CHECK:STDOUT:   %J.type => constants.%J.type.ff3
 // CHECK:STDOUT:   %.1 => constants.%.d76
-// CHECK:STDOUT:   %J.impl_witness => constants.%J.impl_witness.38c
+// CHECK:STDOUT:   %J.impl_witness => constants.%J.impl_witness.fd3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.08db36.1(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.08db36.2(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc10_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc10_15.2 => constants.%T
 // CHECK:STDOUT:   %J.type.loc10_31.2 => constants.%J.type.1e9
 // CHECK:STDOUT:   %.loc10_32 => constants.%.c85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.08db36.2(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.08db36.3(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc18_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc18_15.2 => constants.%T
 // CHECK:STDOUT:   %J.type.loc18_31.2 => constants.%J.type.1e9
 // CHECK:STDOUT:   %.loc18_33 => constants.%.c85
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.2ff8b3.1(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.2ff8b3.2(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc26_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc26_15.2 => constants.%T
 // CHECK:STDOUT:   %ptr.loc26_31.2 => constants.%ptr
@@ -3259,7 +3259,7 @@ impl forall [T: type] D as N(T*) {}
 // CHECK:STDOUT:   %.loc26_33 => constants.%.d76
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.as.J.impl.2ff8b3.2(constants.%T) {
+// CHECK:STDOUT: specific @D.as.J.impl.2ff8b3.3(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc34_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc34_15.2 => constants.%T
 // CHECK:STDOUT:   %ptr.loc34_31.2 => constants.%ptr

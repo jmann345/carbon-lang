@@ -81,7 +81,7 @@ fn M() {
 // CHECK:STDOUT:   %x.patt.953b21.2: %pattern_type.98b = wrapper_binding_pattern x, %x.param_patt.0f9 [concrete]
 // CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G, @G(%C) [concrete]
 // CHECK:STDOUT:   %H.specific_fn.0ff: <specific function> = specific_function %H, @H(%C) [concrete]
-// CHECK:STDOUT:   %C.Cfn.specific_fn.d95: <specific function> = specific_function %C.Cfn, @C.Cfn(%C) [concrete]
+// CHECK:STDOUT:   %C.Cfn.specific_fn.bac: <specific function> = specific_function %C.Cfn, @C.Cfn(%C) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -226,7 +226,7 @@ fn M() {
 // CHECK:STDOUT:   %require_complete => constants.%complete_type
 // CHECK:STDOUT:   %H.specific_fn.loc31_3.2 => constants.%H.specific_fn.0ff
 // CHECK:STDOUT:   %F.specific_fn.loc32_3.2 => constants.%F.specific_fn.c73
-// CHECK:STDOUT:   %C.Cfn.specific_fn.loc36_4.2 => constants.%C.Cfn.specific_fn.d95
+// CHECK:STDOUT:   %C.Cfn.specific_fn.loc36_4.2 => constants.%C.Cfn.specific_fn.bac
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @H(constants.%C) {

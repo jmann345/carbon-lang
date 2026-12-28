@@ -132,7 +132,7 @@ fn Use(s: {.a: bool, .c: Cpp.Y}) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %s) #2 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.7b31c5fd250cc38a(ptr %s), !dbg !36
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.ff41ae0cfd484ecd(ptr %s), !dbg !36
 // CHECK:STDOUT:   %C.call = call i32 @_CC.Main(ptr %s), !dbg !38
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %G.call, %C.call, !dbg !36
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !39
@@ -160,7 +160,7 @@ fn Use(s: {.a: bool, .c: Cpp.Y}) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.7b31c5fd250cc38a(ptr %s) #2 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.ff41ae0cfd484ecd(ptr %s) #2 !dbg !45 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.var = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !50
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !50
@@ -168,12 +168,12 @@ fn Use(s: {.a: bool, .c: Cpp.Y}) -> i32 {
 // CHECK:STDOUT:   %.loc15_11.c = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !53
 // CHECK:STDOUT:   %.loc15_13.1.v = getelementptr inbounds nuw i8, ptr %.loc15_11.c, i64 0, !dbg !53
 // CHECK:STDOUT:   %.loc15_13.2 = load i32, ptr %.loc15_13.1.v, align 4, !dbg !53
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e76922ea729e2dc9(ptr %t.var), !dbg !50
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.fb9a2ca6a0a57d6f(ptr %t.var), !dbg !50
 // CHECK:STDOUT:   ret i32 %.loc15_13.2, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.e76922ea729e2dc9(ptr %t) #2 !dbg !59 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.fb9a2ca6a0a57d6f(ptr %t) #2 !dbg !59 {
 // CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -245,7 +245,7 @@ fn Use(s: {.a: bool, .c: Cpp.Y}) -> i32 {
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 1, scope: !41, type: !7)
 // CHECK:STDOUT: !43 = !DILocation(line: 14, column: 31, scope: !41)
 // CHECK:STDOUT: !44 = !{!42}
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.7b31c5fd250cc38a", scope: null, file: !4, line: 13, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !57)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.ff41ae0cfd484ecd", scope: null, file: !4, line: 13, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !57)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !7)
 // CHECK:STDOUT: !50 = !DILocation(line: 14, column: 3, scope: !45)
 // CHECK:STDOUT: !51 = !DILocation(line: 14, column: 31, scope: !45)
@@ -255,7 +255,7 @@ fn Use(s: {.a: bool, .c: Cpp.Y}) -> i32 {
 // CHECK:STDOUT: !56 = !DILocation(line: 15, column: 3, scope: !45)
 // CHECK:STDOUT: !57 = !{!46}
 // CHECK:STDOUT: !58 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.e76922ea729e2dc9", scope: null, file: !58, line: 32, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !65)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.fb9a2ca6a0a57d6f", scope: null, file: !58, line: 32, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !65)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !7)
 // CHECK:STDOUT: !64 = !DILocation(line: 32, column: 1, scope: !59)
 // CHECK:STDOUT: !65 = !{!60}

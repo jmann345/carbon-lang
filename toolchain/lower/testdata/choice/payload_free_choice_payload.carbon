@@ -51,7 +51,7 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUnwrap.Main(ptr sret({ i1 }) %return, ptr %b) #0 !dbg !19 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CGet.Main.d62ee2fb60e06d2d(ptr %return, ptr %b, ptr @Tag.val.254.A.ref), !dbg !25
+// CHECK:STDOUT:   call void @_CGet.Main.598bfe53ae0835f2(ptr %return, ptr %b, ptr @Tag.val.254.A.ref), !dbg !25
 // CHECK:STDOUT:   ret void, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -68,7 +68,7 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet.Main.d62ee2fb60e06d2d(ptr sret({ i1 }) %return, ptr %b, ptr %d) #0 !dbg !35 {
+// CHECK:STDOUT: define linkonce_odr void @_CGet.Main.598bfe53ae0835f2(ptr sret({ i1 }) %return, ptr %b, ptr %d) #0 !dbg !35 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc24_26.3.discriminant = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !43
 // CHECK:STDOUT:   %.loc24_26.4 = load i8, ptr %.loc24_26.3.discriminant, align 1, !dbg !43
@@ -124,7 +124,7 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT: !32 = !DILocation(line: 17, column: 1, scope: !30)
 // CHECK:STDOUT: !33 = !DILocation(line: 17, column: 33, scope: !30)
 // CHECK:STDOUT: !34 = !{!31}
-// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main.d62ee2fb60e06d2d", scope: null, file: !4, line: 23, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
+// CHECK:STDOUT: !35 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main.598bfe53ae0835f2", scope: null, file: !4, line: 23, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
 // CHECK:STDOUT: !36 = !DILocalVariable(arg: 1, scope: !35, type: !7)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 2, scope: !35, type: !7)
 // CHECK:STDOUT: !43 = !DILocation(line: 24, column: 6, scope: !35)

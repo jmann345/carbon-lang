@@ -38,14 +38,14 @@ fn TestOp(a: C) -> C {
 // CHECK:STDOUT:   %C.as.Negate.impl.Op.type: type = fn_type @C.as.Negate.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.Negate.impl.Op: %C.as.Negate.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Negate.facet.3a3: %Negate.type = facet_value %C, (%Negate.impl_witness) [concrete]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.db6: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.3a3) [concrete]
-// CHECK:STDOUT:   %.eb0: type = fn_type_with_self_type %Negate.WithSelf.Op.type.db6, %Negate.facet.3a3 [concrete]
+// CHECK:STDOUT:   %Negate.WithSelf.Op.type.bc3: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet.3a3) [concrete]
+// CHECK:STDOUT:   %.87c: type = fn_type_with_self_type %Negate.WithSelf.Op.type.bc3, %Negate.facet.3a3 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestOp(%a.param: %C) -> out %return.param: %C {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %C = name_ref a, %a
-// CHECK:STDOUT:   %impl.elem1: %.eb0 = impl_witness_access constants.%Negate.impl_witness, element1 [concrete = constants.%C.as.Negate.impl.Op]
+// CHECK:STDOUT:   %impl.elem1: %.87c = impl_witness_access constants.%Negate.impl_witness, element1 [concrete = constants.%C.as.Negate.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %C.as.Negate.impl.Op.call: init %C to %.loc25_20.1 = call %bound_method(%a.ref)

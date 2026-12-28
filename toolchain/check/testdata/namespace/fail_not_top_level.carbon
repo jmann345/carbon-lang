@@ -63,8 +63,8 @@ interface I {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %I.type.c49: type = facet_type <@I.loc39> [concrete]
 // CHECK:STDOUT:   %Self: %I.type.c49 = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %I.type.9a4: type = fn_type @I.loc48, @I.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %I: %I.type.9a4 = struct_value () [symbolic]
+// CHECK:STDOUT:   %I.type.897: type = fn_type @I.loc48, @I.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %I: %I.type.897 = struct_value () [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -95,7 +95,7 @@ interface I {
 // CHECK:STDOUT:   %N: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .I = %I.decl
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %I.decl: @I.WithSelf.%I.type (%I.type.9a4) = fn_decl @I.loc48 [symbolic = @I.WithSelf.%I (constants.%I)] {} {}
+// CHECK:STDOUT:   %I.decl: @I.WithSelf.%I.type (%I.type.897) = fn_decl @I.loc48 [symbolic = @I.WithSelf.%I (constants.%I)] {} {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -149,7 +149,7 @@ interface I {
 // CHECK:STDOUT: specific @I.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %I.type => constants.%I.type.9a4
+// CHECK:STDOUT:   %I.type => constants.%I.type.897
 // CHECK:STDOUT:   %I => constants.%I
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

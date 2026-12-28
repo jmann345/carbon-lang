@@ -259,7 +259,7 @@ fn Same(p: Cpp.Incomplete*) -> Cpp.Incomplete* {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca [16 x i8], align 8, !dbg !59
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !59
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.fc6050f58d140354"(ptr %c.var), !dbg !59
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.60d2f391f48fb923"(ptr %c.var), !dbg !59
 // CHECK:STDOUT:   %.loc15_11.1.n = getelementptr inbounds nuw i8, ptr %c.var, i64 8, !dbg !61
 // CHECK:STDOUT:   %.loc15_11.2 = load i32, ptr %.loc15_11.1.n, align 4, !dbg !61
 // CHECK:STDOUT:   ret i32 %.loc15_11.2, !dbg !62
@@ -295,7 +295,7 @@ fn Same(p: Cpp.Incomplete*) -> Cpp.Incomplete* {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.fc6050f58d140354"(ptr sret([16 x i8]) %return) #0 !dbg !66 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.60d2f391f48fb923"(ptr sret([16 x i8]) %return) #0 !dbg !66 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.e18481b1b3d12eac.Core:Constructor.Cpp"(ptr %return), !dbg !69
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
@@ -349,7 +349,7 @@ fn Same(p: Cpp.Incomplete*) -> Cpp.Incomplete* {
 // CHECK:STDOUT: !62 = !DILocation(line: 15, column: 3, scope: !56)
 // CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.e18481b1b3d12eac.Core:Constructor.Cpp", scope: null, file: !48, line: 6, type: !55, spFlags: DISPFlagDefinition, unit: !49)
 // CHECK:STDOUT: !65 = !DILocation(line: 6, column: 3, scope: !63)
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.fc6050f58d140354", scope: null, file: !4, line: 9, type: !55, spFlags: DISPFlagDefinition, unit: !49)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.60d2f391f48fb923", scope: null, file: !4, line: 9, type: !55, spFlags: DISPFlagDefinition, unit: !49)
 // CHECK:STDOUT: !69 = !DILocation(line: 9, column: 28, scope: !66)
 // CHECK:STDOUT: !70 = !DILocation(line: 9, column: 21, scope: !66)
 // CHECK:STDOUT: !71 = !{!"p1 _ZTS11Constructor", !36, i64 0}

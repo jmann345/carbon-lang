@@ -1308,3 +1308,50 @@ deliberations are archived in git history at commit `cb7821735`.
     struct, is still rejected with the semantics TODO, since the choice would
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
+
+### F-077: Impl lookup applies p002687's termination rule (2026-12-28)
+
+-   Decision: when impl lookup is about to consider an `impl` for a query, and
+    an earlier entry of the impl lookup stack considered the same `impl`
+    declaration for a query that the new one is strictly more complicated than,
+    the `impl` is not considered and the lookup is diagnosed
+    (docs/design/generics/details.md, "Termination rule";
+    proposals/p002687-termination-algorithm-for-impl-selection.md). Strictly
+    more complicated means that no key's count goes down and at least one goes
+    up. With the acyclic rule this ends every lookup. Before, `impl forall [A:
+    type where Optional(.Self) impls B] A as B` made the compiler recurse until
+    it crashed.
+-   The queries compared are the ones each `impl` was considered for, the self
+    type and one interface, not the facet types the stack entries were pushed
+    for. A `where` facet type's `impls` constraint is looked up inside its
+    entry, so its entry's facet type is not the design's query.
+-   Keys: each class, interface and named constraint by its declaration, `Int`,
+    struct, each struct field name, tuple, array, pointer, `const`, `partial`,
+    maybe-unformed, other concrete types and each symbolic type. An integer
+    value counts its absolute value under its type. The components of tuples
+    count under a key of their own, the design's variadic namespace; a pack
+    segment of unknown arity counts as one. Other non-type values are left out,
+    so queries that differ only in them are left to the acyclic rule.
+-   An `impl` is identified by its `ImplId`, so two declarations stay distinct
+    before either has a definition. The query's self is canonicalized first, so
+    a facet value and its type count the same.
+-   The diagnostic names both queries and, when it has one, the name of a base
+    type whose count grew. Like the cycle diagnostic, it is given once per stack
+    entry.
+-   Not covered: variadic class parameters, which the fork does not support yet
+    (variadics/fail_todo_va2.carbon), and the design's keys for choice options,
+    which are not counted yet.
+-   The first query of a monomorphization has no impl lookup stack entry, so
+    there the rule starts counting from the second query, one step late
+    (impl/lookup/termination.carbon split
+    todo_monomorphization_counts_one_query_late).
+-   Prune when upstream implements the termination rule: adopt its
+    implementation (W-332).
+
+### F-078: String literals in C++ calls and initializers (2026-12-28)
+
+Preserve calls won by a C++ view candidate. On a miss retry direct zero-free
+literals as arrays before Carbon fallbacks under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals).
+Replace this rule when upstream specifies how C++ receives Carbon string
+literals.

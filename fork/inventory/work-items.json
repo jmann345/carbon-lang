@@ -4583,7 +4583,7 @@
         "fork/variadics/va2-plan.md M-2; reviewer A's r08c, a cycle of impls that hangs on PR 59, the nightly and the VA-2 prototype alike"
       ],
       "blocked_by": [],
-      "notes": "Filed at the VA-2 discharge (fork/variadics/va2-plan.md §1.11, D-VA2-10). An accepted design that neither toolchain implements, not an open question. Impl lookup implements only the acyclic rule, upstream as in the fork; VA-2's variadic impls terminate because their requirements are on strict subterms of their self types. Owner: VA-2 until it lands, then the next impl-lookup workstream, named in ORCHESTRATION's Next actions; take upstream's implementation at the advance if it lands first. Break condition: an impl whose requirement is on a type not smaller than its self type is rejected by the rule."
+      "notes": "DISCHARGED (F-077, 2026-12-28): impl lookup applies the termination rule, with tuple components as the variadic count key; variadic class parameters are not supported yet, so they have no key. Filed at the VA-2 discharge (fork/variadics/va2-plan.md §1.11, D-VA2-10). An accepted design that neither toolchain implements, not an open question. Impl lookup implements only the acyclic rule, upstream as in the fork; VA-2's variadic impls terminate because their requirements are on strict subterms of their self types. Owner: VA-2 until it lands, then the next impl-lookup workstream, named in ORCHESTRATION's Next actions; take upstream's implementation at the advance if it lands first. Break condition: an impl whose requirement is on a type not smaller than its self type is rejected by the rule."
     },
     {
       "id": "W-333",

@@ -97,62 +97,61 @@ class CausesTest(unittest.TestCase):
         return {COMPILER: "1", self.path(name): program(fails=False)}
 
     def test_fix_of_a_cause_without_needs(self) -> None:
-        change = self.fixed("own")
-        self.assertEqual(self.errors("a\n\nCause: ownership", change), "")
+        self.assertEqual(self.errors("a", self.fixed("own")), "")
 
     def test_open_need_blocks(self) -> None:
-        change = self.fixed("res")
-        found = self.errors("a\n\nCause: result", change)
-        self.assertIn("result needs ownership, which is still open: 2", found)
+        found = self.errors("a", self.fixed("res"))
+        self.assertIn("result, which needs ownership", found)
+        self.assertIn("still open: 2 known failures", found)
 
     def test_indirect_need_blocks(self) -> None:
-        change = self.fixed("que")
-        found = self.errors("a\n\nCause: question", change)
-        self.assertIn("question needs result", found)
-        self.assertIn("question needs ownership", found)
+        found = self.errors("a", self.fixed("que"))
+        self.assertIn("question, which needs result", found)
+        self.assertIn("question, which needs ownership", found)
 
     def test_need_that_the_change_closes_does_not_block(self) -> None:
         change = self.fixed("res")
         change[self.path("own")] = program(fails=False)
         change[self.path("own2")] = program(fails=False)
-        self.assertEqual(self.errors("a\n\nCause: result", change), "")
+        self.assertEqual(self.errors("a", change), "")
 
-    def test_no_cause(self) -> None:
-        self.assertIn("one `Cause: <name>`", self.errors("a", {COMPILER: "1"}))
-
-    def test_two_causes(self) -> None:
-        found = self.errors(
-            "a\n\nCause: ownership\nCause: isolated", {COMPILER: "1"}
+    def test_need_cannot_be_closed_in_the_list(self) -> None:
+        change = self.fixed("res")
+        change[check_causes.LIST] = CAUSES.replace(
+            'programs = ["own.carbon", "own2.carbon"]', "programs = []"
         )
-        self.assertIn("isolated, ownership", found)
+        found = self.errors("a", change)
+        self.assertIn("own.carbon still fails, so it keeps its cause", found)
 
-    def test_cause_that_the_base_does_not_have(self) -> None:
-        change = self.fixed("own")
-        change[check_causes.LIST] = CAUSES + (
-            '[new]\nwhat = "a"\nwhere = "b"\nneeds = []\nprograms = []\n'
-        )
-        found = self.errors("a\n\nCause: new", change)
-        self.assertIn("new is not in fork/causes.toml on the base", found)
+    def test_another_cause_for_a_program_that_fails(self) -> None:
+        change = {
+            check_causes.LIST: CAUSES.replace(', "own2.carbon"', "")
+            + '[isolated]\nprograms = ["own2.carbon"]\n'
+        }
+        self.assertEqual(self.errors("a", change), "")
+        found = self.errors("b", {COMPILER: "1"})
+        self.assertIn("own2.carbon still fails, so it keeps its cause", found)
 
-    def test_no_progress(self) -> None:
-        found = self.errors("a\n\nCause: ownership", {COMPILER: "1"})
-        self.assertIn("No known failure of ownership passes", found)
+    def test_program_with_two_causes(self) -> None:
+        change = {
+            check_causes.LIST: CAUSES
+            + '[isolated]\nprograms = ["own.carbon"]\n'
+        }
+        with self.assertRaisesRegex(
+            check_causes.CheckError, "own.carbon is in"
+        ):
+            self.errors("a", change)
 
-    def test_progress_on_another_cause_does_not_count(self) -> None:
-        change = self.fixed("one")
-        found = self.errors("a\n\nCause: ownership", change)
-        self.assertIn("No known failure of ownership passes", found)
-
-    def test_leftover_of_the_same_cause_blocks(self) -> None:
+    def test_step_that_leaves_as_much_as_it_repairs(self) -> None:
         change = self.fixed("own")
         change[self.path("rest")] = program()
         change[check_causes.LIST] = CAUSES.replace(
             '"own.carbon"', '"own.carbon", "rest.carbon"'
         )
-        found = self.errors("a\n\nCause: ownership", change)
+        found = self.errors("a", change)
         self.assertIn("repairs 1 known failures of ownership and adds 1", found)
         change[self.path("own2")] = program(fails=False)
-        self.assertEqual(self.errors("a\n\nCause: ownership", change), "")
+        self.assertEqual(self.errors("b", change), "")
 
     def test_leftover_of_another_cause(self) -> None:
         change = self.fixed("own")
@@ -160,19 +159,24 @@ class CausesTest(unittest.TestCase):
         change[check_causes.LIST] = CAUSES + (
             '[isolated]\nprograms = ["rest.carbon"]\n'
         )
-        self.assertEqual(self.errors("a\n\nCause: ownership", change), "")
+        self.assertEqual(self.errors("a", change), "")
 
-    def test_isolated(self) -> None:
-        change = self.fixed("one")
-        self.assertEqual(self.errors("a\n\nCause: isolated", change), "")
+    def test_isolated_program(self) -> None:
+        self.assertEqual(self.errors("a", self.fixed("one")), "")
 
-    def test_none_with_and_without_a_visible_change(self) -> None:
-        message = "a\n\nCause: none"
-        self.assertEqual(self.errors(message, {COMPILER: "1"}), "")
-        golden = {"toolchain/check/testdata/b.carbon": "1"}
-        self.assertIn("no test can see", self.errors(message, golden))
+    def test_change_that_repairs_no_known_failure(self) -> None:
+        golden = {COMPILER: "1", "toolchain/check/testdata/b.carbon": "1"}
+        self.assertEqual(self.errors("a", golden), "")
 
-    def test_tests_alone_need_no_cause(self) -> None:
+    def test_batch_is_checked_as_a_whole(self) -> None:
+        self.git("checkout", "-q", "-b", "side")
+        self.commit("a", self.fixed("res"))
+        self.git("checkout", "-q", "-b", "dev/batch-a", self.base)
+        self.git("merge", "-q", "--no-ff", "--no-gpg-sign", "-m", "m", "side")
+        found = self.errors("empty", {"a": "1"})
+        self.assertIn("result, which needs ownership", found)
+
+    def test_tests_alone_can_record_failures(self) -> None:
         change = {
             check_causes.LIST: CAUSES
             + '[isolated]\nprograms = ["new.carbon"]\n',

@@ -29,6 +29,8 @@ PROGRAMS_PREFIX = "fork/conformance/programs/"
 
 PROTECTED_HARNESS_PATHS = frozenset(
     {
+        "fork/ci/check_causes.py",
+        "fork/ci/check_causes_test.py",
         "fork/ci/check_gate_wiring.py",
         "fork/ci/check_gate_wiring_test.py",
         "fork/ci/check_oracle_integrity.py",

@@ -1,5 +1,5 @@
 #!/usr/bin/env -S uv run --script
-"""Checks that a compiler change fixes a root cause whose needs are met."""
+"""Checks that a compiler change repairs causes whose needs are met."""
 
 __copyright__ = """
 Part of the Carbon Language project, under the Apache License v2.0 with LLVM
@@ -14,45 +14,38 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # `fork/causes.toml` lists the root causes that several known failures share,
 # with those programs. A cause is open while one of its programs has a
-# `// KNOWN-FAIL:` line; the list may name programs that pass by now. A known
-# failure that it does not name is isolated.
+# `// KNOWN-FAIL:` line; the list may name programs that pass by now.
 #
-# In every tree, each cause says what is wrong and where, its programs exist,
-# and the causes that it needs are in the list, without a cycle.
+# In every tree, each cause says what is wrong and where, its programs exist and
+# have one cause each, and the causes that it needs are in the list, without a
+# cycle.
 #
 # A pull request that adds a known failure names it in the list, under its cause
 # or under `isolated`: somebody asked which one it is.
 #
-# In a pull request that changes the compiler (`toolchain/` or `core/`, without
-# tests), one commit message has the trailer `Cause: <name>`, and
-#   - the cause is in the list of the base: it was recorded, and reviewed,
-#     before its fix;
+# A pull request that changes the compiler (`toolchain/` or `core/`, without
+# tests) works on the causes whose known failures pass after it. The author
+# names none, so none can be named wrongly. For each of them
 #   - no cause that it needs, directly or not, is open;
-#   - a program of the cause loses its `KNOWN-FAIL`, or a program that passes is
-#     added;
-#   - a new known failure of that cause shows that the cause is still there. So
-#     a step towards the fix repairs more of them than it adds. Other defects
-#     that it finds can be recorded with it;
-#   - the list gets no new cause.
+#   - a new known failure of the cause shows that it is still there. So a step
+#     towards the fix repairs more of them than it adds.
+# A program that still fails keeps the cause that the base gives it. Another
+# cause for it is a pull request of its own.
 #
-# `Cause: isolated` is for a defect that shares its cause with no other.
-# `Cause: none` is for a change that no test can see: it changes no golden file
-# and no conformance program.
+# A batch is checked like any other pull request, as a whole.
 #
-# Upstream syncs and batches are exempt: a batch holds only pull requests that
-# passed this check.
-#
-# Not covered: whether a cause is the true one, whether its needs are complete,
-# and whether a defect is isolated. The review has to answer that.
+# Not covered: a change that repairs no known failure, whether the list has the
+# true cause of a program, and whether the needs of a cause are complete. The
+# review has to answer that.
 #
 # Usage:
 #   check_causes.py [--repo DIR] --check BASE HEAD [--branch NAME]
 
 import argparse
-import re
 import subprocess
 import sys
 import tomllib
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -60,11 +53,9 @@ from typing import Any
 LIST = "fork/causes.toml"
 PROGRAMS = "fork/conformance/programs/"
 COMPILER = ("toolchain/", "core/")
-EXEMPT_BRANCHES = ("dev/upstream-sync-", "dev/batch-")
+SYNC_BRANCHES = "dev/upstream-sync-"
 ISOLATED = "isolated"
-NONE = "none"
 FIELDS = {"what", "where", "needs", "programs"}
-TRAILER_RE = re.compile(r"^Cause: *(\S+) *$", re.MULTILINE)
 
 
 class CheckError(Exception):
@@ -121,11 +112,12 @@ def read_tree(repo: Path, revision: str) -> Tree:
         except tomllib.TOMLDecodeError as error:
             raise CheckError(f"{LIST}: {error}") from error
     isolated = causes.pop(ISOLATED, {})
-    listed = {
-        PROGRAMS + program: name
-        for name, cause in [*causes.items(), (ISOLATED, isolated)]
-        for program in cause.get("programs", [])
-    }
+    listed: dict[str, str] = {}
+    for name, cause in [*causes.items(), (ISOLATED, isolated)]:
+        for program in cause.get("programs", []):
+            other = listed.setdefault(PROGRAMS + program, name)
+            if other != name:
+                raise CheckError(f"{LIST}: {program} is in {other} and {name}")
     failing = marked(repo, revision, "KNOWN-FAIL")
     failures = {path: listed.get(path, ISOLATED) for path in failing}
     programs = marked(repo, revision, "CONFORMANCE-BULLET")
@@ -148,8 +140,6 @@ def all_needs(causes: dict[str, dict[str, Any]], name: str) -> list[str]:
 def check_tree(tree: Tree) -> list[str]:
     errors = []
     for name, cause in tree.causes.items():
-        if name == NONE:
-            errors.append(f"{LIST}: `{name}` can't be the name of a cause")
         if set(cause) != FIELDS:
             errors.append(f"{LIST}: {name} needs {', '.join(sorted(FIELDS))}")
             continue
@@ -198,65 +188,32 @@ def check_change(repo: Path, base: str, head: str) -> list[str]:
     if not any(p.startswith(COMPILER) and not is_test(p) for p in changed):
         return errors
 
-    messages = git(repo, "log", "--no-merges", "--format=%B", f"{base}..{head}")
-    named = sorted(set(TRAILER_RE.findall(messages)))
-    if len(named) != 1:
-        return [
-            "A change of the compiler needs one `Cause: <name>` trailer in its "
-            f"commit messages, with a name from {LIST}, `{ISOLATED}` or "
-            f"`{NONE}`. Found: {', '.join(named) or 'none at all'}."
-        ]
-    name = named[0]
-    if name == NONE:
-        seen = [
-            path
-            for path in changed
-            if path.startswith(PROGRAMS)
-            or (path.startswith(COMPILER) and "testdata" in path.split("/"))
-        ]
-        return [
-            f"`Cause: {NONE}` is for a change that no test can see, and this "
-            f"one changes {path}"
-            for path in seen[:5]
-        ]
-
-    if name != ISOLATED:
-        if name not in old.causes:
-            return [
-                f"{name} is not in {LIST} on the base. Record the cause and a "
-                "program that shows it in a pull request of its own first."
-            ]
+    errors += [
+        f"{path} still fails, so it keeps its cause {cause} here. Give it "
+        "another one in a pull request of its own."
+        for path, cause in sorted(old.listed.items())
+        if path in new.failures and new.listed.get(path) != cause
+    ]
+    repaired = Counter(
+        cause for path, cause in old.failures.items() if path in new.passing
+    )
+    left = Counter(new.failures[path] for path in added)
+    del repaired[ISOLATED]
+    for name, count in sorted(repaired.items()):
         for need in all_needs(old.causes, name):
             still = sorted(p for p, c in new.failures.items() if c == need)
             if still:
                 errors.append(
-                    f"{name} needs {need}, which is still open: "
-                    f"{len(still)} known failures, such as {still[0]}. Fix "
-                    f"{need} first."
+                    f"This change repairs {name}, which needs {need}, and that "
+                    f"is still open: {len(still)} known failures, such as "
+                    f"{still[0]}. Fix {need} first."
                 )
-    repaired = [
-        path
-        for path, cause in old.failures.items()
-        if cause == name and path in new.passing
-    ]
-    if not repaired and not new.passing - old.passing - set(old.failures):
-        errors.append(
-            f"No known failure of {name} passes after this change, and no "
-            "program that passes is added."
-        )
-    left = [path for path in added if new.failures[path] == name]
-    if name != ISOLATED and left and len(left) >= len(repaired):
-        errors.append(
-            f"This change repairs {len(repaired)} known failures of {name} and "
-            f"adds {len(left)}, such as {left[0]}, so the cause is still "
-            "there. Fix those too, or record them first in a pull request of "
-            "their own."
-        )
-    errors += [
-        f"{cause} is a new cause in a change of the compiler. Record it in a "
-        "pull request of its own first."
-        for cause in sorted(set(new.causes) - set(old.causes))
-    ]
+        if left[name] >= count:
+            errors.append(
+                f"This change repairs {count} known failures of {name} and "
+                f"adds {left[name]}, so the cause is still there. Fix those "
+                "too, or record them first in a pull request of their own."
+            )
     return errors
 
 
@@ -270,8 +227,8 @@ def main() -> int:
     )
     parser.add_argument("--branch", default="")
     args = parser.parse_args()
-    if args.branch.startswith(EXEMPT_BRANCHES):
-        print("OK: root causes (a sync or a batch).")
+    if args.branch.startswith(SYNC_BRANCHES):
+        print("OK: root causes (a sync).")
         return 0
     base, head = args.check
     try:

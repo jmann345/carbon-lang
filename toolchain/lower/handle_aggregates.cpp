@@ -42,7 +42,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   auto object_repr = FunctionContext::TypeInFile{
       .file = class_type.file,
       .type_id = types.GetObjectRepr(
-          types.GetTransitiveAdaptedType(class_type.type_id))};
+          types.GetTransitiveUnqualifiedAdaptedType(class_type.type_id).first)};
 
   // Translate the class field access into a struct access on the object
   // representation.

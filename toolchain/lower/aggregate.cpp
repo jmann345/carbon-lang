@@ -132,7 +132,8 @@ auto GetAggregateElement(FunctionContext& context, SemIR::InstId aggr_inst_id,
       auto object_repr = FunctionContext::TypeInFile{
           .file = aggr_type.file,
           .type_id = types.GetObjectRepr(
-              types.GetTransitiveAdaptedType(aggr_type.type_id))};
+              types.GetTransitiveUnqualifiedAdaptedType(aggr_type.type_id)
+                  .first)};
       return context.builder().CreateStructGEP(
           context.GetType(object_repr), aggr_value,
           GetElementIndex(object_repr, idx), name);

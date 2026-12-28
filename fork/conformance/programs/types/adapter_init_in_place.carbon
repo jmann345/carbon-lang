@@ -11,11 +11,14 @@
 //   9
 //   6
 //   16
+//   10
 //
 // An initializer of a class initializes a variable of an adapter of the class
 // in place (docs/design/generics/details.md, "Adapting types"): an adapter, an
 // adapter of an adapter, a generic adapter of a generic adapter, an adapter of
-// a derived class, an extending adapter, and adapters in a tuple.
+// a derived class, an extending adapter, adapters in a tuple, and a `const`
+// generic adapter. Only the generic adapters crashed in lowering; the others
+// are coverage.
 
 import Core library "io";
 
@@ -48,5 +51,7 @@ fn Run() -> i32 {
   var t: (A1, AD) = (({.id = 7, .padding = 0} as C) as A1,
                      ({.base = {.b = 8}, .d = 9} as D) as AD);
   Core.Print((t.0 as C).id + (t.1 as D).d);
+  var k: const A2(C) = ({.id = 10, .padding = 0} as C) as const A2(C);
+  Core.Print((k as const C).id);
   return 0;
 }

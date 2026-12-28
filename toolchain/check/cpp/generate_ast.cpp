@@ -1604,8 +1604,9 @@ static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
   // Defining a destructor can complete another generic class.
   while (!pending.empty()) {
     // Declaring a destructor in an incomplete class queued the comparison of
-    // its exception specification with the one it overrides. Clang would only
-    // do it after checking, when an error no longer stops lowering.
+    // its exception specification with the one it overrides. Clang does it
+    // at the end of a C++ class around it, and otherwise only after checking,
+    // when an error no longer stops lowering.
     cpp_context.sema().CheckDelayedMemberExceptionSpecs();
     auto* dtor = pending.pop_back_val();
     // A use in C++ can have defined it.

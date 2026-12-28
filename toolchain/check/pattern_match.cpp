@@ -1015,8 +1015,16 @@ auto BuildMatchCaseUsefulnessKey(
         continue;
       }
       if (auto bool_value = TryGetCaseBoolConstant(context, inst_id)) {
+        // Only a position of type `bool` has the closed domain `false` and
+        // `true`; a `bool` constant matched against another type through
+        // `EqWith` is one value of an open domain.
+        bool is_bool_position =
+            position.scrutinee_type_id.has_value() &&
+            context.types().Is<SemIR::BoolType>(
+                context.types().GetUnqualifiedType(position.scrutinee_type_id));
         key.push_back({.kind = Node::Kind::BoolConst,
-                       .index = bool_value->ToBool() ? 1 : 0});
+                       .index = bool_value->ToBool() ? 1 : 0,
+                       .domain = is_bool_position ? 2 : 0});
         continue;
       }
       return std::nullopt;

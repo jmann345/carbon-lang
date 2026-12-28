@@ -675,7 +675,9 @@ static auto SpecializeUsefulnessRow(
 // and never covered by constants. An explicit worklist of independent
 // subproblems, any one useful making the whole query useful
 // (misc-no-recursion). Past a fixed budget of subproblems the answer is
-// "useful", which never diagnoses a live arm.
+// "useful". For a `case` arm or a `default` that never diagnoses a live arm,
+// but for exhaustiveness it reports a very large exhaustive set of arms as
+// nonexhaustive, which a `default` arm works around.
 static auto UsefulnessKeyIsUseful(
     llvm::ArrayRef<Context::MatchStatementContext::UsefulArm> prior_arms,
     llvm::ArrayRef<Context::MatchStatementContext::UsefulnessKeyNode> query)
@@ -701,6 +703,34 @@ static auto UsefulnessKeyIsUseful(
     if (problem.query.columns.empty()) {
       // Every row matched every column the query did.
       continue;
+    }
+    // Columns can be compared in any order, as long as every row and the
+    // query use the same one. Bring the column with the most constructor
+    // heads to the front, so the `Wildcard` rows that each specialization
+    // copies are as few as possible.
+    if (!UsefulnessRowHead(problem.query)) {
+      int best_column = 0;
+      int best_count = -1;
+      for (int column = 0;
+           column < static_cast<int>(problem.query.columns.size()); ++column) {
+        int count = 0;
+        for (const auto& row : problem.rows) {
+          int index = row.columns[column];
+          if (index >= 0 && row.key[index].kind != Kind::Wildcard) {
+            ++count;
+          }
+        }
+        if (count > best_count) {
+          best_column = column;
+          best_count = count;
+        }
+      }
+      if (best_column != 0) {
+        std::swap(problem.query.columns[0], problem.query.columns[best_column]);
+        for (auto& row : problem.rows) {
+          std::swap(row.columns[0], row.columns[best_column]);
+        }
+      }
     }
     auto specialize = [&](const Node& ctor) {
       auto query = SpecializeUsefulnessRow(problem.query, ctor);
@@ -738,7 +768,10 @@ static auto UsefulnessKeyIsUseful(
           complete = true;
           break;
         case Kind::BoolConst:
-          complete = ctors.size() == 2;
+          complete =
+              ctors.size() == 2 && llvm::all_of(ctors, [](const Node* ctor) {
+                return ctor->domain == 2;
+              });
           break;
         case Kind::Alternative:
           complete = ctors.front()->domain > 0 &&

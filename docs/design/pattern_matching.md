@@ -857,15 +857,12 @@ Arms are tried in order: the first arm whose pattern matches and whose guard, if
 any, is true runs, with the pattern's bindings in scope in the guard and the
 block; `default` matches every value. The toolchain checks exhaustiveness and
 usefulness by the rules
-[specified above](#refutability-overlap-usefulness-and-exhaustiveness), with
-one difference listed under "Not in the 0.1 toolchain" below: a `match`
-without an unguarded `default` arm must cover every alternative of a choice,
-both `bool` values, or have an unguarded irrefutable arm; for integer, tuple,
-and struct scrutinees only an irrefutable arm counts, because the toolchain
-decides exhaustiveness at the scrutinee's root and does not combine tuple or
-struct patterns element by element, even where the rules above make a set of
-tuple or struct patterns over `bool` or choice values exhaustive. A guarded arm
-never counts toward coverage; an arm that can never match is an error.
+[specified above](#refutability-overlap-usefulness-and-exhaustiveness): a
+`match` without an unguarded `default` arm must cover every value, through an
+unguarded irrefutable arm or through the alternatives of a choice and both
+`bool` values, also inside tuple, struct and payload patterns, where it
+combines the arms element by element; integer constants never cover. A guarded
+arm never counts toward coverage; an arm that can never match is an error.
 
 ```carbon
 import Core library "io";

@@ -1128,4 +1128,10 @@ deliberations are archived in git history at commit `cb7821735`.
     as work item W-189.
 -   An integer position stays open: constants never cover it.
 -   The analysis gives up and answers "useful" past a fixed budget of
-    subproblems, which can only miss a diagnostic, never add a false one.
+    subproblems. For a `case` arm or a `default` that can only miss a
+    diagnostic, but a very large exhaustive set of arms without `default` is
+    then reported as nonexhaustive (conformance
+    control_flow/match_many_bool_arms_exhaustive, a known failure).
+-   A `bool` constant counts toward coverage only at a position of type
+    `bool`; matched against another type through `EqWith`, it is one value of
+    an open domain.

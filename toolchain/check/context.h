@@ -493,9 +493,11 @@ class Context {
       // The number of child slots following this node in preorder.
       // `Alternative`, `Tuple`, and `Struct` only; leaves have none.
       int32_t arity = 0;
-      // The number of alternatives of the position's choice type, so the
-      // usefulness analysis can tell when a set of alternatives covers the
-      // type. `Alternative` only; zero means unknown, never complete.
+      // The size of the position's closed domain, so the usefulness analysis
+      // can tell when a set of constructors covers the type: the number of
+      // alternatives of the choice type for `Alternative`, and 2 for a
+      // `BoolConst` at a position of type `bool`. Zero means an open or
+      // unknown domain, which constants never cover.
       int32_t domain = 0;
     };
     // A `case` arm's whole usefulness key: the key tree in preorder. Never

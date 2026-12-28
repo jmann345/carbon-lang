@@ -303,3 +303,67 @@ fn F(f: Flag) -> i32 {
   }
   return -1;
 }
+
+// --- fail_bool_constants_against_adapter_nonexhaustive.carbon
+library "[[@TEST_NAME]]";
+
+class I { adapt i32; }
+impl I as Core.Copy { fn Op(self) -> Self = "primitive_copy"; }
+impl bool as Core.EqWith(I) {
+  fn Equal(self, other: I) -> bool {
+    return (other as i32) == (if self then 1 else 0);
+  }
+}
+choice P { Set(v: I), Unset }
+
+// `true` and `false` matched against `I` through `EqWith` are two values of an
+// open domain, so they do not cover `.Set`.
+fn F(p: P) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_bool_constants_against_adapter_nonexhaustive.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   match (p) {
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on choice `P` has no `default` arm and does not cover
+  // CHECK:STDERR:        ·      ┃        alternative `.Set`
+  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustive]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  match (p) {
+    case .Set(true) => { return 1; }
+    case .Set(false) => { return 2; }
+    case .Unset => { return 3; }
+  }
+  return 4;
+}
+
+// --- bool_constants_against_adapter_stay_open.carbon
+library "[[@TEST_NAME]]";
+
+class I { adapt i32; }
+impl I as Core.Copy { fn Op(self) -> Self = "primitive_copy"; }
+impl bool as Core.EqWith(I) {
+  fn Equal(self, other: I) -> bool {
+    return (other as i32) == (if self then 1 else 0);
+  }
+}
+choice P { Set(v: I), Unset }
+
+// A later binding arm and a `default` stay live.
+fn F(p: P) -> i32 {
+  match (p) {
+    case .Set(true) => { return 1; }
+    case .Set(false) => { return 2; }
+    case .Set(v: I) => { return v as i32; }
+    case .Unset => { return 3; }
+  }
+  return 4;
+}
+
+fn G(p: P) -> i32 {
+  match (p) {
+    case .Set(true) => { return 1; }
+    case .Set(false) => { return 2; }
+    case .Unset => { return 3; }
+    default => { return 5; }
+  }
+  return 4;
+}

@@ -13,10 +13,15 @@
 //   6 3 0 1 1 2 3
 //   0
 //   6 4 0 2 2 3 4
+//   3 4 0 1
+//   36 8 4 5 9 7 0 3 0 7 9 0 1 3 7 8 6 4 8 8 9 1 2 3 8 6 8 1 2 8 5 5 6 1 1 2 5
 //
 // Recorded with Mapbox Earcut v2.2.4. The sibling library points to the
 // port itself. Keep the output for empty input, a point, a square, a concave
-// ring with reversed winding, a closed ring, a line and repeated vertices.
+// ring with reversed winding, a closed ring, a line, repeated vertices
+// and a rectangle with two holes in reverse x order. The five-point ring
+// with a repeated (2, 4) checks the turn of a point inside an ear.
+// Run from the repository root so the -I flag can find bridge.h.
 
 import library "earcut";
 import Cpp inline '''c++
@@ -31,6 +36,8 @@ std::istringstream polygons(R"(
 1 5 0 0 1 0 1 1 0 1 0 0
 1 5 0 0 1 0 2 0 3 0 4 0
 1 6 0 0 4 0 4 0 4 4 0 4 0 4
+1 5 1 0 2 4 2 1 2 4 1 1
+3 4 0 0 14 0 14 10 0 10 3 7 6 10 8 10 4 3 2 2 3 5 5 3
 )");
 
 std::streambuf* saved;

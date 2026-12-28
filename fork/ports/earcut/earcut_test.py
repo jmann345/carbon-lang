@@ -14,6 +14,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from geometry_test import check_geometry
+from shapes_test import cases
+
 ROOT = Path(__file__).resolve().parent
 # The original v2.2.4 header, not a system-wide copy.
 HEADER_HASH = "3b838bc3f643d34ced850b6d53b19e2d9abdf6c2c067425b02868d131379b3cc"
@@ -51,7 +54,7 @@ int main() {
 """
 
 
-def polygons():
+def examples():
     yield "empty", "0"
     yield "empty ring", "1 0"
     yield "single point", "1 1 3 5"
@@ -69,6 +72,16 @@ def polygons():
                 f"saw {count} direction {direction}",
                 f"1 {len(ring)} {points}",
             )
+
+
+def polygons(shapes):
+    yield from examples()
+    for label, rings in shapes:
+        fields = [str(len(rings))]
+        for ring in rings:
+            fields.append(str(len(ring)))
+            fields.extend(str(value) for point in ring for value in point)
+        yield label, " ".join(fields)
 
 
 def run(command, data=None):
@@ -144,7 +157,8 @@ def main():
     ):
         parser.error(f"Expected the unmodified v2.2.4 header at {header}")
 
-    names, lines = zip(*polygons(), strict=True)
+    shapes = list(cases())
+    names, lines = zip(*polygons(shapes), strict=True)
     data = ("\n".join(lines) + "\n").encode("ascii")
     with tempfile.TemporaryDirectory(prefix="earcut-") as temp:
         build = Path(temp)
@@ -198,12 +212,21 @@ def main():
                 )
                 objects.append(obj)
             run([carbon, "link", f"--output={binary}", *objects])
-            compare(mode, names, expected, run([*prefix, binary], data))
+            result = run([*prefix, binary], data)
+            compare(mode, names, expected, result)
+            check_geometry(shapes, result.splitlines()[-len(shapes) :])
 
-            # A self-crossing ring stalls after clipping just one triangle.
-            for row in (b"1 4 0 0 4 4 4 0 0 4", b"2 0 0"):
+            # Mapbox issue135 leaves an unfinished ring after the split pass.
+            # A short record fails in the reader. Neither may print indices.
+            for row in (
+                b"2 4 1 2 2 2 1 2 1 1 4 4 1 5 1 3 2 4 2",
+                b"1 3 1 2 0 0 3",
+            ):
                 rejected = subprocess.run(
-                    [binary], input=row, stdout=subprocess.PIPE, timeout=10
+                    [*prefix, binary],
+                    input=row,
+                    stdout=subprocess.PIPE,
+                    timeout=60,
                 )
                 if rejected.returncode != 2 or rejected.stdout:
                     raise ValueError(f"{mode} accepted unsupported row {row!r}")

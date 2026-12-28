@@ -13,7 +13,9 @@
 
 // --- reader.h
 
+struct Other {};
 struct Reader {
+  static int One(int);
   int Pick(int) const;
   static int Pick(bool);
   template<typename T> int Width() const { return sizeof(T); }
@@ -28,6 +30,8 @@ import Cpp library "reader.h";
 
 fn Valid(ref reader: Cpp.Reader, x: i32) {
   Cpp.Reader.Pick(true);
+  reader.One(x);
+  reader.(Cpp.Reader.Pick)(true);
   reader.Pick(x);
   reader.Width(i32);
   reader.Read(x);
@@ -70,4 +74,61 @@ fn Missing(x: i32) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.Reader.Read(x);
+}
+
+// --- fail_unrelated_receiver.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "reader.h";
+
+fn Unrelated(ref reader: Cpp.Reader, other: Cpp.Other, n: i32) {
+  // A static-only set cannot bind an instance, even of its own class.
+  // CHECK:STDERR:        ╭─┤ fail_unrelated_receiver.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   reader.(Cpp.Reader.One)(n);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: member name of type `<type of Cpp.One>` in compound member access
+  // CHECK:STDERR:        ·      ┃        is not an instance member or an interface member
+  // CHECK:STDERR:        ·      ┃        [CompoundMemberAccessDoesNotUseBase]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  reader.(Cpp.Reader.One)(n);
+  // CHECK:STDERR:        ╭─┤ fail_unrelated_receiver.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   other.(Cpp.Reader.One)(n);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: member name of type `<type of Cpp.One>` in compound member access
+  // CHECK:STDERR:        ·      ┃        is not an instance member or an interface member
+  // CHECK:STDERR:        ·      ┃        [CompoundMemberAccessDoesNotUseBase]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  other.(Cpp.Reader.One)(n);
+
+  // A mixed set can bind an instance. A static winner still needs a
+  // member of the supplied class or one of its bases.
+  // CHECK:STDERR:        ╭─┤ fail_unrelated_receiver.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   other.(Cpp.Reader.Pick)(true);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: 'Reader::Pick' is not a member of class 'const Other'
+  // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  other.(Cpp.Reader.Pick)(true);
+  // CHECK:STDERR:        ╭─┤ fail_unrelated_receiver.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   n.(Cpp.Reader.Pick)(true);
+  // CHECK:STDERR:        ·   ━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: 'Reader::Pick' is not a member of class 'int'
+  // CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  n.(Cpp.Reader.Pick)(true);
+
+  // An integer cannot bind an implicit object parameter.
+  // CHECK:STDERR:        ╭─┤ fail_unrelated_receiver.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   n.(Cpp.Reader.Width)(i32);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: no matching function for call to 'Width'
+  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  n.(Cpp.Reader.Width)(i32);
 }

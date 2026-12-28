@@ -6,6 +6,8 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_CALL_H_
 
 #include "toolchain/check/context.h"
+#include "toolchain/sem_ir/cpp_overload_set.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
@@ -14,6 +16,13 @@ class TemplateDecl;
 }  // namespace clang
 
 namespace Carbon::Check {
+
+// Returns whether any candidate can bind an object during member access.
+auto HasCppInstanceMethod(const SemIR::CppOverloadSet& overloads) -> bool;
+
+// Passes a provisionally bound object only to an instance method.
+auto BindCppCallObject(Context& context, SemIR::CalleeFunction& fn,
+                       SemIR::InstId self_id) -> void;
 
 // Converts a call argument list into a Clang template argument list for a given
 // template. Returns true on success, or false if an error was diagnosed.
@@ -37,9 +46,7 @@ auto ConvertArgsToTemplateArgs(Context& context,
 // Chooses the best viable C++ function by performing Clang overloading
 // resolution over the overload set.
 //
-// Preserves the given self, if set. If not set, and the function is a C++
-// member operator, self will be set to the first argument, which in turn will
-// be removed from the given args.
+// The selected method determines whether the call uses the bound object.
 //
 // A set with a single non-templated function goes through the same rules for
 // overloading resolution. This is to make sure that calls that have no viable

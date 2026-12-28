@@ -91,6 +91,12 @@ static auto AddOverloadCandidates(
       clang::Expr::Classification self_classification;
       if (self_arg) {
         self_type = self_arg->getType();
+        // Clang's implicit object conversion requires a class. An explicit
+        // object parameter can instead accept an unrelated type, even int.
+        if (method_decl->isImplicitObjectMemberFunction() &&
+            !self_type->isRecordType()) {
+          continue;
+        }
         self_classification = self_arg->Classify(sema.Context);
       }
       if (template_decl) {
@@ -585,6 +591,23 @@ auto PerformCppOverloadResolution(
             << best_viable_fn->Function
                    ->hasCXXExplicitFunctionObjectParameter();
         return SemIR::ErrorInst::InstId;
+      }
+      // Static functions have no object conversion. For compound access,
+      // check that the winning declaration is a member of the supplied
+      // object's class or a base, as in CheckQualifiedMemberReference.
+      if (auto* method = dyn_cast<clang::CXXMethodDecl>(best_viable_fn->Function);
+          self_expr && method && method->isStatic()) {
+        auto* found = best_viable_fn->FoundDecl.getDecl();
+        auto* owner = cast<clang::CXXRecordDecl>(
+            found->getDeclContext()->getNonTransparentContext());
+        auto* object = self_expr->getType()->getAsCXXRecordDecl();
+        if (!object ||
+            (object->getCanonicalDecl() != owner->getCanonicalDecl() &&
+             (!object->getDefinition() || !object->isDerivedFrom(owner)))) {
+          sema.Diag(loc, clang::diag::err_qualified_member_of_unrelated)
+              << callee_range << found << self_expr->getType();
+          return SemIR::ErrorInst::InstId;
+        }
       }
       SemIR::ClangDeclSignatureId signature_id =
           ComputeClangDeclSignatureFromBestViableFunction(

@@ -14,6 +14,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/call.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/overload_resolution.h"
@@ -361,9 +362,7 @@ static auto CallCppWithIndexTemplateArg(Context& context, SemIR::LocId loc_id,
   if (!fn) {
     return SemIR::ErrorInst::InstId;
   }
-  if (overload->self_id.has_value()) {
-    fn->self_id = overload->self_id;
-  }
+  BindCppCallObject(context, *fn, overload->self_id);
   return PerformCallToFunction(context, loc_id, fn_id, *fn, arg_ids,
                                /*is_desugared=*/true);
 }

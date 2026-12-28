@@ -22,6 +22,23 @@
 
 namespace Carbon::Check {
 
+auto HasCppInstanceMethod(const SemIR::CppOverloadSet& overloads) -> bool {
+  for (auto* decl : overloads.candidate_functions) {
+    if (IsObjectMemberFunction(*decl->getUnderlyingDecl()->getAsFunction())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+auto BindCppCallObject(Context& context, SemIR::CalleeFunction& fn,
+                       SemIR::InstId self_id) -> void {
+  CARBON_CHECK(!fn.self_id.has_value());
+  if (context.functions().Get(fn.function_id).self_param_id.has_value()) {
+    fn.self_id = self_id;
+  }
+}
+
 // Returns true if the given instruction can only be a template argument, and
 // not a function argument. We classify arguments as definitely being template
 // arguments if they are types or the name of a template or generic.
@@ -69,12 +86,7 @@ auto PerformCallToCppFunction(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     case CARBON_KIND(SemIR::CalleeFunction fn): {
-      CARBON_CHECK(!fn.self_id.has_value());
-      // Member access provisionally bound the already evaluated object to
-      // the C++ overload set. Only an instance method consumes that binding.
-      if (context.functions().Get(fn.function_id).self_param_id.has_value()) {
-        fn.self_id = self_id;
-      }
+      BindCppCallObject(context, fn, self_id);
       return PerformCallToFunction(context, loc_id, callee_id, fn,
                                    function_arg_ids, is_desugared);
     }

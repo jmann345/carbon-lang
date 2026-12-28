@@ -12,6 +12,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/cpp/call.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
@@ -73,13 +74,11 @@ static auto GetSelfIfInstanceMethod(const SemIR::File& sem_ir,
       return std::nullopt;
     }
     case CARBON_KIND(SemIR::CalleeCppOverloadSet overload): {
-      // For now, treat all C++ overload sets as potentially containing instance
-      // methods. Overload resolution will handle the case where we actually
-      // found a static method.
-      // TODO: Consider returning `None` if there are no non-instance methods
-      // in the overload set. This would cause us to reject
-      // `instance.(Class.StaticMethod)()` like we do in pure Carbon code.
-      return overload.self_id;
+      if (HasCppInstanceMethod(
+              sem_ir.cpp_overload_sets().Get(overload.cpp_overload_set_id))) {
+        return overload.self_id;
+      }
+      return std::nullopt;
     }
     case CARBON_KIND(SemIR::CalleeCppFunctionPointer _): {
       // We model a function pointer callee as a method, but it can't be

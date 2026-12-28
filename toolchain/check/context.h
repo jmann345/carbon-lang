@@ -146,8 +146,9 @@ class Context {
   }
 
   // The `observe` declarations that were confirmed where they were declared,
-  // so impl lookup uses them.
-  auto confirmed_observes() -> Set<SemIR::ObserveId>& {
+  // so impl lookup uses them while the scope they are in is active, with that
+  // scope's index.
+  auto confirmed_observes() -> Map<SemIR::ObserveId, ScopeIndex>& {
     return confirmed_observes_;
   }
 
@@ -987,7 +988,7 @@ class Context {
   ArrayStack<SemIR::ObserveId> observe_stack_;
 
   // See `confirmed_observes()`.
-  Set<SemIR::ObserveId> confirmed_observes_;
+  Map<SemIR::ObserveId, ScopeIndex> confirmed_observes_;
 
   // The stack used for qualified declaration name construction.
   DeclNameStack decl_name_stack_;

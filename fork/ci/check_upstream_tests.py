@@ -10,13 +10,13 @@ messages with `fork/upstream_tests.txt`, which holds each known difference:
     <file> <hash> text
     <file> <hash> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
 
-The hash is one of all messages that differ, each with the number of its source
-line, so any other difference in a recorded file fails too. `text`: messages
-differ, but not which errors there are. `errors`: other errors than upstream's,
-with a reason, counted for each source line, so that one which moves to another
-line is both `+` and `-`. A difference that is not in the record, or a record
-without a difference, fails. So does any difference in a file that no command
-may update (`NOAUTOUPDATE`).
+The hash is one of every message that differs, with the source lines that it
+stands above and points to, so any other difference in a recorded file fails
+too. `text`: messages differ, but not which errors there are. `errors`: other
+errors than upstream's, with a reason, counted for each source line, so that
+one which moves to another line is both `+` and `-`. A difference that is not
+in the record, or a record without a difference, fails. So does any difference
+in a file that no command may update (`NOAUTOUPDATE`).
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.
@@ -26,8 +26,8 @@ clean and is restored afterwards:
 
     check_upstream_tests.py [--write] -- python3 -B fork/devkit/kit.py update
 
-`--write` updates the record; a new `errors` line gets the reason `TODO`, which
-the check refuses.
+`--write` updates the record; the reason of an `errors` line that is new or
+changed starts with `TODO`, which the check refuses.
 """
 
 __copyright__ = """
@@ -55,6 +55,7 @@ HEADER = """\
 """
 # What `file_test` prints for such a file. It exits with 0 all the same.
 NOT_UPDATED = "is NOAUTOUPDATE and its output doesn't match"
+POSITION = re.compile(r"\[\[@LINE([+-]\d+)?\]\]")
 DIAGNOSTIC = re.compile(r"CHECK:STDERR:.*\[([A-Z]\w+)\]\s*$")
 
 
@@ -83,15 +84,23 @@ def messages(text: str) -> dict[int, list[str]]:
     """Return the messages above each source line, by the number of the line.
 
     An update changes only `CHECK` lines, so the numbers of two versions agree.
+    The position in a message is relative to its `CHECK` line, and becomes the
+    number of the source line that it means.
     """
-    found: dict[int, list[str]] = collections.defaultdict(list)
+    lines = text.splitlines()
+    sources = []
     source = 0
-    for line in text.splitlines():
-        # The position of a message changes with the messages around it.
-        if "// CHECK:STDERR:" in line and "[[@LINE" not in line:
-            found[source].append(line)
-        elif "// CHECK:" not in line:
-            source += 1
+    for line in lines:
+        sources.append(source)
+        source += "// CHECK:" not in line
+    found: dict[int, list[str]] = collections.defaultdict(list)
+    for i, line in enumerate(lines):
+        if "// CHECK:STDERR:" in line:
+            found[sources[i]].append(
+                POSITION.sub(
+                    lambda m, i=i: f"[[{sources[i + int(m[1] or 0)]}]]", line
+                )
+            )
     return found
 
 
@@ -143,7 +152,7 @@ def compare(
         new = found.get(file, "no difference")
         if old != new:
             problems.append(f"{file}: recorded: {old}; now: {new}")
-        elif " errors " in new and reason in ("", "TODO"):
+        elif " errors " in new and (not reason or reason.startswith("TODO")):
             problems.append(f"{file}: the record gives no reason")
     return problems
 
@@ -153,7 +162,9 @@ def render(record: dict[str, tuple[str, str]], found: dict[str, str]) -> str:
     for file, kind in sorted(found.items()):
         old, reason = record.get(file, ("", ""))
         if " errors " in kind:
-            kind += f" # {reason if old == kind and reason else 'TODO'}"
+            if old != kind:
+                reason = f"TODO {reason}".strip()
+            kind += f" # {reason or 'TODO'}"
         lines.append(f"{file} {kind}\n")
     return HEADER + "".join(lines)
 

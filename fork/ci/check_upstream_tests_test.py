@@ -22,9 +22,18 @@ class DescribeTest(unittest.TestCase):
         new = "// CHECK:STDOUT: b\n// CHECK:STDOUT: c\nfn F();\n"
         self.assertEqual(check.describe(old, new), "code")
 
-    def test_moved_position_is_code(self) -> None:
-        old = "// CHECK:STDERR:  ╭─┤ x.carbon:[[@LINE+3]]:1\nfn F();\n"
-        self.assertEqual(check.describe(old, old.replace("+3", "+4")), "code")
+    def test_position(self) -> None:
+        message = "// CHECK:STDERR:  ╭─┤ x.carbon:[[@LINE+{}]]:1\n"
+        source = "fn F();\nfn G();\n"
+        old = message.format(1) + source
+        # The same line, with more output in between.
+        same = message.format(2) + "// CHECK:STDOUT: a\n" + source
+        self.assertEqual(check.describe(old, same), "code")
+        for new in (
+            message.format(2) + source,
+            old.replace("x.carbon", "y.carbon"),
+        ):
+            self.assertRegex(check.describe(old, new), " text$")
 
     def test_reworded(self) -> None:
         old = f"{ERROR}\nfn F();\n"

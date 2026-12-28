@@ -131,23 +131,23 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %Check.type: type = fn_type @Check [concrete]
 // CHECK:STDOUT:   %Check: %Check.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.93a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.41c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93a, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.impl_witness.d17: <witness> = impl_witness imports.%Copy.impl_witness_table.99c [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.d17) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.8ad: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.690: type = fn_type_with_self_type %Copy.WithSelf.Op.type.8ad, %Copy.facet [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %arity.patt: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic]
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic]
-// CHECK:STDOUT:   %pack_type.092: type = pack_type bool, %arity [symbolic]
-// CHECK:STDOUT:   %pattern_type.601: type = pattern_type %pack_type.092 [symbolic]
-// CHECK:STDOUT:   %b.param_patt.b72: %pattern_type.601 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %b.patt.c13: %pattern_type.601 = wrapper_binding_pattern b, %b.param_patt.b72 [symbolic]
-// CHECK:STDOUT:   %.835: %pattern_type.601 = pack_expansion_pattern %b.patt.c13, %arity.patt [symbolic]
+// CHECK:STDOUT:   %pack_type.f7b: type = pack_type bool, %arity [symbolic]
+// CHECK:STDOUT:   %pattern_type.806: type = pattern_type %pack_type.f7b [symbolic]
+// CHECK:STDOUT:   %b.param_patt.9db: %pattern_type.806 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %b.patt.761: %pattern_type.806 = wrapper_binding_pattern b, %b.param_patt.9db [symbolic]
+// CHECK:STDOUT:   %.2af: %pattern_type.806 = pack_expansion_pattern %b.patt.761, %arity.patt [symbolic]
 // CHECK:STDOUT:   %All.type: type = fn_type @All [concrete]
 // CHECK:STDOUT:   %All: %All.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.7b2: <witness> = require_complete_type %pack_type.092 [symbolic]
+// CHECK:STDOUT:   %require_complete.6b9: <witness> = require_complete_type %pack_type.f7b [symbolic]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound: <bound method> = bound_method %true, %bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
@@ -156,30 +156,30 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %pattern_type.33a: type = pattern_type %pack_type.e2a [concrete]
 // CHECK:STDOUT:   %b.param_patt.5a6: %pattern_type.33a = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.1c6: %pattern_type.33a = wrapper_binding_pattern b, %b.param_patt.5a6 [concrete]
-// CHECK:STDOUT:   %.24f: %pattern_type.33a = pack_expansion_pattern %b.patt.1c6, %arity.patt [symbolic]
+// CHECK:STDOUT:   %.6d5: %pattern_type.33a = pack_expansion_pattern %b.patt.1c6, %arity.patt [symbolic]
 // CHECK:STDOUT:   %complete_type.a78: <witness> = complete_type_witness %pack_type.e2a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.613: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.99c = impl_witness_table (%Core.import_ref.613), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %All.decl: %All.type = fn_decl @All [concrete = constants.%All] {
 // CHECK:STDOUT:     %arity.patt.loc6_8.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic = %arity.patt.loc6_8.2 (constants.%arity.patt)]
-// CHECK:STDOUT:     %b.param_patt.loc6_18.1: @All.%pattern_type (%pattern_type.601) = value_param_pattern [symbolic = %b.param_patt.loc6_18.2 (constants.%b.param_patt.b72)]
-// CHECK:STDOUT:     %b.patt.loc6_18.1: @All.%pattern_type (%pattern_type.601) = wrapper_binding_pattern b, %b.param_patt.loc6_18.1 [symbolic = %b.patt.loc6_18.2 (constants.%b.patt.c13)]
-// CHECK:STDOUT:     %.loc6_8.1: @All.%pattern_type (%pattern_type.601) = pack_expansion_pattern %b.patt.loc6_18.1, %arity.patt.loc6_8.1 [symbolic = %.loc6_8.2 (constants.%.835)]
+// CHECK:STDOUT:     %b.param_patt.loc6_18.1: @All.%pattern_type (%pattern_type.806) = value_param_pattern [symbolic = %b.param_patt.loc6_18.2 (constants.%b.param_patt.9db)]
+// CHECK:STDOUT:     %b.patt.loc6_18.1: @All.%pattern_type (%pattern_type.806) = wrapper_binding_pattern b, %b.param_patt.loc6_18.1 [symbolic = %b.patt.loc6_18.2 (constants.%b.patt.761)]
+// CHECK:STDOUT:     %.loc6_8.1: @All.%pattern_type (%pattern_type.806) = pack_expansion_pattern %b.patt.loc6_18.1, %arity.patt.loc6_8.1 [symbolic = %.loc6_8.2 (constants.%.2af)]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc6_29.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6_29.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc6_29.2: Core.Form = init_form %.loc6_29.1 [concrete = constants.%.f34]
 // CHECK:STDOUT:     %arity.loc6_8.2: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc6_8.1 (constants.%arity)]
-// CHECK:STDOUT:     %b.param: @All.%pack_type (%pack_type.092) = value_param call_param0
+// CHECK:STDOUT:     %b.param: @All.%pack_type (%pack_type.f7b) = value_param call_param0
 // CHECK:STDOUT:     %.loc6_20: type = type_literal bool [concrete = bool]
-// CHECK:STDOUT:     %b: @All.%pack_type (%pack_type.092) = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: @All.%pack_type (%pack_type.f7b) = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param1
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -188,20 +188,20 @@ let b: bool = ...and true;
 // CHECK:STDOUT: generic fn @All(%arity.loc6_8.2: Core.IntLiteral) {
 // CHECK:STDOUT:   %arity.patt.loc6_8.2: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic = %arity.patt.loc6_8.2 (constants.%arity.patt)]
 // CHECK:STDOUT:   %arity.loc6_8.1: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc6_8.1 (constants.%arity)]
-// CHECK:STDOUT:   %pack_type: type = pack_type bool, %arity.loc6_8.1 [symbolic = %pack_type (constants.%pack_type.092)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %pack_type [symbolic = %pattern_type (constants.%pattern_type.601)]
-// CHECK:STDOUT:   %b.param_patt.loc6_18.2: @All.%pattern_type (%pattern_type.601) = value_param_pattern [symbolic = %b.param_patt.loc6_18.2 (constants.%b.param_patt.b72)]
-// CHECK:STDOUT:   %b.patt.loc6_18.2: @All.%pattern_type (%pattern_type.601) = wrapper_binding_pattern b, %b.param_patt.loc6_18.2 [symbolic = %b.patt.loc6_18.2 (constants.%b.patt.c13)]
-// CHECK:STDOUT:   %.loc6_8.2: @All.%pattern_type (%pattern_type.601) = pack_expansion_pattern %b.patt.loc6_18.2, %arity.patt.loc6_8.2 [symbolic = %.loc6_8.2 (constants.%.835)]
+// CHECK:STDOUT:   %pack_type: type = pack_type bool, %arity.loc6_8.1 [symbolic = %pack_type (constants.%pack_type.f7b)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %pack_type [symbolic = %pattern_type (constants.%pattern_type.806)]
+// CHECK:STDOUT:   %b.param_patt.loc6_18.2: @All.%pattern_type (%pattern_type.806) = value_param_pattern [symbolic = %b.param_patt.loc6_18.2 (constants.%b.param_patt.9db)]
+// CHECK:STDOUT:   %b.patt.loc6_18.2: @All.%pattern_type (%pattern_type.806) = wrapper_binding_pattern b, %b.param_patt.loc6_18.2 [symbolic = %b.patt.loc6_18.2 (constants.%b.patt.761)]
+// CHECK:STDOUT:   %.loc6_8.2: @All.%pattern_type (%pattern_type.806) = pack_expansion_pattern %b.patt.loc6_18.2, %arity.patt.loc6_8.2 [symbolic = %.loc6_8.2 (constants.%.2af)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %pack_type [symbolic = %require_complete (constants.%require_complete.7b2)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %pack_type [symbolic = %require_complete (constants.%require_complete.6b9)]
 // CHECK:STDOUT:   %.loc6_56.3: Core.IntLiteral = pack_index [symbolic = %.loc6_56.3 (constants.%.4ee)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%b.param: @All.%pack_type (%pack_type.092)) -> out %return.param: bool {
+// CHECK:STDOUT:   fn(%b.param: @All.%pack_type (%pack_type.f7b)) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:     %impl.elem0.loc6_43.1: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:     %impl.elem0.loc6_43.1: %.690 = impl_witness_access constants.%Copy.impl_witness.d17, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc6_43.1: <bound method> = bound_method %true, %impl.elem0.loc6_43.1 [concrete = constants.%bool.as.Copy.impl.Op.bound]
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call.loc6_43.1: init bool = call %bound_method.loc6_43.1(%true) [concrete = constants.%true]
 // CHECK:STDOUT:     %var: ref bool = var_storage invalid
@@ -212,7 +212,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:
 // CHECK:STDOUT:     !.loc6_43.1:
 // CHECK:STDOUT:       %Check.ref: %Check.type = name_ref Check, file.%Check.decl [concrete = constants.%Check]
-// CHECK:STDOUT:       %b.ref: @All.%pack_type (%pack_type.092) = name_ref b, %b
+// CHECK:STDOUT:       %b.ref: @All.%pack_type (%pack_type.f7b) = name_ref b, %b
 // CHECK:STDOUT:       %.loc6_56.1: Core.IntLiteral = pack_index [symbolic = %.loc6_56.3 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc6_56.2: bool = pack_element %b.ref, %.loc6_56.1
 // CHECK:STDOUT:       %Check.call: init bool = call %Check.ref(%.loc6_56.2)
@@ -225,7 +225,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:       pack_expansion_next
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc6_43.1: bool = acquire_value %var
-// CHECK:STDOUT:     %impl.elem0.loc6_43.2: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:     %impl.elem0.loc6_43.2: %.690 = impl_witness_access constants.%Copy.impl_witness.d17, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc6_43.2: <bound method> = bound_method %.loc6_43.1, %impl.elem0.loc6_43.2
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call.loc6_43.2: init bool = call %bound_method.loc6_43.2(%.loc6_43.1)
 // CHECK:STDOUT:     return %bool.as.Copy.impl.Op.call.loc6_43.2
@@ -237,11 +237,11 @@ let b: bool = ...and true;
 // CHECK:STDOUT: specific @All(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc6_8.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc6_8.1 => constants.%arity
-// CHECK:STDOUT:   %pack_type => constants.%pack_type.092
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.601
-// CHECK:STDOUT:   %b.param_patt.loc6_18.2 => constants.%b.param_patt.b72
-// CHECK:STDOUT:   %b.patt.loc6_18.2 => constants.%b.patt.c13
-// CHECK:STDOUT:   %.loc6_8.2 => constants.%.835
+// CHECK:STDOUT:   %pack_type => constants.%pack_type.f7b
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.806
+// CHECK:STDOUT:   %b.param_patt.loc6_18.2 => constants.%b.param_patt.9db
+// CHECK:STDOUT:   %b.patt.loc6_18.2 => constants.%b.patt.761
+// CHECK:STDOUT:   %.loc6_8.2 => constants.%.2af
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @All(constants.%int_3) {
@@ -251,7 +251,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.33a
 // CHECK:STDOUT:   %b.param_patt.loc6_18.2 => constants.%b.param_patt.5a6
 // CHECK:STDOUT:   %b.patt.loc6_18.2 => constants.%b.patt.1c6
-// CHECK:STDOUT:   %.loc6_8.2 => constants.%.24f
+// CHECK:STDOUT:   %.loc6_8.2 => constants.%.6d5
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.a78

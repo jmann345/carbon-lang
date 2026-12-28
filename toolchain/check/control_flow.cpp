@@ -537,6 +537,22 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
   AddInst<SemIR::Branch>(context, loc_id, {.target_id = target_id});
 }
 
+auto AddDominatedBlockAndBranchWithCleanups(Context& context,
+                                            Parse::NodeId node_id,
+                                            ScopeStack::CleanupScopeDepth depth)
+    -> SemIR::InstBlockId {
+  // Destroy instructions can't sit between a `BranchIf` and the branch after
+  // it.
+  if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
+    auto cleanup_block_id = AddDominatedBlockAndBranch(context, node_id);
+    context.inst_block_stack().Pop();
+    context.inst_block_stack().Push(cleanup_block_id);
+    context.region_stack().AddToRegion(cleanup_block_id, node_id);
+    AddCleanups(context, depth);
+  }
+  return AddDominatedBlockAndBranch(context, node_id);
+}
+
 auto AddEarlyReturnCleanups(Context& context, SemIR::LocId loc_id,
                             const EarlyReturn& early_return, bool before_result)
     -> void {

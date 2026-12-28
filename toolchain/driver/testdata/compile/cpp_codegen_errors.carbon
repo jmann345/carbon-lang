@@ -20,8 +20,8 @@ inline int Identity(int n) { return n; }
 // --- fail_main.carbon
 import library "dependency";
 
-// Both errors arise during code generation. The shared AST's first file
-// is a dependency. Only this file should fail.
+// Both errors arise during code generation. --output-last-input-only
+// skips lowering the dependency. The shared-input test lowers both.
 import Cpp inline '''c++
 // CHECK:STDERR:        ╭─┤ fail_main.carbon:[[@LINE+12]]:39
 // CHECK:STDERR: ->     │ extern "C" int First() __attribute__((alias("Missing")));

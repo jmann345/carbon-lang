@@ -5,6 +5,7 @@
 #include "toolchain/driver/compile_driver.h"
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -16,6 +17,7 @@
 #include "common/ostream.h"
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
+#include "llvm/ADT/FoldingSet.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallVector.h"
@@ -36,6 +38,8 @@
 #include "toolchain/check/check.h"
 #include "toolchain/check/cpp/diagnostic_consumer.h"
 #include "toolchain/codegen/codegen.h"
+#include "toolchain/diagnostics/consumer.h"
+#include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/diagnostics/stream_consumer.h"
@@ -186,8 +190,83 @@ auto CompilationUnit::PostCheck() -> void {
   }
 }
 
+// Clang can emit a deferred diagnostic from any generator that finishes
+// the shared AST. Attribute it to the source input when known and report
+// an identical warning from multiple generators just once.
+class CompilationUnit::LoweringConsumer : public Diagnostics::Consumer {
+ public:
+  explicit LoweringConsumer(
+      llvm::ArrayRef<std::unique_ptr<CompilationUnit>> units)
+      : units_(units) {}
+
+  auto Start(CompilationUnit& unit) -> void {
+    current_ = &unit;
+    failed_ = false;
+  }
+
+  auto failed() const -> bool { return failed_; }
+
+  auto HandleDiagnostic(Diagnostics::Diagnostic diagnostic) -> void override {
+    auto* owner = current_;
+    const auto& loc = diagnostic.message.loc;
+    if (current_->options_->share_cpp_ast && !loc.filename.empty()) {
+      if (diagnostic.level == Diagnostics::Level::Warning &&
+          IsRepeatedWarning(diagnostic)) {
+        return;
+      }
+      for (const auto& unit : units_) {
+        if (unit->has_source() && unit->source().filename() == loc.filename) {
+          owner = unit.get();
+          break;
+        }
+      }
+    }
+    if (diagnostic.level == Diagnostics::Level::Error) {
+      failed_ = true;
+      owner->success_ = false;
+    }
+    owner->consumer_->HandleDiagnostic(std::move(diagnostic));
+  }
+
+ private:
+  auto IsRepeatedWarning(const Diagnostics::Diagnostic& diagnostic) -> bool {
+    // Compare the complete message and its notes. Include the physical
+    // line in the shared source manager as well as the presumed location:
+    // different buffers can have the same location after a #line directive.
+    llvm::FoldingSetNodeID key;
+    auto add_loc = [&](const Diagnostics::Loc& loc) {
+      key.AddPointer(loc.line.data());
+      key.AddString(loc.filename);
+      key.AddInteger(loc.line_number);
+      key.AddInteger(loc.column_number);
+      key.AddInteger(loc.length);
+    };
+    const auto& message = diagnostic.message;
+    add_loc(message.loc);
+    key.AddString(message.kind.name());
+    key.AddString(message.Format());
+    key.AddInteger(message.ranges.size());
+    for (const auto& range : message.ranges) {
+      add_loc(range);
+    }
+    for (const auto& label : diagnostic.labels) {
+      add_loc(label.loc);
+      key.AddString(label.name);
+      key.AddString(label.Format());
+    }
+    auto [it, inserted] = warnings_.try_emplace(std::move(key), current_);
+    return !inserted && it->second != current_;
+  }
+
+  llvm::ArrayRef<std::unique_ptr<CompilationUnit>> units_;
+  CompilationUnit* current_ = nullptr;
+  bool failed_ = false;
+  std::map<llvm::FoldingSetNodeID, CompilationUnit*> warnings_;
+};
+
 auto CompilationUnit::RunLower(
-    const clang::CompilerInvocation& clang_invocation) -> void {
+    const clang::CompilerInvocation& clang_invocation,
+    LoweringConsumer& consumer) -> bool {
   CARBON_CHECK(is_lowered(), "Should not lower this compilation unit");
 
   MakeTargetMachine(clang_invocation);
@@ -204,15 +283,18 @@ auto CompilationUnit::RunLower(
     options.generate_inst_names = options_->dump_llvm_ir;
     options.target_triple = target_machine_->getTargetTriple();
     options.data_layout = target_machine_->createDataLayout();
-    Check::WithCppDiagnostics(sem_ir_->cpp_file(), *consumer_, [&] {
+    consumer.Start(*this);
+    Check::WithCppDiagnostics(sem_ir_->cpp_file(), consumer, [&] {
       module_ = Lower::LowerToLLVM(
           *llvm_context_, driver_env_->fs, cache_->tree_and_subtrees_getters(),
           *sem_ir_, total_ir_count_, get_inst_namer(), options);
     });
-    if (!module_) {
-      success_ = false;
-    }
   });
+  if (!module_ && !consumer.failed()) {
+    // A failure without a source diagnostic belongs to the active unit.
+    success_ = false;
+  }
+  return module_ && !consumer.failed();
 }
 
 auto CompilationUnit::MakeTargetMachine(
@@ -675,14 +757,21 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
   }
 
   // Lower and optimize.
+  CompilationUnit::LoweringConsumer lowering_consumer(units_);
+  bool lower_failed = false;
   for (const auto& unit : units_) {
     if (!unit->is_lowered()) {
       continue;
     }
 
-    unit->RunLower(*clang_invocation_);
-    if (!unit->success()) {
-      return make_result();
+    if (!unit->RunLower(*clang_invocation_, lowering_consumer)) {
+      lower_failed = true;
+      // An error invalidates the shared Clang state. Independent ASTs
+      // can still produce useful diagnostics for the other inputs.
+      if (options_->share_cpp_ast) {
+        break;
+      }
+      continue;
     }
 
     if (options_->phase != CompileOptions::Phase::Lower) {
@@ -691,7 +780,7 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
 
     unit->PostLower();
   }
-  if (options_->phase == CompileOptions::Phase::Lower ||
+  if (lower_failed || options_->phase == CompileOptions::Phase::Lower ||
       options_->phase == CompileOptions::Phase::Optimize) {
     return make_result();
   }

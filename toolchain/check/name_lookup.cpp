@@ -272,8 +272,8 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
               lexical_lookup_result.scope_index) &&
           !(context.scope_stack().IsInFunctionScope() &&
             context.insts().Is<SemIR::SymbolicBinding>(lexical_result))) {
-        context.TODO(loc_id,
-                     "nested declaration depending on a local compile-time let");
+        context.TODO(
+            loc_id, "nested declaration depending on a local compile-time let");
         return {.specific_id = SemIR::SpecificId::None,
                 .scope_result = SemIR::ScopeLookupResult::MakeError()};
       }

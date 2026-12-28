@@ -817,6 +817,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // here too.
     return;
   }
+  if (class_decl->isBeingDefined()) {
+    // Clang can need the class while its members are made below. For example,
+    // the destructor converts `this` to each virtual base.
+    return;
+  }
 
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);

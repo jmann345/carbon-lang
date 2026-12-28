@@ -77,7 +77,13 @@ def compare(programs, case, data, status=0, expected=None, prefix=()):
 
 def examples(programs, prefix=()):
     compare(programs, "epoch", EPOCH, expected=ANSWER, prefix=prefix)
-    rows = (ROOT / "civil_inputs.txt").read_bytes().splitlines()
+    rows = [
+        line
+        for line in (ROOT / "civil_inputs.txt").read_bytes().splitlines()
+        if line and not line.startswith(b"#")
+    ]
+    if len(rows) != 16:
+        raise ValueError("Expected all 16 boundary examples.")
     output = compare(
         programs, "normalization", b"\n".join(rows) + b"\n", prefix=prefix
     )
@@ -167,7 +173,12 @@ def main():
         parser.error("--memcheck needs valgrind on PATH")
     abseil = args.abseil.resolve()
     manifest = (ROOT / "civil.sha256").read_text(encoding="ascii")
-    for line in manifest.splitlines():
+    entries = [
+        line for line in manifest.splitlines() if line and not line.startswith("#")
+    ]
+    if len(entries) != 8:
+        parser.error("Expected all eight Abseil files.")
+    for line in entries:
         digest, name = line.split()
         path = abseil / name
         if (

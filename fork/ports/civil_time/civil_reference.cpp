@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// Drive the original CCTZ civil-time library without sharing code with the port.
+// Run the original CCTZ implementation independently of the port.
 #include <cstdint>
 #include <iostream>
 

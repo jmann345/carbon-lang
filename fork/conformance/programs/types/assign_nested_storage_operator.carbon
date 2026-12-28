@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH raw storage still uses AssignWith
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

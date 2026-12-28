@@ -524,6 +524,13 @@ struct Worklist {
       // mangled name, which identifies it.
       return;
     }
+    if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
+      // Only this implementation file can use the entity, and another one of
+      // the library can have a function with the same name. An implementation
+      // file has no name but that of the file.
+      AddString("<impl file>");
+      AddString(sem_ir->filename());
+    }
     if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
       const auto& function = sem_ir->functions().Get(location->function_id);
       Add(function.first_decl_id());
@@ -532,16 +539,13 @@ struct Worklist {
       AddInteger(location->index);
       return;
     }
-    // No function has the declaration, so add its number in the file.
-    // TODO: Find a more stable way to assign fingerprints to unnamed functions
-    // and to entities in unreachable code.
+    // The block that has the declaration is not a part of a function's body.
+    // That is so for an unnamed function outside of functions, in the operand
+    // of `typeof` or in a pack expansion, and for entities in unreachable code.
+    // Add the number of the declaration in the file.
+    // TODO: Find a more stable way to assign fingerprints to these.
     AddPackage(NameScopeId::Package);
     AddLibrary(sem_ir);
-    if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
-      // The implementation files of a library have no other name.
-      AddString("<impl file>");
-      AddString(sem_ir->filename());
-    }
     AddInteger(sem_ir->insts().GetRawIndex(decl_id));
   }
 

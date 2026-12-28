@@ -873,6 +873,12 @@ struct Worklist {
       // value is not a part of the identity of the instruction.
       if (auto impl_witness_table = inst.TryAs<SemIR::ImplWitnessTable>()) {
         Add(impl_witness_table->impl_id);
+      } else if (auto storage = inst.TryAs<SemIR::VarStorage>();
+                 storage && storage->pattern_id.has_value()) {
+        // A pointer argument must identify the same variable in every file.
+        auto [file, pattern_id] =
+            GetCanonicalFileAndInstId(next_sem_ir, storage->pattern_id);
+        AddInFile(file, pattern_id);
       } else {
         AddWithKind(inst.arg0_and_kind());
         AddWithKind(inst.arg1_and_kind());

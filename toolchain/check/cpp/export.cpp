@@ -71,6 +71,17 @@ static auto GetClangDeclContextForScope(Context& context,
   return cast<clang::DeclContext>(decl);
 }
 
+// Add the same fingerprint that ends the private Carbon symbol to the C++
+// name used as part of a template argument.
+static auto AddPrivateAbiTag(Context& context, clang::NamedDecl* clang_decl,
+                             const std::string& fingerprint) -> void {
+  // A tag is an identifier, so it can't start with a digit.
+  std::string tag_name = "private" + fingerprint;
+  llvm::StringRef tag = tag_name;
+  clang_decl->addAttr(clang::AbiTagAttr::CreateImplicit(context.ast_context(),
+                                                        &tag, /*TagsSize=*/1));
+}
+
 // Adds an ABI tag to `clang_decl`, which declares `entity` in C++, if `entity`
 // is private to its library. Clang mangles the name of `clang_decl` into the
 // names of C++ templates and functions that use it, and another library can
@@ -88,12 +99,8 @@ static auto AddAbiTagIfPrivate(Context& context,
   // TODO: Making the mangler is expensive, we should cache and reuse it.
   SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
                          context.mangle_string_fingerprint());
-  // A tag is an identifier, so it can't start with a digit.
-  std::string tag_name =
-      "private" + mangler.MangleDeclFingerprint(entity.first_decl_id());
-  llvm::StringRef tag = tag_name;
-  clang_decl->addAttr(clang::AbiTagAttr::CreateImplicit(context.ast_context(),
-                                                        &tag, /*TagsSize=*/1));
+  AddPrivateAbiTag(context, clang_decl,
+                   mangler.MangleDeclFingerprint(entity.first_decl_id()));
 }
 
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
@@ -2889,13 +2896,31 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // Set the Carbon mangled variable name.
   // TODO: do we need to apply the platform mangling, like we do for exported
   // functions?
-  SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
+  auto [file, pattern_id] = SemIR::GetCanonicalFileAndInstId(
+      &context.sem_ir(), var_storage.pattern_id);
+  // An imported C++ declaration is not a Carbon definition in its source
+  // file. Keep its existing local mapping.
+  if (const auto* decl = file->clang_decls().Lookup(pattern_id);
+      decl && decl->is_imported) {
+    file = &context.sem_ir();
+    pattern_id = var_storage.pattern_id;
+  }
+  SemIR::Mangler m(*file, context.total_ir_count(),
                    context.mangle_string_fingerprint());
-  std::string mangled_name = m.MangleGlobalVariable(var_storage.pattern_id);
+  // Use the selected binding directly. MangleGlobalVariable follows the
+  // import again, even when we kept the local pattern for a C++ declaration.
+  auto binding_id = GetFirstBindingNameFromPatternId(*file, pattern_id);
+  std::string mangled_name = m.MangleGlobalBinding(binding_id, pattern_id);
   var_decl->addAttr(
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
-  // TODO: Add an ABI tag to a private variable. An importing file doesn't know
-  // its library yet, so it would have another tag there.
+
+  if (!decl_context->isRecord()) {
+    const auto& name = file->entity_names().Get(binding_id);
+    if (file->name_scopes().GetPrivateLibrary(name.name_id,
+                                              name.parent_scope_id)) {
+      AddPrivateAbiTag(context, var_decl, m.MangleDeclFingerprint(pattern_id));
+    }
+  }
 
   return var_decl;
 }

@@ -13,12 +13,15 @@ difference:
 
 The hash is one of every line of output that differs, with the source lines
 that it stands above and points to, so any other difference in a recorded file
-fails too. `text`: output differs, but not which errors there are. `errors`:
-other errors than upstream's, with a reason, counted for each source line, so
-that one which moves to another line is both `+` and `-`. A difference that is
-not in the record, or a record without a difference, fails. So does any
-difference in a file that no command may update (`NOAUTOUPDATE`), and a test
-that cannot run.
+fails too. `text`: output differs, but no error with a `[DiagnosticId]` appears
+or vanishes. The errors of the language server have none. `errors`: other
+errors than upstream's, with a reason, counted for each source line, so that
+one which moves to another line is both `+` and `-`. A difference that is not
+in the record, or a record without a difference, fails. So does any difference
+in a file that no command may update (`NOAUTOUPDATE`), and a test that cannot
+run.
+
+Whether a test succeeds is not compared: the fork's own golden tests do that.
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.

@@ -180,10 +180,12 @@ fn F() -> (i32,) {
 // CHECK:STDOUT:   %Implicit.F: %F.type = import_ref Implicit//default, F, loaded [concrete = constants.%F]
 // CHECK:STDOUT:   %Implicit.import_ref.dcf: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Implicit//default, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Implicit.import_ref.dcf), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
-// CHECK:STDOUT:   %a_ref.var: ref %tuple.type.294 = var_storage constants.%a_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Implicit.import_ref.a01: %pattern_type.6e0 = import_ref Implicit//default, loc4_1, loaded [concrete = constants.%a_ref.var_patt]
+// CHECK:STDOUT:   %a_ref.var: ref %tuple.type.294 = var_storage %Implicit.import_ref.a01 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
-// CHECK:STDOUT:   %b_ref.var: ref %tuple.type.886 = var_storage constants.%b_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Implicit.import_ref.1b6: %pattern_type.04b = import_ref Implicit//default, loc5_1, loaded [concrete = constants.%b_ref.var_patt]
+// CHECK:STDOUT:   %b_ref.var: ref %tuple.type.886 = var_storage %Implicit.import_ref.1b6 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

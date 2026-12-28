@@ -268,7 +268,6 @@ cc_library(
     srcs = ["import_order.cpp"],
     hdrs = ["import_order.h"],
     deps = [
-        "//common:check",
         "//toolchain/sem_ir:file",
         "@llvm-project//llvm:Support",
     ],

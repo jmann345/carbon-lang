@@ -1128,3 +1128,21 @@ deliberations are archived in git history at commit `cb7821735`.
     `array(MyType, 3)`; no accepted proposal asks for that.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
+
+### F-070: A choice alternative can carry a tuple or a struct of admitted payload types (2026-12-27)
+
+-   Decision: `IsInSliceChoicePayloadType` (`toolchain/check/type.cpp`), the
+    one predicate behind the choice payload rule, admits a tuple or a struct
+    whose elements it admits, to any depth, besides the scalar types, payload
+    free choices, `Core.Optional` of a pointer and `()` it admitted before.
+    Such a payload is trivially copyable and destructible, as the rule
+    requires, so a choice still copies and destroys its payload as bytes.
+-   With it, the usefulness key of a `match` arm gives an alternative's
+    payload slot the alternative's payload element type in the scrutinee's
+    specific (`BuildMatchCaseUsefulnessKey`, `pattern_match.cpp`), so a
+    nested tuple or struct pattern in a payload is checked for usefulness
+    like any other, whatever the order or subset of its struct fields.
+-   Still rejected: a class, a `str` and every other payload that the rule
+    does not admit (conformance types/choice_payload_tuple_and_str stays a
+    known failure for its `str`).
+-   Prune when upstream sets its own choice payload rule.

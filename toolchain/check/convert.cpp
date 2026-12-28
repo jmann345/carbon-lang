@@ -2741,9 +2741,29 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
           if (auto target_class_type =
                   context.types().TryGetAs<SemIR::ClassType>(
                       unqual_target_type_id)) {
+            // A value or reference from an initializer of `partial T`, as when
+            // `T.Make()` is passed as a value argument, initializes the vptr
+            // in the initializer's own storage, which is materialized as a
+            // temporary below. The object is a `T`, so it takes `T`'s vtable
+            // even when the value is of a base class of `T`.
+            auto partial_target = target;
+            auto vtable_class_type = *target_class_type;
+            PendingBlock storage_block(&context);
+            if (!target.is_initializer()) {
+              partial_target.kind = ConversionTarget::Kind::InPlaceInitializing;
+              partial_target.type_id =
+                  context.types().GetUnqualifiedType(value_type_id);
+              partial_target.storage_id =
+                  FindStorageArgForInitializer(context.sem_ir(), value_id);
+              CARBON_CHECK(partial_target.storage_id.has_value(),
+                           "Initializer of a class with a vptr has no storage");
+              partial_target.storage_access_block = &storage_block;
+              vtable_class_type = context.types().GetAs<SemIR::ClassType>(
+                  partial_target.type_id);
+            }
             value_id = ConvertPartialInitializerToNonPartial(
                 context, GetInstLocationOrFallback(context, value_id, loc_id),
-                target, *target_class_type, value_id);
+                partial_target, vtable_class_type, value_id);
           }
         }
 

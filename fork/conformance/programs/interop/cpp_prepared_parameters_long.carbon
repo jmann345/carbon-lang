@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a parameter that is neither a class nor an int makes the thunk copy the others, and both copies are destroyed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1011

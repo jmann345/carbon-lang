@@ -310,7 +310,8 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   return context.clang_decl_signatures().Add(std::move(signature));
 }
 
-// For now only direct calls returning int on Linux x86-64 SysV are eligible.
+// The prepared storage proof currently covers direct calls on Linux x86-64
+// SysV. Clang lowers the selected function's actual return type.
 static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
                                  const clang::OverloadCandidate& best) -> bool {
   const auto& fn = *best.Function;
@@ -341,7 +342,7 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          proto->getCallConv() == clang::CC_C &&
          !proto->hasExtParameterInfos() && !fn.isVariadic() &&
          fn.getNumParams() == best.Conversions.size() &&
-         clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
+         !fn.isNoReturn() && !proto->getNoReturnAttr() &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
            return isa<clang::AliasAttr, clang::IFuncAttr, clang::NoInlineAttr,
                       clang::WarnUnusedResultAttr>(attr);
@@ -476,8 +477,46 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
   return slot_id;
 }
 
-// Limit preparation to calls whose arguments are distinct prepared objects
-// and ordinary ints. Keep the original signature for other calls.
+// Ordinary arguments still go through Clang's parameter initialization.
+// They must not require an additional lifetime or a throwing conversion
+// before entering a potentially noexcept callee.
+static auto CanForwardArgument(
+    Context& context, const clang::ParmVarDecl& param,
+    const clang::ImplicitConversionSequence& conversion, const clang::Expr& arg,
+    SemIR::ClangDeclSignature::PassingMode mode) -> bool {
+  using Mode = SemIR::ClangDeclSignature::PassingMode;
+  auto type = param.getType();
+  if (param.hasAttrs() || !conversion.isStandard() || arg.getType().isNull() ||
+      type.getNonReferenceType().isVolatileQualified() ||
+      !clang::ASTContext::hasSameUnqualifiedType(type.getNonReferenceType(),
+                                                 arg.getType())) {
+    return false;
+  }
+  const auto& scs = conversion.Standard;
+  if (scs.FromBracedInitList) {
+    return false;
+  }
+  if (scs.ReferenceBinding) {
+    // A direct binding to an existing object needs no extra lifetime.
+    // This includes const references, which use the Carbon value convention.
+    return type->isLValueReferenceType() && scs.DirectBinding &&
+           !scs.BindsToRvalue && arg.isLValue();
+  }
+  if (mode != Mode::ByValue || !scs.isIdentityConversion() ||
+      (scs.First != clang::ICK_Identity &&
+       scs.First != clang::ICK_Lvalue_To_Rvalue) ||
+      type->isIncompleteType() || type.isDestructedType() ||
+      !type.isTriviallyCopyableType(context.ast_context()) ||
+      (scs.CopyConstructor && !scs.CopyConstructor->isTrivial())) {
+    return false;
+  }
+  // A trivial C++ declaration alone does not prove a Carbon class copy
+  // or destruction is trivial.
+  auto* record = type->getAsCXXRecordDecl();
+  return !record || !SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record);
+}
+
+// Change the signature only if every argument has a valid passing mode.
 static auto GetPreparedSignature(Context& context,
                                  const clang::OverloadCandidate& best,
                                  llvm::ArrayRef<SemIR::InstId> ids,
@@ -489,9 +528,7 @@ static auto GetPreparedSignature(Context& context,
   llvm::SmallVector<SemIR::InstId, 2> slots;
   for (auto [i, id] : llvm::enumerate(ids)) {
     auto& mode = signature.passing_modes[i];
-    const auto& param = *best.Function->getParamDecl(i);
-    const auto& conversion = best.Conversions[i];
-    auto slot = GetPreparedSlot(context, *best.Function, i, conversion,
+    auto slot = GetPreparedSlot(context, *best.Function, i, best.Conversions[i],
                                 *args[i], id, mode);
     if (slot.has_value()) {
       if (llvm::is_contained(slots, slot)) {
@@ -499,27 +536,17 @@ static auto GetPreparedSignature(Context& context,
       }
       slots.push_back(slot);
       mode = Mode::ByPrepared;
-      continue;
-    }
-
-    auto int_type = context.ast_context().IntTy;
-    if (mode != Mode::ByValue || param.hasDefaultArg() || param.hasAttrs() ||
-        !conversion.isStandard() ||
-        !clang::ASTContext::hasSameType(param.getType(), int_type) ||
-        args[i]->getType().isNull() ||
-        !clang::ASTContext::hasSameType(args[i]->getType(), int_type)) {
-      return original_id;
-    }
-    const auto& scs = conversion.Standard;
-    if (scs.ReferenceBinding || scs.FromBracedInitList ||
-        !scs.isIdentityConversion() ||
-        (scs.First != clang::ICK_Identity &&
-         scs.First != clang::ICK_Lvalue_To_Rvalue)) {
-      return original_id;
     }
   }
   if (slots.empty()) {
     return original_id;
+  }
+  for (auto [i, mode] : llvm::enumerate(signature.passing_modes)) {
+    if (mode != Mode::ByPrepared &&
+        !CanForwardArgument(context, *best.Function->getParamDecl(i),
+                            best.Conversions[i], *args[i], mode)) {
+      return original_id;
+    }
   }
   return context.clang_decl_signatures().Add(std::move(signature));
 }

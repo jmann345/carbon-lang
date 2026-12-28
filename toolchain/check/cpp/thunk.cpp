@@ -1100,9 +1100,11 @@ struct PreparedGuard {
 // Scope the guards inside the try block so Clang destroys the parameters
 // before entering the terminating handler. On success disarm every guard
 // and leave the caller's ordinary cleanups responsible for destruction.
-static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
-                               llvm::ArrayRef<PreparedGuard> cleanups,
-                               clang::Expr* call) -> clang::StmtResult {
+static auto BuildGuardedReturn(
+    CppContext& cpp_context, clang::Sema& sema, clang::FunctionDecl* thunk,
+    const CppCalleeFunctionInfo& callee_info,
+    llvm::ArrayRef<PreparedGuard> cleanups, clang::CallExpr*& prepared_call)
+    -> clang::StmtResult {
   auto& ast = sema.getASTContext();
   auto loc = thunk->getLocation();
   llvm::SmallVector<clang::Stmt*> stmts;
@@ -1134,12 +1136,31 @@ static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
     }
     guards.push_back(guard);
   }
-  auto* result = local("__result", thunk->getReturnType(), call, nullptr);
-  if (result->isInvalidDecl()) {
+  // Finish the guard initializers before Sema starts the full expression
+  // for the call. Keep the guards armed through result initialization.
+  auto call = BuildCalleeCallExpr(sema, loc, thunk, callee_info, &prepared_call);
+  if (!call.isUsable()) {
     return clang::StmtError();
   }
+  clang::VarDecl* result = nullptr;
+  if (thunk->getReturnType()->isVoidType()) {
+    auto invoke = callee_info.has_simple_return_type
+                      ? sema.ActOnExprStmt(call.get(), /*DiscardedValue=*/true)
+                      : BuildReturnValueStore(cpp_context, sema, loc, thunk,
+                                              callee_info, call.get());
+    if (!invoke.isUsable()) {
+      return clang::StmtError();
+    }
+    stmts.push_back(invoke.get());
+  } else {
+    result = local("__result", thunk->getReturnType(), call.get(), nullptr);
+    if (result->isInvalidDecl()) {
+      return clang::StmtError();
+    }
+  }
   auto ref = [&](clang::VarDecl* var) {
-    return sema.BuildDeclRefExpr(var, var->getType(), clang::VK_LValue, loc);
+    return sema.BuildDeclRefExpr(var, var->getType().getNonReferenceType(),
+                                 clang::VK_LValue, loc);
   };
   for (auto* guard : guards) {
     auto clear = sema.BuildBinOp(nullptr, loc, clang::BO_Assign, ref(guard),
@@ -1149,7 +1170,13 @@ static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
     }
     stmts.push_back(clear.get());
   }
-  auto ret = sema.BuildReturnStmt(loc, ref(result));
+  clang::Expr* value = result ? ref(result) : nullptr;
+  if (result && result->getType()->isRValueReferenceType()) {
+    value = clang::ImplicitCastExpr::Create(
+        ast, value->getType(), clang::CK_NoOp, value, nullptr,
+        clang::VK_XValue, clang::FPOptionsOverride());
+  }
+  auto ret = sema.BuildReturnStmt(loc, value);
   if (!ret.isUsable()) {
     return clang::StmtError();
   }
@@ -1167,20 +1194,21 @@ static auto BuildThunkBody(
     clang::FunctionDecl* thunk_function_decl, CppCalleeFunctionInfo callee_info,
     bool fence_required, llvm::ArrayRef<PreparedGuard> cleanups,
     clang::CallExpr*& prepared_call) -> clang::StmtResult {
-  auto call = BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
-                                  callee_info, &prepared_call);
-  if (!call.isUsable()) {
-    return clang::StmtError();
-  }
-
   clang::StmtResult stmt;
   if (!cleanups.empty()) {
-    stmt = BuildGuardedReturn(sema, thunk_function_decl, cleanups, call.get());
-  } else if (callee_info.has_simple_return_type) {
-    stmt = sema.BuildReturnStmt(clang_loc, call.get());
+    stmt = BuildGuardedReturn(cpp_context, sema, thunk_function_decl,
+                              callee_info, cleanups, prepared_call);
   } else {
-    stmt = BuildReturnValueStore(cpp_context, sema, clang_loc,
-                                 thunk_function_decl, callee_info, call.get());
+    auto call = BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
+                                    callee_info, &prepared_call);
+    if (!call.isUsable()) {
+      return clang::StmtError();
+    }
+    stmt = callee_info.has_simple_return_type
+               ? sema.BuildReturnStmt(clang_loc, call.get())
+               : BuildReturnValueStore(cpp_context, sema, clang_loc,
+                                       thunk_function_decl, callee_info,
+                                       call.get());
   }
   if (!stmt.isUsable() || !fence_required) {
     return stmt;
@@ -1325,7 +1353,10 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
       *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
       callee_info, fence_required, cleanups, prepared_call);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
-  if (body.isInvalid()) {
+  if (body.isInvalid() ||
+      (callee_info.signature->has_prepared_value() &&
+       (!body.isUsable() || !prepared_call ||
+        thunk_function_decl->isInvalidDecl()))) {
     return nullptr;
   }
 

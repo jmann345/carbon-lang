@@ -1100,10 +1100,11 @@ struct PreparedGuard {
 // Scope the guards inside the try block so Clang destroys the parameters
 // before entering the terminating handler. On success disarm every guard
 // and leave the caller's ordinary cleanups responsible for destruction.
-static auto BuildGuardedReturn(
-    CppContext& cpp_context, clang::Sema& sema, clang::FunctionDecl* thunk,
-    const CppCalleeFunctionInfo& callee_info,
-    llvm::ArrayRef<PreparedGuard> cleanups, clang::CallExpr*& prepared_call)
+static auto BuildGuardedReturn(CppContext& cpp_context, clang::Sema& sema,
+                               clang::FunctionDecl* thunk,
+                               const CppCalleeFunctionInfo& callee_info,
+                               llvm::ArrayRef<PreparedGuard> cleanups,
+                               clang::CallExpr*& prepared_call)
     -> clang::StmtResult {
   auto& ast = sema.getASTContext();
   auto loc = thunk->getLocation();
@@ -1138,7 +1139,8 @@ static auto BuildGuardedReturn(
   }
   // Finish the guard initializers before Sema starts the full expression
   // for the call. Keep the guards armed through result initialization.
-  auto call = BuildCalleeCallExpr(sema, loc, thunk, callee_info, &prepared_call);
+  auto call =
+      BuildCalleeCallExpr(sema, loc, thunk, callee_info, &prepared_call);
   if (!call.isUsable()) {
     return clang::StmtError();
   }
@@ -1173,8 +1175,8 @@ static auto BuildGuardedReturn(
   clang::Expr* value = result ? ref(result) : nullptr;
   if (result && result->getType()->isRValueReferenceType()) {
     value = clang::ImplicitCastExpr::Create(
-        ast, value->getType(), clang::CK_NoOp, value, nullptr,
-        clang::VK_XValue, clang::FPOptionsOverride());
+        ast, value->getType(), clang::CK_NoOp, value, nullptr, clang::VK_XValue,
+        clang::FPOptionsOverride());
   }
   auto ret = sema.BuildReturnStmt(loc, value);
   if (!ret.isUsable()) {
@@ -1353,10 +1355,9 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
       *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
       callee_info, fence_required, cleanups, prepared_call);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
-  if (body.isInvalid() ||
-      (callee_info.signature->has_prepared_value() &&
-       (!body.isUsable() || !prepared_call ||
-        thunk_function_decl->isInvalidDecl()))) {
+  if (body.isInvalid() || (callee_info.signature->has_prepared_value() &&
+                           (!body.isUsable() || !prepared_call ||
+                            thunk_function_decl->isInvalidDecl()))) {
     return nullptr;
   }
 

@@ -341,8 +341,8 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          !proto->isInstantiationDependentType() &&
          proto->getCallConv() == clang::CC_C &&
          !proto->hasExtParameterInfos() && !fn.isVariadic() &&
-         fn.getNumParams() == best.Conversions.size() &&
-         !fn.isNoReturn() && !proto->getNoReturnAttr() &&
+         fn.getNumParams() == best.Conversions.size() && !fn.isNoReturn() &&
+         !proto->getNoReturnAttr() &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
            return isa<clang::AliasAttr, clang::IFuncAttr, clang::NoInlineAttr,
                       clang::WarnUnusedResultAttr>(attr);

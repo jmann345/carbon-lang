@@ -8,6 +8,7 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
@@ -33,6 +34,7 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -1337,13 +1339,134 @@ static auto ParseImports(Context& context,
 
 namespace {
 
+// Passes the C++ declarations of several Carbon files to one code generator.
+class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
+ public:
+  explicit ProgramCodeGenConsumer(
+      std::vector<std::unique_ptr<clang::ASTConsumer>> code_generator,
+      llvm::ArrayRef<SemIR::CppInputFile> inputs)
+      : MultiplexConsumer(std::move(code_generator)) {
+    for (const auto& input : inputs) {
+      filenames_.insert(input.filename);
+    }
+  }
+
+  auto HandleTopLevelDecl(clang::DeclGroupRef group) -> bool override {
+    for (auto* decl : group) {
+      TagInternalDecls(*decl);
+    }
+    return MultiplexConsumer::HandleTopLevelDecl(group);
+  }
+
+  auto HandleImplicitImportDecl(clang::ImportDecl* import) -> void override {
+    auto* module = import->getImportedModule();
+    if (module && filenames_.contains(module->Name)) {
+      AddEndMarker(*import, module->Name, /*is_inline=*/true);
+      AddEndMarker(*import, module->Name, /*is_inline=*/false);
+      CloseUnnamedNamespaces(*import->getASTContext().getTranslationUnitDecl());
+      return;
+    }
+    MultiplexConsumer::HandleImplicitImportDecl(import);
+  }
+
+ private:
+  // Defines a variable whose initializer calls a function that doesn't exist.
+  // Lowering finds the call and learns which initializers are in which file.
+  auto AddEndMarker(clang::ImportDecl& import, llvm::StringRef filename,
+                    bool is_inline) -> void {
+    auto& ast = import.getASTContext();
+    auto* unit = ast.getTranslationUnitDecl();
+    auto loc = import.getLocation();
+    std::string name =
+        llvm::formatv("_C__file_end.{0:x-}", llvm::xxh3_64bits(filename));
+    clang::FunctionProtoType::ExtProtoInfo proto_info;
+    proto_info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
+    auto function_type = ast.getFunctionType(ast.IntTy, {}, proto_info);
+    auto* function = clang::FunctionDecl::Create(
+        ast, unit, loc, loc, clang::DeclarationName(&ast.Idents.get(name)),
+        function_type, ast.getTrivialTypeSourceInfo(function_type),
+        clang::SC_Extern);
+    function->addAttr(clang::AsmLabelAttr::CreateImplicit(ast, name));
+    auto* ref = clang::DeclRefExpr::Create(
+        ast, clang::NestedNameSpecifierLoc(), clang::SourceLocation(), function,
+        /*RefersToEnclosingVariableOrCapture=*/false, loc, function_type,
+        clang::VK_LValue);
+    auto* callee = clang::ImplicitCastExpr::Create(
+        ast, ast.getPointerType(function_type),
+        clang::CK_FunctionToPointerDecay, ref, /*BasePath=*/nullptr,
+        clang::VK_PRValue, clang::FPOptionsOverride());
+    auto* call =
+        clang::CallExpr::Create(ast, callee, {}, ast.IntTy, clang::VK_PRValue,
+                                loc, clang::FPOptionsOverride());
+    auto* var = clang::VarDecl::Create(
+        ast, unit, loc, loc,
+        &ast.Idents.get(name + (is_inline ? ".inline" : ".static")), ast.IntTy,
+        ast.getTrivialTypeSourceInfo(ast.IntTy),
+        is_inline ? clang::SC_None : clang::SC_Static);
+    if (is_inline) {
+      var->setInlineSpecified();
+    }
+    var->setInit(call);
+    MultiplexConsumer::HandleTopLevelDecl(clang::DeclGroupRef(var));
+  }
+
+  // Clang continues an unnamed namespace where it finds another one. The next
+  // file has to start its own.
+  static auto CloseUnnamedNamespaces(clang::DeclContext& context) -> void {
+    if (auto* unit = dyn_cast<clang::TranslationUnitDecl>(&context)) {
+      unit->setAnonymousNamespace(nullptr);
+    } else if (auto* name_space = dyn_cast<clang::NamespaceDecl>(&context)) {
+      name_space->setAnonymousNamespace(nullptr);
+    }
+    for (auto* decl : context.noload_decls()) {
+      if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+        CloseUnnamedNamespaces(*cast<clang::DeclContext>(decl));
+      }
+    }
+  }
+
+  // Gives each entity with internal linkage in a Carbon file a name that no
+  // other file has.
+  auto TagInternalDecls(clang::Decl& decl) -> void {
+    const auto* module = decl.getOwningModule();
+    if (!module || !filenames_.contains(module->Name)) {
+      return;
+    }
+    if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+      for (auto* child : cast<clang::DeclContext>(decl).noload_decls()) {
+        TagInternalDecls(*child);
+      }
+      return;
+    }
+    clang::NamedDecl* named = dyn_cast<clang::NamedDecl>(&decl);
+    if (auto* templ = dyn_cast<clang::TemplateDecl>(&decl)) {
+      named = templ->getTemplatedDecl();
+    }
+    if (!named ||
+        !isa<clang::FunctionDecl, clang::VarDecl, clang::TagDecl>(named) ||
+        named->isExternallyVisible() || named->hasAttr<clang::AbiTagAttr>()) {
+      return;
+    }
+    std::string tag_name =
+        llvm::formatv("carbonfile{0:x-}", llvm::xxh3_64bits(module->Name));
+    llvm::StringRef tag = tag_name;
+    named->addAttr(clang::AbiTagAttr::CreateImplicit(named->getASTContext(),
+                                                     &tag, /*TagsSize=*/1));
+  }
+
+  llvm::StringSet<> filenames_;
+};
+
 // An action and a set of registered Clang callbacks used to generate an AST
 // from a set of Cpp imports.
 class GenerateASTAction : public clang::ASTFrontendAction {
  public:
   explicit GenerateASTAction(llvm::ArrayRef<SemIR::CppInputFile> inputs,
-                             llvm::LLVMContext* llvm_context)
-      : inputs_(inputs), llvm_context_(llvm_context) {}
+                             llvm::LLVMContext* llvm_context,
+                             bool single_module)
+      : inputs_(inputs),
+        llvm_context_(llvm_context),
+        single_module_(single_module) {}
 
   auto code_generators() const -> llvm::ArrayRef<clang::CodeGenerator*> {
     return code_generators_;
@@ -1360,16 +1483,19 @@ class GenerateASTAction : public clang::ASTFrontendAction {
     if (!llvm_context_) {
       return std::make_unique<clang::ASTConsumer>();
     }
-    // Build a code generator for each object file we will be building. For now
-    // we assume that we want one object file per Carbon source file.
+    // Build a code generator for each object file we will be building: one for
+    // each Carbon source file, or one for all of them.
     // TODO: Only build CodeGenerators for the files we're actually generating
     // code for.
-    // TODO: Consider supporting generating code for multiple Carbon files into
-    // a single object file, for a faster `carbon build` mode.
     std::vector<std::unique_ptr<clang::ASTConsumer>> consumers;
     for (const auto& input : inputs_) {
       if (!input.is_lowered) {
         code_generators_.push_back(nullptr);
+        continue;
+      }
+      if (single_module_ && !consumers.empty()) {
+        code_generators_.push_back(
+            static_cast<clang::CodeGenerator*>(consumers.front().get()));
         continue;
       }
       // TODO: Filter what goes into each code generator. If there are strong
@@ -1384,6 +1510,10 @@ class GenerateASTAction : public clang::ASTFrontendAction {
               clang_instance.getCodeGenOpts(), *llvm_context_));
       code_generators_.push_back(code_generator.get());
       consumers.push_back(std::move(code_generator));
+    }
+    if (single_module_) {
+      return std::make_unique<ProgramCodeGenConsumer>(std::move(consumers),
+                                                      inputs_);
     }
     return std::make_unique<clang::MultiplexConsumer>(std::move(consumers));
   }
@@ -1422,6 +1552,7 @@ class GenerateASTAction : public clang::ASTFrontendAction {
  private:
   llvm::ArrayRef<SemIR::CppInputFile> inputs_;
   llvm::LLVMContext* llvm_context_;
+  bool single_module_;
   llvm::SmallVector<clang::CodeGenerator*> code_generators_;
   std::unique_ptr<clang::Parser> parser_;
 };
@@ -1434,7 +1565,7 @@ class GenerateASTAction : public clang::ASTFrontendAction {
 auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
-    llvm::LLVMContext* llvm_context,
+    llvm::LLVMContext* llvm_context, bool single_module,
     std::shared_ptr<clang::CompilerInvocation> base_invocation)
     -> std::unique_ptr<SemIR::CppDomain> {
   std::shared_ptr<clang::CompilerInstance> clang_instance;
@@ -1487,7 +1618,7 @@ auto InitializeCppDomain(
     return nullptr;
   }
 
-  GenerateASTAction action(inputs, llvm_context);
+  GenerateASTAction action(inputs, llvm_context, single_module);
   if (!action.BeginSourceFile(*clang_instance, clang_inputs[0])) {
     return nullptr;
   }

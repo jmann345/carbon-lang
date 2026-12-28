@@ -84,6 +84,10 @@ struct CheckParseTreesOptions {
 
   // Whether to share a single Clang ASTContext across all files.
   bool share_cpp_ast = false;
+
+  // Whether all files will be lowered into one LLVM module. Only with
+  // `share_cpp_ast`.
+  bool single_module = false;
 };
 
 // Checks a group of parse trees. This will use imports to decide the order of

@@ -19,6 +19,43 @@ namespace {
 // subcommands.
 auto BuildSharedOptions(CommandLine::CommandBuilder& b, CompileOptions* options,
                         CodegenOptions* cg_options) -> void {
+  b.AddFlag(
+      {
+          .name = "share-cpp-ast",
+          .help = R"""(
+Share a single Clang ASTContext across all compiled files.
+
+TODO: This is a temporary measure and will be enabled by default and removed
+once this mode is fully implemented.
+)""",
+      },
+      [=](auto& arg_b) { arg_b.Set(&options->share_cpp_ast); });
+
+  b.AddOneOfOption(
+      {
+          .name = "cpp-exceptions",
+          .help = R"""(
+Selects how imported C++ code is built with respect to exceptions and what
+happens when an exception reaches the language boundary.
+
+`none` compiles imported C++ with exceptions disabled. `catch` compiles it
+with exceptions enabled; an exception escaping a call from Carbon into C++
+deterministically terminates the program at the boundary. `auto` (the
+default) resolves to `none` when the Clang arguments disable exceptions,
+and to `catch` otherwise.
+)""",
+      },
+      [=](auto& arg_b) {
+        arg_b.SetOneOf(
+            {
+                arg_b.OneOfValue("auto", CompileOptions::CppExceptions::Auto)
+                    .Default(true),
+                arg_b.OneOfValue("none", CompileOptions::CppExceptions::None),
+                arg_b.OneOfValue("catch", CompileOptions::CppExceptions::Catch),
+            },
+            &options->cpp_exceptions);
+      });
+
   b.AddStringPositionalArg(
       {
           .name = "FILE",
@@ -150,30 +187,6 @@ compile to machine code.
                 arg_b.OneOfValue("codegen", Phase::CodeGen).Default(true),
             },
             &phase);
-      });
-
-  b.AddOneOfOption(
-      {
-          .name = "cpp-exceptions",
-          .help = R"""(
-Selects how imported C++ code is built with respect to exceptions and what
-happens when an exception reaches the language boundary.
-
-`none` compiles imported C++ with exceptions disabled. `catch` compiles it
-with exceptions enabled; an exception escaping a call from Carbon into C++
-deterministically terminates the program at the boundary. `auto` (the
-default) resolves to `none` when the Clang arguments disable exceptions,
-and to `catch` otherwise.
-)""",
-      },
-      [&](auto& arg_b) {
-        arg_b.SetOneOf(
-            {
-                arg_b.OneOfValue("auto", CppExceptions::Auto).Default(true),
-                arg_b.OneOfValue("none", CppExceptions::None),
-                arg_b.OneOfValue("catch", CppExceptions::Catch),
-            },
-            &cpp_exceptions);
       });
 
   // TODO: Rearrange the code setting this option and two related ones to
@@ -434,23 +447,13 @@ the `prelude_import` flag is set to false, this is also silently set to false.
         arg_b.Default(true);
         arg_b.Set(&include_carbon_core);
       });
-  b.AddFlag(
-      {
-          .name = "share-cpp-ast",
-          .help = R"""(
-Share a single Clang ASTContext across all compiled files.
-
-TODO: This is a temporary measure and will be enabled by default and removed
-once this mode is fully implemented.
-)""",
-      },
-      [&](auto& arg_b) { arg_b.Set(&share_cpp_ast); });
 }
 
 auto CompileOptions::BuildForBuildSubcommand(CommandLine::CommandBuilder& b,
                                              CodegenOptions* cg_options)
     -> void {
   include_carbon_core = true;
+  is_whole_program = true;
   BuildSharedOptions(b, this, cg_options);
 }
 

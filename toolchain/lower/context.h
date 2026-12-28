@@ -85,9 +85,15 @@ class Context {
   }
 
   // Sets the function that initializes the file's global variables.
-  auto SetGlobalInit(llvm::Function* function) -> void {
-    CARBON_CHECK(!global_init_, "Global initialization already set");
-    global_init_ = function;
+  auto TakeCppFinalization() -> bool {
+    return !std::exchange(cpp_finalized_, true);
+  }
+  auto SetFiles(llvm::ArrayRef<const SemIR::File*> files) -> void {
+    files_.assign(files.begin(), files.end());
+  }
+  auto SetGlobalInit(const SemIR::File* file, llvm::Function* function)
+      -> void {
+    global_inits_.push_back({file, function});
   }
 
   // Finishes lowering and takes ownership of the LLVM module, or returns
@@ -231,7 +237,10 @@ class Context {
   bool mangle_string_fingerprint_;
 
   // The function that initializes the file's global variables, if any.
-  llvm::Function* global_init_ = nullptr;
+  llvm::SmallVector<const SemIR::File*> files_;
+  llvm::SmallVector<std::pair<const SemIR::File*, llvm::Function*>>
+      global_inits_;
+  bool cpp_finalized_ = false;
 
   // The `FileContext`s for each IR that is involved in this lowering action.
   using FileContextStore =

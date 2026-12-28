@@ -18,22 +18,36 @@ auto LowerToLLVM(
     llvm::LLVMContext& llvm_context,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     const Parse::GetTreeAndSubtreesStore& tree_and_subtrees_getters,
-    const SemIR::File& sem_ir, int total_ir_count,
+    llvm::ArrayRef<const SemIR::File*> files, int total_ir_count,
     SemIR::GetInstNamerFn get_inst_namer, const LowerToLLVMOptions& options)
     -> std::unique_ptr<llvm::Module> {
-  Context context(
-      &llvm_context, std::move(fs), options.want_debug_info,
-      &tree_and_subtrees_getters,
-      sem_ir.cpp_file() ? sem_ir.cpp_file()->code_generator() : nullptr,
-      sem_ir.filename(), options.target_triple, options.data_layout,
-      total_ir_count, options.opt_level, options.mangle_string_fingerprint,
-      options.vlog_stream);
+  if (files.empty()) {
+    auto empty = std::make_unique<llvm::Module>("empty", llvm_context);
+    empty->setTargetTriple(options.target_triple);
+    empty->setDataLayout(options.data_layout);
+    return empty;
+  }
+  clang::CodeGenerator* generator = nullptr;
+  for (const auto* file : files) {
+    if (!generator && file->cpp_file()) {
+      generator = file->cpp_file()->code_generator();
+    }
+  }
+  Context context(&llvm_context, std::move(fs), options.want_debug_info,
+                  &tree_and_subtrees_getters, generator,
+                  files.front()->filename(), options.target_triple,
+                  options.data_layout, total_ir_count, options.opt_level,
+                  options.mangle_string_fingerprint, options.vlog_stream);
 
   const SemIR::InstNamer* inst_namer = nullptr;
   if (options.generate_inst_names) {
     inst_namer = &get_inst_namer();
   }
-  context.GetFileContext(&sem_ir, inst_namer).LowerDefinitions();
+  context.SetFiles(files);
+  for (const auto* file : files) {
+    context.GetFileContext(file, files.size() == 1 ? inst_namer : nullptr)
+        .LowerDefinitions();
+  }
 
   std::unique_ptr<llvm::Module> module = std::move(context).Finalize();
   if (!module) {

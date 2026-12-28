@@ -211,15 +211,9 @@ auto FileContext::LowerDefinitions() -> void {
       mangled_name += package_id.AsSpecialName();
     }
 
-    auto* llvm_function = llvm_module().getFunction(mangled_name);
-
-    if (!llvm_function) {
-      llvm_function = llvm::Function::Create(function_type_info.type,
-                                             llvm::Function::InternalLinkage,
-                                             mangled_name, llvm_module());
-      CARBON_CHECK(llvm_function->getName() == mangled_name,
-                   "Mangled name collision: {0}", mangled_name);
-    }
+    auto* llvm_function = llvm::Function::Create(
+        function_type_info.type, llvm::Function::InternalLinkage, mangled_name,
+        llvm_module());
     FunctionInfo function_info = {
         .type = function_type_info.type,
         .di_type = function_type_info.di_type,
@@ -235,7 +229,7 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    context().SetGlobalInit(llvm_function);
+    context().SetGlobalInit(&sem_ir(), llvm_function);
   }
 }
 
@@ -243,7 +237,7 @@ auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (OwnsCppCodeGenerator()) {
+  if (OwnsCppCodeGenerator() && context().TakeCppFinalization()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
     auto* generator = cpp_file()->code_generator();
@@ -1005,6 +999,14 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
                "Attempting to emit definition of inexact function: {0}",
                *function_info->llvm_function);
   auto* llvm_function = cast<llvm::Function>(function_info->llvm_function);
+
+  // Each file has a definition of its own for the functions that a linker
+  // merges. In a module of several files, the first one is enough.
+  if (!llvm_function->isDeclaration() &&
+      (llvm_function->hasLinkOnceODRLinkage() ||
+       llvm_function->hasWeakODRLinkage())) {
+    return;
+  }
 
   const auto& body_block_ids = definition_function.body_block_ids;
   CARBON_DCHECK(!body_block_ids.empty(),

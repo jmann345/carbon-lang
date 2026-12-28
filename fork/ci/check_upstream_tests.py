@@ -12,10 +12,10 @@ messages with `fork/upstream_tests.txt`, which holds each known difference:
     <file> unwritten # <reason>
 
 `text`: messages differ, but not which errors there are. `errors`: other errors
-than upstream's, with a reason, counted for each source line, so that one which moves to another line
-is both `+` and `-`. `unwritten`: the output differs, and the file says that no
-command may update it (`NOAUTOUPDATE`). A difference that is not in the record, or a
-record without a difference, fails.
+than upstream's, with a reason, counted for each source line, so that one which
+moves to another line is both `+` and `-`. `unwritten`: the output differs, and
+the file says that no command may update it (`NOAUTOUPDATE`). A difference that
+is not in the record, or a record without a difference, fails.
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.

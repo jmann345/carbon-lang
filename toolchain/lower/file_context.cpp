@@ -264,6 +264,17 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
       // `LowerConstants` leaves out the C++ vtables of other files.
       return GetVtable(vtable_ptr->vtable_id, vtable_ptr->specific_id);
     }
+    // If only the file of the constant has C++, the address of a C++ variable
+    // has no value here, and neither has a tuple or struct that holds it.
+    CARBON_CHECK(!cpp_file() || context().cpp_code_generator() ||
+                     !(SemIR::IsRefCategory(
+                           SemIR::GetExprCategory(sem_ir(), const_inst_id)) ||
+                       sem_ir()
+                           .insts()
+                           .IsOneOf<SemIR::AddrOf, SemIR::StructValue,
+                                    SemIR::TupleValue>(const_inst_id)),
+                 "Using constant {0} that has no value in this file",
+                 sem_ir().insts().Get(const_inst_id));
   }
 
   // For value expressions and initializing expressions, the value produced by

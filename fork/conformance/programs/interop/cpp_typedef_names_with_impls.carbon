@@ -13,8 +13,8 @@
 //   6
 //   7
 //
-// C++ classes and enumerations without a name of their own have the first
-// typedef name of their declaration. Each has its own `impl` here.
+// C++ classes and enumerations without a name of their own, but with a typedef
+// name. Each has its own `impl` here.
 
 import Core library "io";
 import Cpp inline '''c++

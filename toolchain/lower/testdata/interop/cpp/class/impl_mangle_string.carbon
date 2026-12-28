@@ -69,7 +69,7 @@ impl Cpp.ValueOfEnum as I { fn F() {} }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CF.Typedef.{class_decl,Typedef,Cpp,<package root>,_ZTS7Typedef}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS7Typedef}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

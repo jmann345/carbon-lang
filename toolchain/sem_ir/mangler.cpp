@@ -132,8 +132,8 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
 
             MangleUnqualifiedName(os, class_info, class_type.specific_id);
             // The qualified name of a C++ class doesn't identify it: the class
-            // can be local to a function or a member of a specialization. Its
-            // fingerprint does if Clang's name for it does.
+            // can be local to a function or a member of a specialization. The
+            // fingerprint has Clang's name too, if that can identify the class.
             // TODO: Also identify the C++ classes without external linkage.
             if (is_private(class_info) || HasExternalCppName(class_info)) {
               append_fingerprint(class_info);

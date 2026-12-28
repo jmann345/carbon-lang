@@ -121,6 +121,17 @@ auto ExtractParameterDefault(Context& context,
                              SemIR::InstId param_pattern_inst_id)
     -> SemIR::ConstantId;
 
+// Gives each binding of the current full-pattern whose type is `auto` the type
+// of the initializer `init_id` (docs/design/README.md, "`auto`"), which is
+// `None` or `ErrorInst` if there is none. Only a binding that is the whole
+// pattern `pattern_id`, or the whole subpattern of a `var`, is supported.
+// Called after the initializer is checked and before the pattern is matched.
+// A `returned var` never gets here: its type decides its storage, so `auto`
+// is not supported there. Returns false if checking can't continue.
+auto ResolveAutoBindings(Context& context, Parse::NodeId node_id,
+                         SemIR::InstId pattern_id, SemIR::InstId init_id)
+    -> bool;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_PATTERN_H_

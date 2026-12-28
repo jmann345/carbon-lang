@@ -275,6 +275,13 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
     Context& context, clang::OverloadCandidateSet::iterator candidate,
     clang::Expr* self_expr, llvm::ArrayRef<clang::Expr*> arg_exprs,
     SemIR::ClangDeclSignature::Kind kind) -> SemIR::ClangDeclSignatureId {
+  // Arguments matching the ellipsis have no parameter to import. Build
+  // the fixed signature so the importer can diagnose the variadic function.
+  if (candidate->Function->isVariadic()) {
+    arg_exprs =
+        arg_exprs.take_front(candidate->Function->getNumNonObjectParams());
+  }
+
   SemIR::ClangDeclSignature signature;
   signature.kind = kind;
   signature.num_params = static_cast<int32_t>(arg_exprs.size());

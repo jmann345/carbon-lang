@@ -105,14 +105,14 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:   %C.type: type = parameterized_class_name_type @C [concrete]
 // CHECK:STDOUT:   %C.generic: %C.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.04a: type = class_type @C, @C(%T) [symbolic]
-// CHECK:STDOUT:   %GenericNoParams.type.6bb: type = facet_type <@GenericNoParams, @GenericNoParams(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.415: %GenericNoParams.type.6bb = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %GenericNoParams.type.ee9: type = facet_type <@GenericNoParams, @GenericNoParams(%T)> [symbolic]
+// CHECK:STDOUT:   %Self.d88: %GenericNoParams.type.ee9 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.type.061: type = generic_interface_type @GenericAndParams.loc10, @C(%T) [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.generic.70a: %GenericAndParams.type.061 = struct_value () [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.type.b59: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U)> [symbolic]
-// CHECK:STDOUT:   %Self.712: %GenericAndParams.type.b59 = symbolic_binding Self, 2 [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.type.5e7: type = generic_interface_type @GenericAndParams.loc10, @C(%T) [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.generic.151: %GenericAndParams.type.5e7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.type.1e9: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U)> [symbolic]
+// CHECK:STDOUT:   %Self.d07: %GenericAndParams.type.1e9 = symbolic_binding Self, 2 [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
@@ -128,18 +128,18 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:   %Self.099: %GenericAndParams.type.6df = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %GenericAndParams.facet.596: %GenericAndParams.type.6df = facet_value %X, (%GenericAndParams.impl_witness.265) [concrete]
 // CHECK:STDOUT:   %C.c5c: type = class_type @C, @C(%X) [concrete]
-// CHECK:STDOUT:   %GenericNoParams.type.2d1: type = facet_type <@GenericNoParams, @GenericNoParams(%X)> [concrete]
-// CHECK:STDOUT:   %GenericAndParams.type.b45: type = generic_interface_type @GenericAndParams.loc10, @C(%X) [concrete]
-// CHECK:STDOUT:   %GenericAndParams.generic.1d6: %GenericAndParams.type.b45 = struct_value () [concrete]
-// CHECK:STDOUT:   %.f7f: <witness> = impl_self_witness %X, @GenericNoParams, @GenericNoParams(%X) [symbolic_self]
+// CHECK:STDOUT:   %GenericNoParams.type.bd4: type = facet_type <@GenericNoParams, @GenericNoParams(%X)> [concrete]
+// CHECK:STDOUT:   %GenericAndParams.type.923: type = generic_interface_type @GenericAndParams.loc10, @C(%X) [concrete]
+// CHECK:STDOUT:   %GenericAndParams.generic.27e: %GenericAndParams.type.923 = struct_value () [concrete]
+// CHECK:STDOUT:   %.061: <witness> = impl_self_witness %X, @GenericNoParams, @GenericNoParams(%X) [symbolic_self]
 // CHECK:STDOUT:   %GenericNoParams.impl_witness: <witness> = impl_witness @X.as.GenericNoParams.impl.%GenericNoParams.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Self.4b8: %GenericNoParams.type.2d1 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %GenericNoParams.facet: %GenericNoParams.type.2d1 = facet_value %X, (%GenericNoParams.impl_witness) [concrete]
-// CHECK:STDOUT:   %GenericAndParams.type.deb: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X)> [concrete]
-// CHECK:STDOUT:   %.8ee: <witness> = impl_self_witness %X, @GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X) [symbolic_self]
-// CHECK:STDOUT:   %GenericAndParams.impl_witness.756: <witness> = impl_witness @X.as.GenericAndParams.impl.a5e.%GenericAndParams.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Self.74c: %GenericAndParams.type.deb = symbolic_binding Self, 2 [symbolic]
-// CHECK:STDOUT:   %GenericAndParams.facet.8b4: %GenericAndParams.type.deb = facet_value %X, (%GenericAndParams.impl_witness.756) [concrete]
+// CHECK:STDOUT:   %Self.dbb: %GenericNoParams.type.bd4 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %GenericNoParams.facet: %GenericNoParams.type.bd4 = facet_value %X, (%GenericNoParams.impl_witness) [concrete]
+// CHECK:STDOUT:   %GenericAndParams.type.a78: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X)> [concrete]
+// CHECK:STDOUT:   %.56b: <witness> = impl_self_witness %X, @GenericAndParams.loc10, @GenericAndParams.loc10(%X, %X) [symbolic_self]
+// CHECK:STDOUT:   %GenericAndParams.impl_witness.b7a: <witness> = impl_witness @X.as.GenericAndParams.impl.311.%GenericAndParams.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Self.f3e: %GenericAndParams.type.a78 = symbolic_binding Self, 2 [symbolic]
+// CHECK:STDOUT:   %GenericAndParams.facet.f6e: %GenericAndParams.type.a78 = facet_value %X, (%GenericAndParams.impl_witness.b7a) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -194,21 +194,21 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %X.ref.loc17_13: type = name_ref X, file.%X.decl [concrete = constants.%X]
 // CHECK:STDOUT:     %C: type = class_type @C, @C(constants.%X) [concrete = constants.%C.c5c]
-// CHECK:STDOUT:     %.loc17: type = specific_constant @C.%GenericNoParams.decl, @C(constants.%X) [concrete = constants.%GenericNoParams.type.2d1]
-// CHECK:STDOUT:     %GenericNoParams.ref: type = name_ref GenericNoParams, %.loc17 [concrete = constants.%GenericNoParams.type.2d1]
+// CHECK:STDOUT:     %.loc17: type = specific_constant @C.%GenericNoParams.decl, @C(constants.%X) [concrete = constants.%GenericNoParams.type.bd4]
+// CHECK:STDOUT:     %GenericNoParams.ref: type = name_ref GenericNoParams, %.loc17 [concrete = constants.%GenericNoParams.type.bd4]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness @X.as.GenericNoParams.impl.%X.ref.loc17_6, @GenericNoParams, @GenericNoParams(constants.%X) [symbolic_self = constants.%.f7f]
-// CHECK:STDOUT:   impl_decl @X.as.GenericAndParams.impl.a5e [concrete] {} {
+// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness @X.as.GenericNoParams.impl.%X.ref.loc17_6, @GenericNoParams, @GenericNoParams(constants.%X) [symbolic_self = constants.%.061]
+// CHECK:STDOUT:   impl_decl @X.as.GenericAndParams.impl.311 [concrete] {} {
 // CHECK:STDOUT:     %X.ref.loc18_6: type = name_ref X, file.%X.decl [concrete = constants.%X]
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %X.ref.loc18_13: type = name_ref X, file.%X.decl [concrete = constants.%X]
 // CHECK:STDOUT:     %C: type = class_type @C, @C(constants.%X) [concrete = constants.%C.c5c]
-// CHECK:STDOUT:     %.loc18: %GenericAndParams.type.b45 = specific_constant @C.%GenericAndParams.decl, @C(constants.%X) [concrete = constants.%GenericAndParams.generic.1d6]
-// CHECK:STDOUT:     %GenericAndParams.ref: %GenericAndParams.type.b45 = name_ref GenericAndParams, %.loc18 [concrete = constants.%GenericAndParams.generic.1d6]
+// CHECK:STDOUT:     %.loc18: %GenericAndParams.type.923 = specific_constant @C.%GenericAndParams.decl, @C(constants.%X) [concrete = constants.%GenericAndParams.generic.27e]
+// CHECK:STDOUT:     %GenericAndParams.ref: %GenericAndParams.type.923 = name_ref GenericAndParams, %.loc18 [concrete = constants.%GenericAndParams.generic.27e]
 // CHECK:STDOUT:     %X.ref.loc18_33: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %GenericAndParams.type: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X)> [concrete = constants.%GenericAndParams.type.deb]
+// CHECK:STDOUT:     %GenericAndParams.type: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X)> [concrete = constants.%GenericAndParams.type.a78]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @X.as.GenericAndParams.impl.a5e.%X.ref.loc18_6, @GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X) [symbolic_self = constants.%.8ee]
+// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness @X.as.GenericAndParams.impl.311.%X.ref.loc18_6, @GenericAndParams.loc10, @GenericAndParams.loc10(constants.%X, constants.%X) [symbolic_self = constants.%.56b]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @NotGenericNoParams {
@@ -256,11 +256,11 @@ interface Bar[T: type] {}
 // CHECK:STDOUT: generic interface @GenericNoParams(@C.%T.loc8_10.2: type) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
-// CHECK:STDOUT:   %GenericNoParams.type: type = facet_type <@GenericNoParams, @GenericNoParams(%T)> [symbolic = %GenericNoParams.type (constants.%GenericNoParams.type.6bb)]
-// CHECK:STDOUT:   %Self.loc9_29.2: @GenericNoParams.%GenericNoParams.type (%GenericNoParams.type.6bb) = symbolic_binding Self, 1 [symbolic = %Self.loc9_29.2 (constants.%Self.415)]
+// CHECK:STDOUT:   %GenericNoParams.type: type = facet_type <@GenericNoParams, @GenericNoParams(%T)> [symbolic = %GenericNoParams.type (constants.%GenericNoParams.type.ee9)]
+// CHECK:STDOUT:   %Self.loc9_29.2: @GenericNoParams.%GenericNoParams.type (%GenericNoParams.type.ee9) = symbolic_binding Self, 1 [symbolic = %Self.loc9_29.2 (constants.%Self.d88)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc9_29.1: @GenericNoParams.%GenericNoParams.type (%GenericNoParams.type.6bb) = symbolic_binding Self, 1 [symbolic = %Self.loc9_29.2 (constants.%Self.415)]
+// CHECK:STDOUT:     %Self.loc9_29.1: @GenericNoParams.%GenericNoParams.type (%GenericNoParams.type.ee9) = symbolic_binding Self, 1 [symbolic = %Self.loc9_29.2 (constants.%Self.d88)]
 // CHECK:STDOUT:     %GenericNoParams.WithSelf.decl = interface_with_self_decl @GenericNoParams [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -277,11 +277,11 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
-// CHECK:STDOUT:   %GenericAndParams.type: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U.loc10_31.1)> [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.b59)]
-// CHECK:STDOUT:   %Self.loc10_39.2: @GenericAndParams.loc10.%GenericAndParams.type (%GenericAndParams.type.b59) = symbolic_binding Self, 2 [symbolic = %Self.loc10_39.2 (constants.%Self.712)]
+// CHECK:STDOUT:   %GenericAndParams.type: type = facet_type <@GenericAndParams.loc10, @GenericAndParams.loc10(%T, %U.loc10_31.1)> [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.1e9)]
+// CHECK:STDOUT:   %Self.loc10_39.2: @GenericAndParams.loc10.%GenericAndParams.type (%GenericAndParams.type.1e9) = symbolic_binding Self, 2 [symbolic = %Self.loc10_39.2 (constants.%Self.d07)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc10_39.1: @GenericAndParams.loc10.%GenericAndParams.type (%GenericAndParams.type.b59) = symbolic_binding Self, 2 [symbolic = %Self.loc10_39.2 (constants.%Self.712)]
+// CHECK:STDOUT:     %Self.loc10_39.1: @GenericAndParams.loc10.%GenericAndParams.type (%GenericAndParams.type.1e9) = symbolic_binding Self, 2 [symbolic = %Self.loc10_39.2 (constants.%Self.d07)]
 // CHECK:STDOUT:     %GenericAndParams.WithSelf.decl = interface_with_self_decl @GenericAndParams.loc10 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -328,9 +328,9 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:   witness = %GenericNoParams.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: impl @X.as.GenericAndParams.impl.a5e: %X.ref.loc18_6 as %GenericAndParams.type {
-// CHECK:STDOUT:   %GenericAndParams.impl_witness_table = impl_witness_table (), @X.as.GenericAndParams.impl.a5e [concrete]
-// CHECK:STDOUT:   %GenericAndParams.impl_witness: <witness> = impl_witness %GenericAndParams.impl_witness_table [concrete = constants.%GenericAndParams.impl_witness.756]
+// CHECK:STDOUT: impl @X.as.GenericAndParams.impl.311: %X.ref.loc18_6 as %GenericAndParams.type {
+// CHECK:STDOUT:   %GenericAndParams.impl_witness_table = impl_witness_table (), @X.as.GenericAndParams.impl.311 [concrete]
+// CHECK:STDOUT:   %GenericAndParams.impl_witness: <witness> = impl_witness %GenericAndParams.impl_witness_table [concrete = constants.%GenericAndParams.impl_witness.b7a]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   extend %GenericAndParams.type
@@ -342,13 +342,13 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:   %T.loc8_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc8_10.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericNoParams.type: type = facet_type <@GenericNoParams, @GenericNoParams(%T.loc8_10.1)> [symbolic = %GenericNoParams.type (constants.%GenericNoParams.type.6bb)]
-// CHECK:STDOUT:   %GenericAndParams.type: type = generic_interface_type @GenericAndParams.loc10, @C(%T.loc8_10.1) [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.061)]
-// CHECK:STDOUT:   %GenericAndParams.generic: @C.%GenericAndParams.type (%GenericAndParams.type.061) = struct_value () [symbolic = %GenericAndParams.generic (constants.%GenericAndParams.generic.70a)]
+// CHECK:STDOUT:   %GenericNoParams.type: type = facet_type <@GenericNoParams, @GenericNoParams(%T.loc8_10.1)> [symbolic = %GenericNoParams.type (constants.%GenericNoParams.type.ee9)]
+// CHECK:STDOUT:   %GenericAndParams.type: type = generic_interface_type @GenericAndParams.loc10, @C(%T.loc8_10.1) [symbolic = %GenericAndParams.type (constants.%GenericAndParams.type.5e7)]
+// CHECK:STDOUT:   %GenericAndParams.generic: @C.%GenericAndParams.type (%GenericAndParams.type.5e7) = struct_value () [symbolic = %GenericAndParams.generic (constants.%GenericAndParams.generic.151)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %GenericNoParams.decl: type = interface_decl @GenericNoParams [symbolic = @C.%GenericNoParams.type (constants.%GenericNoParams.type.6bb)] {} {}
-// CHECK:STDOUT:     %GenericAndParams.decl: @C.%GenericAndParams.type (%GenericAndParams.type.061) = interface_decl @GenericAndParams.loc10 [symbolic = @C.%GenericAndParams.generic (constants.%GenericAndParams.generic.70a)] {
+// CHECK:STDOUT:     %GenericNoParams.decl: type = interface_decl @GenericNoParams [symbolic = @C.%GenericNoParams.type (constants.%GenericNoParams.type.ee9)] {} {}
+// CHECK:STDOUT:     %GenericAndParams.decl: @C.%GenericAndParams.type (%GenericAndParams.type.5e7) = interface_decl @GenericAndParams.loc10 [symbolic = @C.%GenericAndParams.generic (constants.%GenericAndParams.generic.151)] {
 // CHECK:STDOUT:       %U.patt.loc10_31.1: %pattern_type = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc10_31.2 (constants.%U.patt)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc10_33.1: type = splice_block %.loc10_33.2 [concrete = type] {
@@ -397,14 +397,14 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @GenericNoParams(constants.%T) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericNoParams.WithSelf(constants.%T, constants.%Self.415) {}
+// CHECK:STDOUT: specific @GenericNoParams.WithSelf(constants.%T, constants.%Self.d88) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @GenericAndParams.loc10(constants.%T, constants.%U) {
 // CHECK:STDOUT:   %U.patt.loc10_31.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc10_31.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%T, constants.%U, constants.%Self.712) {}
+// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%T, constants.%U, constants.%Self.d07) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @NotGenericNoParams.WithSelf(constants.%NotGenericNoParams.facet) {
 // CHECK:STDOUT: !definition:
@@ -436,19 +436,19 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:   %T.loc8_10.1 => constants.%X
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %GenericNoParams.type => constants.%GenericNoParams.type.2d1
-// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.b45
-// CHECK:STDOUT:   %GenericAndParams.generic => constants.%GenericAndParams.generic.1d6
+// CHECK:STDOUT:   %GenericNoParams.type => constants.%GenericNoParams.type.bd4
+// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.923
+// CHECK:STDOUT:   %GenericAndParams.generic => constants.%GenericAndParams.generic.27e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @GenericNoParams(constants.%X) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%X
-// CHECK:STDOUT:   %GenericNoParams.type => constants.%GenericNoParams.type.2d1
-// CHECK:STDOUT:   %Self.loc9_29.2 => constants.%Self.4b8
+// CHECK:STDOUT:   %GenericNoParams.type => constants.%GenericNoParams.type.bd4
+// CHECK:STDOUT:   %Self.loc9_29.2 => constants.%Self.dbb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericNoParams.WithSelf(constants.%X, constants.%Self.415) {
+// CHECK:STDOUT: specific @GenericNoParams.WithSelf(constants.%X, constants.%Self.d88) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -462,15 +462,15 @@ interface Bar[T: type] {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%X
-// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.deb
-// CHECK:STDOUT:   %Self.loc10_39.2 => constants.%Self.74c
+// CHECK:STDOUT:   %GenericAndParams.type => constants.%GenericAndParams.type.a78
+// CHECK:STDOUT:   %Self.loc10_39.2 => constants.%Self.f3e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%X, constants.%X, constants.%Self.712) {
+// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%X, constants.%X, constants.%Self.d07) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%X, constants.%X, constants.%GenericAndParams.facet.8b4) {
+// CHECK:STDOUT: specific @GenericAndParams.WithSelf.loc10(constants.%X, constants.%X, constants.%GenericAndParams.facet.f6e) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

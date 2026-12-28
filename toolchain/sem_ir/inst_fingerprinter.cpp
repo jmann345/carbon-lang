@@ -519,8 +519,34 @@ struct Worklist {
     Add(vtable.virtual_functions_id);
   }
 
+  // The scope of a class, interface or named constraint has no name of its
+  // own, so `AddEntityParent` gives `Left.I` and `Right.I` the same parent. For
+  // an interface or a named constraint in such a scope, also add the entity
+  // that the scope belongs to. Entities at file or namespace scope are not
+  // changed.
+  auto AddEnclosingEntity(NameScopeId parent_scope_id) -> void {
+    if (!parent_scope_id.has_value() ||
+        sem_ir->name_scopes().IsPackage(parent_scope_id)) {
+      return;
+    }
+    const auto& scope = sem_ir->name_scopes().Get(parent_scope_id);
+    if (scope.name_id().has_value() || !scope.inst_id().has_value()) {
+      return;
+    }
+    auto scope_inst = sem_ir->insts().Get(scope.inst_id());
+    if (auto class_decl = scope_inst.TryAs<ClassDecl>()) {
+      Add(class_decl->class_id);
+    } else if (auto interface_decl = scope_inst.TryAs<InterfaceDecl>()) {
+      Add(interface_decl->interface_id);
+    } else if (auto constraint_decl = scope_inst.TryAs<NamedConstraintDecl>()) {
+      Add(constraint_decl->named_constraint_id);
+    }
+  }
+
   auto Add(InterfaceId interface_id) -> void {
-    AddEntity(sem_ir->interfaces().Get(interface_id));
+    const auto& interface = sem_ir->interfaces().Get(interface_id);
+    AddEntity(interface);
+    AddEnclosingEntity(interface.parent_scope_id);
   }
 
   auto Add(MetaInstId /*meta_inst_id*/) -> void {
@@ -539,7 +565,10 @@ struct Worklist {
   }
 
   auto Add(NamedConstraintId named_constraint_id) -> void {
-    AddEntity(sem_ir->named_constraints().Get(named_constraint_id));
+    const auto& constraint =
+        sem_ir->named_constraints().Get(named_constraint_id);
+    AddEntity(constraint);
+    AddEnclosingEntity(constraint.parent_scope_id);
   }
 
   auto Add(RequireImplsId require_id) -> void {

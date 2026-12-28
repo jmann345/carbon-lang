@@ -508,8 +508,9 @@ static auto CanForwardArgument(
     }
     // An initializer can also supply a borrow. Require its own storage,
     // since Clang also sees ephemeral subobject references as xvalues.
-    if (mode != Mode::ByValue || !type.getNonReferenceType().isConstQualified() ||
-        !arg.isXValue() || scs.CopyConstructor) {
+    if (mode != Mode::ByValue ||
+        !type.getNonReferenceType().isConstQualified() || !arg.isXValue() ||
+        scs.CopyConstructor) {
       return false;
     }
     const auto& ir = context.sem_ir();
@@ -562,7 +563,8 @@ static auto GetPreparedSignature(Context& context,
   for (auto [i, mode] : llvm::enumerate(signature.passing_modes)) {
     if (mode != Mode::ByPrepared &&
         !CanForwardArgument(context, *best.Function->getParamDecl(i),
-                            best.Conversions[i], *args[i], mode, ids[i], slots)) {
+                            best.Conversions[i], *args[i], mode, ids[i],
+                            slots)) {
       return original_id;
     }
   }

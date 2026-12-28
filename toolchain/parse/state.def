@@ -1577,7 +1577,13 @@ CARBON_PARSE_STATE(FinishUnusedPattern)
 // ^
 //   1. MatchIntroducer
 //
-// ... <...>
+// ...and <...>
+// ...or <...>
+// ^
+//   1. Expr
+//   2. ExprStatementFinish
+//
+// ... <...>  (any other `...`)
 // ^~~
 //   1. Statement
 //   2. StatementPackExpansionFinish

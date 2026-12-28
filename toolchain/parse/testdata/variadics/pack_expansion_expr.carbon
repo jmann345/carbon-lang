@@ -55,6 +55,13 @@ fn F() {
   let b: bool = x and ...and each y > 0 and z;
 }
 
+// --- and_or_statement.carbon
+
+fn F() {
+  ...and G(each x);
+  ...or G(each x);
+}
+
 // --- fail_and_or_operand_of_arithmetic.carbon
 
 fn F() {
@@ -269,6 +276,32 @@ fn F() {
 // CHECK:STDOUT:   │ │ │ ├─IdentifierNameExpr 'z'
 // CHECK:STDOUT:   │ │ ├─ShortCircuitOperatorAnd 'and'
 // CHECK:STDOUT:   │ ├─LetDecl ';'
+// CHECK:STDOUT:   ├─FunctionDefinition '}'
+// CHECK:STDOUT:   ├─FileEnd ''
+// CHECK:STDOUT:   (root)
+// CHECK:STDOUT: - filename: and_or_statement.carbon
+// CHECK:STDOUT:   ╭─FileStart ''
+// CHECK:STDOUT:   │   ╭─FunctionIntroducer 'fn'
+// CHECK:STDOUT:   │   ├─IdentifierNameMaybeBeforeSignature 'F'
+// CHECK:STDOUT:   │   │ ╭─ExplicitParamListStart '('
+// CHECK:STDOUT:   │   ├─ExplicitParamList ')'
+// CHECK:STDOUT:   │ ╭─FunctionDefinitionStart '{'
+// CHECK:STDOUT:   │ │   ╭─PackExpansionAndStart '...'
+// CHECK:STDOUT:   │ │   │   ╭─IdentifierNameExpr 'G'
+// CHECK:STDOUT:   │ │   │ ╭─CallExprStart '('
+// CHECK:STDOUT:   │ │   │ │ ╭─IdentifierNameNotBeforeSignature 'x'
+// CHECK:STDOUT:   │ │   │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │   ├─CallExpr ')'
+// CHECK:STDOUT:   │ │ ╭─PackExpansionAndExpr '...'
+// CHECK:STDOUT:   │ ├─ExprStatement ';'
+// CHECK:STDOUT:   │ │   ╭─PackExpansionOrStart '...'
+// CHECK:STDOUT:   │ │   │   ╭─IdentifierNameExpr 'G'
+// CHECK:STDOUT:   │ │   │ ╭─CallExprStart '('
+// CHECK:STDOUT:   │ │   │ │ ╭─IdentifierNameNotBeforeSignature 'x'
+// CHECK:STDOUT:   │ │   │ ├─EachNameExpr 'each'
+// CHECK:STDOUT:   │ │   ├─CallExpr ')'
+// CHECK:STDOUT:   │ │ ╭─PackExpansionOrExpr '...'
+// CHECK:STDOUT:   │ ├─ExprStatement ';'
 // CHECK:STDOUT:   ├─FunctionDefinition '}'
 // CHECK:STDOUT:   ├─FileEnd ''
 // CHECK:STDOUT:   (root)

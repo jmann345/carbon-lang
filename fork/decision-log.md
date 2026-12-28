@@ -1261,10 +1261,9 @@ deliberations are archived in git history at commit `cb7821735`.
     evaluated after the result is decided. The value of the expression is
     `$R` after the expansion.
 -   In a tuple literal or call argument list, `...and` and `...or` start an
-    element expression, not a `...` pack expansion element. At the start of a
-    statement they are still parsed as a `...` statement expansion, so
-    `...and F(each x);` as an expression statement is rejected (conformance
-    generics/variadics_and_statement, a known failure).
+    element expression, not a `...` pack expansion element, and at the start
+    of a statement they start an expression statement
+    (`...and F(each x);`), not a statement expansion.
 -   Not covered: `...and` or `...or` outside a function (a semantics TODO, as
     for other control-flow expressions there, W-036), and inside another pack
     expansion, which the design forbids.

@@ -258,6 +258,83 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
+// A type that implements an interface also implements what the interface
+// requires with `require impls` (docs/design/generics/details.md, "Interface
+// requiring other interfaces"). For each source in `witnesses`, adds the
+// interfaces that its interface requires, transitively, as sources without a
+// final witness. A symbolic query for one of them is then answered by a
+// `LookupImplWitness` that each specific resolves, where the type is known to
+// implement the required interface because it implements the requiring one.
+static auto AddRequiredInterfaceWitnessSources(
+    Context& context, SemIR::LocId loc_id,
+    llvm::SmallVector<FacetWitnessSource>& witnesses) -> void {
+  auto is_known = [&](SemIR::ConstantId self,
+                      SemIR::SpecificInterface interface) {
+    return llvm::any_of(witnesses, [&](const FacetWitnessSource& source) {
+      return source.witnessed_self == self &&
+             source.witnessed_interface == interface;
+    });
+  };
+  // Sources are appended while this walks them, so iterate by index.
+  for (size_t i = 0; i < witnesses.size(); ++i) {
+    auto source_self = witnesses[i].witnessed_self;
+    auto source_interface = witnesses[i].witnessed_interface;
+    const auto& interface =
+        context.interfaces().Get(source_interface.interface_id);
+    if (!interface.is_complete() ||
+        !interface.require_impls_block_id.has_value()) {
+      continue;
+    }
+    auto require_impls_ids =
+        context.require_impls_blocks().Get(interface.require_impls_block_id);
+    if (require_impls_ids.empty()) {
+      continue;
+    }
+    auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+        context, loc_id, interface.generic_id, interface.generic_with_self_id,
+        source_interface.specific_id, source_self);
+    if (context.specifics().HasError(interface_with_self_specific_id)) {
+      continue;
+    }
+    for (auto require_impls_id : require_impls_ids) {
+      const auto& require = context.require_impls().Get(require_impls_id);
+      auto require_specific_id = CopySpecificToGeneric(
+          context, SemIR::LocId(require.decl_id),
+          interface_with_self_specific_id, require.generic_id);
+      auto require_self = GetConstantValueInSpecific(
+          context.sem_ir(), require_specific_id, require.self_id);
+      auto require_facet_type = GetConstantValueInSpecific(
+          context.sem_ir(), require_specific_id, require.facet_type_inst_id);
+      if (require_self == SemIR::ErrorInst::ConstantId ||
+          require_facet_type == SemIR::ErrorInst::ConstantId) {
+        continue;
+      }
+      auto identified_id = TryToIdentifyFacetType(
+          context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
+          context.types().GetTypeIdForTypeConstantId(require_facet_type),
+          /*allow_partially_identified=*/false);
+      if (!identified_id.has_value()) {
+        continue;
+      }
+      const auto& identified =
+          context.identified_facet_types().Get(identified_id);
+      for (auto req : identified.required_impls()) {
+        // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
+        IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
+        auto req_self_facet =
+            req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id);
+        auto req_interface =
+            req.interface.EvaluateIdentifiedWitnesses(context, loc_id);
+        if (!is_known(req_self_facet, req_interface)) {
+          witnesses.push_back({.witnessed_self = req_self_facet,
+                               .witnessed_interface = req_interface,
+                               .final_witness_id = SemIR::InstId::None});
+        }
+      }
+    }
+  }
+}
+
 // Collect witnesses from facets in the query. The facets' types in the query
 // self are allowed to be partially identified to support the use of `Self`
 // inside a named constraint, which can appear anywhere in the query self, e.g.
@@ -443,6 +520,7 @@ static auto CollectFacetWitnessSources(
     }
   }
 
+  AddRequiredInterfaceWitnessSources(context, loc_id, witnesses);
   return witnesses;
 }
 

@@ -1184,6 +1184,20 @@ interface B {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: specific @X.WithSelf.Self.as_type.impls.Y.type.require(constants.%.Self.frozen.ae1) {
+// CHECK:STDOUT:   %Self => constants.%.Self.frozen.ae1
+// CHECK:STDOUT:   %Self.as_type.loc12_11.2 => constants.%.Self.frozen.as_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%.Self.frozen.ae1):identified {
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Y.WithSelf.Self.as_type.impls.Z.type.require(constants.%.Self.frozen.ae1):identified {
+// CHECK:STDOUT:   %Self => constants.%.Self.frozen.ae1
+// CHECK:STDOUT:   %Self.as_type.loc6_11.2 => constants.%.Self.frozen.as_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T) {
 // CHECK:STDOUT:   %T.patt.loc16_22.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc16_22.1 => constants.%T

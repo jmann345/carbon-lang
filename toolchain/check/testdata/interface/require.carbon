@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interface/require.carbon
 
-// --- fail_todo_extend.carbon
+// --- extend.carbon
 library "[[@TEST_NAME]]";
 
 interface Y {
@@ -24,41 +24,15 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z, generic t: T) {
-  // TODO: We find the name `YY`, but then fail to do impl lookup for `Y` in
-  // `T: Z` since the identified facet type doesn't include `Y`. The
-  // identified facet type needs to include extends inside interfaces?
-
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.YY();
-  // CHECK:STDERR:        ·   ┳━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Y` in type `T` that does not
-  // CHECK:STDERR:        ·      ┃        implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  // `T: Z` implies `T impls Y`, which `Z` extends, so `YY` is found and
+  // called through `Y`'s witness for `T`.
   T.YY();
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   T.(Y.YY)();
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   t.YY();
-  // CHECK:STDERR:        ·   ┳━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Y` in type `T` that does not
-  // CHECK:STDERR:        ·      ┃        implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   t.YY();
 }
 
-// --- fail_todo_extend_with_self.carbon
+// --- extend_with_self.carbon
 library "[[@TEST_NAME]]";
 
 interface Y(T: type) {
@@ -72,31 +46,12 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z) {
-  // TODO: We find the name `YY`, but then fail to do impl lookup for `Y` in
-  // `T: Z` since the identified facet type doesn't include `Y`. The
-  // identified facet type needs to include extends inside interfaces?
-  //
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend_with_self.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.YY();
-  // CHECK:STDERR:        ·   ┳━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Y(T)` in type `T` that does not
-  // CHECK:STDERR:        ·      ┃        implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  // `T: Z` implies `T impls Y(T)`, which `Z` extends.
   T.YY();
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend_with_self.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.(Y(T).YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y(T)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   T.(Y(T).YY)();
 }
 
-// --- fail_todo_implicit_self_impls.carbon
+// --- implicit_self_impls.carbon
 library "[[@TEST_NAME]]";
 
 interface Y {
@@ -110,18 +65,10 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_implicit_self_impls.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   T.(Y.YY)();
 }
 
-// --- fail_todo_explicit_self_impls.carbon
+// --- explicit_self_impls.carbon
 library "[[@TEST_NAME]]";
 
 interface Y {
@@ -135,14 +82,6 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_explicit_self_impls.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   T.(Y.YY)();
 }
 
@@ -234,7 +173,7 @@ fn F(generic T: Z) {
   T.(Y.YY)();
 }
 
-// --- fail_todo_non_self_provide_witness_for_non_self.carbon
+// --- non_self_provide_witness_for_non_self.carbon
 library "[[@TEST_NAME]]";
 
 interface Y {
@@ -248,13 +187,6 @@ interface Z {
 }
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_non_self_provide_witness_for_non_self.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   C(T).(Y.YY)();
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `C(T)` into type implementing `Y`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   C(T).(Y.YY)();
 }
 
@@ -449,7 +381,7 @@ interface Z(T: type) {
 }
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- fail_todo_extend.carbon = $fail_todo_extend
+// CHECK:STDOUT: --- extend.carbon = $extend
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -458,6 +390,7 @@ interface Z(T: type) {
 // CHECK:STDOUT:   %Self.8e3: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.8e3 [symbolic]
 // CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -509,7 +442,12 @@ interface Z(T: type) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_extend_with_self.carbon = $fail_todo_extend_with_self
+// CHECK:STDOUT: specific @Z.WithSelf.Self.as_type.impls.Y.type.require(constants.%T) {
+// CHECK:STDOUT:   %Self => constants.%T
+// CHECK:STDOUT:   %Self.as_type.loc9_18.2 => constants.%T.as_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- extend_with_self.carbon = $extend_with_self
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -589,7 +527,13 @@ interface Z(T: type) {
 // CHECK:STDOUT:   %require_complete => constants.%require_complete.c3a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_implicit_self_impls.carbon = $fail_todo_implicit_self_impls
+// CHECK:STDOUT: specific @Z.WithSelf.Self.as_type.impls.Y.type.require(constants.%T.b24) {
+// CHECK:STDOUT:   %Self => constants.%T.b24
+// CHECK:STDOUT:   %Self.as_type.loc9_18.2 => constants.%T.as_type
+// CHECK:STDOUT:   %Y.type.loc9_30.2 => constants.%Y.type.cfa
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- implicit_self_impls.carbon = $implicit_self_impls
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -597,6 +541,8 @@ interface Z(T: type) {
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self.8e3: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.8e3 [symbolic]
+// CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -639,7 +585,16 @@ interface Z(T: type) {
 // CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%Self.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_explicit_self_impls.carbon = $fail_todo_explicit_self_impls
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%T) {
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Z.WithSelf.Self.as_type.impls.Y.type.require(constants.%T) {
+// CHECK:STDOUT:   %Self => constants.%T
+// CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%T.as_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- explicit_self_impls.carbon = $explicit_self_impls
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -647,6 +602,8 @@ interface Z(T: type) {
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self.8e3: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.8e3 [symbolic]
+// CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -689,6 +646,15 @@ interface Z(T: type) {
 // CHECK:STDOUT: specific @Z.WithSelf.Self.as_type.impls.Y.type.require(constants.%Self.8e3) {
 // CHECK:STDOUT:   %Self => constants.%Self.8e3
 // CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%Self.as_type
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%T) {
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Z.WithSelf.Self.as_type.impls.Y.type.require(constants.%T) {
+// CHECK:STDOUT:   %Self => constants.%T
+// CHECK:STDOUT:   %Self.as_type.loc9_11.2 => constants.%T.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- explicit_self_specific_impls.carbon = $explicit_self_specific_impls

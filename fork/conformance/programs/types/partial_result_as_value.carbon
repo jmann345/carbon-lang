@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a `partial` object that a function returns becomes a value of the class, if the class has virtual functions
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

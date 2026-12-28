@@ -1050,7 +1050,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   // TODO: We should be able to use function_info->type unconditionally, but
   // that seems to sometimes have the wrong value for C++ thunks.
   auto* callee_type = function_info->llvm_function != nullptr
-                          ? function_info->llvm_function->getFunctionType()
+                          ? cast<llvm::FunctionType>(
+                                function_info->llvm_function->getValueType())
                           : function_info->type;
   for (auto index : function_info->lowered_param_indices) {
     args.push_back(context.GetValue(arg_ids[index.index]));
@@ -1089,7 +1090,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call =
           context.builder().CreateCall(function_info->type, callee_ptr, args);
     } else {
-      call = context.builder().CreateCall(llvm_callee, args);
+      call = context.builder().CreateCall(callee_type, llvm_callee, args);
     }
   } else {
     call = HandleVirtualCall(context, args, *callee_file, function,

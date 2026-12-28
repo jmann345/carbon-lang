@@ -160,8 +160,6 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
                              SemIR::ConstantId query_self_const_id,
                              SemIR::SpecificInterface query_specific_interface)
     -> SemIR::InstId {
-  auto& clang_sema = context.clang_sema();
-
   if (context.constant_values().InstIs<SemIR::CppFunctionPointerType>(
           query_self_const_id)) {
     return BuildPrimitiveCopyWitness(context, loc_id, query_self_const_id,
@@ -185,12 +183,8 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
 
-    // A Core.Copy witness must be usable in any scope. A deleted or
-    // inaccessible constructor can still win overload resolution. Let a
-    // match_first fallback apply without diagnosing a use of that winner.
-    auto* ctor = clang_sema.LookupCopyingConstructor(class_decl,
-                                                     clang::Qualifiers::Const);
-    if (!ctor || ctor->isDeleted() || ctor->getAccess() != clang::AS_public) {
+    auto* ctor = LookupCppCopyConstructor(context, class_decl);
+    if (!ctor) {
       return SemIR::InstId::None;
     }
     auto decl_info = DeclInfo{
@@ -347,8 +341,7 @@ static auto BuildCppTrivialDestroyWitness(
 // interface whose `Op` takes `ref self`. A class, struct or union imported from
 // C++ is a non-const lvalue, the object that `ref self` binds, so a member
 // operator takes it by reference and a non-member that takes `C&` is viable.
-// Any other `Self` keeps the prvalue model of the type-based
-// `LookupCppOperator`.
+// Any other `Self` keeps the mapped prvalue model.
 static auto GetRefSelfCategory(Context& context, SemIR::TypeId self_type_id)
     -> CppOperandCategory {
   return IsImportedCppRecord(context, self_type_id)
@@ -367,7 +360,7 @@ static auto BuildCppUnaryOperatorWitness(
   auto self_type_id =
       context.types().GetTypeIdForTypeConstantId(query_self_const_id);
   auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
-                                : CppOperandCategory::AsMappedPRValue;
+                                : CppOperandCategory::WitnessValue;
   auto fn_id = LookupCppOperatorRequiringCompleteOperands(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
       {{.type_id = self_type_id, .category = self_category}});
@@ -394,8 +387,8 @@ static auto BuildCppUnaryOperatorWitness(
 
 // Attempts to build a witness table entry for a C++ binary operator. The object
 // is modeled as `ref_self` says: the compound assignments take `ref self`, and
-// the arithmetic operators take `self` by value. The other operand is an
-// `AsMappedPRValue` either way.
+// the arithmetic operators take `self` by value. Both take the other operand
+// by value.
 static auto BuildCppBinaryOperatorWitness(
     Context& context, SemIR::LocId loc_id, SemIR::CoreInterface core_interface,
     bool has_associated_result_type, bool ref_self,
@@ -408,12 +401,11 @@ static auto BuildCppBinaryOperatorWitness(
   CARBON_CHECK(args.size() == 1, "Binary operator missing an argument");
   auto arg_type_id = context.types().GetTypeIdForTypeInstId(args.front());
   auto self_category = ref_self ? GetRefSelfCategory(context, self_type_id)
-                                : CppOperandCategory::AsMappedPRValue;
+                                : CppOperandCategory::WitnessValue;
   auto fn_id = LookupCppOperatorRequiringCompleteOperands(
       context, loc_id, {.interface_name = AsCoreIdentifier(core_interface)},
       {{.type_id = self_type_id, .category = self_category},
-       {.type_id = arg_type_id,
-        .category = CppOperandCategory::AsMappedPRValue}});
+       {.type_id = arg_type_id, .category = CppOperandCategory::WitnessValue}});
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }

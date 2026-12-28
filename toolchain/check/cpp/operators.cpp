@@ -654,10 +654,10 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 };
 }  // namespace
 
-static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
-                              clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId;
+static auto FindClangOperator(
+    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
+    llvm::ArrayRef<clang::Expr*> arg_exprs,
+    llvm::ArrayRef<CppOperatorOperand> operands = {}) -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
@@ -665,7 +665,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   llvm::SmallVector<CppOperatorOperand, 2> operands;
   for (SemIR::TypeId arg_type_id : arg_type_ids) {
     operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::AsMappedPRValue});
+                        .category = CppOperandCategory::WitnessValue});
   }
   return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
                                                     operands);
@@ -736,13 +736,14 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
           cpp_type = context.ast_context().getConstType(cpp_type);
         }
         break;
+      case CppOperandCategory::WitnessValue:
       case CppOperandCategory::AsMappedPRValue:
         break;
     }
     arg_exprs.push_back(
         &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
   }
-  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs, operands);
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
@@ -819,10 +820,34 @@ static auto IsCarbonExport(Context& context,
              .has_value();
 }
 
-static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
-                              clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId {
+// Can this operator use the mapped prvalue without writing through the
+// interface's borrowed value? A user-defined conversion must itself be
+// selected with a const source, whatever the final parameter accepts.
+static auto CanBindWitnessValue(
+    Context& context, clang::CXXRecordDecl* record, const clang::Expr* arg,
+    const clang::ImplicitConversionSequence& conversion) -> bool {
+  if (!conversion.isStandard()) {
+    return false;
+  }
+  const auto& standard = conversion.Standard;
+  if (!standard.ReferenceBinding || standard.getToType(2).isConstQualified()) {
+    return true;
+  }
+
+  // An unqualified mutable member can bind an rvalue as ByValue, aliasing
+  // the caller's object. A mutable T&& binds a separate var parameter.
+  // The witness thunk must be able to initialize that parameter from T.
+  auto mode = GetPassingModeForCppParameter(conversion, arg);
+  return mode == SemIR::ClangDeclSignature::PassingMode::ByVar &&
+         clang::ASTContext::hasSameType(arg->getType(),
+                                        standard.getToType(2)) &&
+         LookupCppCopyConstructor(context, record) != nullptr;
+}
+
+static auto FindClangOperator(
+    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
+    llvm::ArrayRef<clang::Expr*> arg_exprs,
+    llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -836,7 +861,48 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                              arg_exprs);
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
-  switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {
+  auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
+
+  // Resolve a witness using const prvalues for operands that cannot supply
+  // the selected binding. If that changes the winner, check the bindings
+  // again. If no function is viable or the winner is deleted, try the
+  // ordinary value operands. Preserve an ambiguity between viable overloads
+  // because there is no selected binding to adjust.
+  // Each retry adds const to at least one operand, before any function is
+  // referenced, imported or diagnosed. For an expression lookup,
+  // InventClangArgs already modeled the actual expressions.
+  if (!operands.empty() && result != clang::OverloadingResult::OR_Ambiguous) {
+    std::optional<clang::OpaqueValueExpr> values[2];
+    llvm::SmallVector<clang::Expr*, 2> args(arg_exprs);
+    bool retry = false;
+    for (auto [i, operand] : llvm::enumerate(operands)) {
+      auto* arg = args[i];
+      if (operand.category != CppOperandCategory::WitnessValue ||
+          !arg->getType()->isRecordType() ||
+          arg->getType().isConstQualified()) {
+        continue;
+      }
+      auto* record = GetImportedCppRecordDecl(context, operand.type_id);
+      if (!record) {
+        continue;
+      }
+      if (result == clang::OverloadingResult::OR_Success &&
+          best_viable_fn->Function && !best_viable_fn->RewriteKind &&
+          CanBindWitnessValue(context, record, arg,
+                              best_viable_fn->Conversions[i])) {
+        continue;
+      }
+      args[i] = &values[i].emplace(
+          loc, context.ast_context().getConstType(arg->getType()),
+          clang::VK_PRValue);
+      retry = true;
+    }
+    if (retry) {
+      return FindClangOperator(context, loc_id, op_kind, args, operands);
+    }
+  }
+
+  switch (result) {
     case clang::OverloadingResult::OR_Success: {
       if (!best_viable_fn->Function) {
         // The best viable candidate was a builtin. Let the Carbon operator

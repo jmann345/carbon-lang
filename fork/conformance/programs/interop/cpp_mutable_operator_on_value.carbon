@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: RUN-FAIL the checked generic calls the mutable overload and returns 41
 // EXPECT-EXIT: 40
 //
 // A direct call on the value uses the const overload. Passing the same

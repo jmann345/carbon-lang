@@ -27,6 +27,11 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
                                    const clang::Expr* arg_expr)
     -> SemIR::ClangDeclSignature::PassingMode;
 
+// Returns the constructor that can implement Core.Copy for a complete C++
+// class, or null if there is no usable constructor.
+auto LookupCppCopyConstructor(Context& context, clang::CXXRecordDecl* record)
+    -> clang::CXXConstructorDecl*;
+
 auto ComputeClangDeclSignatureFromBestViableFunction(
     Context& context, clang::OverloadCandidateSet::iterator candidate,
     clang::Expr* self_expr, llvm::ArrayRef<clang::Expr*> arg_exprs,

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: OUTPUT-MISMATCH calls the member of the first class twice
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

@@ -15,8 +15,11 @@
 
 import Core library "io";
 import Cpp inline '''c++
+#ifndef LOG_H_
+#define LOG_H_
 struct Log { int lines = 0; };
 inline short Next(Log& log) { return ++log.lines; }
+#endif
 ''';
 import library "mark";
 

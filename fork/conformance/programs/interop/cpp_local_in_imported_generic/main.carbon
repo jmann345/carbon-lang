@@ -12,7 +12,10 @@
 
 import Core library "io";
 import Cpp inline '''c++
+#ifndef COUNTER_H_
+#define COUNTER_H_
 struct Counter { int value; };
+#endif
 ''';
 import library "store";
 

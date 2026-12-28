@@ -13,7 +13,10 @@
 
 import Core library "io";
 import Cpp inline '''c++
+#ifndef HOLDER_H_
+#define HOLDER_H_
 template <class T> struct Holder { int count; };
+#endif
 ''';
 import library "shape";
 

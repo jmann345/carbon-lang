@@ -19,6 +19,8 @@ import Core library "io";
 import library "shapes";
 
 import Cpp inline '''c++
+#ifndef SHAPE_TYPES_H_
+#define SHAPE_TYPES_H_
 extern "C" {
 struct Raw { int value; };
 }
@@ -32,6 +34,7 @@ template <class T> struct Holder { T held; };
 using Three = Array<int, 3>;
 using Position = Three::Position;
 using RawHolder = Holder<const Raw*>;
+#endif
 ''';
 
 inline Cpp '''

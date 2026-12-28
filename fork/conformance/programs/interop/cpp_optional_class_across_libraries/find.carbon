@@ -5,7 +5,10 @@
 library "find";
 
 import Cpp inline '''c++
+#ifndef ITEM_H_
+#define ITEM_H_
 struct Item { int value; };
+#endif
 inline Item MakeItem(int value) { return Item{value}; }
 ''';
 

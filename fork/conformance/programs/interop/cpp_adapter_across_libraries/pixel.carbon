@@ -5,8 +5,11 @@
 library "pixel";
 
 import Cpp inline '''c++
+#ifndef POINT_H_
+#define POINT_H_
 struct Point { int x; int y; };
 inline Point MakePoint(int x, int y) { return {x, y}; }
+#endif
 ''';
 
 class Pixel { adapt Cpp.Point; }

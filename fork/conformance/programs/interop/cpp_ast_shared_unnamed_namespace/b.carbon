@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-library "lib";
+library "b";
 
 import Cpp inline '''c++
 namespace {
@@ -11,10 +11,10 @@ struct Local {
 };
 }  // namespace
 
-inline int ReadInLib(int n) {
+inline int ReadInB(int n) {
   Local local = {n};
-  return local.n;
+  return local.n * 10;
 }
 ''';
 
-fn ReadThroughLib(n: i32) -> i32 { return Cpp.ReadInLib(n); }
+fn FromB(n: i32) -> i32 { return Cpp.ReadInB(n); }

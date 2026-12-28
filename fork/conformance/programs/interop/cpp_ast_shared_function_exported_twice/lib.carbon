@@ -9,7 +9,7 @@ import Cpp;
 fn AddOne(n: i32) -> i32 { return n + 1; }
 
 inline Cpp '''c++
-int CallInLib(int n) { return Carbon::AddOne(n); }
+[[gnu::used]] inline int CallInLib(int n) { return Carbon::AddOne(n); }
 ''';
 
 fn AddOneThroughCpp(n: i32) -> i32 { return Cpp.CallInLib(n); }

@@ -10,15 +10,16 @@
 //   4
 //   10
 //
-// The C++ code of the library and that of this file call one Carbon function. It
-// works without `--share-cpp-ast`, and with it if the C++ functions are inline.
+// The C++ code of the library and that of this file call one Carbon function. The
+// C++ functions are `[[gnu::used]]`, so each object has both. It works without
+// `--share-cpp-ast`.
 
 import Core library "io";
 import Cpp;
 import library "lib";
 
 inline Cpp '''c++
-int CallInMain(int n) { return n * Carbon::AddOne(1); }
+[[gnu::used]] inline int CallInMain(int n) { return n * Carbon::AddOne(1); }
 ''';
 
 fn Run() {

@@ -97,6 +97,27 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
   var unused b2: Cpp.AnonCollide = b;
 }
 
+
+// --- thunk_result_in_one_element_aggregate.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+inline short GetShort() { return 11; }
+inline bool GetBool() { return true; }
+''';
+
+// The thunk writes its result to the element's storage, and the one-element
+// aggregate is initialized by copy, so its value is loaded from there.
+fn Tuple() -> i16 {
+  var t: (i16,) = (Cpp.GetShort(),);
+  return t.0;
+}
+
+fn Struct() -> {.b: bool} {
+  return {.b = Cpp.GetBool()};
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'multiple_thunks_in_one_class.carbon'
 // CHECK:STDOUT: source_filename = "multiple_thunks_in_one_class.carbon"
@@ -815,4 +836,230 @@ fn Call(a: Cpp.Collide, b: Cpp.AnonCollide) {
 // CHECK:STDOUT: !166 = !{!165, !165, i64 0}
 // CHECK:STDOUT: !168 = !{!"p1 _ZTSN12_GLOBAL__N_17CollideE", !70, i64 0}
 // CHECK:STDOUT: !169 = !{!168, !168, i64 0}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'thunk_result_in_one_element_aggregate.carbon'
+// CHECK:STDOUT: source_filename = "thunk_result_in_one_element_aggregate.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_Z8GetShortv = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $__clang_call_terminate = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: $_Z7GetBoolv = comdat any
+// CHECK:STDOUT:
+// CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `GetShort`; terminating\0A\00", align 1
+// CHECK:STDOUT: @.str.1 = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `GetBool`; terminating\0A\00", align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i16 @_CTuple.Main() #0 !dbg !178 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %t.var = alloca { i16 }, align 2, !dbg !181
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !181
+// CHECK:STDOUT:   %tuple.elem0.loc12.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !182
+// CHECK:STDOUT:   call void @_Z8GetShortv.carbon_thunk.(ptr %tuple.elem0.loc12.tuple.elem), !dbg !183
+// CHECK:STDOUT:   %.loc12_35.2 = load i16, ptr %tuple.elem0.loc12.tuple.elem, align 2, !dbg !182
+// CHECK:STDOUT:   %.loc12_35.2.tuple.init = insertvalue { i16 } poison, i16 %.loc12_35.2, 0, !dbg !182
+// CHECK:STDOUT:   store { i16 } %.loc12_35.2.tuple.init, ptr %t.var, align 2, !dbg !181
+// CHECK:STDOUT:   %tuple.elem0.loc13.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !185
+// CHECK:STDOUT:   %.loc13 = load i16, ptr %tuple.elem0.loc13.tuple.elem, align 2, !dbg !185
+// CHECK:STDOUT:   ret i16 %.loc13, !dbg !186
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal void @_Z8GetShortv.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !195
+// CHECK:STDOUT:   %call = invoke noundef i16 @_Z8GetShortv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
+// CHECK:STDOUT:   store i16 %call, ptr %0, align 2, !tbaa !196
+// CHECK:STDOUT:   br label %try.cont
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad:                                             ; preds = %entry
+// CHECK:STDOUT:   %1 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %2 = extractvalue { ptr, i32 } %1, 0
+// CHECK:STDOUT:   store ptr %2, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %3 = extractvalue { ptr, i32 } %1, 1
+// CHECK:STDOUT:   store i32 %3, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   br label %catch
+// CHECK:STDOUT:
+// CHECK:STDOUT: catch:                                            ; preds = %lpad
+// CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %4 = call ptr @__cxa_begin_catch(ptr %exn) #0
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str, i64 noundef 74) #0
+// CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
+// CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: try.cont:                                         ; preds = %invoke.cont
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT:
+// CHECK:STDOUT: terminate.lpad:                                   ; preds = %catch
+// CHECK:STDOUT:   %5 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %6 = extractvalue { ptr, i32 } %5, 0
+// CHECK:STDOUT:   call void @__clang_call_terminate(ptr %6) #7
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: unreachable:                                      ; preds = %catch
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define { i1 } @_CStruct.Main() #0 !dbg !187 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc17_28.1.temp = alloca i1, align 1, !dbg !190
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc17_28.1.temp), !dbg !190
+// CHECK:STDOUT:   call void @_Z7GetBoolv.carbon_thunk.(ptr %.loc17_28.1.temp), !dbg !190
+// CHECK:STDOUT:   %.loc17_29.2 = load i8, ptr %.loc17_28.1.temp, align 1, !dbg !191
+// CHECK:STDOUT:   %.loc17_29.21 = trunc i8 %.loc17_29.2 to i1, !dbg !191
+// CHECK:STDOUT:   %.loc17_29.2.struct.init = insertvalue { i1 } poison, i1 %.loc17_29.21, 0, !dbg !191
+// CHECK:STDOUT:   ret { i1 } %.loc17_29.2.struct.init, !dbg !192
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal void @_Z7GetBoolv.carbon_thunk.(ptr noundef %return) #1 personality ptr @__gxx_personality_v0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %return.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
+// CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !199
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !199
+// CHECK:STDOUT:   %call = invoke noundef zeroext i1 @_Z7GetBoolv()
+// CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: invoke.cont:                                      ; preds = %entry
+// CHECK:STDOUT:   %storedv = zext i1 %call to i8
+// CHECK:STDOUT:   store i8 %storedv, ptr %0, align 1, !tbaa !200
+// CHECK:STDOUT:   br label %try.cont
+// CHECK:STDOUT:
+// CHECK:STDOUT: lpad:                                             ; preds = %entry
+// CHECK:STDOUT:   %1 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %2 = extractvalue { ptr, i32 } %1, 0
+// CHECK:STDOUT:   store ptr %2, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %3 = extractvalue { ptr, i32 } %1, 1
+// CHECK:STDOUT:   store i32 %3, ptr %ehselector.slot, align 4
+// CHECK:STDOUT:   br label %catch
+// CHECK:STDOUT:
+// CHECK:STDOUT: catch:                                            ; preds = %lpad
+// CHECK:STDOUT:   %exn = load ptr, ptr %exn.slot, align 8
+// CHECK:STDOUT:   %4 = call ptr @__cxa_begin_catch(ptr %exn) #0
+// CHECK:STDOUT:   %call1 = call noundef i64 @write(i32 noundef 2, ptr noundef @.str.1, i64 noundef 73) #0
+// CHECK:STDOUT:   invoke void @__cxa_rethrow() #6
+// CHECK:STDOUT:           to label %unreachable unwind label %terminate.lpad
+// CHECK:STDOUT:
+// CHECK:STDOUT: try.cont:                                         ; preds = %invoke.cont
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT:
+// CHECK:STDOUT: terminate.lpad:                                   ; preds = %catch
+// CHECK:STDOUT:   %5 = landingpad { ptr, i32 }
+// CHECK:STDOUT:           catch ptr null
+// CHECK:STDOUT:   %6 = extractvalue { ptr, i32 } %5, 0
+// CHECK:STDOUT:   call void @__clang_call_terminate(ptr %6) #7
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT:
+// CHECK:STDOUT: unreachable:                                      ; preds = %catch
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local noundef i16 @_Z8GetShortv() #3 comdat {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret i16 11
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare i32 @__gxx_personality_v0(...)
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare ptr @__cxa_begin_catch(ptr)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: declare noundef i64 @write(i32 noundef, ptr noundef, i64 noundef) #4
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @__cxa_rethrow()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: noinline noreturn nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr hidden void @__clang_call_terminate(ptr noundef %0) #5 comdat {
+// CHECK:STDOUT:   %2 = call ptr @__cxa_begin_catch(ptr %0) #0
+// CHECK:STDOUT:   call void @_ZSt9terminatev() #7
+// CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare void @_ZSt9terminatev()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local noundef zeroext i1 @_Z7GetBoolv() #3 comdat {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret i1 true
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
+// CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @__cxa_rethrow, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @__clang_call_terminate, { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #4 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #5 = { noinline noreturn nounwind uwtable "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #6 = { noreturn }
+// CHECK:STDOUT: attributes #7 = { noreturn nounwind }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!172}
+// CHECK:STDOUT: !llvm.module.flags = !{!74, !75, !76, !77, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!80}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !37 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !68 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !69 = !{!"omnipotent char", !68, i64 0}
+// CHECK:STDOUT: !70 = !{!"any pointer", !69, i64 0}
+// CHECK:STDOUT: !74 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !75 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !76 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !77 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !78 = !{!"int", !69, i64 0}
+// CHECK:STDOUT: !79 = !{!"__libc_errno", !78, i64 0}
+// CHECK:STDOUT: !80 = !{!79, !78, i64 0}
+// CHECK:STDOUT: !171 = !DIFile(filename: "thunk_result_in_one_element_aggregate.carbon", directory: "")
+// CHECK:STDOUT: !172 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !171, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !173 = !DIBasicType(name: "int", size: 16, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !174 = !{!173}
+// CHECK:STDOUT: !175 = !DISubroutineType(types: !174)
+// CHECK:STDOUT: !176 = !{!37}
+// CHECK:STDOUT: !177 = !DISubroutineType(types: !176)
+// CHECK:STDOUT: !178 = distinct !DISubprogram(name: "Tuple", linkageName: "_CTuple.Main", scope: null, file: !171, line: 11, type: !175, spFlags: DISPFlagDefinition, unit: !172)
+// CHECK:STDOUT: !181 = !DILocation(line: 12, column: 3, scope: !178)
+// CHECK:STDOUT: !182 = !DILocation(line: 12, column: 19, scope: !178)
+// CHECK:STDOUT: !183 = !DILocation(line: 12, column: 20, scope: !178)
+// CHECK:STDOUT: !185 = !DILocation(line: 13, column: 10, scope: !178)
+// CHECK:STDOUT: !186 = !DILocation(line: 13, column: 3, scope: !178)
+// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Struct", linkageName: "_CStruct.Main", scope: null, file: !171, line: 16, type: !177, spFlags: DISPFlagDefinition, unit: !172)
+// CHECK:STDOUT: !190 = !DILocation(line: 17, column: 16, scope: !187)
+// CHECK:STDOUT: !191 = !DILocation(line: 17, column: 10, scope: !187)
+// CHECK:STDOUT: !192 = !DILocation(line: 17, column: 3, scope: !187)
+// CHECK:STDOUT: !193 = !{!"short", !69, i64 0}
+// CHECK:STDOUT: !194 = !{!"p1 short", !70, i64 0}
+// CHECK:STDOUT: !195 = !{!194, !194, i64 0}
+// CHECK:STDOUT: !196 = !{!193, !193, i64 0}
+// CHECK:STDOUT: !197 = !{!"bool", !69, i64 0}
+// CHECK:STDOUT: !198 = !{!"p1 bool", !70, i64 0}
+// CHECK:STDOUT: !199 = !{!198, !198, i64 0}
+// CHECK:STDOUT: !200 = !{!197, !197, i64 0}
 // CHECK:STDOUT:

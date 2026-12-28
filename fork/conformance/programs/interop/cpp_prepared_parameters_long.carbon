@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a parameter that is neither a class nor an int makes the thunk copy the others, and both copies are destroyed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1011
 //   11
 //   1
 //
-// The same happens for a `const int` and for an int with a default argument.
+// The second parameter is a long. The callee changes the one Ticket
+// that its caller initialized and will destroy.
 
 import Core library "io";
 import Cpp;

@@ -49,17 +49,17 @@ fn Get(o: OneShot) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.Main(ptr %o) #0 !dbg !16 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.done, !dbg !22
+// CHECK:STDOUT:   br i1 true, label %match.case.then, label %match.case.else, !dbg !22
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then:                                  ; preds = %entry
+// CHECK:STDOUT: match.case.then:                                  ; preds = %match.case.else, %entry
 // CHECK:STDOUT:   %.loc27_24.1.payload = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !22
 // CHECK:STDOUT:   %.loc27_24.2.Only = getelementptr inbounds nuw i8, ptr %.loc27_24.1.payload, i64 0, !dbg !22
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc27_24.2.Only, i64 0, !dbg !22
 // CHECK:STDOUT:   %.loc27_24.3 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !22
 // CHECK:STDOUT:   ret i32 %.loc27_24.3, !dbg !25
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %entry
-// CHECK:STDOUT:   ret i32 -1, !dbg !27
+// CHECK:STDOUT: match.case.else:                                  ; preds = %entry
+// CHECK:STDOUT:   br label %match.case.then, !dbg !26
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -81,10 +81,10 @@ fn Get(o: OneShot) -> i32 {
 // CHECK:STDOUT: !13 = !DILocalVariable(arg: 1, scope: !12, type: !6)
 // CHECK:STDOUT: !14 = !DILocation(line: 21, column: 1, scope: !12)
 // CHECK:STDOUT: !15 = !{!13}
-// CHECK:STDOUT: !16 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main", scope: null, file: !4, line: 25, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
+// CHECK:STDOUT: !16 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Main", scope: null, file: !4, line: 25, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !27)
 // CHECK:STDOUT: !17 = !DILocalVariable(arg: 1, scope: !16, type: !7)
 // CHECK:STDOUT: !22 = !DILocation(line: 27, column: 5, scope: !16)
 // CHECK:STDOUT: !25 = !DILocation(line: 27, column: 29, scope: !16)
-// CHECK:STDOUT: !27 = !DILocation(line: 29, column: 3, scope: !16)
-// CHECK:STDOUT: !28 = !{!17}
+// CHECK:STDOUT: !26 = !DILocation(line: 26, column: 3, scope: !16)
+// CHECK:STDOUT: !27 = !{!17}
 // CHECK:STDOUT:

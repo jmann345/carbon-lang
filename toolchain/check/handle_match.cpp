@@ -47,8 +47,8 @@ namespace Carbon::Check {
 // CFG layer (owned here): first-match-wins dispatch as an
 // `if`/`else if`/`else` chain — each arm's condition conditionally branches
 // to the arm's body block, falling through to the next test otherwise, with
-// the `default` body as the final `else` block and all arm bodies converging
-// on a single resumption block.
+// the `default` body as the final `else` block. Only arms that can complete
+// normally branch to the resumption block.
 //
 // Five scrutinee shapes are supported so far: integer scrutinees with constant
 // integer expression `case` patterns; bool scrutinees with constant
@@ -220,7 +220,15 @@ auto HandleParseNode(Context& context, Parse::MatchStatementStartId node_id)
   context.node_stack().Push(node_id, scrutinee_id);
   // Start tracking what this statement's arms cover; `MatchStatement` reads
   // the accumulated coverage for exhaustiveness.
-  context.match_statement_stack().push_back({});
+  auto& match = context.match_statement_stack().emplace_back();
+  // A reference can observe writes through another alias, even if const.
+  // A value can also refer to storage if its representation is a pointer.
+  auto type_id = context.insts().Get(scrutinee_id).type_id();
+  match.has_scrutinee_copy =
+      SemIR::GetExprCategory(context.sem_ir(), scrutinee_id) ==
+          SemIR::ExprCategory::Value &&
+      context.types().GetValueRepr(type_id).IsCopyOfObjectRepr(
+          context.sem_ir(), type_id);
   return true;
 }
 
@@ -819,11 +827,11 @@ static auto UsefulnessKeyIsUseful(
 // bool singleton. An empty alternative table answers false, and the no-coverage
 // answer is right for both ways it arises: on an EMPTY choice there is nothing
 // that covers, and an all-rejected-alternatives error-recovery table makes
-// coverage unknowable — the same two-way answer `DiagnoseNonexhaustiveMatch`
+// coverage unknowable — the same two-way answer `CheckMatchExhaustiveness`
 // records. The one coverage predicate shared by the full-coverage usefulness
 // rule (`EmitCaseArmTestAndBind`) and the dead-`default` check
 // (`DiagnoseDeadDefault`), so the two rules cannot diverge;
-// `DiagnoseNonexhaustiveMatch` keeps its own per-value loops because it must
+// `CheckMatchExhaustiveness` keeps its own per-value loops because it must
 // NAME the missing values.
 static auto UnguardedArmsCoverWholeDomain(
     Context& context, SemIR::TypeId unqualified_scrutinee_type_id,
@@ -908,6 +916,7 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   // full-coverage step compares against prior arms only. `default` arms never
   // reach this site; their own deadness check is `DiagnoseDeadDefault`, which
   // shares this site's `UnguardedArmsCoverWholeDomain` coverage predicate.
+  bool can_enter_if_exhaustive = false;
   if (pattern_id != SemIR::ErrorInst::InstId &&
       test->cond_id != SemIR::ErrorInst::InstId) {
     // A `var`-wrapped alternative root keys through the alternative's payload
@@ -917,10 +926,11 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
     auto key_pattern_id = test->is_var_alternative_arm
                               ? alternative->payload_pattern_id
                               : pattern_id;
+    auto& match_context = context.match_statement_stack().back();
     if (auto key = BuildMatchCaseUsefulnessKey(
             context, key_pattern_id, alternative,
-            context.insts().Get(scrutinee_id).type_id())) {
-      auto& match_context = context.match_statement_stack().back();
+            context.insts().Get(scrutinee_id).type_id(),
+            match_context.may_invalidate_coverage)) {
       CARBON_DIAGNOSTIC(MatchCaseNeverMatches, Error,
                         "`case` pattern never matches; every value it can "
                         "match is matched by a prior arm");
@@ -952,7 +962,7 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
         // A wildcard root over a choice or bool scrutinee is the supported
         // position whose value domain is finite, so a UNION of prior constant
         // arms can cover it with no single prior subsuming it. The coverage
-        // semantics are `DiagnoseNonexhaustiveMatch`'s: a payload alternative
+        // semantics are `CheckMatchExhaustiveness`'s: a payload alternative
         // counts only when covered with a wholly irrefutable payload (the
         // recording below), and a prior irrefutable arm already diagnoses
         // through the subsumption loop above. An empty or all-rejected
@@ -1001,7 +1011,11 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
         // the FIRST covering arm.
         match_context.useful_arms.push_back(
             {.key = std::move(*key), .introducer_node_id = introducer_node_id});
+        can_enter_if_exhaustive =
+            !match_context.may_invalidate_coverage || test->is_irrefutable;
       }
+    } else {
+      match_context.may_invalidate_coverage = true;
     }
   }
 
@@ -1065,6 +1079,8 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   auto then_block_id =
       AddDominatedBlockAndBranchIf(context, node_id, test->cond_id);
   auto else_block_id = AddDominatedBlockAndBranch(context, node_id);
+  context.match_statement_stack().back().last_case_body_id =
+      can_enter_if_exhaustive ? then_block_id : SemIR::InstBlockId::None;
 
   // Start emitting the arm's body block.
   context.inst_block_stack().Pop();
@@ -1149,6 +1165,12 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,
                           SemIR::InstBlockId else_block_id) -> void {
+  auto& match = context.match_statement_stack().back();
+  match.last_case_body_id = SemIR::InstBlockId::None;
+  if (!match.has_scrutinee_copy &&
+      (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
+    match.may_invalidate_coverage = true;
+  }
   auto body_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
   auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
   if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
@@ -1266,7 +1288,7 @@ auto HandleParseNode(Context& context, Parse::MatchDefaultIntroducerId node_id)
 // union-stage comment below); stage 3 — the unguarded priors covering every
 // value together through a `bool` or choice position inside them — runs on
 // every lane (`UsefulnessKeyIsUseful`). Invariant tying this check to
-// `DiagnoseNonexhaustiveMatch` on the integer/tuple/struct lane:
+// `CheckMatchExhaustiveness` on the integer/tuple/struct lane:
 // `has_irrefutable_arm` is true iff `useful_arms` holds a `Wildcard`-root
 // entry. Forward: every arm that sets the flag — binding, irrefutable `var`,
 // all-binding tuple, and all-binding struct roots alike — keys as the single
@@ -1288,7 +1310,7 @@ static auto DiagnoseDeadDefault(Context& context,
       context.types().GetUnqualifiedType(scrutinee_type_id);
 
   const auto& match_context = context.match_statement_stack().back();
-  // Suppress on any prior error arm, as `DiagnoseNonexhaustiveMatch` does. This
+  // Suppress on any prior error arm, as `CheckMatchExhaustiveness` does. This
   // is a deliberate conservative DIVERGENCE from the case-arm usefulness rule,
   // which does not suppress on prior error arms (it compares only against
   // soundly recorded priors): the blanket suppression here is a known
@@ -1460,6 +1482,9 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerStartId node_id)
 
 auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
   AddAndDiscardScopeCleanups(context);
+  if (context.inst_block_stack().is_current_block_reachable()) {
+    context.match_statement_stack().back().has_fallthrough_arm = true;
+  }
   context.scope_stack().Pop(/*check_unused=*/true);
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::MatchHandlerStart>();
@@ -1487,9 +1512,9 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
   return true;
 }
 
-// Diagnoses a `match` statement with no `default` arm whose arms are not
-// exhaustive. No diagnostic when they are: an unguarded irrefutable arm covers
-// everything, on every scrutinee lane; otherwise only a choice or bool
+// Returns true on proven exhaustiveness of a `match` without a `default` arm,
+// diagnosing missing coverage. An unguarded irrefutable arm covers everything
+// on every scrutinee lane; otherwise only a choice or bool
 // scrutinee's closed value domain — a choice's alternatives, or bool's
 // `false`/`true` pair — can be covered, every alternative's discriminant (or
 // bool value, recorded as 0/1) by an unguarded arm (see the coverage recording
@@ -1505,11 +1530,14 @@ auto HandleParseNode(Context& context, Parse::MatchHandlerId node_id) -> bool {
 // names the scrutinee type, rendered with its field list). An arm whose pattern
 // contained an error suppresses the diagnostic — coverage is unknowable, and
 // the arm carries its own diagnostic already.
-static auto DiagnoseNonexhaustiveMatch(
+static auto CheckMatchExhaustiveness(
     Context& context, Parse::NodeId node_id, SemIR::TypeId scrutinee_type_id,
-    const Context::MatchStatementContext& match_context) -> void {
-  if (match_context.has_irrefutable_arm || match_context.has_error_arm) {
-    return;
+    const Context::MatchStatementContext& match_context) -> bool {
+  if (match_context.has_error_arm) {
+    return false;
+  }
+  if (match_context.has_irrefutable_arm) {
+    return true;
   }
   // The unguarded arms may cover every value together through a `bool` or
   // choice position inside their patterns, on any scrutinee lane, such as
@@ -1519,7 +1547,7 @@ static auto DiagnoseNonexhaustiveMatch(
       {.kind =
            Context::MatchStatementContext::UsefulnessKeyNode::Kind::Wildcard}};
   if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
-    return;
+    return true;
   }
 
   auto unqualified_type_id =
@@ -1540,7 +1568,7 @@ static auto DiagnoseNonexhaustiveMatch(
                       SemIR::TypeId);
     context.emitter().Emit(node_id, MatchNonexhaustiveNoIrrefutableArm,
                            unqualified_type_id);
-    return;
+    return false;
   }
 
   if (context.types().Is<SemIR::BoolType>(unqualified_type_id)) {
@@ -1554,7 +1582,7 @@ static auto DiagnoseNonexhaustiveMatch(
     bool missing_true =
         !llvm::is_contained(match_context.covered_alternatives, 1);
     if (!missing_false && !missing_true) {
-      return;
+      return true;
     }
     RawStringOstream missing_stream;
     llvm::ListSeparator sep;
@@ -1572,7 +1600,7 @@ static auto DiagnoseNonexhaustiveMatch(
         node_id, MatchNonexhaustiveBool,
         static_cast<int>(missing_false) + static_cast<int>(missing_true),
         missing_stream.TakeStr());
-    return;
+    return false;
   }
 
   auto class_type =
@@ -1592,7 +1620,7 @@ static auto DiagnoseNonexhaustiveMatch(
   // coverage is computed over those only — deliberate error-recovery behavior,
   // consistent with how references to rejected alternatives resolve.
   if (class_info.choice_alternatives.empty()) {
-    return;
+    return false;
   }
 
   llvm::SmallVector<SemIR::NameId> missing;
@@ -1603,7 +1631,7 @@ static auto DiagnoseNonexhaustiveMatch(
     }
   }
   if (missing.empty()) {
-    return;
+    return true;
   }
 
   RawStringOstream missing_stream;
@@ -1619,6 +1647,7 @@ static auto DiagnoseNonexhaustiveMatch(
   context.emitter().Emit(node_id, MatchNonexhaustive, unqualified_type_id,
                          static_cast<int>(missing.size()),
                          missing_stream.TakeStr());
+  return false;
 }
 
 auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
@@ -1638,31 +1667,29 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
       context.node_stack().Pop<Parse::NodeKind::MatchStatementStart>();
   auto match_context = context.match_statement_stack().pop_back_val();
 
-  if (!has_default) {
-    // A `match` whose patterns are not exhaustive and that has no `default` is
-    // an error per docs/design/pattern_matching.md. Exhaustiveness is an
-    // unguarded irrefutable arm (any scrutinee lane) or full coverage of a
-    // closed value domain — a choice's alternatives, or bool's `false`/`true`
-    // pair, at the root or inside a tuple, struct or payload (an integer
-    // position has no closed domain, and enumeration-based exhaustiveness of
-    // integers is design-rejected, docs/design/pattern_matching.md). Otherwise
-    // diagnose
-    // (`DiagnoseNonexhaustiveMatch`). Either way the statement converges below:
-    // the last arm's else edge — dynamically dead when the arms are exhaustive
-    // — branches to the resumption block, the same shape an empty `default` arm
-    // produces.
-    DiagnoseNonexhaustiveMatch(context, node_id,
+  // Exhaustiveness is a property of patterns applied to the same value.
+  // When a guard or pattern can write through an alias, patterns preceding it
+  // need not cover the value seen by subsequent arms. Keep the failure edge
+  // in that case, unless a single unguarded arm covers every value.
+  if (!has_default &&
+      CheckMatchExhaustiveness(context, node_id,
                                context.insts().Get(scrutinee_id).type_id(),
-                               match_context);
+                               match_context) &&
+      !match_context.has_fallthrough_arm &&
+      match_context.last_case_body_id.has_value() &&
+      context.inst_block_stack().is_current_block_reachable()) {
+    // The last unguarded case must match. Keep the test and send its empty
+    // failure block to the same entry. The test dominates both edges and
+    // all bindings, including payload extraction, start in that entry.
+    AddInst<SemIR::Branch>(context, node_id,
+                           {.target_id = match_context.last_case_body_id});
+    context.inst_block_stack().Pop();
+    context.inst_block_stack().PushUnreachable();
   }
 
-  // The instruction block stack holds one body block per arm (`case` arms
-  // and guarded `default` arms alike), plus one more block on top: the
-  // unguarded `default` arm's body block, or — without one — the last arm's
-  // empty else block, whose edge from the last arm's test branches straight
-  // to the resumption block. Branch from all of them to a new resumption
-  // block. With no other arms, the unguarded `default` body was emitted
-  // directly into the enclosing block, and there is nothing to converge.
+  // Join the reachable arm exits, including the unguarded `default` body
+  // (or the last failure block when retained). A lone unguarded
+  // `default` was emitted directly into the enclosing block.
   int num_blocks = num_case_arms + 1;
   if (num_blocks >= 2) {
     AddConvergenceBlockAndPush(context, node_id, num_blocks);

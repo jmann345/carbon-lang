@@ -38,6 +38,8 @@ needs = []
 programs = [
     "interop/cpp_by_value_result_types.carbon",
     "interop/cpp_by_value_static_method.carbon",
+    "interop/cpp_prepared_borrowed_int.carbon",
+    "interop/cpp_prepared_borrowed_ticket_let.carbon",
     "interop/cpp_prepared_cast_literal.carbon",
     "interop/cpp_prepared_cpp_factory.carbon",
     "interop/cpp_prepared_field_destruction.carbon",

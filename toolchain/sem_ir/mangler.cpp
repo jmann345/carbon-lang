@@ -38,6 +38,21 @@ Mangler::Mangler(const SemIR::File& sem_ir, int total_ir_count,
                     std::in_place_type<HashInstFingerprinter>,
                     total_ir_count)) {}
 
+auto Mangler::NeedsFingerprint(SemIR::NameId name_id,
+                               SemIR::NameScopeId parent_scope_id,
+                               SemIR::InstId decl_id) -> bool {
+  const auto& name_scopes = sem_ir().name_scopes();
+  // The name of a member of an impl doesn't contain the scope of the impl.
+  auto scope_id = parent_scope_id;
+  while (scope_id.has_value() && !name_scopes.IsPackage(scope_id) &&
+         !name_scopes.InstIs<SemIR::ImplDecl>(scope_id)) {
+    scope_id = name_scopes.GetScopeNameAndParent(scope_id).second;
+  }
+  // A function has no name scope, so what it declares has no parent scope.
+  return !scope_id.has_value() ||
+         name_scopes.GetPrivateLibrary(name_id, parent_scope_id, decl_id);
+}
+
 auto Mangler::MangleNameId(llvm::raw_ostream& os, SemIR::NameId name_id)
     -> void {
   CARBON_CHECK(name_id.AsIdentifierId().has_value(),
@@ -50,13 +65,12 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                               SemIR::SpecificId specific_id,
                                               char initial_prefix) -> void {
   // The lexical scope of an impl need not contain Self or the interface.
-  // Include each private identity where its name is rendered.
+  // Include the identity of each where its name is rendered.
   auto mangle_impl_component = [&](const EntityWithParamsBase& entity,
                                    SpecificId specific) {
     MangleUnqualifiedName(os, entity, specific);
-    if (sem_ir().name_scopes().GetPrivateLibrary(entity.name_id,
-                                                 entity.parent_scope_id,
-                                                 entity.first_owning_decl_id)) {
+    if (NeedsFingerprint(entity.name_id, entity.parent_scope_id,
+                         entity.first_owning_decl_id)) {
       os << ".";
       MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
     }
@@ -80,9 +94,8 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
   while (!names_to_render.empty()) {
     auto [name_scope_id, specific_id, prefix] = names_to_render.pop_back_val();
     if (!name_scope_id.has_value()) {
-      // TODO: Include something in the mangling to identify the scope for a
-      // function-local class, function, or similar. We may need to number
-      // these within the enclosing function, as their name need not be unique.
+      // This is a function-local class, function, or similar. Its fingerprint
+      // identifies the function and is added like that of a private entity.
       os << ":enclosed";
       continue;
     }
@@ -333,9 +346,8 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
                                   SemIR::SpecificId::None, separator);
 
   if (!function.name_id.has_value() ||
-      sem_ir().name_scopes().GetPrivateLibrary(function.name_id,
-                                               function.parent_scope_id,
-                                               function.first_owning_decl_id)) {
+      NeedsFingerprint(function.name_id, function.parent_scope_id,
+                       function.first_owning_decl_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
   }
@@ -414,8 +426,7 @@ auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
   MangleNameId(os, entity_name.name_id);
   MangleInverseQualifiedNameScope(os, entity_name.parent_scope_id);
 
-  if (sem_ir().name_scopes().GetPrivateLibrary(entity_name.name_id,
-                                               entity_name.parent_scope_id)) {
+  if (NeedsFingerprint(entity_name.name_id, entity_name.parent_scope_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), fingerprint_inst_id);
   }
@@ -430,9 +441,8 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
   MangleNameId(os, class_info.name_id);
   MangleInverseQualifiedNameScope(os, class_info.parent_scope_id);
 
-  if (sem_ir().name_scopes().GetPrivateLibrary(
-          class_info.name_id, class_info.parent_scope_id,
-          class_info.first_owning_decl_id)) {
+  if (NeedsFingerprint(class_info.name_id, class_info.parent_scope_id,
+                       class_info.first_owning_decl_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), class_info.first_decl_id());
   }

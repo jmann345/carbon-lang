@@ -10,8 +10,10 @@
 #include <variant>
 
 #include "common/concepts.h"
+#include "common/map.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
+#include "common/set.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
@@ -25,13 +27,132 @@
 #include "toolchain/sem_ir/cpp_overload_set.h"
 #include "toolchain/sem_ir/dump.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
+
+// The entities that are declared in the body of a function. They have no parent
+// scope that would tell where they are.
+class LocalEntities {
+ public:
+  struct Location {
+    // The function whose body has the first declaration of the entity.
+    FunctionId function_id;
+    // The number of entities of the same name before it in that function.
+    int index;
+  };
+
+  // Returns where the entity that `decl_id` declares is, or `nullopt` if it is
+  // not in the body of a function. `file` is the file with this declaration.
+  auto Find(const File& file, InstId decl_id) -> std::optional<Location> {
+    const auto* entity = GetDeclaredEntity(file, file.insts().Get(decl_id));
+    if (!entity || entity->parent_scope_id.has_value()) {
+      return std::nullopt;
+    }
+    if (indexed_files_.Insert(file.check_ir_id()).is_inserted()) {
+      for (auto [function_id, _] : file.functions().enumerate()) {
+        // An entity in the initializer of a global is not in a function.
+        if (function_id != file.global_ctor_id()) {
+          IndexFunction(file, function_id);
+        }
+      }
+    }
+    if (auto result = locations_.Lookup(decl_id)) {
+      return result.value();
+    }
+    return std::nullopt;
+  }
+
+ private:
+  // Returns the entity that `inst` declares, or null if it is none that a
+  // function body can declare.
+  static auto GetDeclaredEntity(const File& file, Inst inst)
+      -> const EntityWithParamsBase* {
+    CARBON_KIND_SWITCH(inst) {
+      case CARBON_KIND(ClassDecl decl): {
+        return &file.classes().Get(decl.class_id);
+      }
+      case CARBON_KIND(FunctionDecl decl): {
+        return &file.functions().Get(decl.function_id);
+      }
+      case CARBON_KIND(ImplDecl decl): {
+        return &file.impls().Get(decl.impl_id);
+      }
+      case CARBON_KIND(InterfaceDecl decl): {
+        return &file.interfaces().Get(decl.interface_id);
+      }
+      case CARBON_KIND(NamedConstraintDecl decl): {
+        return &file.named_constraints().Get(decl.named_constraint_id);
+      }
+      default: {
+        return nullptr;
+      }
+    }
+  }
+
+  // Adds the blocks that `inst` evaluates in place, in which an expression can
+  // have a function without a name.
+  static auto AddNestedBlocks(const File& file, Inst inst,
+                              llvm::SmallVectorImpl<InstBlockId>& block_ids)
+      -> void {
+    CARBON_KIND_SWITCH(inst) {
+      case CARBON_KIND(SpliceBlock splice): {
+        if (splice.block_id.has_value()) {
+          block_ids.push_back(splice.block_id);
+        }
+        break;
+      }
+      case CARBON_KIND(PackExpansionExpr expansion): {
+        block_ids.push_back(expansion.body_block_id);
+        break;
+      }
+      case CARBON_KIND(PackExpansionStatement expansion): {
+        llvm::append_range(
+            block_ids,
+            GetPackExpansionBodyBlocks(file, expansion.body_block_id));
+        break;
+      }
+      case CARBON_KIND(PackSegmentInit init): {
+        block_ids.push_back(init.body_block_id);
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  }
+
+  auto IndexFunction(const File& file, FunctionId function_id) -> void {
+    Map<NameId, int> name_counts;
+    llvm::SmallVector<InstBlockId> block_ids(
+        llvm::reverse(file.functions().Get(function_id).body_block_ids));
+    while (!block_ids.empty()) {
+      for (auto inst_id : file.inst_blocks().Get(block_ids.pop_back_val())) {
+        auto inst = file.insts().Get(inst_id);
+        AddNestedBlocks(file, inst, block_ids);
+        const auto* entity = GetDeclaredEntity(file, inst);
+        if (!entity || entity->parent_scope_id.has_value() ||
+            entity->first_decl_id() != inst_id) {
+          continue;
+        }
+        auto& count = name_counts.Insert(entity->name_id, 0).value();
+        locations_.Insert(inst_id,
+                          Location{.function_id = function_id, .index = count});
+        ++count;
+      }
+    }
+  }
+
+  Set<CheckIRId> indexed_files_;
+  // The `InstId`s of different files are different.
+  Map<InstId, Location> locations_;
+};
 
 // A fingerprint store that computes a hash via a Merkle tree.
 class HashFingerprintStore {
@@ -94,6 +215,8 @@ class HashFingerprintStore {
                      value.getRawData() + value.getNumWords());
   }
 
+  auto local_entities() -> LocalEntities& { return local_entities_; }
+
  private:
   using FingerprintStore =
       FixedSizeValueStore<InstId, uint64_t, Tag<CheckIRId>>;
@@ -101,6 +224,7 @@ class HashFingerprintStore {
       FixedSizeValueStore<CheckIRId, FingerprintStore>;
   FilesFingerprintStores fingerprints_;
   llvm::SmallVector<llvm::stable_hash> contents_;
+  LocalEntities local_entities_;
 };
 
 // A fingerprint store that produces a string representation of the entity being
@@ -195,6 +319,8 @@ class StringFingerprintStore {
         SaveString(llvm::toString(value, 10, /*isSigned=*/true)));
   }
 
+  auto local_entities() -> LocalEntities& { return local_entities_; }
+
  private:
   auto SaveString(std::string str) -> llvm::StringRef {
     auto& entry = allocated_strings_.emplace_back(
@@ -209,6 +335,7 @@ class StringFingerprintStore {
   FilesFingerprintStores fingerprints_;
   llvm::SmallVector<llvm::StringRef> contents_;
   llvm::SmallVector<std::unique_ptr<std::string>> allocated_strings_;
+  LocalEntities local_entities_;
 };
 
 namespace {
@@ -374,6 +501,12 @@ struct Worklist {
             : sem_ir->name_scopes().Get(name_scope_id).name_id());
   }
 
+  // Returns whether what `decl_id` declares is declared in a function.
+  auto IsDeclaredInFunction(InstId decl_id) -> bool {
+    auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
+    return store->local_entities().Find(*file, canonical_id).has_value();
+  }
+
   auto Add(NameScopeId name_scope_id) -> void {
     if (!name_scope_id.has_value()) {
       AddInvalid();
@@ -400,9 +533,11 @@ struct Worklist {
       } else {
         Add(sem_ir->name_scopes().Get(parent_id).inst_id());
       }
+    } else if (IsDeclaredInFunction(scope.inst_id())) {
+      Add(scope.inst_id());
     } else {
-      // TODO: If the parent has no associated name scope, such as for a
-      // function-local entity, we should still identify it uniquely somehow.
+      // TODO: Identify an imported impl, which has no parent scope, as in the
+      // file that declares it.
       AddInvalid();
     }
   }
@@ -416,8 +551,39 @@ struct Worklist {
     }
   }
 
+  // If the entity that `decl_id` declares is declared in the body of a function,
+  // adds this function, and which of the entities of the same name in it this
+  // is. Returns whether it is.
+  auto AddEnclosingFunction(InstId decl_id) -> bool {
+    auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
+    auto location = store->local_entities().Find(*file, canonical_id);
+    if (!location) {
+      return false;
+    }
+    llvm::SaveAndRestore in_file(sem_ir, file);
+    const auto& function = file->functions().Get(location->function_id);
+    Add(function.first_decl_id());
+    // The members of an `overload fn` set have the same name.
+    AddInteger(function.overload_index);
+    // The fingerprint of a function has no class, interface or impl.
+    const auto& scopes = file->name_scopes();
+    for (auto scope_id = function.parent_scope_id;
+         scope_id.has_value() && !scopes.InstIs<Namespace>(scope_id);
+         scope_id = scopes.Get(scope_id).parent_scope_id()) {
+      Add(scopes.Get(scope_id).inst_id());
+    }
+    AddInteger(location->index);
+    return true;
+  }
+
   auto AddEntity(const EntityWithParamsBase& entity) -> void {
     Add(entity.name_id);
+    if (!entity.parent_scope_id.has_value()) {
+      if (!AddEnclosingFunction(entity.first_decl_id())) {
+        AddInvalid();
+      }
+      return;
+    }
     AddEntityParent(entity.name_id, entity.parent_scope_id,
                     entity.first_owning_decl_id);
   }
@@ -425,13 +591,16 @@ struct Worklist {
   auto Add(FunctionId function_id) -> void {
     const auto& function = sem_ir->functions().Get(function_id);
     if (!function.name_id.has_value()) {
+      if (AddEnclosingFunction(function.first_decl_id())) {
+        return;
+      }
       auto [canonical_ir, canonical_decl_id] =
           GetCanonicalFileAndInstId(sem_ir, function.first_decl_id());
       llvm::SaveAndRestore in_file(sem_ir, canonical_ir);
       AddPackage(NameScopeId::Package);
       AddLibrary(canonical_ir);
       // TODO: Find a more stable way to assign fingerprints to unnamed
-      // functions.
+      // functions that are not in another function.
       AddInteger(canonical_decl_id.index);
       return;
     }
@@ -449,6 +618,12 @@ struct Worklist {
     const OverloadSet& overload_set =
         sem_ir->overload_sets().Get(overload_set_id);
     Add(overload_set.name_id);
+    if (!overload_set.parent_scope_id.has_value() &&
+        !overload_set.member_decl_ids.empty()) {
+      // This is declared in a function, which its first member identifies.
+      Add(overload_set.member_decl_ids.front());
+      return;
+    }
     Add(overload_set.parent_scope_id);
   }
 

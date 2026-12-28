@@ -653,7 +653,6 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   }
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       record_decl && is_operator) {
-    ImportExportedDecl(*context_, record_decl->getPrimaryContext());
     if (auto class_info =
             SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl)) {
       if (auto added =

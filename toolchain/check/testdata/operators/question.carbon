@@ -781,7 +781,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %i32.loc74_45: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i32.loc74_50: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %MyResult.loc74_53: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
-// CHECK:STDOUT:     %.loc74_53.5: Core.Form = init_form %MyResult.loc74_53 [concrete = constants.%.109]
+// CHECK:STDOUT:     %.loc74_53.4: Core.Form = init_form %MyResult.loc74_53 [concrete = constants.%.109]
 // CHECK:STDOUT:     %r.param: %MyResult.0b0 = value_param call_param0
 // CHECK:STDOUT:     %.loc74_30: type = splice_block %MyResult.loc74_30 [concrete = constants.%MyResult.0b0] {
 // CHECK:STDOUT:       %MyResult.ref.loc74_13: %MyResult.type = name_ref MyResult, file.%MyResult.decl [concrete = constants.%MyResult.generic]
@@ -1237,14 +1237,14 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %v.patt: %pattern_type.d94 = value_binding_pattern v [concrete = constants.%v.patt.20f]
 // CHECK:STDOUT:     %.loc76_20: %pattern_type.6e0 = tuple_pattern (%v.patt) [concrete = constants.%.d4d]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %int_0.loc76: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %impl.elem0.loc76_27.1: %.771 = impl_witness_access constants.%ImplicitAs.impl_witness.bab, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3c5]
-// CHECK:STDOUT:   %bound_method.loc76_27.1: <bound method> = bound_method %int_0.loc76, %impl.elem0.loc76_27.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.43a]
+// CHECK:STDOUT:   %bound_method.loc76_27.1: <bound method> = bound_method %int_0, %impl.elem0.loc76_27.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.43a]
 // CHECK:STDOUT:   %specific_fn.loc76_27.1: <specific function> = specific_function %impl.elem0.loc76_27.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert.1(constants.%int_1.5b8) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.264]
-// CHECK:STDOUT:   %bound_method.loc76_27.2: <bound method> = bound_method %int_0.loc76, %specific_fn.loc76_27.1 [concrete = constants.%bound_method.ba0]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc76: init %u1 = call %bound_method.loc76_27.2(%int_0.loc76) [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %bound_method.loc76_27.2: <bound method> = bound_method %int_0, %specific_fn.loc76_27.1 [concrete = constants.%bound_method.ba0]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc76: init %u1 = call %bound_method.loc76_27.2(%int_0) [concrete = constants.%int_0.97a]
 // CHECK:STDOUT:   %.loc76_27.1: %u1 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc76 [concrete = constants.%int_0.97a]
-// CHECK:STDOUT:   %.loc76_27.2: %u1 = converted %int_0.loc76, %.loc76_27.1 [concrete = constants.%int_0.97a]
+// CHECK:STDOUT:   %.loc76_27.2: %u1 = converted %int_0, %.loc76_27.1 [concrete = constants.%int_0.97a]
 // CHECK:STDOUT:   %.loc76_27.3: ref %u1 = class_element_access %r.ref, element0
 // CHECK:STDOUT:   %impl.elem0.loc76_27.2: %.b6b = impl_witness_access constants.%EqWith.impl_witness.356, element0 [concrete = constants.%UInt.as.EqWith.impl.Equal.310]
 // CHECK:STDOUT:   %bound_method.loc76_27.3: <bound method> = bound_method %.loc76_27.2, %impl.elem0.loc76_27.2 [concrete = constants.%UInt.as.EqWith.impl.Equal.bound.fd1]
@@ -1375,35 +1375,15 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %i32.loc80_53: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %MyResult.loc80: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
 // CHECK:STDOUT:   %.loc80_57: %MyResult.Failure.type.f59 = specific_constant generated.%MyResult.Failure.decl, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %Failure.ref.loc80: %MyResult.Failure.type.f59 = name_ref Failure, %.loc80_57 [concrete = constants.%MyResult.Failure.696]
+// CHECK:STDOUT:   %Failure.ref: %MyResult.Failure.type.f59 = name_ref Failure, %.loc80_57 [concrete = constants.%MyResult.Failure.696]
 // CHECK:STDOUT:   %e.ref: %i32 = name_ref e, %e
-// CHECK:STDOUT:   %MyResult.Failure.specific_fn.loc80: <specific function> = specific_function %Failure.ref.loc80, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
+// CHECK:STDOUT:   %MyResult.Failure.specific_fn: <specific function> = specific_function %Failure.ref, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
 // CHECK:STDOUT:   %.loc74_53.3: ref %MyResult.0b0 = splice_block %return.param {}
-// CHECK:STDOUT:   %MyResult.Failure.call.loc80: init %MyResult.0b0 to %.loc74_53.3 = call %MyResult.Failure.specific_fn.loc80(%e.ref)
-// CHECK:STDOUT:   return %MyResult.Failure.call.loc80 to %return.param
+// CHECK:STDOUT:   %MyResult.Failure.call: init %MyResult.0b0 to %.loc74_53.3 = call %MyResult.Failure.specific_fn(%e.ref)
+// CHECK:STDOUT:   return %MyResult.Failure.call to %return.param
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc80:
-// CHECK:STDOUT:   br !match.done
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.done:
-// CHECK:STDOUT:   %MyResult.ref.loc84: %MyResult.type = name_ref MyResult, file.%MyResult.decl [concrete = constants.%MyResult.generic]
-// CHECK:STDOUT:   %i32.loc84_19: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %i32.loc84_24: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %MyResult.loc84: type = class_type @MyResult, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.0b0]
-// CHECK:STDOUT:   %.loc84_28: %MyResult.Failure.type.f59 = specific_constant generated.%MyResult.Failure.decl, @MyResult(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %Failure.ref.loc84: %MyResult.Failure.type.f59 = name_ref Failure, %.loc84_28 [concrete = constants.%MyResult.Failure.696]
-// CHECK:STDOUT:   %int_0.loc84: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %MyResult.Failure.specific_fn.loc84: <specific function> = specific_function %Failure.ref.loc84, @MyResult.Failure(constants.%i32, constants.%i32) [concrete = constants.%MyResult.Failure.specific_fn.2a6]
-// CHECK:STDOUT:   %.loc74_53.4: ref %MyResult.0b0 = splice_block %return.param {}
-// CHECK:STDOUT:   %impl.elem0.loc84: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
-// CHECK:STDOUT:   %bound_method.loc84_37.1: <bound method> = bound_method %int_0.loc84, %impl.elem0.loc84 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.c5f]
-// CHECK:STDOUT:   %specific_fn.loc84: <specific function> = specific_function %impl.elem0.loc84, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
-// CHECK:STDOUT:   %bound_method.loc84_37.2: <bound method> = bound_method %int_0.loc84, %specific_fn.loc84 [concrete = constants.%bound_method.98b]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc84: init %i32 = call %bound_method.loc84_37.2(%int_0.loc84) [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %.loc84_37.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc84 [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %.loc84_37.2: %i32 = converted %int_0.loc84, %.loc84_37.1 [concrete = constants.%int_0.753]
-// CHECK:STDOUT:   %MyResult.Failure.call.loc84: init %MyResult.0b0 to %.loc74_53.4 = call %MyResult.Failure.specific_fn.loc84(%.loc84_37.2)
-// CHECK:STDOUT:   return %MyResult.Failure.call.loc84 to %return.param
+// CHECK:STDOUT:   br !match.case.then.loc80
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @InIfExpr(%n.param: %i32, %c.param: bool) -> out %return.param: %MyResult.0b0 {
@@ -2546,17 +2526,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %Negate.type: type = facet_type <@Negate> [concrete]
-// CHECK:STDOUT:   %Negate.impl_witness: <witness> = impl_witness imports.%Negate.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Negate.facet: %Negate.type = facet_value Core.IntLiteral, (%Negate.impl_witness) [concrete]
-// CHECK:STDOUT:   %Negate.WithSelf.Op.type.43b: type = fn_type @Negate.WithSelf.Op, @Negate.WithSelf(%Negate.facet) [concrete]
-// CHECK:STDOUT:   %.325: type = fn_type_with_self_type %Negate.WithSelf.Op.type.43b, %Negate.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.Negate.impl.Op.type: type = fn_type @Core.IntLiteral.as.Negate.impl.Op [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.Negate.impl.Op: %Core.IntLiteral.as.Negate.impl.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.Negate.impl.Op.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.Negate.impl.Op [concrete]
-// CHECK:STDOUT:   %int_-1.638: Core.IntLiteral = int_value -1 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0c3: <bound method> = bound_method %int_-1.638, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
-// CHECK:STDOUT:   %bound_method.8ca: <bound method> = bound_method %int_-1.638, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9 [concrete]
-// CHECK:STDOUT:   %int_-1.782: %i32 = int_value -1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2605,9 +2574,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Negate: type = import_ref Core//prelude/operators/arithmetic, Negate, loaded [concrete = constants.%Negate.type]
-// CHECK:STDOUT:   %Core.import_ref.abd = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.9009: %Core.IntLiteral.as.Negate.impl.Op.type = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op]
-// CHECK:STDOUT:   %Negate.impl_witness_table = impl_witness_table (%Core.import_ref.abd, %Core.import_ref.9009), @Core.IntLiteral.as.Negate.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generated {
@@ -3079,7 +3045,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Discard.specific_fn.loc104_7.2: <specific function> = specific_function constants.%Discard, @Discard(%T.loc101_22.1) [symbolic = %Discard.specific_fn.loc104_7.2 (constants.%Discard.specific_fn.c86)]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.0e7)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.f34)]
-// CHECK:STDOUT:   %Destroy.facet.loc102_26.7: %Destroy.type = facet_value %MyResult, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:   %Destroy.facet.loc102_26.5: %Destroy.type = facet_value %MyResult, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @WidenedScrutinee.%T.loc101_22.1 (%T.d9f)) -> out %return.param: %i32 {
@@ -3133,10 +3099,10 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %bound_method.loc105_15.2: <bound method> = bound_method %int_1.loc105, %specific_fn.loc105 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc105: init %i32 = call %bound_method.loc105_15.2(%int_1.loc105) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %.loc105: init %i32 = converted %int_1.loc105, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc105 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.1: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.3: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.1 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.2: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.4: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.2 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.1: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.3: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.1 [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.2: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.4: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.2 [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc102_26.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc102_26.2)
 // CHECK:STDOUT:     return %.loc105
@@ -3178,37 +3144,16 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %specific_fn.loc107_39: <specific function> = specific_function %impl.elem0.loc107_39, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc107_39.2: <bound method> = bound_method %e.ref, %specific_fn.loc107_39
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc107_39.2(%e.ref)
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.3: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.5: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.3 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.4: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.6: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.4 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.3: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.5: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.3 [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.4: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.6: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.4 [symbolic = %Destroy.facet.loc102_26.5 (constants.%Destroy.facet.adb)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc102_26.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc102_26.2)
 // CHECK:STDOUT:     return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !match.case.else.loc107:
-// CHECK:STDOUT:     br !match.done
-// CHECK:STDOUT:
-// CHECK:STDOUT:   !match.done:
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.5: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.7: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.5 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.6: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.8: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.6 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %SelfDestruct.call.loc102_26.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc102_26.2)
-// CHECK:STDOUT:     %int_1.loc111: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:     %impl.elem1: %.325 = impl_witness_access constants.%Negate.impl_witness, element1 [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op]
-// CHECK:STDOUT:     %bound_method.loc111_10: <bound method> = bound_method %int_1.loc111, %impl.elem1 [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op.bound]
-// CHECK:STDOUT:     %Core.IntLiteral.as.Negate.impl.Op.call: init Core.IntLiteral = call %bound_method.loc111_10(%int_1.loc111) [concrete = constants.%int_-1.638]
-// CHECK:STDOUT:     %impl.elem0.loc111: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
-// CHECK:STDOUT:     %bound_method.loc111_12.1: <bound method> = bound_method %Core.IntLiteral.as.Negate.impl.Op.call, %impl.elem0.loc111 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0c3]
-// CHECK:STDOUT:     %specific_fn.loc111: <specific function> = specific_function %impl.elem0.loc111, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
-// CHECK:STDOUT:     %bound_method.loc111_12.2: <bound method> = bound_method %Core.IntLiteral.as.Negate.impl.Op.call, %specific_fn.loc111 [concrete = constants.%bound_method.8ca]
-// CHECK:STDOUT:     %.loc111_10.1: Core.IntLiteral = value_of_initializer %Core.IntLiteral.as.Negate.impl.Op.call [concrete = constants.%int_-1.638]
-// CHECK:STDOUT:     %.loc111_10.2: Core.IntLiteral = converted %Core.IntLiteral.as.Negate.impl.Op.call, %.loc111_10.1 [concrete = constants.%int_-1.638]
-// CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc111: init %i32 = call %bound_method.loc111_12.2(%.loc111_10.2) [concrete = constants.%int_-1.782]
-// CHECK:STDOUT:     %.loc111_12: init %i32 = converted %Core.IntLiteral.as.Negate.impl.Op.call, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc111 [concrete = constants.%int_-1.782]
-// CHECK:STDOUT:     return %.loc111_12
+// CHECK:STDOUT:     br !match.case.then.loc107
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

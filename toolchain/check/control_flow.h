@@ -81,6 +81,13 @@ auto MaybeAddCleanupForInst(Context& context, SemIR::InstId inst_id) -> void;
 // instruction to destroy (`AddActionCleanupIfInFunctionBody`).
 auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool;
 
+// Orders the call results recorded within one delayed action. A result
+// supplied by another action can be a SpliceBlock, which ends a run of
+// adjacent calls. DestroyTemporariesAction runs the saved block in reverse.
+auto SaveDelayedActionCleanups(Context& context,
+                               ScopeStack::CleanupScopeDepth depth)
+    -> SemIR::InstBlockId;
+
 // Adds an instruction that has cleanup associated.
 template <typename InstT, typename LocT>
   requires(InstT::Kind.has_cleanup() && std::convertible_to<LocT, SemIR::LocId>)

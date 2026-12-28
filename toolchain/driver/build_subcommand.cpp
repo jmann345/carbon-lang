@@ -10,6 +10,7 @@
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallString.h"
 #include "toolchain/driver/compile_driver.h"
+#include "toolchain/driver/import_order.h"
 #include "toolchain/driver/link_driver.h"
 
 namespace Carbon {
@@ -116,11 +117,15 @@ auto BuildSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
     options_.link_options.output_filename = output_filename;
   }
 
-  auto input_builder = [&](const std::unique_ptr<CompilationUnit>& unit) {
-    return unit->output_filename();
-  };
-  append_range(options_.link_options.object_filenames,
-               llvm::map_range(compile_driver.units(), input_builder));
+  // The linker keeps this order for the initialization of global variables.
+  llvm::SmallVector<const SemIR::File*> files;
+  for (const auto& unit : compile_driver.units()) {
+    files.push_back(&unit->sem_ir());
+  }
+  for (int i : GetImportOrder(files)) {
+    options_.link_options.object_filenames.push_back(
+        compile_driver.units()[i]->output_filename());
+  }
 
   auto link_driver = LinkDriver(&options_.link_options);
   return link_driver.Link(driver_env);

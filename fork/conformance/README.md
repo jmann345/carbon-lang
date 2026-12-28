@@ -97,6 +97,7 @@ comment block:
 // SKIP: <reason>              (optional; the runner cannot judge the program)
 // KNOWN-FAIL: <status> <reason> (optional; the program shows a defect)
 // BUILD-SCRIPT: <script> [args] (optional; an external build arbitrates instead)
+// CARBON-BUILD: <all units>    (optional; one `carbon build` builds the program)
 ```
 
 -   `CONFORMANCE-BULLET` is **required** and must match a first-column cell of
@@ -115,6 +116,11 @@ comment block:
     error-handling boundary programs. A flag for the LLVM verifier is an error.
     A program whose flags the driver does not know yet is a
     `KNOWN-FAIL: COMPILE-FAIL` until the flag lands.
+-   `CARBON-BUILD` names the program's units in the order in which one
+    `carbon build` command gets them. Use it for what only a build of the whole
+    program shows, or for what must not depend on that order. `COMPILE-ARGS`
+    then has to name options that `carbon build` has too. A build that fails is
+    a `COMPILE-FAIL`, also when it fails to link.
 -   `KNOWN-FAIL` is for a program that states the right result and does not
     reach it yet: a confirmed defect, or a feature that is not implemented
     (write-tests-first). `<status>` is how it fails (`COMPILE-FAIL`,
@@ -188,6 +194,14 @@ The convention, enforced by discovery (and therefore by `--self-test`):
         --output-last-input-only <other units...> <unit>.carbon
     <carbon> link --output=<out>/bin/<name> <per-unit objects...>
     ```
+
+-   **One C++ name is one C++ entity.** With `--share-cpp-ast` all units of a
+    program share one C++ AST. A second definition of a name is an error there
+    if one unit imports the other, or if it is a function that isn't inline.
+    Otherwise nothing reports it, and one of the two can be used for both. So a
+    helper gets a name of its own in each unit. A class or function that several
+    units declare on purpose, as if from one header, gets an include guard in
+    each of them.
 
 -   **Fail classes are unchanged**: any unit's compile failure is the
     ordinary `COMPILE-FAIL` (the detail names the failing unit); link, run,

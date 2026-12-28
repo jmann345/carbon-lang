@@ -262,16 +262,16 @@ fn G() {
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.LayoutC.Main"(ptr %self) #5 !dbg !64 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CCallLayoutC:cpp_thunk.Main"(ptr noundef %_) #4 !dbg !64 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CCallLayoutC.Main(ptr %_), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CCallLayoutC:cpp_thunk.Main"(ptr noundef %_) #4 !dbg !68 {
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.LayoutC.Main"(ptr %self) #5 !dbg !68 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCallLayoutC.Main(ptr %_), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -312,13 +312,13 @@ fn G() {
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !53)
 // CHECK:STDOUT: !62 = !DILocation(line: 22, column: 1, scope: !60)
 // CHECK:STDOUT: !63 = !{!61}
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.LayoutC.Main", scope: null, file: !51, line: 16, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !67)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "CallLayoutC", linkageName: "_CCallLayoutC:cpp_thunk.Main", scope: null, file: !51, line: 23, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !67)
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !53)
-// CHECK:STDOUT: !66 = !DILocation(line: 16, column: 1, scope: !64)
+// CHECK:STDOUT: !66 = !DILocation(line: 23, column: 1, scope: !64)
 // CHECK:STDOUT: !67 = !{!65}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "CallLayoutC", linkageName: "_CCallLayoutC:cpp_thunk.Main", scope: null, file: !51, line: 23, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !71)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.LayoutC.Main", scope: null, file: !51, line: 16, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !71)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !53)
-// CHECK:STDOUT: !70 = !DILocation(line: 23, column: 1, scope: !68)
+// CHECK:STDOUT: !70 = !DILocation(line: 16, column: 1, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}
 // CHECK:STDOUT: !72 = !{!"p1 _ZTSN6Carbon4Main7LayoutAE", !2, i64 0}
 // CHECK:STDOUT: !73 = !{!72, !72, i64 0}

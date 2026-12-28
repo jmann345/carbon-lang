@@ -5,5 +5,7 @@
 library "replacement";
 
 import Cpp inline '''c++
-extern "C" int Weak(int n) noexcept { return n + 100; }
+// The label makes this the symbol that `main.carbon` declares as `Weak`.
+extern "C" int Replacement(int n) noexcept __asm__("Weak");
+extern "C" int Replacement(int n) noexcept { return n + 100; }
 ''';

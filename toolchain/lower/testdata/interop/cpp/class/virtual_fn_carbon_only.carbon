@@ -77,30 +77,24 @@ fn F() {
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Z.Main"(ptr %self) #2 !dbg !29 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !29 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !31
 // CHECK:STDOUT:   ret void, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !33 {
+// CHECK:STDOUT: define void @_CF.Main() #1 !dbg !33 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !35
-// CHECK:STDOUT:   ret void, !dbg !35
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main() #1 !dbg !37 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca { [8 x i8] }, align 8, !dbg !38
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !38
-// CHECK:STDOUT:   %.loc24_32.1.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !39
-// CHECK:STDOUT:   call void @_ZN1XC1Ev.carbon_thunk.(ptr %.loc24_32.1.base), !dbg !40
-// CHECK:STDOUT:   %.loc24_32.7.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !39
-// CHECK:STDOUT:   %.loc24_32.8.vptr = getelementptr inbounds nuw i8, ptr %.loc24_32.7.base, i64 0, !dbg !39
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 8) (i8, ptr @_ZTVN6Carbon4Main1ZE, i64 16), ptr %.loc24_32.8.vptr, align 8, !dbg !39
-// CHECK:STDOUT:   ret void, !dbg !42
+// CHECK:STDOUT:   %_.var = alloca { [8 x i8] }, align 8, !dbg !34
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !34
+// CHECK:STDOUT:   %.loc24_32.1.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !35
+// CHECK:STDOUT:   call void @_ZN1XC1Ev.carbon_thunk.(ptr %.loc24_32.1.base), !dbg !36
+// CHECK:STDOUT:   %.loc24_32.7.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !35
+// CHECK:STDOUT:   %.loc24_32.8.vptr = getelementptr inbounds nuw i8, ptr %.loc24_32.7.base, i64 0, !dbg !35
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 8) (i8, ptr @_ZTVN6Carbon4Main1ZE, i64 16), ptr %.loc24_32.8.vptr, align 8, !dbg !35
+// CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -111,6 +105,12 @@ fn F() {
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !47
 // CHECK:STDOUT:   call void @_ZN1XC2Ev(ptr noundef nonnull align 8 dereferenceable(8) %0) #1
 // CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Z.Main"(ptr %self) #2 !dbg !39 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -165,19 +165,19 @@ fn F() {
 // CHECK:STDOUT: !25 = !DILocalVariable(arg: 1, scope: !24, type: !14)
 // CHECK:STDOUT: !27 = !DILocation(line: 20, column: 3, scope: !24)
 // CHECK:STDOUT: !28 = !{!25}
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Z.Main", scope: null, file: !12, line: 18, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !32)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.Z.Main", scope: null, file: !12, line: 20, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !32)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !14)
-// CHECK:STDOUT: !31 = !DILocation(line: 18, column: 1, scope: !29)
+// CHECK:STDOUT: !31 = !DILocation(line: 20, column: 3, scope: !29)
 // CHECK:STDOUT: !32 = !{!30}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.Z.Main", scope: null, file: !12, line: 20, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !36)
-// CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !14)
-// CHECK:STDOUT: !35 = !DILocation(line: 20, column: 3, scope: !33)
-// CHECK:STDOUT: !36 = !{!34}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !12, line: 23, type: !18, spFlags: DISPFlagDefinition, unit: !13)
-// CHECK:STDOUT: !38 = !DILocation(line: 24, column: 3, scope: !37)
-// CHECK:STDOUT: !39 = !DILocation(line: 24, column: 14, scope: !37)
-// CHECK:STDOUT: !40 = !DILocation(line: 24, column: 23, scope: !37)
-// CHECK:STDOUT: !42 = !DILocation(line: 23, column: 1, scope: !37)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !12, line: 23, type: !18, spFlags: DISPFlagDefinition, unit: !13)
+// CHECK:STDOUT: !34 = !DILocation(line: 24, column: 3, scope: !33)
+// CHECK:STDOUT: !35 = !DILocation(line: 24, column: 14, scope: !33)
+// CHECK:STDOUT: !36 = !DILocation(line: 24, column: 23, scope: !33)
+// CHECK:STDOUT: !38 = !DILocation(line: 23, column: 1, scope: !33)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Z.Main", scope: null, file: !12, line: 18, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !42)
+// CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !14)
+// CHECK:STDOUT: !41 = !DILocation(line: 18, column: 1, scope: !39)
+// CHECK:STDOUT: !42 = !{!40}
 // CHECK:STDOUT: !43 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !44 = !{!"omnipotent char", !43, i64 0}
 // CHECK:STDOUT: !45 = !{!"any pointer", !44, i64 0}

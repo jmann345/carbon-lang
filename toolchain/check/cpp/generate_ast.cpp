@@ -28,6 +28,7 @@
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
 #include "common/check.h"
+#include "common/growing_range.h"
 #include "common/map.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
@@ -898,8 +899,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
     if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
                                       class_type)) {
-      class_decl->addDecl(
-          ExportDestructorToCpp(*context_, class_info, class_decl));
+      auto* destructor_decl =
+          DeclareExportedDestructor(*context_, class_info, class_decl);
+      class_decl->addDecl(destructor_decl);
+      context_->cpp_context()->pending_destructors().push_back(destructor_decl);
     }
   }
 
@@ -988,8 +991,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     if (implicit_dtor->isVirtual()) {
       // C++ classes around this one can still be incomplete, so its exception
       // specification and its definition have to wait.
-      context_->cpp_context()->pending_virtual_destructors().push_back(
-          implicit_dtor);
+      context_->cpp_context()->pending_destructors().push_back(implicit_dtor);
     }
   }
 
@@ -1472,7 +1474,8 @@ auto InitializeCppDomain(
   // to avoid assertion failures if it later encounters module declarations.
   // TODO: See if we can fix this by injecting code into the main file rather
   // than entering nested buffers.
-  auto empty_buffer = llvm::MemoryBuffer::getMemBuffer(";");
+  // The synthetic main file must satisfy -Wnewline-eof.
+  auto empty_buffer = llvm::MemoryBuffer::getMemBuffer(";\n");
   invocation->getPreprocessorOpts().addRemappedFile(file_name,
                                                     empty_buffer.release());
 
@@ -1591,30 +1594,41 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
-// Checks and defines the virtual destructors that were declared for generic
-// classes. All C++ classes that the C++ code completes are complete now.
+// Defines the destructors that C++ sees in Carbon classes. All C++ classes that
+// the C++ code completes are complete now.
 //
-// The vtable refers to a virtual destructor. Lowering uses that vtable without
-// a C++ use of the destructor that would define it. Whether lowering will need
-// the vtable is not known here, so this also defines the destructor of a class
-// that C++ only refers to, as for a class that is not generic. See
+// `CompleteType` only declares them. It can run in the middle of anything that
+// asks about a class: while a class around it is incomplete, in an unevaluated
+// operand, or during the Carbon impl lookup that the definition needs too. The
+// definition asks for the destructors of the fields, which can ask about the
+// class or about a class around it.
+//
+// For a generic class, this is the implicit virtual destructor. The vtable
+// refers to it, and lowering uses that vtable without a C++ use of the
+// destructor that would define it. Whether lowering will need the vtable is not
+// known here, so this also defines the destructor of a class that C++ only
+// refers to, as for a class that is not generic. See
 // `interop/cpp_virtual_dtor_generic_incomplete` in the conformance suite.
-static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
-  auto& pending = cpp_context.pending_virtual_destructors();
-  // Defining a destructor can complete another generic class.
-  while (!pending.empty()) {
+static auto DefinePendingDestructors(Context& context) -> void {
+  auto& pending = context.cpp_context()->pending_destructors();
+  auto& sema = context.clang_sema();
+  // Defining a destructor can complete another class.
+  for (auto* dtor : GrowingRange(pending)) {
+    if (!dtor->isDefaulted()) {
+      DefineExportedDestructor(context, dtor);
+      continue;
+    }
     // Declaring a destructor in an incomplete class queued the comparison of
     // its exception specification with the one it overrides. Clang does it
     // at the end of a C++ class around it, and otherwise only after checking,
     // when an error no longer stops lowering.
-    cpp_context.sema().CheckDelayedMemberExceptionSpecs();
-    auto* dtor = pending.pop_back_val();
+    sema.CheckDelayedMemberExceptionSpecs();
     // A use in C++ can have defined it.
     if (!dtor->isDeleted() && !dtor->doesThisDeclarationHaveABody()) {
-      cpp_context.sema().DefineImplicitDestructor(
-          dtor->getParent()->getLocation(), dtor);
+      sema.DefineImplicitDestructor(dtor->getParent()->getLocation(), dtor);
     }
   }
+  pending.clear();
 }
 
 auto FinalizeCppAstFragment(Context& context) -> void {
@@ -1633,11 +1647,11 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   // sharing the domain have been checked.
   auto& cpp_context = *context.cpp_context();
   do {
-    DefinePendingVirtualDestructors(cpp_context);
-    // This can instantiate templates, which complete generic classes.
+    DefinePendingDestructors(context);
+    // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);
-  } while (!cpp_context.pending_virtual_destructors().empty());
+  } while (!cpp_context.pending_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();
@@ -1668,6 +1682,9 @@ auto DisconnectCppAst(Context& context) -> void {
   // location adjustment is safe.
   LeaveModule(*context.cpp_context(),
               GetCppLocation(context, end_loc_id).getLocWithOffset(-1));
+  // Leaving the module can issue diagnostics while parsing its last token.
+  // Deliver them before removing this file's diagnostic listener.
+  context.emitter().Flush();
 
   // Hide the per-file lookup-only `::Carbon` namespace from the further lookup
   // results and remove it from the translation unit's name lookup table if it's

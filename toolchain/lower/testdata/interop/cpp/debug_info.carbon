@@ -56,7 +56,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT: !llvm.module.flags = !{!14, !15, !44, !45, !46, !47}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!52}
 // CHECK:STDOUT:
-// CHECK:STDOUT: !0 = !DIFile(filename: "<carbon Cpp imports>", directory: "", checksumkind: CSK_MD5, checksum: "9eecb7db59d16c80417c72d1e1f4fbf1")
+// CHECK:STDOUT: !0 = !DIFile(filename: "<carbon Cpp imports>", directory: "", checksumkind: CSK_MD5, checksum: "56f785241d0ed9fe51a8170b9dd50272")
 // CHECK:STDOUT: !1 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus_14, file: !0, isOptimized: true, runtimeVersion: 0, emissionKind: FullDebug, splitDebugInlining: false, nameTableKind: None)
 // CHECK:STDOUT: !2 = !DIFile(filename: "debug_info.carbon", directory: "")
 // CHECK:STDOUT: !3 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)

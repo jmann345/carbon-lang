@@ -11,6 +11,10 @@
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
 
+namespace clang {
+class CallExpr;
+}  // namespace clang
+
 namespace Carbon::Check {
 
 // Information about a C++ callee in the process of being imported. One of
@@ -199,11 +203,10 @@ auto IsCppThunkRequired(Context& context,
 
 // Builds a C++ thunk with simple ABI (pointers, i32 and i64 types) that calls
 // the specified callee. Assumes `IsCppThunkRequired()` return true for
-// `callee_info`. Returns `nullptr` on failure. If the thunk needs an ABI
-// forwarder, stores its declaration in `prepared_bridge`.
+// `callee_info`. Returns `nullptr` on failure. For prepared parameters,
+// records the call that consumes them in `prepared_call`.
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
-                   clang::FunctionDecl*& prepared_bridge)
-    -> clang::FunctionDecl*;
+                   clang::CallExpr*& prepared_call) -> clang::FunctionDecl*;
 
 // Given a callee function, builds the CATCHING C++ thunk for it
 // (docs/design/error_handling.md, "Catching imports"):

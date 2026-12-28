@@ -61,15 +61,8 @@ fn Pass() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({ i32 }))
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Ticket.Main"(ptr %self) #1 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.Ticket.Main:DestroyImpl.Core"(ptr %self)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CPass.Main() #2 {
+// CHECK:STDOUT: define i32 @_CPass.Main() #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ticket.var = alloca { i32 }, align 4
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ticket.var)
@@ -79,38 +72,37 @@ fn Pass() -> i32 {
 // CHECK:STDOUT:   ret i32 %Take__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal noundef i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p.bridge(ptr noundef %0) #3 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %1 = call i32 @_Z4TakeN6Carbon4Main6TicketE(ptr %0)
-// CHECK:STDOUT:   ret i32 %1
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p(ptr noundef %ticket) #4 {
+// CHECK:STDOUT: define internal noundef i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p(ptr noundef %ticket) #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ticket.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %ticket, ptr %ticket.addr, align 8, !tbaa !4
 // CHECK:STDOUT:   %0 = load ptr, ptr %ticket.addr, align 8, !tbaa !4
-// CHECK:STDOUT:   %call = call noundef i32 @_Z4TakeN6Carbon4Main6TicketE.carbon_thunk.p.bridge(ptr noundef %0) #2
+// CHECK:STDOUT:   %call = call noundef i32 @_Z4TakeN6Carbon4Main6TicketE(ptr nofreeobj noundef align 4 dereferenceable(4) %0) #1
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Ticket.Main"(ptr %self) #3 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.Ticket.Main:DestroyImpl.Core"(ptr %self)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b9aa1b3bc579da6f(ptr %t) #2 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b9aa1b3bc579da6f(ptr %t) #1 {
 // CHECK:STDOUT:   call void @"_COp.Ticket.Main:DestroyImpl.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
-// CHECK:STDOUT: attributes #2 = { nounwind }
-// CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #4 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #1 = { nounwind }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { alwaysinline nounwind }
+// CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.module.flags = !{!18, !19, !20, !21}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!23}

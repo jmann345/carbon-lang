@@ -381,6 +381,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.
+-   With a copyable class that has both an `&&` member subtraction and a
+    conversion to `bool`, the fork selects the member on a private receiver
+    before falling back to built-in subtraction. In
+    `interop/cpp_operator_rvalue_bool`, subtracting 3 from the object numbered
+    40 returns 237 and leaves the source at 40. Built-in subtraction after
+    conversion to `true` would return −2. This records the existing behavior
+    for direct calls, checked generics and templates (PR 476).
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.
@@ -792,9 +799,11 @@ deliberations are archived in git history at commit `cb7821735`.
     (lines 408–453) destroyed 3, 2, 1 on early return and 3, 1, 2 on success.
     `error_handling/question_destroys_pending_diff.carbon` compared nested
     calls with C++ only on early return because the orders differed on success.
--   Ordinary code follows this rule first. Applying it to delayed actions,
-    alone or mixed with ordinary cleanups, is separate work with or without
-    a pack.
+-   The rule applies to ordinary cleanups and to the cleanups recorded
+    within one delayed action, including a pack expansion. Ordering across
+    actions and between actions and ordinary cleanups remains open. An
+    initializer supplied by another action can also interrupt the ordering
+    within a single action (`types/cleanup_from_another_action.carbon`).
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 
@@ -1355,3 +1364,18 @@ literals as arrays before Carbon fallbacks under the
 [literal rules](/docs/design/interoperability/literals.md#string-literals).
 Replace this rule when upstream specifies how C++ receives Carbon string
 literals.
+
+### F-079: Global variables of an imported library come first (2026-12-28)
+
+-   Decision: when a program built by `carbon build` starts, the global
+    variables of a library are initialized before those of a library that
+    imports it, whatever the order on the command line. All files of a library
+    count, also its implementation files.
+-   Libraries can use each other: through imports in their implementation files,
+    or if one declares a function of the other with `extern library`. They then
+    have no order, and neither have the files of one library or libraries that
+    don't use each other, also if they share a variable through C++. Programs
+    must not depend on it. `carbon build` keeps the order of the command line
+    where it can.
+-   Upstream's design does not set an order: `docs/design/README.md` has, for
+    now, no global variables at all. Prune when it does.

@@ -282,11 +282,24 @@ auto EmitAggregateInitializer(FunctionContext& context,
         // An element such as `()` has no value to store.
         return llvm::PoisonValue::get(llvm_type);
       }
+      // An element can initialize its storage in place even though its type is
+      // initialized by copy, as the result of a C++ function that returns a
+      // `short` does through its thunk. Its value is then in that storage.
+      auto* elem_value = context.GetValue(refs[0]);
+      bool is_in_place = !context.IsConstant(refs[0]) &&
+                         SemIR::GetExprCategory(context.sem_ir(), refs[0],
+                                                &context.specific_sem_ir(),
+                                                context.specific_id()) ==
+                             SemIR::ExprCategory::InPlaceInitializing;
+      context.AddIntToCurrentFingerprint(is_in_place);
+      if (is_in_place) {
+        elem_value =
+            context.LoadObject(context.GetTypeIdOfInst(refs[0]), elem_value);
+      }
       // TODO: Remove the LLVM StructType wrapper in this case, so we don't
       // need this `insert_value` wrapping.
       return context.builder().CreateInsertValue(
-          llvm::PoisonValue::get(llvm_type), context.GetValue(refs[0]), {0},
-          name);
+          llvm::PoisonValue::get(llvm_type), elem_value, {0}, name);
     }
 
     case SemIR::InitRepr::Abstract:

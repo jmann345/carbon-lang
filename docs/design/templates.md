@@ -608,8 +608,14 @@ Forms of proposal 2200 that are not implemented yet:
     array bound `N`, it reports ``` semantics TODO: ``let` compile time
     binding outside function or interface` ```.
 -   `auto`, which proposal 2200 calls a shortcut for an unnamed templated type,
-    is not supported as a type: `let x: auto = F();` and `fn F() -> auto`
-    report ``semantics TODO: `HandleAutoTypeLiteral` `` (W-039).
+    is supported only as a return type (`fn F() -> auto`) and as the whole
+    type of a binding that is the whole pattern of a `let` or `var`
+    declaration or of a `for` loop (`let x: auto = F();`, `var y: auto = x;`,
+    `for (z: auto in a)`), which takes the type of the initializer or of the
+    loop's elements. Elsewhere, such as `fn F(x: auto)`, `auto*` or a
+    class field, it reports ``semantics TODO: `HandleAutoTypeLiteral` ``, and
+    in a tuple pattern, such as `let (a: auto, b: i32) = (1, 2);`, a semantics
+    TODO (W-039).
 -   An array whose bound is a template parameter cannot be initialized from a
     list of values: `var a: array(i32, N) = (1, 2, 3);` in a function with the
     parameter `template N: i32` reports

@@ -798,6 +798,10 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
 
       auto binding_pattern_id = make_binding_pattern(
           GetLeafBindingPatternInstKind(node_kind, is_ref));
+      if (type_expr.type_component_inst_id == SemIR::AutoType::TypeInstId) {
+        // The declaration gives the binding the type of its initializer.
+        context.full_pattern_stack().AddAutoBinding(binding_pattern_id);
+      }
       if (is_each) {
         // The pack of a `let`'s pack expansion pattern, whose each-names have
         // its type's pack's arity.
@@ -812,7 +816,10 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
         CARBON_CHECK(!is_generic);
 
-        if (introducer.modifier_set.HasAnyOf(KeywordModifierSet::Returned)) {
+        // A `returned var` whose type is `auto` is registered once the
+        // declaration has given it the type of its initializer.
+        if (introducer.modifier_set.HasAnyOf(KeywordModifierSet::Returned) &&
+            type_expr.type_component_inst_id != SemIR::AutoType::TypeInstId) {
           // TODO: Should we check this for the `var` as a whole, rather than
           // for the name binding?
           auto bind_id = context.bind_name_map()

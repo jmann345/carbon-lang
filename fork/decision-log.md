@@ -1128,3 +1128,25 @@ deliberations are archived in git history at commit `cb7821735`.
     `array(MyType, 3)`; no accepted proposal asks for that.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
+
+### F-072: `auto` as the type of a `let` or `var` binding (2026-12-28)
+
+-   Decision: `auto` as the whole type of a binding that is the whole pattern
+    of a `let` or `var` declaration or of a `for` loop, or the whole
+    subpattern of its `var`, takes the type of the initializer or of the
+    loop's elements, as docs/design/README.md ("`auto`")
+    and type_inference.md say: the precise type of the expression, so
+    `let k: auto = 5;` gives a `Core.IntLiteral` binding, as
+    `let k: Core.IntLiteral = 5;` does. The binding is built with type
+    `auto` when its pattern is checked and its pattern, binding, entity name
+    and, for a `var`, `var` pattern and storage get the initializer's type
+    before the declaration's pattern match. A `returned var` is registered
+    then.
+-   Upstream at `428a0800c` reports ``semantics TODO: `HandleAutoTypeLiteral` ``
+    for any `auto` that is not a return type.
+-   Not covered, and still a semantics TODO: `auto` nested in a type
+    (`auto*`), in a parameter, in a class field, in a `match` arm or
+    `let`-`else`, and in a tuple or struct pattern
+    (`let (a: auto, b: i32) = ...`), which needs the pattern's type built
+    after the initializer.
+-   Prune when upstream implements `auto` bindings: adopt its rules.

@@ -750,7 +750,7 @@
         "docs/design/templates.md:438-440 (Templates in the 0.1 toolchain, the `auto` limit that cites this item; DD-1 fixture fork/designdocs/samples/X08_template_auto.carbon)"
       ],
       "blocked_by": [],
-      "notes": "Three unrelated one-line gaps bucketed to avoid fragmentation: HandleAutoTypeLiteral is a stub (auto outside supported positions); 'extern library' modifier on class decls is TODO (candidate owner: Code organization: Libraries); struct-to-class conversion TODOs when a field initializer is not constant (candidate owner: Type system: User-defined types (classes)). The fn-without-parameter-list stub formerly bucketed here moved to W-037."
+      "notes": "PARTLY DISCHARGED (F-072, 2026-12-28): `auto` as the whole type of a `let` or `var` binding is implemented; nested, parameter, field, match-arm and tuple-pattern uses remain. Three unrelated one-line gaps bucketed to avoid fragmentation: HandleAutoTypeLiteral is a stub (auto outside supported positions); 'extern library' modifier on class decls is TODO (candidate owner: Code organization: Libraries); struct-to-class conversion TODOs when a field initializer is not constant (candidate owner: Type system: User-defined types (classes)). The fn-without-parameter-list stub formerly bucketed here moved to W-037."
     },
     {
       "id": "W-040",

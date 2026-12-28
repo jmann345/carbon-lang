@@ -364,10 +364,22 @@ static auto HandleDecl(Context& context, Parse::NodeId node_id) -> DeclInfo {
     // is initialized by calling `(T as Core.DefaultOrUnformed).Op()`.
     if (!in_non_static_field_decl) {
       if constexpr (IntroducerNodeKind == Parse::NodeKind::VariableIntroducer) {
-        StartPatternInitializer(context);
-        decl_info.init_id = MakeDefaultInit(context, node_id,
-                                            context.node_stack().PeekPattern());
-        EndPatternInitializer(context);
+        if (!context.full_pattern_stack().PeekAutoBindings().empty()) {
+          // There is no initializer whose type `auto` could take.
+          CARBON_DIAGNOSTIC(AutoBindingWithoutInitializer, Error,
+                            "`var` declaration with type `auto` must have an "
+                            "initializer");
+          context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
+                                 AutoBindingWithoutInitializer);
+          StartPatternInitializer(context);
+          decl_info.init_id = SemIR::ErrorInst::InstId;
+          EndPatternInitializer(context);
+        } else {
+          StartPatternInitializer(context);
+          decl_info.init_id = MakeDefaultInit(
+              context, node_id, context.node_stack().PeekPattern());
+          EndPatternInitializer(context);
+        }
       }
     }
   }
@@ -416,10 +428,18 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
                                       /*is_definition=*/false);
 
   if (decl_info.init_id.has_value()) {
+    if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                             decl_info.init_id, &decl_info.introducer)) {
+      return false;
+    }
     LocalPatternMatch(context, node_id, decl_info.pattern_id,
                       decl_info.init_id);
   } else {
     DiagnoseExpectedInitializerAfterLet(context, node_id);
+    if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                             SemIR::InstId::None, &decl_info.introducer)) {
+      return false;
+    }
   }
 
   auto pattern_block_id = context.pattern_block_stack().Pop();
@@ -629,6 +649,10 @@ auto HandleParseNode(Context& context, Parse::VariableDeclId node_id) -> bool {
                            KeywordModifierSet::Returned |
                            KeywordModifierSet::Static);
 
+  if (!ResolveAutoBindings(context, node_id, decl_info.pattern_id,
+                           decl_info.init_id, &decl_info.introducer)) {
+    return false;
+  }
   LocalPatternMatch(context, node_id, decl_info.pattern_id, decl_info.init_id);
 
   auto pattern_block_id = context.pattern_block_stack().Pop();

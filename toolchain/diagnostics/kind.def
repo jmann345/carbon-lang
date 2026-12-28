@@ -261,6 +261,8 @@ CARBON_DIAGNOSTIC_KIND(IncompleteOperandTypeInCppOperatorLookup)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInAdaptDecl)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInBaseDecl)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInBindingDecl)
+CARBON_DIAGNOSTIC_KIND(IncompleteTypeInAutoBinding)
+CARBON_DIAGNOSTIC_KIND(AbstractTypeInAutoVarBinding)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInBuiltinCall)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInBuiltinConversion)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInChoicePayload)
@@ -473,6 +475,7 @@ CARBON_DIAGNOSTIC_KIND(ObserveInWrongScope)
 
 // Let declaration checking.
 CARBON_DIAGNOSTIC_KIND(ExpectedInitializerAfterLet)
+CARBON_DIAGNOSTIC_KIND(AutoBindingWithoutInitializer)
 
 // Refutable pattern binding checking (if-let, while-let, let-else).
 CARBON_DIAGNOSTIC_KIND(IrrefutablePatternAlwaysMatches)

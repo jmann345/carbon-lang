@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_PATTERN_H_
 
 #include "toolchain/check/context.h"
+#include "toolchain/check/decl_introducer_state.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace Carbon::Check {
@@ -120,6 +121,17 @@ auto AddParamPattern(Context& context, SemIR::LocId loc_id,
 auto ExtractParameterDefault(Context& context,
                              SemIR::InstId param_pattern_inst_id)
     -> SemIR::ConstantId;
+
+// Gives each binding of the current full-pattern whose type is `auto` the type
+// of the initializer `init_id` (docs/design/README.md, "`auto`"), which is
+// `None` or `ErrorInst` if there is none. Only a binding that is the whole
+// pattern `pattern_id`, or the whole subpattern of a `var`, is supported.
+// Called after the initializer is checked and before the pattern is matched.
+// `introducer` is the declaration's, if the pattern is a declaration's, for
+// its `returned` modifier. Returns false if checking can't continue.
+auto ResolveAutoBindings(Context& context, Parse::NodeId node_id,
+                         SemIR::InstId pattern_id, SemIR::InstId init_id,
+                         const DeclIntroducerState* introducer) -> bool;
 
 }  // namespace Carbon::Check
 

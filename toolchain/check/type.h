@@ -242,18 +242,19 @@ auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool;
 // The 0.1 choice-payload restriction: payload types must be trivially copyable
 // and trivially destructible. This accepts the scalar types for which that
 // property is structural — integer, float, bool, and pointer types, including
-// adapters over them such as `i32` — and a choice without payloads
-// (`IsPayloadFreeChoice`), and rejects everything else; callers
-// diagnose. Deliberately conservative: relaxing it is recorded post-0.1 work,
-// and the match scrutinee gate relies on completed choices having only trivial
-// payloads (a type property, not a syntactic test). Checked at the choice
-// definition for concrete payload types (handle_choice.cpp) and at
-// monomorphization for symbolic ones (`EvalConstantInst` for
-// `CustomLayoutType`, eval_inst.cpp). `type_id` must be concrete; completeness
-// is needed only to classify THROUGH an adapter (the foundation walk reads the
-// specific's resolved values) — non-class kinds and non-adapter classes
-// classify without completion, which the eval hook's recursion pre-filter
-// relies on.
+// adapters over them such as `i32` — a choice without payloads
+// (`IsPayloadFreeChoice`), `Core.Optional` of a pointer, and tuples and structs
+// whose element types it accepts, to any depth; it rejects everything else, and
+// callers diagnose. Deliberately conservative: the match scrutinee gate relies
+// on completed choices having only trivial payloads (a type property, not a
+// syntactic test). Checked at the choice definition for concrete payload types
+// (handle_choice.cpp) and at monomorphization for symbolic ones
+// (`EvalConstantInst` for `CustomLayoutType`, eval_inst.cpp). `type_id` must be
+// concrete; completeness is needed only to classify THROUGH an adapter (the
+// foundation walk reads the specific's resolved values), which can be reached
+// directly or through a tuple or struct element. Every other kind, and a
+// non-adapter class, classifies without completion; the eval hook's pre-filter
+// expands tuples and structs itself and relies on that.
 //
 // Admitted exception: a user-declared adapter over a scalar with its own
 // `Core.Destroy` impl passes this gate without a witness query. Harmless while

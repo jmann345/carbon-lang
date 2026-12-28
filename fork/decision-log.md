@@ -1182,3 +1182,105 @@ deliberations are archived in git history at commit `cb7821735`.
     `array(MyType, 3)`; no accepted proposal asks for that.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
+
+### F-070: A choice alternative can carry a tuple or a struct of admitted payload types (2026-12-27)
+
+-   Decision: `IsInSliceChoicePayloadType` (`toolchain/check/type.cpp`), the
+    one predicate behind the choice payload rule, admits a tuple or a struct
+    whose elements it admits, to any depth, besides the scalar types, payload
+    free choices, `Core.Optional` of a pointer and `()` it admitted before.
+    Such a payload is trivially copyable and destructible, as the rule
+    requires, so a choice still copies and destroys its payload as bytes.
+-   With it, the usefulness key of a `match` arm gives an alternative's
+    payload slot the alternative's payload element type in the scrutinee's
+    specific (`BuildMatchCaseUsefulnessKey`, `pattern_match.cpp`), so a
+    nested tuple or struct pattern in a payload is checked for usefulness
+    like any other, whatever the order or subset of its struct fields.
+-   Still rejected: a class, a `str` and every other payload that the rule
+    does not admit (conformance types/choice_payload_tuple_and_str stays a
+    known failure for its `str`).
+-   Prune when upstream sets its own choice payload rule.
+
+### F-071: A `bool` or choice position inside a tuple, struct or payload counts toward coverage (2026-12-27)
+
+-   Decision: usefulness and exhaustiveness of `match` arms are computed over
+    the arms' keys as a matrix (`UsefulnessKeyIsUseful`,
+    `toolchain/check/handle_match.cpp`), so a union of arms can cover a value
+    that no single arm subsumes through a `bool` or choice position inside a
+    tuple, a struct or a choice payload. `(_: u8, true)` and `(_: u8, false)`,
+    or `.Set(true)`, `.Set(false)` and `.Unset`, need no `default`; a later
+    arm or `default` that they cover is diagnosed as never matching.
+-   This follows docs/design/pattern_matching.md, which treats constant tuples
+    and structs as tuple and struct patterns and `bool` like a choice. It
+    replaces the earlier root-only coverage, which the toolchain notes listed
+    as work item W-189.
+-   An integer position stays open: constants never cover it.
+-   The analysis gives up and answers "useful" past a fixed budget of
+    subproblems. For a `case` arm or a `default` that can only miss a
+    diagnostic, but a very large exhaustive set of arms without `default` is
+    then reported as nonexhaustive (conformance
+    control_flow/match_many_bool_arms_exhaustive, a known failure).
+-   A `bool` constant counts toward coverage only at a position of type
+    `bool`; matched against another type through `EqWith`, it is one value of
+    an open domain.
+
+### F-072: `auto` as the type of a `let` or `var` binding (2026-12-28)
+
+-   Decision: `auto` as the whole type of a binding that is the whole pattern
+    of a `let` or `var` declaration or of a `for` loop, or the whole
+    subpattern of its `var`, takes the type of the initializer or of the
+    loop's elements, as docs/design/README.md ("`auto`")
+    and type_inference.md say: the precise type of the expression, so
+    `let k: auto = 5;` gives a `Core.IntLiteral` binding, as
+    `let k: Core.IntLiteral = 5;` does. The binding is built with type
+    `auto` when its pattern is checked and its pattern, binding, entity name
+    and, for a `var`, `var` pattern and storage get the initializer's type
+    before the declaration's pattern match. The first, `auto`-typed pattern
+    constants stay in the constant store, unused.
+-   `HandleAutoTypeLiteral` recognizes the binding position by looking at the
+    next parse node, as it already did for return types, which upstream's
+    comment there calls a hack; adopting upstream's replacement removes this
+    case too.
+-   Upstream at `428a0800c` reports ``semantics TODO: `HandleAutoTypeLiteral` ``
+    for any `auto` that is not a return type.
+-   Not covered, and still a semantics TODO: a `returned var` whose type is
+    `auto` (its type decides its storage, which is chosen before the
+    initializer is checked), and `auto` nested in a type
+    (`auto*`), in a parameter, in a class field, in a `match` arm or
+    `let`-`else`, and in a tuple or struct pattern
+    (`let (a: auto, b: i32) = ...`), which needs the pattern's type built
+    after the initializer.
+-   Prune when upstream implements `auto` bindings: adopt its rules.
+
+### F-073: An impl uses the interface's `default let` for an associated constant it gives no value (2026-12-28)
+
+-   Decision: when an impl definition starts, each associated constant that
+    the impl declaration gives no value takes the interface's default
+    (docs/design/generics/details.md, "Interface defaults"). The default is
+    the interface's constant with the interface's arguments and the impl's
+    `Self` substituted, entry by entry in declaration order, so a default
+    can name an associated constant that a `where` clause or an earlier
+    default gave a value (`default let Pointer: type = Element*;`). The
+    interface's specific with that `Self` is not formed for this, because
+    resolving it evaluates every default at once, before the table holds
+    the values they name.
+-   Only a `default let` gives impls a value: an initializer without
+    `default` is not kept, so an impl that leaves that constant unset is
+    still told to give it a value. Rejecting such an initializer in the
+    interface is still the TODO that
+    toolchain/check/testdata/interface/todo_define_not_default.carbon pins.
+    `default let` without a value and a default that is not constant are
+    diagnosed. `final let` stays a semantics TODO.
+-   The defaults are filled in once the impl's body block is pushed, so
+    their witness entries sit in the impl's block like the others.
+-   Upstream at `428a0800c` reports ``semantics TODO: `interface modifier` ``
+    for `default let`. Its test fail_todo_assoc_const_default.carbon is
+    renamed assoc_const_default.carbon here, since it now checks cleanly.
+-   Not covered, because the defaults are filled in at the definition: a
+    use of the constant through an impl that is declared but not yet
+    defined, and a `where` clause of the impl that names a constant left to
+    its default (`impl A as I where .U = .T*`, conformance
+    generics/interface_default_let_in_where, a known failure). Both report
+    "accessing member from impl before it has a defined value"; the design
+    has the first declaration fix the values.
+-   Prune when upstream implements `default let`: adopt its rules.

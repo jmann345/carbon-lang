@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL a choice alternative cannot carry a tuple or a `str`
+// KNOWN-FAIL: COMPILE-FAIL a choice alternative cannot carry a `str`
 // EXPECT-EXIT: 42
 //
 // One alternative of a choice holds a tuple and another a string: any type can

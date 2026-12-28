@@ -7,6 +7,7 @@
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/full_pattern_stack.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/literal.h"
@@ -149,11 +150,12 @@ auto HandleParseNode(Context& context, Parse::TypeTypeLiteralId node_id)
 auto HandleParseNode(Context& context, Parse::AutoTypeLiteralId node_id)
     -> bool {
   // `auto` is currently only supported as the entire return type of a
-  // function, as in `fn F() -> auto`, or as the type in a primitive return
-  // form, as in `fn F() -> ref auto`. In those cases, `auto` is the only child
-  // of a `ReturnType` node or a primitive form node, so is immediately followed
-  // by it in postorder. There is always a following node, because the tree ends
-  // with `FileEnd`.
+  // function, as in `fn F() -> auto`, as the type in a primitive return form,
+  // as in `fn F() -> ref auto`, or as the entire type of a binding in a `let`
+  // or `var` declaration, as in `let x: auto = 1;`. In those cases, `auto` is
+  // the only child of a `ReturnType` node, a primitive form node or the type of
+  // a binding pattern node, so is immediately followed by it in postorder.
+  // There is always a following node, because the tree ends with `FileEnd`.
   //
   // `HandleReturnSpecifier` recognizes the `auto`, so the value we push here is
   // just a placeholder. For a primitive form, the primitive form handler will
@@ -170,7 +172,16 @@ auto HandleParseNode(Context& context, Parse::AutoTypeLiteralId node_id)
        next_node_kind == Parse::NodeKind::VarPrimitiveForm) &&
       context.parse_tree().node_kind(Parse::NodeId(node_id.index + 2)) ==
           Parse::NodeKind::ReturnType;
-  if (is_return_type || is_return_primitive_form) {
+  // `auto` as the whole type of a `let` or `var` binding in a name binding
+  // declaration takes the type of the declaration's initializer
+  // (docs/design/README.md, "`auto`"). The binding records it, and the
+  // declaration gives the binding its type once the initializer is checked.
+  bool is_binding_type =
+      (next_node_kind == Parse::NodeKind::LetBindingPattern ||
+       next_node_kind == Parse::NodeKind::VarBindingPattern) &&
+      context.full_pattern_stack().CurrentKind() ==
+          FullPatternStack::Kind::NameBindingDecl;
+  if (is_return_type || is_return_primitive_form || is_binding_type) {
     context.node_stack().Push(node_id, SemIR::AutoType::TypeInstId);
     return true;
   }

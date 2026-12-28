@@ -700,8 +700,10 @@ auto Context::RegisterPreparedCall(FileContext& file, SemIR::ThunkId id,
   auto* target = call->getDirectCallee();
   CARBON_CHECK(sig.has_prepared_value() && target &&
                &target->getASTContext() == &ast);
+  // Several files in one module can have the same thunk. Clang emits it once,
+  // and its markers have the same names in each file.
   for (const auto& prior : prepared_calls_) {
-    if (prior.expr == call && prior.thunk == thunk) {
+    if (prior.thunk == thunk) {
       return;
     }
   }

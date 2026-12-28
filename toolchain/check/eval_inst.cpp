@@ -728,13 +728,30 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
       if (!elements.empty()) {
         auto index = static_cast<size_t>(inst.index.index);
         CARBON_CHECK(index < elements.size(), "Access out of bounds.");
+        // While the impl's declaration is filling the table, an entry is
+        // filled when it is first read.
+        if (elements[index] == SemIR::InstId::ImplWitnessTablePlaceholder &&
+            context.impl_witness_entry_filler() &&
+            (*context.impl_witness_entry_filler())(witness.witness_table_id,
+                                                   inst.index)) {
+          elements = context.inst_blocks().Get(witness_table.elements_id);
+        }
         auto element = elements[index];
         if (element.has_value() &&
             element != SemIR::InstId::ImplWitnessTablePlaceholder) {
           LoadImportRef(context, element);
           // The constant values in the witness table may depend on the ImplDecl
           // specific definition, which we must ensure is resolved before
-          // accessing them.
+          // accessing them. While the impl's own declaration is still being
+          // checked, its generic has no declaration block yet, and the entry
+          // is read in the impl's own specific, where it has its own value.
+          if (witness.specific_id.has_value() &&
+              !context.generics()
+                   .Get(context.specifics().Get(witness.specific_id).generic_id)
+                   .decl_block_id.has_value()) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(element));
+          }
           if (witness.specific_id.has_value()) {
             ResolveSpecificDefinition(
                 context,

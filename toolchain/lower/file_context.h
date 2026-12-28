@@ -48,8 +48,8 @@ struct FunctionInfo {
   llvm::Type* sret_type = nullptr;
 
   // The lowered function declaration. This is an `llvm::Function`, except for a
-  // C++ function that Clang emits as an alias or an ifunc. Clang does that for
-  // the destructor of a complete object, if it is defined outside the class.
+  // C++ function that Clang emits as an alias or an ifunc, such as most
+  // destructors that are defined outside of their class.
   llvm::GlobalValue* llvm_function;
 
   // How the lowered function returns its result.

@@ -141,13 +141,13 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %Shape.Circle: %Shape.Circle.type = struct_value () [concrete]
 // CHECK:STDOUT:   %MakeDot.type: type = fn_type @MakeDot [concrete]
 // CHECK:STDOUT:   %MakeDot: %MakeDot.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.f01: %Copy.type = facet_value %Shape, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c49: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f01) [concrete]
-// CHECK:STDOUT:   %.d56: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c49, %Copy.facet.f01 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Shape.val, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.e0d: %Copy.type = facet_value %Shape, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.273: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.e0d) [concrete]
+// CHECK:STDOUT:   %.b4c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.273, %Copy.facet.e0d [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Shape.val, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT:   %r.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt: %pattern_type.d94 = wrapper_binding_pattern r, %r.param_patt [concrete]
 // CHECK:STDOUT:   %MakeCircle.type: type = fn_type @MakeCircle [concrete]
@@ -192,7 +192,7 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Dot.ref: %Shape = name_ref Dot, @Shape.%Dot [concrete = constants.%Shape.val]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.d56 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.b4c = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %Dot.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %.loc9_17.1: ref %Shape = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shape to %.loc9_17.1 = call %bound_method(%Dot.ref) [concrete = constants.%Shape.val]
@@ -226,23 +226,23 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.c2c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.2dc, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0a5(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c07: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.196: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.6f9, @Core.IntLiteral.as.ImplicitAs.impl.0da(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.196) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.3a0: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.be9: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.3a0, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.cf4: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.cf4 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0a5.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl.0a5 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.6f5a: @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5a), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -262,7 +262,7 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %Make.ref: %C.Make.type = name_ref Make, @C.%C.Make.decl [concrete = constants.%C.Make]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %.loc9_11.1: ref %C = splice_block %return.param {}
-// CHECK:STDOUT:   %impl.elem0: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
+// CHECK:STDOUT:   %impl.elem0: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc9_28.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc9_28.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
@@ -284,10 +284,10 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %Box.type: type = parameterized_class_name_type @Box [concrete]
 // CHECK:STDOUT:   %Box.generic: %Box.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Box: type = class_type @Box, @Box(%T) [symbolic]
-// CHECK:STDOUT:   %.874: Core.Form = init_form %Box [symbolic]
-// CHECK:STDOUT:   %pattern_type.569: type = pattern_type %Box [symbolic]
-// CHECK:STDOUT:   %return.param_patt: %pattern_type.569 = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt: %pattern_type.569 = return_slot_pattern %return.param_patt, %Box [symbolic]
+// CHECK:STDOUT:   %.f3a: Core.Form = init_form %Box [symbolic]
+// CHECK:STDOUT:   %pattern_type.91f: type = pattern_type %Box [symbolic]
+// CHECK:STDOUT:   %return.param_patt: %pattern_type.91f = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt: %pattern_type.91f = return_slot_pattern %return.param_patt, %Box [symbolic]
 // CHECK:STDOUT:   %Box.Empty.type: type = fn_type @Box.Empty, @Box(%T) [symbolic]
 // CHECK:STDOUT:   %Box.Empty: %Box.Empty.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Box [symbolic]
@@ -299,13 +299,13 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %T.patt.loc8_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %return.param_patt.loc8_31.1: @F.%pattern_type (%pattern_type.569) = out_param_pattern [symbolic = %return.param_patt.loc8_31.2 (constants.%return.param_patt)]
-// CHECK:STDOUT:     %return.patt.loc8_23.1: @F.%pattern_type (%pattern_type.569) = return_slot_pattern %return.param_patt.loc8_31.1, %Box.loc8_31.2 [symbolic = %return.patt.loc8_23.2 (constants.%return.patt)]
+// CHECK:STDOUT:     %return.param_patt.loc8_31.1: @F.%pattern_type (%pattern_type.91f) = out_param_pattern [symbolic = %return.param_patt.loc8_31.2 (constants.%return.param_patt)]
+// CHECK:STDOUT:     %return.patt.loc8_23.1: @F.%pattern_type (%pattern_type.91f) = return_slot_pattern %return.param_patt.loc8_31.1, %Box.loc8_31.2 [symbolic = %return.patt.loc8_23.2 (constants.%return.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Box.ref: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc8_15.2 [symbolic = %T.loc8_15.1 (constants.%T)]
 // CHECK:STDOUT:     %Box.loc8_31.2: type = class_type @Box, @Box(constants.%T) [symbolic = %Box.loc8_31.1 (constants.%Box)]
-// CHECK:STDOUT:     %.loc8_31.3: Core.Form = init_form %Box.loc8_31.2 [symbolic = %.loc8_31.2 (constants.%.874)]
+// CHECK:STDOUT:     %.loc8_31.3: Core.Form = init_form %Box.loc8_31.2 [symbolic = %.loc8_31.2 (constants.%.f3a)]
 // CHECK:STDOUT:     %.loc8_17.1: type = splice_block %.loc8_17.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc8_17.2: type = type_literal type [concrete = type]
@@ -320,10 +320,10 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %T.patt.loc8_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc8_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc8_15.1 (constants.%T)]
 // CHECK:STDOUT:   %Box.loc8_31.1: type = class_type @Box, @Box(%T.loc8_15.1) [symbolic = %Box.loc8_31.1 (constants.%Box)]
-// CHECK:STDOUT:   %.loc8_31.2: Core.Form = init_form %Box.loc8_31.1 [symbolic = %.loc8_31.2 (constants.%.874)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Box.loc8_31.1 [symbolic = %pattern_type (constants.%pattern_type.569)]
-// CHECK:STDOUT:   %return.param_patt.loc8_31.2: @F.%pattern_type (%pattern_type.569) = out_param_pattern [symbolic = %return.param_patt.loc8_31.2 (constants.%return.param_patt)]
-// CHECK:STDOUT:   %return.patt.loc8_23.2: @F.%pattern_type (%pattern_type.569) = return_slot_pattern %return.param_patt.loc8_31.2, %Box.loc8_31.1 [symbolic = %return.patt.loc8_23.2 (constants.%return.patt)]
+// CHECK:STDOUT:   %.loc8_31.2: Core.Form = init_form %Box.loc8_31.1 [symbolic = %.loc8_31.2 (constants.%.f3a)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Box.loc8_31.1 [symbolic = %pattern_type (constants.%pattern_type.91f)]
+// CHECK:STDOUT:   %return.param_patt.loc8_31.2: @F.%pattern_type (%pattern_type.91f) = out_param_pattern [symbolic = %return.param_patt.loc8_31.2 (constants.%return.param_patt)]
+// CHECK:STDOUT:   %return.patt.loc8_23.2: @F.%pattern_type (%pattern_type.91f) = return_slot_pattern %return.param_patt.loc8_31.2, %Box.loc8_31.1 [symbolic = %return.patt.loc8_23.2 (constants.%return.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Box.loc8_31.1 [symbolic = %require_complete (constants.%require_complete)]
@@ -346,8 +346,8 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %T.patt.loc8_15.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc8_15.1 => constants.%T
 // CHECK:STDOUT:   %Box.loc8_31.1 => constants.%Box
-// CHECK:STDOUT:   %.loc8_31.2 => constants.%.874
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.569
+// CHECK:STDOUT:   %.loc8_31.2 => constants.%.f3a
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.91f
 // CHECK:STDOUT:   %return.param_patt.loc8_31.2 => constants.%return.param_patt
 // CHECK:STDOUT:   %return.patt.loc8_23.2 => constants.%return.patt
 // CHECK:STDOUT: }
@@ -367,13 +367,13 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.f01: %Copy.type = facet_value %Shape, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c49: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.f01) [concrete]
-// CHECK:STDOUT:   %.d56: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c49, %Copy.facet.f01 [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Shape.val, %Copy.WithSelf.Op.416 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.e0d: %Copy.type = facet_value %Shape, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.273: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.e0d) [concrete]
+// CHECK:STDOUT:   %.b4c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.273, %Copy.facet.e0d [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %Shape.val, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -392,7 +392,7 @@ fn F() -> Shape { return .Square; }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Dot.ref: %Shape = name_ref Dot, @Shape.%Dot [concrete = constants.%Shape.val]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.d56 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.b4c = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %Dot.ref, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %.loc7_11.1: ref %Shape = splice_block %return.param {}
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %Shape to %.loc7_11.1 = call %bound_method(%Dot.ref) [concrete = constants.%Shape.val]

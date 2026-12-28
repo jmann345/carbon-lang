@@ -111,9 +111,9 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   %Cell: type = class_type @Cell [concrete]
 // CHECK:STDOUT:   %const: type = const_type %Cell [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %const [concrete]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %U [template]
-// CHECK:STDOUT:   %src.param_patt.b14: %pattern_type.51d = value_param_pattern [template]
-// CHECK:STDOUT:   %src.patt.e98: %pattern_type.51d = wrapper_binding_pattern src, %src.param_patt.b14 [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %U [template]
+// CHECK:STDOUT:   %src.param_patt.531: %pattern_type.e68 = value_param_pattern [template]
+// CHECK:STDOUT:   %src.patt.609: %pattern_type.e68 = wrapper_binding_pattern src, %src.param_patt.531 [template]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %src.param_patt.e20: %pattern_type.831 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.430: %pattern_type.831 = wrapper_binding_pattern src, %src.param_patt.e20 [concrete]
@@ -142,9 +142,9 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT: specific @F(constants.%U) {
 // CHECK:STDOUT:   %U.patt.loc14_16.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc14_16.1 => constants.%U
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %src.param_patt.loc14_47.2 => constants.%src.param_patt.b14
-// CHECK:STDOUT:   %src.patt.loc14_47.2 => constants.%src.patt.e98
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %src.param_patt.loc14_47.2 => constants.%src.param_patt.531
+// CHECK:STDOUT:   %src.patt.loc14_47.2 => constants.%src.patt.609
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(bool) {
@@ -187,14 +187,14 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %Cell.cpp_destructor.type: type = fn_type @Cell.cpp_destructor [concrete]
 // CHECK:STDOUT:   %Cell.cpp_destructor: %Cell.cpp_destructor.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%Cell.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f2d: %SubobjectDestroy.type = facet_value %Cell, (%custom_witness.fe1) [concrete]
+// CHECK:STDOUT:   %custom_witness.e50: <witness> = custom_witness (%Cell.cpp_destructor), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.502: %SubobjectDestroy.type = facet_value %Cell, (%custom_witness.e50) [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.7db: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f2d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Cell, (%custom_witness.fe1, %DestroyImpl.impl_witness.7db) [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.432: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.502) [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Cell, (%custom_witness.e50, %DestroyImpl.impl_witness.432) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -215,8 +215,8 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %ptr.c25, %d.param: %ptr.d86) {
@@ -244,9 +244,9 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   %.loc22_6.1: %ptr.c25 = as_compatible %addr.loc22_6
 // CHECK:STDOUT:   %.loc22_6.2: %ptr.c25 = converted %addr.loc22_6, %.loc22_6.1
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%.loc22_3, %.loc22_6.2)
-// CHECK:STDOUT:   %Destroy.facet.loc22_21.1: %Destroy.type = facet_value constants.%Cell, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.7db) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc22_21.1: %Destroy.type = facet_value constants.%Cell, (constants.%custom_witness.e50, constants.%DestroyImpl.impl_witness.432) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc22_21.6: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc22_21.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc22_21.2: %Destroy.type = facet_value constants.%Cell, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.7db) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc22_21.2: %Destroy.type = facet_value constants.%Cell, (constants.%custom_witness.e50, constants.%DestroyImpl.impl_witness.432) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc22_21.7: %Destroy.type = converted constants.%Cell, %Destroy.facet.loc22_21.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc22_21.3)

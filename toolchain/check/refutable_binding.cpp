@@ -163,26 +163,17 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
   //
   // Tuple and struct scrutinees: tuples and structs of the above, recursively
   // and mixed — dispatch is elementwise/fieldwise (`IsSupportedScrutineeType`).
-  // The temporary cleanup handling below stays trivially correct for every
-  // shape as a type property, not a syntactic one: integer and bool values have
-  // no `destroy` functions; a supported choice's payloads are restricted by
-  // `IsInSliceChoicePayloadType` (type.h) when the choice's representation is
-  // completed (see handle_choice.cpp), so its destruction is a no-op while
-  // destroy-op synthesis is a placeholder (type.h's admitted exception is an
-  // adapter over a scalar with its own `Core.Destroy` impl); and a tuple or
-  // struct of such members destroys the same way.
   auto scrutinee_type_id = context.insts().Get(scrutinee_id).type_id();
 
   // Force the scrutinee's type complete before the shape checks below read
   // its object representation. For a specific of a generic choice this
   // resolves the specific's definition (the completer's `ClassType` case runs
-  // `ResolveSpecificDefinition`), so the repr — and with it the payload
-  // restriction above — is established by the match itself no matter which
-  // path produced the scrutinee value; a pointer dereference or an import,
-  // for example, completes nothing on the way in. A symbolic scrutinee type
-  // defers the requirement to monomorphization (a `require_complete_type`
-  // witness), and an already-complete concrete type is a no-op, keeping the
-  // pre-existing scrutinee shapes on byte-identical paths.
+  // `ResolveSpecificDefinition`), so the repr is established by the match
+  // itself no matter which path produced the scrutinee value; a pointer
+  // dereference or an import, for example, completes nothing on the way in. A
+  // symbolic scrutinee type defers the requirement to monomorphization (a
+  // `require_complete_type` witness), and an already-complete concrete type is
+  // a no-op, keeping the pre-existing scrutinee shapes on byte-identical paths.
   if (!RequireCompleteType(
           context, scrutinee_type_id, SemIR::LocId(node_id), [&] {
             CARBON_DIAGNOSTIC(IncompleteTypeInMatchScrutinee, Error,
@@ -219,8 +210,10 @@ auto CheckRefutableScrutinee(Context& context, Parse::NodeId node_id,
     return SemIR::InstId::None;
   }
 
-  // Destroy any temporaries created in the scrutinee expression.
-  AddAndDiscardTemporaryCleanups(context);
+  // The tests and the bindings of the pattern read the scrutinee, which can be
+  // or refer to a temporary. Keep the temporaries until the end of the scope,
+  // which covers every use of the bindings.
+  context.scope_stack().DeferCleanups();
 
   return scrutinee_id;
 }

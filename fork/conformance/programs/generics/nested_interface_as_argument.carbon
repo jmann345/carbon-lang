@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: COMPILE-FAIL the two impls collide during lowering
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

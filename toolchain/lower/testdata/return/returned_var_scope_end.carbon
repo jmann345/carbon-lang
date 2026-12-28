@@ -69,7 +69,7 @@ fn Make() -> C {
 // CHECK:STDOUT:   ret void, !dbg !28
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else.loc32:                                    ; preds = %if.then.loc30
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %return), !dbg !22
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %return), !dbg !22
 // CHECK:STDOUT:   br label %if.else.loc30, !dbg !29
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else.loc30:                                    ; preds = %if.else.loc32, %entry
@@ -82,7 +82,7 @@ fn Make() -> C {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac643b3a15d2eb86(ptr %t) #0 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.98d67e74f0c77bae(ptr %t) #0 !dbg !33 {
 // CHECK:STDOUT:   call void @"_COp.C.Main:DestroyImpl.Core"(ptr %t), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
@@ -121,7 +121,7 @@ fn Make() -> C {
 // CHECK:STDOUT: !30 = !DILocation(line: 36, column: 10, scope: !17)
 // CHECK:STDOUT: !31 = !DILocation(line: 36, column: 3, scope: !17)
 // CHECK:STDOUT: !32 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac643b3a15d2eb86", scope: null, file: !32, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !32, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !7)
 // CHECK:STDOUT: !36 = !DILocation(line: 33, column: 5, scope: !33)
 // CHECK:STDOUT: !38 = !DILocation(line: 32, column: 1, scope: !33)

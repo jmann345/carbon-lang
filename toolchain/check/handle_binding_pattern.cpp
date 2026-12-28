@@ -7,6 +7,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/handle.h"
@@ -339,6 +340,11 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     }
   }
 
+  // A binding of a pattern that can fail is initialized, and its type
+  // evaluated, only where the pattern matched.
+  if (!context.match_case_stack().empty()) {
+    AddAndDiscardPatternExprCleanups(context);
+  }
   SemIR::ExprRegionId type_expr_region_id =
       ConsumeExprRegionForPattern(context, type_expr.inst_id);
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a cast literal still initializes a separate C++ parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   10011

@@ -558,7 +558,7 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT:   store ptr %b, ptr %.loc6_11.3.pack.elem1, align 8, !dbg !207
 // CHECK:STDOUT:   %.loc6_11.3.pack.elem2 = getelementptr inbounds i8, ptr %.loc6_11.3.pack, i64 16, !dbg !207
 // CHECK:STDOUT:   store ptr %a, ptr %.loc6_11.3.pack.elem2, align 8, !dbg !207
-// CHECK:STDOUT:   call void @_CForEach.Main.472a0ee31b6570c3(ptr %.loc6_11.3.pack), !dbg !210
+// CHECK:STDOUT:   call void @_CForEach.Main.8e0cf7c81998970e(ptr %.loc6_11.3.pack), !dbg !210
 // CHECK:STDOUT:   %Count.call = call i64 @_CCount.Main.2041c16f1017a50c(ptr @.b0d.loc7_18.5), !dbg !212
 // CHECK:STDOUT:   ret i64 %Count.call, !dbg !213
 // CHECK:STDOUT: }
@@ -571,7 +571,7 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CForEach.Main.472a0ee31b6570c3(ptr %x) #0 !dbg !215 {
+// CHECK:STDOUT: define linkonce_odr void @_CForEach.Main.8e0cf7c81998970e(ptr %x) #0 !dbg !215 {
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !219
 // CHECK:STDOUT:   %pack.elem.load = load ptr, ptr %pack.elem, align 8, !dbg !219
 // CHECK:STDOUT:   %1 = call i64 @"_CGet.A.Main:Code.Main"(ptr %pack.elem.load), !dbg !219
@@ -667,7 +667,7 @@ fn Call(a: A, b: B) {
 // CHECK:STDOUT: !212 = !DILocation(line: 7, column: 10, scope: !200)
 // CHECK:STDOUT: !213 = !DILocation(line: 7, column: 3, scope: !200)
 // CHECK:STDOUT: !214 = !{!201, !202}
-// CHECK:STDOUT: !215 = distinct !DISubprogram(name: "ForEach", linkageName: "_CForEach.Main.472a0ee31b6570c3", scope: null, file: !180, line: 19, type: !69, spFlags: DISPFlagDefinition, unit: !197, retainedNodes: !222)
+// CHECK:STDOUT: !215 = distinct !DISubprogram(name: "ForEach", linkageName: "_CForEach.Main.8e0cf7c81998970e", scope: null, file: !180, line: 19, type: !69, spFlags: DISPFlagDefinition, unit: !197, retainedNodes: !222)
 // CHECK:STDOUT: !216 = !DILocalVariable(arg: 1, scope: !215, type: !38)
 // CHECK:STDOUT: !219 = !DILocation(line: 20, column: 15, scope: !215)
 // CHECK:STDOUT: !220 = !DILocation(line: 20, column: 7, scope: !215)

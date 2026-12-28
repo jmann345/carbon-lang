@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes in lowering when it destroys an object of a C++ class whose destructor is defined outside the class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   8

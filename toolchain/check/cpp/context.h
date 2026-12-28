@@ -19,6 +19,7 @@
 namespace clang {
 class ASTContext;
 class CompilerInstance;
+class CXXDestructorDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
 class MangleContext;
@@ -89,6 +90,11 @@ class CppContext {
     return concept_helpers_;
   }
 
+  auto pending_virtual_destructors()
+      -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
+    return pending_virtual_destructors_;
+  }
+
   auto boundary_write_decl() const -> clang::FunctionDecl* {
     return boundary_write_decl_;
   }
@@ -131,6 +137,10 @@ class CppContext {
   // The helpers of exported C++20 concepts (export.cpp), keyed by helper.
   llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>
       concept_helpers_;
+
+  // Implicit virtual destructors of generic classes, to be defined once the C++
+  // code is complete (generate_ast.cpp).
+  llvm::SmallVector<clang::CXXDestructorDecl*> pending_virtual_destructors_;
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;

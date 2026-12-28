@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Definition-checked variadics
-// KNOWN-FAIL: COMPILE-FAIL `...and` and `...or` are not implemented
 // EXPECT-EXIT: 101
 //
 // `...and` and `...or` combine a condition on every argument with `and` or `or`

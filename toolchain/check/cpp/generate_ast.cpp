@@ -55,7 +55,6 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/parse/node_ids.h"
-#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/cpp_domain.h"
@@ -1630,7 +1629,7 @@ static auto MarkVtableDestructorsUsed(Context& context) -> void {
 
   // Revisit constants on each pass. Resolving a specific can make an
   // imported vtable pointer local without adding a new constant.
-  llvm::SmallVector<clang::CXXDestructorDecl*> required;
+  llvm::SmallVector<SemIR::ClassType> required;
   for (auto inst_id : context.constants().array_ref()) {
     auto ptr = context.insts().TryGetAs<SemIR::VtablePtr>(inst_id);
     if (!ptr || !ptr->specific_id.has_value() ||
@@ -1648,30 +1647,46 @@ static auto MarkVtableDestructorsUsed(Context& context) -> void {
       continue;
     }
     const auto& class_info = context.classes().Get(table.class_id);
-    const auto* decl = context.clang_decls().Lookup(class_info.first_decl_id(),
-                                                    ptr->specific_id);
-    if (!decl) {
+    if (class_info.parent_scope_id.has_value() &&
+        context.name_scopes().Get(class_info.parent_scope_id).is_cpp_scope()) {
       continue;
     }
-    auto* record =
-        llvm::dyn_cast<clang::ClassTemplateSpecializationDecl>(decl->decl());
-    if (!record || &record->getASTContext() != &context.ast_context() ||
-        !record->getDefinition()) {
-      continue;
-    }
-    auto* dtor = record->getDefinition()->getDestructor();
-    if (dtor && dtor->isImplicit() && dtor->isVirtual() && !dtor->isDeleted() &&
-        !dtor->isInvalidDecl() && !dtor->doesThisDeclarationHaveABody()) {
-      required.push_back(dtor);
-    }
+    required.push_back({.type_id = SemIR::TypeType::TypeId,
+                        .class_id = table.class_id,
+                        .specific_id = ptr->specific_id});
   }
 
-  // Referencing a destructor can complete another class and add constants.
-  // Only the implicit destructor needs this. The other virtual functions
-  // have their own thunks, or an error if we could not build one.
-  for (auto* dtor : required) {
-    context.clang_sema().MarkFunctionReferenced(
-        dtor->getParent()->getLocation(), dtor);
+  // A factory can be the only use of the table. Exporting and completing
+  // its specialization can add constants, so do both outside the loop above.
+  for (auto class_type : required) {
+    auto* record = llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
+        ExportClassToCpp(context, class_type));
+    if (!record || &record->getASTContext() != &context.ast_context() ||
+        record->isInvalidDecl() || record->isBeingDefined()) {
+      continue;
+    }
+    auto* definition = record->getDefinition();
+    if (!definition) {
+      context.clang_sema().RequireCompleteType(
+          record->getLocation(),
+          context.ast_context().getCanonicalTagType(record),
+          clang::diag::err_incomplete_member_access);
+      continue;
+    }
+    // Exporting a template argument can itself complete this class. Run
+    // the delayed exception checks on the next pass before using the body.
+    if (!context.cpp_context()->pending_destructors().empty()) {
+      continue;
+    }
+
+    // Other virtual functions have their own thunks, or an error if we
+    // could not build one.
+    auto* dtor = definition->getDestructor();
+    if (dtor && dtor->isImplicit() && dtor->isVirtual() && !dtor->isDeleted() &&
+        !dtor->isInvalidDecl() && !dtor->doesThisDeclarationHaveABody()) {
+      context.clang_sema().MarkFunctionReferenced(definition->getLocation(),
+                                                  dtor);
+    }
   }
 }
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: LINK-FAIL the name of a lambda at file scope depends on the order of the files in the command
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

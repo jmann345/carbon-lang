@@ -269,19 +269,6 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
   CARBON_FATAL("Unexpected kind of implicit conversion sequence");
 }
 
-auto LookupCppCopyConstructor(Context& context, clang::CXXRecordDecl* record)
-    -> clang::CXXConstructorDecl* {
-  // A Core.Copy witness must be usable in any scope. A deleted or
-  // inaccessible constructor can still win overload resolution. Let a
-  // match_first fallback apply without diagnosing a use of that winner.
-  auto* ctor = context.clang_sema().LookupCopyingConstructor(
-      record, clang::Qualifiers::Const);
-  if (!ctor || ctor->isDeleted() || ctor->getAccess() != clang::AS_public) {
-    return nullptr;
-  }
-  return ctor;
-}
-
 // Computes the signature for a C++ function candidate based on the conversions
 // performed on the arguments.
 auto ComputeClangDeclSignatureFromBestViableFunction(

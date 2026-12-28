@@ -22,6 +22,7 @@
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/function.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
 #include "toolchain/check/literal.h"
@@ -826,7 +827,7 @@ static auto IsCarbonExport(Context& context,
 enum class WitnessBinding { Read, Copy, NeedsConst };
 
 static auto GetWitnessBinding(
-    Context& context, clang::CXXRecordDecl* record, const clang::Expr* arg,
+    Context& context, SemIR::LocId loc_id, const clang::Expr* arg,
     const clang::ImplicitConversionSequence& conversion) -> WitnessBinding {
   // A user-defined conversion must itself be selected on a const source.
   if (!conversion.isStandard()) {
@@ -837,16 +838,33 @@ static auto GetWitnessBinding(
     return WitnessBinding::Read;
   }
 
-  // An unqualified mutable member can bind an rvalue as ByValue, aliasing
-  // the caller's object. A mutable T&& binds a separate var parameter.
-  // The witness thunk must be able to initialize that parameter from T.
-  auto mode = GetPassingModeForCppParameter(conversion, arg);
-  if (mode == SemIR::ClangDeclSignature::PassingMode::ByVar &&
-      clang::ASTContext::hasSameType(arg->getType(), standard.getToType(2)) &&
-      LookupCppCopyConstructor(context, record)) {
-    return WitnessBinding::Copy;
+  // A mutable member without a ref-qualifier can alias the input. A
+  // mutable rvalue reference instead binds its own var parameter.
+  if (GetPassingModeForCppParameter(conversion, arg) !=
+      SemIR::ClangDeclSignature::PassingMode::ByVar) {
+    return WitnessBinding::NeedsConst;
   }
-  return WitnessBinding::NeedsConst;
+
+  // The witness thunk copies the converted operand into this parameter.
+  // Check the parameter type, which may be a base of the operand. A Carbon
+  // implementation can supply the copy even if the C++ constructor is
+  // deleted or private.
+  auto type_id = ImportCppType(context, loc_id, standard.getToType(2)).type_id;
+  if (!type_id.has_value() || type_id == SemIR::ErrorInst::TypeId) {
+    return WitnessBinding::NeedsConst;
+  }
+  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!copy_id.has_value()) {
+    return WitnessBinding::NeedsConst;
+  }
+  auto witnesses = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  return witnesses.has_value() && !witnesses.has_error_value()
+             ? WitnessBinding::Copy
+             : WitnessBinding::NeedsConst;
 }
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
@@ -888,14 +906,13 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
           arg->getType().isConstQualified()) {
         continue;
       }
-      auto* record = GetImportedCppRecordDecl(context, operand.type_id);
-      if (!record) {
+      if (!GetImportedCppRecordDecl(context, operand.type_id)) {
         continue;
       }
       auto binding = WitnessBinding::NeedsConst;
       if (result == clang::OverloadingResult::OR_Success &&
           best_viable_fn->Function && !best_viable_fn->RewriteKind) {
-        binding = GetWitnessBinding(context, record, arg,
+        binding = GetWitnessBinding(context, loc_id, arg,
                                     best_viable_fn->Conversions[i]);
       }
       if (binding == WitnessBinding::Copy) {

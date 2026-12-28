@@ -160,6 +160,8 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
                              SemIR::ConstantId query_self_const_id,
                              SemIR::SpecificInterface query_specific_interface)
     -> SemIR::InstId {
+  auto& clang_sema = context.clang_sema();
+
   if (context.constant_values().InstIs<SemIR::CppFunctionPointerType>(
           query_self_const_id)) {
     return BuildPrimitiveCopyWitness(context, loc_id, query_self_const_id,
@@ -183,8 +185,12 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
 
-    auto* ctor = LookupCppCopyConstructor(context, class_decl);
-    if (!ctor) {
+    // A Core.Copy witness must be usable in any scope. A deleted or
+    // inaccessible constructor can still win overload resolution. Let a
+    // match_first fallback apply without diagnosing a use of that winner.
+    auto* ctor = clang_sema.LookupCopyingConstructor(class_decl,
+                                                     clang::Qualifiers::Const);
+    if (!ctor || ctor->isDeleted() || ctor->getAccess() != clang::AS_public) {
       return SemIR::InstId::None;
     }
     auto decl_info = DeclInfo{

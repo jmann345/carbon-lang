@@ -367,8 +367,8 @@ deliberations are archived in git history at commit `cb7821735`.
     `Core.ModAssignWith`, whose `Op` takes `ref self`, are implemented by a
     class, struct or union imported from C++ through the operator that C++
     selects for a non-const lvalue object (`CppOperandCategory::NonConstLValue`,
-    `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand stays a
-    non-const prvalue. Any other `Self` keeps the prvalue object. A non-member
+    `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand follows
+    the value rule below. Any other `Self` keeps the prvalue object. A non-member
     that takes the class by `&` is viable, a member declared `&&` is not, and
     the object of a non-const member is passed by reference.
 -   Upstream models the object as a prvalue (type-based `LookupCppOperator`;
@@ -378,13 +378,23 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ComputePassingModeForReferenceBinding`), so `c += u` through the impl
     called the operator on `acquire_value` of `c` (autoupdate run 49961573027),
     and a non-member taking `C&` was not viable (read, not measured).
--   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
-    by value, keep the prvalue object, where a Carbon value is a `const` object
-    to C++. Not changed here.
+-   Update on 2026-12-28. For an imported class passed as a value, including
+    the right operand of a compound assignment, start with a prvalue. A
+    mutable rvalue reference can bind a separate `var` parameter if the
+    parameter type implements `Core.Copy`. This preserves the result types in
+    `toolchain/check/testdata/interop/cpp/operators/type_based_lookup_holdout.carbon`.
+    Otherwise a mutable binding would write through the value or require a
+    copy that Carbon cannot make. Resolve again with a `const` prvalue for
+    every value operand except those already getting a separate copy. Do the
+    same for a user conversion, a deleted winner or no viable function. An
+    ambiguity stays ambiguous. This applies to operator impls, including
+    `Core.Negate` and `Core.AddWith`. Direct lookup on expressions and the
+    rules for plain assignment in F-023 are unchanged.
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.
--   Prune when upstream models the object of these interfaces as an lvalue.
+-   Prune when upstream specifies how to pass the receiver and value operands
+    of these interfaces to C++ operators.
 
 ### F-031: A C++ class converts to any base that C++ reaches without virtual inheritance (2026-12-18)
 

@@ -1341,5 +1341,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Not covered: variadic class parameters, which the fork does not support yet
     (variadics/fail_todo_va2.carbon), and the design's keys for choice options,
     which are not counted yet.
+-   The first query of a monomorphization has no impl lookup stack entry, so
+    there the rule starts counting from the second query, one step late
+    (impl/lookup/termination.carbon split
+    todo_monomorphization_counts_one_query_late).
 -   Prune when upstream implements the termination rule: adopt its
     implementation (W-332).

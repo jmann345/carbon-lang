@@ -349,3 +349,23 @@ fn G[T: Z](unused x: T) {
   // CHECK:STDERR:
   T as B;
 }
+
+// --- todo_monomorphization_counts_one_query_late.carbon
+library "[[@TEST_NAME]]";
+
+class Optional(T: type) {}
+interface B {}
+class D {}
+
+impl forall [A: type where Optional(.Self) impls B] A as B {}
+impl Optional(Optional(D)) as B {}
+
+fn H[template T: type](unused x: T) { T as B; }
+
+fn F() {
+  // TODO: This should be rejected, as `({} as D) as (D as B)` is in ordinary
+  // code: the first `impl` is considered for `D` and then for `Optional(D)`.
+  // The first query of a monomorphization has no impl lookup stack entry, so
+  // the termination rule only starts counting from the second query.
+  H({} as D);
+}

@@ -1371,33 +1371,43 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
  private:
   // Clang continues an unnamed namespace where it finds another one. The next
   // file has to start its own.
-  static auto CloseUnnamedNamespaces(clang::DeclContext& context) -> void {
-    if (auto* unit = dyn_cast<clang::TranslationUnitDecl>(&context)) {
-      unit->setAnonymousNamespace(nullptr);
-    } else if (auto* name_space = dyn_cast<clang::NamespaceDecl>(&context)) {
-      name_space->setAnonymousNamespace(nullptr);
-    }
-    for (auto* decl : context.noload_decls()) {
-      if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
-        CloseUnnamedNamespaces(*cast<clang::DeclContext>(decl));
+  static auto CloseUnnamedNamespaces(clang::TranslationUnitDecl& unit) -> void {
+    unit.setAnonymousNamespace(nullptr);
+    llvm::SmallVector<clang::DeclContext*> worklist = {&unit};
+    while (!worklist.empty()) {
+      for (auto* decl : worklist.pop_back_val()->noload_decls()) {
+        if (auto* name_space = dyn_cast<clang::NamespaceDecl>(decl)) {
+          name_space->setAnonymousNamespace(nullptr);
+        }
+        if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+          worklist.push_back(cast<clang::DeclContext>(decl));
+        }
       }
     }
   }
 
   // Gives each entity with internal linkage in a Carbon file a name that no
   // other file has.
-  auto TagInternalDecls(clang::Decl& decl) -> void {
-    const auto* module = decl.getOwningModule();
-    if (!module || !filenames_.contains(module->Name)) {
-      return;
-    }
-    if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
-      for (auto* child : cast<clang::DeclContext>(decl).noload_decls()) {
-        TagInternalDecls(*child);
+  auto TagInternalDecls(clang::Decl& top_level_decl) -> void {
+    llvm::SmallVector<clang::Decl*> worklist = {&top_level_decl};
+    while (!worklist.empty()) {
+      auto* decl = worklist.pop_back_val();
+      const auto* module = decl->getOwningModule();
+      if (!module || !filenames_.contains(module->Name)) {
+        continue;
       }
-      return;
+      if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+        llvm::append_range(worklist,
+                           cast<clang::DeclContext>(decl)->noload_decls());
+      } else {
+        TagIfInternal(*decl, module->Name);
+      }
     }
-    clang::NamedDecl* named = dyn_cast<clang::NamedDecl>(&decl);
+  }
+
+  static auto TagIfInternal(clang::Decl& decl, llvm::StringRef filename)
+      -> void {
+    auto* named = dyn_cast<clang::NamedDecl>(&decl);
     if (auto* templ = dyn_cast<clang::TemplateDecl>(&decl)) {
       named = templ->getTemplatedDecl();
     }
@@ -1407,7 +1417,7 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
       return;
     }
     std::string tag_name =
-        llvm::formatv("carbonfile{0:x-}", llvm::xxh3_64bits(module->Name));
+        llvm::formatv("carbonfile{0:x-}", llvm::xxh3_64bits(filename));
     llvm::StringRef tag = tag_name;
     named->addAttr(clang::AbiTagAttr::CreateImplicit(named->getASTContext(),
                                                      &tag, /*TagsSize=*/1));

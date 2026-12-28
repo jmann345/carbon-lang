@@ -12,6 +12,7 @@
 #include "common/hashtable_key_context.h"
 #include "common/ostream.h"
 #include "common/set.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/base/canonical_value_store.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -38,6 +39,9 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
     // This parameter is passed as a Carbon ref parameter. This is used for a
     // C++ non-const lvalue reference parameter.
     ByRef,
+    // The caller initializes the actual C++ parameter in Carbon var storage.
+    // The C++ thunk forwards its address without constructing another object.
+    ByPrepared,
   };
 
   enum Kind : int8_t {
@@ -87,6 +91,10 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
   auto GetPassingMode(int32_t i) const -> PassingMode {
     return i < static_cast<int32_t>(passing_modes.size()) ? passing_modes[i]
                                                           : PassingMode::ByVar;
+  }
+
+  auto has_prepared_value() const -> bool {
+    return llvm::is_contained(passing_modes, PassingMode::ByPrepared);
   }
 
   auto Print(llvm::raw_ostream& out) const -> void;
@@ -188,6 +196,10 @@ struct ClangDecl : public Printable<ClangDecl> {
   // True if this declaration originated from C++. False if this declaration was
   // created by exporting some Carbon declaration to C++.
   bool is_imported = false;
+
+  // If this is a C++ thunk for a prepared parameter, the hidden declaration
+  // called by that thunk. Like the thunk itself it belongs to the Clang AST.
+  clang::FunctionDecl* prepared_bridge = nullptr;
 
   // Returns the declaration to give to Clang. `key.decl` is only the identity
   // of the entity: it is the canonical declaration, which for a class or an

@@ -263,6 +263,9 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
     os << "fn";
   }
   char separator = '.';
+  // The declarations that find the owner of a private function and identify it.
+  auto owning_decl_id = function.first_owning_decl_id;
+  auto fingerprint_decl_id = SemIR::InstId::None;
 
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
@@ -273,7 +276,12 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
       os << ":cpp_thunk";
       CARBON_CHECK(!specific_id.has_value(),
                    "C++ thunk should not itself be generic");
-      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      const auto& thunk_info = sem_ir().thunks().Get(function.cpp_thunk_id());
+      specific_id = thunk_info.specific_id;
+      // Each file that needs the thunk declares it, so only its callee knows
+      // which library it is for.
+      owning_decl_id = thunk_info.callee_id;
+      fingerprint_decl_id = thunk_info.callee_id;
       break;
     }
 
@@ -333,11 +341,13 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
                                   SemIR::SpecificId::None, separator);
 
   if (!function.name_id.has_value() ||
-      sem_ir().name_scopes().GetPrivateLibrary(function.name_id,
-                                               function.parent_scope_id,
-                                               function.first_owning_decl_id)) {
+      sem_ir().name_scopes().GetPrivateLibrary(
+          function.name_id, function.parent_scope_id, owning_decl_id)) {
     os << ".";
-    MangleFingerprint(os, &sem_ir(), function.first_decl_id());
+    MangleFingerprint(os, &sem_ir(),
+                      fingerprint_decl_id.has_value()
+                          ? fingerprint_decl_id
+                          : function.first_decl_id());
   }
 
   MangleSpecificId(os, specific_id);
@@ -419,6 +429,12 @@ auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
     os << ".";
     MangleFingerprint(os, &sem_ir(), fingerprint_inst_id);
   }
+  return os.TakeStr();
+}
+
+auto Mangler::MangleDeclFingerprint(SemIR::InstId decl_id) -> std::string {
+  RawStringOstream os;
+  MangleFingerprint(os, &sem_ir(), decl_id);
   return os.TakeStr();
 }
 

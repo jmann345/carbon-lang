@@ -577,6 +577,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
         continue;
       }
       auto value_const_id = sem_ir().constant_values().Get(binding->value_id);
+      value_const_id = sem_ir().constant_values().GetClosedValue(value_const_id);
       if (!value_const_id.is_concrete()) {
         // TODO: Support non-constant `let` bindings in generic classes.
         continue;

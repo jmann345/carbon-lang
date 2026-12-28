@@ -305,6 +305,7 @@ auto FunctionContext::IsConstantOfOtherGeneric(SemIR::InstId inst_id) -> bool {
 auto FunctionContext::IsConstant(SemIR::InstId inst_id) -> bool {
   auto [const_ir, const_id] = GetConstantValueInSpecific(
       specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  const_id = const_ir->constant_values().GetClosedValue(const_id);
   if (!const_id.is_constant()) {
     return false;
   }
@@ -366,6 +367,7 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
 
   auto [const_ir, const_id] = GetConstantValueInSpecific(
       specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  const_id = const_ir->constant_values().GetClosedValue(const_id);
   CARBON_CHECK(const_ir == &sem_ir() || const_ir == &specific_sem_ir());
   if (require_value) {
     CARBON_CHECK(const_id.is_concrete(),
@@ -401,6 +403,7 @@ auto FunctionContext::GetValueServesConstantValueRep(SemIR::InstId inst_id)
   }
   auto [const_ir, const_id] = GetConstantValueInSpecific(
       specific_sem_ir(), specific_id_, sem_ir(), inst_id, pack_index_);
+  const_id = const_ir->constant_values().GetClosedValue(const_id);
   if (!const_id.is_concrete()) {
     // The promoted file-scope `let` path serves an address-derived value per
     // its disposition, never a folded constant.

@@ -139,9 +139,21 @@ auto AddBindingForPattern(Context& context, SemIR::LocId name_loc,
     -> SemIR::InstId {
   SemIR::InstKind bind_name_kind;
   switch (pattern.kind) {
-    case SemIR::SymbolicBindingPattern::Kind:
+    case SemIR::SymbolicBindingPattern::Kind: {
+      // Only parameters have an argument index. Don't evaluate a checked
+      // `let` until pattern matching has supplied its converted initializer.
+      const auto& name = context.entity_names().Get(pattern.entity_name_id);
+      if (!name.bind_index().has_value()) {
+        CARBON_CHECK(!value_id.has_value());
+        return AddPlaceholderInstInNoBlock(
+            context, name_loc,
+            SemIR::SymbolicBinding{.type_id = binding_type_id,
+                                   .entity_name_id = pattern.entity_name_id,
+                                   .value_id = SemIR::InstId::None});
+      }
       bind_name_kind = SemIR::SymbolicBinding::Kind;
       break;
+    }
     case SemIR::RefBindingPattern::Kind:
     case SemIR::ValueBindingPattern::Kind:
     case SemIR::WrapperBindingPattern::Kind:
@@ -160,7 +172,7 @@ auto AddBindingForPattern(Context& context, SemIR::LocId name_loc,
                                      .entity_name_id = pattern.entity_name_id,
                                      .value_id = value_id}));
 
-  if (pattern.kind == SemIR::SymbolicBindingPattern::Kind) {
+  if (bind_name_kind == SemIR::SymbolicBinding::Kind) {
     context.scope_stack().PushCompileTimeBinding(bind_id);
   }
 

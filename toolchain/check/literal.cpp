@@ -8,6 +8,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/diagnostic_helpers.h"
+#include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -240,6 +241,23 @@ auto MakeStringTypeLiteral(Context& context, Parse::StringTypeLiteralId node_id)
 auto MakeStringType(Context& context, SemIR::LocId loc_id) -> TypeExpr {
   auto type_inst_id = GetOrAddStringTypeInst(context, loc_id);
   return ExprAsType(context, loc_id, type_inst_id);
+}
+
+auto GetArrayBoundArgument(Context& context, SemIR::InstId bound_id)
+    -> SemIR::InstId {
+  auto bound = context.constant_values().Get(bound_id);
+  if (!bound.is_symbolic()) {
+    return bound_id;
+  }
+  auto binding =
+      context.constant_values().TryGetInstAs<SemIR::SymbolicBinding>(bound);
+  if (!binding || !binding->value_id.has_value()) {
+    return bound_id;
+  }
+  // Keep the bound's declared type and use location for the normal
+  // conversion to IntLiteral and the subsequent bounds diagnostics.
+  auto integer = context.insts().GetAs<SemIR::IntValue>(binding->value_id);
+  return AddInst<SemIR::IntValue>(context, SemIR::LocId(bound_id), integer);
 }
 
 auto MakeArrayType(Context& context, SemIR::LocId loc_id,

@@ -58,6 +58,11 @@ auto MakeStringTypeLiteral(Context& context, Parse::StringTypeLiteralId node_id)
 // Forms a string type.
 auto MakeStringType(Context& context, SemIR::LocId loc_id) -> TypeExpr;
 
+// For a directly named checked integer bound, use its known equal initializer
+// for this extent only, leaving the original name's phase unchanged.
+auto GetArrayBoundArgument(Context& context, SemIR::InstId bound_id)
+    -> SemIR::InstId;
+
 // Forms an array type `Core.Array(T, N)` with the given `element_type_inst_id`
 // and `bound_id`.
 auto MakeArrayType(Context& context, SemIR::LocId loc_id,

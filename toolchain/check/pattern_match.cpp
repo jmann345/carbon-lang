@@ -1315,6 +1315,40 @@ auto MatchContext::DoPostWork(State state,
   }
   CARBON_CHECK(bind_name_id.has_value(), "bind_name_map entry used twice");
 
+  auto bind_name = context_.insts().GetAs<SemIR::AnyBinding>(bind_name_id);
+  CARBON_CHECK(!bind_name.value_id.has_value());
+  if (local_state &&
+      binding_pattern.kind == SemIR::SymbolicBindingPattern::Kind) {
+    // Check the converted value, not the original expression. For example,
+    // the address of a global can be constant even when a read from it isn't.
+    auto value = context_.constant_values().Get(value_id);
+    if (!value.is_constant()) {
+      CARBON_DIAGNOSTIC(CompileTimeLetRequiresConstant, Error,
+                        "initializer of compile-time `let` is not a constant");
+      context_.emitter().Emit(value_id, CompileTimeLetRequiresConstant);
+      value_id = SemIR::ErrorInst::InstId;
+    } else if (value == SemIR::ErrorInst::ConstantId) {
+      value_id = SemIR::ErrorInst::InstId;
+    } else if (value.is_symbolic()) {
+      context_.TODO(value_id, "dependent compile-time `let` initializer");
+      value_id = SemIR::ErrorInst::InstId;
+    } else {
+      // Record the equality with the converted value, independent of the
+      // scope and lifetime of the initializer expression.
+      auto constant_id = context_.constant_values().GetInstId(value);
+      auto integer = context_.insts().TryGetAs<SemIR::IntValue>(constant_id);
+      if (!integer || integer->type_id != expected_type_id) {
+        context_.TODO(value_id, "non-integer compile-time `let` value");
+        value_id = SemIR::ErrorInst::InstId;
+      } else {
+        value_id = constant_id;
+      }
+    }
+    if (value_id == SemIR::ErrorInst::InstId) {
+      bind_name.type_id = SemIR::ErrorInst::TypeId;
+    }
+  }
+
   // For a global binding, put the binding in the file block if it's constant.
   // Otherwise it needs to go in the global_init block so that it can see the
   // non-constant value.
@@ -1324,8 +1358,6 @@ auto MatchContext::DoPostWork(State state,
     context_.global_init().Suspend();
   }
 
-  auto bind_name = context_.insts().GetAs<SemIR::AnyBinding>(bind_name_id);
-  CARBON_CHECK(!bind_name.value_id.has_value());
   bind_name.value_id = value_id;
   ReplaceInstBeforeConstantUse(context_, bind_name_id, bind_name);
   context_.inst_block_stack().AddInstId(bind_name_id);

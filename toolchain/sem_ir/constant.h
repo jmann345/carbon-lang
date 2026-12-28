@@ -243,6 +243,29 @@ class ConstantValueStore {
     return symbolic_constants_.Get(const_id.symbolic_id());
   }
 
+  // A checked let and constants that depend only on such bindings have a
+  // concrete value for lowering. Keep Get and GetAttached symbolic: a known
+  // equality doesn't give the binding template phase, even after import.
+  auto SetClosedValue(ConstantId symbol, ConstantId value) -> void {
+    CARBON_CHECK(symbol.is_symbolic() && value.is_concrete());
+    auto entry = closed_values_.Insert(GetInstId(symbol), value);
+    CARBON_CHECK(entry.value() == value);
+  }
+
+  auto has_closed_values() const -> bool {
+    auto entries = closed_values_.entries();
+    return entries.begin() != entries.end();
+  }
+
+  auto GetClosedValue(ConstantId value) const -> ConstantId {
+    if (value.has_value() && value.is_symbolic()) {
+      if (auto entry = closed_values_.Lookup(GetInstId(value))) {
+        return entry.value();
+      }
+    }
+    return value;
+  }
+
   // Get the dependence of the given constant.
   auto GetDependence(ConstantId const_id) const -> ConstantDependence {
     return const_id.is_symbolic() ? GetSymbolicConstant(const_id).dependence
@@ -261,6 +284,8 @@ class ConstantValueStore {
     mem_usage.Collect(MemUsage::ConcatLabel(label, "values_"), values_);
     mem_usage.Collect(MemUsage::ConcatLabel(label, "symbolic_constants_"),
                       symbolic_constants_);
+    mem_usage.Collect(MemUsage::ConcatLabel(label, "closed_values_"),
+                      closed_values_);
   }
 
   // Makes an iterable range over pairs of the instruction id and constant value
@@ -308,6 +333,8 @@ class ConstantValueStore {
   // where the constant was used, which is stored here.
   ValueStore<ConstantId::SymbolicId, SymbolicConstant, Tag<CheckIRId>>
       symbolic_constants_;
+
+  Map<InstId, ConstantId> closed_values_;
 
   const InstStore* insts_;
 };

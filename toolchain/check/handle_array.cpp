@@ -36,6 +36,8 @@ auto HandleParseNode(Context& context, Parse::ArrayExprId node_id) -> bool {
   auto element_type =
       ExprAsType(context, element_type_node_id, element_type_inst_id);
 
+  bound_inst_id = GetArrayBoundArgument(context, bound_inst_id);
+
   // A global variable is a constant reference, but the value read from it
   // need not be constant.
   if (SemIR::IsRefCategory(

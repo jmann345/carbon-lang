@@ -351,6 +351,107 @@ static auto PopulateConstantsFromDeclaration(
   }
 }
 
+namespace {
+// A nongeneric region has no specific to evaluate its checked lets in. Use
+// the same constant graph as generic substitution, replacing a closed
+// binding by its initializer, never by a positional template argument.
+class CloseLetUses : public SubstInstCallbacks {
+ public:
+  CloseLetUses(Context* context, SemIR::LocId loc_id)
+      : SubstInstCallbacks(context), loc_id_(loc_id) {}
+
+  auto Materialize(SemIR::ConstantId value) -> bool {
+    auto& values = context().constant_values();
+    if (!value.has_value() || !value.is_symbolic()) {
+      return false;
+    }
+    if (values.GetClosedValue(value).is_concrete()) {
+      return true;
+    }
+    auto root = values.GetInstId(value);
+    // Check closure before resolving any specifics. In particular, an
+    // out-of-line declaration can name an enclosing generic's parameters
+    // even though we're currently outside a generic region.
+    SubstInst(context(), root, *this);
+    if (open_ || !uses_let_) {
+      return false;
+    }
+    substitute_ = true;
+    auto result = values.Get(SubstInst(context(), root, *this));
+    if (!result.is_concrete()) {
+      context().TODO(loc_id_, "non-concrete result of checked let substitution");
+    } else {
+      values.SetClosedValue(value, result);
+    }
+    return true;
+  }
+
+  auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
+    auto& values = context().constant_values();
+    auto value = values.Get(inst_id);
+    if (!value.has_value() || !value.is_symbolic()) {
+      return FullySubstituted;
+    }
+    if (auto closed = values.GetClosedValue(value); closed.is_concrete()) {
+      uses_let_ = true;
+      if (substitute_) {
+        inst_id = values.GetInstId(closed);
+      }
+      return FullySubstituted;
+    }
+    if (values.GetDependence(value) != SemIR::ConstantDependence::Checked ||
+        context().insts().Get(values.GetInstId(value))
+            .IsOneOf<SemIR::SymbolicBinding, SemIR::SymbolicBindingPattern,
+                     SemIR::PackIndex>()) {
+      open_ = true;
+      return FullySubstituted;
+    }
+    return SubstOperands;
+  }
+
+  auto RebuildSpecific(SemIR::SpecificId id, SemIR::InstBlockId args_id)
+      -> SemIR::SpecificId override {
+    auto result = SubstInstCallbacks::RebuildSpecific(id, args_id);
+    if (result != id) {
+      ResolveSpecificDecl(context(), loc_id_, result);
+    }
+    return result;
+  }
+
+  auto Rebuild(SemIR::InstId original, SemIR::Inst inst)
+      -> SemIR::InstId override {
+    auto value = EvalOrAddInst(
+        context(), SemIR::LocIdAndInst::RuntimeVerified(
+                       context().sem_ir(),
+                       GetLocIdForRebuildInst(original, loc_id_), inst));
+    if (!value.is_constant()) {
+      context().TODO(loc_id_, "runtime result of checked let substitution");
+      return SemIR::ErrorInst::InstId;
+    }
+    return context().constant_values().GetInstId(value);
+  }
+
+ private:
+  SemIR::LocId loc_id_;
+  bool uses_let_ = false;
+  bool open_ = false;
+  bool substitute_ = false;
+};
+}  // namespace
+
+static auto MaterializeClosedUse(Context& context, SemIR::InstId inst_id)
+    -> void {
+  auto type = context.insts().Get(inst_id).type_id();
+  if (type.has_value() && type.is_symbolic() &&
+      CloseLetUses(&context, SemIR::LocId(inst_id))
+          .Materialize(context.types().GetConstantId(type))) {
+    context.TODO(inst_id, "storage type dependent on a checked let");
+    return;
+  }
+  CloseLetUses(&context, SemIR::LocId(inst_id))
+      .Materialize(context.constant_values().Get(inst_id));
+}
+
 auto AttachDependentInstToCurrentGeneric(Context& context,
                                          DependentInst dependent_inst) -> void {
   auto [inst_id, dep_kind] = dependent_inst;
@@ -369,6 +470,10 @@ auto AttachDependentInstToCurrentGeneric(Context& context,
   // declaration in this case instead of attempting to attach the new
   // declaration to a generic region that we're no longer within.
   if (context.generic_region_stack().Empty()) {
+    // File-scope initializers have no enclosing eval block.
+    if (context.constant_values().has_closed_values()) {
+      MaterializeClosedUse(context, inst_id);
+    }
     return;
   }
 
@@ -569,18 +674,38 @@ auto AddAliasUseCheckToCurrentGeneric(Context& context, SemIR::LocId loc_id,
        .value_id = use_id});
 }
 
+// Finish only committed regions here. For example, a rejected overload's
+// conversion probe must discard its region without requiring definitions.
+static auto FinishNonGenericRegion(Context& context) -> void {
+  if (!context.constant_values().has_closed_values() ||
+      context.generic_region_stack().PeekEvalBlock().empty()) {
+    DiscardGenericDecl(context);
+    return;
+  }
+  llvm::SmallVector<SemIR::InstId> uses(
+      context.generic_region_stack().PeekDependentInsts());
+  DiscardGenericDecl(context);
+  for (auto use : uses) {
+    MaterializeClosedUse(context, use);
+  }
+}
+
 auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
   auto all_bindings =
       context.scope_stack().compile_time_binding_stack().PeekAllValues();
 
   if (all_bindings.empty()) {
-    CARBON_CHECK(context.generic_region_stack().PeekEvalBlock().empty(),
+    auto block = context.generic_region_stack().PeekEvalBlock();
+    CARBON_CHECK(block.empty() || llvm::any_of(block, [&](SemIR::InstId id) {
+                   auto binding =
+                       context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
+                   return binding && binding->value_id.has_value();
+                 }),
                  "Have non-empty eval block {0} in declaration {1} but no "
                  "compile time bindings are in scope.",
-                 context.insts().Get(
-                     context.generic_region_stack().PeekEvalBlock().front()),
+                 context.insts().Get(block.front()),
                  context.insts().Get(decl_id));
-    DiscardGenericDecl(context);
+    FinishNonGenericRegion(context);
     return SemIR::GenericId::None;
   }
 
@@ -782,7 +907,7 @@ auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
 auto FinishGenericDefinition(Context& context, SemIR::GenericId generic_id)
     -> void {
   if (!generic_id.has_value()) {
-    DiscardGenericDecl(context);
+    FinishNonGenericRegion(context);
     return;
   }
 

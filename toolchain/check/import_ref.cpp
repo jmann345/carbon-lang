@@ -2453,6 +2453,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::SymbolicBinding inst) -> ResolveResult {
   auto type_id = GetLocalConstantId(resolver, inst.type_id);
+  auto value_id = inst.value_id.has_value()
+                      ? GetLocalConstantInstId(resolver, inst.value_id)
+                      : SemIR::InstId::None;
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -2463,7 +2466,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver,
       {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
        .entity_name_id = entity_name_id,
-       .value_id = SemIR::InstId::None});
+       .value_id = value_id});
 }
 
 template <typename BindingPatternT>
@@ -5799,6 +5802,13 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     auto binding = resolver.import_insts().GetAs<SemIR::AnyBinding>(inst_id);
     if (binding.value_id.has_value() &&
         resolver.import_constant_values().Get(binding.value_id).is_constant()) {
+      // An ordinary value binding initialized from a checked let is still
+      // runtime, just as in the declaring file.
+      const auto& values = resolver.import_constant_values();
+      auto value = values.Get(binding.value_id);
+      if (value.is_symbolic() && values.GetClosedValue(value).is_concrete()) {
+        return ResolveResult::Done(SemIR::ConstantId::NotConstant);
+      }
       return ResolveResult::RetryOrDone(
           resolver, GetLocalConstantId(resolver, binding.value_id));
     }
@@ -5846,6 +5856,17 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SymbolicBinding inst): {
+      // Import the declaration's symbol once, even if several uses of it
+      // reach this resolver independently. Attached uses are reattached by
+      // TryResolveInst.
+      if (inst.value_id.has_value() && inst_id != constant_inst_id) {
+        if (auto exported = untyped_inst.TryAs<SemIR::ExportDecl>()) {
+          return ResolveResult::RetryOrDone(
+              resolver, GetLocalConstantId(resolver, exported->value_id));
+        }
+        return ResolveResult::RetryOrDone(
+            resolver, GetLocalConstantId(resolver, constant_inst_id));
+      }
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::BoolLiteral inst): {

@@ -1200,8 +1200,28 @@ static auto ReplaceTypeWithConstantValue(EvalContext& eval_context,
   return IsConstantOrError(*phase);
 }
 
+// An unindexed checked let has a concrete, converted initializer. Retain its
+// declaration's own entity ID. Canonicalizing by name would merge unrelated
+// bindings in separate scopes, and substituting the initializer here would
+// make this a template constant.
+static auto MakeCheckedLetConstant(Context& context,
+                                   SemIR::SymbolicBinding binding)
+    -> SemIR::ConstantId {
+  auto value = context.constant_values().Get(binding.value_id);
+  if (value == SemIR::ErrorInst::ConstantId) {
+    return value;
+  }
+  auto symbol = MakeConstantResult(context, binding, Phase::CheckedSymbolic);
+  context.constant_values().SetClosedValue(symbol, value);
+  return symbol;
+}
+
 auto AddImportedConstant(Context& context, SemIR::Inst inst)
     -> SemIR::ConstantId {
+  if (auto binding = inst.TryAs<SemIR::SymbolicBinding>();
+      binding && binding->value_id.has_value()) {
+    return MakeCheckedLetConstant(context, *binding);
+  }
   // This treats context.sem_ir() as both the source and local IR, so we can
   // pass `inst` to `ReplaceAllFieldsWithConstantValues` even though it expects
   // its operand to be in the source ID space.
@@ -3691,6 +3711,36 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
   // This is initially in the source ID space, but is updated in place to the
   // local ID space.
   auto bind = source_inst.As<SemIR::SymbolicBinding>();
+
+  if (bind.value_id.has_value() &&
+      !eval_context.source_entity_names()
+           .Get(bind.entity_name_id)
+           .bind_index()
+           .has_value()) {
+    // The binding isn't an argument. Materialize it only when evaluating a
+    // concrete specific. Self and partially symbolic specifics keep the
+    // checked symbol for subsequent deduction.
+    if (auto specific_id = eval_context.local_specific_id();
+        specific_id.has_value()) {
+      auto args = eval_context.local_inst_blocks().Get(
+          eval_context.local_specifics().Get(specific_id).args_id);
+      if (llvm::all_of(args, [&](SemIR::InstId arg_id) {
+            return eval_context.local_constant_values()
+                .Get(arg_id)
+                .is_concrete();
+          })) {
+        return ImportOrPassThrough(
+            eval_context,
+            eval_context.source_constant_values().Get(bind.value_id));
+      }
+    }
+    if (eval_context.import_ir_id() != SemIR::ImportIRId::Local) {
+      return ImportOrPassThrough(
+          eval_context,
+          eval_context.source_constant_values().Get(source_inst_id));
+    }
+    return MakeCheckedLetConstant(eval_context.context(), bind);
+  }
 
   // If we know which specific we're evaluating within and this is an argument
   // of that specific, its constant value is the corresponding argument value.

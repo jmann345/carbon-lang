@@ -26,6 +26,7 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/literal.h"
 #include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
@@ -153,6 +154,26 @@ static auto PerformCallToGenericClass(Context& context, SemIR::LocId loc_id,
                                       SemIR::SpecificId enclosing_specific_id,
                                       llvm::ArrayRef<SemIR::InstId> arg_ids)
     -> SemIR::InstId {
+  // An explicit call to Core.Array uses the same bound as `array(T, N)`.
+  // Normalize before deduction so both spellings name the same specific.
+  SemIR::InstId array_args[] = {SemIR::InstId::None, SemIR::InstId::None};
+  const auto& callee = context.classes().Get(class_id);
+  if (arg_ids.size() == 2 && !enclosing_specific_id.has_value() &&
+      context.constant_values().Get(arg_ids[1]).is_symbolic() &&
+      context.name_scopes().IsCorePackage(callee.parent_scope_id) &&
+      context.names().GetAsStringIfIdentifier(callee.name_id) == "Array") {
+    auto params = context.inst_blocks().GetOrEmpty(callee.param_patterns_id);
+    if (params.size() == 2 &&
+        context.insts().TryGetAsIfValid<SemIR::SymbolicBindingPattern>(
+            context.constant_values().GetConstantInstId(params[1])) &&
+        context.types().Is<SemIR::IntLiteralType>(
+            GetExpectedScrutineeTypeInSpecific(context, params[1],
+                                               SemIR::SpecificId::None))) {
+      array_args[0] = arg_ids[0];
+      array_args[1] = GetArrayBoundArgument(context, arg_ids[1]);
+      arg_ids = array_args;
+    }
+  }
   const auto& generic_class = context.classes().Get(class_id);
   auto callee_specific_id =
       ResolveCalleeInCall(context, loc_id, generic_class,

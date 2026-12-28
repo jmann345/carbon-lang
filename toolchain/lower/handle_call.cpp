@@ -963,6 +963,23 @@ static auto GetCalleeInSpecific(FunctionContext& context,
                                 SemIR::InstId callee_id)
     -> std::pair<const SemIR::File*, SemIR::CalleeFunction> {
   auto pack_index = context.current_pack_index();
+  // A nongeneric caller can call a generic with a closed checked argument.
+  // Keep the original callee for interpreting the source arguments, but emit
+  // the call to the specific that uses the actual argument value.
+  const auto& values = context.sem_ir().constant_values();
+  if (!context.specific_id().has_value() && values.has_closed_values()) {
+    auto function_inst_id = callee_id;
+    if (auto method = SemIR::TryGetCalleeAsBoundMethod(
+            context.sem_ir(), callee_id, SemIR::SpecificId::None)) {
+      function_inst_id = method->function_decl_id;
+    }
+    auto value = values.Get(function_inst_id);
+    if (auto closed = values.GetClosedValue(value); closed != value) {
+      return {&context.sem_ir(),
+              SemIR::GetCalleeAsFunction(context.sem_ir(),
+                                         values.GetInstId(closed))};
+    }
+  }
   if (!pack_index || !context.specific_id().has_value()) {
     return SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id,
                                       context.specific_sem_ir(),

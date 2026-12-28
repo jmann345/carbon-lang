@@ -24,7 +24,9 @@
 namespace Carbon::SemIR {
 
 // The recursion is as deep as the nesting in the C++ source, and Clang's
-// mangler recurses in the same way. NOLINTBEGIN(misc-no-recursion)
+// mangler recurses in the same way.
+
+// NOLINTBEGIN(misc-no-recursion)
 
 // These check that the mangled name of a C++ declaration, type or template
 // argument is made only from entities with external linkage, and only from the

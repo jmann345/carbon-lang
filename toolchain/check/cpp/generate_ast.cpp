@@ -872,12 +872,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
-        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
-                          "use of incomplete Carbon type {0}", SemIR::TypeId);
-        return context_->emitter().Build(GetCurrentCppLocId(),
-                                         IncompleteTypeInCppUse, class_type_id);
-      })) {
+  if (!TryToCompleteType(*context_, class_type_id, GetCurrentCppLocId())) {
     return;
   }
   // A specific that failed to monomorphize was diagnosed while completing it.

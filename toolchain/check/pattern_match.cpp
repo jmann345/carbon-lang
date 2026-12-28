@@ -1028,9 +1028,9 @@ auto BuildMatchCaseUsefulnessKey(
         // A comparison of two bools has the recorded result on an independent
         // value. On borrowed storage even a known pattern value can involve
         // temporaries whose destructors mutate the scrutinee between tests.
-        bool stable = is_bool_position &&
-                      context.types().Is<SemIR::BoolType>(
-                          context.insts().Get(result_id).type_id());
+        bool stable =
+            is_bool_position && context.types().Is<SemIR::BoolType>(
+                                    context.insts().Get(result_id).type_id());
         if (stable && !match.has_scrutinee_copy) {
           stable = context.insts().Is<SemIR::BoolLiteral>(result_id) &&
                    region.block_ids.size() == 1;

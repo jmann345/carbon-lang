@@ -198,8 +198,8 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
 // design's discard rule), so field-subset and reordered patterns compare
 // slot-wise by matched value set — and the walk threads each position's
 // scrutinee type down through tuple and struct nodes to make that possible.
-// Sets `match.may_invalidate_coverage` if evaluation or comparison of an expression
-// pattern could change what a later test observes.
+// Sets `match.may_invalidate_coverage` if evaluation or comparison of an
+// expression pattern could change what a later test observes.
 auto BuildMatchCaseUsefulnessKey(
     Context& context, SemIR::InstId pattern_id,
     const std::optional<Context::MatchCaseContext::Alternative>& alternative,

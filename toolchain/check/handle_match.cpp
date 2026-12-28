@@ -929,8 +929,7 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
     auto& match_context = context.match_statement_stack().back();
     if (auto key = BuildMatchCaseUsefulnessKey(
             context, key_pattern_id, alternative,
-            context.insts().Get(scrutinee_id).type_id(),
-            match_context)) {
+            context.insts().Get(scrutinee_id).type_id(), match_context)) {
       CARBON_DIAGNOSTIC(MatchCaseNeverMatches, Error,
                         "`case` pattern never matches; every value it can "
                         "match is matched by a prior arm");

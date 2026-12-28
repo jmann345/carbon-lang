@@ -538,6 +538,17 @@ class Context {
     // unknowable, and exhaustiveness is not diagnosed on top of the arm's
     // own diagnostic.
     bool has_error_arm = false;
+    // The tests share a value independent of the original storage, so a
+    // failed guard cannot invalidate the results of earlier tests.
+    bool has_scrutinee_copy = false;
+    // A failed guard or expression pattern may change the scrutinee
+    // between tests, making static coverage insufficient for control flow.
+    bool may_invalidate_coverage = false;
+    // A real path reaches the end of at least one arm.
+    bool has_fallthrough_arm = false;
+    // Entry before binding the last case's pattern, if static coverage can
+    // justify entering it unconditionally.
+    SemIR::InstBlockId last_case_body_id = SemIR::InstBlockId::None;
   };
   auto match_statement_stack() -> llvm::SmallVector<MatchStatementContext>& {
     return match_statement_stack_;
@@ -588,6 +599,16 @@ class Context {
     SemIR::ConstantId query_facet_type_const_id;
     // The location of the impl being looked at for the stack entry.
     SemIR::InstId impl_loc = SemIR::InstId::None;
+    // The impl being looked at for the stack entry, which the termination rule
+    // compares.
+    SemIR::ImplId impl_id = SemIR::ImplId::None;
+    // The query that the impl at `impl_loc` is being looked at for. This can
+    // differ from the query of the entry when the entry's facet type is made
+    // of more than one interface, or has `where` constraints. The termination
+    // rule compares these queries.
+    SemIR::ConstantId impl_query_self_const_id = SemIR::ConstantId::None;
+    SemIR::SpecificInterface impl_query_interface =
+        SemIR::SpecificInterface::None;
     // TODO: If we make a proper stack class, we only need one `diagnosed_cycle`
     // field, which resets to false when the stack becomes empty.
     bool diagnosed_cycle = false;

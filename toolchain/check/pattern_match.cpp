@@ -797,7 +797,7 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
 auto BuildMatchCaseUsefulnessKey(
     Context& context, SemIR::InstId pattern_id,
     const std::optional<Context::MatchCaseContext::Alternative>& alternative,
-    SemIR::TypeId scrutinee_type_id)
+    SemIR::TypeId scrutinee_type_id, Context::MatchStatementContext& match)
     -> std::optional<Context::MatchStatementContext::UsefulnessKey> {
   using Node = Context::MatchStatementContext::UsefulnessKeyNode;
   Context::MatchStatementContext::UsefulnessKey key;
@@ -1002,14 +1002,17 @@ auto BuildMatchCaseUsefulnessKey(
       // values never collide. A bool constant leaf keys by its
       // `SemIR::BoolValue` as 0/1 (`TryGetCaseBoolConstant`, the shared
       // read the coverage recording uses too).
-      auto result_id =
-          context.expr_regions().Get(expr_pattern->expr_region_id).result_id;
+      const auto& region =
+          context.expr_regions().Get(expr_pattern->expr_region_id);
+      auto result_id = region.result_id;
       auto pattern_const_id = context.constant_values().Get(result_id);
       if (!pattern_const_id.is_concrete()) {
         return std::nullopt;
       }
       if (auto int_value = context.insts().TryGetAs<SemIR::IntValue>(
               context.constant_values().GetInstId(pattern_const_id))) {
+        // Comparing a constant against an arbitrary type can run user code.
+        match.may_invalidate_coverage = true;
         key.push_back(
             {.kind = Node::Kind::IntConst, .int_id = int_value->int_id});
         continue;
@@ -1022,6 +1025,22 @@ auto BuildMatchCaseUsefulnessKey(
             position.scrutinee_type_id.has_value() &&
             context.types().Is<SemIR::BoolType>(
                 context.types().GetUnqualifiedType(position.scrutinee_type_id));
+        // A comparison of two bools has the recorded result on an independent
+        // value. On borrowed storage even a known pattern value can involve
+        // temporaries whose destructors mutate the scrutinee between tests.
+        bool stable =
+            is_bool_position && context.types().Is<SemIR::BoolType>(
+                                    context.insts().Get(result_id).type_id());
+        if (stable && !match.has_scrutinee_copy) {
+          stable = context.insts().Is<SemIR::BoolLiteral>(result_id) &&
+                   region.block_ids.size() == 1;
+          if (stable) {
+            auto block = context.inst_blocks().Get(region.block_ids.front());
+            stable = block.empty() ||
+                     (block.size() == 1 && block.front() == result_id);
+          }
+        }
+        match.may_invalidate_coverage |= !stable;
         key.push_back({.kind = Node::Kind::BoolConst,
                        .index = bool_value->ToBool() ? 1 : 0,
                        .domain = is_bool_position ? 2 : 0});

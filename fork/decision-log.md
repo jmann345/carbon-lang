@@ -792,9 +792,11 @@ deliberations are archived in git history at commit `cb7821735`.
     (lines 408–453) destroyed 3, 2, 1 on early return and 3, 1, 2 on success.
     `error_handling/question_destroys_pending_diff.carbon` compared nested
     calls with C++ only on early return because the orders differed on success.
--   Ordinary code follows this rule first. Applying it to delayed actions,
-    alone or mixed with ordinary cleanups, is separate work with or without
-    a pack.
+-   The rule applies to ordinary cleanups and to the cleanups recorded
+    within one delayed action, including a pack expansion. Ordering across
+    actions and between actions and ordinary cleanups remains open. An
+    initializer supplied by another action can also interrupt the ordering
+    within a single action (`types/cleanup_from_another_action.carbon`).
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 
@@ -830,18 +832,18 @@ deliberations are archived in git history at commit `cb7821735`.
 
 ### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
 
--   Shipping default: a class, function, interface or named constraint that is
-    private to its library gets an ABI tag in C++, so Clang mangles
+-   Shipping default: a class, variable, function, interface or named constraint
+    that is private to its library gets an ABI tag in C++, so Clang mangles
     `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
     or function that uses it then has another symbol than one that uses the
-    private `C` of another library (`AddAbiTagIfPrivate` in
+    private `C` of another library (`AddPrivateAbiTag` in
     `toolchain/check/cpp/export.cpp`). A member of a class has the tag of the
     class. The fingerprint is the one in Carbon's own names of private entities.
+    An alias of a variable uses the pattern from the file that owns its storage.
 -   Rejected: internal linkage. Then each file that uses the entity has its own
     copy of the static members of a template.
 -   The Microsoft C++ ABI has no such tags, so the two still share symbols
-    there. A private variable has none either: a file that imports it doesn't
-    know its library, and would give it another name than the library does.
+    there.
 -   Prune when upstream mangles private entities in C++: adopt upstream's form.
 
 ### F-050: The size of a type is a multiple of its alignment (2026-12-23)
@@ -1308,3 +1310,50 @@ deliberations are archived in git history at commit `cb7821735`.
     struct, is still rejected with the semantics TODO, since the choice would
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
+
+### F-077: Impl lookup applies p002687's termination rule (2026-12-28)
+
+-   Decision: when impl lookup is about to consider an `impl` for a query, and
+    an earlier entry of the impl lookup stack considered the same `impl`
+    declaration for a query that the new one is strictly more complicated than,
+    the `impl` is not considered and the lookup is diagnosed
+    (docs/design/generics/details.md, "Termination rule";
+    proposals/p002687-termination-algorithm-for-impl-selection.md). Strictly
+    more complicated means that no key's count goes down and at least one goes
+    up. With the acyclic rule this ends every lookup. Before, `impl forall [A:
+    type where Optional(.Self) impls B] A as B` made the compiler recurse until
+    it crashed.
+-   The queries compared are the ones each `impl` was considered for, the self
+    type and one interface, not the facet types the stack entries were pushed
+    for. A `where` facet type's `impls` constraint is looked up inside its
+    entry, so its entry's facet type is not the design's query.
+-   Keys: each class, interface and named constraint by its declaration, `Int`,
+    struct, each struct field name, tuple, array, pointer, `const`, `partial`,
+    maybe-unformed, other concrete types and each symbolic type. An integer
+    value counts its absolute value under its type. The components of tuples
+    count under a key of their own, the design's variadic namespace; a pack
+    segment of unknown arity counts as one. Other non-type values are left out,
+    so queries that differ only in them are left to the acyclic rule.
+-   An `impl` is identified by its `ImplId`, so two declarations stay distinct
+    before either has a definition. The query's self is canonicalized first, so
+    a facet value and its type count the same.
+-   The diagnostic names both queries and, when it has one, the name of a base
+    type whose count grew. Like the cycle diagnostic, it is given once per stack
+    entry.
+-   Not covered: variadic class parameters, which the fork does not support yet
+    (variadics/fail_todo_va2.carbon), and the design's keys for choice options,
+    which are not counted yet.
+-   The first query of a monomorphization has no impl lookup stack entry, so
+    there the rule starts counting from the second query, one step late
+    (impl/lookup/termination.carbon split
+    todo_monomorphization_counts_one_query_late).
+-   Prune when upstream implements the termination rule: adopt its
+    implementation (W-332).
+
+### F-078: String literals in C++ calls and initializers (2026-12-28)
+
+Preserve calls won by a C++ view candidate. On a miss retry direct zero-free
+literals as arrays before Carbon fallbacks under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals).
+Replace this rule when upstream specifies how C++ receives Carbon string
+literals.

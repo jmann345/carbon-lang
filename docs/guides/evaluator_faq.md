@@ -31,7 +31,7 @@ its design choices, are answered in the [project FAQ](/docs/project/faq.md).
     -   [An imported package API is not found](#an-imported-package-api-is-not-found)
     -   [The compiler only outputs one of several files](#the-compiler-only-outputs-one-of-several-files)
     -   [C++ objects built with g++ fail to link](#c-objects-built-with-g-fail-to-link)
-    -   [A function ending in a match needs a return](#a-function-ending-in-a-match-needs-a-return)
+    -   [Missing return after an exhaustive match](#missing-return-after-an-exhaustive-match)
     -   [The compiler rejects a fork feature](#the-compiler-rejects-a-fork-feature)
     -   [Compiling a C++ import fails inside libc++](#compiling-a-c-import-fails-inside-libc)
     -   [The main file's package declaration is rejected](#the-main-files-package-declaration-is-rejected)
@@ -267,24 +267,45 @@ distinct. The build-systems guide's
 the C++ half with the toolchain's `clang++` for the same reason; linking
 objects built by a system `g++` is filed as W-131.
 
-### A function ending in a match needs a return
+### Missing return after an exhaustive match
 
 ```text
 error: missing `return` at end of function with declared return type
 ```
 
-This is a current toolchain limitation, not a language rule: the toolchain's
-check that a function returns on every path does not yet consult whether a
-`match` is exhaustive. So after a `match` with no `default` arm, even one that
-covers every alternative of a choice, a function whose arms all `return` still
-needs a `return`. Add a `default` arm, or a `return` after the `match`, or
-assign a variable in the arms and return it once, as
-[Choice types and match](tutorial.md#choice-types-and-match) does. The design
-treats code after an exhaustive `match` as unreachable
-([exhaustiveness](/docs/design/pattern_matching.md#refutability-overlap-usefulness-and-exhaustiveness)),
-and the error-handling design records the limitation
-([the `Core.Try` interface](/docs/design/error_handling.md#the-coretry-interface)).
-Measured on this fork's toolchain; the upstream nightly rejects `match` itself.
+This fork accepts a `match` with one unguarded case per choice alternative,
+binding any payloads and returning from every case. It needs no `default` or
+trailing `return`. A guard after an earlier case can still trigger this
+diagnostic. To reproduce it, run the following in an empty directory.
+
+```shell
+cat >p.carbon <<'EOF'
+choice Opt { Some(n: i32), None }
+
+fn F(o: Opt) -> i32 {
+  match (o) {
+    case .None => { return -1; }
+    case .Some(n: i32) if (n < 0) => { return 10; }
+    case .Some(n: i32) => { return n; }
+  }
+}
+
+fn Run() -> i32 { return F(Opt.Some(-2)); }
+EOF
+carbon compile --output=p.o p.carbon
+```
+
+The two unguarded cases
+[cover every value](/docs/design/pattern_matching.md#refutability-overlap-usefulness-and-exhaustiveness)
+even if the guard is false. In general, a guard can change the value being
+matched after an earlier case has ruled out one alternative. The checker keeps a
+path to the end of `F` even here, where `n < 0` only reads `n`. A payload
+pattern like `.Some(0)` can trigger the same diagnostic without a guard.
+
+For this example, combine the `.Some` cases into one unguarded case and put
+`if (n < 0) { return 10; }` before `return n;` in its body. You can also assign
+a variable in the arms and return it once, as
+[Choice types and match](tutorial.md#choice-types-and-match) does.
 
 ### The compiler rejects a fork feature
 

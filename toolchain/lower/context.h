@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_LOWER_CONTEXT_H_
 #define CARBON_TOOLCHAIN_LOWER_CONTEXT_H_
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -23,8 +24,8 @@
 #include "toolchain/sem_ir/inst_namer.h"
 
 namespace clang {
+class CallExpr;
 class CodeGenerator;
-class FunctionDecl;
 }  // namespace clang
 
 namespace Carbon::Lower {
@@ -142,8 +143,9 @@ class Context {
   auto cpp_code_generator() -> clang::CodeGenerator* {
     return cpp_code_generator_;
   }
-  auto EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
-                        clang::FunctionDecl* bridge) -> void;
+  auto RegisterPreparedCall(FileContext& file, SemIR::ThunkId id,
+                            llvm::GlobalValue* thunk, clang::CallExpr* call)
+      -> void;
   auto opt_level() -> Lower::OptimizationLevel { return opt_level_; }
   auto di_builder() -> llvm::DIBuilder& { return di_builder_; }
   auto di_compile_unit() -> llvm::DICompileUnit* { return di_compile_unit_; }
@@ -188,11 +190,19 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
+  struct PreparedArgument {
+    llvm::WeakTrackingVH marker;
+    uint64_t size;
+    uint64_t alignment;
+  };
   struct PreparedCall {
-    // A late definition can change a symbol's prototype. Follow the returned
-    // i32 if Clang replaces the call, and retain the prepared LLVM indices.
-    llvm::WeakTrackingVH call;
-    llvm::SmallVector<unsigned, 2> prepared_args;
+    // Follow replacements until Clang has emitted deferred definitions.
+    clang::CallExpr* expr;
+    llvm::WeakTrackingVH thunk;
+    llvm::WeakTrackingVH target;
+    llvm::SmallVector<PreparedArgument, 2> arguments;
+
+    auto Resolve() const -> bool;
   };
   llvm::SmallVector<PreparedCall, 0> prepared_calls_;
 

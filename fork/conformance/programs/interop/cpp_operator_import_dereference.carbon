@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — synthesizing Carbon overloads for imported C++ types
-// KNOWN-FAIL: COMPILE-FAIL the unary `*` and `->` of a C++ class are not imported
 // EXPECT-EXIT: 42
 //
 // `*` and `->` reach the object of a C++ smart pointer: a C++ operator overload

@@ -92,15 +92,15 @@ inline int CallWithLong() { return Carbon::F(7L); }
 // CHECK:STDOUT:   %CallWithLongLong__carbon_thunk.type: type = fn_type @CallWithLongLong__carbon_thunk [concrete]
 // CHECK:STDOUT:   %CallWithLongLong__carbon_thunk: %CallWithLongLong__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddWith.type.5d6: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.5fc: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.f48(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.304: %Int.as.AddWith.impl.Op.type.5fc = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddWith.impl_witness.adc: <witness> = impl_witness imports.%AddWith.impl_witness_table.828, @Int.as.AddWith.impl.f48(%int_32) [concrete]
-// CHECK:STDOUT:   %AddWith.facet.a6c: %AddWith.type.5d6 = facet_value %i32, (%AddWith.impl_witness.adc) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.744: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.a6c) [concrete]
-// CHECK:STDOUT:   %.eb4: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.744, %AddWith.facet.a6c [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.7e5: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.f48(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.c95: %Int.as.AddWith.impl.Op.type.7e5 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.57a: <specific function> = specific_function %Int.as.AddWith.impl.Op.c95, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.bd5: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.05a(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.339: %Int.as.AddWith.impl.Op.type.bd5 = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.impl_witness.abf: <witness> = impl_witness imports.%AddWith.impl_witness_table.f9e, @Int.as.AddWith.impl.05a(%int_32) [concrete]
+// CHECK:STDOUT:   %AddWith.facet.c42: %AddWith.type.5d6 = facet_value %i32, (%AddWith.impl_witness.abf) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.471: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32, %AddWith.facet.c42) [concrete]
+// CHECK:STDOUT:   %.1f1: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.471, %AddWith.facet.c42 [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.85f: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.05a(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.e4c: %Int.as.AddWith.impl.Op.type.85f = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.453: <specific function> = specific_function %Int.as.AddWith.impl.Op.e4c, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -121,9 +121,9 @@ inline int CallWithLong() { return Carbon::F(7L); }
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.dcfa65.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.ca2: @Int.as.AddWith.impl.f48.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.5fc) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.f48.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.304)]
-// CHECK:STDOUT:   %AddWith.impl_witness_table.828 = impl_witness_table (%Core.import_ref.dcfa65.1, %Core.import_ref.ca2), @Int.as.AddWith.impl.f48 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.770450.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.622: @Int.as.AddWith.impl.05a.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.bd5) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.05a.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.339)]
+// CHECK:STDOUT:   %AddWith.impl_witness_table.f9e = impl_witness_table (%Core.import_ref.770450.1, %Core.import_ref.622), @Int.as.AddWith.impl.05a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -146,9 +146,9 @@ inline int CallWithLong() { return Carbon::F(7L); }
 // CHECK:STDOUT:   %Cpp.ref.loc20_48: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %CallWithLongLong.ref: %CallWithLongLong.cpp_overload_set.type = name_ref CallWithLongLong, imports.%CallWithLongLong.cpp_overload_set.value [concrete = constants.%CallWithLongLong.cpp_overload_set.value]
 // CHECK:STDOUT:   %CallWithLongLong__carbon_thunk.call: init %i32 = call imports.%CallWithLongLong__carbon_thunk.decl()
-// CHECK:STDOUT:   %impl.elem1: %.eb4 = impl_witness_access constants.%AddWith.impl_witness.adc, element1 [concrete = constants.%Int.as.AddWith.impl.Op.c95]
+// CHECK:STDOUT:   %impl.elem1: %.1f1 = impl_witness_access constants.%AddWith.impl_witness.abf, element1 [concrete = constants.%Int.as.AddWith.impl.Op.e4c]
 // CHECK:STDOUT:   %bound_method.loc20_46.1: <bound method> = bound_method %CallWithInt64__carbon_thunk.call, %impl.elem1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.57a]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Int.as.AddWith.impl.Op.1(constants.%int_32) [concrete = constants.%Int.as.AddWith.impl.Op.specific_fn.453]
 // CHECK:STDOUT:   %bound_method.loc20_46.2: <bound method> = bound_method %CallWithInt64__carbon_thunk.call, %specific_fn
 // CHECK:STDOUT:   %.loc20_44.1: %i32 = value_of_initializer %CallWithInt64__carbon_thunk.call
 // CHECK:STDOUT:   %.loc20_44.2: %i32 = converted %CallWithInt64__carbon_thunk.call, %.loc20_44.1

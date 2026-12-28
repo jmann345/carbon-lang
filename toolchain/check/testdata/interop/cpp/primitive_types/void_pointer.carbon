@@ -149,16 +149,16 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.712: type = pattern_type %ptr.00a [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.712 = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.15e: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.bb4: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.407: %ptr.as.ImplicitAs.impl.Convert.type.bb4 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.6c7: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.945, @ptr.as.ImplicitAs.impl.dd1(%S) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.c2b: %ImplicitAs.type.15e = facet_value %ptr.037, (%ImplicitAs.impl_witness.6c7) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.767: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%ptr.00a, %ImplicitAs.facet.c2b) [concrete]
-// CHECK:STDOUT:   %.8e5: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.767, %ImplicitAs.facet.c2b [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.042: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%S) [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.77a: %ptr.as.ImplicitAs.impl.Convert.type.042 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.specific_fn.700: <specific function> = specific_function %ptr.as.ImplicitAs.impl.Convert.77a, @ptr.as.ImplicitAs.impl.Convert.2(%S) [concrete]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.a63: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.b33: %ptr.as.ImplicitAs.impl.Convert.type.a63 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.cd3: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.278, @ptr.as.ImplicitAs.impl.956(%S) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.025: %ImplicitAs.type.15e = facet_value %ptr.037, (%ImplicitAs.impl_witness.cd3) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.035: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%ptr.00a, %ImplicitAs.facet.025) [concrete]
+// CHECK:STDOUT:   %.1df: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.035, %ImplicitAs.facet.025 [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.39c: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%S) [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.8df: %ptr.as.ImplicitAs.impl.Convert.type.39c = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.specific_fn.4d8: <specific function> = specific_function %ptr.as.ImplicitAs.impl.Convert.8df, @ptr.as.ImplicitAs.impl.Convert.2(%S) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -168,16 +168,16 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
-// CHECK:STDOUT:   %Core.import_ref.0b8: @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.bb4) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.407)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.945 = impl_witness_table (%Core.import_ref.0b8), @ptr.as.ImplicitAs.impl.dd1 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.fbc: @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.a63) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.b33)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.278 = impl_witness_table (%Core.import_ref.fbc), @ptr.as.ImplicitAs.impl.956 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.037) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %input.ref: %ptr.037 = name_ref input, %input
-// CHECK:STDOUT:   %impl.elem0: %.8e5 = impl_witness_access constants.%ImplicitAs.impl_witness.6c7, element0 [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.77a]
+// CHECK:STDOUT:   %impl.elem0: %.1df = impl_witness_access constants.%ImplicitAs.impl_witness.cd3, element0 [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.8df]
 // CHECK:STDOUT:   %bound_method.loc10_29.1: <bound method> = bound_method %input.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.ImplicitAs.impl.Convert.2(constants.%S) [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.specific_fn.700]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.ImplicitAs.impl.Convert.2(constants.%S) [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.specific_fn.4d8]
 // CHECK:STDOUT:   %bound_method.loc10_29.2: <bound method> = bound_method %input.ref, %specific_fn
 // CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.call: init %ptr.00a = call %bound_method.loc10_29.2(%input.ref)
 // CHECK:STDOUT:   %.loc10_29.1: %ptr.00a = value_of_initializer %ptr.as.ImplicitAs.impl.Convert.call
@@ -205,16 +205,16 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.712: type = pattern_type %ptr.00a [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.712 = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.15e: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.bb4: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.407: %ptr.as.ImplicitAs.impl.Convert.type.bb4 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.eeb: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.945, @ptr.as.ImplicitAs.impl.dd1(%C) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.ac5: %ImplicitAs.type.15e = facet_value %ptr.6b6, (%ImplicitAs.impl_witness.eeb) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.8e2: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%ptr.00a, %ImplicitAs.facet.ac5) [concrete]
-// CHECK:STDOUT:   %.cd9: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.8e2, %ImplicitAs.facet.ac5 [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.af2: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%C) [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.546: %ptr.as.ImplicitAs.impl.Convert.type.af2 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.specific_fn.0e7: <specific function> = specific_function %ptr.as.ImplicitAs.impl.Convert.546, @ptr.as.ImplicitAs.impl.Convert.2(%C) [concrete]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.a63: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.b33: %ptr.as.ImplicitAs.impl.Convert.type.a63 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.1bc: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.278, @ptr.as.ImplicitAs.impl.956(%C) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.979: %ImplicitAs.type.15e = facet_value %ptr.6b6, (%ImplicitAs.impl_witness.1bc) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.98e: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%ptr.00a, %ImplicitAs.facet.979) [concrete]
+// CHECK:STDOUT:   %.178e: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.98e, %ImplicitAs.facet.979 [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.a2e: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%C) [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.cda: %ptr.as.ImplicitAs.impl.Convert.type.a2e = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.specific_fn.edf: <specific function> = specific_function %ptr.as.ImplicitAs.impl.Convert.cda, @ptr.as.ImplicitAs.impl.Convert.2(%C) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -222,16 +222,16 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:     .void = constants.%Cpp.void
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.0b8: @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.bb4) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.407)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.945 = impl_witness_table (%Core.import_ref.0b8), @ptr.as.ImplicitAs.impl.dd1 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.fbc: @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.a63) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.b33)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.278 = impl_witness_table (%Core.import_ref.fbc), @ptr.as.ImplicitAs.impl.956 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.6b6) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %input.ref: %ptr.6b6 = name_ref input, %input
-// CHECK:STDOUT:   %impl.elem0: %.cd9 = impl_witness_access constants.%ImplicitAs.impl_witness.eeb, element0 [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.546]
+// CHECK:STDOUT:   %impl.elem0: %.178e = impl_witness_access constants.%ImplicitAs.impl_witness.1bc, element0 [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.cda]
 // CHECK:STDOUT:   %bound_method.loc10_29.1: <bound method> = bound_method %input.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.ImplicitAs.impl.Convert.2(constants.%C) [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.specific_fn.0e7]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.ImplicitAs.impl.Convert.2(constants.%C) [concrete = constants.%ptr.as.ImplicitAs.impl.Convert.specific_fn.edf]
 // CHECK:STDOUT:   %bound_method.loc10_29.2: <bound method> = bound_method %input.ref, %specific_fn
 // CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.call: init %ptr.00a = call %bound_method.loc10_29.2(%input.ref)
 // CHECK:STDOUT:   %.loc10_29.1: %ptr.00a = value_of_initializer %ptr.as.ImplicitAs.impl.Convert.call
@@ -259,24 +259,24 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.712: type = pattern_type %ptr.00a [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.712 = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %As.type.8a5: type = facet_type <@As, @As(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %U.67d: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.type.ac707f.2: type = facet_type <@ImplicitAs, @ImplicitAs(%U.67d)> [symbolic]
-// CHECK:STDOUT:   %T.ccc: %ImplicitAs.type.ac707f.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.969: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.67d, %T.ccc) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.357: %T.as_type.as.As.impl.Convert.type.969 = struct_value () [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %U.d9f: type = symbolic_binding U, 0 [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.type.39eb5b.2: type = facet_type <@ImplicitAs, @ImplicitAs(%U.d9f)> [symbolic]
+// CHECK:STDOUT:   %T.b47: %ImplicitAs.type.39eb5b.2 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.df6: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.d9f, %T.b47) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.8cc: %T.as_type.as.As.impl.Convert.type.df6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.15e: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.bb4: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.407: %ptr.as.ImplicitAs.impl.Convert.type.bb4 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.6c7: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.945, @ptr.as.ImplicitAs.impl.dd1(%S) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.c2b: %ImplicitAs.type.15e = facet_value %ptr.037, (%ImplicitAs.impl_witness.6c7) [concrete]
-// CHECK:STDOUT:   %As.impl_witness.165: <witness> = impl_witness imports.%As.impl_witness_table.78e, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.c2b) [concrete]
-// CHECK:STDOUT:   %As.facet: %As.type.8a5 = facet_value %ptr.037, (%As.impl_witness.165) [concrete]
-// CHECK:STDOUT:   %As.WithSelf.Convert.type.bef: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%ptr.00a, %As.facet) [concrete]
-// CHECK:STDOUT:   %.d83: type = fn_type_with_self_type %As.WithSelf.Convert.type.bef, %As.facet [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.12d: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.c2b) [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.96b: %T.as_type.as.As.impl.Convert.type.12d = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.96b, @T.as_type.as.As.impl.Convert(%ptr.00a, %ImplicitAs.facet.c2b) [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.a63: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.b33: %ptr.as.ImplicitAs.impl.Convert.type.a63 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.cd3: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.278, @ptr.as.ImplicitAs.impl.956(%S) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.025: %ImplicitAs.type.15e = facet_value %ptr.037, (%ImplicitAs.impl_witness.cd3) [concrete]
+// CHECK:STDOUT:   %As.impl_witness.6c3: <witness> = impl_witness imports.%As.impl_witness_table.c70, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.025) [concrete]
+// CHECK:STDOUT:   %As.facet: %As.type.8a5 = facet_value %ptr.037, (%As.impl_witness.6c3) [concrete]
+// CHECK:STDOUT:   %As.WithSelf.Convert.type.832: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%ptr.00a, %As.facet) [concrete]
+// CHECK:STDOUT:   %.e25: type = fn_type_with_self_type %As.WithSelf.Convert.type.832, %As.facet [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.4bd: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.025) [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.006: %T.as_type.as.As.impl.Convert.type.4bd = struct_value () [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.006, @T.as_type.as.As.impl.Convert(%ptr.00a, %ImplicitAs.facet.025) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -286,10 +286,10 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
-// CHECK:STDOUT:   %Core.import_ref.b88: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.969) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.357)]
-// CHECK:STDOUT:   %As.impl_witness_table.78e = impl_witness_table (%Core.import_ref.b88), @T.as_type.as.As.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.0b8: @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.bb4) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.407)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.945 = impl_witness_table (%Core.import_ref.0b8), @ptr.as.ImplicitAs.impl.dd1 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.523: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.df6) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.8cc)]
+// CHECK:STDOUT:   %As.impl_witness_table.c70 = impl_witness_table (%Core.import_ref.523), @T.as_type.as.As.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.fbc: @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.a63) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.b33)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.278 = impl_witness_table (%Core.import_ref.fbc), @ptr.as.ImplicitAs.impl.956 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.037) {
@@ -298,9 +298,9 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %Cpp.ref.loc10_38: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %void.ref.loc10_41: type = name_ref void, constants.%Cpp.void [concrete = constants.%Cpp.void]
 // CHECK:STDOUT:   %ptr.loc10_46: type = ptr_type %void.ref.loc10_41 [concrete = constants.%ptr.00a]
-// CHECK:STDOUT:   %impl.elem0: %.d83 = impl_witness_access constants.%As.impl_witness.165, element0 [concrete = constants.%T.as_type.as.As.impl.Convert.96b]
+// CHECK:STDOUT:   %impl.elem0: %.e25 = impl_witness_access constants.%As.impl_witness.6c3, element0 [concrete = constants.%T.as_type.as.As.impl.Convert.006]
 // CHECK:STDOUT:   %bound_method.loc10_35.1: <bound method> = bound_method %input.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.As.impl.Convert(constants.%ptr.00a, constants.%ImplicitAs.facet.c2b) [concrete = constants.%T.as_type.as.As.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.As.impl.Convert(constants.%ptr.00a, constants.%ImplicitAs.facet.025) [concrete = constants.%T.as_type.as.As.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_35.2: <bound method> = bound_method %input.ref, %specific_fn
 // CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.call: init %ptr.00a = call %bound_method.loc10_35.2(%input.ref)
 // CHECK:STDOUT:   %.loc10_35.1: %ptr.00a = value_of_initializer %T.as_type.as.As.impl.Convert.call
@@ -328,24 +328,24 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.712: type = pattern_type %ptr.00a [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.712 = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %As.type.8a5: type = facet_type <@As, @As(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %U.67d: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.type.ac707f.2: type = facet_type <@ImplicitAs, @ImplicitAs(%U.67d)> [symbolic]
-// CHECK:STDOUT:   %T.ccc: %ImplicitAs.type.ac707f.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.969: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.67d, %T.ccc) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.357: %T.as_type.as.As.impl.Convert.type.969 = struct_value () [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %U.d9f: type = symbolic_binding U, 0 [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.type.39eb5b.2: type = facet_type <@ImplicitAs, @ImplicitAs(%U.d9f)> [symbolic]
+// CHECK:STDOUT:   %T.b47: %ImplicitAs.type.39eb5b.2 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.df6: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%U.d9f, %T.b47) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.8cc: %T.as_type.as.As.impl.Convert.type.df6 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.15e: type = facet_type <@ImplicitAs, @ImplicitAs(%ptr.00a)> [concrete]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.bb4: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.dd1(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.407: %ptr.as.ImplicitAs.impl.Convert.type.bb4 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.eeb: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.945, @ptr.as.ImplicitAs.impl.dd1(%C) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet.ac5: %ImplicitAs.type.15e = facet_value %ptr.6b6, (%ImplicitAs.impl_witness.eeb) [concrete]
-// CHECK:STDOUT:   %As.impl_witness.2fd: <witness> = impl_witness imports.%As.impl_witness_table.78e, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.ac5) [concrete]
-// CHECK:STDOUT:   %As.facet: %As.type.8a5 = facet_value %ptr.6b6, (%As.impl_witness.2fd) [concrete]
-// CHECK:STDOUT:   %As.WithSelf.Convert.type.96f: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%ptr.00a, %As.facet) [concrete]
-// CHECK:STDOUT:   %.8c3: type = fn_type_with_self_type %As.WithSelf.Convert.type.96f, %As.facet [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.bae: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.ac5) [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.1d3: %T.as_type.as.As.impl.Convert.type.bae = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.1d3, @T.as_type.as.As.impl.Convert(%ptr.00a, %ImplicitAs.facet.ac5) [concrete]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.type.a63: type = fn_type @ptr.as.ImplicitAs.impl.Convert.2, @ptr.as.ImplicitAs.impl.956(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %ptr.as.ImplicitAs.impl.Convert.b33: %ptr.as.ImplicitAs.impl.Convert.type.a63 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.1bc: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.278, @ptr.as.ImplicitAs.impl.956(%C) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.979: %ImplicitAs.type.15e = facet_value %ptr.6b6, (%ImplicitAs.impl_witness.1bc) [concrete]
+// CHECK:STDOUT:   %As.impl_witness.eda: <witness> = impl_witness imports.%As.impl_witness_table.c70, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.979) [concrete]
+// CHECK:STDOUT:   %As.facet: %As.type.8a5 = facet_value %ptr.6b6, (%As.impl_witness.eda) [concrete]
+// CHECK:STDOUT:   %As.WithSelf.Convert.type.149: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%ptr.00a, %As.facet) [concrete]
+// CHECK:STDOUT:   %.b99: type = fn_type_with_self_type %As.WithSelf.Convert.type.149, %As.facet [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.type.21d: type = fn_type @T.as_type.as.As.impl.Convert, @T.as_type.as.As.impl(%ptr.00a, %ImplicitAs.facet.979) [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.918: %T.as_type.as.As.impl.Convert.type.21d = struct_value () [concrete]
+// CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.specific_fn: <specific function> = specific_function %T.as_type.as.As.impl.Convert.918, @T.as_type.as.As.impl.Convert(%ptr.00a, %ImplicitAs.facet.979) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -353,10 +353,10 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:     .void = constants.%Cpp.void
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.b88: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.969) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.357)]
-// CHECK:STDOUT:   %As.impl_witness_table.78e = impl_witness_table (%Core.import_ref.b88), @T.as_type.as.As.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.0b8: @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.bb4) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.dd1.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.407)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.945 = impl_witness_table (%Core.import_ref.0b8), @ptr.as.ImplicitAs.impl.dd1 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.523: @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert.type (%T.as_type.as.As.impl.Convert.type.df6) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.As.impl.%T.as_type.as.As.impl.Convert (constants.%T.as_type.as.As.impl.Convert.8cc)]
+// CHECK:STDOUT:   %As.impl_witness_table.c70 = impl_witness_table (%Core.import_ref.523), @T.as_type.as.As.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.fbc: @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert.type (%ptr.as.ImplicitAs.impl.Convert.type.a63) = import_ref Core//prelude/types/cpp/void, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.ImplicitAs.impl.956.%ptr.as.ImplicitAs.impl.Convert (constants.%ptr.as.ImplicitAs.impl.Convert.b33)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.278 = impl_witness_table (%Core.import_ref.fbc), @ptr.as.ImplicitAs.impl.956 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.6b6) {
@@ -365,9 +365,9 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %Cpp.ref.loc10_38: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %void.ref.loc10_41: type = name_ref void, constants.%Cpp.void [concrete = constants.%Cpp.void]
 // CHECK:STDOUT:   %ptr.loc10_46: type = ptr_type %void.ref.loc10_41 [concrete = constants.%ptr.00a]
-// CHECK:STDOUT:   %impl.elem0: %.8c3 = impl_witness_access constants.%As.impl_witness.2fd, element0 [concrete = constants.%T.as_type.as.As.impl.Convert.1d3]
+// CHECK:STDOUT:   %impl.elem0: %.b99 = impl_witness_access constants.%As.impl_witness.eda, element0 [concrete = constants.%T.as_type.as.As.impl.Convert.918]
 // CHECK:STDOUT:   %bound_method.loc10_35.1: <bound method> = bound_method %input.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.As.impl.Convert(constants.%ptr.00a, constants.%ImplicitAs.facet.ac5) [concrete = constants.%T.as_type.as.As.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.As.impl.Convert(constants.%ptr.00a, constants.%ImplicitAs.facet.979) [concrete = constants.%T.as_type.as.As.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_35.2: <bound method> = bound_method %input.ref, %specific_fn
 // CHECK:STDOUT:   %T.as_type.as.As.impl.Convert.call: init %ptr.00a = call %bound_method.loc10_35.2(%input.ref)
 // CHECK:STDOUT:   %.loc10_35.1: %ptr.00a = value_of_initializer %T.as_type.as.As.impl.Convert.call
@@ -464,17 +464,17 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.de6: type = pattern_type %ptr.037 [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.de6 = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %UnsafeAs.type.6e6: type = facet_type <@UnsafeAs, @UnsafeAs(%ptr.037)> [concrete]
-// CHECK:STDOUT:   %U.091: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.898: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%T.67d, %U.091) [symbolic]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.2cd: %ptr.as.UnsafeAs.impl.Convert.type.898 = struct_value () [symbolic]
-// CHECK:STDOUT:   %UnsafeAs.impl_witness.424: <witness> = impl_witness imports.%UnsafeAs.impl_witness_table.bed, @ptr.as.UnsafeAs.impl(%Cpp.void, %S) [concrete]
-// CHECK:STDOUT:   %UnsafeAs.facet: %UnsafeAs.type.6e6 = facet_value %ptr.00a, (%UnsafeAs.impl_witness.424) [concrete]
-// CHECK:STDOUT:   %UnsafeAs.WithSelf.Convert.type.bb8: type = fn_type @UnsafeAs.WithSelf.Convert, @UnsafeAs.WithSelf(%ptr.037, %UnsafeAs.facet) [concrete]
-// CHECK:STDOUT:   %.4c4: type = fn_type_with_self_type %UnsafeAs.WithSelf.Convert.type.bb8, %UnsafeAs.facet [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.f30: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%Cpp.void, %S) [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.8d5: %ptr.as.UnsafeAs.impl.Convert.type.f30 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.specific_fn: <specific function> = specific_function %ptr.as.UnsafeAs.impl.Convert.8d5, @ptr.as.UnsafeAs.impl.Convert(%Cpp.void, %S) [concrete]
+// CHECK:STDOUT:   %U.b88: type = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.779: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%T.d9f, %U.b88) [symbolic]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.2a1: %ptr.as.UnsafeAs.impl.Convert.type.779 = struct_value () [symbolic]
+// CHECK:STDOUT:   %UnsafeAs.impl_witness.a26: <witness> = impl_witness imports.%UnsafeAs.impl_witness_table.778, @ptr.as.UnsafeAs.impl(%Cpp.void, %S) [concrete]
+// CHECK:STDOUT:   %UnsafeAs.facet: %UnsafeAs.type.6e6 = facet_value %ptr.00a, (%UnsafeAs.impl_witness.a26) [concrete]
+// CHECK:STDOUT:   %UnsafeAs.WithSelf.Convert.type.1c0: type = fn_type @UnsafeAs.WithSelf.Convert, @UnsafeAs.WithSelf(%ptr.037, %UnsafeAs.facet) [concrete]
+// CHECK:STDOUT:   %.88a: type = fn_type_with_self_type %UnsafeAs.WithSelf.Convert.type.1c0, %UnsafeAs.facet [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.627: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%Cpp.void, %S) [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.93b: %ptr.as.UnsafeAs.impl.Convert.type.627 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.specific_fn: <specific function> = specific_function %ptr.as.UnsafeAs.impl.Convert.93b, @ptr.as.UnsafeAs.impl.Convert(%Cpp.void, %S) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -484,8 +484,8 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
-// CHECK:STDOUT:   %Core.import_ref.724: @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert.type (%ptr.as.UnsafeAs.impl.Convert.type.898) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert (constants.%ptr.as.UnsafeAs.impl.Convert.2cd)]
-// CHECK:STDOUT:   %UnsafeAs.impl_witness_table.bed = impl_witness_table (%Core.import_ref.724), @ptr.as.UnsafeAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.06b: @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert.type (%ptr.as.UnsafeAs.impl.Convert.type.779) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert (constants.%ptr.as.UnsafeAs.impl.Convert.2a1)]
+// CHECK:STDOUT:   %UnsafeAs.impl_witness_table.778 = impl_witness_table (%Core.import_ref.06b), @ptr.as.UnsafeAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.00a) {
@@ -494,7 +494,7 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %Cpp.ref.loc10_42: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc10_45: type = name_ref S, imports.%S.decl [concrete = constants.%S]
 // CHECK:STDOUT:   %ptr.loc10_47: type = ptr_type %S.ref.loc10_45 [concrete = constants.%ptr.037]
-// CHECK:STDOUT:   %impl.elem0: %.4c4 = impl_witness_access constants.%UnsafeAs.impl_witness.424, element0 [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.8d5]
+// CHECK:STDOUT:   %impl.elem0: %.88a = impl_witness_access constants.%UnsafeAs.impl_witness.a26, element0 [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.93b]
 // CHECK:STDOUT:   %bound_method.loc10_39.1: <bound method> = bound_method %input.ref, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.UnsafeAs.impl.Convert(constants.%Cpp.void, constants.%S) [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_39.2: <bound method> = bound_method %input.ref, %specific_fn
@@ -524,22 +524,22 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %pattern_type.fcb: type = pattern_type %ptr.6b6 [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.fcb = value_binding_pattern p [concrete]
 // CHECK:STDOUT:   %UnsafeAs.type.49a: type = facet_type <@UnsafeAs, @UnsafeAs(%ptr.6b6)> [concrete]
-// CHECK:STDOUT:   %U.091: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.898: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%T.67d, %U.091) [symbolic]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.2cd: %ptr.as.UnsafeAs.impl.Convert.type.898 = struct_value () [symbolic]
-// CHECK:STDOUT:   %UnsafeAs.impl_witness.c63: <witness> = impl_witness imports.%UnsafeAs.impl_witness_table.bed, @ptr.as.UnsafeAs.impl(%Cpp.void, %C) [concrete]
-// CHECK:STDOUT:   %UnsafeAs.facet: %UnsafeAs.type.49a = facet_value %ptr.00a, (%UnsafeAs.impl_witness.c63) [concrete]
-// CHECK:STDOUT:   %UnsafeAs.WithSelf.Convert.type.712: type = fn_type @UnsafeAs.WithSelf.Convert, @UnsafeAs.WithSelf(%ptr.6b6, %UnsafeAs.facet) [concrete]
-// CHECK:STDOUT:   %.06b: type = fn_type_with_self_type %UnsafeAs.WithSelf.Convert.type.712, %UnsafeAs.facet [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.371: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%Cpp.void, %C) [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.dde: %ptr.as.UnsafeAs.impl.Convert.type.371 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.specific_fn: <specific function> = specific_function %ptr.as.UnsafeAs.impl.Convert.dde, @ptr.as.UnsafeAs.impl.Convert(%Cpp.void, %C) [concrete]
+// CHECK:STDOUT:   %U.b88: type = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.779: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%T.d9f, %U.b88) [symbolic]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.2a1: %ptr.as.UnsafeAs.impl.Convert.type.779 = struct_value () [symbolic]
+// CHECK:STDOUT:   %UnsafeAs.impl_witness.273: <witness> = impl_witness imports.%UnsafeAs.impl_witness_table.778, @ptr.as.UnsafeAs.impl(%Cpp.void, %C) [concrete]
+// CHECK:STDOUT:   %UnsafeAs.facet: %UnsafeAs.type.49a = facet_value %ptr.00a, (%UnsafeAs.impl_witness.273) [concrete]
+// CHECK:STDOUT:   %UnsafeAs.WithSelf.Convert.type.91a: type = fn_type @UnsafeAs.WithSelf.Convert, @UnsafeAs.WithSelf(%ptr.6b6, %UnsafeAs.facet) [concrete]
+// CHECK:STDOUT:   %.2fb: type = fn_type_with_self_type %UnsafeAs.WithSelf.Convert.type.91a, %UnsafeAs.facet [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.type.cea: type = fn_type @ptr.as.UnsafeAs.impl.Convert, @ptr.as.UnsafeAs.impl(%Cpp.void, %C) [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.5d2: %ptr.as.UnsafeAs.impl.Convert.type.cea = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.UnsafeAs.impl.Convert.specific_fn: <specific function> = specific_function %ptr.as.UnsafeAs.impl.Convert.5d2, @ptr.as.UnsafeAs.impl.Convert(%Cpp.void, %C) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.724: @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert.type (%ptr.as.UnsafeAs.impl.Convert.type.898) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert (constants.%ptr.as.UnsafeAs.impl.Convert.2cd)]
-// CHECK:STDOUT:   %UnsafeAs.impl_witness_table.bed = impl_witness_table (%Core.import_ref.724), @ptr.as.UnsafeAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.06b: @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert.type (%ptr.as.UnsafeAs.impl.Convert.type.779) = import_ref Core//prelude/operators/as, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.UnsafeAs.impl.%ptr.as.UnsafeAs.impl.Convert (constants.%ptr.as.UnsafeAs.impl.Convert.2a1)]
+// CHECK:STDOUT:   %UnsafeAs.impl_witness_table.778 = impl_witness_table (%Core.import_ref.06b), @ptr.as.UnsafeAs.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%input.param: %ptr.00a) {
@@ -547,7 +547,7 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT:   %input.ref: %ptr.00a = name_ref input, %input
 // CHECK:STDOUT:   %C.ref.loc10_38: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %ptr.loc10_39: type = ptr_type %C.ref.loc10_38 [concrete = constants.%ptr.6b6]
-// CHECK:STDOUT:   %impl.elem0: %.06b = impl_witness_access constants.%UnsafeAs.impl_witness.c63, element0 [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.dde]
+// CHECK:STDOUT:   %impl.elem0: %.2fb = impl_witness_access constants.%UnsafeAs.impl_witness.273, element0 [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.5d2]
 // CHECK:STDOUT:   %bound_method.loc10_35.1: <bound method> = bound_method %input.ref, %impl.elem0
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @ptr.as.UnsafeAs.impl.Convert(constants.%Cpp.void, constants.%C) [concrete = constants.%ptr.as.UnsafeAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_35.2: <bound method> = bound_method %input.ref, %specific_fn

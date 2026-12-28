@@ -470,65 +470,65 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %Other: type = symbolic_binding Other, 0 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.type.c69bbe.1: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.ef2365.1: %OrderedWith.type.c69bbe.1 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.assoc_type.06a530.1: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc3.a0f225.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.65f09a.1: %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc2.7f12d3.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element2, imports.%Core.Greater [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.df2914.1: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.f25013.1: %OrderedWith.WithSelf.Greater.type.df2914.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc1.70a3c8.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.628b65.1: %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc0.1bea51.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element0, imports.%Core.Less [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.0ed761.1: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.7f42fc.1: %OrderedWith.WithSelf.Less.type.0ed761.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %OrderedWith.type.c69bbe.2: type = facet_type <@OrderedWith.1, @OrderedWith.1(%U)> [symbolic]
-// CHECK:STDOUT:   %pattern_type.e2d: type = pattern_type %OrderedWith.type.c69bbe.2 [symbolic]
-// CHECK:STDOUT:   %T.patt.a82: %pattern_type.e2d = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T.ef2: %OrderedWith.type.c69bbe.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ef2 [symbolic]
-// CHECK:STDOUT:   %pattern_type.38cb7b.2: type = pattern_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %x.param_patt.a1d: %pattern_type.38cb7b.2 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.77d: %pattern_type.38cb7b.2 = wrapper_binding_pattern x, %x.param_patt.a1d [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.2: type = pattern_type %U [symbolic]
-// CHECK:STDOUT:   %y.param_patt.be3: %pattern_type.51d1c4.2 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %y.patt.678: %pattern_type.51d1c4.2 = wrapper_binding_pattern y, %y.param_patt.be3 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.assoc_type.06a530.2: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %assoc0.1bea51.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element0, imports.%Core.Less [symbolic]
-// CHECK:STDOUT:   %assoc1.70a3c8.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
-// CHECK:STDOUT:   %assoc2.7f12d3.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element2, imports.%Core.Greater [symbolic]
-// CHECK:STDOUT:   %assoc3.a0f225.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
-// CHECK:STDOUT:   %require_complete.7d8: <witness> = require_complete_type %OrderedWith.type.c69bbe.2 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness.b8a: <witness> = lookup_impl_witness %T.ef2, @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.0ed761.3: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.df2914.3: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.d6f: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.0ed761.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.1d6: %.d6f = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.d25: <specific function> = specific_impl_function %impl.elem0.1d6, @OrderedWith.WithSelf.Less(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.f1c: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1: %.f1c = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.db1: <specific function> = specific_impl_function %impl.elem1, @OrderedWith.WithSelf.LessOrEquivalent(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.6c6: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.df2914.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem2: %.6c6 = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element2 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.e18: <specific function> = specific_impl_function %impl.elem2, @OrderedWith.WithSelf.Greater(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.233: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem3: %.233 = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element3 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.92f: <specific function> = specific_impl_function %impl.elem3, @OrderedWith.WithSelf.GreaterOrEquivalent(%U, %T.ef2) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.type.e4079b.1: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.ead3e4.1: %OrderedWith.type.e4079b.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %OrderedWith.assoc_type.c15305.1: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc3.c39576.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.c27204.1: %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc2.840ec1.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element2, imports.%Core.Greater [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.20c5fb.1: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.4397e4.1: %OrderedWith.WithSelf.Greater.type.20c5fb.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.cba7b5.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.f0de9a.1: %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.5bc118.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element0, imports.%Core.Less [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.af2662.1: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.dc1c32.1: %OrderedWith.WithSelf.Less.type.af2662.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %OrderedWith.type.e4079b.2: type = facet_type <@OrderedWith.1, @OrderedWith.1(%U)> [symbolic]
+// CHECK:STDOUT:   %pattern_type.687: type = pattern_type %OrderedWith.type.e4079b.2 [symbolic]
+// CHECK:STDOUT:   %T.patt.f74: %pattern_type.687 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.ead: %OrderedWith.type.e4079b.2 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ead [symbolic]
+// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %x.param_patt.229: %pattern_type.642f3f.2 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.f77: %pattern_type.642f3f.2 = wrapper_binding_pattern x, %x.param_patt.229 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
+// CHECK:STDOUT:   %y.param_patt.dea: %pattern_type.e6836e.2 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %y.patt.86c: %pattern_type.e6836e.2 = wrapper_binding_pattern y, %y.param_patt.dea [symbolic]
+// CHECK:STDOUT:   %OrderedWith.assoc_type.c15305.2: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
+// CHECK:STDOUT:   %assoc0.5bc118.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element0, imports.%Core.Less [symbolic]
+// CHECK:STDOUT:   %assoc1.cba7b5.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
+// CHECK:STDOUT:   %assoc2.840ec1.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element2, imports.%Core.Greater [symbolic]
+// CHECK:STDOUT:   %assoc3.c39576.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
+// CHECK:STDOUT:   %require_complete.b01: <witness> = require_complete_type %OrderedWith.type.e4079b.2 [symbolic]
+// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness.a1d: <witness> = lookup_impl_witness %T.ead, @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.af2662.3: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.20c5fb.3: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.e53: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.af2662.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem0.135: %.e53 = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.ba6: <specific function> = specific_impl_function %impl.elem0.135, @OrderedWith.WithSelf.Less(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.10c: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem1: %.10c = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.039: <specific function> = specific_impl_function %impl.elem1, @OrderedWith.WithSelf.LessOrEquivalent(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.8be: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.20c5fb.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem2: %.8be = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element2 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.963: <specific function> = specific_impl_function %impl.elem2, @OrderedWith.WithSelf.Greater(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.9b6: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem3: %.9b6 = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element3 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.438: <specific function> = specific_impl_function %impl.elem3, @OrderedWith.WithSelf.GreaterOrEquivalent(%U, %T.ead) [symbolic]
 // CHECK:STDOUT:   %Ordered: type = class_type @Ordered.2 [concrete]
 // CHECK:STDOUT:   %pattern_type.e66: type = pattern_type %Ordered [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.b2b: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Ordered)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.e03: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Ordered) [concrete]
-// CHECK:STDOUT:   %assoc0.c14: %OrderedWith.assoc_type.e03 = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.7f2: %OrderedWith.assoc_type.e03 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.288: %OrderedWith.assoc_type.e03 = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.0b2: %OrderedWith.assoc_type.e03 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.f22: %OrderedWith.assoc_type.e03 = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.0c2: %OrderedWith.assoc_type.e03 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.aa3: %OrderedWith.assoc_type.e03 = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.954: %OrderedWith.assoc_type.e03 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %Ordered.Less.type: type = fn_type @Ordered.Less [concrete]
 // CHECK:STDOUT:   %Ordered.Less: %Ordered.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Ordered.LessOrEquivalent.type: type = fn_type @Ordered.LessOrEquivalent [concrete]
@@ -540,7 +540,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.821: <witness> = custom_witness (%Ordered.Less, %Ordered.LessOrEquivalent, %Ordered.Greater, %Ordered.GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%Ordered) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.368: %OrderedWith.type.b2b = facet_value %Ordered, (%custom_witness.821) [concrete]
 // CHECK:STDOUT:   %pattern_type.853: type = pattern_type %OrderedWith.type.b2b [concrete]
-// CHECK:STDOUT:   %T.patt.a67: %pattern_type.853 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.a19: %pattern_type.853 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.e3d: %pattern_type.e66 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.88c: %pattern_type.e66 = wrapper_binding_pattern x, %x.param_patt.e3d [concrete]
 // CHECK:STDOUT:   %y.param_patt.4a3: %pattern_type.e66 = value_param_pattern [concrete]
@@ -557,105 +557,105 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.ec4: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.1bea51.1)]
-// CHECK:STDOUT:   %Core.import_ref.b38: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc1 (constants.%assoc1.70a3c8.1)]
-// CHECK:STDOUT:   %Core.import_ref.945: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc2 (constants.%assoc2.7f12d3.1)]
-// CHECK:STDOUT:   %Core.import_ref.c07: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc3 (constants.%assoc3.a0f225.1)]
-// CHECK:STDOUT:   %Core.Less: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.0ed761.1) = import_ref Core//prelude/operators/comparison, Less, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.7f42fc.1)]
-// CHECK:STDOUT:   %Core.LessOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent.type (%OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1) = import_ref Core//prelude/operators/comparison, LessOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent (constants.%OrderedWith.WithSelf.LessOrEquivalent.628b65.1)]
-// CHECK:STDOUT:   %Core.Greater: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater.type (%OrderedWith.WithSelf.Greater.type.df2914.1) = import_ref Core//prelude/operators/comparison, Greater, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater (constants.%OrderedWith.WithSelf.Greater.f25013.1)]
-// CHECK:STDOUT:   %Core.GreaterOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent.type (%OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1) = import_ref Core//prelude/operators/comparison, GreaterOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.65f09a.1)]
+// CHECK:STDOUT:   %Core.import_ref.a80: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.5bc118.1)]
+// CHECK:STDOUT:   %Core.import_ref.455: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc1 (constants.%assoc1.cba7b5.1)]
+// CHECK:STDOUT:   %Core.import_ref.7c0: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc2 (constants.%assoc2.840ec1.1)]
+// CHECK:STDOUT:   %Core.import_ref.67584: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc3 (constants.%assoc3.c39576.1)]
+// CHECK:STDOUT:   %Core.Less: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.af2662.1) = import_ref Core//prelude/operators/comparison, Less, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.dc1c32.1)]
+// CHECK:STDOUT:   %Core.LessOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent.type (%OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1) = import_ref Core//prelude/operators/comparison, LessOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent (constants.%OrderedWith.WithSelf.LessOrEquivalent.f0de9a.1)]
+// CHECK:STDOUT:   %Core.Greater: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater.type (%OrderedWith.WithSelf.Greater.type.20c5fb.1) = import_ref Core//prelude/operators/comparison, Greater, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater (constants.%OrderedWith.WithSelf.Greater.4397e4.1)]
+// CHECK:STDOUT:   %Core.GreaterOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent.type (%OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1) = import_ref Core//prelude/operators/comparison, GreaterOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.c27204.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @OrderedWith.loc13(%U.loc13_17.2: type, %T.loc13_26.2: @OrderedWith.loc13.%OrderedWith.type.loc13_46.1 (%OrderedWith.type.c69bbe.2)) {
+// CHECK:STDOUT: generic fn @OrderedWith.loc13(%U.loc13_17.2: type, %T.loc13_26.2: @OrderedWith.loc13.%OrderedWith.type.loc13_46.1 (%OrderedWith.type.e4079b.2)) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %OrderedWith.type.loc13_46.1 [symbolic = %require_complete.loc15 (constants.%require_complete.7d8)]
-// CHECK:STDOUT:   %OrderedWith.assoc_type: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U.loc13_17.1) [symbolic = %OrderedWith.assoc_type (constants.%OrderedWith.assoc_type.06a530.2)]
-// CHECK:STDOUT:   %assoc0: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element0, imports.%Core.Less [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.Less.type (constants.%OrderedWith.WithSelf.Less.type.0ed761.3)]
-// CHECK:STDOUT:   %.loc15_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type, %T.loc13_26.1 [symbolic = %.loc15_5.2 (constants.%.d6f)]
-// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc13_26.1, @OrderedWith.1, @OrderedWith.1(%U.loc13_17.1) [symbolic = %OrderedWith.lookup_impl_witness (constants.%OrderedWith.lookup_impl_witness.b8a)]
-// CHECK:STDOUT:   %impl.elem0.loc15_5.2: @OrderedWith.loc13.%.loc15_5.2 (%.d6f) = impl_witness_access %OrderedWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc15_5.2 (constants.%impl.elem0.1d6)]
-// CHECK:STDOUT:   %specific_impl_fn.loc15_5.2: <specific function> = specific_impl_function %impl.elem0.loc15_5.2, @OrderedWith.WithSelf.Less(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc15_5.2 (constants.%specific_impl_fn.d25)]
-// CHECK:STDOUT:   %assoc1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.LessOrEquivalent.type (constants.%OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3)]
-// CHECK:STDOUT:   %.loc16_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type, %T.loc13_26.1 [symbolic = %.loc16_5.2 (constants.%.f1c)]
-// CHECK:STDOUT:   %impl.elem1.loc16_5.2: @OrderedWith.loc13.%.loc16_5.2 (%.f1c) = impl_witness_access %OrderedWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc16_5.2 (constants.%impl.elem1)]
-// CHECK:STDOUT:   %specific_impl_fn.loc16_5.2: <specific function> = specific_impl_function %impl.elem1.loc16_5.2, @OrderedWith.WithSelf.LessOrEquivalent(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.db1)]
-// CHECK:STDOUT:   %assoc2: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element2, imports.%Core.Greater [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.Greater.type (constants.%OrderedWith.WithSelf.Greater.type.df2914.3)]
-// CHECK:STDOUT:   %.loc17_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type, %T.loc13_26.1 [symbolic = %.loc17_5.2 (constants.%.6c6)]
-// CHECK:STDOUT:   %impl.elem2.loc17_5.2: @OrderedWith.loc13.%.loc17_5.2 (%.6c6) = impl_witness_access %OrderedWith.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc17_5.2 (constants.%impl.elem2)]
-// CHECK:STDOUT:   %specific_impl_fn.loc17_5.2: <specific function> = specific_impl_function %impl.elem2.loc17_5.2, @OrderedWith.WithSelf.Greater(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc17_5.2 (constants.%specific_impl_fn.e18)]
-// CHECK:STDOUT:   %assoc3: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.GreaterOrEquivalent.type (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3)]
-// CHECK:STDOUT:   %.loc18_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type, %T.loc13_26.1 [symbolic = %.loc18_5.2 (constants.%.233)]
-// CHECK:STDOUT:   %impl.elem3.loc18_5.2: @OrderedWith.loc13.%.loc18_5.2 (%.233) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc18_5.2 (constants.%impl.elem3)]
-// CHECK:STDOUT:   %specific_impl_fn.loc18_5.2: <specific function> = specific_impl_function %impl.elem3.loc18_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc18_5.2 (constants.%specific_impl_fn.92f)]
+// CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %OrderedWith.type.loc13_46.1 [symbolic = %require_complete.loc15 (constants.%require_complete.b01)]
+// CHECK:STDOUT:   %OrderedWith.assoc_type: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U.loc13_17.1) [symbolic = %OrderedWith.assoc_type (constants.%OrderedWith.assoc_type.c15305.2)]
+// CHECK:STDOUT:   %assoc0: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element0, imports.%Core.Less [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.Less.type (constants.%OrderedWith.WithSelf.Less.type.af2662.3)]
+// CHECK:STDOUT:   %.loc15_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type, %T.loc13_26.1 [symbolic = %.loc15_5.2 (constants.%.e53)]
+// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc13_26.1, @OrderedWith.1, @OrderedWith.1(%U.loc13_17.1) [symbolic = %OrderedWith.lookup_impl_witness (constants.%OrderedWith.lookup_impl_witness.a1d)]
+// CHECK:STDOUT:   %impl.elem0.loc15_5.2: @OrderedWith.loc13.%.loc15_5.2 (%.e53) = impl_witness_access %OrderedWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc15_5.2 (constants.%impl.elem0.135)]
+// CHECK:STDOUT:   %specific_impl_fn.loc15_5.2: <specific function> = specific_impl_function %impl.elem0.loc15_5.2, @OrderedWith.WithSelf.Less(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc15_5.2 (constants.%specific_impl_fn.ba6)]
+// CHECK:STDOUT:   %assoc1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.LessOrEquivalent.type (constants.%OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3)]
+// CHECK:STDOUT:   %.loc16_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type, %T.loc13_26.1 [symbolic = %.loc16_5.2 (constants.%.10c)]
+// CHECK:STDOUT:   %impl.elem1.loc16_5.2: @OrderedWith.loc13.%.loc16_5.2 (%.10c) = impl_witness_access %OrderedWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc16_5.2 (constants.%impl.elem1)]
+// CHECK:STDOUT:   %specific_impl_fn.loc16_5.2: <specific function> = specific_impl_function %impl.elem1.loc16_5.2, @OrderedWith.WithSelf.LessOrEquivalent(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.039)]
+// CHECK:STDOUT:   %assoc2: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element2, imports.%Core.Greater [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.Greater.type (constants.%OrderedWith.WithSelf.Greater.type.20c5fb.3)]
+// CHECK:STDOUT:   %.loc17_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type, %T.loc13_26.1 [symbolic = %.loc17_5.2 (constants.%.8be)]
+// CHECK:STDOUT:   %impl.elem2.loc17_5.2: @OrderedWith.loc13.%.loc17_5.2 (%.8be) = impl_witness_access %OrderedWith.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc17_5.2 (constants.%impl.elem2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc17_5.2: <specific function> = specific_impl_function %impl.elem2.loc17_5.2, @OrderedWith.WithSelf.Greater(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc17_5.2 (constants.%specific_impl_fn.963)]
+// CHECK:STDOUT:   %assoc3: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %OrderedWith.WithSelf.GreaterOrEquivalent.type (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3)]
+// CHECK:STDOUT:   %.loc18_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type, %T.loc13_26.1 [symbolic = %.loc18_5.2 (constants.%.9b6)]
+// CHECK:STDOUT:   %impl.elem3.loc18_5.2: @OrderedWith.loc13.%.loc18_5.2 (%.9b6) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc18_5.2 (constants.%impl.elem3)]
+// CHECK:STDOUT:   %specific_impl_fn.loc18_5.2: <specific function> = specific_impl_function %impl.elem3.loc18_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc18_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type), %y.param: @OrderedWith.loc13.%U.loc13_17.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc15: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc15: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc15: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc15_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.ec4, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:     %Less.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref Less, %.loc15_5.1 [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:     %impl.elem0.loc15_5.1: @OrderedWith.loc13.%.loc15_5.2 (%.d6f) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element0 [symbolic = %impl.elem0.loc15_5.2 (constants.%impl.elem0.1d6)]
+// CHECK:STDOUT:     %OrderedWith.type.loc15: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc15_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.a80, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:     %Less.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref Less, %.loc15_5.1 [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:     %impl.elem0.loc15_5.1: @OrderedWith.loc13.%.loc15_5.2 (%.e53) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element0 [symbolic = %impl.elem0.loc15_5.2 (constants.%impl.elem0.135)]
 // CHECK:STDOUT:     %bound_method.loc15_5.1: <bound method> = bound_method %x.ref.loc15, %impl.elem0.loc15_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc15_5.1: <specific function> = specific_impl_function %impl.elem0.loc15_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc15_5.2 (constants.%specific_impl_fn.d25)]
+// CHECK:STDOUT:     %specific_impl_fn.loc15_5.1: <specific function> = specific_impl_function %impl.elem0.loc15_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc15_5.2 (constants.%specific_impl_fn.ba6)]
 // CHECK:STDOUT:     %bound_method.loc15_5.2: <bound method> = bound_method %x.ref.loc15, %specific_impl_fn.loc15_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Less.call: init bool = call %bound_method.loc15_5.2(%x.ref.loc15, %y.ref.loc15)
 // CHECK:STDOUT:     %x.ref.loc16: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc16: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc16: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc16_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.b38, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:     %LessOrEquivalent.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref LessOrEquivalent, %.loc16_5.1 [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:     %impl.elem1.loc16_5.1: @OrderedWith.loc13.%.loc16_5.2 (%.f1c) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element1 [symbolic = %impl.elem1.loc16_5.2 (constants.%impl.elem1)]
+// CHECK:STDOUT:     %OrderedWith.type.loc16: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc16_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.455, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:     %LessOrEquivalent.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref LessOrEquivalent, %.loc16_5.1 [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:     %impl.elem1.loc16_5.1: @OrderedWith.loc13.%.loc16_5.2 (%.10c) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element1 [symbolic = %impl.elem1.loc16_5.2 (constants.%impl.elem1)]
 // CHECK:STDOUT:     %bound_method.loc16_5.1: <bound method> = bound_method %x.ref.loc16, %impl.elem1.loc16_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem1.loc16_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.db1)]
+// CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem1.loc16_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.039)]
 // CHECK:STDOUT:     %bound_method.loc16_5.2: <bound method> = bound_method %x.ref.loc16, %specific_impl_fn.loc16_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.LessOrEquivalent.call: init bool = call %bound_method.loc16_5.2(%x.ref.loc16, %y.ref.loc16)
 // CHECK:STDOUT:     %x.ref.loc17: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc17: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc17: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc17_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.945, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:     %Greater.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref Greater, %.loc17_5.1 [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:     %impl.elem2.loc17_5.1: @OrderedWith.loc13.%.loc17_5.2 (%.6c6) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element2 [symbolic = %impl.elem2.loc17_5.2 (constants.%impl.elem2)]
+// CHECK:STDOUT:     %OrderedWith.type.loc17: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc17_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.7c0, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:     %Greater.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref Greater, %.loc17_5.1 [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:     %impl.elem2.loc17_5.1: @OrderedWith.loc13.%.loc17_5.2 (%.8be) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element2 [symbolic = %impl.elem2.loc17_5.2 (constants.%impl.elem2)]
 // CHECK:STDOUT:     %bound_method.loc17_5.1: <bound method> = bound_method %x.ref.loc17, %impl.elem2.loc17_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc17_5.1: <specific function> = specific_impl_function %impl.elem2.loc17_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc17_5.2 (constants.%specific_impl_fn.e18)]
+// CHECK:STDOUT:     %specific_impl_fn.loc17_5.1: <specific function> = specific_impl_function %impl.elem2.loc17_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc17_5.2 (constants.%specific_impl_fn.963)]
 // CHECK:STDOUT:     %bound_method.loc17_5.2: <bound method> = bound_method %x.ref.loc17, %specific_impl_fn.loc17_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Greater.call: init bool = call %bound_method.loc17_5.2(%x.ref.loc17, %y.ref.loc17)
 // CHECK:STDOUT:     %x.ref.loc18: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc18: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc18: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc18_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.c07, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:     %GreaterOrEquivalent.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref GreaterOrEquivalent, %.loc18_5.1 [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:     %impl.elem3.loc18_5.1: @OrderedWith.loc13.%.loc18_5.2 (%.233) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element3 [symbolic = %impl.elem3.loc18_5.2 (constants.%impl.elem3)]
+// CHECK:STDOUT:     %OrderedWith.type.loc18: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc18_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.67584, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:     %GreaterOrEquivalent.ref: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref GreaterOrEquivalent, %.loc18_5.1 [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:     %impl.elem3.loc18_5.1: @OrderedWith.loc13.%.loc18_5.2 (%.9b6) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element3 [symbolic = %impl.elem3.loc18_5.2 (constants.%impl.elem3)]
 // CHECK:STDOUT:     %bound_method.loc18_5.1: <bound method> = bound_method %x.ref.loc18, %impl.elem3.loc18_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc18_5.1: <specific function> = specific_impl_function %impl.elem3.loc18_5.1, @OrderedWith.WithSelf.GreaterOrEquivalent(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc18_5.2 (constants.%specific_impl_fn.92f)]
+// CHECK:STDOUT:     %specific_impl_fn.loc18_5.1: <specific function> = specific_impl_function %impl.elem3.loc18_5.1, @OrderedWith.WithSelf.GreaterOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc18_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:     %bound_method.loc18_5.2: <bound method> = bound_method %x.ref.loc18, %specific_impl_fn.loc18_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.GreaterOrEquivalent.call: init bool = call %bound_method.loc18_5.2(%x.ref.loc18, %y.ref.loc18)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @OrderedWith.loc13(constants.%U, constants.%T.ef2) {
+// CHECK:STDOUT: specific @OrderedWith.loc13(constants.%U, constants.%T.ead) {
 // CHECK:STDOUT:   %U.patt.loc13_17.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc13_17.1 => constants.%U
-// CHECK:STDOUT:   %OrderedWith.type.loc13_46.1 => constants.%OrderedWith.type.c69bbe.2
-// CHECK:STDOUT:   %pattern_type.loc13_26 => constants.%pattern_type.e2d
-// CHECK:STDOUT:   %T.patt.loc13_26.2 => constants.%T.patt.a82
-// CHECK:STDOUT:   %T.loc13_26.1 => constants.%T.ef2
+// CHECK:STDOUT:   %OrderedWith.type.loc13_46.1 => constants.%OrderedWith.type.e4079b.2
+// CHECK:STDOUT:   %pattern_type.loc13_26 => constants.%pattern_type.687
+// CHECK:STDOUT:   %T.patt.loc13_26.2 => constants.%T.patt.f74
+// CHECK:STDOUT:   %T.loc13_26.1 => constants.%T.ead
 // CHECK:STDOUT:   %T.as_type.loc13_52.1 => constants.%T.as_type
-// CHECK:STDOUT:   %pattern_type.loc13_50 => constants.%pattern_type.38cb7b.2
-// CHECK:STDOUT:   %x.param_patt.loc13_50.2 => constants.%x.param_patt.a1d
-// CHECK:STDOUT:   %x.patt.loc13_50.2 => constants.%x.patt.77d
-// CHECK:STDOUT:   %pattern_type.loc13_56 => constants.%pattern_type.51d1c4.2
-// CHECK:STDOUT:   %y.param_patt.loc13_56.2 => constants.%y.param_patt.be3
-// CHECK:STDOUT:   %y.patt.loc13_56.2 => constants.%y.patt.678
+// CHECK:STDOUT:   %pattern_type.loc13_50 => constants.%pattern_type.642f3f.2
+// CHECK:STDOUT:   %x.param_patt.loc13_50.2 => constants.%x.param_patt.229
+// CHECK:STDOUT:   %x.patt.loc13_50.2 => constants.%x.patt.f77
+// CHECK:STDOUT:   %pattern_type.loc13_56 => constants.%pattern_type.e6836e.2
+// CHECK:STDOUT:   %y.param_patt.loc13_56.2 => constants.%y.param_patt.dea
+// CHECK:STDOUT:   %y.patt.loc13_56.2 => constants.%y.patt.86c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @OrderedWith.loc13(constants.%Ordered, constants.%OrderedWith.facet.368) {
@@ -663,7 +663,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc13_17.1 => constants.%Ordered
 // CHECK:STDOUT:   %OrderedWith.type.loc13_46.1 => constants.%OrderedWith.type.b2b
 // CHECK:STDOUT:   %pattern_type.loc13_26 => constants.%pattern_type.853
-// CHECK:STDOUT:   %T.patt.loc13_26.2 => constants.%T.patt.a67
+// CHECK:STDOUT:   %T.patt.loc13_26.2 => constants.%T.patt.a19
 // CHECK:STDOUT:   %T.loc13_26.1 => constants.%OrderedWith.facet.368
 // CHECK:STDOUT:   %T.as_type.loc13_52.1 => constants.%Ordered
 // CHECK:STDOUT:   %pattern_type.loc13_50 => constants.%pattern_type.e66
@@ -678,23 +678,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc13_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc15 => constants.%complete_type.ca6
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.e03
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c14
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f22
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.35e
 // CHECK:STDOUT:   %.loc15_5.2 => constants.%.23b
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.821
 // CHECK:STDOUT:   %impl.elem0.loc15_5.2 => constants.%Ordered.Less
 // CHECK:STDOUT:   %specific_impl_fn.loc15_5.2 => constants.%Ordered.Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.7f2
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.0c2
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.b45
 // CHECK:STDOUT:   %.loc16_5.2 => constants.%.c9a
 // CHECK:STDOUT:   %impl.elem1.loc16_5.2 => constants.%Ordered.LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc16_5.2 => constants.%Ordered.LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.288
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.aa3
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.000
 // CHECK:STDOUT:   %.loc17_5.2 => constants.%.e9d
 // CHECK:STDOUT:   %impl.elem2.loc17_5.2 => constants.%Ordered.Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc17_5.2 => constants.%Ordered.Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.0b2
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.954
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.cd2
 // CHECK:STDOUT:   %.loc18_5.2 => constants.%.950
 // CHECK:STDOUT:   %impl.elem3.loc18_5.2 => constants.%Ordered.GreaterOrEquivalent
@@ -709,55 +709,55 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %Other: type = symbolic_binding Other, 0 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.type.c69bbe.1: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.ef2365.1: %OrderedWith.type.c69bbe.1 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.assoc_type.06a530.1: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc3.a0f225.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.65f09a.1: %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc2.7f12d3.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element2, imports.%Core.Greater [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.df2914.1: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.f25013.1: %OrderedWith.WithSelf.Greater.type.df2914.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc1.70a3c8.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.628b65.1: %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc0.1bea51.1: %OrderedWith.assoc_type.06a530.1 = assoc_entity element0, imports.%Core.Less [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.0ed761.1: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Other, %Self.ef2365.1) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.7f42fc.1: %OrderedWith.WithSelf.Less.type.0ed761.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %OrderedWith.type.c69bbe.2: type = facet_type <@OrderedWith.1, @OrderedWith.1(%U)> [symbolic]
-// CHECK:STDOUT:   %pattern_type.e2d: type = pattern_type %OrderedWith.type.c69bbe.2 [symbolic]
-// CHECK:STDOUT:   %T.patt.a82: %pattern_type.e2d = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T.ef2: %OrderedWith.type.c69bbe.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ef2 [symbolic]
-// CHECK:STDOUT:   %pattern_type.38cb7b.2: type = pattern_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %x.param_patt.a1d: %pattern_type.38cb7b.2 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.77d: %pattern_type.38cb7b.2 = wrapper_binding_pattern x, %x.param_patt.a1d [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d1c4.2: type = pattern_type %U [symbolic]
-// CHECK:STDOUT:   %y.param_patt.be3: %pattern_type.51d1c4.2 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %y.patt.678: %pattern_type.51d1c4.2 = wrapper_binding_pattern y, %y.param_patt.be3 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.assoc_type.06a530.2: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %assoc0.1bea51.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element0, imports.%Core.Less [symbolic]
-// CHECK:STDOUT:   %assoc1.70a3c8.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
-// CHECK:STDOUT:   %assoc2.7f12d3.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element2, imports.%Core.Greater [symbolic]
-// CHECK:STDOUT:   %assoc3.a0f225.2: %OrderedWith.assoc_type.06a530.2 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
-// CHECK:STDOUT:   %require_complete.7d8: <witness> = require_complete_type %OrderedWith.type.c69bbe.2 [symbolic]
-// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness.b8a: <witness> = lookup_impl_witness %T.ef2, @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.0ed761.3: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.df2914.3: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.d6f: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.0ed761.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem0.1d6: %.d6f = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.d25: <specific function> = specific_impl_function %impl.elem0.1d6, @OrderedWith.WithSelf.Less(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.f1c: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1: %.f1c = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.db1: <specific function> = specific_impl_function %impl.elem1, @OrderedWith.WithSelf.LessOrEquivalent(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.6c6: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.df2914.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem2: %.6c6 = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element2 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.e18: <specific function> = specific_impl_function %impl.elem2, @OrderedWith.WithSelf.Greater(%U, %T.ef2) [symbolic]
-// CHECK:STDOUT:   %.233: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3, %T.ef2 [symbolic]
-// CHECK:STDOUT:   %impl.elem3: %.233 = impl_witness_access %OrderedWith.lookup_impl_witness.b8a, element3 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.92f: <specific function> = specific_impl_function %impl.elem3, @OrderedWith.WithSelf.GreaterOrEquivalent(%U, %T.ef2) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.type.e4079b.1: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.ead3e4.1: %OrderedWith.type.e4079b.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %OrderedWith.assoc_type.c15305.1: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc3.c39576.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.c27204.1: %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc2.840ec1.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element2, imports.%Core.Greater [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.20c5fb.1: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.4397e4.1: %OrderedWith.WithSelf.Greater.type.20c5fb.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.cba7b5.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.f0de9a.1: %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.5bc118.1: %OrderedWith.assoc_type.c15305.1 = assoc_entity element0, imports.%Core.Less [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.af2662.1: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Other, %Self.ead3e4.1) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.dc1c32.1: %OrderedWith.WithSelf.Less.type.af2662.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %OrderedWith.type.e4079b.2: type = facet_type <@OrderedWith.1, @OrderedWith.1(%U)> [symbolic]
+// CHECK:STDOUT:   %pattern_type.687: type = pattern_type %OrderedWith.type.e4079b.2 [symbolic]
+// CHECK:STDOUT:   %T.patt.f74: %pattern_type.687 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.ead: %OrderedWith.type.e4079b.2 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ead [symbolic]
+// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %x.param_patt.229: %pattern_type.642f3f.2 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.f77: %pattern_type.642f3f.2 = wrapper_binding_pattern x, %x.param_patt.229 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
+// CHECK:STDOUT:   %y.param_patt.dea: %pattern_type.e6836e.2 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %y.patt.86c: %pattern_type.e6836e.2 = wrapper_binding_pattern y, %y.param_patt.dea [symbolic]
+// CHECK:STDOUT:   %OrderedWith.assoc_type.c15305.2: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
+// CHECK:STDOUT:   %assoc0.5bc118.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element0, imports.%Core.Less [symbolic]
+// CHECK:STDOUT:   %assoc1.cba7b5.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic]
+// CHECK:STDOUT:   %assoc2.840ec1.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element2, imports.%Core.Greater [symbolic]
+// CHECK:STDOUT:   %assoc3.c39576.2: %OrderedWith.assoc_type.c15305.2 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic]
+// CHECK:STDOUT:   %require_complete.b01: <witness> = require_complete_type %OrderedWith.type.e4079b.2 [symbolic]
+// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness.a1d: <witness> = lookup_impl_witness %T.ead, @OrderedWith.1, @OrderedWith.1(%U) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.af2662.3: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.20c5fb.3: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.e53: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.af2662.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem0.135: %.e53 = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.ba6: <specific function> = specific_impl_function %impl.elem0.135, @OrderedWith.WithSelf.Less(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.10c: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem1: %.10c = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.039: <specific function> = specific_impl_function %impl.elem1, @OrderedWith.WithSelf.LessOrEquivalent(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.8be: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.20c5fb.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem2: %.8be = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element2 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.963: <specific function> = specific_impl_function %impl.elem2, @OrderedWith.WithSelf.Greater(%U, %T.ead) [symbolic]
+// CHECK:STDOUT:   %.9b6: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3, %T.ead [symbolic]
+// CHECK:STDOUT:   %impl.elem3: %.9b6 = impl_witness_access %OrderedWith.lookup_impl_witness.a1d, element3 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.438: <specific function> = specific_impl_function %impl.elem3, @OrderedWith.WithSelf.GreaterOrEquivalent(%U, %T.ead) [symbolic]
 // CHECK:STDOUT:   %A1: type = class_type @A1 [concrete]
 // CHECK:STDOUT:   %pattern_type.3b4: type = pattern_type %A1 [concrete]
 // CHECK:STDOUT:   %B1: type = class_type @B1 [concrete]
@@ -774,10 +774,10 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.330: type = facet_type <@OrderedWith.1, @OrderedWith.1(%B1)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.b71: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%B1) [concrete]
-// CHECK:STDOUT:   %assoc0.adf: %OrderedWith.assoc_type.b71 = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.9c0: %OrderedWith.assoc_type.b71 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.f6a: %OrderedWith.assoc_type.b71 = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.4af: %OrderedWith.assoc_type.b71 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.209: %OrderedWith.assoc_type.b71 = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.6ce: %OrderedWith.assoc_type.b71 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.6a0: %OrderedWith.assoc_type.b71 = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.729: %OrderedWith.assoc_type.b71 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %A1.Less.type: type = fn_type @A1.Less [concrete]
 // CHECK:STDOUT:   %A1.Less: %A1.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %A1.LessOrEquivalent.type: type = fn_type @A1.LessOrEquivalent [concrete]
@@ -789,17 +789,17 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.5ba: <witness> = custom_witness (%A1.Less, %A1.LessOrEquivalent, %A1.Greater, %A1.GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%B1) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.348: %OrderedWith.type.330 = facet_value %A1, (%custom_witness.5ba) [concrete]
 // CHECK:STDOUT:   %pattern_type.4a5: type = pattern_type %OrderedWith.type.330 [concrete]
-// CHECK:STDOUT:   %T.patt.564: %pattern_type.4a5 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.eaf: %pattern_type.4a5 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.c7f: %pattern_type.3b4 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.efd: %pattern_type.3b4 = wrapper_binding_pattern x, %x.param_patt.c7f [concrete]
 // CHECK:STDOUT:   %y.param_patt.9d7: %pattern_type.5b2 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.9fc: %pattern_type.5b2 = wrapper_binding_pattern y, %y.param_patt.9d7 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.e1a: type = facet_type <@OrderedWith.1, @OrderedWith.1(%A1)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.808: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%A1) [concrete]
-// CHECK:STDOUT:   %assoc0.231: %OrderedWith.assoc_type.808 = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.fe6: %OrderedWith.assoc_type.808 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.d88: %OrderedWith.assoc_type.808 = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.25f: %OrderedWith.assoc_type.808 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.385: %OrderedWith.assoc_type.808 = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.eb4: %OrderedWith.assoc_type.808 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.a3b: %OrderedWith.assoc_type.808 = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.58e: %OrderedWith.assoc_type.808 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %B1.Less.type: type = fn_type @B1.Less [concrete]
 // CHECK:STDOUT:   %B1.Less: %B1.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B1.LessOrEquivalent.type: type = fn_type @B1.LessOrEquivalent [concrete]
@@ -811,17 +811,17 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.0f0: <witness> = custom_witness (%B1.Less, %B1.LessOrEquivalent, %B1.Greater, %B1.GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%A1) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.fab: %OrderedWith.type.e1a = facet_value %B1, (%custom_witness.0f0) [concrete]
 // CHECK:STDOUT:   %pattern_type.840: type = pattern_type %OrderedWith.type.e1a [concrete]
-// CHECK:STDOUT:   %T.patt.9e1: %pattern_type.840 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.f9b: %pattern_type.840 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.bff: %pattern_type.5b2 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.033: %pattern_type.5b2 = wrapper_binding_pattern x, %x.param_patt.bff [concrete]
 // CHECK:STDOUT:   %y.param_patt.257: %pattern_type.3b4 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.ab9: %pattern_type.3b4 = wrapper_binding_pattern y, %y.param_patt.257 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.f7a: type = facet_type <@OrderedWith.1, @OrderedWith.1(%A2)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.e02: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%A2) [concrete]
-// CHECK:STDOUT:   %assoc0.71d: %OrderedWith.assoc_type.e02 = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.b8d: %OrderedWith.assoc_type.e02 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.13e: %OrderedWith.assoc_type.e02 = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.343: %OrderedWith.assoc_type.e02 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.dcf: %OrderedWith.assoc_type.e02 = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.33c: %OrderedWith.assoc_type.e02 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.5f1: %OrderedWith.assoc_type.e02 = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.eee: %OrderedWith.assoc_type.e02 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %B2.Less.type: type = fn_type @B2.Less [concrete]
 // CHECK:STDOUT:   %B2.Less: %B2.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B2.LessOrEquivalent.type: type = fn_type @B2.LessOrEquivalent [concrete]
@@ -833,17 +833,17 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.9dc: <witness> = custom_witness (%B2.Less, %B2.LessOrEquivalent, %B2.Greater, %B2.GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%A2) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.399: %OrderedWith.type.f7a = facet_value %B2, (%custom_witness.9dc) [concrete]
 // CHECK:STDOUT:   %pattern_type.2d1: type = pattern_type %OrderedWith.type.f7a [concrete]
-// CHECK:STDOUT:   %T.patt.771: %pattern_type.2d1 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.fe3: %pattern_type.2d1 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0e6: %pattern_type.d1e = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.d0b: %pattern_type.d1e = wrapper_binding_pattern x, %x.param_patt.0e6 [concrete]
 // CHECK:STDOUT:   %y.param_patt.a4f: %pattern_type.9f0 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.a96: %pattern_type.9f0 = wrapper_binding_pattern y, %y.param_patt.a4f [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.691: type = facet_type <@OrderedWith.1, @OrderedWith.1(%B3)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.655: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%B3) [concrete]
-// CHECK:STDOUT:   %assoc0.4af: %OrderedWith.assoc_type.655 = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.2d8: %OrderedWith.assoc_type.655 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.b41: %OrderedWith.assoc_type.655 = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.469: %OrderedWith.assoc_type.655 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.955: %OrderedWith.assoc_type.655 = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.d23: %OrderedWith.assoc_type.655 = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.cee: %OrderedWith.assoc_type.655 = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.7f6: %OrderedWith.assoc_type.655 = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %A3.Less.type: type = fn_type @A3.Less [concrete]
 // CHECK:STDOUT:   %A3.Less: %A3.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %LessOrEquivalent.type: type = fn_type @LessOrEquivalent [concrete]
@@ -855,17 +855,17 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.1ea: <witness> = custom_witness (%A3.Less, %LessOrEquivalent, %A3.Greater, %GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%B3) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.be4: %OrderedWith.type.691 = facet_value %A3, (%custom_witness.1ea) [concrete]
 // CHECK:STDOUT:   %pattern_type.aca: type = pattern_type %OrderedWith.type.691 [concrete]
-// CHECK:STDOUT:   %T.patt.88d: %pattern_type.aca = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.e43: %pattern_type.aca = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.429: %pattern_type.7fe = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.39e: %pattern_type.7fe = wrapper_binding_pattern x, %x.param_patt.429 [concrete]
 // CHECK:STDOUT:   %y.param_patt.b51: %pattern_type.2dd = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.e2b: %pattern_type.2dd = wrapper_binding_pattern y, %y.param_patt.b51 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.a16: type = facet_type <@OrderedWith.1, @OrderedWith.1(%A3)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.4ba: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%A3) [concrete]
-// CHECK:STDOUT:   %assoc0.ff7: %OrderedWith.assoc_type.4ba = assoc_entity element0, imports.%Core.Less [concrete]
-// CHECK:STDOUT:   %assoc1.fc7: %OrderedWith.assoc_type.4ba = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
-// CHECK:STDOUT:   %assoc2.20a: %OrderedWith.assoc_type.4ba = assoc_entity element2, imports.%Core.Greater [concrete]
-// CHECK:STDOUT:   %assoc3.734: %OrderedWith.assoc_type.4ba = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc0.5cc: %OrderedWith.assoc_type.4ba = assoc_entity element0, imports.%Core.Less [concrete]
+// CHECK:STDOUT:   %assoc1.2b6: %OrderedWith.assoc_type.4ba = assoc_entity element1, imports.%Core.LessOrEquivalent [concrete]
+// CHECK:STDOUT:   %assoc2.29d: %OrderedWith.assoc_type.4ba = assoc_entity element2, imports.%Core.Greater [concrete]
+// CHECK:STDOUT:   %assoc3.503: %OrderedWith.assoc_type.4ba = assoc_entity element3, imports.%Core.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %Less.type: type = fn_type @Less [concrete]
 // CHECK:STDOUT:   %Less: %Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B3.LessOrEquivalent.type: type = fn_type @B3.LessOrEquivalent [concrete]
@@ -877,7 +877,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %custom_witness.cf6: <witness> = custom_witness (%Less, %B3.LessOrEquivalent, %Greater, %B3.GreaterOrEquivalent), @OrderedWith.1, @OrderedWith.1(%A3) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.de5: %OrderedWith.type.a16 = facet_value %B3, (%custom_witness.cf6) [concrete]
 // CHECK:STDOUT:   %pattern_type.e7b: type = pattern_type %OrderedWith.type.a16 [concrete]
-// CHECK:STDOUT:   %T.patt.3ab: %pattern_type.e7b = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.185: %pattern_type.e7b = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.074: %pattern_type.2dd = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.9ae: %pattern_type.2dd = wrapper_binding_pattern x, %x.param_patt.074 [concrete]
 // CHECK:STDOUT:   %y.param_patt.d86: %pattern_type.7fe = value_param_pattern [concrete]
@@ -930,105 +930,105 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.ec4: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.1bea51.1)]
-// CHECK:STDOUT:   %Core.import_ref.b38: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc1 (constants.%assoc1.70a3c8.1)]
-// CHECK:STDOUT:   %Core.import_ref.945: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc2 (constants.%assoc2.7f12d3.1)]
-// CHECK:STDOUT:   %Core.import_ref.c07: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc3 (constants.%assoc3.a0f225.1)]
-// CHECK:STDOUT:   %Core.Less: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.0ed761.1) = import_ref Core//prelude/operators/comparison, Less, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.7f42fc.1)]
-// CHECK:STDOUT:   %Core.LessOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent.type (%OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.1) = import_ref Core//prelude/operators/comparison, LessOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent (constants.%OrderedWith.WithSelf.LessOrEquivalent.628b65.1)]
-// CHECK:STDOUT:   %Core.Greater: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater.type (%OrderedWith.WithSelf.Greater.type.df2914.1) = import_ref Core//prelude/operators/comparison, Greater, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater (constants.%OrderedWith.WithSelf.Greater.f25013.1)]
-// CHECK:STDOUT:   %Core.GreaterOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent.type (%OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.1) = import_ref Core//prelude/operators/comparison, GreaterOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.65f09a.1)]
+// CHECK:STDOUT:   %Core.import_ref.a80: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc0 (constants.%assoc0.5bc118.1)]
+// CHECK:STDOUT:   %Core.import_ref.455: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc1 (constants.%assoc1.cba7b5.1)]
+// CHECK:STDOUT:   %Core.import_ref.7c0: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc2 (constants.%assoc2.840ec1.1)]
+// CHECK:STDOUT:   %Core.import_ref.67584: @OrderedWith.WithSelf.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @OrderedWith.WithSelf.%assoc3 (constants.%assoc3.c39576.1)]
+// CHECK:STDOUT:   %Core.Less: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less.type (%OrderedWith.WithSelf.Less.type.af2662.1) = import_ref Core//prelude/operators/comparison, Less, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Less (constants.%OrderedWith.WithSelf.Less.dc1c32.1)]
+// CHECK:STDOUT:   %Core.LessOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent.type (%OrderedWith.WithSelf.LessOrEquivalent.type.f11395.1) = import_ref Core//prelude/operators/comparison, LessOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.LessOrEquivalent (constants.%OrderedWith.WithSelf.LessOrEquivalent.f0de9a.1)]
+// CHECK:STDOUT:   %Core.Greater: @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater.type (%OrderedWith.WithSelf.Greater.type.20c5fb.1) = import_ref Core//prelude/operators/comparison, Greater, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.Greater (constants.%OrderedWith.WithSelf.Greater.4397e4.1)]
+// CHECK:STDOUT:   %Core.GreaterOrEquivalent: @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent.type (%OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.1) = import_ref Core//prelude/operators/comparison, GreaterOrEquivalent, loaded [symbolic = @OrderedWith.WithSelf.%OrderedWith.WithSelf.GreaterOrEquivalent (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.c27204.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @OrderedWith.loc54(%U.loc54_17.2: type, %T.loc54_26.2: @OrderedWith.loc54.%OrderedWith.type.loc54_46.1 (%OrderedWith.type.c69bbe.2)) {
+// CHECK:STDOUT: generic fn @OrderedWith.loc54(%U.loc54_17.2: type, %T.loc54_26.2: @OrderedWith.loc54.%OrderedWith.type.loc54_46.1 (%OrderedWith.type.e4079b.2)) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %require_complete.loc56: <witness> = require_complete_type %OrderedWith.type.loc54_46.1 [symbolic = %require_complete.loc56 (constants.%require_complete.7d8)]
-// CHECK:STDOUT:   %OrderedWith.assoc_type: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U.loc54_17.1) [symbolic = %OrderedWith.assoc_type (constants.%OrderedWith.assoc_type.06a530.2)]
-// CHECK:STDOUT:   %assoc0: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element0, imports.%Core.Less [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.Less.type (constants.%OrderedWith.WithSelf.Less.type.0ed761.3)]
-// CHECK:STDOUT:   %.loc56_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type, %T.loc54_26.1 [symbolic = %.loc56_5.2 (constants.%.d6f)]
-// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc54_26.1, @OrderedWith.1, @OrderedWith.1(%U.loc54_17.1) [symbolic = %OrderedWith.lookup_impl_witness (constants.%OrderedWith.lookup_impl_witness.b8a)]
-// CHECK:STDOUT:   %impl.elem0.loc56_5.2: @OrderedWith.loc54.%.loc56_5.2 (%.d6f) = impl_witness_access %OrderedWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc56_5.2 (constants.%impl.elem0.1d6)]
-// CHECK:STDOUT:   %specific_impl_fn.loc56_5.2: <specific function> = specific_impl_function %impl.elem0.loc56_5.2, @OrderedWith.WithSelf.Less(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc56_5.2 (constants.%specific_impl_fn.d25)]
-// CHECK:STDOUT:   %assoc1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.LessOrEquivalent.type (constants.%OrderedWith.WithSelf.LessOrEquivalent.type.4d5386.3)]
-// CHECK:STDOUT:   %.loc57_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type, %T.loc54_26.1 [symbolic = %.loc57_5.2 (constants.%.f1c)]
-// CHECK:STDOUT:   %impl.elem1.loc57_5.2: @OrderedWith.loc54.%.loc57_5.2 (%.f1c) = impl_witness_access %OrderedWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc57_5.2 (constants.%impl.elem1)]
-// CHECK:STDOUT:   %specific_impl_fn.loc57_5.2: <specific function> = specific_impl_function %impl.elem1.loc57_5.2, @OrderedWith.WithSelf.LessOrEquivalent(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc57_5.2 (constants.%specific_impl_fn.db1)]
-// CHECK:STDOUT:   %assoc2: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element2, imports.%Core.Greater [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.Greater.type (constants.%OrderedWith.WithSelf.Greater.type.df2914.3)]
-// CHECK:STDOUT:   %.loc58_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type, %T.loc54_26.1 [symbolic = %.loc58_5.2 (constants.%.6c6)]
-// CHECK:STDOUT:   %impl.elem2.loc58_5.2: @OrderedWith.loc54.%.loc58_5.2 (%.6c6) = impl_witness_access %OrderedWith.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc58_5.2 (constants.%impl.elem2)]
-// CHECK:STDOUT:   %specific_impl_fn.loc58_5.2: <specific function> = specific_impl_function %impl.elem2.loc58_5.2, @OrderedWith.WithSelf.Greater(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc58_5.2 (constants.%specific_impl_fn.e18)]
-// CHECK:STDOUT:   %assoc3: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.GreaterOrEquivalent.type (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.7b9ed2.3)]
-// CHECK:STDOUT:   %.loc59_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type, %T.loc54_26.1 [symbolic = %.loc59_5.2 (constants.%.233)]
-// CHECK:STDOUT:   %impl.elem3.loc59_5.2: @OrderedWith.loc54.%.loc59_5.2 (%.233) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc59_5.2 (constants.%impl.elem3)]
-// CHECK:STDOUT:   %specific_impl_fn.loc59_5.2: <specific function> = specific_impl_function %impl.elem3.loc59_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc59_5.2 (constants.%specific_impl_fn.92f)]
+// CHECK:STDOUT:   %require_complete.loc56: <witness> = require_complete_type %OrderedWith.type.loc54_46.1 [symbolic = %require_complete.loc56 (constants.%require_complete.b01)]
+// CHECK:STDOUT:   %OrderedWith.assoc_type: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%U.loc54_17.1) [symbolic = %OrderedWith.assoc_type (constants.%OrderedWith.assoc_type.c15305.2)]
+// CHECK:STDOUT:   %assoc0: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element0, imports.%Core.Less [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.Less.type (constants.%OrderedWith.WithSelf.Less.type.af2662.3)]
+// CHECK:STDOUT:   %.loc56_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type, %T.loc54_26.1 [symbolic = %.loc56_5.2 (constants.%.e53)]
+// CHECK:STDOUT:   %OrderedWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc54_26.1, @OrderedWith.1, @OrderedWith.1(%U.loc54_17.1) [symbolic = %OrderedWith.lookup_impl_witness (constants.%OrderedWith.lookup_impl_witness.a1d)]
+// CHECK:STDOUT:   %impl.elem0.loc56_5.2: @OrderedWith.loc54.%.loc56_5.2 (%.e53) = impl_witness_access %OrderedWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc56_5.2 (constants.%impl.elem0.135)]
+// CHECK:STDOUT:   %specific_impl_fn.loc56_5.2: <specific function> = specific_impl_function %impl.elem0.loc56_5.2, @OrderedWith.WithSelf.Less(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc56_5.2 (constants.%specific_impl_fn.ba6)]
+// CHECK:STDOUT:   %assoc1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element1, imports.%Core.LessOrEquivalent [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.LessOrEquivalent.type (constants.%OrderedWith.WithSelf.LessOrEquivalent.type.f11395.3)]
+// CHECK:STDOUT:   %.loc57_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type, %T.loc54_26.1 [symbolic = %.loc57_5.2 (constants.%.10c)]
+// CHECK:STDOUT:   %impl.elem1.loc57_5.2: @OrderedWith.loc54.%.loc57_5.2 (%.10c) = impl_witness_access %OrderedWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc57_5.2 (constants.%impl.elem1)]
+// CHECK:STDOUT:   %specific_impl_fn.loc57_5.2: <specific function> = specific_impl_function %impl.elem1.loc57_5.2, @OrderedWith.WithSelf.LessOrEquivalent(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc57_5.2 (constants.%specific_impl_fn.039)]
+// CHECK:STDOUT:   %assoc2: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element2, imports.%Core.Greater [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.Greater.type (constants.%OrderedWith.WithSelf.Greater.type.20c5fb.3)]
+// CHECK:STDOUT:   %.loc58_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type, %T.loc54_26.1 [symbolic = %.loc58_5.2 (constants.%.8be)]
+// CHECK:STDOUT:   %impl.elem2.loc58_5.2: @OrderedWith.loc54.%.loc58_5.2 (%.8be) = impl_witness_access %OrderedWith.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc58_5.2 (constants.%impl.elem2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc58_5.2: <specific function> = specific_impl_function %impl.elem2.loc58_5.2, @OrderedWith.WithSelf.Greater(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc58_5.2 (constants.%specific_impl_fn.963)]
+// CHECK:STDOUT:   %assoc3: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = assoc_entity element3, imports.%Core.GreaterOrEquivalent [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %OrderedWith.WithSelf.GreaterOrEquivalent.type (constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.19bf32.3)]
+// CHECK:STDOUT:   %.loc59_5.2: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type, %T.loc54_26.1 [symbolic = %.loc59_5.2 (constants.%.9b6)]
+// CHECK:STDOUT:   %impl.elem3.loc59_5.2: @OrderedWith.loc54.%.loc59_5.2 (%.9b6) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc59_5.2 (constants.%impl.elem3)]
+// CHECK:STDOUT:   %specific_impl_fn.loc59_5.2: <specific function> = specific_impl_function %impl.elem3.loc59_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc59_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type), %y.param: @OrderedWith.loc54.%U.loc54_17.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc56: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc56: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc56: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc56_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.ec4, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:     %Less.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref Less, %.loc56_5.1 [symbolic = %assoc0 (constants.%assoc0.1bea51.2)]
-// CHECK:STDOUT:     %impl.elem0.loc56_5.1: @OrderedWith.loc54.%.loc56_5.2 (%.d6f) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element0 [symbolic = %impl.elem0.loc56_5.2 (constants.%impl.elem0.1d6)]
+// CHECK:STDOUT:     %OrderedWith.type.loc56: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc56_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.a80, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:     %Less.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref Less, %.loc56_5.1 [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
+// CHECK:STDOUT:     %impl.elem0.loc56_5.1: @OrderedWith.loc54.%.loc56_5.2 (%.e53) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element0 [symbolic = %impl.elem0.loc56_5.2 (constants.%impl.elem0.135)]
 // CHECK:STDOUT:     %bound_method.loc56_5.1: <bound method> = bound_method %x.ref.loc56, %impl.elem0.loc56_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc56_5.1: <specific function> = specific_impl_function %impl.elem0.loc56_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc56_5.2 (constants.%specific_impl_fn.d25)]
+// CHECK:STDOUT:     %specific_impl_fn.loc56_5.1: <specific function> = specific_impl_function %impl.elem0.loc56_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc56_5.2 (constants.%specific_impl_fn.ba6)]
 // CHECK:STDOUT:     %bound_method.loc56_5.2: <bound method> = bound_method %x.ref.loc56, %specific_impl_fn.loc56_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Less.call: init bool = call %bound_method.loc56_5.2(%x.ref.loc56, %y.ref.loc56)
 // CHECK:STDOUT:     %x.ref.loc57: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc57: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc57: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc57_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.b38, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:     %LessOrEquivalent.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref LessOrEquivalent, %.loc57_5.1 [symbolic = %assoc1 (constants.%assoc1.70a3c8.2)]
-// CHECK:STDOUT:     %impl.elem1.loc57_5.1: @OrderedWith.loc54.%.loc57_5.2 (%.f1c) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element1 [symbolic = %impl.elem1.loc57_5.2 (constants.%impl.elem1)]
+// CHECK:STDOUT:     %OrderedWith.type.loc57: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc57_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.455, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:     %LessOrEquivalent.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref LessOrEquivalent, %.loc57_5.1 [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
+// CHECK:STDOUT:     %impl.elem1.loc57_5.1: @OrderedWith.loc54.%.loc57_5.2 (%.10c) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element1 [symbolic = %impl.elem1.loc57_5.2 (constants.%impl.elem1)]
 // CHECK:STDOUT:     %bound_method.loc57_5.1: <bound method> = bound_method %x.ref.loc57, %impl.elem1.loc57_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc57_5.1: <specific function> = specific_impl_function %impl.elem1.loc57_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc57_5.2 (constants.%specific_impl_fn.db1)]
+// CHECK:STDOUT:     %specific_impl_fn.loc57_5.1: <specific function> = specific_impl_function %impl.elem1.loc57_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc57_5.2 (constants.%specific_impl_fn.039)]
 // CHECK:STDOUT:     %bound_method.loc57_5.2: <bound method> = bound_method %x.ref.loc57, %specific_impl_fn.loc57_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.LessOrEquivalent.call: init bool = call %bound_method.loc57_5.2(%x.ref.loc57, %y.ref.loc57)
 // CHECK:STDOUT:     %x.ref.loc58: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc58: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc58: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc58_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.945, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:     %Greater.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref Greater, %.loc58_5.1 [symbolic = %assoc2 (constants.%assoc2.7f12d3.2)]
-// CHECK:STDOUT:     %impl.elem2.loc58_5.1: @OrderedWith.loc54.%.loc58_5.2 (%.6c6) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element2 [symbolic = %impl.elem2.loc58_5.2 (constants.%impl.elem2)]
+// CHECK:STDOUT:     %OrderedWith.type.loc58: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc58_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.7c0, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:     %Greater.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref Greater, %.loc58_5.1 [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
+// CHECK:STDOUT:     %impl.elem2.loc58_5.1: @OrderedWith.loc54.%.loc58_5.2 (%.8be) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element2 [symbolic = %impl.elem2.loc58_5.2 (constants.%impl.elem2)]
 // CHECK:STDOUT:     %bound_method.loc58_5.1: <bound method> = bound_method %x.ref.loc58, %impl.elem2.loc58_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc58_5.1: <specific function> = specific_impl_function %impl.elem2.loc58_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc58_5.2 (constants.%specific_impl_fn.e18)]
+// CHECK:STDOUT:     %specific_impl_fn.loc58_5.1: <specific function> = specific_impl_function %impl.elem2.loc58_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc58_5.2 (constants.%specific_impl_fn.963)]
 // CHECK:STDOUT:     %bound_method.loc58_5.2: <bound method> = bound_method %x.ref.loc58, %specific_impl_fn.loc58_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Greater.call: init bool = call %bound_method.loc58_5.2(%x.ref.loc58, %y.ref.loc58)
 // CHECK:STDOUT:     %x.ref.loc59: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc59: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
-// CHECK:STDOUT:     %OrderedWith.type.loc59: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.c69bbe.2)]
-// CHECK:STDOUT:     %.loc59_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = specific_constant imports.%Core.import_ref.c07, @OrderedWith.WithSelf(constants.%U, constants.%Self.ef2365.1) [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:     %GreaterOrEquivalent.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.06a530.2) = name_ref GreaterOrEquivalent, %.loc59_5.1 [symbolic = %assoc3 (constants.%assoc3.a0f225.2)]
-// CHECK:STDOUT:     %impl.elem3.loc59_5.1: @OrderedWith.loc54.%.loc59_5.2 (%.233) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.b8a, element3 [symbolic = %impl.elem3.loc59_5.2 (constants.%impl.elem3)]
+// CHECK:STDOUT:     %OrderedWith.type.loc59: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
+// CHECK:STDOUT:     %.loc59_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.67584, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:     %GreaterOrEquivalent.ref: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = name_ref GreaterOrEquivalent, %.loc59_5.1 [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
+// CHECK:STDOUT:     %impl.elem3.loc59_5.1: @OrderedWith.loc54.%.loc59_5.2 (%.9b6) = impl_witness_access constants.%OrderedWith.lookup_impl_witness.a1d, element3 [symbolic = %impl.elem3.loc59_5.2 (constants.%impl.elem3)]
 // CHECK:STDOUT:     %bound_method.loc59_5.1: <bound method> = bound_method %x.ref.loc59, %impl.elem3.loc59_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc59_5.1: <specific function> = specific_impl_function %impl.elem3.loc59_5.1, @OrderedWith.WithSelf.GreaterOrEquivalent(constants.%U, constants.%T.ef2) [symbolic = %specific_impl_fn.loc59_5.2 (constants.%specific_impl_fn.92f)]
+// CHECK:STDOUT:     %specific_impl_fn.loc59_5.1: <specific function> = specific_impl_function %impl.elem3.loc59_5.1, @OrderedWith.WithSelf.GreaterOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc59_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:     %bound_method.loc59_5.2: <bound method> = bound_method %x.ref.loc59, %specific_impl_fn.loc59_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.GreaterOrEquivalent.call: init bool = call %bound_method.loc59_5.2(%x.ref.loc59, %y.ref.loc59)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @OrderedWith.loc54(constants.%U, constants.%T.ef2) {
+// CHECK:STDOUT: specific @OrderedWith.loc54(constants.%U, constants.%T.ead) {
 // CHECK:STDOUT:   %U.patt.loc54_17.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%U
-// CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.c69bbe.2
-// CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.e2d
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.a82
-// CHECK:STDOUT:   %T.loc54_26.1 => constants.%T.ef2
+// CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.e4079b.2
+// CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.687
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.f74
+// CHECK:STDOUT:   %T.loc54_26.1 => constants.%T.ead
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%T.as_type
-// CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.38cb7b.2
-// CHECK:STDOUT:   %x.param_patt.loc54_50.2 => constants.%x.param_patt.a1d
-// CHECK:STDOUT:   %x.patt.loc54_50.2 => constants.%x.patt.77d
-// CHECK:STDOUT:   %pattern_type.loc54_56 => constants.%pattern_type.51d1c4.2
-// CHECK:STDOUT:   %y.param_patt.loc54_56.2 => constants.%y.param_patt.be3
-// CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.678
+// CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.642f3f.2
+// CHECK:STDOUT:   %x.param_patt.loc54_50.2 => constants.%x.param_patt.229
+// CHECK:STDOUT:   %x.patt.loc54_50.2 => constants.%x.patt.f77
+// CHECK:STDOUT:   %pattern_type.loc54_56 => constants.%pattern_type.e6836e.2
+// CHECK:STDOUT:   %y.param_patt.loc54_56.2 => constants.%y.param_patt.dea
+// CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.86c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @OrderedWith.loc54(constants.%B1, constants.%OrderedWith.facet.348) {
@@ -1036,7 +1036,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%B1
 // CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.330
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.4a5
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.564
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.eaf
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%OrderedWith.facet.348
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%A1
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.3b4
@@ -1051,23 +1051,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.129
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.b71
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.adf
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.209
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.489
 // CHECK:STDOUT:   %.loc56_5.2 => constants.%.d58
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.5ba
 // CHECK:STDOUT:   %impl.elem0.loc56_5.2 => constants.%A1.Less
 // CHECK:STDOUT:   %specific_impl_fn.loc56_5.2 => constants.%A1.Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.9c0
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.6ce
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.b93
 // CHECK:STDOUT:   %.loc57_5.2 => constants.%.a8c
 // CHECK:STDOUT:   %impl.elem1.loc57_5.2 => constants.%A1.LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc57_5.2 => constants.%A1.LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.f6a
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.6a0
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.4f2
 // CHECK:STDOUT:   %.loc58_5.2 => constants.%.b4c
 // CHECK:STDOUT:   %impl.elem2.loc58_5.2 => constants.%A1.Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc58_5.2 => constants.%A1.Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.4af
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.729
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.bd5
 // CHECK:STDOUT:   %.loc59_5.2 => constants.%.15f
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2 => constants.%A1.GreaterOrEquivalent
@@ -1079,7 +1079,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%A1
 // CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.e1a
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.840
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.9e1
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.f9b
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%OrderedWith.facet.fab
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%B1
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.5b2
@@ -1094,23 +1094,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.570
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.808
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.231
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.385
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.b6f
 // CHECK:STDOUT:   %.loc56_5.2 => constants.%.2ac
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.0f0
 // CHECK:STDOUT:   %impl.elem0.loc56_5.2 => constants.%B1.Less
 // CHECK:STDOUT:   %specific_impl_fn.loc56_5.2 => constants.%B1.Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.fe6
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.eb4
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.0f1
 // CHECK:STDOUT:   %.loc57_5.2 => constants.%.cb9
 // CHECK:STDOUT:   %impl.elem1.loc57_5.2 => constants.%B1.LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc57_5.2 => constants.%B1.LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.d88
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.a3b
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.609
 // CHECK:STDOUT:   %.loc58_5.2 => constants.%.ae8
 // CHECK:STDOUT:   %impl.elem2.loc58_5.2 => constants.%B1.Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc58_5.2 => constants.%B1.Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.25f
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.58e
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.bb9
 // CHECK:STDOUT:   %.loc59_5.2 => constants.%.dda
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2 => constants.%B1.GreaterOrEquivalent
@@ -1122,7 +1122,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%A2
 // CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.f7a
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.2d1
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.771
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.fe3
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%OrderedWith.facet.399
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%B2
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.d1e
@@ -1137,23 +1137,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.638
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.e02
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.71d
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.dcf
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.3da
 // CHECK:STDOUT:   %.loc56_5.2 => constants.%.5ff
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.9dc
 // CHECK:STDOUT:   %impl.elem0.loc56_5.2 => constants.%B2.Less
 // CHECK:STDOUT:   %specific_impl_fn.loc56_5.2 => constants.%B2.Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.b8d
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.33c
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.28e
 // CHECK:STDOUT:   %.loc57_5.2 => constants.%.cd6
 // CHECK:STDOUT:   %impl.elem1.loc57_5.2 => constants.%B2.LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc57_5.2 => constants.%B2.LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.13e
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.5f1
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.c1e
 // CHECK:STDOUT:   %.loc58_5.2 => constants.%.cba
 // CHECK:STDOUT:   %impl.elem2.loc58_5.2 => constants.%B2.Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc58_5.2 => constants.%B2.Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.343
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.eee
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.66a
 // CHECK:STDOUT:   %.loc59_5.2 => constants.%.9ed
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2 => constants.%B2.GreaterOrEquivalent
@@ -1165,7 +1165,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%B3
 // CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.691
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.aca
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.88d
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.e43
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%OrderedWith.facet.be4
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%A3
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.7fe
@@ -1180,23 +1180,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.8bb
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.655
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4af
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.955
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.167
 // CHECK:STDOUT:   %.loc56_5.2 => constants.%.6f0
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.1ea
 // CHECK:STDOUT:   %impl.elem0.loc56_5.2 => constants.%A3.Less
 // CHECK:STDOUT:   %specific_impl_fn.loc56_5.2 => constants.%A3.Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2d8
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d23
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.d6d
 // CHECK:STDOUT:   %.loc57_5.2 => constants.%.0f7
 // CHECK:STDOUT:   %impl.elem1.loc57_5.2 => constants.%LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc57_5.2 => constants.%LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.b41
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.cee
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.2cb
 // CHECK:STDOUT:   %.loc58_5.2 => constants.%.d21
 // CHECK:STDOUT:   %impl.elem2.loc58_5.2 => constants.%A3.Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc58_5.2 => constants.%A3.Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.469
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.7f6
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.85c
 // CHECK:STDOUT:   %.loc59_5.2 => constants.%.bf5
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2 => constants.%GreaterOrEquivalent
@@ -1208,7 +1208,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%A3
 // CHECK:STDOUT:   %OrderedWith.type.loc54_46.1 => constants.%OrderedWith.type.a16
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.e7b
-// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.3ab
+// CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.185
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%OrderedWith.facet.de5
 // CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%B3
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.2dd
@@ -1223,23 +1223,23 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.cdd
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.4ba
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ff7
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.5cc
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type => constants.%OrderedWith.WithSelf.Less.type.050
 // CHECK:STDOUT:   %.loc56_5.2 => constants.%.ac8
 // CHECK:STDOUT:   %OrderedWith.lookup_impl_witness => constants.%custom_witness.cf6
 // CHECK:STDOUT:   %impl.elem0.loc56_5.2 => constants.%Less
 // CHECK:STDOUT:   %specific_impl_fn.loc56_5.2 => constants.%Less
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.fc7
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.2b6
 // CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type => constants.%OrderedWith.WithSelf.LessOrEquivalent.type.569
 // CHECK:STDOUT:   %.loc57_5.2 => constants.%.ac2
 // CHECK:STDOUT:   %impl.elem1.loc57_5.2 => constants.%B3.LessOrEquivalent
 // CHECK:STDOUT:   %specific_impl_fn.loc57_5.2 => constants.%B3.LessOrEquivalent
-// CHECK:STDOUT:   %assoc2 => constants.%assoc2.20a
+// CHECK:STDOUT:   %assoc2 => constants.%assoc2.29d
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type => constants.%OrderedWith.WithSelf.Greater.type.ab9
 // CHECK:STDOUT:   %.loc58_5.2 => constants.%.e8a
 // CHECK:STDOUT:   %impl.elem2.loc58_5.2 => constants.%Greater
 // CHECK:STDOUT:   %specific_impl_fn.loc58_5.2 => constants.%Greater
-// CHECK:STDOUT:   %assoc3 => constants.%assoc3.734
+// CHECK:STDOUT:   %assoc3 => constants.%assoc3.503
 // CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type => constants.%OrderedWith.WithSelf.GreaterOrEquivalent.type.d1b
 // CHECK:STDOUT:   %.loc59_5.2 => constants.%.ab0
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2 => constants.%B3.GreaterOrEquivalent

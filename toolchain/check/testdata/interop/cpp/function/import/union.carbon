@@ -648,15 +648,15 @@ fn F() {
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.007 = var_pattern %x.patt [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
 // CHECK:STDOUT:   %Default.type: type = facet_type <@Default> [concrete]
-// CHECK:STDOUT:   %T.b92: %Default.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.629: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.b92) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.15c: %T.as_type.as.DefaultOrUnformed.impl.Op.type.629 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.c09: %Default.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.73a: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.c09) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.4d8: %T.as_type.as.DefaultOrUnformed.impl.Op.type.73a = struct_value () [symbolic]
 // CHECK:STDOUT:   %InNamespaceUnion.Op.type: type = fn_type @InNamespaceUnion.Op [concrete]
 // CHECK:STDOUT:   %InNamespaceUnion.Op: %InNamespaceUnion.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.2c2: <witness> = custom_witness (%InNamespaceUnion.Op), @Default [concrete]
 // CHECK:STDOUT:   %Default.facet.398: %Default.type = facet_value %InNamespaceUnion, (%custom_witness.2c2) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.95e: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.7c5, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.398) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %InNamespaceUnion, (%DefaultOrUnformed.impl_witness.95e) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.5ed: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.1ae, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.398) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %InNamespaceUnion, (%DefaultOrUnformed.impl_witness.5ed) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -676,8 +676,8 @@ fn F() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.db4: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.629) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.15c)]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.7c5 = impl_witness_table (%Core.import_ref.db4), @T.as_type.as.DefaultOrUnformed.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.4e6: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.73a) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.4d8)]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.1ae = impl_witness_table (%Core.import_ref.4e6), @T.as_type.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%u.param: %InNamespaceUnion) {
@@ -689,7 +689,7 @@ fn F() {
 // CHECK:STDOUT:   %addr: %ptr.e1a = addr_of %.loc8
 // CHECK:STDOUT:   %foo_in_namespace__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_in_namespace__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   %x.var: ref %InNamespaceUnion = var_storage %x.var_patt
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%InNamespaceUnion, (constants.%DefaultOrUnformed.impl_witness.95e) [concrete = constants.%DefaultOrUnformed.facet]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%InNamespaceUnion, (constants.%DefaultOrUnformed.impl_witness.5ed) [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %.loc10_39.1: %DefaultOrUnformed.type = converted constants.%InNamespaceUnion, %DefaultOrUnformed.facet [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc10_39.1 [concrete = constants.%InNamespaceUnion]
 // CHECK:STDOUT:   %.loc10_39.2: type = converted %.loc10_39.1, %as_type [concrete = constants.%InNamespaceUnion]
@@ -775,15 +775,15 @@ fn F() {
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.89d = var_pattern %x.patt [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
 // CHECK:STDOUT:   %Default.type: type = facet_type <@Default> [concrete]
-// CHECK:STDOUT:   %T.b92: %Default.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.629: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.b92) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.15c: %T.as_type.as.DefaultOrUnformed.impl.Op.type.629 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.c09: %Default.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.73a: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.c09) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.4d8: %T.as_type.as.DefaultOrUnformed.impl.Op.type.73a = struct_value () [symbolic]
 // CHECK:STDOUT:   %OuterUnion.Op.type: type = fn_type @OuterUnion.Op [concrete]
 // CHECK:STDOUT:   %OuterUnion.Op: %OuterUnion.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.851: <witness> = custom_witness (%OuterUnion.Op), @Default [concrete]
 // CHECK:STDOUT:   %Default.facet.9a2: %Default.type = facet_value %OuterUnion, (%custom_witness.851) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.26a: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.7c5, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.9a2) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %OuterUnion, (%DefaultOrUnformed.impl_witness.26a) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.f62: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.1ae, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.9a2) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %OuterUnion, (%DefaultOrUnformed.impl_witness.f62) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -799,8 +799,8 @@ fn F() {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.db4: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.629) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.15c)]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.7c5 = impl_witness_table (%Core.import_ref.db4), @T.as_type.as.DefaultOrUnformed.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.4e6: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.73a) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.4d8)]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.1ae = impl_witness_table (%Core.import_ref.4e6), @T.as_type.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%u.param: %InnerUnion) {
@@ -812,7 +812,7 @@ fn F() {
 // CHECK:STDOUT:   %addr: %ptr.30f = addr_of %.loc8
 // CHECK:STDOUT:   %foo_in_outer__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_in_outer__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   %x.var: ref %OuterUnion = var_storage %x.var_patt
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%OuterUnion, (constants.%DefaultOrUnformed.impl_witness.26a) [concrete = constants.%DefaultOrUnformed.facet]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%OuterUnion, (constants.%DefaultOrUnformed.impl_witness.f62) [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %.loc9_31.1: %DefaultOrUnformed.type = converted constants.%OuterUnion, %DefaultOrUnformed.facet [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc9_31.1 [concrete = constants.%OuterUnion]
 // CHECK:STDOUT:   %.loc9_31.2: type = converted %.loc9_31.1, %as_type [concrete = constants.%OuterUnion]

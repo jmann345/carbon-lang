@@ -38,12 +38,12 @@ fn InstanceCall(n: i32) {
 // CHECK:STDOUT:   %Simple.type: type = facet_type <@Simple> [concrete]
 // CHECK:STDOUT:   %Self: %Simple.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.98f: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %self.param_patt.9c9: %pattern_type.98f = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.ac2: %pattern_type.98f = wrapper_binding_pattern self, %self.param_patt.9c9 [symbolic]
-// CHECK:STDOUT:   %Simple.WithSelf.G.type.7e7: type = fn_type @Simple.WithSelf.G, @Simple.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %pattern_type.811: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %self.param_patt.960: %pattern_type.811 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.e87: %pattern_type.811 = wrapper_binding_pattern self, %self.param_patt.960 [symbolic]
+// CHECK:STDOUT:   %Simple.WithSelf.G.type.089: type = fn_type @Simple.WithSelf.G, @Simple.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %Simple.WithSelf.G.f91: %Simple.WithSelf.G.type.7e7 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Simple.WithSelf.G.622: %Simple.WithSelf.G.type.089 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Simple.assoc_type: type = assoc_entity_type @Simple [concrete]
 // CHECK:STDOUT:   %assoc0: %Simple.assoc_type = assoc_entity element0, @Simple.WithSelf.%Simple.WithSelf.G.decl [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
@@ -107,9 +107,9 @@ fn InstanceCall(n: i32) {
 // CHECK:STDOUT:   %Simple.WithSelf.decl = interface_with_self_decl @Simple [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %Simple.WithSelf.G.decl: @Simple.WithSelf.%Simple.WithSelf.G.type (%Simple.WithSelf.G.type.7e7) = fn_decl @Simple.WithSelf.G [symbolic = @Simple.WithSelf.%Simple.WithSelf.G (constants.%Simple.WithSelf.G.f91)] {
-// CHECK:STDOUT:     %self.param_patt.loc16_8.1: @Simple.WithSelf.G.%pattern_type (%pattern_type.98f) = value_param_pattern [symbolic = %self.param_patt.loc16_8.2 (constants.%self.param_patt.9c9)]
-// CHECK:STDOUT:     %self.patt.loc16_8.1: @Simple.WithSelf.G.%pattern_type (%pattern_type.98f) = wrapper_binding_pattern self, %self.param_patt.loc16_8.1 [symbolic = %self.patt.loc16_8.2 (constants.%self.patt.ac2)]
+// CHECK:STDOUT:   %Simple.WithSelf.G.decl: @Simple.WithSelf.%Simple.WithSelf.G.type (%Simple.WithSelf.G.type.089) = fn_decl @Simple.WithSelf.G [symbolic = @Simple.WithSelf.%Simple.WithSelf.G (constants.%Simple.WithSelf.G.622)] {
+// CHECK:STDOUT:     %self.param_patt.loc16_8.1: @Simple.WithSelf.G.%pattern_type (%pattern_type.811) = value_param_pattern [symbolic = %self.param_patt.loc16_8.2 (constants.%self.param_patt.960)]
+// CHECK:STDOUT:     %self.patt.loc16_8.1: @Simple.WithSelf.G.%pattern_type (%pattern_type.811) = wrapper_binding_pattern self, %self.param_patt.loc16_8.1 [symbolic = %self.patt.loc16_8.2 (constants.%self.patt.e87)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: @Simple.WithSelf.G.%Self.as_type.loc16_8.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc16_8.1: type = splice_block %.loc16_8.2 [symbolic = %Self.as_type.loc16_8.1 (constants.%Self.as_type)] {
@@ -159,9 +159,9 @@ fn InstanceCall(n: i32) {
 // CHECK:STDOUT: generic fn @Simple.WithSelf.G(@Simple.%Self: %Simple.type) {
 // CHECK:STDOUT:   %Self: %Simple.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc16_8.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc16_8.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc16_8.1 [symbolic = %pattern_type (constants.%pattern_type.98f)]
-// CHECK:STDOUT:   %self.param_patt.loc16_8.2: @Simple.WithSelf.G.%pattern_type (%pattern_type.98f) = value_param_pattern [symbolic = %self.param_patt.loc16_8.2 (constants.%self.param_patt.9c9)]
-// CHECK:STDOUT:   %self.patt.loc16_8.2: @Simple.WithSelf.G.%pattern_type (%pattern_type.98f) = wrapper_binding_pattern self, %self.param_patt.loc16_8.2 [symbolic = %self.patt.loc16_8.2 (constants.%self.patt.ac2)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc16_8.1 [symbolic = %pattern_type (constants.%pattern_type.811)]
+// CHECK:STDOUT:   %self.param_patt.loc16_8.2: @Simple.WithSelf.G.%pattern_type (%pattern_type.811) = value_param_pattern [symbolic = %self.param_patt.loc16_8.2 (constants.%self.param_patt.960)]
+// CHECK:STDOUT:   %self.patt.loc16_8.2: @Simple.WithSelf.G.%pattern_type (%pattern_type.811) = wrapper_binding_pattern self, %self.param_patt.loc16_8.2 [symbolic = %self.patt.loc16_8.2 (constants.%self.patt.e87)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%self.param: @Simple.WithSelf.G.%Self.as_type.loc16_8.1 (%Self.as_type));
 // CHECK:STDOUT: }
@@ -192,16 +192,16 @@ fn InstanceCall(n: i32) {
 // CHECK:STDOUT: specific @Simple.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %Simple.WithSelf.G.type => constants.%Simple.WithSelf.G.type.7e7
-// CHECK:STDOUT:   %Simple.WithSelf.G => constants.%Simple.WithSelf.G.f91
+// CHECK:STDOUT:   %Simple.WithSelf.G.type => constants.%Simple.WithSelf.G.type.089
+// CHECK:STDOUT:   %Simple.WithSelf.G => constants.%Simple.WithSelf.G.622
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Simple.WithSelf.G(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc16_8.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.98f
-// CHECK:STDOUT:   %self.param_patt.loc16_8.2 => constants.%self.param_patt.9c9
-// CHECK:STDOUT:   %self.patt.loc16_8.2 => constants.%self.patt.ac2
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.811
+// CHECK:STDOUT:   %self.param_patt.loc16_8.2 => constants.%self.param_patt.960
+// CHECK:STDOUT:   %self.patt.loc16_8.2 => constants.%self.patt.e87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Simple.WithSelf(constants.%Simple.facet) {

@@ -132,7 +132,7 @@ fn Use() {
 // CHECK:STDOUT:   %s.var = alloca { { i32 } }, align 4, !dbg !24
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !24
 // CHECK:STDOUT:   call void @_CMake.Main(ptr %s.var), !dbg !25
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.773052da56f8bc47(ptr %s.var), !dbg !24
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a1c9640cc716f7d3(ptr %s.var), !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -160,7 +160,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.773052da56f8bc47(ptr %t) #0 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a1c9640cc716f7d3(ptr %t) #0 !dbg !37 {
 // CHECK:STDOUT:   call void @"_COp.5086f8689171c5db:core.SubobjectDestroy.Core"(ptr %t), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
@@ -202,7 +202,7 @@ fn Use() {
 // CHECK:STDOUT: !34 = !DILocation(line: 7, column: 3, scope: !32)
 // CHECK:STDOUT: !35 = !{!33}
 // CHECK:STDOUT: !36 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.773052da56f8bc47", scope: null, file: !36, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !20, retainedNodes: !43)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a1c9640cc716f7d3", scope: null, file: !36, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !20, retainedNodes: !43)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !7)
 // CHECK:STDOUT: !41 = !DILocation(line: 34, column: 5, scope: !37)
 // CHECK:STDOUT: !42 = !DILocation(line: 32, column: 1, scope: !37)
@@ -270,7 +270,7 @@ fn Use() {
 // CHECK:STDOUT:   %s.var = alloca { { i32 } }, align 4, !dbg !63
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !63
 // CHECK:STDOUT:   call void @_CMake.P(ptr %s.var), !dbg !64
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f9232f56781fef31(ptr %s.var), !dbg !63
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b545237fff2375fe(ptr %s.var), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -298,7 +298,7 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f9232f56781fef31(ptr %t) #0 !dbg !75 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b545237fff2375fe(ptr %t) #0 !dbg !75 {
 // CHECK:STDOUT:   call void @"_COp.d1cb0c79af56bd51:core.SubobjectDestroy.Core"(ptr %t), !dbg !79
 // CHECK:STDOUT:   ret void, !dbg !80
 // CHECK:STDOUT: }
@@ -340,7 +340,7 @@ fn Use() {
 // CHECK:STDOUT: !72 = !DILocalVariable(arg: 1, scope: !71, type: !7)
 // CHECK:STDOUT: !73 = !DILocation(line: 7, column: 3, scope: !71)
 // CHECK:STDOUT: !74 = !{!72}
-// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f9232f56781fef31", scope: null, file: !36, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !61, retainedNodes: !81)
+// CHECK:STDOUT: !75 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b545237fff2375fe", scope: null, file: !36, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !61, retainedNodes: !81)
 // CHECK:STDOUT: !76 = !DILocalVariable(arg: 1, scope: !75, type: !7)
 // CHECK:STDOUT: !79 = !DILocation(line: 34, column: 5, scope: !75)
 // CHECK:STDOUT: !80 = !DILocation(line: 32, column: 1, scope: !75)

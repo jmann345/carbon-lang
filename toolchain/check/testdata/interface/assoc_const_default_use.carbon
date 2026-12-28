@@ -212,26 +212,26 @@ impl A as I {}
 // CHECK:STDOUT:   %Doubler.type: type = facet_type <@Doubler> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Wrap.type: type = parameterized_class_name_type @Wrap [concrete]
 // CHECK:STDOUT:   %Wrap.generic: %Wrap.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Wrap.eda: type = class_type @Wrap, @Wrap(%T.67d) [symbolic]
+// CHECK:STDOUT:   %Wrap.ff2: type = class_type @Wrap, @Wrap(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
-// CHECK:STDOUT:   %.39f: <witness> = impl_self_witness %Wrap.eda, @Doubler [symbolic]
-// CHECK:STDOUT:   %Doubler.impl_witness.b22: <witness> = impl_witness @Wrap.as.Doubler.impl.%Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %pattern_type.bba: type = pattern_type %Wrap.eda [symbolic]
-// CHECK:STDOUT:   %self.param_patt.252: %pattern_type.bba = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.c57: %pattern_type.bba = wrapper_binding_pattern self, %self.param_patt.252 [symbolic]
-// CHECK:STDOUT:   %.f39: Core.Form = init_form %Wrap.eda [symbolic]
-// CHECK:STDOUT:   %return.param_patt.00c: %pattern_type.bba = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.6ad: %pattern_type.bba = return_slot_pattern %return.param_patt.00c, %Wrap.eda [symbolic]
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type.f52: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.767: %Wrap.as.Doubler.impl.Double.type.f52 = struct_value () [symbolic]
-// CHECK:STDOUT:   %require_complete.cf2: <witness> = require_complete_type %Wrap.eda [symbolic]
+// CHECK:STDOUT:   %.7fd: <witness> = impl_self_witness %Wrap.ff2, @Doubler [symbolic]
+// CHECK:STDOUT:   %Doubler.impl_witness.6b1: <witness> = impl_witness @Wrap.as.Doubler.impl.%Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %pattern_type.d5c: type = pattern_type %Wrap.ff2 [symbolic]
+// CHECK:STDOUT:   %self.param_patt.770: %pattern_type.d5c = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.3dd: %pattern_type.d5c = wrapper_binding_pattern self, %self.param_patt.770 [symbolic]
+// CHECK:STDOUT:   %.132: Core.Form = init_form %Wrap.ff2 [symbolic]
+// CHECK:STDOUT:   %return.param_patt.11c: %pattern_type.d5c = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.655: %pattern_type.d5c = return_slot_pattern %return.param_patt.11c, %Wrap.ff2 [symbolic]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type.3ed: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%T.d9f) [symbolic]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.5c1: %Wrap.as.Doubler.impl.Double.type.3ed = struct_value () [symbolic]
+// CHECK:STDOUT:   %require_complete.0d5: <witness> = require_complete_type %Wrap.ff2 [symbolic]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
-// CHECK:STDOUT:   %Wrap.val.e46: %Wrap.eda = struct_value () [symbolic]
+// CHECK:STDOUT:   %Wrap.val.489: %Wrap.ff2 = struct_value () [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Wrap.cab: type = class_type @Wrap, @Wrap(%i32) [concrete]
@@ -240,9 +240,9 @@ impl A as I {}
 // CHECK:STDOUT:   %return.param_patt.eaa: %pattern_type.85a = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.29f: %pattern_type.85a = return_slot_pattern %return.param_patt.eaa, %Wrap.cab [concrete]
 // CHECK:STDOUT:   %.91b: <witness> = impl_self_witness %Wrap.cab, @Doubler [symbolic_self]
-// CHECK:STDOUT:   %Doubler.impl_witness.08e: <witness> = impl_witness @Wrap.as.Doubler.impl.%Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%i32) [concrete]
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type.fac: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%i32) [concrete]
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.a9e: %Wrap.as.Doubler.impl.Double.type.fac = struct_value () [concrete]
+// CHECK:STDOUT:   %Doubler.impl_witness.df0: <witness> = impl_witness @Wrap.as.Doubler.impl.%Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%i32) [concrete]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type.30d: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%i32) [concrete]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.02a: %Wrap.as.Doubler.impl.Double.type.30d = struct_value () [concrete]
 // CHECK:STDOUT:   %self.param_patt.cf5: %pattern_type.85a = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.032: %pattern_type.85a = wrapper_binding_pattern self, %self.param_patt.cf5 [concrete]
 // CHECK:STDOUT:   %Wrap.val.b50: %Wrap.cab = struct_value () [concrete]
@@ -250,56 +250,56 @@ impl A as I {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   impl_decl @Wrap.as.Doubler.impl [concrete] {
-// CHECK:STDOUT:     %T.patt.loc11_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_15.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %T.patt.loc11_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_15.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Wrap.ref: %Wrap.type = name_ref Wrap, file.%Wrap.decl [concrete = constants.%Wrap.generic]
-// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc11_15.2 [symbolic = %T.loc11_15.1 (constants.%T.67d)]
-// CHECK:STDOUT:     %Wrap.loc11_29.2: type = class_type @Wrap, @Wrap(constants.%T.67d) [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.eda)]
+// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc11_15.2 [symbolic = %T.loc11_15.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %Wrap.loc11_29.2: type = class_type @Wrap, @Wrap(constants.%T.d9f) [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.ff2)]
 // CHECK:STDOUT:     %Doubler.ref: type = name_ref Doubler, file.%Doubler.decl [concrete = constants.%Doubler.type]
 // CHECK:STDOUT:     %.loc11_17.1: type = splice_block %.loc11_17.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc11_17.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc11_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc11_15.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %T.loc11_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc11_15.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Wrap.as.Doubler.impl.%Wrap.loc11_29.2, @Doubler [symbolic = @Wrap.as.Doubler.impl.%.loc11_42 (constants.%.39f)]
+// CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @Wrap.as.Doubler.impl.%Wrap.loc11_29.2, @Doubler [symbolic = @Wrap.as.Doubler.impl.%.loc11_42 (constants.%.7fd)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic impl @Wrap.as.Doubler.impl(%T.loc11_15.2: type) {
-// CHECK:STDOUT:   %T.patt.loc11_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_15.2 (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T.loc11_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc11_15.1 (constants.%T.67d)]
-// CHECK:STDOUT:   %Wrap.loc11_29.1: type = class_type @Wrap, @Wrap(%T.loc11_15.1) [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.eda)]
-// CHECK:STDOUT:   %.loc11_42: <witness> = impl_self_witness %Wrap.loc11_29.1, @Doubler [symbolic = %.loc11_42 (constants.%.39f)]
-// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2: <witness> = impl_witness %Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%T.loc11_15.1) [symbolic = %Doubler.impl_witness.loc11_42.2 (constants.%Doubler.impl_witness.b22)]
+// CHECK:STDOUT:   %T.patt.loc11_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc11_15.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc11_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc11_15.1 (constants.%T.d9f)]
+// CHECK:STDOUT:   %Wrap.loc11_29.1: type = class_type @Wrap, @Wrap(%T.loc11_15.1) [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.ff2)]
+// CHECK:STDOUT:   %.loc11_42: <witness> = impl_self_witness %Wrap.loc11_29.1, @Doubler [symbolic = %.loc11_42 (constants.%.7fd)]
+// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2: <witness> = impl_witness %Doubler.impl_witness_table, @Wrap.as.Doubler.impl(%T.loc11_15.1) [symbolic = %Doubler.impl_witness.loc11_42.2 (constants.%Doubler.impl_witness.6b1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%T.loc11_15.1) [symbolic = %Wrap.as.Doubler.impl.Double.type (constants.%Wrap.as.Doubler.impl.Double.type.f52)]
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double: @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double.type (%Wrap.as.Doubler.impl.Double.type.f52) = struct_value () [symbolic = %Wrap.as.Doubler.impl.Double (constants.%Wrap.as.Doubler.impl.Double.767)]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type: type = fn_type @Wrap.as.Doubler.impl.Double, @Wrap.as.Doubler.impl(%T.loc11_15.1) [symbolic = %Wrap.as.Doubler.impl.Double.type (constants.%Wrap.as.Doubler.impl.Double.type.3ed)]
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double: @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double.type (%Wrap.as.Doubler.impl.Double.type.3ed) = struct_value () [symbolic = %Wrap.as.Doubler.impl.Double (constants.%Wrap.as.Doubler.impl.Double.5c1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   impl: %Wrap.loc11_29.2 as %Doubler.ref {
-// CHECK:STDOUT:     %impl_witness_assoc_constant: type = impl_witness_assoc_constant constants.%Wrap.eda [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.eda)]
-// CHECK:STDOUT:     %Wrap.as.Doubler.impl.Double.decl: @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double.type (%Wrap.as.Doubler.impl.Double.type.f52) = fn_decl @Wrap.as.Doubler.impl.Double [symbolic = @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double (constants.%Wrap.as.Doubler.impl.Double.767)] {
-// CHECK:STDOUT:       %self.param_patt.loc12_20.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = value_param_pattern [symbolic = %self.param_patt.loc12_20.2 (constants.%self.param_patt.252)]
-// CHECK:STDOUT:       %self.patt.loc12_20.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = wrapper_binding_pattern self, %self.param_patt.loc12_20.1 [symbolic = %self.patt.loc12_20.2 (constants.%self.patt.c57)]
-// CHECK:STDOUT:       %return.param_patt.loc12_35.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = out_param_pattern [symbolic = %return.param_patt.loc12_35.2 (constants.%return.param_patt.00c)]
-// CHECK:STDOUT:       %return.patt.loc12_26.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = return_slot_pattern %return.param_patt.loc12_35.1, %Wrap.loc12_35 [symbolic = %return.patt.loc12_26.2 (constants.%return.patt.6ad)]
+// CHECK:STDOUT:     %impl_witness_assoc_constant: type = impl_witness_assoc_constant constants.%Wrap.ff2 [symbolic = %Wrap.loc11_29.1 (constants.%Wrap.ff2)]
+// CHECK:STDOUT:     %Wrap.as.Doubler.impl.Double.decl: @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double.type (%Wrap.as.Doubler.impl.Double.type.3ed) = fn_decl @Wrap.as.Doubler.impl.Double [symbolic = @Wrap.as.Doubler.impl.%Wrap.as.Doubler.impl.Double (constants.%Wrap.as.Doubler.impl.Double.5c1)] {
+// CHECK:STDOUT:       %self.param_patt.loc12_20.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = value_param_pattern [symbolic = %self.param_patt.loc12_20.2 (constants.%self.param_patt.770)]
+// CHECK:STDOUT:       %self.patt.loc12_20.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = wrapper_binding_pattern self, %self.param_patt.loc12_20.1 [symbolic = %self.patt.loc12_20.2 (constants.%self.patt.3dd)]
+// CHECK:STDOUT:       %return.param_patt.loc12_35.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = out_param_pattern [symbolic = %return.param_patt.loc12_35.2 (constants.%return.param_patt.11c)]
+// CHECK:STDOUT:       %return.patt.loc12_26.1: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = return_slot_pattern %return.param_patt.loc12_35.1, %Wrap.loc12_35 [symbolic = %return.patt.loc12_26.2 (constants.%return.patt.655)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %Wrap.ref: %Wrap.type = name_ref Wrap, file.%Wrap.decl [concrete = constants.%Wrap.generic]
-// CHECK:STDOUT:       %.loc12_34: type = specific_constant @Wrap.as.Doubler.impl.%T.loc11_15.2, @Wrap.as.Doubler.impl(constants.%T.67d) [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc12_34 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:       %Wrap.loc12_35: type = class_type @Wrap, @Wrap(constants.%T.67d) [symbolic = %Wrap.loc12_20 (constants.%Wrap.eda)]
-// CHECK:STDOUT:       %.loc12_35.2: Core.Form = init_form %Wrap.loc12_35 [symbolic = %.loc12_35.1 (constants.%.f39)]
-// CHECK:STDOUT:       %self.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = value_param call_param0
-// CHECK:STDOUT:       %.loc12_20.1: type = splice_block %Self.ref [symbolic = %Wrap.loc12_20 (constants.%Wrap.eda)] {
-// CHECK:STDOUT:         %.loc12_20.2: type = specific_constant @Wrap.as.Doubler.impl.%Wrap.loc11_29.2, @Wrap.as.Doubler.impl(constants.%T.67d) [symbolic = %Wrap.loc12_20 (constants.%Wrap.eda)]
-// CHECK:STDOUT:         %Self.ref: type = name_ref Self, %.loc12_20.2 [symbolic = %Wrap.loc12_20 (constants.%Wrap.eda)]
+// CHECK:STDOUT:       %.loc12_34: type = specific_constant @Wrap.as.Doubler.impl.%T.loc11_15.2, @Wrap.as.Doubler.impl(constants.%T.d9f) [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc12_34 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:       %Wrap.loc12_35: type = class_type @Wrap, @Wrap(constants.%T.d9f) [symbolic = %Wrap.loc12_20 (constants.%Wrap.ff2)]
+// CHECK:STDOUT:       %.loc12_35.2: Core.Form = init_form %Wrap.loc12_35 [symbolic = %.loc12_35.1 (constants.%.132)]
+// CHECK:STDOUT:       %self.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = value_param call_param0
+// CHECK:STDOUT:       %.loc12_20.1: type = splice_block %Self.ref [symbolic = %Wrap.loc12_20 (constants.%Wrap.ff2)] {
+// CHECK:STDOUT:         %.loc12_20.2: type = specific_constant @Wrap.as.Doubler.impl.%Wrap.loc11_29.2, @Wrap.as.Doubler.impl(constants.%T.d9f) [symbolic = %Wrap.loc12_20 (constants.%Wrap.ff2)]
+// CHECK:STDOUT:         %Self.ref: type = name_ref Self, %.loc12_20.2 [symbolic = %Wrap.loc12_20 (constants.%Wrap.ff2)]
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %self: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = wrapper_binding self, %self.param
-// CHECK:STDOUT:       %return.param: ref @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = out_param call_param1
-// CHECK:STDOUT:       %return: ref @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = return_slot %return.param
+// CHECK:STDOUT:       %self: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = wrapper_binding self, %self.param
+// CHECK:STDOUT:       %return.param: ref @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = out_param call_param1
+// CHECK:STDOUT:       %return: ref @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = return_slot %return.param
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %Doubler.impl_witness_table = impl_witness_table (%impl_witness_assoc_constant, %Wrap.as.Doubler.impl.Double.decl), @Wrap.as.Doubler.impl [concrete]
-// CHECK:STDOUT:     %Doubler.impl_witness.loc11_42.1: <witness> = impl_witness %Doubler.impl_witness_table, @Wrap.as.Doubler.impl(constants.%T.67d) [symbolic = %Doubler.impl_witness.loc11_42.2 (constants.%Doubler.impl_witness.b22)]
+// CHECK:STDOUT:     %Doubler.impl_witness.loc11_42.1: <witness> = impl_witness %Doubler.impl_witness_table, @Wrap.as.Doubler.impl(constants.%T.d9f) [symbolic = %Doubler.impl_witness.loc11_42.2 (constants.%Doubler.impl_witness.6b1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Wrap = <poisoned>
@@ -311,61 +311,61 @@ impl A as I {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Wrap.as.Doubler.impl.Double(@Wrap.as.Doubler.impl.%T.loc11_15.2: type) {
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %Wrap.loc12_20: type = class_type @Wrap, @Wrap(%T) [symbolic = %Wrap.loc12_20 (constants.%Wrap.eda)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Wrap.loc12_20 [symbolic = %pattern_type (constants.%pattern_type.bba)]
-// CHECK:STDOUT:   %self.param_patt.loc12_20.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = value_param_pattern [symbolic = %self.param_patt.loc12_20.2 (constants.%self.param_patt.252)]
-// CHECK:STDOUT:   %self.patt.loc12_20.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = wrapper_binding_pattern self, %self.param_patt.loc12_20.2 [symbolic = %self.patt.loc12_20.2 (constants.%self.patt.c57)]
-// CHECK:STDOUT:   %.loc12_35.1: Core.Form = init_form %Wrap.loc12_20 [symbolic = %.loc12_35.1 (constants.%.f39)]
-// CHECK:STDOUT:   %return.param_patt.loc12_35.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = out_param_pattern [symbolic = %return.param_patt.loc12_35.2 (constants.%return.param_patt.00c)]
-// CHECK:STDOUT:   %return.patt.loc12_26.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.bba) = return_slot_pattern %return.param_patt.loc12_35.2, %Wrap.loc12_20 [symbolic = %return.patt.loc12_26.2 (constants.%return.patt.6ad)]
+// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.d9f)]
+// CHECK:STDOUT:   %Wrap.loc12_20: type = class_type @Wrap, @Wrap(%T) [symbolic = %Wrap.loc12_20 (constants.%Wrap.ff2)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Wrap.loc12_20 [symbolic = %pattern_type (constants.%pattern_type.d5c)]
+// CHECK:STDOUT:   %self.param_patt.loc12_20.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = value_param_pattern [symbolic = %self.param_patt.loc12_20.2 (constants.%self.param_patt.770)]
+// CHECK:STDOUT:   %self.patt.loc12_20.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = wrapper_binding_pattern self, %self.param_patt.loc12_20.2 [symbolic = %self.patt.loc12_20.2 (constants.%self.patt.3dd)]
+// CHECK:STDOUT:   %.loc12_35.1: Core.Form = init_form %Wrap.loc12_20 [symbolic = %.loc12_35.1 (constants.%.132)]
+// CHECK:STDOUT:   %return.param_patt.loc12_35.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = out_param_pattern [symbolic = %return.param_patt.loc12_35.2 (constants.%return.param_patt.11c)]
+// CHECK:STDOUT:   %return.patt.loc12_26.2: @Wrap.as.Doubler.impl.Double.%pattern_type (%pattern_type.d5c) = return_slot_pattern %return.param_patt.loc12_35.2, %Wrap.loc12_20 [symbolic = %return.patt.loc12_26.2 (constants.%return.patt.655)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Wrap.loc12_20 [symbolic = %require_complete (constants.%require_complete.cf2)]
-// CHECK:STDOUT:   %Wrap.val: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = struct_value () [symbolic = %Wrap.val (constants.%Wrap.val.e46)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Wrap.loc12_20 [symbolic = %require_complete (constants.%require_complete.0d5)]
+// CHECK:STDOUT:   %Wrap.val: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = struct_value () [symbolic = %Wrap.val (constants.%Wrap.val.489)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda)) -> out %return.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) {
+// CHECK:STDOUT:   fn(%self.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2)) -> out %return.param: @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %.loc12_47.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %.loc12_47.2: init @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) to %return.param = class_init () [symbolic = %Wrap.val (constants.%Wrap.val.e46)]
-// CHECK:STDOUT:     %.loc12_48: init @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.eda) = converted %.loc12_47.1, %.loc12_47.2 [symbolic = %Wrap.val (constants.%Wrap.val.e46)]
+// CHECK:STDOUT:     %.loc12_47.2: init @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) to %return.param = class_init () [symbolic = %Wrap.val (constants.%Wrap.val.489)]
+// CHECK:STDOUT:     %.loc12_48: init @Wrap.as.Doubler.impl.Double.%Wrap.loc12_20 (%Wrap.ff2) = converted %.loc12_47.1, %.loc12_47.2 [symbolic = %Wrap.val (constants.%Wrap.val.489)]
 // CHECK:STDOUT:     return %.loc12_48 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Wrap.as.Doubler.impl(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc11_15.2 => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T.loc11_15.1 => constants.%T.67d
-// CHECK:STDOUT:   %Wrap.loc11_29.1 => constants.%Wrap.eda
-// CHECK:STDOUT:   %.loc11_42 => constants.%.39f
-// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2 => constants.%Doubler.impl_witness.b22
+// CHECK:STDOUT: specific @Wrap.as.Doubler.impl(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc11_15.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc11_15.1 => constants.%T.d9f
+// CHECK:STDOUT:   %Wrap.loc11_29.1 => constants.%Wrap.ff2
+// CHECK:STDOUT:   %.loc11_42 => constants.%.7fd
+// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2 => constants.%Doubler.impl_witness.6b1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type => constants.%Wrap.as.Doubler.impl.Double.type.f52
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double => constants.%Wrap.as.Doubler.impl.Double.767
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type => constants.%Wrap.as.Doubler.impl.Double.type.3ed
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double => constants.%Wrap.as.Doubler.impl.Double.5c1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Wrap.as.Doubler.impl.Double(constants.%T.67d) {
-// CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %Wrap.loc12_20 => constants.%Wrap.eda
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bba
-// CHECK:STDOUT:   %self.param_patt.loc12_20.2 => constants.%self.param_patt.252
-// CHECK:STDOUT:   %self.patt.loc12_20.2 => constants.%self.patt.c57
-// CHECK:STDOUT:   %.loc12_35.1 => constants.%.f39
-// CHECK:STDOUT:   %return.param_patt.loc12_35.2 => constants.%return.param_patt.00c
-// CHECK:STDOUT:   %return.patt.loc12_26.2 => constants.%return.patt.6ad
+// CHECK:STDOUT: specific @Wrap.as.Doubler.impl.Double(constants.%T.d9f) {
+// CHECK:STDOUT:   %T => constants.%T.d9f
+// CHECK:STDOUT:   %Wrap.loc12_20 => constants.%Wrap.ff2
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d5c
+// CHECK:STDOUT:   %self.param_patt.loc12_20.2 => constants.%self.param_patt.770
+// CHECK:STDOUT:   %self.patt.loc12_20.2 => constants.%self.patt.3dd
+// CHECK:STDOUT:   %.loc12_35.1 => constants.%.132
+// CHECK:STDOUT:   %return.param_patt.loc12_35.2 => constants.%return.param_patt.11c
+// CHECK:STDOUT:   %return.patt.loc12_26.2 => constants.%return.patt.655
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap.as.Doubler.impl(constants.%i32) {
-// CHECK:STDOUT:   %T.patt.loc11_15.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt.loc11_15.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc11_15.1 => constants.%i32
 // CHECK:STDOUT:   %Wrap.loc11_29.1 => constants.%Wrap.cab
 // CHECK:STDOUT:   %.loc11_42 => constants.%.91b
-// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2 => constants.%Doubler.impl_witness.08e
+// CHECK:STDOUT:   %Doubler.impl_witness.loc11_42.2 => constants.%Doubler.impl_witness.df0
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type => constants.%Wrap.as.Doubler.impl.Double.type.fac
-// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double => constants.%Wrap.as.Doubler.impl.Double.a9e
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double.type => constants.%Wrap.as.Doubler.impl.Double.type.30d
+// CHECK:STDOUT:   %Wrap.as.Doubler.impl.Double => constants.%Wrap.as.Doubler.impl.Double.02a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Wrap.as.Doubler.impl.Double(constants.%i32) {

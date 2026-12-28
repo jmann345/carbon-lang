@@ -31,8 +31,8 @@ class X {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %A.type: type = facet_type <@A> [concrete]
 // CHECK:STDOUT:   %Self: %A.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %A.WithSelf.B.type.05d: type = fn_type @A.WithSelf.B, @A.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %A.WithSelf.B.7dd: %A.WithSelf.B.type.05d = struct_value () [symbolic]
+// CHECK:STDOUT:   %A.WithSelf.B.type.d2f: type = fn_type @A.WithSelf.B, @A.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %A.WithSelf.B.c97: %A.WithSelf.B.type.d2f = struct_value () [symbolic]
 // CHECK:STDOUT:   %A.assoc_type: type = assoc_entity_type @A [concrete]
 // CHECK:STDOUT:   %assoc0: %A.assoc_type = assoc_entity element0, @A.WithSelf.%A.WithSelf.B.decl [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
@@ -63,7 +63,7 @@ class X {
 // CHECK:STDOUT:   %A.WithSelf.decl = interface_with_self_decl @A [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %A.WithSelf.B.decl: @A.WithSelf.%A.WithSelf.B.type (%A.WithSelf.B.type.05d) = fn_decl @A.WithSelf.B [symbolic = @A.WithSelf.%A.WithSelf.B (constants.%A.WithSelf.B.7dd)] {} {}
+// CHECK:STDOUT:   %A.WithSelf.B.decl: @A.WithSelf.%A.WithSelf.B.type (%A.WithSelf.B.type.d2f) = fn_decl @A.WithSelf.B [symbolic = @A.WithSelf.%A.WithSelf.B (constants.%A.WithSelf.B.c97)] {} {}
 // CHECK:STDOUT:   %assoc0: %A.assoc_type = assoc_entity element0, %A.WithSelf.B.decl [concrete = constants.%assoc0]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -118,8 +118,8 @@ class X {
 // CHECK:STDOUT: specific @A.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %A.WithSelf.B.type => constants.%A.WithSelf.B.type.05d
-// CHECK:STDOUT:   %A.WithSelf.B => constants.%A.WithSelf.B.7dd
+// CHECK:STDOUT:   %A.WithSelf.B.type => constants.%A.WithSelf.B.type.d2f
+// CHECK:STDOUT:   %A.WithSelf.B => constants.%A.WithSelf.B.c97
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @A.WithSelf.B(constants.%Self) {}

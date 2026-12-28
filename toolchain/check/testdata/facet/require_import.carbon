@@ -60,49 +60,49 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %X.type: type = facet_type <@X> [concrete]
-// CHECK:STDOUT:   %Self.a55: %X.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.3e6: type = facet_access_type %Self.a55 [symbolic]
+// CHECK:STDOUT:   %Self.569: %X.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.ab9: type = facet_access_type %Self.569 [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Z.type.b9b: type = facet_type <@Z, @Z(%T)> [symbolic]
+// CHECK:STDOUT:   %Z.type.482: type = facet_type <@Z, @Z(%T)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %Self.a64: %Z.type.b9b = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Z.assoc_type.795: type = assoc_entity_type @Z, @Z(%T) [symbolic]
-// CHECK:STDOUT:   %assoc0.e14: %Z.assoc_type.795 = assoc_entity element0, imports.%Main.F [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.type.5bb: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%T, %Self.a64) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.8a2: %Z.WithSelf.F.type.5bb = struct_value () [symbolic]
-// CHECK:STDOUT:   %Z.type.535b51.1: type = facet_type <@Z, @Z(%Self.as_type.3e6)> [symbolic]
-// CHECK:STDOUT:   %Self.657: %Z.type.535b51.1 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %require_complete.23313d.1: <witness> = require_complete_type %Z.type.535b51.1 [symbolic]
+// CHECK:STDOUT:   %Self.7b8: %Z.type.482 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Z.assoc_type.ce5: type = assoc_entity_type @Z, @Z(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.2bb: %Z.assoc_type.ce5 = assoc_entity element0, imports.%Main.F [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.type.00a: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%T, %Self.7b8) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.ed9: %Z.WithSelf.F.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %Z.type.fd9355.1: type = facet_type <@Z, @Z(%Self.as_type.ab9)> [symbolic]
+// CHECK:STDOUT:   %Self.aab: %Z.type.fd9355.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %require_complete.244ff7.1: <witness> = require_complete_type %Z.type.fd9355.1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.657: type = pattern_type %X.type [concrete]
 // CHECK:STDOUT:   %A.patt: %pattern_type.657 = symbolic_binding_pattern A, 0 [symbolic]
 // CHECK:STDOUT:   %A: %X.type = symbolic_binding A, 0 [symbolic]
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y> [concrete]
-// CHECK:STDOUT:   %Self.b6b: %Y.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.d42: type = facet_access_type %Self.b6b [symbolic]
-// CHECK:STDOUT:   %Z.type.44d: type = facet_type <@Z, @Z(%Self.as_type.d42)> [symbolic]
-// CHECK:STDOUT:   %Self.fd6: %Z.type.44d = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.d08: %Y.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.a4a: type = facet_access_type %Self.d08 [symbolic]
+// CHECK:STDOUT:   %Z.type.556: type = facet_type <@Z, @Z(%Self.as_type.a4a)> [symbolic]
+// CHECK:STDOUT:   %Self.244: %Z.type.556 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.edb: type = pattern_type %Y.type [concrete]
 // CHECK:STDOUT:   %B.patt: %pattern_type.edb = symbolic_binding_pattern B, 1 [symbolic]
 // CHECK:STDOUT:   %B: %Y.type = symbolic_binding B, 1 [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %A.as_type: type = facet_access_type %A [symbolic]
-// CHECK:STDOUT:   %Z.type.535b51.2: type = facet_type <@Z, @Z(%A.as_type)> [symbolic]
-// CHECK:STDOUT:   %require_complete.23313d.2: <witness> = require_complete_type %Z.type.535b51.2 [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.type.d72: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type, %A) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.0e4: %Z.WithSelf.F.type.d72 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Z.assoc_type.fad: type = assoc_entity_type @Z, @Z(%A.as_type) [symbolic]
-// CHECK:STDOUT:   %assoc0.86c: %Z.assoc_type.fad = assoc_entity element0, imports.%Main.F [symbolic]
-// CHECK:STDOUT:   %Z.type.1af: type = facet_type <@Z, @Z(%A.as_type):identified> [symbolic]
-// CHECK:STDOUT:   %require_complete.1a4: <witness> = require_complete_type %Z.type.1af [symbolic]
+// CHECK:STDOUT:   %Z.type.fd9355.2: type = facet_type <@Z, @Z(%A.as_type)> [symbolic]
+// CHECK:STDOUT:   %require_complete.244ff7.2: <witness> = require_complete_type %Z.type.fd9355.2 [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.type.829: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type, %A) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.ec9: %Z.WithSelf.F.type.829 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Z.assoc_type.0da: type = assoc_entity_type @Z, @Z(%A.as_type) [symbolic]
+// CHECK:STDOUT:   %assoc0.35c: %Z.assoc_type.0da = assoc_entity element0, imports.%Main.F [symbolic]
+// CHECK:STDOUT:   %Z.type.311: type = facet_type <@Z, @Z(%A.as_type):identified> [symbolic]
+// CHECK:STDOUT:   %require_complete.c9f: <witness> = require_complete_type %Z.type.311 [symbolic]
 // CHECK:STDOUT:   %Z.lookup_impl_witness: <witness> = lookup_impl_witness %A, @Z, @Z(%A.as_type) [symbolic]
-// CHECK:STDOUT:   %Z.facet: %Z.type.535b51.2 = facet_value %A.as_type, (%Z.lookup_impl_witness) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.type.dcf: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type, %Z.facet) [symbolic]
-// CHECK:STDOUT:   %Z.WithSelf.F.8c7: %Z.WithSelf.F.type.dcf = struct_value () [symbolic]
-// CHECK:STDOUT:   %.a76: type = fn_type_with_self_type %Z.WithSelf.F.type.dcf, %Z.facet [symbolic]
-// CHECK:STDOUT:   %impl.elem0: %.a76 = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %Z.facet: %Z.type.fd9355.2 = facet_value %A.as_type, (%Z.lookup_impl_witness) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.type.53d: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type, %Z.facet) [symbolic]
+// CHECK:STDOUT:   %Z.WithSelf.F.7d6: %Z.WithSelf.F.type.53d = struct_value () [symbolic]
+// CHECK:STDOUT:   %.b92: type = fn_type_with_self_type %Z.WithSelf.F.type.53d, %Z.facet [symbolic]
+// CHECK:STDOUT:   %impl.elem0: %.b92 = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn: <specific function> = specific_impl_function %impl.elem0, @Z.WithSelf.F(%A.as_type, %Z.facet) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -110,22 +110,22 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:   %Main.Z = import_ref Main//a, Z, unloaded
 // CHECK:STDOUT:   %Main.Y: type = import_ref Main//a, Y, loaded [concrete = constants.%Y.type]
 // CHECK:STDOUT:   %Main.X: type = import_ref Main//a, X, loaded [concrete = constants.%X.type]
-// CHECK:STDOUT:   %Main.import_ref.ac4: type = import_ref Main//a, loc12_31, loaded [symbolic = @X.WithSelf.%Z.type (constants.%Z.type.535b51.1)]
-// CHECK:STDOUT:   %Main.import_ref.65d: @Z.WithSelf.%Z.assoc_type (%Z.assoc_type.795) = import_ref Main//a, loc4_9, loaded [symbolic = @Z.WithSelf.%assoc0 (constants.%assoc0.e14)]
-// CHECK:STDOUT:   %Main.F: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.5bb) = import_ref Main//a, F, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.8a2)]
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//a, loc3_14, loaded [symbolic = @Z.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.d3c269.2: @Z.%Z.type (%Z.type.b9b) = import_ref Main//a, loc3_22, loaded [symbolic = @Z.%Self (constants.%Self.a64)]
-// CHECK:STDOUT:   %Main.import_ref.55d = import_ref Main//a, loc3_22, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//a, loc3_14, loaded [symbolic = @Z.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.105: type = import_ref Main//a, loc12_18, loaded [symbolic = @X.WithSelf.Self.as_type.impls.Z.type.require.%Self.as_type (constants.%Self.as_type.3e6)]
-// CHECK:STDOUT:   %Main.import_ref.553: type = import_ref Main//a, loc12_30, loaded [symbolic = @X.WithSelf.Self.as_type.impls.Z.type.require.%Z.type (constants.%Z.type.535b51.1)]
-// CHECK:STDOUT:   %Main.import_ref.45c9e7.2: %X.type = import_ref Main//a, loc11_14, loaded [symbolic = constants.%Self.a55]
-// CHECK:STDOUT:   %Main.import_ref.c0c = import_ref Main//a, loc11_14, unloaded
-// CHECK:STDOUT:   %Main.import_ref.db0 = import_ref Main//a, loc8_31, unloaded
-// CHECK:STDOUT:   %Main.import_ref.853: type = import_ref Main//a, loc8_18, loaded [symbolic = @Y.WithSelf.Self.as_type.impls.Z.type.require.%Self.as_type (constants.%Self.as_type.d42)]
-// CHECK:STDOUT:   %Main.import_ref.6d6: type = import_ref Main//a, loc8_30, loaded [symbolic = @Y.WithSelf.Self.as_type.impls.Z.type.require.%Z.type (constants.%Z.type.44d)]
-// CHECK:STDOUT:   %Main.import_ref.7ab79b.2: %Y.type = import_ref Main//a, loc7_13, loaded [symbolic = constants.%Self.b6b]
-// CHECK:STDOUT:   %Main.import_ref.dae = import_ref Main//a, loc7_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.8eb: type = import_ref Main//a, loc12_31, loaded [symbolic = @X.WithSelf.%Z.type (constants.%Z.type.fd9355.1)]
+// CHECK:STDOUT:   %Main.import_ref.14b: @Z.WithSelf.%Z.assoc_type (%Z.assoc_type.ce5) = import_ref Main//a, loc4_9, loaded [symbolic = @Z.WithSelf.%assoc0 (constants.%assoc0.2bb)]
+// CHECK:STDOUT:   %Main.F: @Z.WithSelf.%Z.WithSelf.F.type (%Z.WithSelf.F.type.00a) = import_ref Main//a, F, loaded [symbolic = @Z.WithSelf.%Z.WithSelf.F (constants.%Z.WithSelf.F.ed9)]
+// CHECK:STDOUT:   %Main.import_ref.efcd44.2: type = import_ref Main//a, loc3_14, loaded [symbolic = @Z.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.9b1827.2: @Z.%Z.type (%Z.type.482) = import_ref Main//a, loc3_22, loaded [symbolic = @Z.%Self (constants.%Self.7b8)]
+// CHECK:STDOUT:   %Main.import_ref.87f = import_ref Main//a, loc3_22, unloaded
+// CHECK:STDOUT:   %Main.import_ref.efcd44.3: type = import_ref Main//a, loc3_14, loaded [symbolic = @Z.%T (constants.%T)]
+// CHECK:STDOUT:   %Main.import_ref.9f3: type = import_ref Main//a, loc12_18, loaded [symbolic = @X.WithSelf.Self.as_type.impls.Z.type.require.%Self.as_type (constants.%Self.as_type.ab9)]
+// CHECK:STDOUT:   %Main.import_ref.1be: type = import_ref Main//a, loc12_30, loaded [symbolic = @X.WithSelf.Self.as_type.impls.Z.type.require.%Z.type (constants.%Z.type.fd9355.1)]
+// CHECK:STDOUT:   %Main.import_ref.5d4c85.2: %X.type = import_ref Main//a, loc11_14, loaded [symbolic = constants.%Self.569]
+// CHECK:STDOUT:   %Main.import_ref.143 = import_ref Main//a, loc11_14, unloaded
+// CHECK:STDOUT:   %Main.import_ref.f34 = import_ref Main//a, loc8_31, unloaded
+// CHECK:STDOUT:   %Main.import_ref.54a: type = import_ref Main//a, loc8_18, loaded [symbolic = @Y.WithSelf.Self.as_type.impls.Z.type.require.%Self.as_type (constants.%Self.as_type.a4a)]
+// CHECK:STDOUT:   %Main.import_ref.bb5: type = import_ref Main//a, loc8_30, loaded [symbolic = @Y.WithSelf.Self.as_type.impls.Z.type.require.%Z.type (constants.%Z.type.556)]
+// CHECK:STDOUT:   %Main.import_ref.e330ea.2: %Y.type = import_ref Main//a, loc7_13, loaded [symbolic = constants.%Self.d08]
+// CHECK:STDOUT:   %Main.import_ref.882 = import_ref Main//a, loc7_13, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -154,18 +154,18 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic interface @Z(imports.%Main.import_ref.b3bc94.3: type) [from "a.carbon"] {
+// CHECK:STDOUT: generic interface @Z(imports.%Main.import_ref.efcd44.3: type) [from "a.carbon"] {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%T)> [symbolic = %Z.type (constants.%Z.type.b9b)]
-// CHECK:STDOUT:   %Self: @Z.%Z.type (%Z.type.b9b) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.a64)]
+// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%T)> [symbolic = %Z.type (constants.%Z.type.482)]
+// CHECK:STDOUT:   %Self: @Z.%Z.type (%Z.type.482) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.7b8)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.55d
-// CHECK:STDOUT:     .F = imports.%Main.import_ref.65d
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.87f
+// CHECK:STDOUT:     .F = imports.%Main.import_ref.14b
 // CHECK:STDOUT:     witness = (imports.%Main.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -174,41 +174,41 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Y [from "a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.dae
-// CHECK:STDOUT:   extend imports.%Main.import_ref.db0
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.882
+// CHECK:STDOUT:   extend imports.%Main.import_ref.f34
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT:   @Y.WithSelf.Self.as_type.impls.Z.type.require {
-// CHECK:STDOUT:     require imports.%Main.import_ref.853 impls imports.%Main.import_ref.6d6
+// CHECK:STDOUT:     require imports.%Main.import_ref.54a impls imports.%Main.import_ref.bb5
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: constraint @X [from "a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.c0c
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.143
 // CHECK:STDOUT:   .F = <poisoned>
-// CHECK:STDOUT:   extend imports.%Main.import_ref.ac4
+// CHECK:STDOUT:   extend imports.%Main.import_ref.8eb
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT:   @X.WithSelf.Self.as_type.impls.Z.type.require {
-// CHECK:STDOUT:     require imports.%Main.import_ref.105 impls imports.%Main.import_ref.553
+// CHECK:STDOUT:     require imports.%Main.import_ref.9f3 impls imports.%Main.import_ref.1be
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @X.WithSelf.Self.as_type.impls.Z.type.require(imports.%Main.import_ref.45c9e7.2: %X.type) [from "a.carbon"] {
-// CHECK:STDOUT:   %Self: %X.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.a55)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.3e6)]
-// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%Self.as_type)> [symbolic = %Z.type (constants.%Z.type.535b51.1)]
+// CHECK:STDOUT: generic require @X.WithSelf.Self.as_type.impls.Z.type.require(imports.%Main.import_ref.5d4c85.2: %X.type) [from "a.carbon"] {
+// CHECK:STDOUT:   %Self: %X.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.569)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.ab9)]
+// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%Self.as_type)> [symbolic = %Z.type (constants.%Z.type.fd9355.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @Y.WithSelf.Self.as_type.impls.Z.type.require(imports.%Main.import_ref.7ab79b.2: %Y.type) [from "a.carbon"] {
-// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.b6b)]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.d42)]
-// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%Self.as_type)> [symbolic = %Z.type (constants.%Z.type.44d)]
+// CHECK:STDOUT: generic require @Y.WithSelf.Self.as_type.impls.Z.type.require(imports.%Main.import_ref.e330ea.2: %Y.type) [from "a.carbon"] {
+// CHECK:STDOUT:   %Self: %Y.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.d08)]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type.a4a)]
+// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%Self.as_type)> [symbolic = %Z.type (constants.%Z.type.556)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Z.WithSelf.F(imports.%Main.import_ref.b3bc94.2: type, imports.%Main.import_ref.d3c269.2: @Z.%Z.type (%Z.type.b9b)) [from "a.carbon"] {
+// CHECK:STDOUT: generic fn @Z.WithSelf.F(imports.%Main.import_ref.efcd44.2: type, imports.%Main.import_ref.9b1827.2: @Z.%Z.type (%Z.type.482)) [from "a.carbon"] {
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -220,14 +220,14 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %A.as_type.loc5_4.2: type = facet_access_type %A.loc4_15.1 [symbolic = %A.as_type.loc5_4.2 (constants.%A.as_type)]
-// CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z, @Z(%A.as_type.loc5_4.2) [symbolic = %Z.assoc_type (constants.%Z.assoc_type.fad)]
-// CHECK:STDOUT:   %assoc0: @F.%Z.assoc_type (%Z.assoc_type.fad) = assoc_entity element0, imports.%Main.F [symbolic = %assoc0 (constants.%assoc0.86c)]
-// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%A.as_type.loc5_4.2)> [symbolic = %Z.type (constants.%Z.type.535b51.2)]
+// CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z, @Z(%A.as_type.loc5_4.2) [symbolic = %Z.assoc_type (constants.%Z.assoc_type.0da)]
+// CHECK:STDOUT:   %assoc0: @F.%Z.assoc_type (%Z.assoc_type.0da) = assoc_entity element0, imports.%Main.F [symbolic = %assoc0 (constants.%assoc0.35c)]
+// CHECK:STDOUT:   %Z.type: type = facet_type <@Z, @Z(%A.as_type.loc5_4.2)> [symbolic = %Z.type (constants.%Z.type.fd9355.2)]
 // CHECK:STDOUT:   %Z.lookup_impl_witness: <witness> = lookup_impl_witness %A.loc4_15.1, @Z, @Z(%A.as_type.loc5_4.2) [symbolic = %Z.lookup_impl_witness (constants.%Z.lookup_impl_witness)]
-// CHECK:STDOUT:   %Z.facet: @F.%Z.type (%Z.type.535b51.2) = facet_value %A.as_type.loc5_4.2, (%Z.lookup_impl_witness) [symbolic = %Z.facet (constants.%Z.facet)]
-// CHECK:STDOUT:   %Z.WithSelf.F.type: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type.loc5_4.2, %Z.facet) [symbolic = %Z.WithSelf.F.type (constants.%Z.WithSelf.F.type.dcf)]
-// CHECK:STDOUT:   %.loc5_4.3: type = fn_type_with_self_type %Z.WithSelf.F.type, %Z.facet [symbolic = %.loc5_4.3 (constants.%.a76)]
-// CHECK:STDOUT:   %impl.elem0.loc5_4.2: @F.%.loc5_4.3 (%.a76) = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_4.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:   %Z.facet: @F.%Z.type (%Z.type.fd9355.2) = facet_value %A.as_type.loc5_4.2, (%Z.lookup_impl_witness) [symbolic = %Z.facet (constants.%Z.facet)]
+// CHECK:STDOUT:   %Z.WithSelf.F.type: type = fn_type @Z.WithSelf.F, @Z.WithSelf(%A.as_type.loc5_4.2, %Z.facet) [symbolic = %Z.WithSelf.F.type (constants.%Z.WithSelf.F.type.53d)]
+// CHECK:STDOUT:   %.loc5_4.3: type = fn_type_with_self_type %Z.WithSelf.F.type, %Z.facet [symbolic = %.loc5_4.3 (constants.%.b92)]
+// CHECK:STDOUT:   %impl.elem0.loc5_4.2: @F.%.loc5_4.3 (%.b92) = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_4.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:   %specific_impl_fn.loc5_4.2: <specific function> = specific_impl_function %impl.elem0.loc5_4.2, @Z.WithSelf.F(%A.as_type.loc5_4.2, %Z.facet) [symbolic = %specific_impl_fn.loc5_4.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() {
@@ -235,9 +235,9 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:     %A.ref: %X.type = name_ref A, %A.loc4_15.2 [symbolic = %A.loc4_15.1 (constants.%A)]
 // CHECK:STDOUT:     %A.as_type.loc5_4.1: type = facet_access_type %A.ref [symbolic = %A.as_type.loc5_4.2 (constants.%A.as_type)]
 // CHECK:STDOUT:     %.loc5_4.1: type = converted %A.ref, %A.as_type.loc5_4.1 [symbolic = %A.as_type.loc5_4.2 (constants.%A.as_type)]
-// CHECK:STDOUT:     %.loc5_4.2: @F.%Z.assoc_type (%Z.assoc_type.fad) = specific_constant imports.%Main.import_ref.65d, @Z.WithSelf(constants.%A.as_type, constants.%A) [symbolic = %assoc0 (constants.%assoc0.86c)]
-// CHECK:STDOUT:     %F.ref: @F.%Z.assoc_type (%Z.assoc_type.fad) = name_ref F, %.loc5_4.2 [symbolic = %assoc0 (constants.%assoc0.86c)]
-// CHECK:STDOUT:     %impl.elem0.loc5_4.1: @F.%.loc5_4.3 (%.a76) = impl_witness_access constants.%Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_4.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:     %.loc5_4.2: @F.%Z.assoc_type (%Z.assoc_type.0da) = specific_constant imports.%Main.import_ref.14b, @Z.WithSelf(constants.%A.as_type, constants.%A) [symbolic = %assoc0 (constants.%assoc0.35c)]
+// CHECK:STDOUT:     %F.ref: @F.%Z.assoc_type (%Z.assoc_type.0da) = name_ref F, %.loc5_4.2 [symbolic = %assoc0 (constants.%assoc0.35c)]
+// CHECK:STDOUT:     %impl.elem0.loc5_4.1: @F.%.loc5_4.3 (%.b92) = impl_witness_access constants.%Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc5_4.2 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %specific_impl_fn.loc5_4.1: <specific function> = specific_impl_function %impl.elem0.loc5_4.1, @Z.WithSelf.F(constants.%A.as_type, constants.%Z.facet) [symbolic = %specific_impl_fn.loc5_4.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:     %Z.WithSelf.F.call: init %empty_tuple.type = call %specific_impl_fn.loc5_4.1()
 // CHECK:STDOUT:     return
@@ -249,48 +249,48 @@ fn F(generic B: Y) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z.WithSelf(constants.%T, constants.%Self.a64) {}
+// CHECK:STDOUT: specific @Z.WithSelf(constants.%T, constants.%Self.7b8) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z.WithSelf.F(constants.%T, constants.%Self.a64) {}
+// CHECK:STDOUT: specific @Z.WithSelf.F(constants.%T, constants.%Self.7b8) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z(constants.%Self.as_type.3e6) {
+// CHECK:STDOUT: specific @Z(constants.%Self.as_type.ab9) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
-// CHECK:STDOUT:   %T => constants.%Self.as_type.3e6
+// CHECK:STDOUT:   %T => constants.%Self.as_type.ab9
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.1
-// CHECK:STDOUT:   %Self => constants.%Self.657
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.1
+// CHECK:STDOUT:   %Self => constants.%Self.aab
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @X.WithSelf(constants.%Self.a55) {
+// CHECK:STDOUT: specific @X.WithSelf(constants.%Self.569) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.a55
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.3e6
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.1
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.23313d.1
+// CHECK:STDOUT:   %Self => constants.%Self.569
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.ab9
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.1
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.244ff7.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @X.WithSelf.Self.as_type.impls.Z.type.require(constants.%Self.a55) {
-// CHECK:STDOUT:   %Self => constants.%Self.a55
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.3e6
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.1
+// CHECK:STDOUT: specific @X.WithSelf.Self.as_type.impls.Z.type.require(constants.%Self.569) {
+// CHECK:STDOUT:   %Self => constants.%Self.569
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.ab9
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Z(constants.%Self.as_type.d42) {
+// CHECK:STDOUT: specific @Z(constants.%Self.as_type.a4a) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
-// CHECK:STDOUT:   %T => constants.%Self.as_type.d42
+// CHECK:STDOUT:   %T => constants.%Self.as_type.a4a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.44d
-// CHECK:STDOUT:   %Self => constants.%Self.fd6
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.556
+// CHECK:STDOUT:   %Self => constants.%Self.244
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.b6b) {}
+// CHECK:STDOUT: specific @Y.WithSelf(constants.%Self.d08) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Y.WithSelf.Self.as_type.impls.Z.type.require(constants.%Self.b6b) {
-// CHECK:STDOUT:   %Self => constants.%Self.b6b
-// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.d42
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.44d
+// CHECK:STDOUT: specific @Y.WithSelf.Self.as_type.impls.Z.type.require(constants.%Self.d08) {
+// CHECK:STDOUT:   %Self => constants.%Self.d08
+// CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type.a4a
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.556
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%A, constants.%B) {
@@ -304,8 +304,8 @@ fn F(generic B: Y) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%A
 // CHECK:STDOUT:   %Self.as_type => constants.%A.as_type
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.2
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.23313d.2
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.2
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.244ff7.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z(constants.%A.as_type) {
@@ -316,20 +316,20 @@ fn F(generic B: Y) {
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%A.as_type, constants.%A) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%A.as_type
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.2
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.2
 // CHECK:STDOUT:   %Self => constants.%A
-// CHECK:STDOUT:   %Z.WithSelf.F.type => constants.%Z.WithSelf.F.type.d72
-// CHECK:STDOUT:   %Z.WithSelf.F => constants.%Z.WithSelf.F.0e4
-// CHECK:STDOUT:   %Z.assoc_type => constants.%Z.assoc_type.fad
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.86c
+// CHECK:STDOUT:   %Z.WithSelf.F.type => constants.%Z.WithSelf.F.type.829
+// CHECK:STDOUT:   %Z.WithSelf.F => constants.%Z.WithSelf.F.ec9
+// CHECK:STDOUT:   %Z.assoc_type => constants.%Z.assoc_type.0da
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.35c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @X.WithSelf(constants.%A):identified {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%A
 // CHECK:STDOUT:   %Self.as_type => constants.%A.as_type
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.1af
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.1a4
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.311
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.c9f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z(constants.%A.as_type):identified {
@@ -340,18 +340,18 @@ fn F(generic B: Y) {
 // CHECK:STDOUT: specific @X.WithSelf.Self.as_type.impls.Z.type.require(constants.%A):identified {
 // CHECK:STDOUT:   %Self => constants.%A
 // CHECK:STDOUT:   %Self.as_type => constants.%A.as_type
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.1af
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.311
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%A.as_type, constants.%Z.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%A.as_type
-// CHECK:STDOUT:   %Z.type => constants.%Z.type.535b51.2
+// CHECK:STDOUT:   %Z.type => constants.%Z.type.fd9355.2
 // CHECK:STDOUT:   %Self => constants.%Z.facet
-// CHECK:STDOUT:   %Z.WithSelf.F.type => constants.%Z.WithSelf.F.type.dcf
-// CHECK:STDOUT:   %Z.WithSelf.F => constants.%Z.WithSelf.F.8c7
-// CHECK:STDOUT:   %Z.assoc_type => constants.%Z.assoc_type.fad
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.86c
+// CHECK:STDOUT:   %Z.WithSelf.F.type => constants.%Z.WithSelf.F.type.53d
+// CHECK:STDOUT:   %Z.WithSelf.F => constants.%Z.WithSelf.F.7d6
+// CHECK:STDOUT:   %Z.assoc_type => constants.%Z.assoc_type.0da
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.35c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf.F(constants.%A.as_type, constants.%Z.facet) {}

@@ -100,8 +100,8 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %Core.import_ref.96f: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
 // CHECK:STDOUT:   %Core.import_ref.104 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.fa8 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.5b1e: %str.as.OrderedWith.impl.GreaterOrEquivalent.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.462 = impl_witness_table (%Core.import_ref.96f, %Core.import_ref.104, %Core.import_ref.fa8, %Core.import_ref.5b1e), @str.as.OrderedWith.impl.2d3 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.5b1: %str.as.OrderedWith.impl.GreaterOrEquivalent.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.462 = impl_witness_table (%Core.import_ref.96f, %Core.import_ref.104, %Core.import_ref.fa8, %Core.import_ref.5b1), @str.as.OrderedWith.impl.2d3 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -293,16 +293,16 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %Core.import_ref.c0d = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %EqWith.impl_witness_table.be5 = impl_witness_table (%Core.import_ref.e03, %Core.import_ref.c0d), @StringBuf.as.EqWith.impl.646 [concrete]
 // CHECK:STDOUT:   %Core.OrderedWith: %OrderedWith.type.ad8 = import_ref Core//prelude/operators/comparison, OrderedWith, loaded [concrete = constants.%OrderedWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.41c: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %Core.import_ref.41c9: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
 // CHECK:STDOUT:   %Core.import_ref.f6a = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.973 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.f9b = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.514 = impl_witness_table (%Core.import_ref.41c, %Core.import_ref.f6a, %Core.import_ref.973, %Core.import_ref.f9b), @str.as.OrderedWith.impl.0ef [concrete]
-// CHECK:STDOUT:   %Core.import_ref.df00 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.514 = impl_witness_table (%Core.import_ref.41c9, %Core.import_ref.f6a, %Core.import_ref.973, %Core.import_ref.f9b), @str.as.OrderedWith.impl.0ef [concrete]
+// CHECK:STDOUT:   %Core.import_ref.df0 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.a8a = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.8a2: %StringBuf.as.OrderedWith.impl.Greater.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.OrderedWith.impl.Greater]
-// CHECK:STDOUT:   %Core.import_ref.7941 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.772 = impl_witness_table (%Core.import_ref.df00, %Core.import_ref.a8a, %Core.import_ref.8a2, %Core.import_ref.7941), @StringBuf.as.OrderedWith.impl.4c8 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.794 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.772 = impl_witness_table (%Core.import_ref.df0, %Core.import_ref.a8a, %Core.import_ref.8a2, %Core.import_ref.794), @StringBuf.as.OrderedWith.impl.4c8 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

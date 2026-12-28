@@ -430,7 +430,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc19 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.579801.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -485,7 +485,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
+// CHECK:STDOUT:     .Self = constants.%Foo.579801.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -514,7 +514,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc19 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.579801.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -569,7 +569,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
+// CHECK:STDOUT:     .Self = constants.%Foo.579801.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -686,8 +686,8 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Main.D: type = import_ref Main//two_file, D, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//two_file, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//two_file, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.99696d.1: %C = import_ref Main//two_file, loc7_12, loaded [symbolic = @Foo.%a.1 (constants.%a)]
-// CHECK:STDOUT:   %Main.import_ref.99696d.2: %C = import_ref Main//two_file, loc8_12, loaded [symbolic = @Bar.%a.1 (constants.%a)]
+// CHECK:STDOUT:   %Main.import_ref.4cceb1.1: %C = import_ref Main//two_file, loc7_12, loaded [symbolic = @Foo.%a.1 (constants.%a)]
+// CHECK:STDOUT:   %Main.import_ref.4cceb1.2: %C = import_ref Main//two_file, loc8_12, loaded [symbolic = @Bar.%a.1 (constants.%a)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -726,7 +726,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   .Self = imports.%Main.import_ref.e47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo(imports.%Main.import_ref.99696d.1: %C) [from "two_file.carbon"] {
+// CHECK:STDOUT: generic class @Foo(imports.%Main.import_ref.4cceb1.1: %C) [from "two_file.carbon"] {
 // CHECK:STDOUT:   %a.patt.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.1 (constants.%a.patt)]
 // CHECK:STDOUT:   %a.1: %C = symbolic_binding a, 0 [symbolic = %a.1 (constants.%a)]
 // CHECK:STDOUT:
@@ -741,7 +741,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Bar(imports.%Main.import_ref.99696d.2: %C) [from "two_file.carbon"] {
+// CHECK:STDOUT: generic class @Bar(imports.%Main.import_ref.4cceb1.2: %C) [from "two_file.carbon"] {
 // CHECK:STDOUT:   %a.patt.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.1 (constants.%a.patt)]
 // CHECK:STDOUT:   %a.1: %C = symbolic_binding a, 0 [symbolic = %a.1 (constants.%a)]
 // CHECK:STDOUT:
@@ -783,7 +783,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %b: %C = symbolic_binding b, 0 [symbolic]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%b) [symbolic]
+// CHECK:STDOUT:   %Foo.579801.2: type = class_type @Foo.loc20, @Foo.loc20(%b) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -841,7 +841,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
+// CHECK:STDOUT:     .Self = constants.%Foo.579801.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -870,7 +870,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.579801.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -928,7 +928,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
+// CHECK:STDOUT:     .Self = constants.%Foo.579801.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -957,7 +957,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.579801.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1015,7 +1015,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
+// CHECK:STDOUT:     .Self = constants.%Foo.579801.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1101,7 +1101,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//alias_two_file, C, loaded [concrete = constants.%C]
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//alias_two_file, loc4_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//alias_two_file, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.996: %C = import_ref Main//alias_two_file, loc6_12, loaded [symbolic = @Foo.%a.1 (constants.%a)]
+// CHECK:STDOUT:   %Main.import_ref.4cc: %C = import_ref Main//alias_two_file, loc6_12, loaded [symbolic = @Foo.%a.1 (constants.%a)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1132,7 +1132,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   .Self = imports.%Main.import_ref.e47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo(imports.%Main.import_ref.996: %C) [from "alias_two_file.carbon"] {
+// CHECK:STDOUT: generic class @Foo(imports.%Main.import_ref.4cc: %C) [from "alias_two_file.carbon"] {
 // CHECK:STDOUT:   %a.patt.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.1 (constants.%a.patt)]
 // CHECK:STDOUT:   %a.1: %C = symbolic_binding a, 0 [symbolic = %a.1 (constants.%a)]
 // CHECK:STDOUT:
@@ -1168,7 +1168,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc27 [concrete]
 // CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.16c1fe.2: type = class_type @Foo.loc27, @Foo.loc27(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.f90362.2: type = class_type @Foo.loc27, @Foo.loc27(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1226,7 +1226,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.16c1fe.2
+// CHECK:STDOUT:     .Self = constants.%Foo.f90362.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

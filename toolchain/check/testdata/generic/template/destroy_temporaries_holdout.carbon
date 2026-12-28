@@ -50,11 +50,11 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T.67d [template]
-// CHECK:STDOUT:   %a.param_patt.c99: %pattern_type.51d1c4.1 = ref_param_pattern [template]
-// CHECK:STDOUT:   %a.patt.989: %pattern_type.51d1c4.1 = wrapper_binding_pattern a, %a.param_patt.c99 [template]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T.d9f [template]
+// CHECK:STDOUT:   %a.param_patt.54b: %pattern_type.e6836e.1 = ref_param_pattern [template]
+// CHECK:STDOUT:   %a.patt.32f: %pattern_type.e6836e.1 = wrapper_binding_pattern a, %a.param_patt.54b [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -148,25 +148,25 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %custom_witness.62e: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b17: %SubobjectDestroy.type = facet_value %C, (%custom_witness.62e) [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.846: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.495: %T.as_type.as.DestroyImpl.impl.Op.type.846 = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.914: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.c18, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.91e541.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.914) [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.dc9: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c15dbc.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.826: init %empty_tuple.type = splice_block %SelfDestruct.call.f1b9bc.2 {
-// CHECK:STDOUT:       %Destroy.facet.91e541.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.914) [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %.22aba9.1: %Destroy.type = converted %C, %Destroy.facet.91e541.2 [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %Destroy.facet.91e541.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.914) [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %.22aba9.2: %Destroy.type = converted %C, %Destroy.facet.91e541.3 [concrete = %Destroy.facet.91e541.1]
+// CHECK:STDOUT:     %.225: init %empty_tuple.type = splice_block %SelfDestruct.call.a39fc8.2 {
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.1: %Destroy.type = converted %C, %Destroy.facet.c15dbc.2 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.2: %Destroy.type = converted %C, %Destroy.facet.c15dbc.3 [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %SelfDestruct.call.f1b9bc.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.c70f9f.2(%.d6b7d5.1)
-// CHECK:STDOUT:       %Destroy.facet.91e541.4: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.914) [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %.22aba9.3: %Destroy.type = converted %C, %Destroy.facet.91e541.4 [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %Destroy.facet.91e541.5: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.914) [concrete = %Destroy.facet.91e541.1]
-// CHECK:STDOUT:       %.22aba9.4: %Destroy.type = converted %C, %Destroy.facet.91e541.5 [concrete = %Destroy.facet.91e541.1]
+// CHECK:STDOUT:       %SelfDestruct.call.a39fc8.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.d6b7d5.1)
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.4: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.3: %Destroy.type = converted %C, %Destroy.facet.c15dbc.4 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.5: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.4: %Destroy.type = converted %C, %Destroy.facet.c15dbc.5 [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %SelfDestruct.call.f1b9bc.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.c70f9f.3(%.d6b7d5.2)
+// CHECK:STDOUT:       %SelfDestruct.call.a39fc8.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.3(%.d6b7d5.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -184,8 +184,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.543: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.846) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.495)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.c18 = impl_witness_table (%Core.import_ref.543), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc13_23.2: type) {
@@ -234,9 +234,9 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc27_45.5: <instruction> = destroy_temporaries_action (%.loc27_45.3, %.loc27_25.17, %.loc27_25.14, %Op, %.loc27_25.9, %.loc27_44.3, %Missing, %.loc27_34.3, %Make.loc27_28, %.loc27_23.3, %Get, %.loc27_17.3, %Make.loc27_11), invalid [template]
 // CHECK:STDOUT:   %.loc27_45.6: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.029)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc13_23.1 (%T.67d)) -> out %return.param: %i32 {
+// CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc13_23.1 (%T.d9f)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %T.ref.loc27_10: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %T.ref.loc27_10: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %.loc27_11.1: type = type_of_inst %Make.loc27_11 [template = %.loc27_11.3 (constants.%.6951bd.1)]
 // CHECK:STDOUT:     %.loc27_11.2: @Template.%.loc27_11.3 (%.6951bd.1) = splice_inst %Make.loc27_11 [template = %.loc27_11.4 (constants.%.e6bb03.1)]
 // CHECK:STDOUT:     %.loc27_17.1: type = type_of_inst %.loc27_17.3 [template = %.loc27_17.4 (constants.%.5e1a30.1)]
@@ -245,7 +245,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc27_18.2: @Template.%.loc27_18.3 (%.1c3) = splice_inst %Get [template = %.loc27_18.4 (constants.%.3a7)]
 // CHECK:STDOUT:     %.loc27_23.1: type = type_of_inst %.loc27_23.3 [template = %.loc27_23.4 (constants.%.c54)]
 // CHECK:STDOUT:     %.loc27_23.2: @Template.%.loc27_23.4 (%.c54) = splice_inst %.loc27_23.3 [template = %.loc27_23.5 (constants.%.424)]
-// CHECK:STDOUT:     %T.ref.loc27_27: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %T.ref.loc27_27: type = name_ref T, %T.loc13_23.2 [template = %T.loc13_23.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %.loc27_28.1: type = type_of_inst %Make.loc27_28 [template = %.loc27_28.3 (constants.%.6951bd.2)]
 // CHECK:STDOUT:     %.loc27_28.2: @Template.%.loc27_28.3 (%.6951bd.2) = splice_inst %Make.loc27_28 [template = %.loc27_28.4 (constants.%.e6bb03.2)]
 // CHECK:STDOUT:     %.loc27_34.1: type = type_of_inst %.loc27_34.3 [template = %.loc27_34.4 (constants.%.5e1a30.2)]
@@ -268,16 +268,16 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Template(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc13_23.2 => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T.loc13_23.1 => constants.%T.67d
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d1c4.1
-// CHECK:STDOUT:   %a.param_patt.loc13_43.2 => constants.%a.param_patt.c99
-// CHECK:STDOUT:   %a.patt.loc13_43.2 => constants.%a.patt.989
+// CHECK:STDOUT: specific @Template(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc13_23.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc13_23.1 => constants.%T.d9f
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.1
+// CHECK:STDOUT:   %a.param_patt.loc13_43.2 => constants.%a.param_patt.54b
+// CHECK:STDOUT:   %a.patt.loc13_43.2 => constants.%a.patt.32f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Template(constants.%C) {
-// CHECK:STDOUT:   %T.patt.loc13_23.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.patt.loc13_23.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc13_23.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bbc
 // CHECK:STDOUT:   %a.param_patt.loc13_43.2 => constants.%a.param_patt.500

@@ -255,15 +255,15 @@ fn Use() -> i32 { return T(i32, 1) + T(bool, true); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CT.Main.55456748a8a2eb70(i32 %u) #0 !dbg !105 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %F.call.d1f = call i32 @"_CF:overload0.Main"(i32 %u, i32 2), !dbg !111
-// CHECK:STDOUT:   ret i32 %F.call.d1f, !dbg !112
+// CHECK:STDOUT:   %F.call.b38 = call i32 @"_CF:overload0.Main"(i32 %u, i32 2), !dbg !111
+// CHECK:STDOUT:   ret i32 %F.call.b38, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CT.Main.a4c7fafe8a72cac4(i1 %u) #0 !dbg !114 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %F.call.dea = call i32 @"_CF:overload1.Main"(i1 %u), !dbg !120
-// CHECK:STDOUT:   ret i32 %F.call.dea, !dbg !121
+// CHECK:STDOUT:   %F.call.5ae = call i32 @"_CF:overload1.Main"(i1 %u), !dbg !120
+// CHECK:STDOUT:   ret i32 %F.call.5ae, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

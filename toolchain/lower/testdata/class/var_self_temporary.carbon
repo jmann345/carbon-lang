@@ -182,7 +182,7 @@ fn UseTemplate() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMakeT.Main.9522ff908e97e267(ptr sret({ i32 }) %return) #0 !dbg !77 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.e07.id = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !80
+// CHECK:STDOUT:   %.b22.id = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !80
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @C.val.loc56_51.1, i64 4, i1 false), !dbg !81
 // CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }

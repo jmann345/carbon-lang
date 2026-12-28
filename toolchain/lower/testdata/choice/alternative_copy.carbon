@@ -248,7 +248,7 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CDupInt.Main(i32 %n) #0 !dbg !65 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Dup.call = call i32 @_CDup.Main.5011f2b0ff5f6b1a(i32 %n), !dbg !71
+// CHECK:STDOUT:   %Dup.call = call i32 @_CDup.Main.4c62b41e2276f61e(i32 %n), !dbg !71
 // CHECK:STDOUT:   ret i32 %Dup.call, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -267,7 +267,7 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CDup.Main.5011f2b0ff5f6b1a(i32 %x) #0 !dbg !91 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CDup.Main.4c62b41e2276f61e(i32 %x) #0 !dbg !91 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %x, !dbg !97
 // CHECK:STDOUT: }
@@ -321,7 +321,7 @@ fn DupPair(p: Pair(i64)) -> Pair(i64) { return Dup(p); }
 // CHECK:STDOUT: !88 = !DILocation(line: 22, column: 10, scope: !83)
 // CHECK:STDOUT: !89 = !DILocation(line: 22, column: 3, scope: !83)
 // CHECK:STDOUT: !90 = !{!84}
-// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Dup", linkageName: "_CDup.Main.5011f2b0ff5f6b1a", scope: null, file: !51, line: 21, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !98)
+// CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Dup", linkageName: "_CDup.Main.4c62b41e2276f61e", scope: null, file: !51, line: 21, type: !55, spFlags: DISPFlagDefinition, unit: !52, retainedNodes: !98)
 // CHECK:STDOUT: !92 = !DILocalVariable(arg: 1, scope: !91, type: !53)
 // CHECK:STDOUT: !97 = !DILocation(line: 22, column: 3, scope: !91)
 // CHECK:STDOUT: !98 = !{!92}

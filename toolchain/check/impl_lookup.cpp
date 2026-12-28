@@ -641,6 +641,8 @@ static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
 // implements an interface also implements what the interface requires. Only
 // direct requirements count; `observe` adds the next step
 // (docs/design/generics/details.md, "Observing interface requirements").
+// `self` is in the canonical form of
+// `GetCanonicalQuerySelfForLookupImplWitness`.
 static auto IsDirectRequirementOfWitnessSource(
     Context& context, SemIR::LocId loc_id,
     llvm::ArrayRef<FacetWitnessSource> witness_sources, SemIR::ConstantId self,

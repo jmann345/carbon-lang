@@ -36,6 +36,34 @@ fn NeedQ[T: Q(())](_: T) {}
 
 fn F[T: Add(()) where .Result = .Self and .Self impls Des](x: T) { NeedQ(x); }
 
+// --- member_rewritten_to_self_impls_through_require.carbon
+library "[[@TEST_NAME]]";
+
+// `T impls Des` comes from what `HasDes` requires directly.
+interface Add(U: type) { let Result: type; }
+interface Des {}
+interface HasDes { require impls Des; }
+
+interface P {}
+impl forall [T: Add(()) where .Result impls Des] T as P {}
+fn NeedP[T: P](_: T) {}
+
+fn F[T: Add(()) where .Result = .Self and .Self impls HasDes](x: T) { NeedP(x); }
+
+// --- member_rewritten_to_self_as_type.carbon
+library "[[@TEST_NAME]]";
+
+interface Add(U: type) { let Result: type; }
+interface Des {}
+
+interface P {}
+impl forall [T: Add(()) where .Result impls Des] T as P {}
+fn NeedP[T: P](_: T) {}
+
+fn F[T: Add(()) where .Result = (.Self as type) and .Self impls Des](x: T) {
+  NeedP(x);
+}
+
 // --- fail_member_rewritten_to_self_without_impls.carbon
 library "[[@TEST_NAME]]";
 

@@ -1493,6 +1493,13 @@ static auto ConvertPartialInitializerToNonPartial(Context& context,
   auto storage_id =
       SemIR::FindStorageArgForInitializer(context.sem_ir(), result_id);
   CARBON_CHECK(storage_id.has_value(), "In-place initializer without storage");
+  // If a function returned the object as an adapter, that is the type of the
+  // storage, and the result has it too: the value of the call can be constant.
+  if (auto storage_type_id = context.types().GetUnqualifiedType(
+          context.insts().Get(storage_id).type_id());
+      storage_type_id != class_type_id) {
+    type_id = storage_type_id;
+  }
   return AddVtablePtrInit(context, loc_id, type_id, class_type_id, result_id,
                           storage_id);
 }
@@ -1564,15 +1571,19 @@ static auto IsAdapterBase(Context& context, SemIR::TypeId base_type_id)
 // Returns the type that the initializer of the field `.base` of a class
 // converts to. That is `partial Base`: the derived class completes the object
 // with its own vtable pointer. But no derived class completes an adapter, so an
-// expression that initializes an object of the adapter itself initializes a
-// complete one. For other sources, `CompleteAdapterBase` completes the object.
+// expression that initializes a complete object of the adapter itself
+// initializes that one. For other sources, `CompleteAdapterBase` completes the
+// object.
 static auto GetBaseInitializerType(Context& context, SemIR::TypeId base_type_id,
                                    SemIR::TypeId src_type_id,
                                    SemIR::InstId src_literal_elem_id)
     -> SemIR::TypeId {
+  auto [src_class_type_id, src_quals] =
+      context.types().GetUnqualifiedTypeAndQualifiers(src_type_id);
   if (IsAdapterBase(context, base_type_id) &&
       !context.types().GetCompleteTypeInfo(base_type_id).IsAbstract() &&
-      context.types().GetUnqualifiedType(src_type_id) == base_type_id &&
+      src_class_type_id == base_type_id &&
+      !src_quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
       src_literal_elem_id.has_value() &&
       SemIR::IsInitializerCategory(
           SemIR::GetExprCategory(context.sem_ir(), src_literal_elem_id))) {
@@ -1605,10 +1616,11 @@ static auto CompleteAdapterBase(Context& context, SemIR::LocId loc_id,
                                          {.type_id = base_type_id,
                                           .base_id = target.storage_id,
                                           .index = SemIR::ElementIndex(index)});
-  // The result has the type of the class and not `base_type_id`, which has no
+  // The result still has the `partial` type, because `base_type_id` has no
   // initializers if it is abstract.
-  return AddVtablePtrInit(context, loc_id, *class_type_id, *class_type_id,
-                          init_id, storage_id);
+  return AddVtablePtrInit(context, loc_id,
+                          context.insts().Get(init_id).type_id(),
+                          *class_type_id, init_id, storage_id);
 }
 
 // Common implementation for ConvertStructToStruct and ConvertStructToClass.

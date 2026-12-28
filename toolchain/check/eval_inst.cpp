@@ -1413,10 +1413,30 @@ auto EvalConstantInst(Context& context, SemIR::UnaryOperatorNot inst)
   return ConstantEvalResult::NotConstant;
 }
 
-auto EvalConstantInst(Context& /*context*/, SemIR::UpdateInit /*inst*/)
+auto EvalConstantInst(Context& context, SemIR::UpdateInit inst)
     -> ConstantEvalResult {
-  // TODO: Support folding together a ClassInit with an update that sets the
-  // vptr.
+  // The value of an adapter's object is that of an object of the class that it
+  // adapts, with the vptr of that class. This is the first field if that class
+  // introduces it.
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(
+      context.types().GetUnqualifiedType(inst.type_id));
+  auto object = context.insts().TryGetAs<SemIR::StructValue>(inst.base_init_id);
+  if (class_type && object &&
+      context.classes().Get(class_type->class_id).adapt_id.has_value() &&
+      context.insts().Is<SemIR::VtablePtr>(inst.update_init_id)) {
+    llvm::SmallVector<SemIR::InstId> elements(
+        context.inst_blocks().Get(object->elements_id));
+    if (context.insts().Get(elements.front()).type_id() ==
+        context.insts().Get(inst.update_init_id).type_id()) {
+      elements.front() = inst.update_init_id;
+      return ConstantEvalResult::NewAnyPhase(SemIR::StructValue{
+          .type_id = inst.type_id,
+          .elements_id = context.inst_blocks().AddCanonical(elements)});
+    }
+  }
+  // TODO: Support a class that inherits its vptr, and objects of the class
+  // itself. Evaluation doesn't dispatch a virtual call on a constant object,
+  // and can't read a field of a constant parameter.
   return ConstantEvalResult::TODO;
 }
 

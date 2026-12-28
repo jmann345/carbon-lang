@@ -538,12 +538,12 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
         // initialize the destination. Copy the constant value instead.
         // TODO: If the type is small, emit a store rather than a memcpy.
         //
-        // A value parameter initializes nothing either. A choice's
-        // constructor initializes a payload from its parameter so
-        // (handle_choice.cpp), and a payload's type is trivially copyable, so
-        // its bytes are the copy. For a symbolic payload type the constructor
-        // is checked once for every specific, also those where the type is in
-        // place, such as a choice without payloads.
+        // A value parameter initializes nothing either. The constructor of a
+        // generic choice initializes a payload from its parameter so
+        // (handle_choice.cpp), and the type of such a payload is trivially
+        // copyable, so its bytes are the copy. For a symbolic payload type the
+        // constructor is checked once for every specific, also those where the
+        // type is in place, such as a choice without payloads.
         CopyValue(type, source_id, dest_id);
       }
       break;

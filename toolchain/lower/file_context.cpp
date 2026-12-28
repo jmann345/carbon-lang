@@ -259,6 +259,25 @@ static auto WeakenVtables(llvm::Module& module) -> void {
   }
 }
 
+// Lets the linker merge the entities with internal linkage in the inline C++
+// code of a Carbon file. Their names have the tag of that file.
+static auto ShareInternalEntities(llvm::Module& module) -> void {
+  for (auto& global : module.global_objects()) {
+    if (!global.getName().contains("carbonfile")) {
+      continue;
+    }
+    if (global.isDeclaration()) {
+      global.setLinkage(llvm::GlobalValue::ExternalLinkage);
+      global.setVisibility(llvm::GlobalValue::HiddenVisibility);
+    } else if (global.hasLocalLinkage()) {
+      global.setLinkage(llvm::GlobalValue::WeakODRLinkage);
+      global.setVisibility(llvm::GlobalValue::HiddenVisibility);
+      global.setDSOLocal(true);
+      global.setComdat(module.getOrInsertComdat(global.getName()));
+    }
+  }
+}
+
 auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
@@ -276,6 +295,7 @@ auto FileContext::Finalize() -> bool {
     }
     if (cpp_file()->has_shared_ast()) {
       WeakenVtables(*generator->GetModule());
+      ShareInternalEntities(*generator->GetModule());
     }
   }
 

@@ -1356,6 +1356,9 @@ class FileCodeGenConsumer : public clang::MultiplexConsumer {
         filename_(filename) {}
 
   auto HandleTopLevelDecl(clang::DeclGroupRef group) -> bool override {
+    for (auto* decl : group) {
+      TagInternalDecls(*decl);
+    }
     llvm::SmallVector<clang::Decl*> worklist(llvm::reverse(group));
     while (!worklist.empty()) {
       auto* decl = worklist.pop_back_val();
@@ -1387,6 +1390,35 @@ class FileCodeGenConsumer : public clang::MultiplexConsumer {
   }
 
  private:
+  // Gives each entity with internal linkage in the inline C++ code of a Carbon
+  // file a name that no other file has.
+  auto TagInternalDecls(clang::Decl& decl) -> void {
+    const auto* module = decl.getOwningModule();
+    if (!module || !filenames_->contains(module->Name)) {
+      return;
+    }
+    if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+      for (auto* child : cast<clang::DeclContext>(decl).noload_decls()) {
+        TagInternalDecls(*child);
+      }
+      return;
+    }
+    clang::NamedDecl* named = dyn_cast<clang::NamedDecl>(&decl);
+    if (auto* templ = dyn_cast<clang::TemplateDecl>(&decl)) {
+      named = templ->getTemplatedDecl();
+    }
+    if (!named ||
+        !isa<clang::FunctionDecl, clang::VarDecl, clang::TagDecl>(named) ||
+        named->isExternallyVisible() || named->hasAttr<clang::AbiTagAttr>()) {
+      return;
+    }
+    std::string tag_name =
+        llvm::formatv("carbonfile{0:x-}", llvm::xxh3_64bits(module->Name));
+    llvm::StringRef tag = tag_name;
+    named->addAttr(clang::AbiTagAttr::CreateImplicit(named->getASTContext(),
+                                                     &tag, /*TagsSize=*/1));
+  }
+
   // Returns whether `module` is the one of another Carbon file.
   auto IsOtherFile(const clang::Module* module) const -> bool {
     return module && module->Name != filename_ &&
@@ -1407,20 +1439,28 @@ class FileCodeGenConsumer : public clang::MultiplexConsumer {
         decl.hasAttr<clang::AliasAttr>() || decl.hasAttr<clang::IFuncAttr>()) {
       return true;
     }
-    const auto& ast_context = decl.getASTContext();
+    auto& ast_context = decl.getASTContext();
     if (const auto* function = dyn_cast<clang::FunctionDecl>(&decl)) {
-      return function->doesThisDeclarationHaveABody() &&
-             !function->isDependentContext() &&
-             ast_context.GetGVALinkageForFunction(function) ==
-                 clang::GVA_StrongExternal;
+      if (!function->doesThisDeclarationHaveABody() ||
+          function->isDependentContext()) {
+        return false;
+      }
+      auto linkage = ast_context.GetGVALinkageForFunction(function);
+      return linkage == clang::GVA_StrongExternal ||
+             (linkage == clang::GVA_Internal &&
+              ast_context.DeclMustBeEmitted(function));
     }
     if (const auto* var = dyn_cast<clang::VarDecl>(&decl)) {
-      return var->isThisDeclarationADefinition() !=
-                 clang::VarDecl::DeclarationOnly &&
-             !var->getType()->isDependentType() &&
-             !var->getDeclContext()->isDependentContext() &&
-             ast_context.GetGVALinkageForVariable(var) ==
-                 clang::GVA_StrongExternal;
+      if (var->isThisDeclarationADefinition() ==
+              clang::VarDecl::DeclarationOnly ||
+          var->getType()->isDependentType() ||
+          var->getDeclContext()->isDependentContext()) {
+        return false;
+      }
+      auto linkage = ast_context.GetGVALinkageForVariable(var);
+      return linkage == clang::GVA_StrongExternal ||
+             (linkage == clang::GVA_Internal &&
+              ast_context.DeclMustBeEmitted(var));
     }
     return false;
   }
@@ -1476,6 +1516,10 @@ class GenerateASTAction : public clang::ASTFrontendAction {
               clang_instance.getPreprocessorOpts(),
               clang_instance.getCodeGenOpts(), *llvm_context_));
       code_generators_.push_back(code_generator.get());
+      if (inputs_.size() == 1) {
+        consumers.push_back(std::move(code_generator));
+        continue;
+      }
       std::vector<std::unique_ptr<clang::ASTConsumer>> file_consumers;
       file_consumers.push_back(std::move(code_generator));
       consumers.push_back(std::make_unique<FileCodeGenConsumer>(

@@ -1368,5 +1368,7 @@ literals.
 -   If implementation files of two libraries import each other's library,
     neither order gives both what they expect. The order between them follows
     the import graph and the command line, and programs must not depend on it.
+-   Such a cycle comes after everything outside it that one of its files needs,
+    and before every other file that needs one of its files.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.

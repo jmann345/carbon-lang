@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ does not run a destructor that the program declares for an array type, for a field of an exported Carbon class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   100

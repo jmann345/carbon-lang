@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_THUNK_H_
 #define CARBON_TOOLCHAIN_CHECK_THUNK_H_
 
+#include "llvm/ADT/ArrayRef.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/deferred_definition_worklist.h"
 #include "toolchain/sem_ir/ids.h"
@@ -63,11 +64,12 @@ auto BuildThunkDefinitionForExport(
     SemIR::InstId callee_id, SemIR::SpecificId scope_specific_id,
     bool export_as_constructor, SemIR::SpecificId callee_specific_id) -> void;
 
-// Build the Carbon function that the C++ destructor exported for the given
-// class calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
-// destroy the fields or base of the class: the C++ destructor does that.
+// Build the complete destructor for a final class, or the call to its
+// DestroyImpl.Op when C++ supplies the destructor epilogue. Returns None if
+// the complete destructor call was invalid.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info) -> SemIR::FunctionId;
+                       SemIR::NameScopeId scope_id, SemIR::TypeId self_type_id,
+                       bool complete) -> SemIR::FunctionId;
 
 }  // namespace Carbon::Check
 

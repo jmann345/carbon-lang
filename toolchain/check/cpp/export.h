@@ -194,18 +194,21 @@ auto ExportConceptCheckToCpp(
 // (`IsTriviallyDestructible`, check/custom_witness.cpp; nested class fields
 // pass the same shape gate). A qualifying class is exported WITHOUT a
 // destructor, so Clang's implicitly-declared special members stay trivial and
-// `__is_trivially_copyable` computes true. Everything else keeps the
-// thunk-bodied destructor. This is a use of the class at `loc_id`: a
-// `Core.DestroyImpl` impl that follows and changes the answer is an error.
+// `__is_trivially_copyable` computes true. This is a use of the class at
+// `loc_id`. A `Core.DestroyImpl` impl that follows and changes the answer
+// is an error.
 auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool;
 
 // Export a Carbon destructor into C++.
 //
-// The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
-// destructor, C++ then destroys the fields and base of the class.
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
+// Normally Carbon runs the owner's `Core.DestroyImpl.Op` and C++ destroys
+// the fields and base. For some classes with array fields, Carbon supplies
+// the complete destructor so that the array's own operation can run.
+// Returns null for specializations left to Clang, or if export failed.
+auto ExportDestructorToCpp(Context& context, SemIR::LocId use_loc_id,
+                           SemIR::TypeId owner_id,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;
 

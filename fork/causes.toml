@@ -61,6 +61,16 @@ programs = [
     "interop/cpp_prepared_typedef_reduced_alignment.carbon",
 ]
 
+[cpp-thunk-fence]
+what = "A noexcept C++ target hides exceptions in its wrapper's parameter initialization, default arguments and cleanup"
+where = "check/cpp/thunk.cpp BuildCppThunk, BuildThunkBody"
+needs = []
+programs = [
+    "error_handling/cpp_default_argument_unwinds.carbon",
+    "error_handling/cpp_default_temporary_unwinds.carbon",
+    "error_handling/cpp_parameter_initialization_unwinds.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"

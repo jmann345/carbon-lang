@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes if a function of a generic `impl` is an alias of a function of the class whose type differs from the declared one
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

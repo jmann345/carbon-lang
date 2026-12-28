@@ -26,6 +26,7 @@
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
 #include "llvm/IR/Attributes.h"
+#include "llvm/IR/DataLayout.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
@@ -563,6 +564,16 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       global_variables_.Insert(inst_id, llvm_var);
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
+      // A custom layout can lower to an array of bytes. LLVM's type then
+      // gives the right size but loses the alignment required by the object,
+      // including when it is a field or an element of this variable.
+      auto alignment = GetAlignment(var->type_id);
+      auto current = llvm_var->getAlign().value_or(
+          llvm_module().getDataLayout().getABITypeAlign(
+              llvm_var->getValueType()));
+      if (alignment > current) {
+        llvm_var->setAlignment(alignment);
+      }
       continue;
     }
 

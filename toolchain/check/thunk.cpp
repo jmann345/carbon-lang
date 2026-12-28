@@ -383,7 +383,9 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 // given type. If `scope_specific_id` is not `None`, it is the specific of the
 // callee's enclosing scope to call the callee in. Otherwise, if
 // `callee_specific_id` is not `None`, the callee is called with that specific
-// instead of deducing one from the arguments.
+// instead of deducing one from the arguments. An alias's value, as in
+// `alias Get = Box(T).Get32;` in a generic `impl`, already names the callee in
+// its specific, and is named as is.
 static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
                            SemIR::InstId callee_id,
                            llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
@@ -404,6 +406,24 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
     callee_specific_id = SemIR::SpecificId::None;
   } else {
     scope_specific_id = callee_type.specific_id;
+    // An alias's value, as for `alias Get = Box(T).Get32;` in a generic
+    // `impl`, already names the callee in its specific: its type is symbolic
+    // in the `impl`'s generic, not in the callee's scope. Only the callee's
+    // own declaration is named in the specific of its scope.
+    if (scope_specific_id.has_value()) {
+      auto type_const_id = context.types().GetConstantId(
+          context.insts().GetAttachedType(callee_id));
+      if (type_const_id.is_symbolic()) {
+        auto generic_id = context.constant_values()
+                              .GetSymbolicConstant(type_const_id)
+                              .generic_id;
+        if (generic_id.has_value() &&
+            generic_id !=
+                context.specifics().Get(scope_specific_id).generic_id) {
+          scope_specific_id = SemIR::SpecificId::None;
+        }
+      }
+    }
   }
   callee_id = BuildNameRef(context, loc_id, function.name_id, callee_id,
                            scope_specific_id);

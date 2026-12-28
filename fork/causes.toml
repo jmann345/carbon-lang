@@ -74,7 +74,7 @@ programs = [
 [cpp-ast-per-file]
 what = "Each Carbon file has a C++ syntax tree of its own, and matches declarations of other trees by name"
 where = "check/cpp/import.cpp FindCorrespondingClangDeclKey; lower/file_context.cpp HandleReferencedCppFunction"
-needs = []
+needs = ["one-cpp-ast"]
 programs = [
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
@@ -90,6 +90,18 @@ programs = [
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
+]
+
+[one-cpp-ast]
+what = "With `--share-cpp-ast`, each Carbon file still parses its C++ code, generates code and exports declarations as if it had the C++ syntax tree for itself"
+where = "check/cpp/generate_ast.cpp; check/cpp/export.cpp; lower/file_context.cpp"
+needs = []
+programs = [
+    "interop/cpp_ast_shared_function_exported_twice/main.carbon",
+    "interop/cpp_ast_shared_returns_class_of_library/main.carbon",
+    "interop/cpp_ast_shared_takes_class_of_library/main.carbon",
+    "interop/cpp_ast_shared_thunk_of_library/main.carbon",
+    "interop/cpp_ast_shared_unnamed_namespace/main.carbon",
 ]
 
 [temporary-cleanup]

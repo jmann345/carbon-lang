@@ -38,31 +38,13 @@ fn H(s: {.a: array(i32, 2)}) -> {.a: array(i32, 2)} { return Dup(s); }
 fn K[N: Core.IntLiteral](a: array(i32, N)) -> array(i32, N) { return a; }
 fn CallK(a: array(i32, 3)) -> array(i32, 3) { return K(a); }
 
-// --- user_impl.carbon
-library "[[@TEST_NAME]]";
-
-// A program's own `impl` for an array type is used in place of the
-// element-wise copy.
-class C {
-  var v: i32;
-  impl as Core.Copy {
-    fn Op(self) -> Self { return {.v = self.v}; }
-  }
-}
-
-impl array(C, 2) as Core.Copy {
-  fn Op(self) -> Self { return (self[1], self[0]); }
-}
-
-fn F(a: array(C, 2)) -> array(C, 2) { return a; }
-
 // --- fail_uncopyable_element.carbon
 library "[[@TEST_NAME]]";
 
 class NC { var v: i32; }
 
 // An array is copyable only if its element type is.
-// CHECK:STDERR:        ╭─┤ fail_uncopyable_element.carbon:[[@LINE+8]]:48
+// CHECK:STDERR:        ╭─┤ fail_uncopyable_element.carbon:[[@LINE+21]]:48
 // CHECK:STDERR: ->     │ fn F(a: array(NC, 2)) -> array(NC, 2) { return a; }
 // CHECK:STDERR:        ·                                                ┳
 // CHECK:STDERR:        ·                                                ┗━━┫ error: cannot copy value of
@@ -70,4 +52,24 @@ class NC { var v: i32; }
 // CHECK:STDERR:        ·                                                   ┃        [CopyOfUncopyableType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/array.carbon:37:16
+// CHECK:STDERR: ->     │     while (i < N) {
+// CHECK:STDERR:        ·                ┳
+// CHECK:STDERR:        ·                ┗━━┫ error: integer value 1000000000000 too large for type `i32`
+// CHECK:STDERR:        ·                   ┃        [IntTooLargeForType]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_bound_too_large.carbon
+// CHECK:STDERR:        │ fn F(a: array(i8, 1000000000000)) -> array(i8, 1000000000000) { return a; }
+// CHECK:STDERR:        ·                                                                        ┬
+// CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ in monomorphization of `Op(1000000000000)` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F(a: array(NC, 2)) -> array(NC, 2) { return a; }
+
+// --- fail_bound_too_large.carbon
+library "[[@TEST_NAME]]";
+
+// An array is indexed by an `i32`, so an array with more elements than an
+// `i32` can count is not copied.
+fn F(a: array(i8, 1000000000000)) -> array(i8, 1000000000000) { return a; }

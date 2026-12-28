@@ -2150,157 +2150,6 @@ static auto LookupStructCopyWitness(
                             query_specific_interface, {op_id});
 }
 
-// If `query_self_const_id` is `Core.Array(T, N)` or a primitive array type,
-// returns that type and the primitive array type it is or adapts.
-static auto TryGetQuerySelfArray(Context& context, SemIR::LocId loc_id,
-                                 SemIR::ConstantId query_self_const_id)
-    -> std::optional<std::pair<SemIR::TypeId, SemIR::ArrayType>> {
-  auto self_const_id = GetCanonicalFacet(context.sem_ir(), query_self_const_id);
-  auto self_inst_id = context.constant_values().GetInstId(self_const_id);
-  if (!context.insts().IsOneOf<SemIR::ClassType, SemIR::ArrayType>(
-          self_inst_id)) {
-    return std::nullopt;
-  }
-  auto self_type_id = context.types().GetTypeIdForTypeConstantId(self_const_id);
-  auto array_type = TryGetAsArrayType(context, loc_id, self_type_id);
-  if (!array_type) {
-    return std::nullopt;
-  }
-  return std::pair(self_type_id, *array_type);
-}
-
-// Makes the `Copy.Op` function for an array type with a constant bound, whose
-// body is `return (self[0].(Core.Copy.Op)(), self[1].(Core.Copy.Op)(), ...);`:
-// each element is copied by its type's `Core.Copy` impl, in order, and
-// initializes its element of the return in place, as an array literal does.
-static auto MakeArrayCopyOpFunction(Context& context, SemIR::LocId loc_id,
-                                    SemIR::TypeId self_type_id,
-                                    SemIR::ArrayType array_type, uint64_t bound,
-                                    SemIR::InterfaceId interface_id)
-    -> SemIR::InstId {
-  auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
-  const auto& interface = context.interfaces().Get(interface_id);
-  auto specific_interface = MakeCoreSpecificInterface(
-      context, loc_id, interface_id, interface.generic_id, {});
-  auto canonical_key = MakeGeneratedFunctionKey(context, specific_interface,
-                                                self_type_id, name_id);
-  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
-  if (decl_id.has_value()) {
-    return decl_id;
-  }
-
-  std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
-      context, loc_id,
-      {.parent_scope_id = interface.scope_with_self_id,
-       .name_id = name_id,
-       .self_type_id = self_type_id,
-       .self_kind = ParamPatternKind::Value,
-       .return_form = ReturnExprAsForm(
-           context, loc_id, context.types().GetTypeInstId(self_type_id))});
-  auto& function = context.functions().Get(function_id);
-  // Register the function before building its body, so that a lookup of the
-  // same witness while the body is built finds this declaration.
-  function.SetGenerated(context.generated_functions().Add(
-      {.canonical_key = canonical_key,
-       .function_id = function_id,
-       .decl_id = decl_id,
-       .builtin_function_kind = SemIR::BuiltinFunctionKind::None}));
-
-  CARBON_CHECK(function.call_param_ranges.implicit_size() +
-                       function.call_param_ranges.explicit_size() ==
-                   1,
-               "`Core.Copy.Op` should only have `self` as its parameter");
-  auto self_param_id =
-      context.inst_blocks().Get(function.call_params_id).front();
-  context.inst_block_stack().Push();
-  StartFunctionDefinition(context, decl_id, function_id);
-  auto element_type_id =
-      context.types().GetTypeIdForTypeInstId(array_type.element_type_inst_id);
-  auto int_literal_type_id =
-      GetSingletonType(context, SemIR::IntLiteralType::TypeInstId);
-  // As for `array[i]` on an array value, the array value is indexed as an
-  // ephemeral reference, and each element read as a value.
-  auto self_ref_id = AddInst<SemIR::ValueAsRef>(
-      context, loc_id, {.type_id = self_type_id, .value_id = self_param_id});
-  llvm::SmallVector<SemIR::InstId> copy_ids;
-  llvm::SmallVector<SemIR::InstId> element_type_inst_ids;
-  copy_ids.reserve(bound);
-  for (uint64_t i = 0; i < bound; ++i) {
-    auto index_id = AddInst<SemIR::IntValue>(
-        context, loc_id,
-        {.type_id = int_literal_type_id,
-         .int_id = context.ints().Add(static_cast<int64_t>(i))});
-    auto element_id = ConvertToValueExpr(
-        context, AddInst<SemIR::ArrayIndex>(context, loc_id,
-                                            {.type_id = element_type_id,
-                                             .array_id = self_ref_id,
-                                             .index_id = index_id}));
-    copy_ids.push_back(BuildUnaryOperator(
-        context, loc_id, {.interface_name = CoreIdentifier::Copy}, element_id));
-    element_type_inst_ids.push_back(array_type.element_type_inst_id);
-  }
-  // The tuple literal converts to the array on return, initializing each
-  // element of the return in place.
-  auto tuple_type_id = GetTupleType(context, element_type_inst_ids);
-  auto copy_id = AddInst(
-      context,
-      SemIR::LocIdAndInst::RuntimeVerified(
-          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
-          SemIR::TupleLiteral{
-              .type_id = tuple_type_id,
-              .elements_id = context.inst_blocks().Add(copy_ids)}));
-  BuildReturnWithExpr(context, loc_id, copy_id);
-  FinishFunctionDefinition(context, function_id);
-  context.inst_block_stack().Pop();
-  return decl_id;
-}
-
-// Returns the custom witness that an array type implements `Core.Copy`, or
-// nullopt for every other self. An array is copied element by element, so it
-// implements `Core.Copy` when its element type does (docs/design/README.md,
-// "Arrays and buffers"). The `Op` is built for each array type with a constant
-// bound; with a symbolic bound, it is built for each specific. As for structs,
-// this witness is the least specific candidate (`IsFallbackCustomWitness`).
-static auto LookupArrayCopyWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id,
-    SemIR::SpecificInterface query_specific_interface, bool build_witness)
-    -> std::optional<SemIR::InstId> {
-  auto array = TryGetQuerySelfArray(context, loc_id, query_self_const_id);
-  if (!array) {
-    return std::nullopt;
-  }
-  auto [self_type_id, array_type] = *array;
-
-  auto copy_facet_const_id =
-      GetInterfaceType(context, query_specific_interface.interface_id,
-                       query_specific_interface.specific_id)
-          .AsConstantId();
-  auto witnesses_id = LookupImplWitness(
-      context, loc_id,
-      context.constant_values().Get(array_type.element_type_inst_id),
-      copy_facet_const_id, /*diagnose=*/false);
-  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return std::nullopt;
-  }
-
-  if (!build_witness || query_self_const_id.is_symbolic()) {
-    // The array can be copied, but the witness is built later, for each
-    // concrete array type: the `LookupStructCopyWitness` posture.
-    return SemIR::InstId::None;
-  }
-  auto bound = context.sem_ir().GetZExtIntValue(array_type.bound_id);
-  if (!bound) {
-    return std::nullopt;
-  }
-
-  auto op_id =
-      MakeArrayCopyOpFunction(context, loc_id, self_type_id, array_type, *bound,
-                              query_specific_interface.interface_id);
-  return BuildCustomWitness(context, loc_id, query_self_const_id,
-                            query_specific_interface, {op_id});
-}
-
 // Returns the single type argument of `specific_interface`, or `None`.
 static auto GetSingleInterfaceTypeArg(
     Context& context, SemIR::SpecificInterface specific_interface)
@@ -2862,9 +2711,6 @@ auto IsFallbackCustomWitness(Context& context,
   if (core_interface != SemIR::CoreInterface::Copy) {
     return false;
   }
-  if (TryGetQuerySelfArray(context, SemIR::LocId::None, query_self_const_id)) {
-    return true;
-  }
   const auto* class_info = TryGetQuerySelfClass(context, query_self_const_id);
   return class_info && class_info->is_choice;
 }
@@ -2883,11 +2729,6 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
       if (auto witness = LookupChoiceCopyWitness(
               context, loc_id, query_self_const_id, query_specific_interface,
               build_witness)) {
-        return witness;
-      }
-      if (auto witness =
-              LookupArrayCopyWitness(context, loc_id, query_self_const_id,
-                                     query_specific_interface, build_witness)) {
         return witness;
       }
       return LookupStructCopyWitness(context, loc_id, query_self_const_id,

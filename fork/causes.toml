@@ -28,6 +28,7 @@ programs = [
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
     "interop/cpp_gets_class_with_own_copy.carbon",
+    "interop/cpp_let_field_copy_and_drop.carbon",
     "interop/cpp_prepared_named_core_copy.carbon",
     "interop/cpp_virtual_dtor_generic_impl.carbon",
 ]
@@ -39,6 +40,11 @@ needs = []
 programs = [
     "interop/cpp_by_value_result_types.carbon",
     "interop/cpp_by_value_static_method.carbon",
+    "interop/cpp_fresh_abandon_caught_gate.carbon",
+    "interop/cpp_fresh_abandon_default_member.carbon",
+    "interop/cpp_fresh_abandon_optional.carbon",
+    "interop/cpp_imported_generic_named_parameter/main.carbon",
+    "interop/cpp_imported_generic_reference_companion/main.carbon",
     "interop/cpp_prepared_borrowed_int.carbon",
     "interop/cpp_prepared_borrowed_ticket_let.carbon",
     "interop/cpp_prepared_cast_literal.carbon",
@@ -82,6 +88,7 @@ programs = [
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",
     "interop/cpp_optional_class_across_libraries/main.carbon",

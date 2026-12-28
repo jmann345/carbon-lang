@@ -706,7 +706,6 @@ fn G[T: X]() {
   observe T.A impls P;
 }
 
-
 // --- fail_observe_does_not_leak_through_final_impl.carbon
 library "[[@TEST_NAME]]";
 

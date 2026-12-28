@@ -590,12 +590,12 @@ static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
     -> llvm::SmallVector<FacetWitnessSource> {
   llvm::SmallVector<FacetWitnessSource> observed;
   for (auto observe_id : context.observe_stack().PeekAllValues()) {
-    const auto& observe = context.observes().Get(observe_id);
-    auto op_ids = context.inst_blocks().Get(observe.operations_id);
     // Only the ones confirmed where they were declared are used.
     if (!context.confirmed_observes().Contains(observe_id)) {
       continue;
     }
+    const auto& observe = context.observes().Get(observe_id);
+    auto op_ids = context.inst_blocks().Get(observe.operations_id);
     for (auto op_id : op_ids) {
       auto impls = context.insts().TryGetAs<SemIR::ObserveImpls>(op_id);
       if (!impls) {
@@ -2074,9 +2074,9 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
          .witness_id = SemIR::ConstantId::None});
   }
 
-  // A symbolic result can depend on the `observe` declarations in scope, so it
-  // isn't cached while there are any: the cache would reuse it outside their
-  // scope.
+  // A symbolic result can depend on the confirmed `observe` declarations in
+  // scope, so it isn't cached while there are any: the cache would reuse it
+  // outside their scope.
   if (mode != EvalImplLookupMode::RecheckPoisonedLookup &&
       lookup_result.witness_id.has_value() &&
       (query_is_concrete || !HasConfirmedObserveInScope(context))) {

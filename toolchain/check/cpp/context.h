@@ -12,6 +12,7 @@
 #include "common/map.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
+#include "clang/AST/DeclarationName.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/ids.h"
@@ -95,6 +96,14 @@ class CppContext {
     return pending_virtual_destructors_;
   }
 
+  // The operators that this file found in exported classes. Another file can see
+  // other impls, so it asks again.
+  auto exported_operator_lookups()
+      -> llvm::SmallVector<
+          std::pair<clang::DeclContext*, clang::DeclarationName>>& {
+    return exported_operator_lookups_;
+  }
+
   auto boundary_write_decl() const -> clang::FunctionDecl* {
     return boundary_write_decl_;
   }
@@ -141,6 +150,9 @@ class CppContext {
   // Implicit virtual destructors of generic classes, to be defined once the C++
   // code is complete (generate_ast.cpp).
   llvm::SmallVector<clang::CXXDestructorDecl*> pending_virtual_destructors_;
+
+  llvm::SmallVector<std::pair<clang::DeclContext*, clang::DeclarationName>>
+      exported_operator_lookups_;
 
   // Listener for Clang diagnostics while checking this Carbon context.
   std::unique_ptr<CppDiagnosticListener> diagnostic_listener_;

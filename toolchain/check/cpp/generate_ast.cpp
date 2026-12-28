@@ -140,6 +140,8 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
     // As in `ExportClassToCpp`.
     Diagnostics::UntrapScope untrap(&context_->emitter());
 
+    ImportExportedDecl(*context_, const_cast<clang::Decl*>(decl));
+
     if (const auto* function_template_decl =
             llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
       auto* mutable_decl =
@@ -566,6 +568,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // Clang expects us to modify the DeclContext but passes it as `const`.
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
+  ImportExportedDecl(*context_,
+                     cast<clang::Decl>(decl_context->getPrimaryContext()));
 
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,
@@ -702,6 +706,8 @@ auto CarbonExternalASTSource::ExportDeclsForName(
         return false;
       }
       SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
+      context_->cpp_context()->exported_operator_lookups().push_back(
+          {primary_context, decl_name});
       return true;
     }
     default:
@@ -809,6 +815,41 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 }
 
+// Returns whether this file defines a class that another file declares. That is
+// an implementation file, which no file can import, so the files that import the
+// declaration must not see the definition.
+static auto IsDefinedAfterForwardDecl(Context& context,
+                                      const SemIR::Class& class_info) -> bool {
+  auto get_file = [&](SemIR::InstId inst_id) {
+    return SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), inst_id).first;
+  };
+  return get_file(class_info.definition_id) == &context.sem_ir() &&
+         get_file(class_info.first_decl_id()) != &context.sem_ir();
+}
+
+// Declares `class_decl` again, for a definition that belongs to the Clang module
+// of this file, so that Clang hides it from the files that don't import it.
+static auto DeclareHiddenDefinition(Context& context,
+                                    clang::CXXRecordDecl* class_decl)
+    -> clang::CXXRecordDecl* {
+  auto loc = class_decl->getLocation();
+  auto* definition = clang::CXXRecordDecl::Create(
+      context.ast_context(), class_decl->getTagKind(),
+      class_decl->getDeclContext(), loc, loc, class_decl->getIdentifier(),
+      class_decl);
+  definition->setAccess(class_decl->getAccess());
+  if (const auto* tag = class_decl->getAttr<clang::AbiTagAttr>()) {
+    definition->addAttr(tag->clone(context.ast_context()));
+  }
+  definition->setModuleOwnershipKind(
+      clang::Decl::ModuleOwnershipKind::VisibleWhenImported);
+  definition->setLocalOwningModule(context.clang_sema().getCurrentModule());
+  class_decl->getDeclContext()->addHiddenDecl(definition);
+  definition->setHasExternalLexicalStorage();
+  definition->setHasExternalVisibleStorage();
+  return definition;
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -819,7 +860,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // here too.
     return;
   }
+  if (class_decl->hasDefinition()) {
+    return;
+  }
 
+  ImportExportedDecl(*context_, tag_decl->getFirstDecl());
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);
   if (!carbon_class_info) {
@@ -827,12 +872,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
-        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
-                          "use of incomplete Carbon type {0}", SemIR::TypeId);
-        return context_->emitter().Build(GetCurrentCppLocId(),
-                                         IncompleteTypeInCppUse, class_type_id);
-      })) {
+  if (!TryToCompleteType(*context_, class_type_id, GetCurrentCppLocId())) {
     return;
   }
   // A specific that failed to monomorphize was diagnosed while completing it.
@@ -842,8 +882,17 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
 
   auto& class_info = context_->classes().Get(class_type.class_id);
+  if (context_->cpp_context()->domain().exported_decls() &&
+      IsDefinedAfterForwardDecl(*context_, class_info)) {
+    class_decl = DeclareHiddenDefinition(*context_, class_decl);
+  }
   class_decl->startDefinition();
   CARBON_CHECK(class_decl->hasDefinition());
+  if (auto* exported =
+          context_->cpp_context()->domain().exported_decls()) {
+    exported->SetCompletingFile(class_decl->getFirstDecl(),
+                                &context_->sem_ir());
+  }
 
   // If the Carbon class is final, mark the C++ class as also being `final`.
   // Abstract classes are handled when generating the destructor declaration.
@@ -951,6 +1000,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                method_decl,
                MakeVirtualFunctionSignature(*context_, method_decl)),
            .inst_id = function.first_decl_id()});
+      AddExportedDecl(*context_, function.first_decl_id(), method_decl);
       // An abstract function has no definition, so it doesn't need a thunk.
       if (function.virtual_modifier ==
           SemIR::Function::VirtualModifier::Abstract) {
@@ -1078,6 +1128,13 @@ auto CarbonExternalASTSource::layoutRecordType(
     return false;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
+  if (auto* exported =
+          context_->cpp_context()->domain().exported_decls()) {
+    const auto* file = exported->GetCompletingFile(record_decl->getFirstDecl());
+    if (file && file != &context_->sem_ir()) {
+      return false;
+    }
+  }
 
   // Clang should not have asked for the layout of an incomplete type, but check
   // now to be sure, and to generate a specific definition if needed.
@@ -1629,7 +1686,7 @@ auto InitializeCppDomain(
   CARBON_CHECK(action.code_generators().size() == inputs.size());
   return std::make_unique<SemIR::CppDomain>(
       std::move(clang_instance), std::move(parser), inputs,
-      action.code_generators(), llvm_context);
+      action.code_generators(), llvm_context, single_module);
 }
 
 auto GenerateAst(Context& context,
@@ -1772,6 +1829,16 @@ auto DisconnectCppAst(Context& context) -> void {
   // Leaving the module can issue diagnostics while parsing its last token.
   // Deliver them before removing this file's diagnostic listener.
   context.emitter().Flush();
+
+  // Let the next file ask for the operators that it sees.
+  if (context.cpp_context()->domain().exported_decls()) {
+    for (auto [decl_context, name] :
+         context.cpp_context()->exported_operator_lookups()) {
+      if (auto* lookup_map = decl_context->getLookupPtr()) {
+        lookup_map->erase(name);
+      }
+    }
+  }
 
   // Hide the per-file lookup-only `::Carbon` namespace from the further lookup
   // results and remove it from the translation unit's name lookup table if it's

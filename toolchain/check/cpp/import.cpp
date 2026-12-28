@@ -42,6 +42,7 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/macros.h"
@@ -716,8 +717,10 @@ using ImportKey = std::variant<SemIR::ClangDeclKey, const clang::Type*>;
 // Returns whether `key` already mapped to an instruction.
 static auto IsImported(Context& context, ImportKey key) -> bool {
   CARBON_KIND_SWITCH(key) {
-    case CARBON_KIND(SemIR::ClangDeclKey decl_key):
+    case CARBON_KIND(SemIR::ClangDeclKey decl_key): {
+      ImportExportedDecl(context, decl_key.decl);
       return context.clang_decls().LookupId(decl_key).has_value();
+    }
     case CARBON_KIND(const clang::Type* type):
       return context.clang_function_pointer_types().Lookup(type).has_value();
   }
@@ -727,6 +730,7 @@ static auto IsImported(Context& context, ImportKey key) -> bool {
 // Otherwise returns `None`.
 auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     -> SemIR::InstId {
+  ImportExportedDecl(context, key.decl);
   const auto& clang_decls = context.clang_decls();
   if (auto context_clang_decl_id = clang_decls.LookupId(key);
       context_clang_decl_id.has_value()) {

@@ -10,6 +10,7 @@
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "llvm/ADT/SmallVector.h"
+#include "toolchain/sem_ir/cpp_domain.h"
 
 namespace Carbon::SemIR {
 
@@ -138,6 +139,14 @@ auto ReadOnlyASTSource::layoutRecordType(
     return false;
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
+  if (sem_ir_.cpp_file()) {
+    if (auto* exported = sem_ir_.cpp_file()->cpp_domain()->exported_decls()) {
+      const auto* file = exported->GetCompletingFile(record_decl->getFirstDecl());
+      if (file && file != &sem_ir_) {
+        return false;
+      }
+    }
+  }
 
   // Set the overall size and alignment.
   auto layout =

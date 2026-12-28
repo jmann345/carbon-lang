@@ -60,6 +60,15 @@ auto ExportNameScopeToCpp(
     SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
     bool diagnose = true) -> clang::DeclContext*;
 
+// Records `decl` as the C++ declaration of the Carbon entity that `inst_id`
+// declares, for the other files of the program.
+auto AddExportedDecl(Context& context, SemIR::InstId inst_id,
+                     clang::Decl* decl, int32_t operator_kind = 0) -> void;
+
+// If another file exported a Carbon entity as `decl`, imports the entity into
+// this file and maps `decl` to it here. Does nothing for any other declaration.
+auto ImportExportedDecl(Context& context, clang::Decl* decl) -> void;
+
 // Exports a Carbon class into C++ as a class, or returns the C++ tag type that
 // the class was imported from.
 //

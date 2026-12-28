@@ -54,8 +54,7 @@ def one(text: str) -> dict[str, str]:
 
 
 # (id, toolchains, files, shell command, expected line, expected exit); an
-# empty expected line checks the exit status only. Each input is the one
-# line that the reproducer table of fork/evaluator/plan.md section 2.C shows.
+# empty expected line checks the exit status only.
 REPRODUCERS = [
     (
         "printstr",
@@ -117,13 +116,33 @@ REPRODUCERS = [
         1,
     ),
     (
-        "match-return",
+        "match-exhaustive",
         "fork",
         one(
             "choice Side { Left, Right } fn Sign(s: Side) -> i32 { match (s) "
             "{ case .Left => { return -1; } case .Right => { return 1; } } } "
             "fn Run() -> i32 { return Sign(Side.Right); }"
         ),
+        COMPILE,
+        "",
+        0,
+    ),
+    (
+        "match-return",
+        "fork",
+        {
+            "p.carbon": "choice Opt { Some(n: i32), None }\n"
+            "\n"
+            "fn F(o: Opt) -> i32 {\n"
+            "  match (o) {\n"
+            "    case .None => { return -1; }\n"
+            "    case .Some(n: i32) if (n < 0) => { return 10; }\n"
+            "    case .Some(n: i32) => { return n; }\n"
+            "  }\n"
+            "}\n"
+            "\n"
+            "fn Run() -> i32 { return F(Opt.Some(-2)); }\n",
+        },
         COMPILE,
         "error: missing `return` at end of function with declared return type",
         1,

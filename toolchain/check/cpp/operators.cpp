@@ -122,6 +122,12 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
 
   switch (interface_name) {
       // Unary operators.
+    case CoreIdentifier::CppUnsafeDeref: {
+      // The direct expression uses the selected C++ operator's own result
+      // form. This doesn't export the range iterator witness to C++.
+      CARBON_CHECK(op_name == CoreIdentifier::Op);
+      return clang::OO_Star;
+    }
     case CoreIdentifier::DestroyImpl:
     case CoreIdentifier::SubobjectDestroy:
     case CoreIdentifier::SelfDestruct:

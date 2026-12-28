@@ -792,9 +792,11 @@ deliberations are archived in git history at commit `cb7821735`.
     (lines 408–453) destroyed 3, 2, 1 on early return and 3, 1, 2 on success.
     `error_handling/question_destroys_pending_diff.carbon` compared nested
     calls with C++ only on early return because the orders differed on success.
--   Ordinary code follows this rule first. Applying it to delayed actions,
-    alone or mixed with ordinary cleanups, is separate work with or without
-    a pack.
+-   The rule applies to ordinary cleanups and to the cleanups recorded
+    within one delayed action, including a pack expansion. Ordering across
+    actions and between actions and ordinary cleanups remains open. An
+    initializer supplied by another action can also interrupt the ordering
+    within a single action (`types/cleanup_from_another_action.carbon`).
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 

@@ -113,9 +113,23 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
 //
 // TODO: This doesn't look at a `Core.DestroyImpl` or `Core.Copy` impl for a
 // tuple, struct or array type itself, or for a C++ class. So the answer is
-// wrong for a type that has one, or a part of which has one.
-auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId type_id) -> bool;
+// wrong for a type that has one, or a part of which has one. These types are
+// added to `unchecked`.
+auto IsTriviallyCopyable(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
+    llvm::SmallVectorImpl<SemIR::TypeId>* unchecked = nullptr) -> bool;
+
+// Looks up the `impl` of a `Core` interface without parameters for `type_id`.
+auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
+                           CoreIdentifier interface_name, SemIR::TypeId type_id)
+    -> SemIR::InstBlockIdOrError;
+
+// Returns whether `IsTriviallyCopyable` is true for each part of each payload
+// of a `choice`, and no type in it has an `impl` that the TODO above names. Any
+// other choice copies and destroys the payload of its current alternative
+// (docs/design/ownership.md, rule 7).
+auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
+                            SemIR::ClassType class_type) -> bool;
 
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.

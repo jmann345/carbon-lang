@@ -150,6 +150,16 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
+  // Clang has finished emitting deferred definitions. Follow replacements
+  // of the call to find our helper. Even with an identical LLVM type, the
+  // global at the far end can belong to a different C++ declaration.
+  for (auto& handle : prepared_calls_) {
+    auto* call = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
+    auto* helper = call->getFunction();
+    CARBON_CHECK(!helper->hasComdat());
+    helper->setLinkage(llvm::GlobalValue::InternalLinkage);
+  }
+
   // Clang expects that there is no list of constructors before it finishes the
   // translation unit, so this has to wait until then.
   if (global_init_) {

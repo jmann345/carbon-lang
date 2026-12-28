@@ -815,6 +815,41 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 }
 
+// Returns whether this file defines a class that another file declares. That is
+// an implementation file, which no file can import, so the files that import the
+// declaration must not see the definition.
+static auto IsDefinedAfterForwardDecl(Context& context,
+                                      const SemIR::Class& class_info) -> bool {
+  auto get_file = [&](SemIR::InstId inst_id) {
+    return SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), inst_id).first;
+  };
+  return get_file(class_info.definition_id) == &context.sem_ir() &&
+         get_file(class_info.first_decl_id()) != &context.sem_ir();
+}
+
+// Declares `class_decl` again, for a definition that belongs to the Clang module
+// of this file, so that Clang hides it from the files that don't import it.
+static auto DeclareHiddenDefinition(Context& context,
+                                    clang::CXXRecordDecl* class_decl)
+    -> clang::CXXRecordDecl* {
+  auto loc = class_decl->getLocation();
+  auto* definition = clang::CXXRecordDecl::Create(
+      context.ast_context(), class_decl->getTagKind(),
+      class_decl->getDeclContext(), loc, loc, class_decl->getIdentifier(),
+      class_decl);
+  definition->setAccess(class_decl->getAccess());
+  if (const auto* tag = class_decl->getAttr<clang::AbiTagAttr>()) {
+    definition->addAttr(tag->clone(context.ast_context()));
+  }
+  definition->setModuleOwnershipKind(
+      clang::Decl::ModuleOwnershipKind::VisibleWhenImported);
+  definition->setLocalOwningModule(context.clang_sema().getCurrentModule());
+  class_decl->getDeclContext()->addHiddenDecl(definition);
+  definition->setHasExternalLexicalStorage();
+  definition->setHasExternalVisibleStorage();
+  return definition;
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -852,6 +887,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
 
   auto& class_info = context_->classes().Get(class_type.class_id);
+  if (context_->cpp_context()->domain().exported_decls() &&
+      IsDefinedAfterForwardDecl(*context_, class_info)) {
+    class_decl = DeclareHiddenDefinition(*context_, class_decl);
+  }
   class_decl->startDefinition();
   CARBON_CHECK(class_decl->hasDefinition());
   if (auto* exported =

@@ -63,18 +63,9 @@ library "[[@TEST_NAME]]";
 
 import library "types";
 
-// TODO: `const {.x: HasNonTrivialDestruction}` not supported yet.
 alias Struct = const {.x: HasNonTrivialDestruction};
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_struct.carbon:[[@LINE+16]]:3
-  // CHECK:STDERR: ->     │   Struct as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: type `const {.x: HasNonTrivialDestruction}` does not support
-  // CHECK:STDERR:        ·      ┃        qualified expressions
-  // CHECK:STDERR:        ·      ┃        [QualifiedExprUnsupported]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_struct.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Struct as Core.TrivialDestroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━

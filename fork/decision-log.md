@@ -1247,6 +1247,29 @@ deliberations are archived in git history at commit `cb7821735`.
     has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
 
+### F-074: `...and` and `...or` as a statement expansion over a `bool` variable (2026-12-28)
+
+-   Decision: `...and E` and `...or E` parse as an expression whose operand is
+    an operand of `and` or `or`, so `...and each n > 0` needs no parentheses,
+    and which can itself be an operand of `and` or `or` (`x and ...and y`).
+    Check builds them from what statement expansions already have: a `bool`
+    variable `$R`, set to `true` for `...and` and `false` for `...or`, and a
+    statement expansion whose element branches on `$R` and evaluates `E`
+    into `$R` only while `$R` still has its first value. That is the design's
+    "`$R = $R and` _expression_ ... terminated early"
+    (docs/design/variadics.md, "Execution Semantics"): no operand is
+    evaluated after the result is decided. The value of the expression is
+    `$R` after the expansion.
+-   In a tuple literal or call argument list, `...and` and `...or` start an
+    element expression, not a `...` pack expansion element. At the start of a
+    statement they are still parsed as a `...` statement expansion, so
+    `...and F(each x);` as an expression statement is rejected (conformance
+    generics/variadics_and_statement, a known failure).
+-   Not covered: `...and` or `...or` outside a function (a semantics TODO, as
+    for other control-flow expressions there, W-036), and inside another pack
+    expansion, which the design forbids.
+-   Prune when upstream implements `...and` and `...or`: adopt its SemIR.
+
 ### F-075: An `override fn` cannot override a function with `var self` in 0.1 (2026-12-28)
 
 -   Shipping default: an `override fn` of a `virtual` or `abstract` function

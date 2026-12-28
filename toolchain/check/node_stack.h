@@ -440,6 +440,8 @@ class NodeStack {
       case Parse::NodeKind::MatchHandler:
       case Parse::NodeKind::MatchStatementStart:
       case Parse::NodeKind::ObserveIntroducer:
+      case Parse::NodeKind::PackExpansionAndStart:
+      case Parse::NodeKind::PackExpansionOrStart:
       case Parse::NodeKind::RequireIntroducer:
       case Parse::NodeKind::ShortCircuitOperandAnd:
       case Parse::NodeKind::ShortCircuitOperandOr:

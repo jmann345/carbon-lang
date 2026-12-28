@@ -28,13 +28,18 @@ coordinate pairs. A row of output starts with the index count. For this
 square the programs print `6 2 3 0 0 1 2`, the triangles (2, 3, 0) and
 (0, 1, 2). Each new polygon starts with an empty arena.
 
+If a ring still stalls after splitting, the port exits with status 2 and
+prints no row for that polygon. Mapbox can return a partial list of indices
+in this case. The comparison checks that the port rejects such a ring.
+
 Use `--memcheck` with Valgrind on PATH to run the original and each
 Carbon executable under Memcheck. The comparison fails on a memory error
 or a definite, indirect or possible leak.
 
 The [conformance program](../../conformance/programs/project/earcut/main.carbon)
-feeds nine rows including a rectangle with two holes to the same library
-through a relative symlink. Its expected output comes from Mapbox v2.2.4.
+feeds fourteen rows to the same library through a relative symlink. Two
+of them require local repair and a split, respectively. Its expected output
+comes from Mapbox v2.2.4.
 Run conformance from the repository root so the include path resolves.
 Fork CI needs neither the Mapbox header nor network access for this test.
 

@@ -350,8 +350,8 @@ fn EliminateHoles(s: State*, outer_node: Node*) -> Node* {
   var current: Node* = SortHolesByX(s, head);
   var outer: Node* = outer_node;
   while (current != s->nil) {
-    // Pending rings are disjoint. Detach this one before bridge filtering
-    // can call RemoveNode, which also updates any non-nil z links.
+    // Save the next hole and detach this one from the queue before
+    // joining it to the outer ring.
     let next: Node* = current->next_z;
     current->next_z = s->nil;
     outer = EliminateHole(s, current, outer);
@@ -450,7 +450,6 @@ fn GetLeftmost(start: Node*) -> Node* {
   return leftmost;
 }
 
-// Copy the ring links into a separate list for the spatial index.
 fn PointInTriangle(ax: f64, ay: f64, bx: f64, by: f64,
                    cx: f64, cy: f64, px: f64, py: f64) -> bool {
   return ((cx - px) * (ay - py)) >= ((ax - px) * (cy - py)) and

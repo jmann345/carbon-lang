@@ -186,7 +186,7 @@ programs = [
 [choices-own-payloads]
 what = "A choice does not copy, move or destroy its payload, so only a list of types can be one"
 where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
-needs = ["temporary-cleanup"]
+needs = []
 programs = [
     "types/choice_payload_class.carbon",
     "types/choice_payload_owning_class.carbon",

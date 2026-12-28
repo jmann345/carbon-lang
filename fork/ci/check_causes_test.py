@@ -145,7 +145,9 @@ class CausesTest(unittest.TestCase):
             '"own.carbon"', '"own.carbon", "rest.carbon"'
         )
         found = self.errors("a\n\nCause: ownership", change)
-        self.assertIn("rest.carbon is a new known failure of ownership", found)
+        self.assertIn("repairs 1 known failures of ownership and adds 1", found)
+        change[self.path("own2")] = program(fails=False)
+        self.assertEqual(self.errors("a\n\nCause: ownership", change), "")
 
     def test_leftover_of_another_cause(self) -> None:
         change = self.fixed("own")

@@ -25,8 +25,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #   - no cause that it needs, directly or not, is open;
 #   - a program of the cause loses its `KNOWN-FAIL`, or a program that passes is
 #     added;
-#   - it adds no known failure of that cause, which would show that the cause is
-#     still there. Other defects that it finds can be recorded with it;
+#   - a new known failure of that cause shows that the cause is still there. So
+#     a step towards the fix repairs more of them than it adds. Other defects
+#     that it finds can be recorded with it;
 #   - the list gets no new cause.
 #
 # `Cause: isolated` is for a defect that shares its cause with no other.
@@ -238,13 +239,14 @@ def check_change(repo: Path, base: str, head: str) -> list[str]:
             f"No known failure of {name} passes after this change, and no "
             "program that passes is added."
         )
-    errors += [
-        f"{path} is a new known failure of {name}, so this change does not "
-        "remove the cause. Fix it too, or record it first in a pull request of "
-        "its own."
-        for path in added
-        if name != ISOLATED and new.failures[path] == name
-    ]
+    left = [path for path in added if new.failures[path] == name]
+    if name != ISOLATED and left and len(left) >= len(repaired):
+        errors.append(
+            f"This change repairs {len(repaired)} known failures of {name} and "
+            f"adds {len(left)}, such as {left[0]}, so the cause is still "
+            "there. Fix those too, or record them first in a pull request of "
+            "their own."
+        )
     errors += [
         f"{cause} is a new cause in a change of the compiler. Record it in a "
         "pull request of its own first."

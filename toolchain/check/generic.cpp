@@ -11,6 +11,7 @@
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic_region_stack.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -486,6 +487,48 @@ auto StartGenericDefinition(Context& context, SemIR::GenericId generic_id)
   }
 }
 
+auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
+    -> bool {
+  // A parameter has an argument index. An unindexed `.Self` binding
+  // has no initializer.
+  const auto& name = context.entity_names().Get(binding.entity_name_id);
+  return binding.value_id.has_value() && !name.bind_index().has_value();
+}
+
+auto FindLocalCheckedBindingInEvalBlock(Context& context) -> SemIR::InstId {
+  for (auto id : context.generic_region_stack().PeekEvalBlock()) {
+    auto binding = context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
+    if (binding && IsLocalCheckedBinding(context, *binding)) {
+      return id;
+    }
+  }
+  return SemIR::InstId::None;
+}
+
+auto MarkFunctionBodyForSpecific(Context& context) -> void {
+  auto& function = GetCurrentFunctionForReturn(context);
+  if (function.generic_id.has_value() ||
+      function.body_specific_id.has_value()) {
+    // A generic function already evaluates its body in the caller's specific.
+    return;
+  }
+
+  // Reuse the owner of any symbolic instructions already attached to the
+  // definition. No declaration or call is parameterized by the local binding.
+  auto [generic_id, region] = GetOrCreatePendingGeneric(context);
+  CARBON_CHECK(region == SemIR::GenericInstIndex::Definition);
+  auto& generic = context.generics().Get(generic_id);
+  CARBON_CHECK(!generic.decl_id.has_value());
+  generic.decl_id = context.scope_stack().GetReturnScopeDeclId();
+  generic.bindings_id = SemIR::InstBlockId::Empty;
+  generic.decl_block_id = SemIR::InstBlockId::Empty;
+
+  // Leave self_specific_id unset. Interning a self specific with no arguments
+  // would give it the same identity as the concrete specific below.
+  function.body_specific_id = context.specifics().GetOrAdd(
+      generic_id, SemIR::InstBlockId::Empty, /*identified=*/false);
+}
+
 auto DiscardGenericDecl(Context& context) -> void {
   // Unattach any types and constant values we might have created in the
   // generic.
@@ -569,16 +612,29 @@ auto AddAliasUseCheckToCurrentGeneric(Context& context, SemIR::LocId loc_id,
        .value_id = use_id});
 }
 
+// A nested declaration can depend on a checked let without having any
+// generic arguments. Its body specific cannot evaluate its signature.
+// Check the finished eval block so this also catches uses through aliases.
+static auto DiagnoseLocalBindingInNonGenericDecl(Context& context) -> bool {
+  auto id = FindLocalCheckedBindingInEvalBlock(context);
+  if (!id.has_value()) {
+    return false;
+  }
+  context.TODO(id, "nested declaration depending on a local compile-time let");
+  return true;
+}
+
 auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
   auto all_bindings =
       context.scope_stack().compile_time_binding_stack().PeekAllValues();
 
   if (all_bindings.empty()) {
-    CARBON_CHECK(context.generic_region_stack().PeekEvalBlock().empty(),
+    bool diagnosed = DiagnoseLocalBindingInNonGenericDecl(context);
+    auto block = context.generic_region_stack().PeekEvalBlock();
+    CARBON_CHECK(block.empty() || diagnosed,
                  "Have non-empty eval block {0} in declaration {1} but no "
                  "compile time bindings are in scope.",
-                 context.insts().Get(
-                     context.generic_region_stack().PeekEvalBlock().front()),
+                 context.insts().Get(block.front()),
                  context.insts().Get(decl_id));
     DiscardGenericDecl(context);
     return SemIR::GenericId::None;
@@ -710,6 +766,7 @@ static auto ReattachType(Context& context, SemIR::GenericId generic_id,
 auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
     -> void {
   if (!generic_id.has_value()) {
+    DiagnoseLocalBindingInNonGenericDecl(context);
     DiscardGenericDecl(context);
     return;
   }
@@ -782,6 +839,9 @@ auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
 auto FinishGenericDefinition(Context& context, SemIR::GenericId generic_id)
     -> void {
   if (!generic_id.has_value()) {
+    // A local class can use the binding in a field. Function bodies that
+    // use a checked binding already have a private or caller generic here.
+    DiagnoseLocalBindingInNonGenericDecl(context);
     DiscardGenericDecl(context);
     return;
   }

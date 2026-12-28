@@ -2453,6 +2453,11 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::SymbolicBinding inst) -> ResolveResult {
   auto type_id = GetLocalConstantId(resolver, inst.type_id);
+  // The definition eval block of an imported generic can contain a local
+  // checked let. Keep the converted initializer on the binding.
+  auto value_id = inst.value_id.has_value()
+                      ? GetLocalConstantInstId(resolver, inst.value_id)
+                      : SemIR::InstId::None;
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -2463,7 +2468,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver,
       {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
        .entity_name_id = entity_name_id,
-       .value_id = SemIR::InstId::None});
+       .value_id = value_id});
 }
 
 template <typename BindingPatternT>
@@ -5856,6 +5861,11 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SymbolicBinding inst): {
+      // Reuse one imported entity for all uses of this declaration.
+      if (inst.value_id.has_value() && inst_id != constant_inst_id) {
+        return ResolveResult::RetryOrDone(
+            resolver, GetLocalConstantId(resolver, constant_inst_id));
+      }
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::BoolLiteral inst): {

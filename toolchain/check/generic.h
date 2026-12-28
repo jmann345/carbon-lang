@@ -19,6 +19,17 @@ auto StartGenericDecl(Context& context) -> void;
 auto StartGenericDefinition(Context& context, SemIR::GenericId generic_id)
     -> void;
 
+// A checked let carries its initializer and has no argument index.
+auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
+    -> bool;
+
+// Find the first checked let used by the pending declaration or definition.
+auto FindLocalCheckedBindingInEvalBlock(Context& context) -> SemIR::InstId;
+
+// Retain the enclosing function's definition eval block for a local checked
+// binding, even when the declaration has no generic parameters.
+auto MarkFunctionBodyForSpecific(Context& context) -> void;
+
 #define CARBON_DEPENDENT_INST_KIND(X)                                       \
   /* The type of the instruction depends on a checked generic parameter. */ \
   X(SymbolicType)                                                           \

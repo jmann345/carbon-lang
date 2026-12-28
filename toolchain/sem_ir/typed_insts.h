@@ -2652,8 +2652,9 @@ struct StructuralRequirementType {
   SpecificId specific_id;
 };
 
-// Binds a symbolic name, such as `x` in `let x: i32 = 7;`. See AnyBinding for
-// member documentation.
+// A generic parameter has an argument index in its entity name. A local
+// `let generic` instead keeps its converted initializer in `value_id`.
+// Both are symbolic until evaluated in a specific.
 struct SymbolicBinding {
   static constexpr auto Kind = InstKind::SymbolicBinding.Define<Parse::NodeId>(
       {.ir_name = "symbolic_binding",

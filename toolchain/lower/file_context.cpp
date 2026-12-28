@@ -1094,9 +1094,14 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   }
 
   auto* subprogram = BuildDISubprogram(declaration_function, *function_info);
+  // A definition's private specific only supplies values for the body. Keep
+  // using the call specific for the symbol, signature and fingerprint.
+  CARBON_CHECK(!definition_function.body_specific_id.has_value() ||
+               &definition_context == this);
   FunctionContext function_lowering(
-      definition_context, llvm_function, *this, function_id, specific_id,
-      definition_function.generic_id,
+      definition_context, llvm_function, *this, function_id,
+      definition_function.GetBodySpecificId(specific_id),
+      definition_function.GetBodyGenericId(definition_ir),
       coalescer_.InitializeFingerprintForSpecific(specific_id), subprogram,
       vlog_stream_);
 

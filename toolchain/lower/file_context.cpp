@@ -86,6 +86,24 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
+// Returns the declaration that Clang has for `function` if it is a C++ function
+// or a thunk for one, which Clang declares, or nullptr otherwise.
+static auto GetCppFunctionDecl(const SemIR::File& sem_ir,
+                               const SemIR::Function& function)
+    -> const SemIR::ClangDecl* {
+  // The global constructor has no declaration.
+  if (!function.first_decl_id().has_value()) {
+    return nullptr;
+  }
+  const auto* clang_decl =
+      sem_ir.clang_decls().Lookup(function.first_decl_id());
+  bool is_cpp =
+      clang_decl && (clang_decl->is_imported ||
+                     function.special_function_kind ==
+                         SemIR::Function::SpecialFunctionKind::CppThunk);
+  return is_cpp ? clang_decl : nullptr;
+}
+
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
@@ -107,22 +125,19 @@ auto FileContext::PrepareToLower() -> void {
       // musteval functions are never lowered.
       continue;
     }
-    if (function.cpp_thunk_id().has_value() &&
-        (!cpp_file() || !context().cpp_code_generator() ||
-         cpp_file()->code_generator() != context().cpp_code_generator())) {
-      const auto* decl =
-          sem_ir().clang_decls().Lookup(function.first_decl_id());
-      if (decl && decl->prepared_bridge) {
-        continue;
-      }
+    if (!OwnsCppCodeGenerator() && GetCppFunctionDecl(sem_ir(), function)) {
+      // This is declared when it is called.
+      continue;
     }
     functions_.Set(id, BuildFunctionDecl(id));
   }
 
   // Lower vtable declarations. The vtables that aren't owned by the file that
-  // defines the class are built when they are used.
+  // defines the class are built when they are used, and so are those that only
+  // Clang can declare, from the C++ AST of another file.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    if (GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
+    if (!IsCppVtableOfOtherFile(vtable) &&
+        GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
       vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
   }
@@ -226,8 +241,7 @@ auto FileContext::Finalize() -> void {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (cpp_file() && context().cpp_code_generator() &&
-      cpp_file()->code_generator() == context().cpp_code_generator()) {
+  if (OwnsCppCodeGenerator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
     cpp_file()->code_generator()->HandleTranslationUnit(
@@ -244,6 +258,24 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
                               SemIR::InstId use_inst_id) -> llvm::Value* {
   auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
   auto* const_value = constants_.Get(const_inst_id);
+  if (!const_value) {
+    if (auto vtable_ptr =
+            sem_ir().insts().TryGetAs<SemIR::VtablePtr>(const_inst_id)) {
+      // `LowerConstants` leaves out the C++ vtables of other files.
+      return GetVtable(vtable_ptr->vtable_id, vtable_ptr->specific_id);
+    }
+    // If only the file of the constant has C++, the address of a C++ variable
+    // has no value here, and neither has a tuple or struct that holds it.
+    CARBON_CHECK(!cpp_file() || context().cpp_code_generator() ||
+                     !(SemIR::IsRefCategory(
+                           SemIR::GetExprCategory(sem_ir(), const_inst_id)) ||
+                       sem_ir()
+                           .insts()
+                           .IsOneOf<SemIR::AddrOf, SemIR::StructValue,
+                                    SemIR::TupleValue>(const_inst_id)),
+                 "Using constant {0} that has no value in this file",
+                 sem_ir().insts().Get(const_inst_id));
+  }
 
   // For value expressions and initializing expressions, the value produced by
   // a constant instruction is a value representation of the constant. For
@@ -305,6 +337,9 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
   if (auto result = global_variables().Lookup(const_inst_id)) {
     return result.value();
   }
+
+  CARBON_CHECK(value, "Using constant {0} that has no value in this file",
+               sem_ir().insts().Get(const_inst_id));
 
   // Include both the name of the constant, if any, and the point of use in
   // the name of the variable.
@@ -736,27 +771,17 @@ auto FileContext::GetOrCreateLLVMFunction(
   const auto& function = sem_ir().functions().Get(function_id);
 
   // If this is a C++ function, tell Clang that we referenced it.
-  // The global_ctor function can't be a C++ function (but doesn't have any
-  // decl_id so it doesn't fall out naturally from the handling below)
-  if (function_id != sem_ir().global_ctor_id()) {
-    if (const auto* clang_decl =
-            sem_ir().clang_decls().Lookup(function.first_decl_id())) {
-      if (clang_decl->is_imported) {
-        CARBON_CHECK(!specific_id.has_value(),
-                     "Specific functions cannot have C++ definitions");
-        if (auto* bridge = clang_decl->prepared_bridge) {
-          context().EmitPreparedCall(*this, function.cpp_thunk_id(), bridge);
-        }
-        return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
-      }
-      if (function.special_function_kind ==
-          SemIR::Function::SpecialFunctionKind::CppThunk) {
-        CARBON_CHECK(!specific_id.has_value(),
-                     "Specific functions cannot be C++ thunks");
-        return GetCppThunkLLVMFunction(function_type_info,
-                                       clang_decl->decl()->getAsFunction());
-      }
+  if (const auto* clang_decl = GetCppFunctionDecl(sem_ir(), function)) {
+    CARBON_CHECK(!specific_id.has_value(),
+                 "Specific functions cannot be C++ functions or C++ thunks");
+    auto* cpp_function = clang_decl->decl()->getAsFunction();
+    if (!clang_decl->is_imported) {
+      return GetCppThunkLLVMFunction(function_type_info, cpp_function);
     }
+    if (auto* bridge = clang_decl->prepared_bridge) {
+      context().EmitPreparedCall(*this, function.cpp_thunk_id(), bridge);
+    }
+    return HandleReferencedCppFunction(cpp_function);
   }
 
   std::string mangled_name = mangler_.Mangle(function_id, specific_id);
@@ -1233,13 +1258,17 @@ auto FileContext::BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
   // llvm::GlobalVariable.
   if (const auto* clang_decl =
           sem_ir().clang_decls().Lookup(var_storage.pattern_id)) {
-    // TODO: This code generator can be for the wrong AST if we're not using
-    // --share-cpp-ast.
-    auto* constant = context().cpp_code_generator()->GetAddrOfGlobal(
-        CreateGlobalDecl(cast<clang::NamedDecl>(clang_decl->decl())),
-        /*isForDefinition=*/false);
-    if (constant) {
-      return constant;
+    if (auto* code_generator = context().cpp_code_generator()) {
+      // TODO: This code generator can be for the wrong AST if we're not using
+      // --share-cpp-ast.
+      if (auto* constant = code_generator->GetAddrOfGlobal(
+              CreateGlobalDecl(cast<clang::NamedDecl>(clang_decl->decl())),
+              /*isForDefinition=*/false)) {
+        return constant;
+      }
+    } else if (clang_decl->is_imported) {
+      // This is a C++ variable of another file, and this file has no C++.
+      return nullptr;
     }
   }
 

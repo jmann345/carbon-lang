@@ -86,7 +86,7 @@ floating-point literal will map to C++ `double`. If the value doesn’t fit in
 
 ### String literals
 
-> Fork decision [F-077](/fork/decision-log.md) for calls and operators
+> Fork decision [F-078](/fork/decision-log.md) for calls and operators
 > imported from C++ and for initialization of a C++ class. The retry
 > described here is pending implementation.
 

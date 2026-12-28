@@ -1309,7 +1309,7 @@ deliberations are archived in git history at commit `cb7821735`.
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
 
-### F-077: String literals in C++ calls and initializers (2026-12-28)
+### F-078: String literals in C++ calls and initializers (2026-12-28)
 
 Keep a viable view call. On a miss retry all direct zero-free literals as arrays
 under the

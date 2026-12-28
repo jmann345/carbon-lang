@@ -1249,13 +1249,17 @@ When a checked generic calls a C++ operator through an interface, overload
 resolution treats each class operand passed by value as a `const` prvalue.
 This includes a Carbon class derived from a C++ class. For example, given
 both `operator+(T&&) const` and `operator+(const T&&) const`, a value of type
-`T` on the right selects the second overload. A `ref self` receiver keeps its
-lvalue category.
+`T` on the right selects the second overload. For an imported C++ class, a
+`ref self` receiver keeps its lvalue category. This part of the rule does
+not yet cover a Carbon class that extends a C++ class.
 
 If no candidate is viable, a unary, binary or compound-assignment operator
-can take a value in its own `var` parameter. For this second lookup, a
-candidate cannot bind the borrowed operand to a mutable receiver without
-a ref-qualifier or run a mutable conversion on it. An ambiguous choice or
+can take a value in its own `var` parameter. Consider each candidate with
+only the operands that need a private object made mutable. For example,
+`operator+(L&&, int)` can take its own `L` and still use the other operand's
+`operator int() const`. Rank these candidates together. A candidate cannot
+bind a borrowed operand to a mutable receiver without a ref-qualifier or
+run a mutable conversion on it. An ambiguous choice or
 a deleted or inaccessible winner ends the first lookup. The availability
 of `Core.Copy` never chooses an overload. If the selected call needs to
 copy a value and cannot do so, the call is an error.

@@ -48,8 +48,22 @@ fn AddInt[
 }
 
 fn Use(x: Cpp.RefQualified) {
-  Negate(Cpp.RvalueResult.RvalueResult(), x);
-  AddInt(Cpp.RvalueResult.RvalueResult(), x, 1);
+  // CHECK:STDERR:        ╭─┤ ref_qualified_witness.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   Negate(Cpp.ConstResult.RvalueResult(), x);
+  // CHECK:STDERR:        ·          ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: member name `RvalueResult` not found in `Cpp.ConstResult`
+  // CHECK:STDERR:        ·               ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Negate(Cpp.ConstResult.RvalueResult(), x);
+  // CHECK:STDERR:        ╭─┤ ref_qualified_witness.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   AddInt(Cpp.ConstResult.RvalueResult(), x, 1);
+  // CHECK:STDERR:        ·          ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: member name `RvalueResult` not found in `Cpp.ConstResult`
+  // CHECK:STDERR:        ·               ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  AddInt(Cpp.ConstResult.RvalueResult(), x, 1);
 }
 
 // --- fail_ref_qualified_witness_result.carbon
@@ -73,21 +87,14 @@ fn AddInt[
 }
 
 fn Use(x: Cpp.RefQualified) {
-  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR:        │ fn Negate[
-  // CHECK:STDERR:        ·    ───┬──
-  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   Negate(Cpp.ConstResult.ConstResult(), x);
-  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
-  // CHECK:STDERR:        · ┃        `Core.Negate & Core.Destroy where .(Core.Negate.Result) = Cpp.ConstResult`
-  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   Negate(Cpp.RvalueResult.ConstResult(), x);
+  // CHECK:STDERR:        ·          ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: member name `ConstResult` not found in `Cpp.RvalueResult`
+  // CHECK:STDERR:        ·               ┃        [MemberNameNotFoundInInstScope]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  Negate(Cpp.ConstResult.ConstResult(), x);
+  Negate(Cpp.RvalueResult.ConstResult(), x);
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn Negate[
   // CHECK:STDERR:        ·    ───┬──
@@ -103,21 +110,14 @@ fn Use(x: Cpp.RefQualified) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Negate(Cpp.LvalueResult.LvalueResult(), x);
-  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR:        │ fn AddInt[
-  // CHECK:STDERR:        ·    ───┬──
-  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   AddInt(Cpp.ConstResult.ConstResult(), x, 1);
-  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: cannot convert type `Cpp.RefQualified` into type implementing
-  // CHECK:STDERR:        · ┃        `Core.AddWith(i32) & Core.Destroy where .(Core.AddWith(i32).Result) = Cpp.ConstResult`
-  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR: ->     │   AddInt(Cpp.RvalueResult.ConstResult(), x, 1);
+  // CHECK:STDERR:        ·          ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: member name `ConstResult` not found in `Cpp.RvalueResult`
+  // CHECK:STDERR:        ·               ┃        [MemberNameNotFoundInInstScope]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  AddInt(Cpp.ConstResult.ConstResult(), x, 1);
+  AddInt(Cpp.RvalueResult.ConstResult(), x, 1);
   // CHECK:STDERR:        ╭─┤ fail_ref_qualified_witness_result.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │ fn AddInt[
   // CHECK:STDERR:        ·    ───┬──
@@ -160,7 +160,7 @@ fn AddWith[
 }
 
 fn Use(a: Cpp.AmbMember) {
-  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+24]]:42
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_binary_witness.carbon:[[@LINE+25]]:42
   // CHECK:STDERR:        │ fn AddWith[
   // CHECK:STDERR:        ·    ───┬───
   // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
@@ -170,8 +170,9 @@ fn Use(a: Cpp.AmbMember) {
   // CHECK:STDERR:        ·                                          ┳
   // CHECK:STDERR:        ·                                          ┗━━┫ error: use of overloaded operator
   // CHECK:STDERR:        ·                                             ┃        '+' is ambiguous (with
-  // CHECK:STDERR:        ·                                             ┃        operand types 'AmbMember'
-  // CHECK:STDERR:        ·                                             ┃        and 'AmbMember')
+  // CHECK:STDERR:        ·                                             ┃        operand types 'const
+  // CHECK:STDERR:        ·                                             ┃        AmbMember' and 'const
+  // CHECK:STDERR:        ·                                             ┃        AmbMember')
   // CHECK:STDERR:        ·                                             ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h

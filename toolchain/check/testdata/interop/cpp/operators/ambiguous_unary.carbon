@@ -81,7 +81,7 @@ fn G() {
   // CHECK:STDERR: ->     │   NegatePtr(Cpp.CreateS());
   // CHECK:STDERR:        ·                          ┳
   // CHECK:STDERR:        ·                          ┗━━┫ error: use of overloaded operator '-' is ambiguous
-  // CHECK:STDERR:        ·                             ┃        (operand type 'S')
+  // CHECK:STDERR:        ·                             ┃        (operand type 'const S')
   // CHECK:STDERR:        ·                             ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h
@@ -131,7 +131,7 @@ fn G() {
   // CHECK:STDERR:        ·                                           ┳
   // CHECK:STDERR:        ·                                           ┗━━┫ error: use of overloaded operator
   // CHECK:STDERR:        ·                                              ┃        '-' is ambiguous (operand
-  // CHECK:STDERR:        ·                                              ┃        type 'S')
+  // CHECK:STDERR:        ·                                              ┃        type 'const S')
   // CHECK:STDERR:        ·                                              ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h
@@ -173,7 +173,7 @@ fn G() {
   // CHECK:STDERR:        ·                                            ┳
   // CHECK:STDERR:        ·                                            ┗━━┫ error: use of overloaded
   // CHECK:STDERR:        ·                                               ┃        operator '-' is ambiguous
-  // CHECK:STDERR:        ·                                               ┃        (operand type 'S')
+  // CHECK:STDERR:        ·                                               ┃        (operand type 'const S')
   // CHECK:STDERR:        ·                                               ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h
@@ -216,7 +216,7 @@ fn G() {
   // CHECK:STDERR:        ·                                               ┗━━┫ error: use of overloaded
   // CHECK:STDERR:        ·                                                  ┃        operator '-' is
   // CHECK:STDERR:        ·                                                  ┃        ambiguous (operand
-  // CHECK:STDERR:        ·                                                  ┃        type 'M')
+  // CHECK:STDERR:        ·                                                  ┃        type 'const M')
   // CHECK:STDERR:        ·                                                  ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h
@@ -275,7 +275,7 @@ fn G() {
   // CHECK:STDERR:        ·                                                  ┗━━┫ error: use of overloaded
   // CHECK:STDERR:        ·                                                     ┃        operator '-' is
   // CHECK:STDERR:        ·                                                     ┃        ambiguous (operand
-  // CHECK:STDERR:        ·                                                     ┃        type 'M')
+  // CHECK:STDERR:        ·                                                     ┃        type 'const M')
   // CHECK:STDERR:        ·                                                     ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h
@@ -334,7 +334,7 @@ fn G() {
   // CHECK:STDERR:        ·                                                 ┗━━┫ error: use of overloaded
   // CHECK:STDERR:        ·                                                    ┃        operator '-' is
   // CHECK:STDERR:        ·                                                    ┃        ambiguous (operand
-  // CHECK:STDERR:        ·                                                    ┃        type 'M')
+  // CHECK:STDERR:        ·                                                    ┃        type 'const M')
   // CHECK:STDERR:        ·                                                    ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./ambiguous.h

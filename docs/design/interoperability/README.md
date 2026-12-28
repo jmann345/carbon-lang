@@ -1243,6 +1243,21 @@ operator, since Carbon's logical operators are `not`, `and`, and `or` on
 `bool`; the [language overview](../README.md#operator-overloading-1) keeps
 operators like these C++-only.
 
+When a checked generic calls a C++ operator through an interface, overload
+resolution treats each class operand passed by value as a `const` prvalue.
+This includes a Carbon class derived from a C++ class. For example, given
+both `operator+(T&&) const` and `operator+(const T&&) const`, a value of type
+`T` on the right selects the second overload. A `ref self` receiver keeps its
+lvalue category.
+
+If no candidate is viable, a unary, binary or compound-assignment operator
+can take a value in its own `var` parameter. For this second lookup, a
+candidate cannot bind the borrowed operand to a mutable receiver without
+a ref-qualifier or run a mutable conversion on it. An ambiguous choice or
+a deleted or inaccessible winner ends the first lookup. The availability
+of `Core.Copy` never chooses an overload. If the selected call needs to
+copy a value and cannot do so, the call is an error.
+
 An assignment to a C++ class, struct or union calls the `operator=` that C++
 overload resolution selects for the operands, the implicit one included: copy
 assignment from a variable or a value, move assignment from a temporary, and a

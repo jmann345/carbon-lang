@@ -367,8 +367,8 @@ deliberations are archived in git history at commit `cb7821735`.
     `Core.ModAssignWith`, whose `Op` takes `ref self`, are implemented by a
     class, struct or union imported from C++ through the operator that C++
     selects for a non-const lvalue object (`CppOperandCategory::NonConstLValue`,
-    `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand stays a
-    non-const prvalue. Any other `Self` keeps the prvalue object. A non-member
+    `toolchain/check/cpp/impl_lookup.cpp`, PR 144). The other operand follows
+    the value rule below. Any other `Self` keeps the prvalue object. A non-member
     that takes the class by `&` is viable, a member declared `&&` is not, and
     the object of a non-const member is passed by reference.
 -   Upstream models the object as a prvalue (type-based `LookupCppOperator`;
@@ -378,9 +378,13 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ComputePassingModeForReferenceBinding`), so `c += u` through the impl
     called the operator on `acquire_value` of `c` (autoupdate run 49961573027),
     and a non-member taking `C&` was not viable (read, not measured).
--   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
-    by value, keep the prvalue object, where a Carbon value is a `const` object
-    to C++. Not changed here.
+-   Update on 2026-12-28. For operator interfaces that take values, model
+    class operands as `const` prvalues. Only when no candidate is viable
+    can an operator take its own `var` parameter as described in
+    [the operator interoperability model](/docs/design/interoperability/README.md#the-operator-interoperability-model).
+    Keep the `Core.AssignWith` rule in F-023. Lookup cannot depend on
+    which library supplies a `Core.Copy` impl for an operand. Two libraries
+    may instantiate the same checked generic with different impls visible.
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.

@@ -28,8 +28,8 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 //
 // This overload synthesises objects in an unevaluated context within the Clang
 // AST based on the types it is provided: it performs
-// `LookupCppOperatorRequiringCompleteOperands` with each operand as an
-// `AsMappedPRValue`.
+// `LookupCppOperatorRequiringCompleteOperands` with each operand as a
+// `Value`.
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId;
@@ -41,10 +41,8 @@ enum class CppOperandCategory : uint8_t {
   // A Carbon value: a `const` prvalue of a class type and a prvalue of any
   // other type, as a value argument of a call to C++ is modeled.
   Value,
-  // A prvalue of the operand type as it maps to C++. Unlike `Value`, no
-  // `const` is added to a class type, so a non-const member operator that is
-  // unqualified or `&&`-qualified is viable. This is the model of the
-  // type-based `LookupCppOperator`.
+  // Preserve the mapped prvalue for a ref self operand that is not an
+  // imported C++ record.
   AsMappedPRValue,
 };
 

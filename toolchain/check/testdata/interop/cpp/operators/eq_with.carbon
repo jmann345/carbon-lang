@@ -424,9 +424,9 @@ fn Test(only_neq: Cpp.OnlyNeq,
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   EqWith(non_const_eq, non_const_eq);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·      ┃        `Rewriting operator!= using operator== is not supported`
-  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.NonConstEq` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.EqWith(Cpp.NonConstEq)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EqWith(non_const_eq, non_const_eq);

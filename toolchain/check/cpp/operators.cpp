@@ -654,9 +654,18 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 };
 }  // namespace
 
+// Type-based lookup can retry a failed value call with a private object.
+// The expressions in these two lists differ only for value operands to
+// which we added const. Direct expressions supply their own categories.
+struct OperatorValueArgs {
+  llvm::ArrayRef<clang::Expr*> for_transfer = {};
+  llvm::ArrayRef<clang::Expr*> borrowed = {};
+};
+
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              OperatorValueArgs values = {})
     -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
@@ -665,7 +674,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   llvm::SmallVector<CppOperatorOperand, 2> operands;
   for (SemIR::TypeId arg_type_id : arg_type_ids) {
     operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::AsMappedPRValue});
+                        .category = CppOperandCategory::Value});
   }
   return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
                                                     operands);
@@ -718,8 +727,11 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   // The operand expressions are only used during this overload resolution, so
   // they live on the stack rather than in the `ASTContext`.
   std::optional<clang::OpaqueValueExpr> operand_exprs[2];
+  std::optional<clang::OpaqueValueExpr> private_exprs[2];
   llvm::SmallVector<clang::Expr*, 2> arg_exprs;
-  for (auto [operand, operand_expr] : llvm::zip(operands, operand_exprs)) {
+  llvm::SmallVector<clang::Expr*, 2> private_args;
+  bool can_transfer = false;
+  for (auto [i, operand] : llvm::enumerate(operands)) {
     auto cpp_type = MapToCppType(context, operand.type_id);
     if (cpp_type.isNull()) {
       return SemIR::InstId::None;
@@ -732,7 +744,11 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
         break;
       case CppOperandCategory::Value:
         // Non-class prvalues can't be const-qualified in C++.
-        if (cpp_type->isRecordType()) {
+        if (cpp_type->isRecordType() && !cpp_type.isConstQualified()) {
+          if (op.interface_name != CoreIdentifier::AssignWith) {
+            private_exprs[i].emplace(clang::SourceLocation(), cpp_type, value_kind);
+            can_transfer = true;
+          }
           cpp_type = context.ast_context().getConstType(cpp_type);
         }
         break;
@@ -740,9 +756,14 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
         break;
     }
     arg_exprs.push_back(
-        &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
+        &operand_exprs[i].emplace(clang::SourceLocation(), cpp_type, value_kind));
+    private_args.push_back(private_exprs[i] ? &*private_exprs[i] : arg_exprs.back());
   }
-  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
+  OperatorValueArgs values;
+  if (can_transfer) {
+    values.for_transfer = private_args;
+  }
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs, values);
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
@@ -819,9 +840,38 @@ static auto IsCarbonExport(Context& context,
              .has_value();
 }
 
+// A mutable rvalue reference takes its own var parameter. An unqualified
+// object parameter instead binds to the borrowed value. A conversion
+// function also runs on the source before the result is passed along.
+static auto CanTransferOperatorValue(
+    const clang::ImplicitConversionSequence& conversion) -> bool {
+  if (!conversion.isInitialized()) {
+    return false;
+  }
+  if (conversion.isStandard()) {
+    const auto& binding = conversion.Standard;
+    return !binding.ReferenceBinding || binding.getToType(2).isConstQualified() ||
+           (!binding.IsLvalueReference &&
+            !binding.BindsImplicitObjectArgumentWithoutRefQualifier);
+  }
+  if (!conversion.isUserDefined()) {
+    return false;
+  }
+  const auto& user = conversion.UserDefined;
+  if (auto* fn = dyn_cast_or_null<clang::CXXConversionDecl>(user.ConversionFunction)) {
+    auto object = fn->getFunctionObjectParameterReferenceType();
+    return !object->isReferenceType() ||
+           object.getNonReferenceType().isConstQualified();
+  }
+  return !user.EllipsisConversion &&
+         (!user.Before.ReferenceBinding ||
+          user.Before.getToType(2).isConstQualified());
+}
+
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              OperatorValueArgs values)
     -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
@@ -834,6 +884,31 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   // This works for both unary and binary operators.
   sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
+
+  if (!values.borrowed.empty()) {
+    // Consider templates too. Reject unsafe bindings before ranking, so
+    // another viable candidate can win. Conversions are indexed by source
+    // operand even for a reversed candidate.
+    candidate_set.InjectNonDeducedTemplateCandidates(sema);
+    for (auto& candidate : candidate_set) {
+      if (!candidate.Viable) {
+        continue;
+      }
+      for (auto [i, arg] : llvm::enumerate(values.borrowed)) {
+        if (arg == arg_exprs[i]) {
+          continue;
+        }
+        auto& conversion = candidate.Conversions[i];
+        if (!CanTransferOperatorValue(conversion)) {
+          candidate.Viable = false;
+          candidate.FailureKind = clang::ovl_fail_bad_conversion;
+          conversion.setBad(clang::BadConversionSequence::no_conversion,
+                            arg, arg_exprs[i]->getType());
+          break;
+        }
+      }
+    }
+  }
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
   switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {
@@ -894,6 +969,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       return result_id;
     }
     case clang::OverloadingResult::OR_No_Viable_Function: {
+      if (!values.for_transfer.empty()) {
+        return FindClangOperator(context, loc_id, op_kind, values.for_transfer,
+                                 {.borrowed = arg_exprs});
+      }
       // OK, didn't find a viable C++ candidate, but this is not an error, as
       // there might be a Carbon candidate.
       return SemIR::InstId::None;

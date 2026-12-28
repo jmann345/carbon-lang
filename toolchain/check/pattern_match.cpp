@@ -1141,10 +1141,10 @@ auto EmitChoicePayloadFieldAccess(Context& context, SemIR::LocId loc_id,
 // fold as a flat `and` over already-computed bools — the short-circuit
 // `BranchIf`/`block_arg` shape of the `and` operator
 // (handle_operator.cpp), built after every condition was emitted eagerly
-// into the entry block. This is observationally equivalent to the design's
-// left-to-right short-circuit because the supported element reads are total and
-// the supported case expressions are constants (an approximation, to be
-// re-examined when either premise falls).
+// into the entry block. The element reads are total and the case expressions
+// are constants, so this differs from the design's left-to-right short-circuit
+// only in the temporaries of an expression after one that didn't match, which
+// are made and destroyed all the same.
 static auto FoldMatchCaseConditions(Context& context, Parse::NodeId node_id,
                                     llvm::ArrayRef<SemIR::InstId> cond_ids)
     -> SemIR::InstId {
@@ -2842,31 +2842,6 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   return result_id;
 }
 
-// Classify the full parameter pattern. `var x: T` is a VarParamPattern, but
-// `x:? form(var T)` binds a VarPattern around a RefParamPattern. Looking at
-// only the Call parameter would mistake the latter for a borrowed reference.
-static auto GetOverrideParamKind(Context& context, SemIR::InstId pattern_id)
-    -> std::optional<ParamPatternKind> {
-  auto id = context.constant_values().GetConstantInstId(pattern_id);
-  if (auto binding =
-          context.insts().TryGetAsIfValid<SemIR::WrapperBindingPattern>(id)) {
-    id = context.constant_values().GetConstantInstId(binding->subpattern_id);
-  }
-  if (!id.has_value()) {
-    return std::nullopt;
-  }
-  auto pattern = context.insts().Get(id);
-  if (pattern.Is<SemIR::AnyVarPattern>()) {
-    return ParamPatternKind::Var;
-  }
-  if (pattern.Is<SemIR::RefParamPattern>() ||
-      pattern.Is<SemIR::ValueParamPattern>()) {
-    return GetParamPatternKind(context, id);
-  }
-  // In particular, a symbolic form can still be a SpliceInst.
-  return std::nullopt;
-}
-
 // An override with the same signature except for the type of `self` can be
 // used directly. We emit a thunk to adjust `self`, but the caller has already
 // initialized the `var` arguments. Initializing them again would run extra
@@ -2931,9 +2906,9 @@ static auto CanForwardOverrideVarArgs(Context& context,
   // other `var`, the thunk must already own storage of the required type.
   for (auto i : llvm::seq(num_params)) {
     auto arg_id = i == 0 ? self_arg_id : arg_ids[i - 1];
-    auto kind = GetOverrideParamKind(context, outer[i]);
+    auto kind = GetFullParamPatternKind(context, outer[i]);
     if (!kind || (i == 0 && *kind == ParamPatternKind::Var) ||
-        kind != GetOverrideParamKind(context, inner[i]) ||
+        kind != GetFullParamPatternKind(context, inner[i]) ||
         context.insts().Get(arg_id).type_id() !=
             GetExpectedScrutineeTypeInSpecific(context, inner[i],
                                                specific_id)) {

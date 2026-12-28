@@ -132,7 +132,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc44_22.1.temp), !dbg !50
 // CHECK:STDOUT:   call void @_COpen.Main(ptr %.loc44_22.1.temp, i32 %n), !dbg !50
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc44_23.1.temp), !dbg !50
-// CHECK:STDOUT:   call void @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963"(ptr %.loc44_23.1.temp, ptr %.loc44_22.1.temp), !dbg !50
+// CHECK:STDOUT:   call void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr %.loc44_23.1.temp, ptr %.loc44_22.1.temp), !dbg !50
 // CHECK:STDOUT:   %.loc44_23.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc44_23.1.temp, i64 0, !dbg !50
 // CHECK:STDOUT:   %.loc44_23.6 = load i8, ptr %.loc44_23.5.discriminant, align 1, !dbg !50
 // CHECK:STDOUT:   %.loc44_23.61 = trunc i8 %.loc44_23.6 to i1, !dbg !50
@@ -144,7 +144,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   %.loc44_23.10.Break = getelementptr inbounds nuw i8, ptr %.loc44_23.9.payload, i64 0, !dbg !50
 // CHECK:STDOUT:   %tuple.elem0.loc44_23.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc44_23.10.Break, i64 0, !dbg !50
 // CHECK:STDOUT:   %.loc44_23.11 = load i32, ptr %tuple.elem0.loc44_23.1.tuple.elem, align 4, !dbg !50
-// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963"(ptr %return, i32 %.loc44_23.11), !dbg !50
+// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr %return, i32 %.loc44_23.11), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc44_23.2:                                      ; preds = %entry
@@ -172,7 +172,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc49_22.1.temp), !dbg !67
 // CHECK:STDOUT:   call void @_COpen.Main(ptr %.loc49_22.1.temp, i32 %n), !dbg !67
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc49_23.1.temp), !dbg !67
-// CHECK:STDOUT:   call void @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963"(ptr %.loc49_23.1.temp, ptr %.loc49_22.1.temp), !dbg !67
+// CHECK:STDOUT:   call void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr %.loc49_23.1.temp, ptr %.loc49_22.1.temp), !dbg !67
 // CHECK:STDOUT:   %.loc49_23.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc49_23.1.temp, i64 0, !dbg !67
 // CHECK:STDOUT:   %.loc49_23.6 = load i8, ptr %.loc49_23.5.discriminant, align 1, !dbg !67
 // CHECK:STDOUT:   %.loc49_23.61 = trunc i8 %.loc49_23.6 to i1, !dbg !67
@@ -184,7 +184,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   %.loc49_23.10.Break = getelementptr inbounds nuw i8, ptr %.loc49_23.9.payload, i64 0, !dbg !67
 // CHECK:STDOUT:   %tuple.elem0.loc49_23.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc49_23.10.Break, i64 0, !dbg !67
 // CHECK:STDOUT:   %.loc49_23.11 = load i32, ptr %tuple.elem0.loc49_23.1.tuple.elem, align 4, !dbg !67
-// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.loc49_23.11), !dbg !67
+// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.loc49_23.11), !dbg !67
 // CHECK:STDOUT:   ret void, !dbg !67
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc49_23.2:                                      ; preds = %entry
@@ -197,7 +197,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc50_22.1.temp), !dbg !71
 // CHECK:STDOUT:   call void @_CWide.Main(ptr %.loc50_22.1.temp, i64 %m), !dbg !71
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc50_23.1.temp), !dbg !71
-// CHECK:STDOUT:   call void @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f"(ptr %.loc50_23.1.temp, ptr %.loc50_22.1.temp), !dbg !71
+// CHECK:STDOUT:   call void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f"(ptr %.loc50_23.1.temp, ptr %.loc50_22.1.temp), !dbg !71
 // CHECK:STDOUT:   %.loc50_23.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc50_23.1.temp, i64 0, !dbg !71
 // CHECK:STDOUT:   %.loc50_23.6 = load i8, ptr %.loc50_23.5.discriminant, align 1, !dbg !71
 // CHECK:STDOUT:   %.loc50_23.62 = trunc i8 %.loc50_23.6 to i1, !dbg !71
@@ -209,7 +209,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT:   %.loc50_23.10.Break = getelementptr inbounds nuw i8, ptr %.loc50_23.9.payload, i64 0, !dbg !71
 // CHECK:STDOUT:   %tuple.elem0.loc50_23.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc50_23.10.Break, i64 0, !dbg !71
 // CHECK:STDOUT:   %.loc50_23.11 = load i32, ptr %tuple.elem0.loc50_23.1.tuple.elem, align 4, !dbg !71
-// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.loc50_23.11), !dbg !71
+// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f"(ptr %return, i32 %.loc50_23.11), !dbg !71
 // CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc50_23.2:                                      ; preds = %.loc49_23.2
@@ -286,7 +286,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, ptr %self) #0 !dbg !96 {
+// CHECK:STDOUT: define linkonce_odr void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, ptr %self) #0 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc19_27.3.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !102
 // CHECK:STDOUT:   %.loc19_27.4 = load i8, ptr %.loc19_27.3.discriminant, align 1, !dbg !102
@@ -323,21 +323,21 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %e) #0 !dbg !118 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963"(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %e) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CFailure.MyResult.Main.0f3e15a21cc8e963(ptr %return, i32 %e), !dbg !124
 // CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, i32 %e) #0 !dbg !127 {
+// CHECK:STDOUT: define linkonce_odr void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, i32 %e) #0 !dbg !127 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CFailure.MyResult.Main.a4a224ad0e73390f(ptr %return, i32 %e), !dbg !133
 // CHECK:STDOUT:   ret void, !dbg !134
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !136 {
+// CHECK:STDOUT: define linkonce_odr void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f"(ptr sret(<{ <{ i1, [7 x i8] }>, [8 x i8] }>) %return, ptr %self) #0 !dbg !136 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc19_27.3.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !142
 // CHECK:STDOUT:   %.loc19_27.4 = load i8, ptr %.loc19_27.3.discriminant, align 1, !dbg !142
@@ -446,8 +446,8 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT: uselistorder ptr @_CSuccess.MyResult.Main.0f3e15a21cc8e963, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSuccess.MyResult.Main.a4a224ad0e73390f, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 8, 7, 6, 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @"_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963", { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @"_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 2, 3, 7, 6, 5, 4 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -527,7 +527,7 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !7)
 // CHECK:STDOUT: !94 = !DILocation(line: 3, column: 1, scope: !92)
 // CHECK:STDOUT: !95 = !{!93}
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 17, type: !52, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !117)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 17, type: !52, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !117)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !9)
 // CHECK:STDOUT: !102 = !DILocation(line: 19, column: 7, scope: !96)
 // CHECK:STDOUT: !105 = !DILocation(line: 19, column: 39, scope: !96)
@@ -540,17 +540,17 @@ fn Both(n: i32, m: i64) -> MyResult(i64, i32) {
 // CHECK:STDOUT: !115 = !DISubroutineType(types: !114)
 // CHECK:STDOUT: !116 = !DILocation(line: 28, column: 5, scope: !96)
 // CHECK:STDOUT: !117 = !{!97}
-// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 30, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !126)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", scope: null, file: !4, line: 30, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !126)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !7)
 // CHECK:STDOUT: !124 = !DILocation(line: 30, column: 39, scope: !118)
 // CHECK:STDOUT: !125 = !DILocation(line: 30, column: 32, scope: !118)
 // CHECK:STDOUT: !126 = !{!119}
-// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f", scope: null, file: !4, line: 30, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !135)
+// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "FromBreak", linkageName: "_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f", scope: null, file: !4, line: 30, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !135)
 // CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !7)
 // CHECK:STDOUT: !133 = !DILocation(line: 30, column: 39, scope: !127)
 // CHECK:STDOUT: !134 = !DILocation(line: 30, column: 32, scope: !127)
 // CHECK:STDOUT: !135 = !{!128}
-// CHECK:STDOUT: !136 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.f15b7207a8078ef6.Main:Try.Core.a4a224ad0e73390f", scope: null, file: !4, line: 17, type: !52, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !155)
+// CHECK:STDOUT: !136 = distinct !DISubprogram(name: "Branch", linkageName: "_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.a4a224ad0e73390f", scope: null, file: !4, line: 17, type: !52, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !155)
 // CHECK:STDOUT: !137 = !DILocalVariable(arg: 1, scope: !136, type: !9)
 // CHECK:STDOUT: !142 = !DILocation(line: 19, column: 7, scope: !136)
 // CHECK:STDOUT: !145 = !DILocation(line: 19, column: 39, scope: !136)

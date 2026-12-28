@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH an argument destroyed through its fields is copied by the C++ thunk
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   22211

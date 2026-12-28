@@ -16,8 +16,12 @@ write yourself.
     known failure, after a look at the open pull requests (rulebook R8). Prefer
     work whose result a design page or upstream's code already decides.
 2.  **Prove the cause.** Reproduce the defect with a small program, find the
-    line that causes it, and check what else the same cause breaks. A prototype
-    is welcome at any time.
+    line that causes it, and check what else the same cause breaks. Then look in
+    [causes.toml](/fork/causes.toml), the causes that several known failures
+    share. If yours is there, fix the causes that it `needs` first, and then the
+    cause and not one of its programs. If yours is missing and explains three or
+    more failures, add it in a pull request of its own before the fix. A
+    prototype is welcome at any time.
 3.  **Design Gate, when the design changes.** That is a change, of code or of a
     page under `docs/design/`, that sets behaviour which upstream and our design
     pages on `trunk` do not settle, that changes a data model or an interface
@@ -105,7 +109,10 @@ takes upstream's side unless a fork feature needs otherwise; the message of the
 merge commit then gives the reason for the path. The review covers how conflicts
 were resolved and the branch's own commits, not upstream's content. A sync goes
 before other work: land it within days. After the merge, disable every workflow
-that it added.
+that it added, and bring `fork/upstream_tests.txt` up to date with `python3 -B
+fork/ci/check_upstream_tests.py --write -- python3 -B fork/devkit/kit.py
+update`. A code change that alters how the compiler does on upstream's own tests
+does the same, and gives a reason for each new error.
 
 ## Records
 

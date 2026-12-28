@@ -69,7 +69,7 @@ Core.PrintChar(v[0]);         // C
 | `fn Make(s: str) -> Self` | a new string holding a copy of `s`'s bytes; also the explicit deep copy of a `Core.StringBuf`, which converts to `str` at the call |
 | `fn Concat(a: str, b: str) -> Self` | a new string holding `a`'s bytes then `b`'s; what every `+` impl calls |
 | `fn Size(self) -> i64` | the number of bytes |
-| `fn AsStr(self) -> str` | the view; valid until `self` is destroyed or appended to, and for a temporary `self` until the end of its full-expression |
+| `fn AsStr(self) -> str` | the view; valid until `self` is destroyed or appended to, and for a temporary `self` until the end of its full-expression, or as long as the names of the declaration that it initializes |
 | `impl as Destroy` | frees the block |
 | `impl as AddAssignWith(str)`, `impl StringBuf as AddAssignWith(StringBuf)` | `s += t`: join into a new block, free the old one, then update `s` |
 | `impl StringBuf as ImplicitAs(str)` | the owning-to-view conversion of [String types](README.md#string-types) |
@@ -259,22 +259,17 @@ rejects `s.push_str(&s)`. The explicit copy is the spelling that stays valid.
 -   A `str` view of a `Core.StringBuf` is valid until that string is destroyed
     or appended to. A view of a temporary `Core.StringBuf`, such as the result
     of `+`, is valid until the end of the full-expression that creates the
-    temporary. This is the rule of F-013 decision D-SAFE-12 ("A loan on a
-    temporary lives until the end of the full-expression"); upstream leaves the
-    lifetime of temporaries open
+    temporary, or, in the initializer of a declaration, until the end of the
+    scope of that declaration ([Ownership](ownership.md#the-rules)). Upstream
+    leaves the lifetime of temporaries open in its design pages
     ([Values](values.md#temporary-materialization): "The lifetimes of
-    temporaries is not yet specified"). Code that keeps a view binds a `var`
-    owner first:
+    temporaries is not yet specified"), so code that keeps a view should bind a
+    `var` owner first:
 
     ```carbon
     var c: Core.StringBuf = a + b;
     let v: str = c;
     ```
-
--   Today's toolchain destroys a declaration initializer's temporaries at the
-    end of the enclosing block, and an expression statement's at the end of the
-    statement. That is toolchain behavior, not design: programs must not rely
-    on a view of a temporary outliving its full-expression.
 
 -   **A function returning `str` never returns a `+` result or a local
     `Core.StringBuf`; it returns `Core.StringBuf`.** The returned view would

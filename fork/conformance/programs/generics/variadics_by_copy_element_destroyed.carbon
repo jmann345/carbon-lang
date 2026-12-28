@@ -14,6 +14,10 @@
 //   1004
 //   -4
 //   -3
+//   1005
+//   1006
+//   -6
+//   -5
 //
 // The arguments of a call are temporaries of the statement around it, so they are
 // destroyed after the call, in reverse order (docs/design/values.md, "Object
@@ -40,10 +44,15 @@ impl Path as Core.ImplicitAs(Handle) {
 fn UseAll(... each handle: Handle) { ... Core.Print(1000 + (each handle).Get()); }
 fn OpenAll(... each n: i32) { UseAll(... Open(each n)); }
 fn ConvertAll(... each path: Path) { UseAll(... each path); }
+fn UsePairs(... each pair: (Handle, i32)) {
+  ... Core.Print((each pair).1 + (each pair).0.Get());
+}
+fn ConvertPairs(... each pair: (Path, i32)) { UsePairs(... each pair); }
 
 fn Run() {
   OpenAll(1, 2);
   let three: Path = {.n = 3};
   let four: Path = {.n = 4};
   ConvertAll(three, four);
+  ConvertPairs(({.n = 5}, 1000), ({.n = 6}, 1000));
 }

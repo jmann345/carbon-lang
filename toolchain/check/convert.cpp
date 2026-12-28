@@ -383,14 +383,16 @@ static auto IsScalarKind(SemIR::RecognizedTypeInfo::Kind kind) -> bool {
   }
 }
 
-// Returns whether `loc_id` is in an arm of an `if` expression, within the
-// innermost statement around it. For a deferred action, that is where the
-// expression is written in the template.
+// Returns whether `loc_id` is in an arm of an `if` expression or in a pack
+// expansion that is an expression, within the innermost statement around it.
+// For a deferred action, that is where the expression is written in the
+// template.
 //
-// The temporaries of an arm are destroyed at the end of the arm
-// (`EndConditionalExprOperand`), but the value of the arm is used after that,
-// and can be a handle to what the destructor releases.
-static auto IsInIfExprArm(Context& context, SemIR::LocId loc_id) -> bool {
+// The temporaries of an arm would be destroyed at the end of the arm
+// (`EndConditionalExprOperand`), and those of an expansion at the end of each
+// element. But the value of the arm or element is used after that, and can be a
+// handle to what the destructor releases.
+static auto IsInArmOrExpansion(Context& context, SemIR::LocId loc_id) -> bool {
   loc_id = context.insts().GetCanonicalLocId(loc_id);
   if (loc_id.kind() != SemIR::LocId::Kind::NodeId) {
     return false;
@@ -406,6 +408,9 @@ static auto IsInIfExprArm(Context& context, SemIR::LocId loc_id) -> bool {
       continue;
     }
     auto kind = tree.node_kind(node_id);
+    if (kind == Parse::NodeKind::PackExpansionExpr) {
+      return true;
+    }
     if (kind == Parse::NodeKind::IfExprIf) {
       in_condition = true;
     } else if (kind == Parse::NodeKind::IfExprThen ||
@@ -421,15 +426,6 @@ static auto IsInIfExprArm(Context& context, SemIR::LocId loc_id) -> bool {
     }
   }
   return false;
-}
-
-// Returns whether the innermost pack expansion around the current code is an
-// expression. Its elements are values of the expression around it, which is
-// still evaluated when the temporaries of an element would be destroyed.
-static auto IsInPackExpansionExpr(Context& context) -> bool {
-  const auto& stack = context.pack_expansion_stack();
-  return !stack.empty() &&
-         stack.back().kind == Context::PackExpansionScope::Kind::Expr;
 }
 
 // Returns whether the destruction of an object of type `type_id`, whose
@@ -473,10 +469,10 @@ static auto CopyNeedsDestruction(Context& context, SemIR::LocId loc_id,
   } else {
     return false;
   }
-  // Most types have no destructor. Ask for that first: looking for an `if`
-  // reads the rest of the statement.
+  // Most types have no destructor. Ask for that first: looking for an arm or
+  // expansion reads the rest of the statement.
   return !HasTrivialDestruction(context, loc_id, type_id).value_or(true) &&
-         !IsInPackExpansionExpr(context) && !IsInIfExprArm(context, loc_id);
+         !IsInArmOrExpansion(context, loc_id);
 }
 
 // Discards the initializer `init_id`. If `init_id` intrinsically writes to
@@ -1087,8 +1083,7 @@ static auto ConvertPackToPack(Context& context, SemIR::LocId loc_id,
   auto result_id = Convert(context, value_loc_id, element_id,
                            {.kind = ConversionTarget::Kind::Value,
                             .type_id = target_element_type_id,
-                            .diagnose = target.diagnose,
-                            .is_pack_element = true});
+                            .diagnose = target.diagnose});
   CARBON_CHECK(context.inst_block_stack().is_current_block_reachable() &&
                    context.inst_block_stack().PeekOrAdd() == body_block_id,
                "Control flow in a pack element conversion");
@@ -2550,24 +2545,22 @@ static auto InitReprIsCopyOfValueRepr(const SemIR::File& sem_ir,
 }
 
 // Determines whether we can pull a value directly out of an initializing
-// expression of type `type_id` to initialize a target of type `type_id` like
-// `target`.
+// expression of type `type_id` to initialize a target of type `type_id` and
+// kind `target_kind`.
 static auto CanUseValueOfInitializer(Context& context, SemIR::LocId loc_id,
                                      SemIR::TypeId type_id,
-                                     const ConversionTarget& target) -> bool {
+                                     ConversionTarget::Kind target_kind)
+    -> bool {
   if (!IsValidExprCategoryForConversionTarget(SemIR::ExprCategory::Value,
-                                              target.kind)) {
+                                              target_kind)) {
     // We don't want a value expression.
     return false;
   }
 
   // We can pull a value out of an initializing expression if it holds one, and
   // if nothing has to destroy the object.
-  // TODO: An element of a pack that is converted to such an object is not
-  // destroyed.
   return InitReprIsCopyOfValueRepr(context.sem_ir(), type_id) &&
-         (target.is_pack_element ||
-          !CopyNeedsDestruction(context, loc_id, type_id));
+         !CopyNeedsDestruction(context, loc_id, type_id);
 }
 
 // Determine whether the given set of qualifiers can be added by a conversion
@@ -2715,7 +2708,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     // If the source is an initializing expression, we may be able to pull a
     // value right out of it.
     if (value_cat == SemIR::ExprCategory::ReprInitializing &&
-        CanUseValueOfInitializer(context, loc_id, value_type_id, target)) {
+        CanUseValueOfInitializer(context, loc_id, value_type_id, target.kind)) {
       return AddInst<SemIR::ValueOfInitializer>(
           context, loc_id, {.type_id = value_type_id, .init_id = value_id});
     }
@@ -2759,9 +2752,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
             foundation_type_id)) {
       // Give an object its temporary before it is seen as one of the adapted
       // type: the destructor that has to run is that of its own type.
-      // TODO: Do that in an arm of an `if` expression too.
+      // TODO: Do that in an arm of an `if` expression and in an expansion too.
       if (!target.is_initializer() && SemIR::IsInitializerCategory(value_cat) &&
-          !IsInIfExprArm(context, loc_id)) {
+          !IsInArmOrExpansion(context, loc_id)) {
         value_id = MaterializeTemporary(context, loc_id, value_id);
       }
       auto foundation_value_id = AddInst<SemIR::AsCompatible>(
@@ -3412,7 +3405,7 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   if (expr_id != SemIR::ErrorInst::InstId &&
       SemIR::GetExprCategory(context.sem_ir(), expr_id) ==
           SemIR::ExprCategory::ReprInitializing &&
-      CanUseValueOfInitializer(context, loc_id, target.type_id, target)) {
+      CanUseValueOfInitializer(context, loc_id, target.type_id, target.kind)) {
     expr_id = AddInst<SemIR::ValueOfInitializer>(
         context, loc_id, {.type_id = target.type_id, .init_id = expr_id});
   }

@@ -1044,6 +1044,20 @@ fn Test() -> i32 {
 }
 ```
 
+The toolchain can also report a missing `return` when nothing changes the
+scrutinee and every arm returns (W-155). For example, given
+`choice Opt { Some(n: i32), None }`, the unguarded cases `.None` and
+`.Some(n: i32)` cover every value. When matching a parameter of type `Opt`
+passed by value, the toolchain still requires a trailing `return` in each of
+these cases.
+
+-   A guarded arm `.Some(n: i32) if (n < 0)` comes between `.None` and
+    `.Some(n: i32)`. Even a guard that only reads a `bool` parameter can
+    trigger the diagnostic after an earlier arm.
+-   An arm with an integer literal in the payload, `.Some(0)`, comes before
+    `.Some(n: i32)` and `.None`. The payload has type `i32`, and none of
+    the arms has a guard.
+
 An alternative pattern nested in a tuple pattern is read as an expression:
 
 ```carbon

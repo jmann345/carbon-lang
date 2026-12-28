@@ -6,29 +6,30 @@
 // KNOWN-FAIL: OUTPUT-MISMATCH a temporary in an arm of an `if` expression is destroyed at the end of the arm
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   3
+//   1
 //   1
 //
 // A temporary lives until the end of its statement, also one that is made in an
-// arm of an `if` expression. So a pointer into it is valid in the call. The same
-// expression prints 1 in C++.
+// arm of an `if` expression. So a pointer into it is valid in the call. The
+// program prints how many buffers exist during the call: 1, as in C++.
 
 import Core library "io";
 import Cpp inline '''c++
+inline int buffers = 0;
 struct Buffer {
   int n;
-  Buffer(int n) : n(n) {}
+  Buffer(int n) : n(n) { ++buffers; }
   Buffer(const Buffer&) = delete;
-  ~Buffer() { n = -99; }
+  ~Buffer() { --buffers; }
   const int* Get() const { return &n; }
 };
-inline int Load(const int* p) { return *p; }
+inline int CountBuffers(const int*) { return buffers; }
 ''';
 
 fn Run() -> i32 {
   var first: bool = true;
-  Core.Print(Cpp.Load(Cpp.Buffer.Buffer(3).Get()));
-  Core.Print(Cpp.Load(
+  Core.Print(Cpp.CountBuffers(Cpp.Buffer.Buffer(3).Get()));
+  Core.Print(Cpp.CountBuffers(
       if first then Cpp.Buffer.Buffer(1).Get() else Cpp.Buffer.Buffer(2).Get()));
   return 0;
 }

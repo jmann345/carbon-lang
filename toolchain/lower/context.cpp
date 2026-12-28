@@ -161,8 +161,8 @@ auto Context::PreparedCall::Resolve() const -> bool {
         << reason;
     return false;
   };
-  auto* wrapper = llvm::dyn_cast_or_null<llvm::Function>(
-      static_cast<llvm::Value*>(thunk));
+  auto* wrapper =
+      llvm::dyn_cast_or_null<llvm::Function>(static_cast<llvm::Value*>(thunk));
   if (!wrapper || wrapper->isDeclaration() || !target || arguments.empty()) {
     return fail("parameter ABI");
   }
@@ -190,7 +190,8 @@ auto Context::PreparedCall::Resolve() const -> bool {
       return fail("initializer result");
     }
     auto* storage = llvm::dyn_cast<llvm::AllocaInst>(init->getArgOperand(0));
-    if (!storage || !storage->isStaticAlloca() || storage->isArrayAllocation() ||
+    if (!storage || !storage->isStaticAlloca() ||
+        storage->isArrayAllocation() ||
         storage->getAllocatedType() != arg.type || storage->getAddressSpace() ||
         init->getArgOperand(1)->getType() != storage->getType()) {
       return fail("initializer storage");
@@ -208,7 +209,8 @@ auto Context::PreparedCall::Resolve() const -> bool {
       }
       auto* user = llvm::dyn_cast<llvm::CallBase>(use.getUser());
       if (operand || !user || !user->isArgOperand(&use) ||
-          user->getFunction() != wrapper || user->getCalledOperand() != target ||
+          user->getFunction() != wrapper ||
+          user->getCalledOperand() != target ||
           user->getCallingConv() != llvm::CallingConv::C ||
           (call && call != user) || !dominators.dominates(init, user)) {
         return fail("initializer has an unexpected use");
@@ -246,8 +248,8 @@ auto Context::PreparedCall::Resolve() const -> bool {
   }
   for (auto [init, storage, i] : replacements) {
     call->setArgOperand(i, init->getArgOperand(1));
-    for (auto attr : {llvm::Attribute::DeadOnReturn,
-                      llvm::Attribute::DeadOnUnwind}) {
+    for (auto attr :
+         {llvm::Attribute::DeadOnReturn, llvm::Attribute::DeadOnUnwind}) {
       call->removeParamAttr(i, attr);
       if (callee && callee->getFunctionType() == call->getFunctionType() &&
           callee->getCallingConv() == call->getCallingConv()) {

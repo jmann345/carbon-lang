@@ -756,9 +756,9 @@ static auto BuildPreparedArgument(clang::Sema& sema, clang::FunctionDecl* thunk,
       clang::DeclarationName(&ast.Idents.get("__carbon_prepared_argument")),
       type, ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Extern);
   marker->setImplicit();
-  marker->setParams({clang::ParmVarDecl::Create(
-      ast, marker, loc, loc, nullptr, pointer_type, nullptr, clang::SC_None,
-      nullptr)});
+  marker->setParams(
+      {clang::ParmVarDecl::Create(ast, marker, loc, loc, nullptr, pointer_type,
+                                  nullptr, clang::SC_None, nullptr)});
   auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
   marker->addAttr(clang::AsmLabelAttr::CreateImplicit(
       ast, label + ".arg" + std::to_string(index), loc));
@@ -841,14 +841,13 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
 
   llvm::SmallVector<clang::Expr*> call_args;
   llvm::SmallVector<std::pair<unsigned, clang::Expr*>, 2> markers;
-  for (unsigned i :
-       llvm::seq(callee_info.callee_arg_to_callee_param_offset(),
-                 callee_info.num_callee_params)) {
+  for (unsigned i : llvm::seq(callee_info.callee_arg_to_callee_param_offset(),
+                              callee_info.num_callee_params)) {
     unsigned arg = call_args.size();
     if (callee_info.signature->GetPassingMode(arg) !=
         SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
-      call_args.push_back(BuildParamRefForCalleeArg(
-          sema, thunk_function_decl, callee_info, i));
+      call_args.push_back(
+          BuildParamRefForCalleeArg(sema, thunk_function_decl, callee_info, i));
       continue;
     }
     auto* marker = BuildPreparedArgument(
@@ -1287,8 +1286,7 @@ static auto BuildCatchingThunkBody(CppContext& cpp_context, clang::Sema& sema,
 }
 
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
-                   clang::CallExpr*& prepared_call)
-    -> clang::FunctionDecl* {
+                   clang::CallExpr*& prepared_call) -> clang::FunctionDecl* {
   // Build the thunk function declaration.
   auto thunk_param_types =
       BuildThunkParameterTypes(context.ast_context(), callee_info);

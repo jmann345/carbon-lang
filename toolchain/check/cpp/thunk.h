@@ -206,8 +206,7 @@ auto IsCppThunkRequired(Context& context,
 // `callee_info`. Returns `nullptr` on failure. For prepared parameters,
 // records the call that consumes them in `prepared_call`.
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
-                   clang::CallExpr*& prepared_call)
-    -> clang::FunctionDecl*;
+                   clang::CallExpr*& prepared_call) -> clang::FunctionDecl*;
 
 // Given a callee function, builds the CATCHING C++ thunk for it
 // (docs/design/error_handling.md, "Catching imports"):

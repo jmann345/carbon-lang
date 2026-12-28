@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: loops incl. range-based and C/C++ loop equivalents
-// KNOWN-FAIL: COMPILE-FAIL `for` over an array of arrays is rejected: an array type doesn't implement `Core.Copy`, which the element type of `Core.Iterate` requires
 // EXPECT-EXIT: 10
 //
 // A `for` loop goes over the elements of an array, also when the elements are

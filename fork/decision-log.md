@@ -1246,3 +1246,22 @@ deliberations are archived in git history at commit `cb7821735`.
     "accessing member from impl before it has a defined value"; the design
     has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
+
+### F-076: An array is copied element by element (2026-12-28)
+
+-   Decision: `Core.Array(T, N)` and the primitive array type it adapts
+    implement `Core.Copy` when `T` does, through a custom witness
+    (`LookupArrayCopyWitness`, `toolchain/check/custom_witness.cpp`). Its
+    `Op` is generated for each array type with a constant bound, as
+    `return (self[0].(Core.Copy.Op)(), self[1].(Core.Copy.Op)(), ...);`, so
+    each element is copied by its own `Core.Copy` and initializes its element
+    of the result in place, as an array literal does. With a symbolic bound,
+    the witness is built for each specific.
+-   Before this, an array value could not be copied at all ("cannot copy
+    value of type `array(i32, 2)`"): not returned from a function, not
+    stored in a `var`, and not used where `Core.Copy` is required, such as
+    `Core.Iterate`'s `ElementType` for an array of arrays.
+-   The witness is the least specific candidate, as for structs
+    (`IsFallbackCustomWitness`): a program's own
+    `impl array(C, 2) as Core.Copy` is used in its place.
+-   Upstream has no copy for arrays yet. Prune when it adds one.

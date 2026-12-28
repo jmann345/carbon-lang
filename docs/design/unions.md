@@ -652,10 +652,11 @@ payloads. A payload type that is not trivially copyable or destructible, such as
 `String` in the [`IntResult` example](README.md#choice-types), is fine in a
 choice: a choice knows its discriminant, so it can run the correct destructor
 and copy operation for the live alternative — exactly the knowledge an
-un-discriminated union lacks, and the reason the union field rules exist. Such a
-choice could not be re-expressed as a tag plus a source-level `union` in 0.1;
-the compiler's lowering is under no such restriction, because it only borrows
-the union _layout_ rule, never a union _declaration_.
+un-discriminated union lacks, and the reason the union field rules exist
+([ownership.md](ownership.md), rule 7). Such a choice could not be re-expressed
+as a tag plus a source-level `union` in 0.1; the compiler's lowering is under no
+such restriction, because it only borrows the union _layout_ rule, never a union
+_declaration_.
 
 **Dependency, stated plainly:** this design does not depend on `match` or on
 choice payloads — unions are complete and testable without any pattern

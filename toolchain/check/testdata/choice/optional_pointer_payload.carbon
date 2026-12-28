@@ -12,9 +12,9 @@
 
 // Fork (SV-1, fork/sumtype-interop/plan.md D-SV-8): the SF-6 payload
 // predicate admits the pointer-niche `Core.Optional(T*)` -- an adapter of
-// `MaybeUnformed(T*)` -- by name, as a pointer payload; `Core.Optional(T)` for
-// a non-pointer `T`, and the other qualified adapters (`Cpp.nullptr_t`,
-// `Core.MaybeUnformed(T)`), are still not payloads.
+// `MaybeUnformed(T*)` -- by name, as a pointer payload, also in a generic choice.
+// Any other type that can be copied is a payload of a choice that is not
+// generic; `Core.MaybeUnformed(T)` can't be copied.
 
 // --- pointer.carbon
 
@@ -39,38 +39,20 @@ fn Read(s: Slot) -> bool {
 }
 //@dump-sem-ir-end
 
-// --- fail_todo_non_pointer_optional.carbon
+// --- non_pointer_optional.carbon
 
 library "[[@TEST_NAME]]";
 
 choice Boxed {
-  // CHECK:STDERR:        ╭─┤ fail_todo_non_pointer_optional.carbon:[[@LINE+9]]:7
-  // CHECK:STDERR: ->     │   Held(o: Core.Optional(i32)),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Held(o: Core.Optional(i32)),
   Empty
 }
 
-// --- fail_todo_nullptr_payload.carbon
+// --- nullptr_payload.carbon
 
 library "[[@TEST_NAME]]";
 
 choice NullBox {
-  // CHECK:STDERR:        ╭─┤ fail_todo_nullptr_payload.carbon:[[@LINE+9]]:7
-  // CHECK:STDERR: ->     │   Held(p: Core.CppCompat.NullptrT),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   Held(p: Core.CppCompat.NullptrT),
   Empty
 }
@@ -80,13 +62,12 @@ choice NullBox {
 library "[[@TEST_NAME]]";
 
 choice Unformed {
-  // CHECK:STDERR:        ╭─┤ fail_todo_maybe_unformed_payload.carbon:[[@LINE+9]]:7
+  // CHECK:STDERR:        ╭─┤ fail_todo_maybe_unformed_payload.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   Held(x: Core.MaybeUnformed(i32*)),
-  // CHECK:STDERR:        ·       ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·          ┃        `choice alternative payload that cannot be copied`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Held(x: Core.MaybeUnformed(i32*)),
@@ -140,6 +121,9 @@ choice Unformed {
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.type.6d5: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.a38: %Optional.HasValue.type.6d5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.type.641: type = fn_type @Optional.as.Copy.impl.Op, @Optional.as.Copy.impl(%T.b64) [symbolic]
+// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.3ec: %Optional.as.Copy.impl.Op.type.641 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.389: <witness> = impl_witness imports.%Copy.impl_witness_table.99e, @Optional.as.Copy.impl(%OptionalStorage.facet) [concrete]
 // CHECK:STDOUT:   %tuple.type.360: type = tuple_type (%Optional.ceb) [concrete]
 // CHECK:STDOUT:   %.0e6: type = custom_layout_type {size=8, align=8, .Held@0: %tuple.type.360} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.f34: type = struct_type {.discriminant: %u1, .payload: %.0e6} [concrete]
@@ -170,9 +154,6 @@ choice Unformed {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.3c5, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.ba0: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_0.97a: %u1 = int_value 0 [concrete]
-// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.type.641: type = fn_type @Optional.as.Copy.impl.Op, @Optional.as.Copy.impl(%T.b64) [symbolic]
-// CHECK:STDOUT:   %Optional.as.Copy.impl.Op.3ec: %Optional.as.Copy.impl.Op.type.641 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.389: <witness> = impl_witness imports.%Copy.impl_witness_table.99e, @Optional.as.Copy.impl(%OptionalStorage.facet) [concrete]
 // CHECK:STDOUT:   %Copy.facet.2b3: %Copy.type = facet_value %Optional.ceb, (%Copy.impl_witness.389) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.8a9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.2b3) [concrete]
 // CHECK:STDOUT:   %.1aa: type = fn_type_with_self_type %Copy.WithSelf.Op.type.8a9, %Copy.facet.2b3 [concrete]
@@ -240,8 +221,8 @@ choice Unformed {
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .UInt = %Core.UInt
-// CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
 // CHECK:STDOUT:     .Copy = %Core.Copy.e5d
+// CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
 // CHECK:STDOUT:     .Bool = %Core.Bool
 // CHECK:STDOUT:     .EqWith = %Core.EqWith
 // CHECK:STDOUT:     import Core//prelude
@@ -260,12 +241,12 @@ choice Unformed {
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.UInt: %UInt.type = import_ref Core//prelude/types/uint, UInt, loaded [concrete = constants.%UInt.generic]
-// CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.dae: @Core.IntLiteral.as.ImplicitAs.impl.4c8.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.f67) = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.4c8.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.0eb)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.7d7 = impl_witness_table (%Core.import_ref.dae), @Core.IntLiteral.as.ImplicitAs.impl.4c8 [concrete]
 // CHECK:STDOUT:   %Core.Copy.e5d: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.3e1: @Optional.as.Copy.impl.%Optional.as.Copy.impl.Op.type (%Optional.as.Copy.impl.Op.type.641) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @Optional.as.Copy.impl.%Optional.as.Copy.impl.Op (constants.%Optional.as.Copy.impl.Op.3ec)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.99e = impl_witness_table (%Core.import_ref.3e1), @Optional.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
+// CHECK:STDOUT:   %Core.import_ref.dae: @Core.IntLiteral.as.ImplicitAs.impl.4c8.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.f67) = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.4c8.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.0eb)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.7d7 = impl_witness_table (%Core.import_ref.dae), @Core.IntLiteral.as.ImplicitAs.impl.4c8 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.6b5: @UInt.as.Copy.impl.%UInt.as.Copy.impl.Op.type (%UInt.as.Copy.impl.Op.type.d31) = import_ref Core//prelude/types/uint, loc{{\d+_\d+}}, loaded [symbolic = @UInt.as.Copy.impl.%UInt.as.Copy.impl.Op (constants.%UInt.as.Copy.impl.Op.97e)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.bb0 = impl_witness_table (%Core.import_ref.6b5), @UInt.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
@@ -356,6 +337,8 @@ choice Unformed {
 // CHECK:STDOUT:   .Held = generated.%Slot.Held.decl
 // CHECK:STDOUT:   .Empty = %Empty
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6(%self.param: ref %Optional.ceb) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Slot.Held(%_.param: %Optional.ceb) -> out %return.param: %Slot {
 // CHECK:STDOUT: !entry:

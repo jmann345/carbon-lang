@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <algorithm>
+#include <array>
 
 #include "common/map.h"
 #include "toolchain/base/kind_switch.h"
@@ -364,6 +365,20 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                   .type_id = context.insts().Get(storage_id).type_id(),
                   .storage_id = storage_id,
                   .storage_access_block = &target_block});
+}
+
+// Returns whether the type has the `impl`s that a `choice` uses for its
+// payload. After this, another `impl` that they would select is an error.
+static auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  return llvm::all_of(
+      std::array{CoreIdentifier::Copy, CoreIdentifier::DestroyImpl,
+                 CoreIdentifier::SubobjectDestroy},
+      [&](CoreIdentifier name) {
+        auto witnesses_id =
+            LookupCoreImplWitness(context, loc_id, name, type_id);
+        return witnesses_id.has_value() && !witnesses_id.has_error_value();
+      });
 }
 
 // Builds the constructor function for a function-like alternative, and adds it
@@ -759,10 +774,30 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         info.param_type_ids.push_back(param_type_id);
         continue;
       }
-      if (!IsInSliceChoicePayloadType(context, param_type_id)) {
+      if (is_generic_choice) {
+        // TODO: Allow other types, once the constructors of a generic choice
+        // don't store the payload as bytes.
+        if (!IsInSliceChoicePayloadType(context, param_type_id)) {
+          reject(
+              "generic choice alternative payload that is not trivially "
+              "copyable and destructible");
+          break;
+        }
+      } else if (!CanCopyAndDestroy(context, name_component.params_loc_id,
+                                    param_type_id)) {
+        // This asks for every type, also for a tuple of integers, so that an
+        // `impl` for it that comes after the choice is an error.
+        // TODO: Allow a type that has no copy once objects can be moved.
+        reject("choice alternative payload that cannot be copied");
+        break;
+      } else if (context.types()
+                     .GetCompleteTypeInfo(param_type_id)
+                     .object_layout.has_nontrivial_move) {
+        // TODO: Allow this once objects can be moved. An assignment moves the
+        // choice by copying its bytes.
         reject(
-            "choice alternative payload that is not trivially copyable and "
-            "destructible");
+            "choice alternative payload that can't be moved by copying its "
+            "bytes");
         break;
       }
       info.param_type_ids.push_back(param_type_id);

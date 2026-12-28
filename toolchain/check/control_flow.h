@@ -157,6 +157,12 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
                            SemIR::InstBlockId target_id,
                            ScopeStack::CleanupScopeDepth depth) -> void;
 
+// Destroys the temporaries that the current region of a pattern's expression
+// has made, at the end of its current block. Whether the region runs is not
+// known where the scope ends: a pattern stops at the first part that doesn't
+// match. The value of the expression must not refer to the temporaries.
+auto AddAndDiscardPatternExprCleanups(Context& context) -> void;
+
 // Ends the current block with the branch that is taken when the condition of a
 // preceding `BranchIf` is false, and returns the ID of the new target block.
 // The branch leaves the scope: if objects have been created since the given

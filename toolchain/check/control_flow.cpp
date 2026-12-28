@@ -537,6 +537,32 @@ auto AddBranchWithCleanups(Context& context, SemIR::LocId loc_id,
   AddInst<SemIR::Branch>(context, loc_id, {.target_id = target_id});
 }
 
+auto AddAndDiscardPatternExprCleanups(Context& context) -> void {
+  if (!context.scope_stack().IsCleanupScope()) {
+    return;
+  }
+  auto is_in_region = [&](SemIR::InstId inst_id) {
+    auto block_ids = context.region_stack().PeekRegion();
+    return llvm::is_contained(
+               context.inst_block_stack().PeekCurrentBlockContents(),
+               inst_id) ||
+           llvm::any_of(block_ids.drop_back(), [&](SemIR::InstBlockId id) {
+             return llvm::is_contained(context.inst_blocks().Get(id), inst_id);
+           });
+  };
+  // Other parts of the pattern can have cleanups too, such as a variable. They
+  // are older, because a region is checked in one go.
+  auto ambient_depth = context.scope_stack().ambient_cleanup_scope_depth();
+  auto cleanups = context.scope_stack().GetCleanupsSince(ambient_depth);
+  auto others = cleanups.size();
+  while (others > 0 && is_in_region(cleanups[others - 1])) {
+    --others;
+  }
+  ScopeStack::CleanupScopeDepth depth(ambient_depth.index + others);
+  AddCleanups(context, depth);
+  context.scope_stack().DiscardCleanupsSince(depth);
+}
+
 auto AddDominatedBlockAndBranchWithCleanups(Context& context,
                                             Parse::NodeId node_id,
                                             ScopeStack::CleanupScopeDepth depth)

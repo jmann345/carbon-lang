@@ -100,6 +100,17 @@ class GenericRegionStack {
     return constants_in_generic_stack_.Peek();
   }
 
+  // Whether a symbolic reference comes from a definition being checked.
+  auto HasDefinition(SemIR::GenericId id) const -> bool {
+    for (auto pending : pending_generic_ids_) {
+      if (pending.generic_id == id &&
+          pending.region == SemIR::GenericInstIndex::Definition) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Returns the total number of instructions tracked by all pending generic
   // regions. Pushing and then popping a region leaves this unchanged, so this
   // can be used to check that an operation didn't add anything to any of the

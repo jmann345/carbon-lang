@@ -20,6 +20,12 @@
 
 namespace Carbon::SemIR {
 
+auto Function::GetBodyGenericId(const File& file) const -> GenericId {
+  return body_specific_id.has_value()
+             ? file.specifics().Get(body_specific_id).generic_id
+             : generic_id;
+}
+
 namespace {
 struct InstInSpecific {
   const File* ir;

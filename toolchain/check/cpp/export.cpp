@@ -2777,10 +2777,9 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
   return IsTriviallyDestructible(context, loc_id, class_info.self_type_id);
 }
 
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
-                           clang::CXXRecordDecl* record_decl)
+auto DeclareExportedDestructor(Context& context, const SemIR::Class& class_info,
+                               clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl* {
-  SemIR::LocId loc_id(class_info.first_decl_id());
   auto clang_loc = record_decl->getLocation();
 
   // TODO: Add support for exporting specific classes.
@@ -2802,11 +2801,9 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
       clang::ConstexprSpecKind::Unspecified);
   cpp_destructor_decl->setAccess(clang::AS_public);
 
-  clang::Sema& sema = context.clang_sema();
-
   // Find and register any base class virtual destructors that this destructor
   // overrides. This marks the destructor as implicitly virtual if needed.
-  sema.AddOverriddenMethods(record_decl, cpp_destructor_decl);
+  context.clang_sema().AddOverriddenMethods(record_decl, cpp_destructor_decl);
 
   // If the class is abstract and has no abstract methods, we need to mark the
   // destructor as pure virtual.
@@ -2821,6 +2818,20 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
     }
   }
 
+  return cpp_destructor_decl;
+}
+
+auto DefineExportedDestructor(Context& context,
+                              clang::CXXDestructorDecl* cpp_destructor_decl)
+    -> void {
+  auto class_type = SemIR::GetAsCarbonOwnedClass(
+      context.sem_ir(), cpp_destructor_decl->getParent());
+  CARBON_CHECK(class_type);
+  const auto& class_info = context.classes().Get(class_type->second.class_id);
+  SemIR::LocId loc_id(class_info.first_decl_id());
+  auto clang_loc = cpp_destructor_decl->getLocation();
+  clang::Sema& sema = context.clang_sema();
+
   // Create the Carbon thunk that runs the class's own `DestroyImpl.Op`, and
   // get a C++ function decl for calling it.
   // TODO: Once we support exporting specific classes, export the specific
@@ -2829,11 +2840,12 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   FunctionInfo thunk_target(context, thunk_function_id, SemIR::SpecificId::None,
                             SemIR::SpecificId::None,
                             context.functions().Get(thunk_function_id),
-                            record_decl, /*export_as_constructor=*/false);
+                            cpp_destructor_decl->getParent(),
+                            /*export_as_constructor=*/false);
   auto* cpp_function_decl =
       BuildCppFunctionDeclForNonGenericCarbonFn(context, loc_id, thunk_target);
   if (!cpp_function_decl) {
-    return nullptr;
+    return;
   }
 
   // Build the destructor body.
@@ -2851,7 +2863,9 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
 
   sema.ActOnFinishFunctionBody(cpp_destructor_decl, call.get());
 
-  return cpp_destructor_decl;
+  // Code that uses the destructor may have been generated already.
+  sema.getASTConsumer().HandleTopLevelDecl(
+      clang::DeclGroupRef(cpp_destructor_decl));
 }
 
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,

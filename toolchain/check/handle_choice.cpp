@@ -401,7 +401,7 @@ static auto BuildAlternativeConstructor(
   // `Parse::AnyFunctionDeclId`) rejects at location verification. Use an
   // inst-based location naming the choice's class declaration instead — the
   // generated-function precedent set by `BuildDestroyThunk` in
-  // `ExportDestructorToCpp` — which still resolves to the choice's source
+  // `DefineExportedDestructor` — which still resolves to the choice's source
   // location in diagnostics.
   auto loc_id = SemIR::LocId(choice_info.class_decl_id);
   llvm::SmallVector<ParamPatternKind> param_kinds(alt.param_type_ids.size(),

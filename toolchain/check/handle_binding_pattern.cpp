@@ -303,6 +303,21 @@ static auto HandleAnyBindingPatternType(
   }
 }
 
+// Start with fixed-width integers. Object representation alone would
+// also accept an arbitrary adapter with its own conversions and destructor.
+static auto IsCheckedLetInteger(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  if (!type_id.is_concrete() ||
+      context.types().GetUnqualifiedType(type_id) != type_id) {
+    return false;
+  }
+  auto integer = context.types().TryGetIntTypeInfo(type_id);
+  return integer && integer->bit_width.has_value() &&
+         (!context.types().Is<SemIR::ClassType>(type_id) ||
+          context.types().TryGetAsIfValid<SemIR::IntType>(
+              context.types().GetAdaptedType(type_id)));
+}
+
 // TODO: make this function shorter by factoring pieces out.
 static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
                                     Parse::NodeKind node_kind,
@@ -545,7 +560,11 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     // scopes, but right now we don't support qualified names here.
     auto phase = BindingPhase::Runtime;
     if (kind == SemIR::SymbolicBindingPattern::Kind) {
-      phase = is_template ? BindingPhase::Template : BindingPhase::Symbolic;
+      if (introducer.kind == Lex::TokenKind::Let) {
+        phase = BindingPhase::CheckedLet;
+      } else {
+        phase = is_template ? BindingPhase::Template : BindingPhase::Symbolic;
+      }
     }
     auto binding = AddBindingPattern(
         context, node_id, type_expr_region_id, type_expr.type_component_id,
@@ -607,15 +626,6 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         break;
       }
     }
-  }
-
-  if (node_kind == Parse::NodeKind::CompileTimeBindingPattern &&
-      introducer.kind == Lex::TokenKind::Let) {
-    // TODO: We should re-evaluate the contents of the eval block in a
-    // synthesized specific to form these values, in order to propagate the
-    // values.
-    return context.TODO(
-        node_id, "local generic `let` bindings are currently unsupported");
   }
 
   // Allocate an instruction of the appropriate kind, linked to the name for
@@ -802,6 +812,14 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         }
       }
 
+      if (is_generic && introducer.kind == Lex::TokenKind::Let &&
+          (is_template ||
+           !context.node_stack().PeekIs(Parse::NodeKind::LetIntroducer) ||
+           !IsCheckedLetInteger(context, type_expr.type_component_id))) {
+        return context.TODO(
+            node_id, "local generic `let` bindings are currently unsupported");
+      }
+
       auto binding_pattern_id = make_binding_pattern(
           GetLeafBindingPatternInstKind(node_kind, is_ref));
       if (type_expr.type_component_inst_id == SemIR::AutoType::TypeInstId) {
@@ -963,24 +981,13 @@ auto HandleParseNode(Context& context,
   auto node_kind = Parse::NodeKind::CompileTimeBindingPattern;
   const DeclIntroducerState& introducer =
       context.decl_introducer_state_stack().innermost();
-  if (introducer.kind == Lex::TokenKind::Let) {
-    // Disallow `let` outside of function and interface definitions.
-    // TODO: Find a less brittle way of doing this. A `scope_inst_id` of `None`
-    // can represent a block scope, but is also used for other kinds of scopes
-    // that aren't necessarily part of a function decl.
-    // We don't need to check if the scope is an interface here as this is
-    // already caught in the parse phase by the separated associated constant
-    // logic.
-    auto scope_inst_id = context.scope_stack().PeekInstId();
-    if (scope_inst_id.has_value()) {
-      auto scope_inst = context.insts().Get(scope_inst_id);
-      if (!scope_inst.Is<SemIR::FunctionDecl>()) {
-        context.TODO(
-            node_id,
-            "`let` compile time binding outside function or interface");
-        node_kind = Parse::NodeKind::LetBindingPattern;
-      }
-    }
+  // Associated constants are handled separately. Include lexical blocks
+  // within a function, but not an intervening entity's scope.
+  if (introducer.kind == Lex::TokenKind::Let &&
+      !context.scope_stack().IsInFunctionScope()) {
+    context.TODO(node_id,
+                 "`let` compile time binding outside function or interface");
+    node_kind = Parse::NodeKind::LetBindingPattern;
   }
 
   return HandleAnyBindingPattern(

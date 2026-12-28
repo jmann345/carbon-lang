@@ -26,8 +26,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # request; without it, the newest one of a commit that DIR contains.
 #
 # `test` and `update` don't link `carbon`. So after a change or a merge, run
-# `build` again before you use the path that it printed: until then, the old
-# compiler is there.
+# `build` again and use the path that it prints then. It is another one if there
+# is a newer kit, and the earlier path can lead to the old compiler for good.
 #
 # What it downloads and builds is in ~/.cache/devkit, or in $CARBON_DEVKIT: 1.6
 # GB for the first kit, and less for each other one, because equal files are
@@ -171,6 +171,7 @@ class Workspace:
         if not self.state.exists():
             shutil.rmtree(self.root, ignore_errors=True)
             self.exec.mkdir(parents=True)
+            self.put(self.root / "checkout", str(repo))
             shutil.copytree(
                 kit / "root/bazel-out",
                 self.exec / "bazel-out",
@@ -188,6 +189,7 @@ class Workspace:
             steps = [s for s in self.graph["steps"] if s["source"]]
             self.built = {s["out"]: s["signature"] for s in steps}
             self.save()
+        # An older version of this didn't write it.
         self.put(self.root / "checkout", str(repo))
         self.built = json.loads(self.state.read_text("utf-8"))
         self.lay_out()

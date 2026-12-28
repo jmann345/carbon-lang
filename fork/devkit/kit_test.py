@@ -441,6 +441,24 @@ class KitTest(unittest.TestCase):
         self.assertNotEqual(left, first)
         self.assertEqual((left / "checkout").read_text(), str(self.repo))
 
+    def test_stopped_first_run_is_deleted_with_its_checkout(self) -> None:
+        with mock.patch.object(
+            shutil, "copytree", side_effect=KeyboardInterrupt
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                self.call_main("build")
+        self.assertEqual(len(list((self.root / "cache/work").iterdir())), 1)
+        self.repo = Path(shutil.move(self.repo, self.root / "other"))
+        self.call_main("build")
+        self.assertEqual(len(list((self.root / "cache/work").iterdir())), 1)
+
+    def test_workspace_of_an_older_version_gets_a_note(self) -> None:
+        first = self.other_checkout()
+        (first / "checkout").unlink()
+        self.repo = self.root / "repo"
+        self.call_main("build")
+        self.assertEqual((first / "checkout").read_text(), str(self.repo))
+
     def test_stopped_deletion_is_finished_later(self) -> None:
         def stop(place: Path) -> None:
             (place / "checkout").unlink()
@@ -611,7 +629,9 @@ class KitTest(unittest.TestCase):
         packed = shutil.copytree(
             self.kit / "llvm", self.root / "llvm", symlinks=True
         )
+        # Only the content tells it apart.
         write(packed / "differs", f"{large[1:]}y")
+        shutil.copystat(self.kit / "llvm/differs", packed / "differs")
         write(packed / "only_here", large)
         (packed / "mode").chmod(0o755)
         # A link can lead to another file system, so nothing is linked there.

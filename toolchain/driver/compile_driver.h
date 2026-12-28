@@ -56,15 +56,17 @@ class CompilationUnit {
   // Runs post-check logic. Returns true if checking succeeded for the IR.
   auto PostCheck() -> void;
 
-  // Lower SemIR to LLVM IR.
-  auto RunLower(const clang::CompilerInvocation& clang_invocation) -> void;
+  class LoweringConsumer;
+
+  // Lower SemIR to LLVM IR. The unit that reports an error in a shared
+  // C++ AST may differ from the one whose module Clang discarded.
+  auto RunLower(const clang::CompilerInvocation& clang_invocation,
+                LoweringConsumer& consumer) -> bool;
 
   // Runs the optimization pipeline.
   auto RunOptimize(const clang::CompilerInvocation& clang_invocation) -> void;
 
-  // Runs post-lowering-to-LLVM-IR logic. This is always called if we do any
-  // lowering work, after we've finished building the IR in RunLower() and,
-  // optionally, RunOptimize().
+  // Called after successful lowering and any requested optimization.
   auto PostLower() -> void;
 
   auto RunCodeGen() -> void;

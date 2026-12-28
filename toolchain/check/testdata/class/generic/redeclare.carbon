@@ -200,7 +200,7 @@ class E(U: type) {}
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %A.type: type = parameterized_class_name_type @A.loc16 [concrete]
 // CHECK:STDOUT:   %A.generic: %A.type = struct_value () [concrete]
-// CHECK:STDOUT:   %A.59f: type = class_type @A.loc16, @A.loc16(%T) [symbolic]
+// CHECK:STDOUT:   %A.31c: type = class_type @A.loc16, @A.loc16(%T) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT: }
@@ -243,7 +243,7 @@ class E(U: type) {}
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%A.59f
+// CHECK:STDOUT:     .Self = constants.%A.31c
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -261,19 +261,19 @@ class E(U: type) {}
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.9ef: type = pattern_type %A [concrete]
-// CHECK:STDOUT:   %N.patt.3a1: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic]
-// CHECK:STDOUT:   %N.37f: %A = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %N.patt.c92: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic]
+// CHECK:STDOUT:   %N.5c0: %A = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %B.type.7c49ec.1: type = parameterized_class_name_type @B.loc6 [concrete]
 // CHECK:STDOUT:   %B.generic.4b73a1.1: %B.type.7c49ec.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
-// CHECK:STDOUT:   %N.patt.9f0: %pattern_type.51d = symbolic_binding_pattern N, 1 [symbolic]
-// CHECK:STDOUT:   %N.bd9: %T = symbolic_binding N, 1 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [symbolic]
+// CHECK:STDOUT:   %N.patt.aca: %pattern_type.e68 = symbolic_binding_pattern N, 1 [symbolic]
+// CHECK:STDOUT:   %N.2ef: %T = symbolic_binding N, 1 [symbolic]
 // CHECK:STDOUT:   %B.type.7c49ec.2: type = parameterized_class_name_type @B.loc19 [concrete]
 // CHECK:STDOUT:   %B.generic.4b73a1.2: %B.type.7c49ec.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %B.cb8: type = class_type @B.loc19, @B.loc19(%T, %N.bd9) [symbolic]
+// CHECK:STDOUT:   %B.99d: type = class_type @B.loc19, @B.loc19(%T, %N.2ef) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -292,17 +292,17 @@ class E(U: type) {}
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %A.decl: type = class_decl @A [concrete = constants.%A] {} {}
 // CHECK:STDOUT:   %B.decl.loc6: %B.type.7c49ec.1 = class_decl @B.loc6 [concrete = constants.%B.generic.4b73a1.1] {
-// CHECK:STDOUT:     %N.patt.loc6_10.1: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_10.2 (constants.%N.patt.3a1)]
+// CHECK:STDOUT:     %N.patt.loc6_10.1: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_10.2 (constants.%N.patt.c92)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6: type = splice_block %A.ref [concrete = constants.%A] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %N.loc6_10.2: %A = symbolic_binding N, 0 [symbolic = %N.loc6_10.1 (constants.%N.37f)]
+// CHECK:STDOUT:     %N.loc6_10.2: %A = symbolic_binding N, 0 [symbolic = %N.loc6_10.1 (constants.%N.5c0)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %B.decl.loc19: %B.type.7c49ec.2 = class_decl @B.loc19 [concrete = constants.%B.generic.4b73a1.2] {
 // CHECK:STDOUT:     %T.patt.loc19_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc19_10.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %N.patt.loc19_19.1: @B.loc19.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern N, 1 [symbolic = %N.patt.loc19_19.2 (constants.%N.patt.9f0)]
+// CHECK:STDOUT:     %N.patt.loc19_19.1: @B.loc19.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern N, 1 [symbolic = %N.patt.loc19_19.2 (constants.%N.patt.aca)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc19_12.1: type = splice_block %.loc19_12.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc19_10: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -313,7 +313,7 @@ class E(U: type) {}
 // CHECK:STDOUT:       %.Self.frozen.loc19_19: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc19_10.2 [symbolic = %T.loc19_10.1 (constants.%T)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %N.loc19_19.2: @B.loc19.%T.loc19_10.1 (%T) = symbolic_binding N, 1 [symbolic = %N.loc19_19.1 (constants.%N.bd9)]
+// CHECK:STDOUT:     %N.loc19_19.2: @B.loc19.%T.loc19_10.1 (%T) = symbolic_binding N, 1 [symbolic = %N.loc19_19.1 (constants.%N.2ef)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -326,8 +326,8 @@ class E(U: type) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @B.loc6(%N.loc6_10.2: %A) {
-// CHECK:STDOUT:   %N.patt.loc6_10.2: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_10.2 (constants.%N.patt.3a1)]
-// CHECK:STDOUT:   %N.loc6_10.1: %A = symbolic_binding N, 0 [symbolic = %N.loc6_10.1 (constants.%N.37f)]
+// CHECK:STDOUT:   %N.patt.loc6_10.2: %pattern_type.9ef = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc6_10.2 (constants.%N.patt.c92)]
+// CHECK:STDOUT:   %N.loc6_10.1: %A = symbolic_binding N, 0 [symbolic = %N.loc6_10.1 (constants.%N.5c0)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
@@ -335,9 +335,9 @@ class E(U: type) {}
 // CHECK:STDOUT: generic class @B.loc19(%T.loc19_10.2: type, %N.loc19_19.2: @B.loc19.%T.loc19_10.1 (%T)) {
 // CHECK:STDOUT:   %T.patt.loc19_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc19_10.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc19_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc19_10.1 (constants.%T)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc19_10.1 [symbolic = %pattern_type (constants.%pattern_type.51d)]
-// CHECK:STDOUT:   %N.patt.loc19_19.2: @B.loc19.%pattern_type (%pattern_type.51d) = symbolic_binding_pattern N, 1 [symbolic = %N.patt.loc19_19.2 (constants.%N.patt.9f0)]
-// CHECK:STDOUT:   %N.loc19_19.1: @B.loc19.%T.loc19_10.1 (%T) = symbolic_binding N, 1 [symbolic = %N.loc19_19.1 (constants.%N.bd9)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc19_10.1 [symbolic = %pattern_type (constants.%pattern_type.e68)]
+// CHECK:STDOUT:   %N.patt.loc19_19.2: @B.loc19.%pattern_type (%pattern_type.e68) = symbolic_binding_pattern N, 1 [symbolic = %N.patt.loc19_19.2 (constants.%N.patt.aca)]
+// CHECK:STDOUT:   %N.loc19_19.1: @B.loc19.%T.loc19_10.1 (%T) = symbolic_binding N, 1 [symbolic = %N.loc19_19.1 (constants.%N.2ef)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -346,21 +346,21 @@ class E(U: type) {}
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%B.cb8
+// CHECK:STDOUT:     .Self = constants.%B.99d
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @B.loc6(constants.%N.37f) {
-// CHECK:STDOUT:   %N.patt.loc6_10.2 => constants.%N.patt.3a1
-// CHECK:STDOUT:   %N.loc6_10.1 => constants.%N.37f
+// CHECK:STDOUT: specific @B.loc6(constants.%N.5c0) {
+// CHECK:STDOUT:   %N.patt.loc6_10.2 => constants.%N.patt.c92
+// CHECK:STDOUT:   %N.loc6_10.1 => constants.%N.5c0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @B.loc19(constants.%T, constants.%N.bd9) {
+// CHECK:STDOUT: specific @B.loc19(constants.%T, constants.%N.2ef) {
 // CHECK:STDOUT:   %T.patt.loc19_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc19_10.1 => constants.%T
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.51d
-// CHECK:STDOUT:   %N.patt.loc19_19.2 => constants.%N.patt.9f0
-// CHECK:STDOUT:   %N.loc19_19.1 => constants.%N.bd9
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
+// CHECK:STDOUT:   %N.patt.loc19_19.2 => constants.%N.patt.aca
+// CHECK:STDOUT:   %N.loc19_19.1 => constants.%N.2ef
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_mismatch_param_count.carbon = $fail_mismatch_param_count
@@ -381,7 +381,7 @@ class E(U: type) {}
 // CHECK:STDOUT:   %U: %A = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %C.type.7a6f96.2: type = parameterized_class_name_type @C.loc19 [concrete]
 // CHECK:STDOUT:   %C.generic.e6debf.2: %C.type.7a6f96.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %C.4c2: type = class_type @C.loc19, @C.loc19(%T, %U) [symbolic]
+// CHECK:STDOUT:   %C.048: type = class_type @C.loc19, @C.loc19(%T, %U) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -453,7 +453,7 @@ class E(U: type) {}
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%C.4c2
+// CHECK:STDOUT:     .Self = constants.%C.048
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -478,16 +478,16 @@ class E(U: type) {}
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %D.type.0f59a4.1: type = parameterized_class_name_type @D.loc6 [concrete]
 // CHECK:STDOUT:   %D.generic.f4a710.1: %D.type.0f59a4.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.9ef: type = pattern_type %A [concrete]
-// CHECK:STDOUT:   %T.patt.3a1: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.37f: %A = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.c92: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.5c0: %A = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %D.type.0f59a4.2: type = parameterized_class_name_type @D.loc20 [concrete]
 // CHECK:STDOUT:   %D.generic.f4a710.2: %D.type.0f59a4.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %D.703: type = class_type @D.loc20, @D.loc20(%T.37f) [symbolic]
+// CHECK:STDOUT:   %D.87a: type = class_type @D.loc20, @D.loc20(%T.5c0) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -506,22 +506,22 @@ class E(U: type) {}
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %A.decl: type = class_decl @A [concrete = constants.%A] {} {}
 // CHECK:STDOUT:   %D.decl.loc6: %D.type.0f59a4.1 = class_decl @D.loc6 [concrete = constants.%D.generic.f4a710.1] {
-// CHECK:STDOUT:     %T.patt.loc6_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %T.patt.loc6_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6_12.1: type = splice_block %.loc6_12.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc6_12.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc6_10.2: type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.67d)]
+// CHECK:STDOUT:     %T.loc6_10.2: type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %D.decl.loc20: %D.type.0f59a4.2 = class_decl @D.loc20 [concrete = constants.%D.generic.f4a710.2] {
-// CHECK:STDOUT:     %T.patt.loc20_10.1: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc20_10.2 (constants.%T.patt.3a1)]
+// CHECK:STDOUT:     %T.patt.loc20_10.1: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc20_10.2 (constants.%T.patt.c92)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc20: type = splice_block %A.ref [concrete = constants.%A] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc20_10.2: %A = symbolic_binding T, 0 [symbolic = %T.loc20_10.1 (constants.%T.37f)]
+// CHECK:STDOUT:     %T.loc20_10.2: %A = symbolic_binding T, 0 [symbolic = %T.loc20_10.1 (constants.%T.5c0)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -534,15 +534,15 @@ class E(U: type) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @D.loc6(%T.loc6_10.2: type) {
-// CHECK:STDOUT:   %T.patt.loc6_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.a4c)]
-// CHECK:STDOUT:   %T.loc6_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.67d)]
+// CHECK:STDOUT:   %T.patt.loc6_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc6_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.d9f)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @D.loc20(%T.loc20_10.2: %A) {
-// CHECK:STDOUT:   %T.patt.loc20_10.2: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc20_10.2 (constants.%T.patt.3a1)]
-// CHECK:STDOUT:   %T.loc20_10.1: %A = symbolic_binding T, 0 [symbolic = %T.loc20_10.1 (constants.%T.37f)]
+// CHECK:STDOUT:   %T.patt.loc20_10.2: %pattern_type.9ef = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc20_10.2 (constants.%T.patt.c92)]
+// CHECK:STDOUT:   %T.loc20_10.1: %A = symbolic_binding T, 0 [symbolic = %T.loc20_10.1 (constants.%T.5c0)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -551,18 +551,18 @@ class E(U: type) {}
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%D.703
+// CHECK:STDOUT:     .Self = constants.%D.87a
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.loc6(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt.a4c
-// CHECK:STDOUT:   %T.loc6_10.1 => constants.%T.67d
+// CHECK:STDOUT: specific @D.loc6(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc6_10.1 => constants.%T.d9f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @D.loc20(constants.%T.37f) {
-// CHECK:STDOUT:   %T.patt.loc20_10.2 => constants.%T.patt.3a1
-// CHECK:STDOUT:   %T.loc20_10.1 => constants.%T.37f
+// CHECK:STDOUT: specific @D.loc20(constants.%T.5c0) {
+// CHECK:STDOUT:   %T.patt.loc20_10.2 => constants.%T.patt.c92
+// CHECK:STDOUT:   %T.loc20_10.1 => constants.%T.5c0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_mismatch_param_name.carbon = $fail_mismatch_param_name
@@ -579,7 +579,7 @@ class E(U: type) {}
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %E.type.d96618.2: type = parameterized_class_name_type @E.loc16 [concrete]
 // CHECK:STDOUT:   %E.generic.a02b8a.2: %E.type.d96618.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %E.2b2fa7.2: type = class_type @E.loc16, @E.loc16(%U) [symbolic]
+// CHECK:STDOUT:   %E.f8329a.2: type = class_type @E.loc16, @E.loc16(%U) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT: }
@@ -635,7 +635,7 @@ class E(U: type) {}
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%E.2b2fa7.2
+// CHECK:STDOUT:     .Self = constants.%E.f8329a.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

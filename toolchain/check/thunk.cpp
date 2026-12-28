@@ -272,6 +272,33 @@ static auto HasDeclaredReturnType(Context& context,
   return context.functions().Get(function_id).return_type_inst_id.has_value();
 }
 
+// A reference is returned as an address. A caller that sees only the
+// interface expects a new object instead, even when the types agree. Use
+// the thunk's return statement to initialize it, including any user copy.
+static auto NeedsReferenceResultThunk(Context& context,
+                                      const SemIR::Function& callee,
+                                      const SemIR::Function& signature,
+                                      SemIR::SpecificId signature_specific_id)
+    -> bool {
+  // C++ operator witnesses can use the result form of the operator itself.
+  // For example, CppUnsafeDeref.Op exposes the reference from operator* even
+  // though its interface declares only a result type.
+  if (callee.name_id == SemIR::NameId::CppOperator) {
+    return false;
+  }
+  auto callee_form_id = callee.GetDeclaredReturnForm(context.sem_ir());
+  if (!callee_form_id.has_value() ||
+      !context.insts().Is<SemIR::RefForm>(callee_form_id)) {
+    return false;
+  }
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
+  // Keep the existing exception for calls that can run during compilation.
+  return form_id.has_value() && context.insts().Is<SemIR::InitForm>(form_id) &&
+         !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
+         !IsEvaluatedDuringCompilation(context.sem_ir(), signature);
+}
+
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool {
   LoadImportRef(context, thunk_info.callee_id);
@@ -306,6 +333,10 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
           GetTupleType(context, {})) {
     // The callee returns `()` without saying so.
     return false;
+  }
+  if (NeedsReferenceResultThunk(context, callee, signature,
+                                thunk_info.specific_id)) {
+    return true;
   }
   return !CheckFunctionReturnTypeMatches(context, callee, signature,
                                          thunk_info.specific_id,
@@ -574,12 +605,18 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 bool defer_definition) -> SemIR::InstId {
   auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
 
-  // Check whether we can use the given function without a thunk.
-  // TODO: This is too strict; for example, we should not compare parameter
-  // names here.
-  if (context.functions().Get(callee.function_id).special_function_kind !=
-          SemIR::Function::SpecialFunctionKind::HasCppThunk &&
+  // Matching result types alone don't make a reference and a new
+  // object interchangeable.
+  bool adapt_reference =
       !override_self_type_id.has_value() &&
+      NeedsReferenceResultThunk(
+          context, context.functions().Get(callee.function_id),
+          context.functions().Get(signature_id), signature_specific_id);
+
+  // Check whether we can use the given function without a thunk.
+  if (!adapt_reference && !override_self_type_id.has_value() &&
+      context.functions().Get(callee.function_id).special_function_kind !=
+          SemIR::Function::SpecialFunctionKind::HasCppThunk &&
       CheckFunctionTypeMatches(
           context, context.functions().Get(callee.function_id),
           context.functions().Get(signature_id), signature_specific_id,
@@ -605,6 +642,32 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
         context.functions().Get(signature_id), signature_specific_id);
     CARBON_CHECK(!success, "Return type unexpectedly matches");
     return SemIR::ErrorInst::InstId;
+  }
+
+  // Adapting a reference result requires a forwarding call. P3763
+  // forbids wrapping an implementation with a `var` parameter because
+  // the forwarding call would always copy the argument into it.
+  // TODO: Check the other kinds of impl thunks that copy parameters.
+  if (adapt_reference) {
+    const auto& impl = context.functions().Get(callee.function_id);
+    for (auto pattern_id :
+         context.inst_blocks().GetOrEmpty(impl.param_patterns_id)) {
+      if (GetFullParamPatternKind(context, pattern_id) ==
+          ParamPatternKind::Var) {
+        CARBON_DIAGNOSTIC(ImplThunkVarParam, Error,
+                          "cannot adapt an implementation with a `var` "
+                          "parameter to the interface signature");
+        CARBON_DIAGNOSTIC_LABEL(ImplThunkVarParamHere,
+                                "adapting to this signature would copy the "
+                                "argument into the `var` parameter");
+        context.emitter()
+            .Build(pattern_id, ImplThunkVarParam)
+            .Attach(context.functions().Get(signature_id).first_owning_decl_id,
+                    ImplThunkVarParamHere)
+            .Emit();
+        return SemIR::ErrorInst::InstId;
+      }
+    }
   }
 
   // Create a scope for the function's parameters and generic parameters.

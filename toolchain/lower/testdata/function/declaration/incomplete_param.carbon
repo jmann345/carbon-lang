@@ -59,8 +59,8 @@ fn NameFunctions() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CNameFunctions.Main() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CTake.Main.d150926ce4d0ad21()
-// CHECK:STDOUT:   call void @_CTake.Main.d150926ce4d0ad21()
+// CHECK:STDOUT:   call void @_CTake.Main.b20b24401f5b53d2()
+// CHECK:STDOUT:   call void @_CTake.Main.b20b24401f5b53d2()
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -69,13 +69,13 @@ fn NameFunctions() {
 // CHECK:STDOUT: declare void @_CTakesTuple.Result.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CTake.Main.d150926ce4d0ad21() #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CTake.Main.b20b24401f5b53d2() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CTake.Main.d150926ce4d0ad21, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CTake.Main.b20b24401f5b53d2, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:

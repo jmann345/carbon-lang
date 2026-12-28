@@ -54,12 +54,12 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (type) [concrete]
 // CHECK:STDOUT:   %tuple.652: %tuple.type = tuple_value (type) [concrete]
 // CHECK:STDOUT:   %pattern_type.285: type = pattern_type %tuple.type [concrete]
-// CHECK:STDOUT:   %T.patt.bf4: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T.b60: %tuple.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.aa2: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.173: %tuple.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %HoldsType.type: type = parameterized_class_name_type @HoldsType [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %HoldsType.generic: %HoldsType.type = struct_value () [concrete]
-// CHECK:STDOUT:   %HoldsType.3fb: type = class_type @HoldsType, @HoldsType(%T.b60) [symbolic]
+// CHECK:STDOUT:   %HoldsType.8ac: type = class_type @HoldsType, @HoldsType(%T.173) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %RuntimeConvertFrom: type = class_type @RuntimeConvertFrom [concrete]
@@ -79,20 +79,20 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:   %RuntimeConvertFrom.as.ImplicitAs.impl.Convert.type: type = fn_type @RuntimeConvertFrom.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %RuntimeConvertFrom.as.ImplicitAs.impl.Convert: %RuntimeConvertFrom.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.ca0 = facet_value %RuntimeConvertFrom, (%ImplicitAs.impl_witness) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.430: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%RuntimeConvertTo, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.ba1: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%RuntimeConvertTo, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %RuntimeConvertTo.val: %RuntimeConvertTo = struct_value () [concrete]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %tuple.elem0: type = tuple_access %T.b60, element0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.886: type = pattern_type %tuple.elem0 [symbolic]
-// CHECK:STDOUT:   %A.patt.9ec: %pattern_type.886 = symbolic_binding_pattern A, 1 [symbolic]
+// CHECK:STDOUT:   %tuple.elem0: type = tuple_access %T.173, element0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.53c: type = pattern_type %tuple.elem0 [symbolic]
+// CHECK:STDOUT:   %A.patt.0b1: %pattern_type.53c = symbolic_binding_pattern A, 1 [symbolic]
 // CHECK:STDOUT:   %A: %tuple.elem0 = symbolic_binding A, 1 [symbolic]
-// CHECK:STDOUT:   %pattern_type.885: type = pattern_type %HoldsType.3fb [symbolic]
-// CHECK:STDOUT:   %x.param_patt.94b: %pattern_type.885 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.048: %pattern_type.885 = wrapper_binding_pattern x, %x.param_patt.94b [symbolic]
+// CHECK:STDOUT:   %pattern_type.0e8: type = pattern_type %HoldsType.8ac [symbolic]
+// CHECK:STDOUT:   %x.param_patt.eb9: %pattern_type.0e8 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.cef: %pattern_type.0e8 = wrapper_binding_pattern x, %x.param_patt.eb9 [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.5db: <witness> = require_complete_type %HoldsType.3fb [symbolic]
+// CHECK:STDOUT:   %require_complete.1b1: <witness> = require_complete_type %HoldsType.8ac [symbolic]
 // CHECK:STDOUT:   %tuple.0d5: %tuple.type = tuple_value (%RuntimeConvertTo) [concrete]
 // CHECK:STDOUT:   %HoldsType.092: type = class_type @HoldsType, @HoldsType(%tuple.0d5) [concrete]
 // CHECK:STDOUT:   %pattern_type.b3b: type = pattern_type %HoldsType.092 [concrete]
@@ -102,9 +102,9 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:   %from: %RuntimeConvertFrom = symbolic_binding from, 0 [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.570: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.430, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %.874: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.ba1, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %RuntimeConvertFrom.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %from, %RuntimeConvertFrom.as.ImplicitAs.impl.Convert [symbolic]
-// CHECK:STDOUT:   %A.patt.797: %pattern_type.c10 = symbolic_binding_pattern A, 1 [symbolic]
+// CHECK:STDOUT:   %A.patt.c24: %pattern_type.c10 = symbolic_binding_pattern A, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.33f: %pattern_type.b3b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.2a5: %pattern_type.b3b = wrapper_binding_pattern x, %x.param_patt.33f [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
@@ -139,7 +139,7 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %HoldsType.decl: %HoldsType.type = class_decl @HoldsType [concrete = constants.%HoldsType.generic] {
-// CHECK:STDOUT:     %T.patt.loc17_18.1: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_18.2 (constants.%T.patt.bf4)]
+// CHECK:STDOUT:     %T.patt.loc17_18.1: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_18.2 (constants.%T.patt.aa2)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc17_27.1: type = splice_block %.loc17_27.3 [concrete = constants.%tuple.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -147,7 +147,7 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:       %.loc17_27.2: %tuple.type = tuple_literal (%.loc17_21) [concrete = constants.%tuple.652]
 // CHECK:STDOUT:       %.loc17_27.3: type = converted %.loc17_27.2, constants.%tuple.type [concrete = constants.%tuple.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc17_18.2: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc17_18.1 (constants.%T.b60)]
+// CHECK:STDOUT:     %T.loc17_18.2: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc17_18.1 (constants.%T.173)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %RuntimeConvertFrom.decl: type = class_decl @RuntimeConvertFrom [concrete = constants.%RuntimeConvertFrom] {} {}
 // CHECK:STDOUT:   %RuntimeConvertTo.decl: type = class_decl @RuntimeConvertTo [concrete = constants.%RuntimeConvertTo] {} {}
@@ -160,10 +160,10 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc22: <witness> = impl_self_witness @RuntimeConvertFrom.as.ImplicitAs.impl.%RuntimeConvertFrom.ref, @ImplicitAs, @ImplicitAs(constants.%RuntimeConvertTo) [symbolic_self = constants.%.692]
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %T.patt.loc27_7.1: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc27_7.2 (constants.%T.patt.bf4)]
-// CHECK:STDOUT:     %A.patt.loc27_35.1: @F.%pattern_type.loc27_35 (%pattern_type.886) = symbolic_binding_pattern A, 1 [symbolic = %A.patt.loc27_35.2 (constants.%A.patt.9ec)]
-// CHECK:STDOUT:     %x.param_patt.loc27_50.1: @F.%pattern_type.loc27_50 (%pattern_type.885) = value_param_pattern [symbolic = %x.param_patt.loc27_50.2 (constants.%x.param_patt.94b)]
-// CHECK:STDOUT:     %x.patt.loc27_50.1: @F.%pattern_type.loc27_50 (%pattern_type.885) = wrapper_binding_pattern x, %x.param_patt.loc27_50.1 [symbolic = %x.patt.loc27_50.2 (constants.%x.patt.048)]
+// CHECK:STDOUT:     %T.patt.loc27_7.1: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc27_7.2 (constants.%T.patt.aa2)]
+// CHECK:STDOUT:     %A.patt.loc27_35.1: @F.%pattern_type.loc27_35 (%pattern_type.53c) = symbolic_binding_pattern A, 1 [symbolic = %A.patt.loc27_35.2 (constants.%A.patt.0b1)]
+// CHECK:STDOUT:     %x.param_patt.loc27_50.1: @F.%pattern_type.loc27_50 (%pattern_type.0e8) = value_param_pattern [symbolic = %x.param_patt.loc27_50.2 (constants.%x.param_patt.eb9)]
+// CHECK:STDOUT:     %x.patt.loc27_50.1: @F.%pattern_type.loc27_50 (%pattern_type.0e8) = wrapper_binding_pattern x, %x.param_patt.loc27_50.1 [symbolic = %x.patt.loc27_50.2 (constants.%x.patt.cef)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc27_16.1: type = splice_block %.loc27_16.3 [concrete = constants.%tuple.type] {
 // CHECK:STDOUT:       %.Self.frozen.loc27_7: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -171,21 +171,21 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:       %.loc27_16.2: %tuple.type = tuple_literal (%.loc27_10) [concrete = constants.%tuple.652]
 // CHECK:STDOUT:       %.loc27_16.3: type = converted %.loc27_16.2, constants.%tuple.type [concrete = constants.%tuple.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc27_7.2: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc27_7.1 (constants.%T.b60)]
+// CHECK:STDOUT:     %T.loc27_7.2: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc27_7.1 (constants.%T.173)]
 // CHECK:STDOUT:     %.loc27_38: type = splice_block %tuple.elem0.loc27_38.2 [symbolic = %tuple.elem0.loc27_38.1 (constants.%tuple.elem0)] {
 // CHECK:STDOUT:       %.Self.frozen.loc27_35: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
-// CHECK:STDOUT:       %T.ref.loc27_37: %tuple.type = name_ref T, %T.loc27_7.2 [symbolic = %T.loc27_7.1 (constants.%T.b60)]
+// CHECK:STDOUT:       %T.ref.loc27_37: %tuple.type = name_ref T, %T.loc27_7.2 [symbolic = %T.loc27_7.1 (constants.%T.173)]
 // CHECK:STDOUT:       %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:       %tuple.elem0.loc27_38.2: type = tuple_access %T.ref.loc27_37, element0 [symbolic = %tuple.elem0.loc27_38.1 (constants.%tuple.elem0)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %A.loc27_35.2: @F.%tuple.elem0.loc27_38.1 (%tuple.elem0) = symbolic_binding A, 1 [symbolic = %A.loc27_35.1 (constants.%A)]
-// CHECK:STDOUT:     %x.param: @F.%HoldsType.loc27_63.1 (%HoldsType.3fb) = value_param call_param0
-// CHECK:STDOUT:     %.loc27_63: type = splice_block %HoldsType.loc27_63.2 [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.3fb)] {
+// CHECK:STDOUT:     %x.param: @F.%HoldsType.loc27_63.1 (%HoldsType.8ac) = value_param call_param0
+// CHECK:STDOUT:     %.loc27_63: type = splice_block %HoldsType.loc27_63.2 [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.8ac)] {
 // CHECK:STDOUT:       %HoldsType.ref: %HoldsType.type = name_ref HoldsType, file.%HoldsType.decl [concrete = constants.%HoldsType.generic]
-// CHECK:STDOUT:       %T.ref.loc27_62: %tuple.type = name_ref T, %T.loc27_7.2 [symbolic = %T.loc27_7.1 (constants.%T.b60)]
-// CHECK:STDOUT:       %HoldsType.loc27_63.2: type = class_type @HoldsType, @HoldsType(constants.%T.b60) [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.3fb)]
+// CHECK:STDOUT:       %T.ref.loc27_62: %tuple.type = name_ref T, %T.loc27_7.2 [symbolic = %T.loc27_7.1 (constants.%T.173)]
+// CHECK:STDOUT:       %HoldsType.loc27_63.2: type = class_type @HoldsType, @HoldsType(constants.%T.173) [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.8ac)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %x: @F.%HoldsType.loc27_63.1 (%HoldsType.3fb) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %x: @F.%HoldsType.loc27_63.1 (%HoldsType.8ac) = wrapper_binding x, %x.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
 // CHECK:STDOUT:     %holds_to.param_patt: %pattern_type.b3b = value_param_pattern [concrete = constants.%holds_to.param_patt]
@@ -236,8 +236,8 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @HoldsType(%T.loc17_18.2: %tuple.type) {
-// CHECK:STDOUT:   %T.patt.loc17_18.2: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_18.2 (constants.%T.patt.bf4)]
-// CHECK:STDOUT:   %T.loc17_18.1: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc17_18.1 (constants.%T.b60)]
+// CHECK:STDOUT:   %T.patt.loc17_18.2: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_18.2 (constants.%T.patt.aa2)]
+// CHECK:STDOUT:   %T.loc17_18.1: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc17_18.1 (constants.%T.173)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -246,7 +246,7 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%HoldsType.3fb
+// CHECK:STDOUT:     .Self = constants.%HoldsType.8ac
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -275,21 +275,21 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%T.loc27_7.2: %tuple.type, %A.loc27_35.2: @F.%tuple.elem0.loc27_38.1 (%tuple.elem0)) {
-// CHECK:STDOUT:   %T.patt.loc27_7.2: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc27_7.2 (constants.%T.patt.bf4)]
-// CHECK:STDOUT:   %T.loc27_7.1: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc27_7.1 (constants.%T.b60)]
+// CHECK:STDOUT:   %T.patt.loc27_7.2: %pattern_type.285 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc27_7.2 (constants.%T.patt.aa2)]
+// CHECK:STDOUT:   %T.loc27_7.1: %tuple.type = symbolic_binding T, 0 [symbolic = %T.loc27_7.1 (constants.%T.173)]
 // CHECK:STDOUT:   %tuple.elem0.loc27_38.1: type = tuple_access %T.loc27_7.1, element0 [symbolic = %tuple.elem0.loc27_38.1 (constants.%tuple.elem0)]
-// CHECK:STDOUT:   %pattern_type.loc27_35: type = pattern_type %tuple.elem0.loc27_38.1 [symbolic = %pattern_type.loc27_35 (constants.%pattern_type.886)]
-// CHECK:STDOUT:   %A.patt.loc27_35.2: @F.%pattern_type.loc27_35 (%pattern_type.886) = symbolic_binding_pattern A, 1 [symbolic = %A.patt.loc27_35.2 (constants.%A.patt.9ec)]
+// CHECK:STDOUT:   %pattern_type.loc27_35: type = pattern_type %tuple.elem0.loc27_38.1 [symbolic = %pattern_type.loc27_35 (constants.%pattern_type.53c)]
+// CHECK:STDOUT:   %A.patt.loc27_35.2: @F.%pattern_type.loc27_35 (%pattern_type.53c) = symbolic_binding_pattern A, 1 [symbolic = %A.patt.loc27_35.2 (constants.%A.patt.0b1)]
 // CHECK:STDOUT:   %A.loc27_35.1: @F.%tuple.elem0.loc27_38.1 (%tuple.elem0) = symbolic_binding A, 1 [symbolic = %A.loc27_35.1 (constants.%A)]
-// CHECK:STDOUT:   %HoldsType.loc27_63.1: type = class_type @HoldsType, @HoldsType(%T.loc27_7.1) [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.3fb)]
-// CHECK:STDOUT:   %pattern_type.loc27_50: type = pattern_type %HoldsType.loc27_63.1 [symbolic = %pattern_type.loc27_50 (constants.%pattern_type.885)]
-// CHECK:STDOUT:   %x.param_patt.loc27_50.2: @F.%pattern_type.loc27_50 (%pattern_type.885) = value_param_pattern [symbolic = %x.param_patt.loc27_50.2 (constants.%x.param_patt.94b)]
-// CHECK:STDOUT:   %x.patt.loc27_50.2: @F.%pattern_type.loc27_50 (%pattern_type.885) = wrapper_binding_pattern x, %x.param_patt.loc27_50.2 [symbolic = %x.patt.loc27_50.2 (constants.%x.patt.048)]
+// CHECK:STDOUT:   %HoldsType.loc27_63.1: type = class_type @HoldsType, @HoldsType(%T.loc27_7.1) [symbolic = %HoldsType.loc27_63.1 (constants.%HoldsType.8ac)]
+// CHECK:STDOUT:   %pattern_type.loc27_50: type = pattern_type %HoldsType.loc27_63.1 [symbolic = %pattern_type.loc27_50 (constants.%pattern_type.0e8)]
+// CHECK:STDOUT:   %x.param_patt.loc27_50.2: @F.%pattern_type.loc27_50 (%pattern_type.0e8) = value_param_pattern [symbolic = %x.param_patt.loc27_50.2 (constants.%x.param_patt.eb9)]
+// CHECK:STDOUT:   %x.patt.loc27_50.2: @F.%pattern_type.loc27_50 (%pattern_type.0e8) = wrapper_binding_pattern x, %x.param_patt.loc27_50.2 [symbolic = %x.patt.loc27_50.2 (constants.%x.patt.cef)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %HoldsType.loc27_63.1 [symbolic = %require_complete (constants.%require_complete.5db)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %HoldsType.loc27_63.1 [symbolic = %require_complete (constants.%require_complete.1b1)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @F.%HoldsType.loc27_63.1 (%HoldsType.3fb)) {
+// CHECK:STDOUT:   fn(%x.param: @F.%HoldsType.loc27_63.1 (%HoldsType.8ac)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -307,7 +307,7 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:     %from.ref: %RuntimeConvertFrom = name_ref from, %from.loc29_61.2 [symbolic = %from.loc29_61.1 (constants.%from)]
 // CHECK:STDOUT:     %holds_to.ref: %HoldsType.092 = name_ref holds_to, %holds_to
-// CHECK:STDOUT:     %impl.elem0: %.570 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%RuntimeConvertFrom.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:     %impl.elem0: %.874 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%RuntimeConvertFrom.as.ImplicitAs.impl.Convert]
 // CHECK:STDOUT:     %bound_method: <bound method> = bound_method constants.%from, %impl.elem0 [symbolic = %RuntimeConvertFrom.as.ImplicitAs.impl.Convert.bound (constants.%RuntimeConvertFrom.as.ImplicitAs.impl.Convert.bound)]
 // CHECK:STDOUT:     %.loc45_19.1: ref %RuntimeConvertTo = temporary_storage
 // CHECK:STDOUT:     %RuntimeConvertFrom.as.ImplicitAs.impl.Convert.call: init %RuntimeConvertTo to %.loc45_19.1 = call %bound_method(constants.%from)
@@ -326,28 +326,28 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_19.2(%self.param: ref %RuntimeConvertTo) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @HoldsType(constants.%T.b60) {
-// CHECK:STDOUT:   %T.patt.loc17_18.2 => constants.%T.patt.bf4
-// CHECK:STDOUT:   %T.loc17_18.1 => constants.%T.b60
+// CHECK:STDOUT: specific @HoldsType(constants.%T.173) {
+// CHECK:STDOUT:   %T.patt.loc17_18.2 => constants.%T.patt.aa2
+// CHECK:STDOUT:   %T.loc17_18.1 => constants.%T.173
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%T.b60, constants.%A) {
-// CHECK:STDOUT:   %T.patt.loc27_7.2 => constants.%T.patt.bf4
-// CHECK:STDOUT:   %T.loc27_7.1 => constants.%T.b60
+// CHECK:STDOUT: specific @F(constants.%T.173, constants.%A) {
+// CHECK:STDOUT:   %T.patt.loc27_7.2 => constants.%T.patt.aa2
+// CHECK:STDOUT:   %T.loc27_7.1 => constants.%T.173
 // CHECK:STDOUT:   %tuple.elem0.loc27_38.1 => constants.%tuple.elem0
-// CHECK:STDOUT:   %pattern_type.loc27_35 => constants.%pattern_type.886
-// CHECK:STDOUT:   %A.patt.loc27_35.2 => constants.%A.patt.9ec
+// CHECK:STDOUT:   %pattern_type.loc27_35 => constants.%pattern_type.53c
+// CHECK:STDOUT:   %A.patt.loc27_35.2 => constants.%A.patt.0b1
 // CHECK:STDOUT:   %A.loc27_35.1 => constants.%A
-// CHECK:STDOUT:   %HoldsType.loc27_63.1 => constants.%HoldsType.3fb
-// CHECK:STDOUT:   %pattern_type.loc27_50 => constants.%pattern_type.885
-// CHECK:STDOUT:   %x.param_patt.loc27_50.2 => constants.%x.param_patt.94b
-// CHECK:STDOUT:   %x.patt.loc27_50.2 => constants.%x.patt.048
+// CHECK:STDOUT:   %HoldsType.loc27_63.1 => constants.%HoldsType.8ac
+// CHECK:STDOUT:   %pattern_type.loc27_50 => constants.%pattern_type.0e8
+// CHECK:STDOUT:   %x.param_patt.loc27_50.2 => constants.%x.param_patt.eb9
+// CHECK:STDOUT:   %x.patt.loc27_50.2 => constants.%x.patt.cef
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @HoldsType(constants.%tuple.0d5) {
-// CHECK:STDOUT:   %T.patt.loc17_18.2 => constants.%T.patt.bf4
+// CHECK:STDOUT:   %T.patt.loc17_18.2 => constants.%T.patt.aa2
 // CHECK:STDOUT:   %T.loc17_18.1 => constants.%tuple.0d5
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -359,11 +359,11 @@ fn G(holds_to: HoldsType((RuntimeConvertTo, )), generic from: RuntimeConvertFrom
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%tuple.0d5, <error>) {
-// CHECK:STDOUT:   %T.patt.loc27_7.2 => constants.%T.patt.bf4
+// CHECK:STDOUT:   %T.patt.loc27_7.2 => constants.%T.patt.aa2
 // CHECK:STDOUT:   %T.loc27_7.1 => constants.%tuple.0d5
 // CHECK:STDOUT:   %tuple.elem0.loc27_38.1 => constants.%RuntimeConvertTo
 // CHECK:STDOUT:   %pattern_type.loc27_35 => constants.%pattern_type.c10
-// CHECK:STDOUT:   %A.patt.loc27_35.2 => constants.%A.patt.797
+// CHECK:STDOUT:   %A.patt.loc27_35.2 => constants.%A.patt.c24
 // CHECK:STDOUT:   %A.loc27_35.1 => <error>
 // CHECK:STDOUT:   %HoldsType.loc27_63.1 => constants.%HoldsType.092
 // CHECK:STDOUT:   %pattern_type.loc27_50 => constants.%pattern_type.b3b

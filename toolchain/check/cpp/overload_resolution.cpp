@@ -477,9 +477,10 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
   return slot_id;
 }
 
-// Ordinary arguments still go through Clang's parameter initialization.
-// They must not require an additional lifetime or a throwing conversion
-// before entering a potentially noexcept callee.
+// Ordinary arguments still use Clang's parameter initialization. Check the
+// conversion seen at overload resolution. This does not prove the thunk's
+// initialization is nonthrowing: a constructor template can win for the
+// lvalue it passes, even for a trivially copyable class.
 static auto CanForwardArgument(
     Context& context, const clang::ParmVarDecl& param,
     const clang::ImplicitConversionSequence& conversion, const clang::Expr& arg,

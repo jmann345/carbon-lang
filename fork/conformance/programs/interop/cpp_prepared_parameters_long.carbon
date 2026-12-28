@@ -9,7 +9,8 @@
 //   11
 //   1
 //
-// The same happens for a `const int` and for an int with a default argument.
+// The second parameter is a long. The callee changes the one Ticket
+// that its caller initialized and will destroy.
 
 import Core library "io";
 import Cpp;

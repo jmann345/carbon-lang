@@ -9,9 +9,11 @@
 #include "toolchain/check/class.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/full_pattern_stack.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/inst.h"
@@ -414,6 +416,95 @@ auto ExtractParameterDefault(Context& context,
     }
   }
   return SemIR::ConstantId::None;
+}
+
+// Gives each binding of the current full-pattern whose type is `auto` the type
+// of the declaration's initializer (docs/design/README.md, "`auto`"). Only a
+// binding that is the whole pattern, or the whole subpattern of a `var`, is
+// supported. Returns false if checking can't continue.
+auto ResolveAutoBindings(Context& context, Parse::NodeId node_id,
+                         SemIR::InstId pattern_id, SemIR::InstId init_id)
+    -> bool {
+  auto auto_binding_ids = context.full_pattern_stack().PeekAutoBindings();
+  if (auto_binding_ids.empty() || pattern_id == SemIR::ErrorInst::InstId) {
+    return true;
+  }
+  auto var_pattern_id = SemIR::InstId::None;
+  auto leaf_id = pattern_id;
+  if (auto var_pattern = context.insts().TryGetAs<SemIR::VarPattern>(leaf_id)) {
+    var_pattern_id = leaf_id;
+    leaf_id = var_pattern->subpattern_id;
+  }
+  if (auto_binding_ids.size() != 1 || auto_binding_ids.front() != leaf_id) {
+    return context.TODO(node_id,
+                        "`auto` as the type of a binding that is not the whole "
+                        "pattern of the declaration");
+  }
+  auto type_id = init_id.has_value() && init_id != SemIR::ErrorInst::InstId
+                     ? context.insts().Get(init_id).type_id()
+                     : SemIR::ErrorInst::TypeId;
+  auto binding_pattern = context.insts().Get(leaf_id);
+  auto entity_name_id =
+      context.insts().GetAs<SemIR::AnyBindingPattern>(leaf_id).entity_name_id;
+  auto loc_id = context.insts().GetLocIdForDesugaring(leaf_id);
+  if (type_id != SemIR::ErrorInst::TypeId) {
+    auto incomplete_diagnoser = [&] {
+      CARBON_DIAGNOSTIC(IncompleteTypeInAutoBinding, Error,
+                        "binding with type `auto` has incomplete type {0} "
+                        "from its initializer",
+                        SemIR::TypeId);
+      return context.emitter().Build(loc_id, IncompleteTypeInAutoBinding,
+                                     type_id);
+    };
+    auto abstract_diagnoser = [&] {
+      CARBON_DIAGNOSTIC(AbstractTypeInAutoVarBinding, Error,
+                        "binding with type `auto` in `var` pattern has "
+                        "abstract type {0} from its initializer",
+                        SemIR::TypeId);
+      return context.emitter().Build(loc_id, AbstractTypeInAutoVarBinding,
+                                     type_id);
+    };
+    bool complete =
+        var_pattern_id.has_value()
+            ? RequireConcreteType(context, type_id, loc_id,
+                                  incomplete_diagnoser, abstract_diagnoser)
+            : RequireCompleteType(context, type_id, loc_id,
+                                  incomplete_diagnoser);
+    if (!complete) {
+      type_id = SemIR::ErrorInst::TypeId;
+    }
+  }
+
+  // Replace `auto` in the binding pattern, the binding, its entity name and,
+  // for a `var`, the `var` pattern and its storage. None of them has been used
+  // yet: the initializer can't name the binding.
+  auto pattern_type_id = GetPatternType(context, type_id);
+  binding_pattern.SetType(pattern_type_id);
+  ReplaceInstBeforeConstantUse(context, leaf_id, binding_pattern);
+  if (entity_name_id.has_value()) {
+    context.entity_names().Get(entity_name_id).type_inst_id =
+        context.types().GetTypeInstId(type_id);
+  }
+  if (auto bind_name = context.bind_name_map().Lookup(leaf_id)) {
+    auto bind_id = bind_name.value().bind_name_id;
+    auto bind = context.insts().Get(bind_id);
+    bind.SetType(type_id);
+    ReplaceInstBeforeConstantUse(context, bind_id, bind);
+  }
+  if (var_pattern_id.has_value()) {
+    auto var_pattern = context.insts().Get(var_pattern_id);
+    var_pattern.SetType(pattern_type_id);
+    ReplaceInstBeforeConstantUse(context, var_pattern_id, var_pattern);
+    for (const auto& var_info :
+         context.full_pattern_stack().PeekUninitializedVars()) {
+      if (var_info.pattern_id == var_pattern_id) {
+        auto storage = context.insts().Get(var_info.storage_id);
+        storage.SetType(type_id);
+        ReplaceInstBeforeConstantUse(context, var_info.storage_id, storage);
+      }
+    }
+  }
+  return true;
 }
 
 }  // namespace Carbon::Check

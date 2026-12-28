@@ -331,9 +331,36 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
     // are rejected here with the real diagnostic; adapters and not-yet-defined
     // classes fall through to the completion below, which resolves the
     // foundation walk (or diagnoses incompleteness) ahead of the
-    // post-completion check.
-    for (auto element_type_id : element_type_ids) {
-      auto unqual_type_id = context.types().GetUnqualifiedType(element_type_id);
+    // post-completion check. A tuple or struct element is expanded into its
+    // element types here, so that each leaf gets the same classification and
+    // no aggregate reaches an adapter's foundation walk before completion.
+    llvm::SmallVector<std::pair<SemIR::TypeId, SemIR::TypeId>> worklist;
+    for (auto element_type_id : llvm::reverse(element_type_ids)) {
+      worklist.push_back({element_type_id, element_type_id});
+    }
+    while (!worklist.empty()) {
+      auto [element_type_id, leaf_type_id] = worklist.pop_back_val();
+      auto unqual_type_id = context.types().GetUnqualifiedType(leaf_type_id);
+      if (auto tuple_type =
+              context.types().TryGetAs<SemIR::TupleType>(unqual_type_id)) {
+        for (auto inner_id : llvm::reverse(
+                 context.inst_blocks().Get(tuple_type->type_elements_id))) {
+          worklist.push_back(
+              {element_type_id,
+               context.types().GetTypeIdForTypeInstId(inner_id)});
+        }
+        continue;
+      }
+      if (auto struct_type =
+              context.types().TryGetAs<SemIR::StructType>(unqual_type_id)) {
+        for (const auto& inner : llvm::reverse(
+                 context.struct_type_fields().Get(struct_type->fields_id))) {
+          worklist.push_back(
+              {element_type_id,
+               context.types().GetTypeIdForTypeInstId(inner.type_inst_id)});
+        }
+        continue;
+      }
       if (auto class_type =
               context.types().TryGetAs<SemIR::ClassType>(unqual_type_id)) {
         const auto& class_info = context.classes().Get(class_type->class_id);
@@ -349,9 +376,10 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
         diagnose_not_trivial(element_type_id);
         return ConstantEvalResult::Error;
       }
-      // A non-class kind never enters the adapter walk, so the full check is
-      // completeness-independent here.
-      if (!IsInSliceChoicePayloadType(context, element_type_id)) {
+      // Tuples and structs were expanded above, so this leaf is a non-class,
+      // non-aggregate kind, which never enters the adapter walk: the full
+      // check is completeness-independent here.
+      if (!IsInSliceChoicePayloadType(context, leaf_type_id)) {
         diagnose_not_trivial(element_type_id);
         return ConstantEvalResult::Error;
       }

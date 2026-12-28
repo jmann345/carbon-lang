@@ -1,4 +1,4 @@
-# C++ interop type mapping for integer and floating-point literals
+# C++ interop type mapping for literals
 
 <!--
 Part of the Carbon Language project, under the Apache License v2.0 with LLVM
@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Carbon to C++ type mapping](#carbon-to-c-type-mapping)
     -   [Integer literals](#integer-literals)
     -   [Floating-point literals](#floating-point-literals)
+    -   [String literals](#string-literals)
 -   [C++ to Carbon type mapping](#c-to-carbon-type-mapping)
     -   [Integer literals](#integer-literals-1)
     -   [Floating-point literals](#floating-point-literals-1)
@@ -80,6 +81,73 @@ Cpp.f(0xDEADBEEF as u32);
 As there are no suffixes in Carbon for the floating-point literals, a Carbon
 floating-point literal will map to C++ `double`. If the value doesn’t fit in
 `double`, the program is ill-formed.
+
+### String literals
+
+> Proposed fork extension for calls to C++ and initialization of imported
+> C++ class types, including function results.
+
+A Carbon string literal has type `str`. First use the ordinary
+[`std::string_view` mapping](README.md#stdstring_view-and-str). For example,
+given overloads taking `std::string_view`, `std::string` and `const char*`,
+the view overload wins. This preserves the byte count and requires no
+allocation.
+
+Only a string literal expression, optionally parenthesized, with **no zero
+byte** has a second interpretation. A name, a call returning `str`, and
+`"text" as str` all keep the view interpretation, even when their value is
+known at compile time. An arbitrary view can end in the middle of a buffer.
+
+For a call with eligible arguments, if the view mapping is unavailable or
+there is no viable candidate, perform
+[C++ overload resolution](README.md#overload-resolution) once more. Use the
+second interpretation for all eligible arguments together, leaving every
+other argument unchanged. Apply the same rule when a literal initializes an
+imported C++ class, including in a `return`. An ambiguity, a deleted or
+inaccessible selection, or an error using the selected conversion is final.
+The call uses the conversions that selected the overload.
+
+In the second interpretation, a literal of `N` bytes is a C++ lvalue of type
+`const char[N + 1]` with static storage duration. Its contents are the
+[Carbon bytes](../lexical_conventions/string_literals.md#encoding) followed
+by one zero byte, even for the empty literal. UTF-8 and arbitrary escaped
+bytes undergo no validation or transcoding. Array decay provides a non-null
+`const char*` that remains valid after the call. The array cannot supply a
+writable `char*`.
+
+With just `const char*` and `std::string` overloads, array decay wins over a
+converting constructor. With only a `std::string` parameter, its non-`explicit`
+constructor initializes the parameter directly. A `const std::string&`
+parameter binds to a temporary owner with the usual
+[temporary lifetime](../ownership.md#the-rules). The reference cannot be
+used after that owner dies. A returned `std::string` belongs to the caller.
+
+```carbon
+import Cpp inline '''c++
+#include <string>
+#include <string_view>
+inline void Save(std::string) {}
+inline void Read(const std::string&) {}
+inline void Parse(const char*) {}
+''';
+
+fn Message() -> Cpp.std.string { return "ready"; }
+
+fn Use(s: str) {
+  Cpp.Save("hello");
+  Cpp.Read("hello");
+  Cpp.Parse("42");
+  Cpp.Save(Cpp.std.string.basic_string(s));
+  Cpp.Save(Cpp.std.string.basic_string("a\0b"));
+}
+```
+
+Explicit construction from a view, including `s as Cpp.std.string`, may use
+an `explicit` constructor. It copies all the bytes, including the zero in the
+three-byte example above. Passing `"a\0b"` directly to `Parse` or `Save` is
+ill-formed because a null-terminated conversion would lose the suffix. These
+rules add no implicit conversion from `str` to an owning string or pointer in
+Carbon's type system.
 
 ## C++ to Carbon type mapping
 

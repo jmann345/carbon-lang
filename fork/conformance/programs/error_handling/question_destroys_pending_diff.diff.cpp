@@ -30,10 +30,19 @@ static auto Find(int id) -> int {
   throw Failure();
 }
 
-static auto Use(const Object& /*a*/, const Object& /*b*/, int k) -> int {
-  return k;
-}
-static auto UseVar(const Object& /*a*/, int k) -> int { return k; }
+// Braced initializer clauses are evaluated left to right. Keep references
+// so the objects are temporaries of the enclosing expression.
+struct UseArgs {
+  const Object& a;
+  const Object& b;
+  int k;
+};
+struct UseVarArgs {
+  const Object& a;
+  int k;
+};
+static auto Use(const UseArgs& args) -> int { return args.k; }
+static auto UseVar(const UseVarArgs& args) -> int { return args.k; }
 
 struct Inner {
   Object object;
@@ -51,11 +60,33 @@ struct Derived : Base {
   int k;
 };
 
-static auto Arguments(int id) -> void { Use(Make(1), Make(2), Find(id)); }
+struct UseClassArgs {
+  const Inner& x;
+  const Object& y;
+  int k;
+};
+static auto UseClass(const UseClassArgs&) -> void {}
+static auto VarMid(const UseArgs&) -> void {}
+static auto Read(const UseVarArgs& args) -> int { return args.k; }
+
+static auto Arguments(int id) -> void { Use({Make(1), Make(2), Find(id)}); }
 static auto NestedCalls(int id) -> void {
-  Use(Make(1), Make(2), UseVar(Make(3), Find(id)));
+  Use({Make(1), Make(2), UseVar({Make(3), Find(id)})});
 }
-static auto Operand(int id) -> void { (void)(Make(1) + Make(2).Get(Find(id))); }
+static auto ClassArg(int id) -> void {
+  UseClass({Inner{Make(1), 5}, Make(2), Find(id)});
+}
+static auto ScalarField(int id, int n) -> void {
+  UseClass({Inner{Make(1), n}, Make(2), Find(id)});
+}
+static auto VarArg(int id) -> void {
+  // Keep the middle object a separate temporary, as for UseVar.
+  VarMid({Make(1), Make(2), Read({Make(3), Find(id)})});
+}
+static auto Operand(int id) -> void {
+  // Explicit member calls evaluate the receiver before the argument.
+  (void)Make(1).operator+(Make(2).Get(Find(id)));
+}
 static auto Variable(int id) -> void {
   [[maybe_unused]] Object a = Make(1);
   [[maybe_unused]] Object b = Make(Find(id));
@@ -70,7 +101,7 @@ static auto Elements(int id) -> void {
   [[maybe_unused]] Object objects[2] = {Make(1), Make(Find(id))};
 }
 static auto Arm(int id) -> void {
-  Use(Make(1), Make(2), id < 9 ? UseVar(Make(3), Find(id)) : 0);
+  Use({Make(1), Make(2), id < 9 ? UseVar({Make(3), Find(id)}) : 0});
 }
 static auto Assigned(int id) -> void {
   Inner inner = {Make(1), 0};
@@ -80,7 +111,7 @@ static auto Result(int id) -> void {
   [[maybe_unused]] Inner result = {Make(1), Find(id)};
 }
 static auto CallInResult(int id) -> void {
-  [[maybe_unused]] Inner result = {Make(1), Use(Make(2), Make(3), Find(id))};
+  [[maybe_unused]] Inner result = {Make(1), Use({Make(2), Make(3), Find(id)})};
 }
 static auto MethodInResult(int id) -> void {
   [[maybe_unused]] Inner result = {Make(1), Make(2).Get(Find(id))};
@@ -121,15 +152,24 @@ static auto Common(int id) -> void {
   TryResult(CallInResult, id);
   std::printf("108\n");
   TryResult(MethodInResult, id);
+  std::printf("109\n");
+  Try(NestedCalls, id);
+  std::printf("110\n");
+  Try(Operand, id);
+  std::printf("112\n");
+  Try(ClassArg, id);
+  // UseArgs already takes its first object by const reference.
+  std::printf("113\n");
+  Try(Arguments, id);
+  std::printf("114\n");
+  Try(VarArg, id);
+  std::printf("115\n");
+  Try([](int input) { ScalarField(input, 5); }, id);
 }
 
 auto main() -> int {
   Common(5);
   Common(2);
-  std::printf("109\n");
-  Try(NestedCalls, 2);
-  std::printf("110\n");
-  Try(Operand, 2);
   std::printf("111\n");
   Try(Assigned, 2);
   return 0;

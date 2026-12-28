@@ -1374,64 +1374,68 @@ static auto GetVptrFieldIndex(llvm::ArrayRef<SemIR::StructTypeField> fields)
   return has_vptr ? SemIR::ElementIndex(0) : SemIR::ElementIndex::None;
 }
 
+auto GetFieldHoldingVptr(Context& context, SemIR::ClassType class_type)
+    -> std::optional<std::pair<SemIR::ElementIndex, SemIR::StructTypeField>> {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+
+  // Get the object representation.
+  auto object_repr_id =
+      class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
+  if (object_repr_id == SemIR::ErrorInst::TypeId) {
+    return std::nullopt;
+  }
+
+  SemIR::StructTypeFieldsId struct_type_fields_id =
+      SemIR::StructTypeFieldsId::None;
+  if (const auto& custom_layout_type =
+          context.types().TryGetAs<SemIR::CustomLayoutType>(object_repr_id)) {
+    struct_type_fields_id = custom_layout_type->fields_id;
+  } else {
+    struct_type_fields_id =
+        context.types().GetAs<SemIR::StructType>(object_repr_id).fields_id;
+  }
+
+  // Check to see if this class introduces the vptr.
+  auto repr_fields = context.struct_type_fields().Get(struct_type_fields_id);
+  auto index = GetVptrFieldIndex(repr_fields);
+  if (!index.has_value()) {
+    // Otherwise, the vptr is in the base class.
+    CARBON_CHECK(class_info.base_id.has_value(),
+                 "Could not find vptr for dynamic class");
+    index =
+        context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id).index;
+  }
+  return {{index, repr_fields[index.index]}};
+}
+
 // Builds a member access expression naming the vptr field of the given class
 // object. This is analogous to what `PerformMemberAccess` for `NameId::Vptr`
 // would return if the vptr could be found by name lookup.
 static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
-  while (class_ref_id.has_value()) {
+  while (true) {
     // The type of `ref_id` must be a class type, possibly qualified, as for a
     // `const` object.
     if (class_type_id == SemIR::ErrorInst::TypeId) {
       return SemIR::ErrorInst::InstId;
     }
-    auto class_type = context.types().GetAs<SemIR::ClassType>(
-        context.types().GetUnqualifiedType(class_type_id));
-    auto& class_info = context.classes().Get(class_type.class_id);
-
-    // Get the object representation.
-    auto object_repr_id =
-        class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
-    if (object_repr_id == SemIR::ErrorInst::TypeId) {
+    auto vptr_or_base = GetFieldHoldingVptr(
+        context, context.types().GetAs<SemIR::ClassType>(
+                     context.types().GetUnqualifiedType(class_type_id)));
+    if (!vptr_or_base) {
       return SemIR::ErrorInst::InstId;
     }
 
-    SemIR::StructTypeFieldsId struct_type_fields_id =
-        SemIR::StructTypeFieldsId::None;
-    if (const auto& custom_layout_type =
-            context.types().TryGetAs<SemIR::CustomLayoutType>(object_repr_id)) {
-      struct_type_fields_id = custom_layout_type->fields_id;
-    } else {
-      struct_type_fields_id =
-          context.types().GetAs<SemIR::StructType>(object_repr_id).fields_id;
+    auto [index, field] = *vptr_or_base;
+    class_type_id = context.types().GetTypeIdForTypeInstId(field.type_inst_id);
+    class_ref_id = AddInst<SemIR::ClassElementAccess>(
+        context, loc_id,
+        {.type_id = class_type_id, .base_id = class_ref_id, .index = index});
+    if (field.name_id == SemIR::NameId::Vptr) {
+      return class_ref_id;
     }
-
-    // Check to see if this class introduces the vptr.
-    auto repr_fields = context.struct_type_fields().Get(struct_type_fields_id);
-    if (auto vptr_field_index = GetVptrFieldIndex(repr_fields);
-        vptr_field_index.has_value()) {
-      return AddInst<SemIR::ClassElementAccess>(
-          context, loc_id,
-          {.type_id = context.types().GetTypeIdForTypeInstId(
-               repr_fields[vptr_field_index.index].type_inst_id),
-           .base_id = class_ref_id,
-           .index = vptr_field_index});
-    }
-
-    // Otherwise, step through to the base class and try again.
-    CARBON_CHECK(class_info.base_id.has_value(),
-                 "Could not find vptr for dynamic class");
-    auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id);
-    class_type_id = context.types().GetTypeIdForTypeInstId(
-        repr_fields[base_decl.index.index].type_inst_id);
-    class_ref_id =
-        AddInst<SemIR::ClassElementAccess>(context, loc_id,
-                                           {.type_id = class_type_id,
-                                            .base_id = class_ref_id,
-                                            .index = base_decl.index});
   }
-  return class_ref_id;
 }
 
 // Converts an initializer for a type `partial T` to an initializer for `T` by

@@ -42,7 +42,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @struct.3df.loc31_3 = internal constant { ptr, i32 } { ptr @"_CBase.Main.$vtable", i32 1 }
-// CHECK:STDOUT: @struct.b5e.loc32_51.8 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr null, i32 2 }, i32 3 }
+// CHECK:STDOUT: @struct.1d6.loc32_3 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 2 }, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CF.Base.Main(ptr %self) #0 !dbg !12 {
@@ -89,8 +89,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT:   %.loc32_51.6.b = getelementptr inbounds nuw i8, ptr %d.var, i64 16, !dbg !41
 // CHECK:STDOUT:   %.loc32_51.9.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
 // CHECK:STDOUT:   %.loc32_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.9.base, i64 0, !dbg !41
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @struct.b5e.loc32_51.8, i64 24, i1 false), !dbg !41
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.10.vptr, align 8, !dbg !41
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @struct.1d6.loc32_3, i64 24, i1 false), !dbg !40
 // CHECK:STDOUT:   %Use.call.loc33_16 = call i32 @_CUse.Main(ptr %b.var), !dbg !46
 // CHECK:STDOUT:   %.loc33_24.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !48
 // CHECK:STDOUT:   %Use.call.loc33_26 = call i32 @_CUse.Main(ptr %.loc33_24.2.base), !dbg !49
@@ -106,6 +105,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @"_CBase.Main.$vtable", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CDerived.Main.$vtable", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:

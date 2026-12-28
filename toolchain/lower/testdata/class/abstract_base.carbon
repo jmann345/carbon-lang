@@ -49,7 +49,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CShape.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_C$abstract_function" to i64), i64 ptrtoint (ptr @"_CShape.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CRect.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CArea:thunk:Shape.Main:Rect.Main" to i64), i64 ptrtoint (ptr @"_CRect.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @Rect.val.loc40_51.8 = internal constant { { ptr, { i32 } }, i32 } { { ptr, { i32 } } { ptr null, { i32 } { i32 1 } }, i32 6 }
+// CHECK:STDOUT: @Rect.val.054.loc40_3.1 = internal constant { { ptr, { i32 } }, i32 } { { ptr, { i32 } } { ptr @"_CRect.Main.$vtable", { i32 } { i32 1 } }, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Noisy.Main:DestroyImpl.Core"(ptr %self) #0 !dbg !14 {
@@ -101,8 +101,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc40_51.6.w = getelementptr inbounds nuw i8, ptr %r.var, i64 16, !dbg !49
 // CHECK:STDOUT:   %.loc40_51.9.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !49
 // CHECK:STDOUT:   %.loc40_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc40_51.9.base, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %r.var, ptr align 8 @Rect.val.loc40_51.8, i64 24, i1 false), !dbg !49
-// CHECK:STDOUT:   store ptr @"_CRect.Main.$vtable", ptr %.loc40_51.10.vptr, align 8, !dbg !49
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %r.var, ptr align 8 @Rect.val.054.loc40_3.1, i64 24, i1 false), !dbg !48
 // CHECK:STDOUT:   %.loc41_15.2.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !54
 // CHECK:STDOUT:   %Area.call = call i32 @_CArea.Main(ptr %.loc41_15.2.base), !dbg !55
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.01978a0f5b14bb94(ptr %r.var), !dbg !48
@@ -174,6 +173,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CRect.Main.$vtable", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.91206678e8a8c33f, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

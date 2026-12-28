@@ -824,8 +824,8 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Base.val.872: %Base = struct_value (%uninit) [concrete]
 // CHECK:STDOUT:   %Derived.val.a07: %Derived = struct_value (%Base.val.872) [concrete]
 // CHECK:STDOUT:   %Derived.vtable_ptr: ref %ptr.454 = vtable_ptr @Derived.vtable [concrete]
-// CHECK:STDOUT:   %Base.val.135: %Base = struct_value (%Derived.vtable_ptr) [concrete]
-// CHECK:STDOUT:   %Derived.val.83e: %Derived = struct_value (%Base.val.135) [concrete]
+// CHECK:STDOUT:   %Base.val.4dc: %Base = struct_value (%Derived.vtable_ptr) [concrete]
+// CHECK:STDOUT:   %Derived.val.6e1: %Derived = struct_value (%Base.val.4dc) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -909,8 +909,8 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %.loc15_38.6: ref %Base = class_element_access %d.var, element0
 // CHECK:STDOUT:   %.loc15_38.7: ref %ptr.454 = class_element_access %.loc15_38.6, element0
 // CHECK:STDOUT:   %.loc15_38.8: init %ptr.454 to %.loc15_38.7 = in_place_init %Derived.vtable_ptr [concrete = constants.%Derived.vtable_ptr]
-// CHECK:STDOUT:   %.loc15_38.9: init %Derived = update_init %.loc15_38.5, %.loc15_38.8 [concrete = constants.%Derived.val.83e]
-// CHECK:STDOUT:   %.loc15_3: init %Derived = converted %.loc15_38.1, %.loc15_38.9 [concrete = constants.%Derived.val.83e]
+// CHECK:STDOUT:   %.loc15_38.9: init %Derived = update_init %.loc15_38.5, %.loc15_38.8 [concrete = constants.%Derived.val.6e1]
+// CHECK:STDOUT:   %.loc15_3: init %Derived = converted %.loc15_38.1, %.loc15_38.9 [concrete = constants.%Derived.val.6e1]
 // CHECK:STDOUT:   assign %d.var, %.loc15_3
 // CHECK:STDOUT:   %Derived.ref: type = name_ref Derived, file.%Derived.decl [concrete = constants.%Derived]
 // CHECK:STDOUT:   %d: ref %Derived = wrapper_binding d, %d.var

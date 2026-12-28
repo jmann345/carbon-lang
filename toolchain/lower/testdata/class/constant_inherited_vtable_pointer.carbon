@@ -61,9 +61,9 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @Derived.val.fbc = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
-// CHECK:STDOUT: @_Cderived.Main = constant ptr @Derived.val.fbc.derived
-// CHECK:STDOUT: @Derived.val.fbc.derived = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
+// CHECK:STDOUT: @Derived.val.a7a = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
+// CHECK:STDOUT: @_Cderived.Main = constant ptr @Derived.val.a7a.derived
+// CHECK:STDOUT: @Derived.val.a7a.derived = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
 // CHECK:STDOUT: @global_init.loc20_37.1.temp = internal global { { ptr, i32 }, i32 } zeroinitializer, align 8
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
@@ -116,7 +116,7 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !84 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @global_init.loc20_37.1.temp, ptr align 8 @Derived.val.fbc.derived, i64 24, i1 false), !dbg !85
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 @global_init.loc20_37.1.temp, ptr align 8 @Derived.val.a7a.derived, i64 24, i1 false), !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !86
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -181,10 +181,10 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = external unnamed_addr constant [1 x i32]
-// CHECK:STDOUT: @Derived.val.279 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 5 }, i32 6 }
-// CHECK:STDOUT: @Derived.val.cd5.derived.ref = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
-// CHECK:STDOUT: @Derived.val.afb.loc9_3 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 3 }, i32 4 }
-// CHECK:STDOUT: @Derived.val.279.loc15_43.1 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 5 }, i32 6 }
+// CHECK:STDOUT: @Derived.val.6bf = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 5 }, i32 6 }
+// CHECK:STDOUT: @Derived.val.4a1.derived.ref = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 1 }, i32 2 }
+// CHECK:STDOUT: @Derived.val.253.loc9_3 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 3 }, i32 4 }
+// CHECK:STDOUT: @Derived.val.6bf.loc15_43.1 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr @"_CDerived.Main.$vtable", i32 5 }, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCallF.Main(ptr %b) #0 !dbg !91 {
@@ -200,9 +200,9 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUseConstant.Main() #0 !dbg !99 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr @Derived.val.cd5.derived.ref, align 8, !dbg !102
+// CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr @Derived.val.4a1.derived.ref, align 8, !dbg !102
 // CHECK:STDOUT:   %Base.F.call = call ptr @llvm.load.relative.i32(ptr %Base.F.call.vtable, i32 0), !dbg !102
-// CHECK:STDOUT:   %Base.F.call1 = call i32 %Base.F.call(ptr @Derived.val.cd5.derived.ref), !dbg !102
+// CHECK:STDOUT:   %Base.F.call1 = call i32 %Base.F.call(ptr @Derived.val.4a1.derived.ref), !dbg !102
 // CHECK:STDOUT:   ret i32 %Base.F.call1, !dbg !103
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -221,7 +221,7 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT:   %.loc9_45.6.d = getelementptr inbounds nuw i8, ptr %v.var, i64 16, !dbg !108
 // CHECK:STDOUT:   %.loc9_45.9.base = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !108
 // CHECK:STDOUT:   %.loc9_45.10.vptr = getelementptr inbounds nuw i8, ptr %.loc9_45.9.base, i64 0, !dbg !108
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %v.var, ptr align 8 @Derived.val.afb.loc9_3, i64 24, i1 false), !dbg !107
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %v.var, ptr align 8 @Derived.val.253.loc9_3, i64 24, i1 false), !dbg !107
 // CHECK:STDOUT:   %.loc10_10.1.base = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !111
 // CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr %.loc10_10.1.base, align 8, !dbg !111
 // CHECK:STDOUT:   %Base.F.call = call ptr @llvm.load.relative.i32(ptr %Base.F.call.vtable, i32 0), !dbg !111
@@ -240,7 +240,7 @@ fn PassAsBase() -> i32 {
 // CHECK:STDOUT:   %.loc15_41.7.d = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 16, !dbg !116
 // CHECK:STDOUT:   %.loc15_41.10.base = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 0, !dbg !116
 // CHECK:STDOUT:   %.loc15_41.11.vptr = getelementptr inbounds nuw i8, ptr %.loc15_41.10.base, i64 0, !dbg !116
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc15_41.2.temp, ptr align 8 @Derived.val.279.loc15_43.1, i64 24, i1 false), !dbg !116
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc15_41.2.temp, ptr align 8 @Derived.val.6bf.loc15_43.1, i64 24, i1 false), !dbg !116
 // CHECK:STDOUT:   %.loc15_43.3.base = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 0, !dbg !116
 // CHECK:STDOUT:   %CallF.call = call i32 @_CCallF.Main(ptr %.loc15_43.3.base), !dbg !118
 // CHECK:STDOUT:   ret i32 %CallF.call, !dbg !119

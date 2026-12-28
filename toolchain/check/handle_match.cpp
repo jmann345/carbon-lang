@@ -227,8 +227,8 @@ auto HandleParseNode(Context& context, Parse::MatchStatementStartId node_id)
   match.has_scrutinee_copy =
       SemIR::GetExprCategory(context.sem_ir(), scrutinee_id) ==
           SemIR::ExprCategory::Value &&
-      context.types().GetValueRepr(type_id).IsCopyOfObjectRepr(
-          context.sem_ir(), type_id);
+      context.types().GetValueRepr(type_id).IsCopyOfObjectRepr(context.sem_ir(),
+                                                               type_id);
   return true;
 }
 

@@ -1014,7 +1014,8 @@ auto BuildMatchCaseUsefulnessKey(
               context.types().GetUnqualifiedType(position.scrutinee_type_id)) ||
           !context.insts().Is<SemIR::BoolLiteral>(result_id) ||
           region.block_ids.size() != 1 ||
-          (!block.empty() && (block.size() != 1 || block.front() != result_id))) {
+          (!block.empty() &&
+           (block.size() != 1 || block.front() != result_id))) {
         may_invalidate_coverage = true;
       }
       auto pattern_const_id = context.constant_values().Get(result_id);

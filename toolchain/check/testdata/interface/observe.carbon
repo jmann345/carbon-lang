@@ -64,7 +64,7 @@ fn F[T: Transitive](t: T) {
   (a as T.C).InR();
 }
 
-// --- fail_todo_impls.carbon
+// --- impls.carbon
 library "[[@TEST_NAME]]";
 
 interface A {}
@@ -75,19 +75,6 @@ fn RequiresA[T: A](unused x: T) {}
 fn F[T: C](x: T) {
   observe T impls B;
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_impls.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │ fn RequiresA[T: A](unused x: T) {}
-  // CHECK:STDERR:        ·    ────┬────
-  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   RequiresA(x);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `C` into type implementing
-  // CHECK:STDERR:        ·      ┃        `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   RequiresA(x);
 }
 
@@ -582,6 +569,217 @@ fn F[W: A, X: I(W)](x: X) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x.TakesT(v);
+}
+
+
+// --- observe_requirement_chain.carbon
+library "[[@TEST_NAME]]";
+
+// The example in docs/design/generics/details.md, "Observing interface
+// requirements".
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+
+fn RequiresA[T: A](unused x: T) {}
+fn RequiresC[T: C](unused x: T) {}
+fn RequiresD[T: D](x: T) {
+  RequiresC(x);
+  observe T impls C;
+  observe T impls B;
+  RequiresA(x);
+}
+
+// --- todo_fail_observe_not_a_direct_requirement.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+
+fn RequiresA[T: A](unused x: T) {}
+// CHECK:STDERR:        ╭─┤ todo_fail_observe_not_a_direct_requirement.carbon:[[@LINE+6]]:12
+// CHECK:STDERR: ->     │ fn F[T: D](x: T) {
+// CHECK:STDERR:        ·            ━━┳━
+// CHECK:STDERR:        ·              ┗━━┫ warning: binding `x` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F[T: D](x: T) {
+  // TODO: `B` is a requirement of a requirement of `D`, so `C` has to be
+  // observed first. This should be an error once lookup uses `==` and the
+  // `observe` declarations of interfaces, which can justify an `observe` that
+  // lookup can't confirm now. For now an `observe` lookup can't confirm adds
+  // nothing.
+  observe T impls B;
+}
+
+// --- fail_observe_does_not_leak.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+
+fn RequiresA[T: A](unused x: T) {}
+fn F[T: C](unused x: T) {
+  observe T impls B;
+}
+fn G[T: C](x: T) {
+  // The `observe` in `F` doesn't apply here.
+  // CHECK:STDERR:        ╭─┤ fail_observe_does_not_leak.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn RequiresA[T: A](unused x: T) {}
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   RequiresA(x);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `C` into type implementing
+  // CHECK:STDERR:        ·      ┃        `A`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  RequiresA(x);
+}
+
+
+// --- observe_impls_through_equivalence.carbon
+library "[[@TEST_NAME]]";
+
+// From docs/design/generics/details.md, "Observe declarations": the type
+// that implements the interface can be anywhere in the chain.
+interface AddWith2 {}
+class I {}
+impl I as AddWith2 {}
+interface A { let T: type; }
+fn F[X: A where .T == I, Y: A where .T == I]() {
+  observe X.T == I == Y.T impls AddWith2;
+}
+interface B {
+  let X: A where .T == I;
+  let Y: A where .T == I;
+  observe X.T == I == Y.T impls AddWith2;
+}
+
+// --- observe_equal_to_type_implementing.carbon
+library "[[@TEST_NAME]]";
+
+// From docs/design/generics/details.md, "Observing equal to a type
+// implementing an interface".
+interface I2 { fn F(); }
+fn H[T: I2, U: type where .Self == T]() {
+  observe U == T impls I2;
+  observe T == U impls I2;
+}
+
+// --- observe_in_interface.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D {
+  require impls C;
+  observe Self impls C;
+}
+
+
+// --- observe_after_equivalence.carbon
+library "[[@TEST_NAME]]";
+
+// An `observe` that an earlier `==` observe justifies isn't an error, though
+// lookup doesn't use `==` yet.
+interface A {}
+interface B { require impls A; }
+fn H[T: B, U: type where .Self == T]() {
+  observe U == T impls B;
+  observe U impls A;
+}
+
+interface P {}
+interface Q { require impls P; }
+interface X { let A: type; let B: Q where .Self == A; }
+fn G[T: X]() {
+  observe T.A == T.B impls Q;
+  observe T.A impls P;
+}
+
+// --- fail_observe_does_not_leak_through_final_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+interface E {}
+final impl forall [U: B] U as E {}
+fn RequiresE[T: E](unused x: T) {}
+
+class Box(T: D) {
+  fn Run(x: T) {
+    observe T impls C;
+    observe T impls B;
+    RequiresE(x);
+  }
+  fn Run2(x: T) {
+    // The `observe` declarations in `Run` don't apply here.
+    // CHECK:STDERR:        ╭─┤ fail_observe_does_not_leak_through_final_impl.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │ fn RequiresE[T: E](unused x: T) {}
+    // CHECK:STDERR:        ·    ────┬────
+    // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+    // CHECK:STDERR:        ·           │ [DeductionGenericHere]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     RequiresE(x);
+    // CHECK:STDERR:        ·     ┳━━━━━━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `T` that implements `D` into type
+    // CHECK:STDERR:        ·        ┃        implementing `E`
+    // CHECK:STDERR:        ·        ┃        [ConversionFailureFacetToFacet]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    RequiresE(x);
+  }
+}
+
+fn Outer[T: D](x: T) {
+  fn Inner(y: T) {
+    observe T impls C;
+    observe T impls B;
+    RequiresE(y);
+  }
+  // The `observe` declarations in `Inner` don't apply here.
+  // CHECK:STDERR:        ╭─┤ fail_observe_does_not_leak_through_final_impl.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn RequiresE[T: E](unused x: T) {}
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   RequiresE(x);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `D` into type implementing
+  // CHECK:STDERR:        ·      ┃        `E`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  RequiresE(x);
+}
+
+// --- observe_with_non_final_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+interface E {}
+impl forall [U: B] U as E {}
+fn RequiresE[T: E](unused x: T) {}
+
+fn F[T: D](x: T) {
+  observe T impls C;
+  observe T impls B;
+  RequiresE(x);
 }
 
 // CHECK:STDOUT: --- transitive.carbon = $transitive

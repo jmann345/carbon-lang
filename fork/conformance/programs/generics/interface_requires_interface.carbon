@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL a generic with `T: Derived` cannot use what `Derived` requires with `require impls Base`
 // EXPECT-EXIT: 44
 //
 // A `T` that implements an interface also implements the interfaces that it

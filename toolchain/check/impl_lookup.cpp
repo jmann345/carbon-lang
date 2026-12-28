@@ -572,6 +572,128 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
+// Returns whether a confirmed `observe` declaration is in scope, so that
+// lookup can use it.
+static auto HasConfirmedObserveInScope(Context& context) -> bool {
+  return llvm::any_of(
+      context.observe_stack().PeekAllValues(),
+      [&](SemIR::ObserveId observe_id) {
+        return context.confirmed_observes().Contains(observe_id);
+      });
+}
+
+// Returns the `self impls interface` pairs that the confirmed `observe ...
+// impls` declarations in scope state. Each adds an interface, and its direct
+// requirements, to what lookup knows
+// (docs/design/generics/details.md, "Observing interface requirements").
+static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
+    -> llvm::SmallVector<FacetWitnessSource> {
+  llvm::SmallVector<FacetWitnessSource> observed;
+  for (auto observe_id : context.observe_stack().PeekAllValues()) {
+    // Only the ones confirmed where they were declared are used.
+    if (!context.confirmed_observes().Contains(observe_id)) {
+      continue;
+    }
+    const auto& observe = context.observes().Get(observe_id);
+    auto op_ids = context.inst_blocks().Get(observe.operations_id);
+    for (auto op_id : op_ids) {
+      auto impls = context.insts().TryGetAs<SemIR::ObserveImpls>(op_id);
+      if (!impls) {
+        continue;
+      }
+      auto facet_type_id = context.types().TryGetTypeIdForTypeInstId(
+          context.constant_values().GetConstantInstId(impls->rhs_id));
+      if (!facet_type_id.has_value() ||
+          !context.types().Is<SemIR::FacetType>(facet_type_id)) {
+        continue;
+      }
+      auto identified_id = TryToIdentifyFacetType(
+          context, loc_id, context.constant_values().Get(impls->lhs_id),
+          facet_type_id, /*allow_partially_identified=*/false);
+      if (!identified_id.has_value()) {
+        continue;
+      }
+      const auto& identified =
+          context.identified_facet_types().Get(identified_id);
+      for (auto req : identified.required_impls()) {
+        observed.push_back(
+            {.witnessed_self = GetCanonicalQuerySelfForLookupImplWitness(
+                 context,
+                 req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id)),
+             .witnessed_interface =
+                 req.interface.EvaluateIdentifiedWitnesses(context, loc_id),
+             .final_witness_id = SemIR::InstId::None});
+      }
+    }
+  }
+  return observed;
+}
+
+// Returns whether `self impls interface` is a direct requirement, through a
+// `require impls` declaration, of what a witness source witnesses. A type that
+// implements an interface also implements what the interface requires. Only
+// direct requirements count; `observe` adds the next step
+// (docs/design/generics/details.md, "Observing interface requirements").
+static auto IsDirectRequirementOfWitnessSource(
+    Context& context, SemIR::LocId loc_id,
+    llvm::ArrayRef<FacetWitnessSource> witness_sources, SemIR::ConstantId self,
+    SemIR::SpecificInterface interface) -> bool {
+  for (const auto& source : witness_sources) {
+    const auto& source_interface =
+        context.interfaces().Get(source.witnessed_interface.interface_id);
+    if (!source_interface.is_complete() ||
+        !source_interface.require_impls_block_id.has_value()) {
+      continue;
+    }
+    auto require_impls_ids = context.require_impls_blocks().Get(
+        source_interface.require_impls_block_id);
+    if (require_impls_ids.empty()) {
+      continue;
+    }
+    auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+        context, loc_id, source_interface.generic_id,
+        source_interface.generic_with_self_id,
+        source.witnessed_interface.specific_id, source.witnessed_self);
+    if (context.specifics().HasError(interface_with_self_specific_id)) {
+      continue;
+    }
+    for (auto require_impls_id : require_impls_ids) {
+      const auto& require = context.require_impls().Get(require_impls_id);
+      auto require_specific_id = CopySpecificToGeneric(
+          context, SemIR::LocId(require.decl_id),
+          interface_with_self_specific_id, require.generic_id);
+      auto require_self = GetConstantValueInSpecific(
+          context.sem_ir(), require_specific_id, require.self_id);
+      auto require_facet_type = GetConstantValueInSpecific(
+          context.sem_ir(), require_specific_id, require.facet_type_inst_id);
+      if (require_self == SemIR::ErrorInst::ConstantId ||
+          require_facet_type == SemIR::ErrorInst::ConstantId) {
+        continue;
+      }
+      auto identified_id = TryToIdentifyFacetType(
+          context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
+          context.types().GetTypeIdForTypeConstantId(require_facet_type),
+          /*allow_partially_identified=*/false);
+      if (!identified_id.has_value()) {
+        continue;
+      }
+      const auto& identified =
+          context.identified_facet_types().Get(identified_id);
+      for (auto req : identified.required_impls()) {
+        // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
+        IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
+        if (req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id) ==
+                self &&
+            req.interface.EvaluateIdentifiedWitnesses(context, loc_id) ==
+                interface) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 // Collect witnesses from facets in the query. The facets' types in the query
 // self are allowed to be partially identified to support the use of `Self`
 // inside a named constraint, which can appear anywhere in the query self, e.g.
@@ -1256,7 +1378,25 @@ static auto FindNonFinalWitness(
   // from C++ here. Those are found in eval of the `LookupImplWitness`
   // instruction.
 
-  return false;
+  // Last, look at what is observed, and at what the witness sources'
+  // interfaces and the observed ones require directly.
+  if (context.observe_stack().PeekAllValues().empty()) {
+    return IsDirectRequirementOfWitnessSource(context, loc_id, witness_sources,
+                                              req_self_const_id,
+                                              req_specific_interface);
+  }
+  llvm::SmallVector<FacetWitnessSource> sources(witness_sources);
+  auto canonical_self =
+      GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
+  for (const auto& observed : CollectObservedImpls(context, loc_id)) {
+    if (observed.witnessed_self == canonical_self &&
+        observed.witnessed_interface == req_specific_interface) {
+      return true;
+    }
+    sources.push_back(observed);
+  }
+  return IsDirectRequirementOfWitnessSource(
+      context, loc_id, sources, req_self_const_id, req_specific_interface);
 }
 
 // Follow one extending adaptation. An intermediate class may have its own
@@ -1934,8 +2074,12 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
          .witness_id = SemIR::ConstantId::None});
   }
 
+  // A symbolic result can depend on the confirmed `observe` declarations in
+  // scope, so it isn't cached while there are any: the cache would reuse it
+  // outside their scope.
   if (mode != EvalImplLookupMode::RecheckPoisonedLookup &&
-      lookup_result.witness_id.has_value()) {
+      lookup_result.witness_id.has_value() &&
+      (query_is_concrete || !HasConfirmedObserveInScope(context))) {
     context.impl_lookup_cache().Insert(impl_lookup_cache_key,
                                        lookup_result.witness_id);
   }

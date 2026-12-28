@@ -40,3 +40,36 @@ class Box(T: type) {
 impl forall [T: type] Box(T) as Scale { alias By = Box(T).Times; }
 
 fn Use(b: Box(i64)) -> i64 { return b.(Scale.By)(3); }
+
+// --- impl_in_class.carbon
+library "[[@TEST_NAME]]";
+
+// The same for an `impl` declared inside the generic class.
+interface GetLong { fn Get(self) -> i64; }
+
+class Box(T: type) {
+  var n: i32;
+  fn Get32(self) -> i32 { return self.n; }
+  impl as GetLong { alias Get = Get32; }
+}
+
+fn Use(b: Box(bool)) -> i64 { return b.(GetLong.Get)(); }
+
+// --- base_method.carbon
+library "[[@TEST_NAME]]";
+
+// The same for a method of a base class, where the thunk converts `self`.
+interface GetLong { fn Get(self) -> i64; }
+
+base class Box(T: type) {
+  var n: i32;
+  fn Get32(self) -> i32 { return self.n; }
+}
+
+class Derived(T: type) {
+  extend base: Box(T);
+}
+
+impl forall [T: type] Derived(T) as GetLong { alias Get = Box(T).Get32; }
+
+fn Use(d: Derived(bool)) -> i64 { return d.(GetLong.Get)(); }

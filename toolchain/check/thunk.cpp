@@ -383,7 +383,9 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 // given type. If `scope_specific_id` is not `None`, it is the specific of the
 // callee's enclosing scope to call the callee in. Otherwise, if
 // `callee_specific_id` is not `None`, the callee is called with that specific
-// instead of deducing one from the arguments.
+// instead of deducing one from the arguments. An alias's value, as in
+// `alias Get = Box(T).Get32;` in a generic `impl`, already names the callee in
+// its specific, and is named as is.
 static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
                            SemIR::InstId callee_id,
                            llvm::ArrayRef<SemIR::InstId> param_pattern_ids,

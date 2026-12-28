@@ -9,12 +9,15 @@
 //   8
 //   21
 //   101
+//   6
+//   13
 //
 // A function of an `impl` can be an alias of a method whose return or
 // parameter types differ from the interface's but convert to them
 // (docs/design/generics/details.md, "Implementing interfaces"): in a generic
 // `impl` of a generic class, with two specifics and through a generic caller,
-// for a parameter type, and in a non-generic `impl`.
+// for a parameter type, in a non-generic `impl`, in an `impl` inside the
+// generic class, and for a base class's method aliased for a derived class.
 
 import Core library "io";
 
@@ -38,6 +41,23 @@ class Plain {
 
 impl Plain as GetLong { alias Get = Plain.Get32; }
 
+class InClass(T: type) {
+  var n: i32;
+  fn Get32(self) -> i32 { return self.n; }
+  impl as GetLong { alias Get = Get32; }
+}
+
+base class Base(T: type) {
+  var n: i32;
+  fn Get32(self) -> i32 { return self.n; }
+}
+
+class Derived(T: type) {
+  extend base: Base(T);
+}
+
+impl forall [T: type] Derived(T) as GetLong { alias Get = Base(T).Get32; }
+
 fn Use[U: GetLong](u: U) -> i64 { return u.Get(); }
 
 fn Run() -> i32 {
@@ -48,5 +68,9 @@ fn Run() -> i32 {
   Core.Print(a.(Scale.By)(3) as i32);
   let p: Plain = {.n = 1};
   Core.Print(Use(p) as i32);
+  let c: InClass(bool) = {.n = 6};
+  Core.Print(Use(c) as i32);
+  let d: Derived(i64) = {.base = {.n = 13}};
+  Core.Print(Use(d) as i32);
   return 0;
 }

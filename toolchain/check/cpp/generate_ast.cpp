@@ -1472,7 +1472,8 @@ auto InitializeCppDomain(
   // to avoid assertion failures if it later encounters module declarations.
   // TODO: See if we can fix this by injecting code into the main file rather
   // than entering nested buffers.
-  auto empty_buffer = llvm::MemoryBuffer::getMemBuffer(";");
+  // The synthetic main file must satisfy -Wnewline-eof.
+  auto empty_buffer = llvm::MemoryBuffer::getMemBuffer(";\n");
   invocation->getPreprocessorOpts().addRemappedFile(file_name,
                                                     empty_buffer.release());
 
@@ -1668,6 +1669,9 @@ auto DisconnectCppAst(Context& context) -> void {
   // location adjustment is safe.
   LeaveModule(*context.cpp_context(),
               GetCppLocation(context, end_loc_id).getLocWithOffset(-1));
+  // Leaving the module can issue diagnostics while parsing its last token.
+  // Deliver them before removing this file's diagnostic listener.
+  context.emitter().Flush();
 
   // Hide the per-file lookup-only `::Carbon` namespace from the further lookup
   // results and remove it from the translation unit's name lookup table if it's

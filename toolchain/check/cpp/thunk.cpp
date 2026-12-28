@@ -4,6 +4,8 @@
 
 #include "toolchain/check/cpp/thunk.h"
 
+#include <string>
+
 #include "clang/AST/ASTConsumer.h"
 #include "clang/AST/Attr.h"
 #include "clang/AST/DeclCXX.h"
@@ -15,6 +17,9 @@
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
@@ -753,13 +758,19 @@ static auto BuildCalleeArgs(clang::Sema& sema,
 // using the selected function's indirect, caller-destroyed parameter ABI.
 static auto BuildPreparedCall(clang::FunctionDecl*& bridge, clang::Sema& sema,
                               clang::FunctionDecl* thunk,
-                              const CppCalleeFunctionInfo& callee_info)
-    -> clang::ExprResult {
+                              const CppCalleeFunctionInfo& callee_info,
+                              bool fence_required) -> clang::ExprResult {
   auto loc = callee_info.clang_loc;
   auto* callee = callee_info.decl;
   auto& ast = sema.getASTContext();
   auto* tu = ast.getTranslationUnitDecl();
   auto type = thunk->getType();
+  if (fence_required) {
+    // The wrapper is noexcept, but the helper must unwind to its handler.
+    auto params = type->castAs<clang::FunctionProtoType>()->getParamTypes();
+    type = ast.getFunctionType(thunk->getReturnType(), params,
+                               clang::FunctionProtoType::ExtProtoInfo());
+  }
   // Clang uses language linkage to decide whether an int result is noundef.
   // Match it on the bridge declaration and hence on the thunk's call.
   clang::DeclContext* scope = tu;
@@ -981,34 +992,184 @@ static auto WrapInBoundaryDiagnostic(CppContext& cpp_context, clang::Sema& sema,
   return sema.ActOnCXXTryBlock(clang_loc, try_block, {catch_stmt.get()});
 }
 
+// Build the cleanup callback for a prepared T: if (*slot) (*slot)->~T().
+// The implicit cleanup attribute passes the address of the local T*.
+static auto BuildPreparedCleanupBody(clang::Sema& sema,
+                                     clang::FunctionDecl* cleanup,
+                                     clang::QualType pointer_type)
+    -> clang::StmtResult {
+  auto& ast = sema.getASTContext();
+  auto loc = cleanup->getLocation();
+  auto read = [&] {
+    return BuildThunkParamRef(sema, cleanup, 0,
+                              SemIR::ClangDeclSignature::PassingMode::ByValue,
+                              pointer_type);
+  };
+  auto cond = sema.PerformContextuallyConvertToBool(read());
+  auto object = sema.PerformMemberExprBaseConversion(read(), /*IsArrow=*/true);
+  if (!cond.isUsable() || !object.isUsable()) {
+    return clang::StmtError();
+  }
+  // Eligibility requires a complete class with a public noexcept destructor.
+  auto* record = pointer_type->getPointeeType()->getAsCXXRecordDecl();
+  auto* dtor = record->getDefinition()->getDestructor();
+  auto* member = sema.BuildMemberExpr(
+      object.get(), /*IsArrow=*/true, loc, clang::NestedNameSpecifierLoc(),
+      clang::SourceLocation(), dtor,
+      clang::DeclAccessPair::make(dtor, dtor->getAccess()),
+      /*HadMultipleCandidates=*/false,
+      clang::DeclarationNameInfo(dtor->getDeclName(), loc), ast.BoundMemberTy,
+      clang::VK_PRValue, clang::OK_Ordinary);
+  auto call = sema.BuildCallExpr(nullptr, member, loc, {}, loc);
+  if (!call.isUsable()) {
+    return clang::StmtError();
+  }
+  auto* check =
+      clang::IfStmt::Create(ast, loc, clang::IfStatementKind::Ordinary, nullptr,
+                            nullptr, cond.get(), loc, loc, call.get());
+  return clang::CompoundStmt::Create(ast, {check}, clang::FPOptionsOverride(),
+                                     loc, loc);
+}
+
+static auto BuildPreparedCleanup(clang::Sema& sema, clang::FunctionDecl* thunk,
+                                 const CppCalleeFunctionInfo& info,
+                                 unsigned index) -> clang::FunctionDecl* {
+  auto& ast = sema.getASTContext();
+  auto loc = info.clang_loc;
+  auto* tu = ast.getTranslationUnitDecl();
+  // The guard is nullable even though the wrapper's parameter is _Nonnull.
+  auto pointer_type =
+      ast.getPointerType(info.function_type->getParamType(index));
+  auto callback_param = ast.getPointerType(pointer_type);
+  auto type = ast.getFunctionType(
+      ast.VoidTy, {callback_param},
+      clang::FunctionProtoType::ExtProtoInfo().withExceptionSpec(
+          clang::EST_BasicNoexcept));
+  auto* cleanup = clang::FunctionDecl::Create(
+      ast, tu, loc, loc,
+      clang::DeclarationName(&ast.Idents.get("__carbon_prepared_cleanup")),
+      type, ast.getTrivialTypeSourceInfo(type, loc), clang::SC_Static);
+  cleanup->setImplicit();
+  // A cleanup takes the address of just one nullable guard.
+  cleanup->setParams({clang::ParmVarDecl::Create(
+      ast, cleanup, loc, loc, info.GetCalleeParamIdentifier(index),
+      callback_param, nullptr, clang::SC_None, nullptr)});
+  auto label = thunk->getAttr<clang::AsmLabelAttr>()->getLabel().str();
+  label += ".drop";
+  if (index != 0) {
+    label += std::to_string(index);
+  }
+  cleanup->addAttr(clang::AsmLabelAttr::CreateImplicit(ast, label, loc));
+  cleanup->addAttr(clang::AlwaysInlineAttr::CreateImplicit(ast));
+  tu->addHiddenDecl(cleanup);
+  clang::Sema::ContextRAII scope(sema, cleanup);
+  sema.ActOnStartOfFunctionDef(nullptr, cleanup);
+  auto body = BuildPreparedCleanupBody(sema, cleanup, pointer_type);
+  sema.ActOnFinishFunctionBody(cleanup, body.get());
+  if (!body.isUsable() || cleanup->isInvalidDecl()) {
+    return nullptr;
+  }
+  sema.MarkFunctionReferenced(loc, cleanup);
+  sema.getASTConsumer().HandleTopLevelDecl(clang::DeclGroupRef(cleanup));
+  return cleanup;
+}
+
+struct PreparedGuard {
+  unsigned index;
+  clang::FunctionDecl* cleanup;
+};
+
+// Scope the guards inside the try block so Clang destroys the parameters
+// before entering the terminating handler. On success disarm every guard
+// and leave the caller's ordinary cleanups responsible for destruction.
+static auto BuildGuardedReturn(clang::Sema& sema, clang::FunctionDecl* thunk,
+                               llvm::ArrayRef<PreparedGuard> cleanups,
+                               clang::Expr* call) -> clang::StmtResult {
+  auto& ast = sema.getASTContext();
+  auto loc = thunk->getLocation();
+  llvm::SmallVector<clang::Stmt*> stmts;
+  llvm::SmallVector<clang::VarDecl*, 2> guards;
+  auto local = [&](llvm::StringRef name, clang::QualType type,
+                   clang::Expr* init, clang::FunctionDecl* cleanup) {
+    auto* var = clang::VarDecl::Create(
+        ast, thunk, loc, loc, &ast.Idents.get(name), type,
+        ast.getTrivialTypeSourceInfo(type, loc), clang::SC_None);
+    var->setImplicit();
+    if (cleanup) {
+      var->addAttr(clang::CleanupAttr::CreateImplicit(ast, cleanup,
+                                                      clang::SourceRange(loc)));
+    }
+    sema.AddInitializerToDecl(var, init, /*DirectInit=*/false);
+    stmts.push_back(new (ast)
+                        clang::DeclStmt(clang::DeclGroupRef(var), loc, loc));
+    return var;
+  };
+  // Arm in Carbon argument order. Clang unwinds the guards in reverse.
+  for (auto [index, cleanup] : cleanups) {
+    auto* slot = BuildThunkParamRef(
+        sema, thunk, index, SemIR::ClangDeclSignature::PassingMode::ByValue);
+    auto type = cleanup->getParamDecl(0)->getType()->getPointeeType();
+    auto name = index == 0 ? "__guard" : "__guard" + std::to_string(index);
+    auto* guard = local(name, type, slot, cleanup);
+    if (guard->isInvalidDecl()) {
+      return clang::StmtError();
+    }
+    guards.push_back(guard);
+  }
+  auto* result = local("__result", thunk->getReturnType(), call, nullptr);
+  if (result->isInvalidDecl()) {
+    return clang::StmtError();
+  }
+  auto ref = [&](clang::VarDecl* var) {
+    return sema.BuildDeclRefExpr(var, var->getType(), clang::VK_LValue, loc);
+  };
+  for (auto* guard : guards) {
+    auto clear = sema.BuildBinOp(nullptr, loc, clang::BO_Assign, ref(guard),
+                                 sema.ActOnCXXNullPtrLiteral(loc).get());
+    if (!clear.isUsable()) {
+      return clang::StmtError();
+    }
+    stmts.push_back(clear.get());
+  }
+  auto ret = sema.BuildReturnStmt(loc, ref(result));
+  if (!ret.isUsable()) {
+    return clang::StmtError();
+  }
+  stmts.push_back(ret.get());
+  return clang::CompoundStmt::Create(ast, stmts, clang::FPOptionsOverride(),
+                                     loc, loc);
+}
+
 // Builds the thunk function body which calls the callee function using the call
 // args and returns the callee function return value. When `fence_required`,
 // the statement is wrapped in the boundary-identifying diagnostic. Returns
 // nullptr on failure.
-static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
-                           clang::SourceLocation clang_loc,
-                           clang::FunctionDecl* thunk_function_decl,
-                           CppCalleeFunctionInfo callee_info,
-                           bool fence_required,
-                           clang::FunctionDecl*& prepared_bridge)
-    -> clang::StmtResult {
+static auto BuildThunkBody(
+    CppContext& cpp_context, clang::Sema& sema, clang::SourceLocation clang_loc,
+    clang::FunctionDecl* thunk_function_decl, CppCalleeFunctionInfo callee_info,
+    bool fence_required, llvm::ArrayRef<PreparedGuard> cleanups,
+    clang::FunctionDecl*& prepared_bridge) -> clang::StmtResult {
   // TODO: Consider building a CompoundStmt holding our created statement to
   // make our result more closely resemble a real C++ function.
   clang::ExprResult call =
       callee_info.signature->has_prepared_value()
           ? BuildPreparedCall(prepared_bridge, sema, thunk_function_decl,
-                              callee_info)
+                              callee_info, fence_required)
           : BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
                                 callee_info);
   if (!call.isUsable()) {
     return clang::StmtError();
   }
 
-  clang::StmtResult stmt =
-      callee_info.has_simple_return_type
-          ? sema.BuildReturnStmt(clang_loc, call.get())
-          : BuildReturnValueStore(cpp_context, sema, clang_loc,
-                                  thunk_function_decl, callee_info, call.get());
+  clang::StmtResult stmt;
+  if (!cleanups.empty()) {
+    stmt = BuildGuardedReturn(sema, thunk_function_decl, cleanups, call.get());
+  } else if (callee_info.has_simple_return_type) {
+    stmt = sema.BuildReturnStmt(clang_loc, call.get());
+  } else {
+    stmt = BuildReturnValueStore(cpp_context, sema, clang_loc,
+                                 thunk_function_decl, callee_info, call.get());
+  }
   if (!stmt.isUsable() || !fence_required) {
     return stmt;
   }
@@ -1125,11 +1286,33 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
   clang::Sema& sema = context.clang_sema();
   bool fence_required = IsCppThunkFenceRequired(
       context, callee_info.function_type, callee_info.decl);
+  llvm::SmallVector<PreparedGuard, 2> cleanups;
+  if (fence_required && callee_info.signature->has_prepared_value()) {
+    auto params = callee_info.function_type->getParamTypes();
+    for (unsigned i = 0; i != params.size(); ++i) {
+      if (callee_info.signature->GetPassingMode(i) !=
+          SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
+        continue;
+      }
+      // Equal types share a callback. Each argument has its own guard.
+      auto* prior = llvm::find_if(cleanups, [&](const PreparedGuard& guard) {
+        return clang::ASTContext::hasSameType(params[i], params[guard.index]);
+      });
+      auto* cleanup =
+          prior != cleanups.end()
+              ? prior->cleanup
+              : BuildPreparedCleanup(sema, thunk_function_decl, callee_info, i);
+      if (!cleanup) {
+        return nullptr;
+      }
+      cleanups.push_back({.index = i, .cleanup = cleanup});
+    }
+  }
   clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
   clang::StmtResult body = BuildThunkBody(
       *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
-      callee_info, fence_required, prepared_bridge);
+      callee_info, fence_required, cleanups, prepared_bridge);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
   if (body.isInvalid()) {
     return nullptr;

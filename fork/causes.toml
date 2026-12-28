@@ -130,6 +130,33 @@ programs = [
     "stdlib/tuple_eq_literal.carbon",
 ]
 
+[cpp-operator-borrow]
+what = "Type-based C++ operator lookup models a borrowed class value as a mutable prvalue, so the winning operator can write the caller's object or demand an unnecessary copy"
+where = "check/cpp/impl_lookup.cpp BuildCppUnaryOperatorWitness, BuildCppBinaryOperatorWitness, BuildCppComparisonWitness and check/cpp/operators.cpp LookupCppOperatorForOperands"
+needs = []
+programs = [
+    "interop/cpp_mutable_operator_on_value.carbon",
+    "interop/cpp_mutable_operator_on_value_template.carbon",
+    "interop/cpp_operator_borrow_and_copy.carbon",
+    "interop/cpp_operator_copy_visibility/main.carbon",
+    "interop/cpp_operator_derived_receiver.carbon",
+    "interop/cpp_operator_late_copy.carbon",
+    "interop/cpp_operator_mixed_operands.carbon",
+    "interop/cpp_operator_negate_compare.carbon",
+    "interop/cpp_operator_value_rank.carbon",
+    "interop/cpp_transfer_carbon_private.carbon",
+]
+
+[cpp-borrowed-copy]
+what = "A C++ thunk copies a borrowed Carbon value through a mutable lvalue, so a constructor can write back to the source"
+where = "check/cpp/overload_resolution.cpp GetPassingModeForCppParameter and check/cpp/thunk.cpp BuildThunkParamRef"
+needs = []
+programs = [
+    "interop/cpp_borrow_method_base.carbon",
+    "interop/cpp_borrow_method_forwarder.carbon",
+    "interop/cpp_rank_by_value_copy.carbon",
+]
+
 [assignment]
 what = "Assignment does not destroy the old value, or builds the new one over it, for some types"
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"

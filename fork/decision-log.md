@@ -381,6 +381,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.
+-   With a copyable class that has both an `&&` member subtraction and a
+    conversion to `bool`, the fork selects the member on a private receiver
+    before falling back to built-in subtraction. In
+    `interop/cpp_operator_rvalue_bool`, subtracting 3 from the object numbered
+    40 returns 237 and leaves the source at 40. Built-in subtraction after
+    conversion to `true` would return −2. This records the existing behavior
+    for direct calls, checked generics and templates (PR 476).
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.

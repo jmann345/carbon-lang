@@ -880,8 +880,6 @@ fn Area(s: Shape) -> i32 {
     case .Rect(w: i32, h: i32) => { return w * h; }
     case .Empty => { return 0; }
   }
-  // Still required in 0.1; see the note on exhaustive `match` below.
-  return -1;
 }
 
 fn Classify(n: i32) -> i32 {
@@ -995,11 +993,6 @@ The toolchain reports ``expected `(` after `if` ``.
 Not in the 0.1 toolchain, each a filed fork work item or a pinned
 `semantics TODO` in `toolchain/check/testdata/match/`:
 
--   An exhaustive `match` without a `default` arm does not end control flow:
-    the code after it is treated as reachable, which is why `Area` above ends
-    with a `return`, and why `IsTrue` in
-    [Refutability, overlap, usefulness, and exhaustiveness](#refutability-overlap-usefulness-and-exhaustiveness)
-    is rejected (fork work item W-155).
 -   An alternative pattern inside a tuple pattern, a struct pattern field, or a
     payload subpattern is read as an expression, so the usefulness example
     above cannot be written yet (W-182).
@@ -1019,7 +1012,9 @@ Not in the 0.1 toolchain, each a filed fork work item or a pinned
 -   A refutable pattern in a plain `var` declaration, such as `var 5 = n;`
     above, stops the compiler instead of being diagnosed (W-080).
 
-Because an exhaustive `match` does not end control flow, `IsTrue` is rejected:
+An exhaustive `match` without a `default` can end control flow when all its
+arms exit. In `Area` above every alternative returns. Both values of a
+`bool` return here:
 
 ```carbon
 fn IsTrue(b: bool) -> bool {
@@ -1030,9 +1025,13 @@ fn IsTrue(b: bool) -> bool {
 }
 ```
 
-The toolchain reports ``missing `return` at end of function with declared
-return type``. An alternative pattern nested in a tuple pattern is read as an
-expression:
+The toolchain still requires a following `return` if it cannot prove that
+the tests cover the same value throughout the match. For example, a guard
+that returns `false` can first modify a referenced object. The new value can
+be one whose case has already been tried. The toolchain is conservative
+about such guards and about expression patterns that can run user code.
+
+An alternative pattern nested in a tuple pattern is read as an expression:
 
 ```carbon
 choice Flag { Off, On }

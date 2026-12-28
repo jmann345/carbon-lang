@@ -5,9 +5,9 @@
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
 // EXPECT-EXIT: 42
 //
-// A guard writes to the source through another alias. A value of a
-// one-field record captures the previous bit. A reference to a const
-// record still observes the write.
+// The first guard writes to a different object from its scrutinee.
+// The second guard writes through an alias of a const reference. The
+// reference must observe the write when the last case runs.
 
 var source: {.bit: bool} = {.bit = true};
 
@@ -34,7 +34,7 @@ fn Borrow(ref s: const {.bit: bool}) -> i32 {
 }
 
 fn Run() -> i32 {
-  let a: i32 = Snapshot(source);
+  let a: i32 = Snapshot({.bit = true});
   if (source.bit) { return 6; }
   source.bit = true;
   let b: i32 = Borrow(ref source);

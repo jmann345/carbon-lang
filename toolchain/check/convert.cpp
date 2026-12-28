@@ -380,12 +380,23 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
 // ephemeral reference expression. Otherwise, returns `expr_id`.
 static auto MaterializeIfInitializer(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId expr_id) -> SemIR::InstId {
-  if (SemIR::IsInitializerCategory(
-          SemIR::GetExprCategory(context.sem_ir(), expr_id))) {
+  auto category = SemIR::GetExprCategory(context.sem_ir(), expr_id);
+  if (SemIR::IsInitializerCategory(category)) {
     return MaterializeTemporary(context, loc_id, expr_id);
-  } else {
-    return expr_id;
   }
+  if (category == SemIR::ExprCategory::Dependent) {
+    // In a template, the category can depend on a parameter, as for
+    // `x as {.a: i32}` that calls a class's `impl` of `Core.As`, which returns
+    // an initializer in that specific. Each specific materializes such an
+    // initializer before its elements are accessed.
+    return AddDependentActionSplice<SemIR::ConvertToCategoryAction>(
+        context, loc_id,
+        {.type_id = SemIR::InstType::TypeId,
+         .inst_id = expr_id,
+         .conversion_kind = ConversionTarget::Kind::ValueOrRef},
+        context.types().GetTypeInstId(context.insts().Get(expr_id).type_id()));
+  }
+  return expr_id;
 }
 
 // Helper to allow `MakeElementAccessInst` to call `AddInst` with either a
@@ -2575,23 +2586,6 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
   // The builtin conversions that correspond to `impl`s in the library all
   // correspond to `final impl`s, so we don't need to worry about `ImplicitAs`
   // being specialized in any of these cases.
-
-  // In a template, the category of a struct or tuple can depend on a
-  // parameter, as for `x as {.a: i32}` that calls the `impl` of a class.
-  // Converting it part by part would access the parts of what is an
-  // initializer in some specifics, so the whole conversion is deferred instead,
-  // by `Convert` when the types differ and by the category conversion when they
-  // are the same, and each specific converts the result as a concrete
-  // conversion does.
-  if (SemIR::GetExprCategory(sem_ir, value_id) ==
-          SemIR::ExprCategory::Dependent &&
-      (value_type_id == target.type_id ||
-       (context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
-            value_type_id) &&
-        context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
-            target.type_id)))) {
-    return value_id;
-  }
 
   // If the value is already of the right kind and expression category, there's
   // nothing to do. Performing a conversion would decompose and rebuild tuples

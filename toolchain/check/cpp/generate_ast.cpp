@@ -984,18 +984,13 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
             implicit_dtor, clang::CXXSpecialMemberKind::Destructor)) {
       class_decl->setImplicitDestructorIsDeleted();
       sema.SetDeclDeleted(implicit_dtor, class_decl->getLocation());
-    } else if (implicit_dtor->isVirtual()) {
-      // The vtable refers to a virtual destructor. Lowering uses that vtable
-      // without a C++ use of the destructor that would define it. A C++ class
-      // around this one can still be incomplete, so it is defined later.
+    }
+    if (implicit_dtor->isVirtual()) {
+      // C++ classes around this one can still be incomplete, so its exception
+      // specification and its definition have to wait.
       context_->cpp_context()->pending_virtual_destructors().push_back(
           implicit_dtor);
     }
-    // Declaring the destructor in an incomplete class queued the comparison of
-    // its exception specification with the one it overrides. Like the end of a
-    // class in C++, diagnose that now: after checking, an error no longer stops
-    // lowering.
-    sema.CheckDelayedMemberExceptionSpecs();
   }
 
   // C++ passes and returns an object in registers, or as bytes on the stack,
@@ -1596,20 +1591,25 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
-// Defines the virtual destructors that were declared for generic classes. All
-// C++ classes that the C++ code completes are complete now.
+// Checks and defines the virtual destructors that were declared for generic
+// classes. All C++ classes that the C++ code completes are complete now.
 //
-// Whether lowering will need the vtable is not known here, so this also defines
-// the destructor of a class that C++ only refers to, as for a class that is not
-// generic. See `interop/cpp_virtual_dtor_generic_incomplete` in the conformance
-// suite.
+// The vtable refers to a virtual destructor. Lowering uses that vtable without
+// a C++ use of the destructor that would define it. Whether lowering will need
+// the vtable is not known here, so this also defines the destructor of a class
+// that C++ only refers to, as for a class that is not generic. See
+// `interop/cpp_virtual_dtor_generic_incomplete` in the conformance suite.
 static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
   auto& pending = cpp_context.pending_virtual_destructors();
   // Defining a destructor can complete another generic class.
   while (!pending.empty()) {
+    // Declaring a destructor in an incomplete class queued the comparison of
+    // its exception specification with the one it overrides. Clang would only
+    // do it after checking, when an error no longer stops lowering.
+    cpp_context.sema().CheckDelayedMemberExceptionSpecs();
     auto* dtor = pending.pop_back_val();
     // A use in C++ can have defined it.
-    if (!dtor->doesThisDeclarationHaveABody()) {
+    if (!dtor->isDeleted() && !dtor->doesThisDeclarationHaveABody()) {
       cpp_context.sema().DefineImplicitDestructor(
           dtor->getParent()->getLocation(), dtor);
     }

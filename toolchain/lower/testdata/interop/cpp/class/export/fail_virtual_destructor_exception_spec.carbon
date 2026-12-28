@@ -56,19 +56,11 @@ struct Thrower { ~Thrower() noexcept(false) {} };
 template <typename T> void Destroy(T& x) { x.~T(); }
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_destroyed_in_cpp.carbon:[[@LINE+21]]:27
+// CHECK:STDERR:        ╭─┤ fail_destroyed_in_cpp.carbon:[[@LINE+13]]:27
 // CHECK:STDERR:        │ struct Root { virtual ~Root() {} };
 // CHECK:STDERR:        ·                       ┬
 // CHECK:STDERR:        ·                       ╰──┤ overridden virtual function is here
 // CHECK:STDERR:        ·                          │ [CppInteropParseNote]
-// CHECK:STDERR:        │ struct Thrower { ~Thrower() noexcept(false) {} };
-// CHECK:STDERR:        │ template <typename T> void Destroy(T& x) { x.~T(); }
-// CHECK:STDERR:        ·                            ┬
-// CHECK:STDERR:        ·                            ╰──┤ in instantiation of function template
-// CHECK:STDERR:        ·                               │ specialization
-// CHECK:STDERR:        ·                               │ 'Destroy<Carbon::Main::Layer<Thrower>>'
-// CHECK:STDERR:        ·                               │ requested here
-// CHECK:STDERR:        ·                               │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ base class Layer(T: type) {
 // CHECK:STDERR:        ·                           ┳

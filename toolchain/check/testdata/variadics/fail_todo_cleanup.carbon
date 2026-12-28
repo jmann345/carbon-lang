@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/variadics/fail_todo_cleanup.carbon
 
-// --- fail_todo_cleanup_statement.carbon
+// --- cleanup_statement.carbon
 library "[[@TEST_NAME]]";
 
 class C {
@@ -24,13 +24,6 @@ class C {
 fn Consume(c: C);
 
 fn F(... each c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_cleanup_statement.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   ... Consume(C.Make(each c));
-  // CHECK:STDERR:        ·   ━┳━
-  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `pack expansion element that needs a cleanup`
-  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   ... Consume(C.Make(each c));
 }
 

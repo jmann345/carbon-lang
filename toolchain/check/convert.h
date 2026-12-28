@@ -38,6 +38,9 @@ struct ConversionTarget {
   bool diagnose = true;
   // Whether this is an argument of a call to a function imported from C++.
   bool is_cpp_argument = false;
+  // Whether this converts an element of a pack, once for each element. The
+  // result is used after that, so a temporary has no place to be destroyed.
+  bool is_pack_element = false;
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {

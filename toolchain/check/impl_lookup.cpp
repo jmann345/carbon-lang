@@ -116,9 +116,8 @@ static auto TryPushImplLookup(Context& context, SemIR::LocId loc_id,
   // - The `query_facet_type_const_id` encodes the entire facet type being
   //   looked up, including any specific parameters for a generic interface.
   //
-  // TODO: Implement the termination rule, which requires looking at the
-  // complexity of the types on the top of (or throughout?) the stack:
-  // https://docs.carbon-lang.dev/docs/design/generics/details.html#termination-rule
+  // The termination rule is applied where an `impl` is considered, by
+  // `CheckImplLookupTermination`.
   for (auto [i, entry] : llvm::enumerate(stack)) {
     if (entry.query_self_const_id == query_self_const_id &&
         entry.query_facet_type_const_id == query_facet_type_const_id) {
@@ -151,6 +150,321 @@ static auto TryPushImplLookup(Context& context, SemIR::LocId loc_id,
       .query_facet_type_const_id = query_facet_type_const_id,
       .diagnosed_cycle = !stack.empty() && stack.back().diagnosed_cycle,
   });
+  return true;
+}
+
+// The counts of base types and other keys in an impl lookup query, for the
+// termination rule (docs/design/generics/details.md, "Termination rule"). A
+// key is a kind of type or value and an ID within that kind.
+struct TerminationKey {
+  enum Kind : int8_t {
+    Class,
+    Interface,
+    NamedConstraint,
+    Int,
+    IntValue,
+    Struct,
+    StructField,
+    Tuple,
+    // The variadic namespace of the design: the total number of components
+    // of tuples.
+    TupleComponents,
+    Array,
+    Pointer,
+    Const,
+    MaybeUnformed,
+    Partial,
+    ConcreteType,
+    SymbolicType,
+    TemplateType,
+  };
+  Kind kind;
+  int32_t id;
+
+  friend auto operator==(const TerminationKey& lhs, const TerminationKey& rhs)
+      -> bool = default;
+};
+
+struct TerminationCount {
+  int64_t count = 0;
+  // The name of the base type with this key, to name the key in a
+  // diagnostic, if it has one.
+  SemIR::NameId name_id = SemIR::NameId::None;
+};
+
+using TerminationCounts =
+    llvm::SmallVector<std::pair<TerminationKey, TerminationCount>>;
+
+static auto AddTerminationCount(TerminationCounts& counts, TerminationKey key,
+                                int64_t count, SemIR::NameId name_id) -> void {
+  for (auto& [existing_key, existing] : counts) {
+    if (existing_key == key) {
+      // Saturate, so that huge integer values can't overflow.
+      existing.count = std::min(existing.count + count, int64_t{1} << 62);
+      return;
+    }
+  }
+  counts.push_back({key, {.count = count, .name_id = name_id}});
+}
+
+// Counts the base types in an impl lookup query. A base type is
+// the name of a type without its parameters. An integer value counts its
+// absolute value under the key of its type, and the components of tuples are
+// counted under a key of their own; other non-type values are left out, as the
+// design says, so queries that differ only in them are left to the acyclic
+// rule.
+static auto CountTerminationKeys(Context& context,
+                                 SemIR::ConstantId self_const_id,
+                                 SemIR::SpecificInterface interface)
+    -> TerminationCounts {
+  TerminationCounts counts;
+  SemIR::TypeIterator iter(&context.sem_ir());
+  iter.Add(interface);
+  auto self_inst_id = context.constant_values().GetInstId(self_const_id);
+  if (context.types().IsFacetTypeOrError(
+          context.insts().Get(self_inst_id).type_id())) {
+    iter.Add(self_inst_id);
+  }
+  auto add = [&](TerminationKey::Kind kind, int32_t id,
+                 SemIR::NameId name_id = SemIR::NameId::None,
+                 int64_t count = 1) {
+    AddTerminationCount(counts, {.kind = kind, .id = id}, count, name_id);
+  };
+  auto add_class = [&](SemIR::TypeId type_id) {
+    if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id)) {
+      add(TerminationKey::Class, class_type->class_id.index,
+          context.classes().Get(class_type->class_id).name_id);
+    } else {
+      add(TerminationKey::ConcreteType, type_id.index);
+    }
+  };
+  auto add_tuple = [&](SemIR::TypeId type_id) {
+    add(TerminationKey::Tuple, 0);
+    // A pack segment of unknown arity counts as one component.
+    auto tuple_type = context.types().GetAs<SemIR::TupleType>(type_id);
+    add(TerminationKey::TupleComponents, 0, SemIR::NameId::None,
+        context.inst_blocks().Get(tuple_type.type_elements_id).size());
+  };
+  while (true) {
+    auto step = iter.Next();
+    using Step = SemIR::TypeIterator::Step;
+    CARBON_KIND_SWITCH(step.any) {
+      case CARBON_KIND(Step::Done _): {
+        return counts;
+      }
+      case CARBON_KIND(Step::Error _): {
+        return counts;
+      }
+      case CARBON_KIND(Step::ClassStart start): {
+        add_class(start.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::ClassStartOnly start): {
+        add_class(start.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::InterfaceStart start): {
+        add(TerminationKey::Interface, start.interface_id.index,
+            context.interfaces().Get(start.interface_id).name_id);
+        break;
+      }
+      case CARBON_KIND(Step::InterfaceStartOnly start): {
+        add(TerminationKey::Interface, start.interface_id.index,
+            context.interfaces().Get(start.interface_id).name_id);
+        break;
+      }
+      case CARBON_KIND(Step::NamedConstraintStart start): {
+        add(TerminationKey::NamedConstraint, start.named_constraint_id.index,
+            context.named_constraints().Get(start.named_constraint_id).name_id);
+        break;
+      }
+      case CARBON_KIND(Step::NamedConstraintStartOnly start): {
+        add(TerminationKey::NamedConstraint, start.named_constraint_id.index,
+            context.named_constraints().Get(start.named_constraint_id).name_id);
+        break;
+      }
+      case CARBON_KIND(Step::IntStart _): {
+        add(TerminationKey::Int, 0);
+        break;
+      }
+      case CARBON_KIND(Step::StructStart _): {
+        add(TerminationKey::Struct, 0);
+        break;
+      }
+      case CARBON_KIND(Step::StructStartOnly _): {
+        add(TerminationKey::Struct, 0);
+        break;
+      }
+      case CARBON_KIND(Step::StructFieldName field): {
+        add(TerminationKey::StructField, field.name_id.index);
+        break;
+      }
+      case CARBON_KIND(Step::TupleStart start): {
+        add_tuple(start.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::TupleStartOnly start): {
+        add_tuple(start.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::ArrayStart _): {
+        add(TerminationKey::Array, 0);
+        break;
+      }
+      case CARBON_KIND(Step::PointerStart _): {
+        add(TerminationKey::Pointer, 0);
+        break;
+      }
+      case CARBON_KIND(Step::ConstStart _): {
+        add(TerminationKey::Const, 0);
+        break;
+      }
+      case CARBON_KIND(Step::MaybeUnformedStart _): {
+        add(TerminationKey::MaybeUnformed, 0);
+        break;
+      }
+      case CARBON_KIND(Step::PartialStart _): {
+        add(TerminationKey::Partial, 0);
+        break;
+      }
+      case CARBON_KIND(Step::ConcreteType concrete): {
+        add_class(concrete.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::SymbolicType symbolic): {
+        add(TerminationKey::SymbolicType,
+            context.constant_values().Get(symbolic.facet).index);
+        break;
+      }
+      case CARBON_KIND(Step::TemplateType _): {
+        add(TerminationKey::TemplateType, 0);
+        break;
+      }
+      case CARBON_KIND(Step::ConcreteValue value): {
+        auto const_inst_id =
+            context.constant_values().GetConstantInstId(value.inst_id);
+        if (auto int_value = context.insts().TryGetAsIfValid<SemIR::IntValue>(
+                const_inst_id)) {
+          auto magnitude = context.ints().Get(int_value->int_id).abs();
+          add(TerminationKey::IntValue, int_value->type_id.index,
+              SemIR::NameId::None,
+              magnitude.getActiveBits() > 62
+                  ? int64_t{1} << 62
+                  : static_cast<int64_t>(magnitude.getZExtValue()));
+        }
+        break;
+      }
+      case CARBON_KIND(Step::SymbolicValue _): {
+        break;
+      }
+      case CARBON_KIND(Step::TypeWrapper _): {
+        break;
+      }
+      case CARBON_KIND(Step::End _): {
+        break;
+      }
+    }
+  }
+}
+
+// Returns whether `newer` is strictly more complicated than `older`: no count
+// decreases and at least one increases. Sets `grown` to a key whose count
+// increases.
+static auto IsStrictlyMoreComplicated(const TerminationCounts& newer,
+                                      const TerminationCounts& older,
+                                      const TerminationCount** grown) -> bool {
+  auto get = [](const TerminationCounts& counts, TerminationKey key) {
+    for (const auto& [existing_key, existing] : counts) {
+      if (existing_key == key) {
+        return existing.count;
+      }
+    }
+    return int64_t{0};
+  };
+  for (const auto& [key, older_count] : older) {
+    if (get(newer, key) < older_count.count) {
+      return false;
+    }
+  }
+  *grown = nullptr;
+  for (const auto& [key, newer_count] : newer) {
+    if (newer_count.count > get(older, key)) {
+      *grown = &newer_count;
+      return true;
+    }
+  }
+  return false;
+}
+
+// Applies the termination rule before `impl_id` is considered, in the lookup
+// on the top of the impl lookup stack, for `query_self_const_id` as
+// `query_interface`, and records that on the top entry. The query must not be
+// strictly more complicated than the query an earlier entry considered the
+// same `impl` declaration for (docs/design/generics/details.md, "Termination
+// rule"; with the acyclic rule in `TryPushImplLookup`, this ends every lookup).
+// Returns false, after a diagnostic, if it is.
+static auto CheckImplLookupTermination(Context& context, SemIR::LocId loc_id,
+                                       SemIR::ImplId impl_id,
+                                       const SemIR::Impl& impl,
+                                       SemIR::ConstantId query_self_const_id,
+                                       SemIR::SpecificInterface query_interface)
+    -> bool {
+  auto& stack = context.impl_lookup_stack();
+  // The self is canonicalized so that `T` and `T as type` count the same.
+  query_self_const_id =
+      GetCanonicalQuerySelfForLookupImplWitness(context, query_self_const_id);
+  stack.back().impl_loc = impl.definition_id;
+  stack.back().impl_id = impl_id;
+  stack.back().impl_query_self_const_id = query_self_const_id;
+  stack.back().impl_query_interface = query_interface;
+  if (stack.size() < 2) {
+    return true;
+  }
+  std::optional<TerminationCounts> top_counts;
+  for (const auto& entry : llvm::drop_end(stack)) {
+    if (entry.impl_id != impl_id ||
+        !entry.impl_query_self_const_id.has_value()) {
+      continue;
+    }
+    if (!top_counts) {
+      top_counts =
+          CountTerminationKeys(context, query_self_const_id, query_interface);
+    }
+    auto older_counts = CountTerminationKeys(
+        context, entry.impl_query_self_const_id, entry.impl_query_interface);
+    const TerminationCount* grown = nullptr;
+    if (!IsStrictlyMoreComplicated(*top_counts, older_counts, &grown)) {
+      continue;
+    }
+    if (!stack.back().diagnosed_cycle) {
+      CARBON_DIAGNOSTIC(ImplLookupTermination, Error,
+                        "looking for {0} as `{1}` considers an `impl` "
+                        "again with a strictly more complicated query",
+                        InstIdAsConstant, SemIR::SpecificInterface);
+      auto builder = context.emitter().Build(
+          loc_id, ImplLookupTermination,
+          context.constant_values().GetInstId(query_self_const_id),
+          query_interface);
+      CARBON_DIAGNOSTIC_LABEL(ImplLookupTerminationEarlier,
+                              "earlier, this `impl` was considered for {0} "
+                              "as `{1}`",
+                              InstIdAsConstant, SemIR::SpecificInterface);
+      builder.Attach(
+          impl.latest_decl_id(), ImplLookupTerminationEarlier,
+          context.constant_values().GetInstId(entry.impl_query_self_const_id),
+          entry.impl_query_interface);
+      if (grown && grown->name_id.has_value()) {
+        CARBON_DIAGNOSTIC_LABEL(ImplLookupTerminationGrown,
+                                "this query has more uses of `{0}`, and no "
+                                "fewer of anything",
+                                SemIR::NameId);
+        builder.Attach(loc_id, ImplLookupTerminationGrown, grown->name_id);
+      }
+      builder.Emit();
+    }
+    stack.back().diagnosed_cycle = true;
+    return false;
+  }
   return true;
 }
 
@@ -920,7 +1234,11 @@ static auto FindNonFinalWitness(
   for (const auto& candidate : candidates.impls) {
     auto impl_id = candidate.impl_id;
     const auto& impl = *candidate.impl;
-    context.impl_lookup_stack().back().impl_loc = impl.definition_id;
+    if (!CheckImplLookupTermination(context, loc_id, impl_id, impl,
+                                    req_self_const_id,
+                                    req_specific_interface)) {
+      continue;
+    }
 
     auto witness_id =
         TryGetSpecificWitnessIdForImpl(context, loc_id, req_self_const_id,
@@ -1542,7 +1860,11 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
       // yet as this may be the first lookup. If further lookups are started as
       // a result in deduce, they will build the stack.
       if (!context.impl_lookup_stack().empty()) {
-        context.impl_lookup_stack().back().impl_loc = impl.definition_id;
+        if (!CheckImplLookupTermination(context, loc_id, impl_id, impl,
+                                        query_self_const_id,
+                                        query_specific_interface)) {
+          continue;
+        }
       }
 
       auto witness_id = TryGetSpecificWitnessIdForImpl(

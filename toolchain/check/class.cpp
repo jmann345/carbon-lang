@@ -289,6 +289,42 @@ static auto CompareVirtualWithOverrider(const SemIR::Function& base_fn,
   return OverrideMatchResult::Match;
 }
 
+// Returns whether an override can get its object from the caller of a function,
+// and diagnoses one of a function that takes `var self`. For that, the caller
+// makes the copy, and it only knows the class that declares the function. So
+// the override would get a part of its object, whose vtable names the function
+// of the base class.
+// TODO: Pass the object, and make the copy in the function that the vtable
+// names.
+static auto CheckSelfOfOverridden(Context& context, SemIR::InstId override_id,
+                                  SemIR::FunctionId base_fn_id) -> bool {
+  const auto& base_fn = context.functions().Get(base_fn_id);
+  auto self_id = FindSelfPattern(context, base_fn.param_patterns_id);
+  if (!self_id.has_value()) {
+    return true;
+  }
+  auto self_const_id = context.constant_values().GetConstantInstId(self_id);
+  if (self_const_id == SemIR::ErrorInst::InstId) {
+    // Diagnosed at the function, such as `var self` in an abstract class.
+    return false;
+  }
+  if (!self_const_id.has_value() ||
+      !context.insts().Is<SemIR::VarParamPattern>(self_const_id)) {
+    return true;
+  }
+  CARBON_DIAGNOSTIC(OverrideOfVarSelf, Error,
+                    "overriding a function that takes `var self` is not "
+                    "supported");
+  CARBON_DIAGNOSTIC_LABEL(OverrideOfVarSelfHere,
+                          "take `self` or `ref self` here; the override can "
+                          "still take `var self`");
+  context.emitter()
+      .Build(SemIR::LocId(override_id), OverrideOfVarSelf)
+      .Attach(base_fn.first_owning_decl_id, OverrideOfVarSelfHere)
+      .Emit();
+  return false;
+}
+
 // Returns whether the class declares a function with the given name that was
 // diagnosed, or will be: an `override fn` that overrides nothing, which is not
 // in `implemented_impls`, or a function whose return type is an error.
@@ -510,8 +546,11 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
                   : fn.first_decl_id();
         }
         auto override_or_thunk_id =
-            BuildThunk(context, signature.function_id, signature.specific_id,
-                       class_info.self_type_id, *i, /*defer_definition=*/true);
+            CheckSelfOfOverridden(context, *i, signature.function_id)
+                ? BuildThunk(context, signature.function_id,
+                             signature.specific_id, class_info.self_type_id, *i,
+                             /*defer_definition=*/true)
+                : SemIR::ErrorInst::InstId;
         if (override_or_thunk_id != SemIR::ErrorInst::InstId) {
           auto override_or_thunk_fn_id =
               context.insts()

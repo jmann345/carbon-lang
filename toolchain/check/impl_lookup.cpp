@@ -572,6 +572,87 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
+// Calls `add` for each self and interface that `self impls interface` requires
+// through the `require impls` declarations of the interface, with the
+// declaration that requires it.
+static auto ForEachDirectRequirement(
+    Context& context, SemIR::LocId loc_id, SemIR::ConstantId self,
+    SemIR::SpecificInterface interface_id,
+    llvm::function_ref<void(SemIR::RequireImplsId, SemIR::ConstantId,
+                            SemIR::SpecificInterface)>
+        add) -> void {
+  const auto& interface = context.interfaces().Get(interface_id.interface_id);
+  if (!interface.is_complete() ||
+      !interface.require_impls_block_id.has_value()) {
+    return;
+  }
+  auto require_impls_ids =
+      context.require_impls_blocks().Get(interface.require_impls_block_id);
+  if (require_impls_ids.empty()) {
+    return;
+  }
+  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+      context, loc_id, interface.generic_id, interface.generic_with_self_id,
+      interface_id.specific_id, self);
+  if (context.specifics().HasError(interface_with_self_specific_id)) {
+    return;
+  }
+  for (auto require_impls_id : require_impls_ids) {
+    const auto& require = context.require_impls().Get(require_impls_id);
+    auto require_specific_id = CopySpecificToGeneric(
+        context, SemIR::LocId(require.decl_id), interface_with_self_specific_id,
+        require.generic_id);
+    auto require_self = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.self_id);
+    auto require_facet_type = GetConstantValueInSpecific(
+        context.sem_ir(), require_specific_id, require.facet_type_inst_id);
+    if (require_self == SemIR::ErrorInst::ConstantId ||
+        require_facet_type == SemIR::ErrorInst::ConstantId) {
+      continue;
+    }
+    auto identified_id = TryToIdentifyFacetType(
+        context, loc_id, GetCanonicalFacet(context.sem_ir(), require_self),
+        context.types().GetTypeIdForTypeConstantId(require_facet_type),
+        /*allow_partially_identified=*/false);
+    if (!identified_id.has_value()) {
+      continue;
+    }
+    const auto& identified =
+        context.identified_facet_types().Get(identified_id);
+    for (auto req : identified.required_impls()) {
+      // Avoid impl lookup cycles, as `CollectFacetWitnessSources` does.
+      IncrementScope inc(context.impl_lookup_no_symbolic_final_lookups());
+      add(require_impls_id,
+          req.self_facet.EvaluateIdentifiedWitnesses(context, loc_id),
+          req.interface.EvaluateIdentifiedWitnesses(context, loc_id));
+    }
+  }
+}
+
+// A type that implements an interface also implements what the interface
+// requires with `require impls`. Returns whether a direct requirement of what
+// a witness source witnesses is `self impls interface`. Only direct
+// requirements count; `observe` adds the next step
+// (docs/design/generics/details.md, "Observing interface requirements").
+static auto IsDirectRequirementOfWitnessSource(
+    Context& context, SemIR::LocId loc_id,
+    llvm::ArrayRef<FacetWitnessSource> witness_sources, SemIR::ConstantId self,
+    SemIR::SpecificInterface interface) -> bool {
+  for (const auto& source : witness_sources) {
+    bool found = false;
+    ForEachDirectRequirement(
+        context, loc_id, source.witnessed_self, source.witnessed_interface,
+        [&](SemIR::RequireImplsId /*require_id*/, SemIR::ConstantId req_self,
+            SemIR::SpecificInterface req_interface) {
+          found = found || (req_self == self && req_interface == interface);
+        });
+    if (found) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Collect witnesses from facets in the query. The facets' types in the query
 // self are allowed to be partially identified to support the use of `Self`
 // inside a named constraint, which can appear anywhere in the query self, e.g.
@@ -1256,7 +1337,10 @@ static auto FindNonFinalWitness(
   // from C++ here. Those are found in eval of the `LookupImplWitness`
   // instruction.
 
-  return false;
+  // Last, look at what the witness sources' interfaces require directly.
+  return IsDirectRequirementOfWitnessSource(context, loc_id, witness_sources,
+                                            req_self_const_id,
+                                            req_specific_interface);
 }
 
 // Follow one extending adaptation. An intermediate class may have its own

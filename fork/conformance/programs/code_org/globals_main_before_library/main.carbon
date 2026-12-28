@@ -10,7 +10,8 @@
 //   7
 //
 // The global of each file reads one of the library that it imports. So the
-// library has to be initialized first, whatever the order on the command line.
+// library has to be initialized first, whatever the order on the command line
+// (F-079).
 
 import Core library "io";
 import library "middle";

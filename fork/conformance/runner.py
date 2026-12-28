@@ -1790,7 +1790,7 @@ def execution_self_check():
             and entries.get("exec/buildfail.carbon", {}).get("status")
             == COMPILE_FAIL,
             f"CARBON-BUILD status: {entries.get('exec/build_multi')}, "
-            f"{entries.get('exec/buildfail')}",
+            f"{entries.get('exec/buildfail.carbon')}",
         )
         own = [r for r in records if out_name(r).startswith("exec_build_multi")]
         check(

@@ -195,40 +195,34 @@ fn DoThing() {
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Derived.Main"(ptr %self) #3 !dbg !62 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_Cfunc:cpp_thunk.Derived.Main"(ptr noundef nonnull align 8 dereferenceable(12) %self) #4 !dbg !62 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_Cfunc.Derived.Main(ptr %self), !dbg !64
 // CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Cfunc:cpp_thunk.Derived.Main"(ptr noundef nonnull align 8 dereferenceable(12) %self) #4 !dbg !66 {
+// CHECK:STDOUT: define linkonce_odr void @"_Cother_func:cpp_thunk.Derived.Main"(ptr noundef nonnull align 8 dereferenceable(16) %self) #4 !dbg !66 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Cfunc.Derived.Main(ptr %self), !dbg !68
+// CHECK:STDOUT:   call void @_Cother_func.Derived.Main(ptr %self), !dbg !68
 // CHECK:STDOUT:   ret void, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Cother_func:cpp_thunk.Derived.Main"(ptr noundef nonnull align 8 dereferenceable(16) %self) #4 !dbg !70 {
+// CHECK:STDOUT: define void @_CDoThing.Main() #2 !dbg !70 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Cother_func.Derived.Main(ptr %self), !dbg !72
-// CHECK:STDOUT:   ret void, !dbg !72
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CDoThing.Main() #2 !dbg !74 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %d.var = alloca { [16 x i8] }, align 8, !dbg !75
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !75
-// CHECK:STDOUT:   %.loc31_44.1.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !76
-// CHECK:STDOUT:   call void @_ZN4BaseC1Ev.carbon_thunk.(ptr %.loc31_44.1.base), !dbg !77
-// CHECK:STDOUT:   %.loc31_44.7.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !76
-// CHECK:STDOUT:   %.loc31_44.8.base = getelementptr inbounds nuw i8, ptr %.loc31_44.7.base, i64 0, !dbg !76
-// CHECK:STDOUT:   %.loc31_44.9.vptr = getelementptr inbounds nuw i8, ptr %.loc31_44.8.base, i64 0, !dbg !76
-// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main7DerivedE, i64 16), ptr %.loc31_44.9.vptr, align 8, !dbg !76
-// CHECK:STDOUT:   %.loc32_11.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !80
-// CHECK:STDOUT:   call void @_Z3UseR4Base.carbon_thunk.r(ptr %.loc32_11.2.base), !dbg !81
-// CHECK:STDOUT:   ret void, !dbg !82
+// CHECK:STDOUT:   %d.var = alloca { [16 x i8] }, align 8, !dbg !71
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !71
+// CHECK:STDOUT:   %.loc31_44.1.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !72
+// CHECK:STDOUT:   call void @_ZN4BaseC1Ev.carbon_thunk.(ptr %.loc31_44.1.base), !dbg !73
+// CHECK:STDOUT:   %.loc31_44.7.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !72
+// CHECK:STDOUT:   %.loc31_44.8.base = getelementptr inbounds nuw i8, ptr %.loc31_44.7.base, i64 0, !dbg !72
+// CHECK:STDOUT:   %.loc31_44.9.vptr = getelementptr inbounds nuw i8, ptr %.loc31_44.8.base, i64 0, !dbg !72
+// CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main7DerivedE, i64 16), ptr %.loc31_44.9.vptr, align 8, !dbg !72
+// CHECK:STDOUT:   %.loc32_11.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !76
+// CHECK:STDOUT:   call void @_Z3UseR4Base.carbon_thunk.r(ptr %.loc32_11.2.base), !dbg !77
+// CHECK:STDOUT:   ret void, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -249,6 +243,12 @@ fn DoThing() {
 // CHECK:STDOUT:   %0 = load ptr, ptr %b.addr, align 8, !tbaa !4, !nonnull !86, !align !87
 // CHECK:STDOUT:   call void @_Z3UseR4Base(ptr noundef nonnull align 8 dereferenceable(12) %0)
 // CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Derived.Main"(ptr %self) #3 !dbg !79 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -367,25 +367,25 @@ fn DoThing() {
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !42)
 // CHECK:STDOUT: !60 = !DILocation(line: 26, column: 3, scope: !57)
 // CHECK:STDOUT: !61 = !{!58}
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Derived.Main", scope: null, file: !40, line: 22, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !65)
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "func", linkageName: "_Cfunc:cpp_thunk.Derived.Main", scope: null, file: !40, line: 26, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !65)
 // CHECK:STDOUT: !63 = !DILocalVariable(arg: 1, scope: !62, type: !42)
-// CHECK:STDOUT: !64 = !DILocation(line: 22, column: 1, scope: !62)
+// CHECK:STDOUT: !64 = !DILocation(line: 26, column: 3, scope: !62)
 // CHECK:STDOUT: !65 = !{!63}
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "func", linkageName: "_Cfunc:cpp_thunk.Derived.Main", scope: null, file: !40, line: 26, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !69)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "other_func", linkageName: "_Cother_func:cpp_thunk.Derived.Main", scope: null, file: !40, line: 24, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !69)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !42)
-// CHECK:STDOUT: !68 = !DILocation(line: 26, column: 3, scope: !66)
+// CHECK:STDOUT: !68 = !DILocation(line: 24, column: 3, scope: !66)
 // CHECK:STDOUT: !69 = !{!67}
-// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "other_func", linkageName: "_Cother_func:cpp_thunk.Derived.Main", scope: null, file: !40, line: 24, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !73)
-// CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !42)
-// CHECK:STDOUT: !72 = !DILocation(line: 24, column: 3, scope: !70)
-// CHECK:STDOUT: !73 = !{!71}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "DoThing", linkageName: "_CDoThing.Main", scope: null, file: !40, line: 30, type: !46, spFlags: DISPFlagDefinition, unit: !41)
-// CHECK:STDOUT: !75 = !DILocation(line: 31, column: 3, scope: !74)
-// CHECK:STDOUT: !76 = !DILocation(line: 31, column: 20, scope: !74)
-// CHECK:STDOUT: !77 = !DILocation(line: 31, column: 29, scope: !74)
-// CHECK:STDOUT: !80 = !DILocation(line: 32, column: 11, scope: !74)
-// CHECK:STDOUT: !81 = !DILocation(line: 32, column: 3, scope: !74)
-// CHECK:STDOUT: !82 = !DILocation(line: 30, column: 1, scope: !74)
+// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "DoThing", linkageName: "_CDoThing.Main", scope: null, file: !40, line: 30, type: !46, spFlags: DISPFlagDefinition, unit: !41)
+// CHECK:STDOUT: !71 = !DILocation(line: 31, column: 3, scope: !70)
+// CHECK:STDOUT: !72 = !DILocation(line: 31, column: 20, scope: !70)
+// CHECK:STDOUT: !73 = !DILocation(line: 31, column: 29, scope: !70)
+// CHECK:STDOUT: !76 = !DILocation(line: 32, column: 11, scope: !70)
+// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 3, scope: !70)
+// CHECK:STDOUT: !78 = !DILocation(line: 30, column: 1, scope: !70)
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.Derived.Main", scope: null, file: !40, line: 22, type: !44, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !82)
+// CHECK:STDOUT: !80 = !DILocalVariable(arg: 1, scope: !79, type: !42)
+// CHECK:STDOUT: !81 = !DILocation(line: 22, column: 1, scope: !79)
+// CHECK:STDOUT: !82 = !{!80}
 // CHECK:STDOUT: !83 = !{!"p1 _ZTS11FurtherBase", !2, i64 0}
 // CHECK:STDOUT: !84 = !{!83, !83, i64 0}
 // CHECK:STDOUT: !86 = !{}

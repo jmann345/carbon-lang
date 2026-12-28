@@ -9,10 +9,12 @@
 //   5
 //   1005
 //   1007
+//   1009
 //
 // The first thing that C++ asks about a Carbon class is its size, in an operand that
-// isn't evaluated. A field of the class asks about the class in turn. C++ destroys an
-// object of the class as any other: the class's own destructor, then the fields.
+// isn't evaluated. A field of the class asks about the class in turn. The C++ code
+// after that destroys objects of the class: a local variable, and a global one at the
+// end of the program.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -56,10 +58,11 @@ inline void CloseOnce(Carbon::Node* _Nonnull node) {
   Owner<Carbon::Node> owner;
   owner.p = node;
 }
-inline void DestroyInCpp() {
+void DestroyInCpp() {
   Carbon::Node node = Carbon::Make(5);
   CloseOnce(&node);
 }
+Carbon::Node global = Carbon::Make(9);
 ''';
 
 fn Run() -> i32 {

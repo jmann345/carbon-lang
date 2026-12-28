@@ -225,31 +225,6 @@ void Call() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Named.Main"(ptr %self) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #3
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.333853f278b06aca:core.SubobjectDestroy.Core"(ptr %self) #0 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_13.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.loc9_13.1.name)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #0 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_13.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.loc9_13.1.name)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_Z9TakeNamedN6Carbon4Main5NamedE.carbon_thunk.v(ptr noundef %named) #1 {
 // CHECK:STDOUT: entry:
@@ -263,9 +238,22 @@ void Call() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.HasAny.Main"(ptr %self) #2 {
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.333853f278b06aca:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.name)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.name)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -323,13 +311,6 @@ void Call() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Destroyed.Main"(ptr %self) #2 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.Destroyed.Main:DestroyImpl.Core"(ptr %self)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_Z13TakeDestroyedN6Carbon4Main9DestroyedE.carbon_thunk._(ptr noundef %destroyed) #1 {
 // CHECK:STDOUT: entry:
@@ -340,6 +321,25 @@ void Call() {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %0, i64 4, i1 false), !tbaa.struct !48
 // CHECK:STDOUT:   call void @_Z13TakeDestroyedN6Carbon4Main9DestroyedE(ptr nofreeobj noundef align 4 dereferenceable(4) %agg.tmp)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main9DestroyedD2Ev(ptr noundef nonnull align 4 dead_on_return(4) dereferenceable(4) %agg.tmp) #0
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Named.Main"(ptr %self) #3 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.HasAny.Main"(ptr %self) #3 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Destroyed.Main"(ptr %self) #3 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.Destroyed.Main:DestroyImpl.Core"(ptr %self)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -501,8 +501,8 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
-// CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #5 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #6 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -658,14 +658,43 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMakeNamed.Main(ptr sret({ [8 x i8] }))
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CMakeNamed:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #4 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CMakeNamed.Main(ptr %_)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CUse:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #4 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CUse.Main(ptr %_)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CGetX:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %GetX.call = call i32 @_CGetX.Main(ptr %_)
+// CHECK:STDOUT:   store i32 %GetX.call, ptr %_1, align 4
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CMakePoint:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %_) #4 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CMakePoint.Main(ptr %_)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Named.Main"(ptr %self) #4 {
+// CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.Named.Main"(ptr %self) #5 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #5
+// CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.333853f278b06aca:core.SubobjectDestroy.Core"(ptr %self) #6 {
@@ -684,35 +713,6 @@ void Call() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMakeNamed:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #5 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakeNamed.Main(ptr %_)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CUse:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #5 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CUse.Main(ptr %_)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGetX:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #5 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %GetX.call = call i32 @_CGetX.Main(ptr %_)
-// CHECK:STDOUT:   store i32 %GetX.call, ptr %_1, align 4
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMakePoint:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(8) %_) #5 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakePoint.Main(ptr %_)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %t) #6 {
 // CHECK:STDOUT:   call void @_ZN6StringD1Ev(ptr %t)
 // CHECK:STDOUT:   ret void
@@ -727,8 +727,8 @@ void Call() {
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #4 = { alwaysinline nounwind }
-// CHECK:STDOUT: attributes #5 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #4 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #5 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #6 = { nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.module.flags = !{!49, !50, !51, !52}

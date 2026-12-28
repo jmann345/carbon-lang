@@ -2760,8 +2760,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
                                .source_id = target.storage_id});
             }
           }
-          value_id =
-              PerformBuiltinConversion(context, loc_id, value_id, literal_target);
+          value_id = PerformBuiltinConversion(context, loc_id, value_id,
+                                              literal_target);
           if (value_id == SemIR::ErrorInst::InstId) {
             return value_id;
           }

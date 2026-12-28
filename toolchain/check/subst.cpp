@@ -709,9 +709,7 @@ class SubstConstantCallbacks final : public SubstInstCallbacks {
             context().insts().TryGetAs<SemIR::SymbolicBinding>(inst_id)) {
       // Substitution for the unindexed `.Self` parameter must never
       // replace a local name with an initializer.
-      auto index =
-          context().entity_names().Get(bind->entity_name_id).bind_index();
-      if (bind->value_id.has_value() && !index.has_value()) {
+      if (IsLocalCheckedBinding(context(), *bind)) {
         return SubstResult::FullySubstituted;
       }
       entity_name_id = bind->entity_name_id;

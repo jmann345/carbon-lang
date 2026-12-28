@@ -149,6 +149,18 @@ class EvalContext {
       return const_id;
     }
 
+    // An interpreted nested call has no frame for an enclosing binding.
+    if (local_eval_info_ && local_specific_id_.has_value() &&
+        const_id.is_symbolic()) {
+      auto owner =
+          source_constant_values().GetSymbolicConstant(const_id).generic_id;
+      if (owner.has_value() &&
+          owner != local_specifics().Get(local_specific_id_).generic_id) {
+        context().TODO(fallback_loc_id(),
+                       "compile-time call reading an enclosing constant");
+        return SemIR::ErrorInst::ConstantId;
+      }
+    }
     return GetConstantValueInSpecific(local_ir(), local_specific_id_,
                                       source_ir(), source_inst_id, pack_index_)
         .second;
@@ -1203,11 +1215,7 @@ static auto ReplaceTypeWithConstantValue(EvalContext& eval_context,
 auto AddImportedConstant(Context& context, SemIR::Inst inst)
     -> SemIR::ConstantId {
   if (auto binding = inst.TryAs<SemIR::SymbolicBinding>();
-      binding && binding->value_id.has_value() &&
-      !context.entity_names()
-           .Get(binding->entity_name_id)
-           .bind_index()
-           .has_value()) {
+      binding && IsLocalCheckedBinding(context, *binding)) {
     // The importer has already mapped the initializer and allocated one
     // local entity for this declaration. Preserve that identity.
     return MakeConstantResult(context, inst, Phase::CheckedSymbolic);

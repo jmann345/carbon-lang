@@ -495,10 +495,21 @@ auto IsLocalCheckedBinding(Context& context, SemIR::SymbolicBinding binding)
   return binding.value_id.has_value() && !name.bind_index().has_value();
 }
 
-auto FindLocalCheckedBindingInEvalBlock(Context& context) -> SemIR::InstId {
+auto FindLocalCheckedBindingInEvalBlock(Context& context,
+                                        bool nongeneric_owner_only)
+    -> SemIR::InstId {
   for (auto id : context.generic_region_stack().PeekEvalBlock()) {
     auto binding = context.insts().TryGetAs<SemIR::SymbolicBinding>(id);
     if (binding && IsLocalCheckedBinding(context, *binding)) {
+      // Only parameters inherited from the owner keep a nested specific
+      // symbolic while the enclosing body is checked.
+      if (nongeneric_owner_only) {
+        auto owner = context.generic_region_stack().FindEnclosingBindingOwner(
+            context.constant_values().GetConstantInstId(id));
+        if (context.generics().GetSelfSpecific(owner).has_value()) {
+          continue;
+        }
+      }
       return id;
     }
   }
@@ -612,11 +623,19 @@ auto AddAliasUseCheckToCurrentGeneric(Context& context, SemIR::LocId loc_id,
        .value_id = use_id});
 }
 
-// A nested declaration can depend on a checked let without having any
-// generic arguments. Its body specific cannot evaluate its signature.
-// Check the finished eval block so this also catches uses through aliases.
-static auto DiagnoseLocalBindingInNonGenericDecl(Context& context) -> bool {
-  auto id = FindLocalCheckedBindingInEvalBlock(context);
+// Check the finished region, including dependencies through aliases.
+static auto DiagnoseLocalBindingInNestedDecl(
+    Context& context, SemIR::GenericId definition = SemIR::GenericId::None)
+    -> bool {
+  // Class fields are checked here. Function bodies can read outer bindings.
+  if (context.region_stack().empty() ||
+      (definition.has_value() &&
+       context.insts().Is<SemIR::FunctionDecl>(
+           context.generics().Get(definition).decl_id))) {
+    return false;
+  }
+  auto id = FindLocalCheckedBindingInEvalBlock(
+      context, /*nongeneric_owner_only=*/true);
   if (!id.has_value()) {
     return false;
   }
@@ -628,8 +647,8 @@ auto BuildGeneric(Context& context, SemIR::InstId decl_id) -> SemIR::GenericId {
   auto all_bindings =
       context.scope_stack().compile_time_binding_stack().PeekAllValues();
 
+  bool diagnosed = DiagnoseLocalBindingInNestedDecl(context);
   if (all_bindings.empty()) {
-    bool diagnosed = DiagnoseLocalBindingInNonGenericDecl(context);
     auto block = context.generic_region_stack().PeekEvalBlock();
     CARBON_CHECK(block.empty() || diagnosed,
                  "Have non-empty eval block {0} in declaration {1} but no "
@@ -765,8 +784,8 @@ static auto ReattachType(Context& context, SemIR::GenericId generic_id,
 
 auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
     -> void {
+  DiagnoseLocalBindingInNestedDecl(context);
   if (!generic_id.has_value()) {
-    DiagnoseLocalBindingInNonGenericDecl(context);
     DiscardGenericDecl(context);
     return;
   }
@@ -838,10 +857,8 @@ auto FinishGenericRedecl(Context& context, SemIR::GenericId generic_id)
 
 auto FinishGenericDefinition(Context& context, SemIR::GenericId generic_id)
     -> void {
+  DiagnoseLocalBindingInNestedDecl(context, generic_id);
   if (!generic_id.has_value()) {
-    // A local class can use the binding in a field. Function bodies that
-    // use a checked binding already have a private or caller generic here.
-    DiagnoseLocalBindingInNonGenericDecl(context);
     DiscardGenericDecl(context);
     return;
   }

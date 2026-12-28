@@ -381,11 +381,10 @@ fn G() {
 // CHECK:STDOUT:   %Base.Make.call.loc20: init %.edf to %.loc20_47.1 = call %Make.ref.loc20()
 // CHECK:STDOUT:   %.loc20_47.2: %struct_type.b.0ed = struct_literal (%Base.Make.call.loc20)
 // CHECK:STDOUT:   %Base.vtable_ptr.loc20: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc20_46.1: ref %Base = as_compatible %.loc20_47.1
-// CHECK:STDOUT:   %.loc20_46.2: ref %ptr.454 = class_element_access %.loc20_46.1, element0
-// CHECK:STDOUT:   %.loc20_46.3: init %ptr.454 to %.loc20_46.2 = in_place_init %Base.vtable_ptr.loc20 [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc20_46.4: init %Base = update_init %Base.Make.call.loc20, %.loc20_46.3
-// CHECK:STDOUT:   %.loc20_47.3: init %Base = converted %Base.Make.call.loc20, %.loc20_46.4
+// CHECK:STDOUT:   %.loc20_46.1: ref %ptr.454 = class_element_access %.loc20_47.1, element0
+// CHECK:STDOUT:   %.loc20_46.2: init %ptr.454 to %.loc20_46.1 = in_place_init %Base.vtable_ptr.loc20 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc20_46.3: init %Base = update_init %Base.Make.call.loc20, %.loc20_46.2
+// CHECK:STDOUT:   %.loc20_47.3: init %Base = converted %Base.Make.call.loc20, %.loc20_46.3
 // CHECK:STDOUT:   %.loc20_47.4: init %Holder to %field.var = class_init (%.loc20_47.3)
 // CHECK:STDOUT:   %.loc20_3: init %Holder = converted %.loc20_47.2, %.loc20_47.4
 // CHECK:STDOUT:   assign %field.var, %.loc20_3
@@ -402,11 +401,10 @@ fn G() {
 // CHECK:STDOUT:   %Base.Make.call.loc21: init %.edf to %.loc21_3 = call %Make.ref.loc21()
 // CHECK:STDOUT:   %Adapter.ref.loc21_48: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
 // CHECK:STDOUT:   %Base.vtable_ptr.loc21: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc21_43.1: ref %Base = as_compatible %.loc21_3
-// CHECK:STDOUT:   %.loc21_43.2: ref %ptr.454 = class_element_access %.loc21_43.1, element0
-// CHECK:STDOUT:   %.loc21_43.3: init %ptr.454 to %.loc21_43.2 = in_place_init %Base.vtable_ptr.loc21 [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc21_43.4: init %Base = update_init %Base.Make.call.loc21, %.loc21_43.3
-// CHECK:STDOUT:   %.loc21_45.1: init %Adapter = as_compatible %.loc21_43.4
+// CHECK:STDOUT:   %.loc21_43.1: ref %ptr.454 = class_element_access %.loc21_3, element0
+// CHECK:STDOUT:   %.loc21_43.2: init %ptr.454 to %.loc21_43.1 = in_place_init %Base.vtable_ptr.loc21 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc21_43.3: init %Base = update_init %Base.Make.call.loc21, %.loc21_43.2
+// CHECK:STDOUT:   %.loc21_45.1: init %Adapter = as_compatible %.loc21_43.3
 // CHECK:STDOUT:   %.loc21_45.2: init %Adapter = converted %Base.Make.call.loc21, %.loc21_45.1
 // CHECK:STDOUT:   assign %adapter.var, %.loc21_45.2
 // CHECK:STDOUT:   %Adapter.ref.loc21_23: type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter]
@@ -421,14 +419,13 @@ fn G() {
 // CHECK:STDOUT:   %.loc22_23.1: ref %.edf = temporary_storage
 // CHECK:STDOUT:   %Base.Make.call.loc22: init %.edf to %.loc22_23.1 = call %Make.ref.loc22()
 // CHECK:STDOUT:   %Base.vtable_ptr.loc22: ref %ptr.454 = vtable_ptr @Base.vtable [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc22_23.2: ref %Base = as_compatible %.loc22_23.1
-// CHECK:STDOUT:   %.loc22_23.3: ref %ptr.454 = class_element_access %.loc22_23.2, element0
-// CHECK:STDOUT:   %.loc22_23.4: init %ptr.454 to %.loc22_23.3 = in_place_init %Base.vtable_ptr.loc22 [concrete = constants.%Base.vtable_ptr]
-// CHECK:STDOUT:   %.loc22_23.5: init %Base = update_init %Base.Make.call.loc22, %.loc22_23.4
-// CHECK:STDOUT:   %.loc22_23.6: init %Base = converted %Base.Make.call.loc22, %.loc22_23.5
-// CHECK:STDOUT:   %.loc22_23.7: ref %Base = temporary %.loc22_23.1, %.loc22_23.6
-// CHECK:STDOUT:   %.loc22_23.8: %Base = acquire_value %.loc22_23.7
-// CHECK:STDOUT:   %TakeValue.call: init %empty_tuple.type = call %TakeValue.ref(%.loc22_23.8)
+// CHECK:STDOUT:   %.loc22_23.2: ref %ptr.454 = class_element_access %.loc22_23.1, element0
+// CHECK:STDOUT:   %.loc22_23.3: init %ptr.454 to %.loc22_23.2 = in_place_init %Base.vtable_ptr.loc22 [concrete = constants.%Base.vtable_ptr]
+// CHECK:STDOUT:   %.loc22_23.4: init %Base = update_init %Base.Make.call.loc22, %.loc22_23.3
+// CHECK:STDOUT:   %.loc22_23.5: init %Base = converted %Base.Make.call.loc22, %.loc22_23.4
+// CHECK:STDOUT:   %.loc22_23.6: ref %Base = temporary %.loc22_23.1, %.loc22_23.5
+// CHECK:STDOUT:   %.loc22_23.7: %Base = acquire_value %.loc22_23.6
+// CHECK:STDOUT:   %TakeValue.call: init %empty_tuple.type = call %TakeValue.ref(%.loc22_23.7)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -883,11 +880,10 @@ fn G() {
 // CHECK:STDOUT:     %.loc9_24.1: ref @Base.MakeComplete.%Base (%Base.1ce) = splice_block %return.param {}
 // CHECK:STDOUT:     %Base.Make.call: init @Base.MakeComplete.%.loc9_24.3 (%.d85) to %.loc9_24.1 = call %Base.Make.specific_fn.loc9_38.1()
 // CHECK:STDOUT:     %Base.vtable_ptr.loc9_43.1: ref %ptr.454 = vtable_ptr @Base.vtable, @Base(constants.%T.67db0b.1) [symbolic = %Base.vtable_ptr.loc9_43.2 (constants.%Base.vtable_ptr.167)]
-// CHECK:STDOUT:     %.loc9_43.1: ref @Base.MakeComplete.%Base (%Base.1ce) = as_compatible %.loc9_24.1
-// CHECK:STDOUT:     %.loc9_43.2: ref %ptr.454 = class_element_access %.loc9_43.1, element0
-// CHECK:STDOUT:     %.loc9_43.3: init %ptr.454 to %.loc9_43.2 = in_place_init %Base.vtable_ptr.loc9_43.1 [symbolic = %Base.vtable_ptr.loc9_43.2 (constants.%Base.vtable_ptr.167)]
-// CHECK:STDOUT:     %.loc9_43.4: init @Base.MakeComplete.%Base (%Base.1ce) = update_init %Base.Make.call, %.loc9_43.3
-// CHECK:STDOUT:     %.loc9_44: init @Base.MakeComplete.%Base (%Base.1ce) = converted %Base.Make.call, %.loc9_43.4
+// CHECK:STDOUT:     %.loc9_43.1: ref %ptr.454 = class_element_access %.loc9_24.1, element0
+// CHECK:STDOUT:     %.loc9_43.2: init %ptr.454 to %.loc9_43.1 = in_place_init %Base.vtable_ptr.loc9_43.1 [symbolic = %Base.vtable_ptr.loc9_43.2 (constants.%Base.vtable_ptr.167)]
+// CHECK:STDOUT:     %.loc9_43.3: init @Base.MakeComplete.%Base (%Base.1ce) = update_init %Base.Make.call, %.loc9_43.2
+// CHECK:STDOUT:     %.loc9_44: init @Base.MakeComplete.%Base (%Base.1ce) = converted %Base.Make.call, %.loc9_43.3
 // CHECK:STDOUT:     return %.loc9_44 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

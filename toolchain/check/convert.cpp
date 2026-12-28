@@ -1439,7 +1439,8 @@ static auto AddVtablePtrInit(Context& context, SemIR::LocId loc_id,
   auto vptr_id = CreateVtablePtrRef(
       context, loc_id, context.types().GetAs<SemIR::ClassType>(class_type_id));
   CARBON_CHECK(vptr_id.has_value(), "Class without a vtable pointer");
-  if (context.insts().Get(storage_id).type_id() != class_type_id) {
+  if (context.types().GetUnqualifiedType(
+          context.insts().Get(storage_id).type_id()) != class_type_id) {
     storage_id = AddInst<SemIR::AsCompatible>(
         context, loc_id, {.type_id = class_type_id, .source_id = storage_id});
   }

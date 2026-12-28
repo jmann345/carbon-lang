@@ -1146,3 +1146,26 @@ deliberations are archived in git history at commit `cb7821735`.
     does not admit (conformance types/choice_payload_tuple_and_str stays a
     known failure for its `str`).
 -   Prune when upstream sets its own choice payload rule.
+
+### F-071: A `bool` or choice position inside a tuple, struct or payload counts toward coverage (2026-12-27)
+
+-   Decision: usefulness and exhaustiveness of `match` arms are computed over
+    the arms' keys as a matrix (`UsefulnessKeyIsUseful`,
+    `toolchain/check/handle_match.cpp`), so a union of arms can cover a value
+    that no single arm subsumes through a `bool` or choice position inside a
+    tuple, a struct or a choice payload. `(_: u8, true)` and `(_: u8, false)`,
+    or `.Set(true)`, `.Set(false)` and `.Unset`, need no `default`; a later
+    arm or `default` that they cover is diagnosed as never matching.
+-   This follows docs/design/pattern_matching.md, which treats constant tuples
+    and structs as tuple and struct patterns and `bool` like a choice. It
+    replaces the earlier root-only coverage, which the toolchain notes listed
+    as work item W-189.
+-   An integer position stays open: constants never cover it.
+-   The analysis gives up and answers "useful" past a fixed budget of
+    subproblems. For a `case` arm or a `default` that can only miss a
+    diagnostic, but a very large exhaustive set of arms without `default` is
+    then reported as nonexhaustive (conformance
+    control_flow/match_many_bool_arms_exhaustive, a known failure).
+-   A `bool` constant counts toward coverage only at a position of type
+    `bool`; matched against another type through `EqWith`, it is one value of
+    an open domain.

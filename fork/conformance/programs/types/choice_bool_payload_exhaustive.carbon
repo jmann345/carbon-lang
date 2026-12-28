@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL a `bool` inside a payload or a tuple does not count toward `match` exhaustiveness
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

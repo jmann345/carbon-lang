@@ -857,15 +857,12 @@ Arms are tried in order: the first arm whose pattern matches and whose guard, if
 any, is true runs, with the pattern's bindings in scope in the guard and the
 block; `default` matches every value. The toolchain checks exhaustiveness and
 usefulness by the rules
-[specified above](#refutability-overlap-usefulness-and-exhaustiveness), with
-one difference listed under "Not in the 0.1 toolchain" below: a `match`
-without an unguarded `default` arm must cover every alternative of a choice,
-both `bool` values, or have an unguarded irrefutable arm; for integer, tuple,
-and struct scrutinees only an irrefutable arm counts, because the toolchain
-decides exhaustiveness at the scrutinee's root and does not combine tuple or
-struct patterns element by element, even where the rules above make a set of
-tuple or struct patterns over `bool` or choice values exhaustive. A guarded arm
-never counts toward coverage; an arm that can never match is an error.
+[specified above](#refutability-overlap-usefulness-and-exhaustiveness): a
+`match` without an unguarded `default` arm must cover every value, through an
+unguarded irrefutable arm or through the alternatives of a choice and both
+`bool` values, also inside tuple, struct and payload patterns, where it
+combines the arms element by element; integer constants never cover. A guarded
+arm never counts toward coverage; an arm that can never match is an error.
 
 ```carbon
 import Core library "io";
@@ -1003,19 +1000,6 @@ Not in the 0.1 toolchain, each a filed fork work item or a pinned
     with a `return`, and why `IsTrue` in
     [Refutability, overlap, usefulness, and exhaustiveness](#refutability-overlap-usefulness-and-exhaustiveness)
     is rejected (fork work item W-155).
--   A set of tuple or struct patterns never counts as exhaustive unless one
-    arm is irrefutable: the four arms `case (false, false)`,
-    `case (false, true)`, `case (true, false)` and `case (true, true)` on a
-    `(bool, bool)` scrutinee are rejected with
-    `` `match` on `(bool, bool)` has no `default` arm and no `case` arm that
-    matches every value ``, and so are the two arms `case (true, x: i32)` and
-    `case (false, y: i32)` on a `(bool, i32)` scrutinee and the two arms
-    `case {.a = true, _}` and `case {.a = false, _}` on a `{.a: bool, .b: i32}`
-    scrutinee, although each set covers every value by the rules above, which
-    treat constant tuples and structs as tuple and struct patterns and `bool`
-    like a choice type; a `default` or an irrefutable arm is needed (W-189;
-    pinned by `fail_bool_pair_enumeration.carbon` in
-    `toolchain/check/testdata/match/fail_int_nonexhaustive.carbon`).
 -   An alternative pattern inside a tuple pattern, a struct pattern field, or a
     payload subpattern is read as an expression, so the usefulness example
     above cannot be written yet (W-182).

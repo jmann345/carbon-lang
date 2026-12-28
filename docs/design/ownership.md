@@ -13,8 +13,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Overview](#overview)
 -   [The rules](#the-rules)
 -   [What a type answers](#what-a-type-answers)
-    -   [In a generic](#in-a-generic)
-    -   [In C++](#in-c)
+-   [Not decided yet](#not-decided-yet)
 -   [Where each rule comes from](#where-each-rule-comes-from)
 -   [Not in 0.1](#not-in-01)
 
@@ -23,9 +22,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ## Overview
 
 This page has the rules that every part of the 0.1 toolchain uses to decide when
-an object is destroyed, copied or moved. Most of them restate upstream's design,
-and [the table below](#where-each-rule-comes-from) says which ones are the
-fork's own.
+an object is destroyed or copied. Most of them restate upstream's design, and
+[the table below](#where-each-rule-comes-from) says which ones are the fork's
+own. How an object is moved, and what C++ sees of a Carbon object, is
+[not decided yet](#not-decided-yet).
 
 The invariant is: **each object that was initialized is destroyed exactly once,
 and nothing else is destroyed.** An object in an
@@ -47,75 +47,68 @@ allow that its destructor runs or does not run, and that it is assigned to.
 3.  **A temporary lives until the end of its statement:** the `;` of an
     expression statement, the `)` of an `if` or `while` condition. One that is
     made in the initializer of a `let` or `var` lives as long as the scope of
-    that declaration. One that is made in the scrutinee of a `match`, `if (let`
-    or `while (let` lives as long as the names that the pattern binds.
+    that declaration, unless rule 4 ends it earlier. One that is made in the
+    scrutinee of a `match`, `if (let` or `while (let` lives as long as the names
+    that the pattern binds.
 4.  **Code that runs only on some paths has a scope of its own for its
     temporaries.** This is the case for an arm of an `if` expression, the right
     side of `and` and `or`, and an expression in a pattern. The scope ends in
-    the block that evaluated the code, so no other path sees its objects.
+    the block that evaluated the code, so no other path sees its objects. The
+    result of an `if` expression is not in the scope of an arm: each arm
+    initializes the same object outside of it, or the program is an error.
 5.  **Assignment replaces an object.** It initializes a temporary from the right
-    side, destroys the old value, and moves the temporary into its place. The
+    side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`
     instead.
-6.  **A move initializes an object from another one of the same type and ends
-    the life of the source.** It always moves the whole object, and nothing else
-    destroys the source afterwards. The compiler uses it only for a source that
-    no code can name any more. A part that is a C++ class that Clang does not
-    call trivially relocatable is moved with its C++ move constructor and the
-    destructor of the source part; the other parts are moved by their bytes.
-7.  **An initializing expression initializes a `var` parameter, a by-value
+6.  **An initializing expression initializes a `var` parameter, a by-value
     parameter of C++ or a returned object directly, without a copy.** Any other
     argument for these is copied, and that is an error if its type has no copy.
     An ordinary Carbon parameter is a value binding: it refers to the argument
     and needs no copy. Who destroys a C++ parameter is what the C++ ABI says: on
     Linux, the caller.
-8.  **A `choice` owns the payload of its current alternative.** Destroying,
-    copying or moving it does that to this payload and to no other.
-
-## What a type answers
-
-Three questions have one answer for each concrete type, and each part of the
-compiler asks for it instead of having a list of the types that it supports:
-
-| Question             | Answer                                                                                                                                                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| How is it destroyed? | As `Core.Destroy` says: the destructor of the type, then the parts in reverse order. Nothing to do if no part has a destructor.                                                                                                          |
-| How is it copied?    | A tuple, struct, array or `choice`: part by part, if each part can be copied. A class or an adapter: only by the `Core.Copy` that impl lookup finds. For `extend adapt` it also looks at the adapted type; for a plain `adapt` it does not. |
-| How is it moved?     | By rule 6, for every type whose parts can be moved. Only a C++ class without a usable move or copy constructor cannot, nor can anything that has it as a part.                                                                           |
-
-Copying the bytes is never an answer of its own. It is how the compiler carries
-out a copy or a move when the result is the same.
-
-### In a generic
-
-A checked generic states what it needs, and its definition is checked once. For
-a move there is a constraint `Core.Movable`. The compiler decides which types
-satisfy it, and a program can name it but not implement it. An assignment to an
-object of type `T` needs `T: Core.Movable & Core.Destroy`, or a `Core.Assign`:
-
-```carbon
-fn Reset[T: Factory & Core.Movable & Core.Destroy](ref x: T) {
-  x = T.(Factory.Make)(5);
-}
-```
-
-### In C++
-
-The C++ class of a Carbon type has these members:
-
--   A destructor that does what `Core.Destroy` does, or a trivial one if there
-    is nothing to do.
--   A trivial copy constructor if the bytes are a correct copy: nothing has a
-    destructor, and no part has a `Core.Copy` that a program wrote. This also
-    holds for a class without `Core.Copy`, so that C++ can use a plain class in
-    `std::atomic`. Carbon itself still does not copy such a class.
--   Otherwise, a copy constructor that calls `Core.Copy`, or a deleted one if
-    the type has none.
--   No move constructor. C++ destroys the source of a move, and a Carbon move
-    leaves nothing to destroy. So `std::move` on such an object copies it.
+7.  **A `choice` owns the payload of its current alternative.** Destroying or
+    copying it does that to this payload and to no other.
 
 Something that the toolchain cannot do yet is an error at compile time. It is
 never a leak, a second destruction or a copy of the bytes.
+
+## What a type answers
+
+These questions have one answer for each concrete type, and each part of the
+compiler asks for it instead of having a list of the types that it supports:
+
+-   **How is it destroyed?** As `Core.Destroy` says: the destructor of the type,
+    then the parts in reverse order. There is nothing to do if no part has a
+    destructor.
+-   **How is it copied?** A tuple, struct, array or `choice` is copied part by
+    part, if each part can be copied. A class or an adapter is copied only by
+    the `Core.Copy` that impl lookup finds. For `extend adapt` it also looks at
+    the adapted type; for a plain `adapt` it does not.
+
+Copying the bytes is never an answer of its own. It is how the compiler carries
+out a copy when the result is the same.
+
+## Not decided yet
+
+Each of these gets a design of its own before the first change that needs it.
+The requirements are known:
+
+-   **Moves**, which assignment needs for an object that its bytes don't move.
+    -   `Core.MaybeUnformed(T)` doesn't know if it holds an object. So a type
+        that contains one can be moved only if a copy of the bytes moves a `T`.
+        `Core.Optional` first needs a storage that knows its state, such as a
+        `choice`.
+    -   A checked generic says in its definition that it needs a move, for a `T`
+        and for a type made from it, such as `Box(T)`.
+    -   No program implements a move. An operation that a program calls has to
+        move the whole object, always.
+-   **What C++ sees.** The C++ class of a Carbon type needs a destructor, a copy
+    constructor and a copy assignment, each trivial, calling Carbon, or deleted.
+    -   A copy is trivial only if every part, a C++ one too, is trivially
+        copyable. This does not need `Core.Copy`, so that `std::atomic` accepts
+        a plain class.
+    -   Copy assignment follows rule 5.
+    -   C++ destroys the source of a move, and Carbon would not.
 
 ## Where each rule comes from
 
@@ -126,11 +119,8 @@ never a leak, a second destruction or a copy of the bytes.
 | 3 | upstream's leads, informally, for statements, conditions and declarations ([#7513](https://github.com/carbon-language/carbon-lang/pull/7513)); the fork for patterns |
 | 4 | the fork; it follows from rule 1 |
 | 5 | upstream's leads ([#686](https://github.com/carbon-language/carbon-lang/issues/686)), described in [assignment](assignment.md#tuples-structs-choice-types-and-data-classes); upstream has no design page for it yet ([#2489](https://github.com/carbon-language/carbon-lang/issues/2489)) |
-| 6 | the fork. Upstream calls its [move](README.md#move) provisional. |
-| 7 | upstream: [initializing expressions](values.md#initializing-expressions) and [value bindings](values.md#value-expressions); the C++ ABI |
-| 8 | the fork |
-| Generics | the fork, from upstream's rule that a [checked generic](generics/goals.md) is checked at its definition |
-| C++ | the fork (F-057) |
+| 6 | upstream: [initializing expressions](values.md#initializing-expressions) and [value bindings](values.md#value-expressions); the C++ ABI |
+| 7 | the fork |
 
 When upstream decides one of the fork's rules, adopt its decision and change
 this page.

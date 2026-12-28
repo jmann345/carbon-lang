@@ -43,11 +43,10 @@ the code finds no serious defect with programs written from the design pages.
     -   **Names of an entity in several files:** PR 404, then PR 411.
     -   **Ownership:** all parts of the compiler follow
         [ownership.md](/docs/design/ownership.md). No change adds a type or a
-        signature to a list of supported cases. The steps: functions that give a
-        type's answers; cleanup by path (PR 414); moves, and `Core.Buf.Make`
-        that initializes its elements; assignment (analysis: gate of PR 264);
-        payloads of a `choice`; arguments by value to C++; the C++ destructor
-        and copy constructor of a Carbon class.
+        signature to a list of supported cases. The steps: cleanup by path (PR
+        414); payloads of a `choice`, then `Core.Optional` on a `choice`; a
+        design for moves, then assignment; arguments by value to C++; a design
+        for what C++ sees, then the C++ destructor, copy and assignment.
     -   **C++ code in several files:** build on upstream's `--share-cpp-ast`.
     -   **Three real C++ programs** ported to Carbon. What stops them comes
         before every other known failure.

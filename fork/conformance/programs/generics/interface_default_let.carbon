@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL `default let` for an associated constant is not implemented
 // EXPECT-EXIT: 42
 //
 // An interface gives its associated type a default, and an impl that names none

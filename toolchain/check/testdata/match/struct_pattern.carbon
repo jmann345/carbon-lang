@@ -326,23 +326,13 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
   return -1;
 }
 
-// --- fail_struct_of_bool_pairs.carbon
+// --- struct_of_bool_pairs.carbon
 library "[[@TEST_NAME]]";
 
-// The root-only open-domain record: a struct-of-two-bools' four values can
-// no more be union-covered than `(bool, bool)`'s — only the bool ROOT rule
-// is closed (W-076), so even enumerating all four constant pairs keeps the
-// exhaustiveness requirement (the bool_pair_keeps_default twin, on the
-// error side: no `default` here, so the match diagnoses).
+// A struct of two bools is covered by its four constant values, like
+// `(bool, bool)` (bool_tuple_scrutinee.carbon, bool_pair_exhaustive): `bool`
+// is treated like a choice inside a struct too.
 fn G(p: {.x: bool, .y: bool}) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_struct_of_bool_pairs.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   match (p) {
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `match` on `{.x: bool, .y: bool}` has no `default` arm and no
-  // CHECK:STDERR:        ·      ┃        `case` arm that matches every value
-  // CHECK:STDERR:        ·      ┃        [MatchNonexhaustiveNoIrrefutableArm]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   match (p) {
     case {.x = false, .y = false} => { return 0; }
     case {.x = false, .y = true} => { return 1; }

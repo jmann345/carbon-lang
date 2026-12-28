@@ -307,8 +307,6 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
   const auto& triple = target.getTriple();
   auto kind = fn.getTemplatedKind();
   const auto* proto = fn.getType()->getAs<clang::FunctionProtoType>();
-  // A throwing call needs a cleanup during unwinding before the boundary
-  // handler. Until that cleanup is available, preserve the copying thunk.
   return loc.kind() == SemIR::LocId::Kind::NodeId &&
          loc.node_id().has_value() && !loc.is_desugared() &&
          context.parse_tree().node_kind(loc.node_id()) ==
@@ -332,7 +330,6 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          !proto->hasExtParameterInfos() && !fn.isVariadic() &&
          fn.getNumParams() == best.Conversions.size() &&
          clang::ASTContext::hasSameType(fn.getReturnType(), ast.IntTy) &&
-         !IsCppThunkFenceRequired(context, &fn) &&
          llvm::all_of(fn.attrs(), [](const auto* attr) {
            return isa<clang::AliasAttr, clang::IFuncAttr, clang::NoInlineAttr,
                       clang::WarnUnusedResultAttr>(attr);

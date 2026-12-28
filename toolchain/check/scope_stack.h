@@ -170,6 +170,20 @@ class ScopeStack {
     return Peek().specific_id;
   }
 
+  // Returns whether the scope with the given index is on the stack.
+  auto IsActive(ScopeIndex index) const -> bool {
+    // Indexes increase from the bottom of the stack to the top.
+    for (const auto& entry : llvm::reverse(scope_stack_)) {
+      if (entry.index == index) {
+        return true;
+      }
+      if (entry.index.index < index.index) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   // Returns true if the current scope is inside a function scope (either the
   // scope itself, or a lexical scope), without an intervening entity scope.
   auto IsInFunctionScope() const -> bool {

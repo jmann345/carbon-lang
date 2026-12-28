@@ -18,6 +18,8 @@
 #include "common/check.h"
 #include "common/error.h"
 #include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/ADT/SmallString.h"
+#include "llvm/Support/Path.h"
 #include "toolchain/base/block_value_store_impl.h"
 #include "toolchain/base/canonical_value_store_impl.h"
 #include "toolchain/base/shared_value_stores.h"
@@ -336,14 +338,17 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
 
  private:
   // Prints the position in the file, and the one in each macro that expands to
-  // the declaration.
+  // the declaration. The name of the file is the one that it was opened with,
+  // so that it doesn't depend on where the sources are.
   auto PrintPosition(clang::SourceLocation loc) -> void {
     while (true) {
       auto position =
           source_manager_->getPresumedLoc(source_manager_->getSpellingLoc(loc));
       if (position.isValid()) {
-        *out_ << ' ' << position.getFilename() << ':' << position.getLine()
-              << ':' << position.getColumn();
+        llvm::SmallString<128> filename(position.getFilename());
+        llvm::sys::path::remove_dots(filename, /*remove_dot_dot=*/true);
+        *out_ << ' ' << filename << ':' << position.getLine() << ':'
+              << position.getColumn();
       }
       if (!loc.isMacroID()) {
         return;

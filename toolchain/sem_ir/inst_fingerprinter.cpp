@@ -167,23 +167,18 @@ class StringFingerprintStore {
 
   auto AddInvalid() -> void { contents_.push_back("!invalid"); }
 
+  // Adds a copy of `string`, which need not live until `Finish`.
   auto AddString(llvm::StringRef string) -> void {
     constexpr llvm::StringRef SpecialChars = "{},!\\";
-    auto num_special_chars = llvm::count_if(
-        string, [&](char c) { return SpecialChars.contains(c); });
-    if (num_special_chars) {
-      std::string escaped;
-      escaped.reserve(string.size() + num_special_chars);
-      for (char c : string) {
-        if (SpecialChars.contains(c)) {
-          escaped.push_back('\\');
-        }
-        escaped.push_back(c);
+    std::string escaped;
+    escaped.reserve(string.size());
+    for (char c : string) {
+      if (SpecialChars.contains(c)) {
+        escaped.push_back('\\');
       }
-      contents_.push_back(SaveString(std::move(escaped)));
-    } else {
-      contents_.push_back(string);
+      escaped.push_back(c);
     }
+    contents_.push_back(SaveString(std::move(escaped)));
   }
 
   auto AddInteger(uint64_t value) -> void {

@@ -96,8 +96,8 @@ class LocalEntities {
     }
   }
 
-  // Adds the blocks of the expressions that are operands of `inst`. They are not
-  // blocks of the function, and can have a function without a name.
+  // Adds the blocks of the expressions that are operands of `inst`. They are
+  // not blocks of the function, and can have a function without a name.
   static auto AddNestedBlocks(const File& file, Inst inst,
                               llvm::SmallVectorImpl<InstBlockId>& block_ids)
       -> void {
@@ -113,9 +113,8 @@ class LocalEntities {
         break;
       }
       case CARBON_KIND(PackExpansionStatement expansion): {
-        llvm::append_range(
-            block_ids,
-            GetPackExpansionBodyBlocks(file, expansion.body_block_id));
+        llvm::append_range(block_ids, GetPackExpansionBodyBlocks(
+                                          file, expansion.body_block_id));
         break;
       }
       case CARBON_KIND(PackSegmentInit init): {
@@ -557,9 +556,9 @@ struct Worklist {
     }
   }
 
-  // If the entity that `decl_id` declares is declared in the body of a function,
-  // adds this function, and which of the entities of the same name in it this
-  // is. Returns whether it is.
+  // If the entity that `decl_id` declares is declared in the body of a
+  // function, adds this function, and which of the entities of the same name in
+  // it this is. Returns whether it is.
   auto AddEnclosingFunction(InstId decl_id) -> bool {
     auto [file, canonical_id] = GetCanonicalFileAndInstId(sem_ir, decl_id);
     auto location = store->local_entities().Find(*file, canonical_id);

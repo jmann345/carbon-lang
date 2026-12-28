@@ -64,9 +64,9 @@ class Mangler {
   auto MangleImpl(SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
                   llvm::raw_ostream& os) -> void;
 
-  // Returns whether the qualified name of an entity doesn't identify it, so that
-  // a fingerprint has to: that of an entity that is private to its library, or
-  // declared in a function.
+  // Returns whether the qualified name of an entity doesn't identify it, so
+  // that a fingerprint has to: that of an entity that is private to its
+  // library, or declared in a function.
   auto NeedsFingerprint(SemIR::NameId name_id,
                         SemIR::NameScopeId parent_scope_id,
                         SemIR::InstId decl_id = SemIR::InstId::None) -> bool;

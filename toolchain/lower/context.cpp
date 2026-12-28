@@ -6,13 +6,18 @@
 
 #include <algorithm>
 
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/Expr.h"
+#include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/IR/Attributes.h"
+#include "llvm/IR/Dominators.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
@@ -143,6 +148,132 @@ auto Context::ReplaceInexactFunction(llvm::Function* old_function,
   old_function->eraseFromParent();
 }
 
+// Clang emits T marker(T*) as a write into a fresh sret slot. The only
+// consumer of that slot must be one indirect operand of the selected call.
+// Follow that use, so no other argument or result needs an ABI slot count.
+auto Context::PreparedCall::Resolve() const -> bool {
+  auto fail = [&](llvm::StringRef reason) {
+    auto& diags = expr->getDirectCallee()->getASTContext().getDiagnostics();
+    diags.Report(expr->getExprLoc(),
+                 diags.getCustomDiagID(
+                     clang::DiagnosticsEngine::Error,
+                     "cannot pass initialized C++ parameter directly (%0)"))
+        << reason;
+    return false;
+  };
+  auto* wrapper =
+      llvm::dyn_cast_or_null<llvm::Function>(static_cast<llvm::Value*>(thunk));
+  if (!wrapper || wrapper->isDeclaration() || !target || arguments.empty()) {
+    return fail("parameter ABI");
+  }
+
+  struct Replacement {
+    llvm::CallInst* init;
+    llvm::AllocaInst* storage;
+    unsigned index;
+  };
+  llvm::SmallVector<Replacement, 2> replacements;
+  llvm::SmallVector<llvm::Instruction*, 4> lifetimes;
+  llvm::DominatorTree dominators(*wrapper);
+  llvm::CallBase* call = nullptr;
+  for (const auto& arg : arguments) {
+    auto* marker = llvm::dyn_cast_or_null<llvm::Function>(
+        static_cast<llvm::Value*>(arg.marker));
+    if (!marker || !marker->isDeclaration() || !marker->hasOneUse()) {
+      return fail("initialization marker");
+    }
+    auto* init = llvm::dyn_cast<llvm::CallInst>(*marker->user_begin());
+    if (!init || init->getFunction() != wrapper ||
+        init->getCalledFunction() != marker || !init->doesNotThrow() ||
+        !init->getType()->isVoidTy() || init->arg_size() != 2) {
+      return fail("initializer call");
+    }
+    // With a shared C++ AST another file can supply the wrapper body.
+    // The same Carbon class can have distinct LLVM types in the two files.
+    // Check its size and alignment against the caller, and require an exact
+    // type match between the marker and its storage in the emitted body.
+    auto* result_type = init->getAttributes().getParamStructRetType(0);
+    if (!result_type || !result_type->isSized() ||
+        init->getDataLayout().getTypeAllocSize(result_type) != arg.size ||
+        init->getParamAlign(0).valueOrOne().value() > arg.alignment) {
+      return fail("initializer result");
+    }
+    auto* storage = llvm::dyn_cast<llvm::AllocaInst>(init->getArgOperand(0));
+    if (!storage || !storage->isStaticAlloca() ||
+        storage->isArrayAllocation() ||
+        storage->getAllocatedType() != result_type ||
+        storage->getAddressSpace() ||
+        init->getArgOperand(1)->getType() != storage->getType()) {
+      return fail("initializer storage");
+    }
+
+    llvm::Use* operand = nullptr;
+    for (auto& use : storage->uses()) {
+      if (&use == &init->getArgOperandUse(0)) {
+        continue;
+      }
+      if (auto* inst = llvm::dyn_cast<llvm::Instruction>(use.getUser());
+          inst && inst->isLifetimeStartOrEnd()) {
+        lifetimes.push_back(inst);
+        continue;
+      }
+      auto* user = llvm::dyn_cast<llvm::CallBase>(use.getUser());
+      if (operand || !user || !user->isArgOperand(&use) ||
+          user->getFunction() != wrapper ||
+          user->getCalledOperand() != target ||
+          user->getCallingConv() != llvm::CallingConv::C ||
+          (call && call != user) || !dominators.dominates(init, user)) {
+        return fail("initializer has an unexpected use");
+      }
+      call = user;
+      operand = &use;
+    }
+    if (!operand) {
+      return fail("missing parameter operand");
+    }
+    unsigned i = call->getArgOperandNo(operand);
+    auto attrs = call->getAttributes();
+    if (attrs.hasParamAttr(i, llvm::Attribute::StructRet) ||
+        attrs.hasParamAttr(i, llvm::Attribute::ByVal) ||
+        attrs.hasParamAttr(i, llvm::Attribute::ByRef) ||
+        attrs.hasParamAttr(i, llvm::Attribute::InAlloca) ||
+        attrs.hasParamAttr(i, llvm::Attribute::Preallocated) ||
+        attrs.hasParamAttr(i, llvm::Attribute::InReg) ||
+        attrs.hasParamAttr(i, llvm::Attribute::NoAlias) ||
+        call->getParamAlign(i).valueOrOne().value() > arg.alignment ||
+        call->getParamDereferenceableBytes(i) > arg.size ||
+        call->getParamDereferenceableOrNullBytes(i) > arg.size ||
+        llvm::any_of(replacements, [i](auto r) { return r.index == i; })) {
+      return fail("incompatible parameter operand");
+    }
+    replacements.push_back({init, storage, i});
+  }
+
+  // The caller's destructor can observe writes even across an unwind. An
+  // earlier declaration of the same symbol can carry stale guarantees.
+  auto* callee = llvm::dyn_cast<llvm::Function>(
+      call->getCalledOperand()->stripPointerCastsAndAliases());
+  for (auto* lifetime : lifetimes) {
+    lifetime->eraseFromParent();
+  }
+  for (auto [init, storage, i] : replacements) {
+    call->setArgOperand(i, init->getArgOperand(1));
+    for (auto attr :
+         {llvm::Attribute::DeadOnReturn, llvm::Attribute::DeadOnUnwind}) {
+      call->removeParamAttr(i, attr);
+      if (callee && callee->getFunctionType() == call->getFunctionType() &&
+          callee->getCallingConv() == call->getCallingConv()) {
+        callee->removeParamAttr(i, attr);
+      }
+    }
+    auto* marker = init->getCalledFunction();
+    init->eraseFromParent();
+    storage->eraseFromParent();
+    marker->eraseFromParent();
+  }
+  return true;
+}
+
 auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   LowerPendingDefinitions();
 
@@ -152,24 +283,9 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
-  // Follow replacements after Clang has emitted deferred definitions.
-  for (auto& [handle, prepared_args] : prepared_calls_) {
-    auto* call = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
-    auto* helper = call->getFunction();
-    CARBON_CHECK(!helper->hasComdat());
-    helper->setLinkage(llvm::GlobalValue::InternalLinkage);
-
-    // Another declaration with the same asm label can mark a prepared
-    // parameter dead on return. Its caller-side destructor can still read
-    // the writes. Weaken that guarantee without redirecting alias calls.
-    auto* callee = llvm::dyn_cast<llvm::Function>(
-        call->getCalledOperand()->stripPointerCastsAndAliases());
-    if (callee && callee->getFunctionType() == helper->getFunctionType() &&
-        call->getFunctionType() == helper->getFunctionType() &&
-        callee->getCallingConv() == call->getCallingConv()) {
-      for (unsigned i : prepared_args) {
-        callee->removeParamAttr(i, llvm::Attribute::DeadOnReturn);
-      }
+  for (const auto& prepared : prepared_calls_) {
+    if (!prepared.Resolve()) {
+      return nullptr;
     }
   }
 

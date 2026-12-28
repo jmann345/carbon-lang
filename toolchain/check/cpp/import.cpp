@@ -2451,8 +2451,8 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
 static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
                               const CppCalleeFunctionInfo& callee_info,
                               SemIR::Function& function) -> void {
-  clang::FunctionDecl* bridge = nullptr;
-  auto* thunk_clang_decl = BuildCppThunk(context, callee_info, bridge);
+  clang::CallExpr* prepared_call = nullptr;
+  auto* thunk_clang_decl = BuildCppThunk(context, callee_info, prepared_call);
   if (thunk_clang_decl == nullptr) {
     return;
   }
@@ -2476,7 +2476,7 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
                                  thunk_clang_decl, thunk_signature_id),
                              .inst_id = *thunk_decl_id,
                              .is_imported = true,
-                             .prepared_bridge = bridge});
+                             .prepared_call = prepared_call});
   auto thunk_function_id =
       context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
   auto& thunk_function = context.functions().Get(thunk_function_id);
@@ -2557,7 +2557,7 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });
     DefineAsThunkCall(context, loc_id, callee_info, imported_function);
-    // A prepared parameter requires its bridge even for a noexcept callee.
+    // A prepared parameter requires its thunk even for a noexcept callee.
     if (!imported_function.cpp_thunk_decl_id().has_value() &&
         callee_info.signature->has_prepared_value()) {
       context.TODO(loc_id,

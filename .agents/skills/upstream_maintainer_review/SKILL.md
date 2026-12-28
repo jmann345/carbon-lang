@@ -129,6 +129,18 @@ Before forming any opinion:
 4.  Read the description: it must say why the change exists and what is true
     afterwards. When it does not, or says something false about the behaviour,
     that is a `FIX` finding.
+    -   **Cause first.** For a change of the compiler or the library, find out
+        for yourself why the defect or the gap exists, and what else the same
+        cause breaks. Give the record the line `Cause: ...` (Step 3), which says
+        it, and whether the change removes the cause, removes a real part of it,
+        or only makes its own example pass, which is `A2`. Look in
+        [causes.toml](/fork/causes.toml) as it is on `trunk`: when the change
+        repairs a program of a cause that `needs` another one, does not work on
+        that one, and leaves programs of it failing, that is `A4`, unless you
+        find that the need is wrong. An edit of `needs` in the pull request is
+        a claim to verify. A sync answers this for its own commits only.
+    -   **New known failures.** A program that records what `trunk` already gets
+        wrong never counts against a change. Say whether it shares the cause.
 5.  Check PR scope and decomposition:
     -   If a PR mixes orthogonal refactors, unrelated test dumps, or multiple
         features into a diff too large to audit without skimming, stop and
@@ -350,6 +362,9 @@ Reviewed-Head: <the 40-character head commit SHA that was reviewed>
 | --- | --- | --- | --- |
 | A1 | Wrong type / IR shape | PASS/FAIL | ... |
 (A1 to A8, one sentence of evidence each, without a pipe character.)
+
+Cause: why the defect or the gap exists, and whether this change removes it.
+(Only for a change of the compiler or the library, also without findings.)
 
 ## Findings
 - [BLOCKER|FIX|MINOR] `path/to/file.cpp:42`: what is wrong, the evidence, and

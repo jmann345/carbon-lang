@@ -39,20 +39,11 @@ fn Wrap(t: Tag) -> Box(Tag) {
   return Box(Tag).Full(t);
 }
 
-// --- fail_choice_with_payload.carbon
+// --- choice_with_payload.carbon
 library "[[@TEST_NAME]]";
 
-// A choice with a payload is still not admitted.
+// A choice with a payload copies and destroys its payload.
 choice In { V(x: i32) }
-// CHECK:STDERR:        ╭─┤ fail_choice_with_payload.carbon:[[@LINE+9]]:15
-// CHECK:STDERR: ->     │ choice Out { W(i: In) }
-// CHECK:STDERR:        ·               ━━━┳━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `choice alternative payload that is not trivially copyable and destructible`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 choice Out { W(i: In) }
 
 // --- fail_generic_choice_with_payload.carbon

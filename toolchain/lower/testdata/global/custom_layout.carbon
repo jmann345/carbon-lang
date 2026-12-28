@@ -335,22 +335,22 @@ var block: Cpp.Block;
 // CHECK:STDOUT:   %.loc14_47.4 = load i8, ptr @_Cshape.Main, align 1, !dbg !100
 // CHECK:STDOUT:   %.loc14_47.42 = trunc i8 %.loc14_47.4 to i1, !dbg !100
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc14 = icmp eq i1 true, %.loc14_47.42, !dbg !100
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc14, label %match.case.then.loc14, label %match.done, !dbg !100
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc14, label %match.case.then.loc14, label %match.case.else.loc14, !dbg !100
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc14:                            ; preds = %match.case.else.loc13
+// CHECK:STDOUT: match.case.then.loc14:                            ; preds = %match.case.else.loc14, %match.case.else.loc13
 // CHECK:STDOUT:   %.loc14_47.9 = load i32, ptr getelementptr inbounds nuw (i8, ptr @_Cshape.Main, i64 4), align 4, !dbg !100
 // CHECK:STDOUT:   %.loc14_47.10 = load i32, ptr getelementptr inbounds nuw (i8, ptr getelementptr inbounds nuw (i8, ptr @_Cshape.Main, i64 4), i64 4), align 4, !dbg !100
 // CHECK:STDOUT:   ret i32 %.loc14_47.10, !dbg !104
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc13
-// CHECK:STDOUT:   ret i32 0, !dbg !106
+// CHECK:STDOUT: match.case.else.loc14:                            ; preds = %match.case.else.loc13
+// CHECK:STDOUT:   br label %match.case.then.loc14, !dbg !105
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !107 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !106 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CBox.Shape.Main(ptr @_Cshape.Main, i32 3, i32 4), !dbg !108
-// CHECK:STDOUT:   ret void, !dbg !110
+// CHECK:STDOUT:   call void @_CBox.Shape.Main(ptr @_Cshape.Main, i32 3, i32 4), !dbg !107
+// CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -391,10 +391,10 @@ var block: Cpp.Block;
 // CHECK:STDOUT: !99 = !DILocation(line: 13, column: 36, scope: !93)
 // CHECK:STDOUT: !100 = !DILocation(line: 14, column: 5, scope: !93)
 // CHECK:STDOUT: !104 = !DILocation(line: 14, column: 52, scope: !93)
-// CHECK:STDOUT: !106 = !DILocation(line: 16, column: 3, scope: !93)
-// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !74, type: !13, spFlags: DISPFlagDefinition, unit: !75)
-// CHECK:STDOUT: !108 = !DILocation(line: 9, column: 20, scope: !107)
-// CHECK:STDOUT: !110 = !DILocation(line: 0, scope: !107)
+// CHECK:STDOUT: !105 = !DILocation(line: 12, column: 3, scope: !93)
+// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !74, type: !13, spFlags: DISPFlagDefinition, unit: !75)
+// CHECK:STDOUT: !107 = !DILocation(line: 9, column: 20, scope: !106)
+// CHECK:STDOUT: !109 = !DILocation(line: 0, scope: !106)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'aligned.carbon'
@@ -409,36 +409,36 @@ var block: Cpp.Block;
 // CHECK:STDOUT: define internal void @_ZN5BlockC1Ev.carbon_thunk.(ptr noundef %return) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !125
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !125
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !124
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !124
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp"(ptr sret([64 x i8]) %return) #1 !dbg !113 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp"(ptr sret([64 x i8]) %return) #1 !dbg !112 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN5BlockC1Ev.carbon_thunk.(ptr %return), !dbg !115
-// CHECK:STDOUT:   ret void, !dbg !115
+// CHECK:STDOUT:   call void @_ZN5BlockC1Ev.carbon_thunk.(ptr %return), !dbg !114
+// CHECK:STDOUT:   ret void, !dbg !114
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !116 {
+// CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !115 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a"(ptr @_Cblock.Main), !dbg !117
-// CHECK:STDOUT:   ret void, !dbg !118
+// CHECK:STDOUT:   call void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a"(ptr @_Cblock.Main), !dbg !116
+// CHECK:STDOUT:   ret void, !dbg !117
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a"(ptr sret([64 x i8]) %return) #2 !dbg !119 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp"(ptr %return), !dbg !122
-// CHECK:STDOUT:   ret void, !dbg !123
+// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a"(ptr sret([64 x i8]) %return) #2 !dbg !118 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp"(ptr %return), !dbg !121
+// CHECK:STDOUT:   ret void, !dbg !122
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #2 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!112}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!111}
 // CHECK:STDOUT: !llvm.module.flags = !{!51, !52, !53, !54, !2, !3}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!56}
 // CHECK:STDOUT:
@@ -460,16 +460,16 @@ var block: Cpp.Block;
 // CHECK:STDOUT: !54 = !{i32 7, !"uwtable", i32 2}
 // CHECK:STDOUT: !55 = !{!"__libc_errno", !49, i64 0}
 // CHECK:STDOUT: !56 = !{!55, !49, i64 0}
-// CHECK:STDOUT: !111 = !DIFile(filename: "aligned.carbon", directory: "")
-// CHECK:STDOUT: !112 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !111, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp", scope: null, file: !111, line: 5, type: !11, spFlags: DISPFlagDefinition, unit: !112)
-// CHECK:STDOUT: !115 = !DILocation(line: 5, column: 20, scope: !113)
-// CHECK:STDOUT: !116 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !111, type: !13, spFlags: DISPFlagDefinition, unit: !112)
-// CHECK:STDOUT: !117 = !DILocation(line: 9, column: 1, scope: !116)
-// CHECK:STDOUT: !118 = !DILocation(line: 0, scope: !116)
-// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Op", linkageName: "_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !112)
-// CHECK:STDOUT: !122 = !DILocation(line: 46, column: 12, scope: !119)
-// CHECK:STDOUT: !123 = !DILocation(line: 46, column: 5, scope: !119)
-// CHECK:STDOUT: !124 = !{!"p1 _ZTS5Block", !46, i64 0}
-// CHECK:STDOUT: !125 = !{!124, !124, i64 0}
+// CHECK:STDOUT: !110 = !DIFile(filename: "aligned.carbon", directory: "")
+// CHECK:STDOUT: !111 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !110, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.3a712a362ec0656d.Core:Block.Cpp", scope: null, file: !110, line: 5, type: !11, spFlags: DISPFlagDefinition, unit: !111)
+// CHECK:STDOUT: !114 = !DILocation(line: 5, column: 20, scope: !112)
+// CHECK:STDOUT: !115 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !110, type: !13, spFlags: DISPFlagDefinition, unit: !111)
+// CHECK:STDOUT: !116 = !DILocation(line: 9, column: 1, scope: !115)
+// CHECK:STDOUT: !117 = !DILocation(line: 0, scope: !115)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.8116fc0deb5bf25a", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !111)
+// CHECK:STDOUT: !121 = !DILocation(line: 46, column: 12, scope: !118)
+// CHECK:STDOUT: !122 = !DILocation(line: 46, column: 5, scope: !118)
+// CHECK:STDOUT: !123 = !{!"p1 _ZTS5Block", !46, i64 0}
+// CHECK:STDOUT: !124 = !{!123, !123, i64 0}
 // CHECK:STDOUT:

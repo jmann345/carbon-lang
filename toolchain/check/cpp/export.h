@@ -201,13 +201,19 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool;
 
-// Export a Carbon destructor into C++.
+// Declares the C++ destructor of an exported Carbon class.
+auto DeclareExportedDestructor(Context& context, const SemIR::Class& class_info,
+                               clang::CXXRecordDecl* record_decl)
+    -> clang::CXXDestructorDecl*;
+
+// Defines a destructor that `DeclareExportedDestructor` returned. This needs
+// the class to be complete in C++.
 //
 // The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
 // destructor, C++ then destroys the fields and base of the class.
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
-                           clang::CXXRecordDecl* record_decl)
-    -> clang::CXXDestructorDecl*;
+auto DefineExportedDestructor(Context& context, const SemIR::Class& class_info,
+                              clang::CXXDestructorDecl* cpp_destructor_decl)
+    -> void;
 
 // Export a Carbon variable into C++.
 //

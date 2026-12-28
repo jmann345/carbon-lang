@@ -85,3 +85,23 @@ class E {
 inline Cpp '''
 int SizeOfE() { return sizeof(Carbon::E); }
 ''';
+
+// --- fail_override_of_virtual_base.carbon
+library "[[@TEST_NAME]]";
+import Cpp inline '''
+struct B { virtual void F(); };
+struct C : virtual B {};
+''';
+
+class D {
+  // CHECK:STDERR:        ╭─┤ fail_override_of_virtual_base.carbon:[[@LINE+8]]:16
+  // CHECK:STDERR: ->     │   extend base: Cpp.C;
+  // CHECK:STDERR:        ·                ┳━━━━
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.C`; base type must be
+  // CHECK:STDERR:        ·                   ┃        an `abstract` or `base` class
+  // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  extend base: Cpp.C;
+  override fn F(unused ref self) {}
+}

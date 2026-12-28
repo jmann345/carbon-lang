@@ -817,11 +817,6 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // here too.
     return;
   }
-  if (class_decl->isBeingDefined()) {
-    // Clang can need the class while its members are made below. For example,
-    // the destructor converts `this` to each virtual base.
-    return;
-  }
 
   auto carbon_class_info =
       SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), tag_decl);
@@ -894,6 +889,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                     ? SemIR::LocId(class_info.first_decl_id())
                     : GetCurrentCppLocId();
 
+  // The destructor, whose definition we have deferred generating until the
+  // class is complete.
+  clang::CXXDestructorDecl* destructor_decl = nullptr;
+
   // TODO: support exporting destructors for generic classes.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
     // A class that is trivially copyable for export gets NO destructor
@@ -903,8 +902,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
     if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
                                       class_type)) {
-      class_decl->addDecl(
-          ExportDestructorToCpp(*context_, class_info, class_decl));
+      destructor_decl =
+          DeclareExportedDestructor(*context_, class_info, class_decl);
+      class_decl->addDecl(destructor_decl);
     }
   }
 
@@ -1004,7 +1004,11 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
 
-  // Now the class is complete, we can define the virtual function thunks.
+  // Now the class is complete, we can define the destructor and the virtual
+  // function thunks. Clang can ask for the class while it checks their bodies.
+  if (destructor_decl) {
+    DefineExportedDestructor(*context_, class_info, destructor_decl);
+  }
   if (llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
       !pending_virtual_functions.empty()) {
     context_->TODO(class_info.first_decl_id(),

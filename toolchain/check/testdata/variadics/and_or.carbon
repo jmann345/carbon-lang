@@ -133,8 +133,8 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.93a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.41c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93a, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d4c: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.16f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d4c, %Copy.facet [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
@@ -161,8 +161,8 @@ let b: bool = ...and true;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.33c: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.33c), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -201,7 +201,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   fn(%b.param: @All.%pack_type (%pack_type.092)) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:     %impl.elem0.loc6_43.1: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:     %impl.elem0.loc6_43.1: %.16f = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc6_43.1: <bound method> = bound_method %true, %impl.elem0.loc6_43.1 [concrete = constants.%bool.as.Copy.impl.Op.bound]
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call.loc6_43.1: init bool = call %bound_method.loc6_43.1(%true) [concrete = constants.%true]
 // CHECK:STDOUT:     %var: ref bool = var_storage invalid
@@ -225,7 +225,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:       pack_expansion_next
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc6_43.1: bool = acquire_value %var
-// CHECK:STDOUT:     %impl.elem0.loc6_43.2: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:     %impl.elem0.loc6_43.2: %.16f = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc6_43.2: <bound method> = bound_method %.loc6_43.1, %impl.elem0.loc6_43.2
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call.loc6_43.2: init bool = call %bound_method.loc6_43.2(%.loc6_43.1)
 // CHECK:STDOUT:     return %bool.as.Copy.impl.Op.call.loc6_43.2

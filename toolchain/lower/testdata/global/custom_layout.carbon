@@ -145,7 +145,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define internal void @_C__global_init.Main() #2 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c"(ptr @_Cpoint.Main), !dbg !30
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.4254c21038de9c93"(ptr @_Cpoint.Main), !dbg !30
 // CHECK:STDOUT:   call void @_Z9MakePointv.carbon_thunk.(ptr @_Clabeled.Main), !dbg !31
 // CHECK:STDOUT:   store i32 0, ptr getelementptr inbounds nuw (i8, ptr @_Clabeled.Main, i64 8), align 4, !dbg !32
 // CHECK:STDOUT:   call void @_Z9MakePointv.carbon_thunk.(ptr getelementptr inbounds nuw (i8, ptr @_Cpair.Main, i64 4)), !dbg !34
@@ -154,7 +154,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c"(ptr sret([8 x i8]) %return) #2 !dbg !39 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.4254c21038de9c93"(ptr sret([8 x i8]) %return) #2 !dbg !39 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.c4df7f28e2a4fc48.Core:Point.Cpp"(ptr %return), !dbg !42
 // CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
@@ -205,7 +205,7 @@ fn Height() -> i32 {
 // CHECK:STDOUT: !35 = !DILocation(line: 19, column: 30, scope: !29)
 // CHECK:STDOUT: !37 = !DILocation(line: 0, scope: !29)
 // CHECK:STDOUT: !38 = !DIFile(filename: "{{.*}}/prelude/default.carbon", directory: "")
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.d9389878247cbd4c", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.4254c21038de9c93", scope: null, file: !38, line: 45, type: !11, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !42 = !DILocation(line: 46, column: 12, scope: !39)
 // CHECK:STDOUT: !43 = !DILocation(line: 46, column: 5, scope: !39)
 // CHECK:STDOUT: !44 = !{!"Simple C++ TBAA"}

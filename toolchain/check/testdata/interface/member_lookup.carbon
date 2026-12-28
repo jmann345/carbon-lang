@@ -70,10 +70,10 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %Interface.type.1b1: type = generic_interface_type @Interface [concrete]
 // CHECK:STDOUT:   %Interface.generic: %Interface.type.1b1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Interface.type.19a: type = facet_type <@Interface, @Interface(%T.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.b33: %Interface.type.19a = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.64e: %Interface.type.19a = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
 // CHECK:STDOUT:   %Interface.assoc_type.f63: type = assoc_entity_type @Interface, @Interface(%T.67d) [symbolic]
-// CHECK:STDOUT:   %assoc0.f45: %Interface.assoc_type.f63 = assoc_entity element0, @Interface.WithSelf.%X [symbolic]
+// CHECK:STDOUT:   %assoc0.a01: %Interface.assoc_type.f63 = assoc_entity element0, @Interface.WithSelf.%X [symbolic]
 // CHECK:STDOUT:   %pattern_type.f2f: type = pattern_type %Interface.type.19a [symbolic]
 // CHECK:STDOUT:   %I.patt.aac: %pattern_type.f2f = symbolic_binding_pattern I, 1 [symbolic]
 // CHECK:STDOUT:   %I.72e: %Interface.type.19a = symbolic_binding I, 1 [symbolic]
@@ -89,16 +89,16 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %Interface.lookup_impl_witness.2ad: <witness> = lookup_impl_witness %I.72e, @Interface, @Interface(%T.67d) [symbolic]
 // CHECK:STDOUT:   %impl.elem0.849: %ptr.e8f = impl_witness_access %Interface.lookup_impl_witness.2ad, element0 [symbolic]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.00a: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.229: %ptr.as.Copy.impl.Op.type.00a = struct_value () [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.20d: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.a02: %ptr.as.Copy.impl.Op.type.20d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.1da: <witness> = lookup_impl_witness %ptr.e8f, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet.d1a: %Copy.type = facet_value %ptr.e8f, (%Copy.lookup_impl_witness.1da) [symbolic]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.eff: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.d1a) [symbolic]
-// CHECK:STDOUT:   %.2bf: type = fn_type_with_self_type %Copy.WithSelf.Op.type.eff, %Copy.facet.d1a [symbolic]
-// CHECK:STDOUT:   %impl.elem0.9ff: %.2bf = impl_witness_access %Copy.lookup_impl_witness.1da, element0 [symbolic]
-// CHECK:STDOUT:   %bound_method.37c: <bound method> = bound_method %impl.elem0.849, %impl.elem0.9ff [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.dc8: <specific function> = specific_impl_function %impl.elem0.9ff, @Copy.WithSelf.Op(%Copy.facet.d1a) [symbolic]
-// CHECK:STDOUT:   %bound_method.013: <bound method> = bound_method %impl.elem0.849, %specific_impl_fn.dc8 [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.720: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.d1a) [symbolic]
+// CHECK:STDOUT:   %.b84: type = fn_type_with_self_type %Copy.WithSelf.Op.type.720, %Copy.facet.d1a [symbolic]
+// CHECK:STDOUT:   %impl.elem0.a25: %.b84 = impl_witness_access %Copy.lookup_impl_witness.1da, element0 [symbolic]
+// CHECK:STDOUT:   %bound_method.64f: <bound method> = bound_method %impl.elem0.849, %impl.elem0.a25 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.6af: <specific function> = specific_impl_function %impl.elem0.a25, @Copy.WithSelf.Op(%Copy.facet.d1a) [symbolic]
+// CHECK:STDOUT:   %bound_method.a8b: <bound method> = bound_method %impl.elem0.849, %specific_impl_fn.6af [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
@@ -114,21 +114,21 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %return.patt.1b4: %pattern_type.7dc = return_slot_pattern %return.param_patt.6e5, %ptr.a17 [concrete]
 // CHECK:STDOUT:   %AccessConcrete.type: type = fn_type @AccessConcrete [concrete]
 // CHECK:STDOUT:   %AccessConcrete: %AccessConcrete.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Self.b57: %Interface.type.21e = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.3fe: %Interface.type.21e = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Interface.assoc_type.2d5: type = assoc_entity_type @Interface, @Interface(%i32) [concrete]
-// CHECK:STDOUT:   %assoc0.8c4: %Interface.assoc_type.2d5 = assoc_entity element0, @Interface.WithSelf.%X [concrete]
+// CHECK:STDOUT:   %assoc0.916: %Interface.assoc_type.2d5 = assoc_entity element0, @Interface.WithSelf.%X [concrete]
 // CHECK:STDOUT:   %I.as_type.d5c: type = facet_access_type %I.ff1 [symbolic]
 // CHECK:STDOUT:   %Interface.lookup_impl_witness.9b4: <witness> = lookup_impl_witness %I.ff1, @Interface, @Interface(%i32) [symbolic]
 // CHECK:STDOUT:   %impl.elem0.663: %ptr.a17 = impl_witness_access %Interface.lookup_impl_witness.9b4, element0 [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.6db: <witness> = impl_witness imports.%Copy.impl_witness_table.39f, @ptr.as.Copy.impl(%i32) [concrete]
 // CHECK:STDOUT:   %Copy.facet.048: %Copy.type = facet_value %ptr.a17, (%Copy.impl_witness.6db) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.771: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.048) [concrete]
-// CHECK:STDOUT:   %.d02: type = fn_type_with_self_type %Copy.WithSelf.Op.type.771, %Copy.facet.048 [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.453: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%i32) [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.474: %ptr.as.Copy.impl.Op.type.453 = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.bound: <bound method> = bound_method %impl.elem0.663, %ptr.as.Copy.impl.Op.474 [symbolic]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.474, @ptr.as.Copy.impl.Op(%i32) [concrete]
-// CHECK:STDOUT:   %bound_method.028: <bound method> = bound_method %impl.elem0.663, %ptr.as.Copy.impl.Op.specific_fn [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d81: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.048) [concrete]
+// CHECK:STDOUT:   %.50a: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d81, %Copy.facet.048 [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.574: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%i32) [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.578: %ptr.as.Copy.impl.Op.type.574 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.bound: <bound method> = bound_method %impl.elem0.663, %ptr.as.Copy.impl.Op.578 [symbolic]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %ptr.as.Copy.impl.Op.578, @ptr.as.Copy.impl.Op(%i32) [concrete]
+// CHECK:STDOUT:   %bound_method.99c: <bound method> = bound_method %impl.elem0.663, %ptr.as.Copy.impl.Op.specific_fn [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -139,8 +139,8 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
-// CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.318), @ptr.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.c6b: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.20d) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.a02)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Core.import_ref.c6b), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -211,15 +211,15 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type: type = facet_type <@Interface, @Interface(%T.loc4_22.1)> [symbolic = %Interface.type (constants.%Interface.type.19a)]
-// CHECK:STDOUT:   %Self.loc4_30.2: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.b33)]
+// CHECK:STDOUT:   %Self.loc4_30.2: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.64e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc4_30.1: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.b33)]
+// CHECK:STDOUT:     %Self.loc4_30.1: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.64e)]
 // CHECK:STDOUT:     %Interface.WithSelf.decl = interface_with_self_decl @Interface [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
 // CHECK:STDOUT:     %X: @Interface.WithSelf.%ptr (%ptr.e8f) = assoc_const_decl @X [concrete] {
-// CHECK:STDOUT:       %assoc0: @Interface.WithSelf.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = @Interface.WithSelf.%assoc0 (constants.%assoc0.f45)]
+// CHECK:STDOUT:       %assoc0: @Interface.WithSelf.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = @Interface.WithSelf.%assoc0 (constants.%assoc0.a01)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -251,30 +251,30 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %Interface.type.loc8_49.1 [symbolic = %require_complete.loc9 (constants.%require_complete.ca2)]
 // CHECK:STDOUT:   %I.as_type.loc9_11.2: type = facet_access_type %I.loc8_36.1 [symbolic = %I.as_type.loc9_11.2 (constants.%I.as_type.2e2)]
 // CHECK:STDOUT:   %Interface.assoc_type: type = assoc_entity_type @Interface, @Interface(%T.loc8_19.1) [symbolic = %Interface.assoc_type (constants.%Interface.assoc_type.f63)]
-// CHECK:STDOUT:   %assoc0: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = %assoc0 (constants.%assoc0.f45)]
+// CHECK:STDOUT:   %assoc0: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = %assoc0 (constants.%assoc0.a01)]
 // CHECK:STDOUT:   %Interface.lookup_impl_witness: <witness> = lookup_impl_witness %I.loc8_36.1, @Interface, @Interface(%T.loc8_19.1) [symbolic = %Interface.lookup_impl_witness (constants.%Interface.lookup_impl_witness.2ad)]
 // CHECK:STDOUT:   %impl.elem0.loc9_11.3: @AccessGeneric.%ptr.loc8_56.1 (%ptr.e8f) = impl_witness_access %Interface.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_11.3 (constants.%impl.elem0.849)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %ptr.loc8_56.1, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.1da)]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %ptr.loc8_56.1, (%Copy.lookup_impl_witness) [symbolic = %Copy.facet (constants.%Copy.facet.d1a)]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.eff)]
-// CHECK:STDOUT:   %.loc9_11.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc9_11.3 (constants.%.2bf)]
-// CHECK:STDOUT:   %impl.elem0.loc9_11.4: @AccessGeneric.%.loc9_11.3 (%.2bf) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_11.4 (constants.%impl.elem0.9ff)]
-// CHECK:STDOUT:   %bound_method.loc9_11.3: <bound method> = bound_method %impl.elem0.loc9_11.3, %impl.elem0.loc9_11.4 [symbolic = %bound_method.loc9_11.3 (constants.%bound_method.37c)]
-// CHECK:STDOUT:   %specific_impl_fn.loc9_11.2: <specific function> = specific_impl_function %impl.elem0.loc9_11.4, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc9_11.2 (constants.%specific_impl_fn.dc8)]
-// CHECK:STDOUT:   %bound_method.loc9_11.4: <bound method> = bound_method %impl.elem0.loc9_11.3, %specific_impl_fn.loc9_11.2 [symbolic = %bound_method.loc9_11.4 (constants.%bound_method.013)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.720)]
+// CHECK:STDOUT:   %.loc9_11.3: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc9_11.3 (constants.%.b84)]
+// CHECK:STDOUT:   %impl.elem0.loc9_11.4: @AccessGeneric.%.loc9_11.3 (%.b84) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_11.4 (constants.%impl.elem0.a25)]
+// CHECK:STDOUT:   %bound_method.loc9_11.3: <bound method> = bound_method %impl.elem0.loc9_11.3, %impl.elem0.loc9_11.4 [symbolic = %bound_method.loc9_11.3 (constants.%bound_method.64f)]
+// CHECK:STDOUT:   %specific_impl_fn.loc9_11.2: <specific function> = specific_impl_function %impl.elem0.loc9_11.4, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc9_11.2 (constants.%specific_impl_fn.6af)]
+// CHECK:STDOUT:   %bound_method.loc9_11.4: <bound method> = bound_method %impl.elem0.loc9_11.3, %specific_impl_fn.loc9_11.2 [symbolic = %bound_method.loc9_11.4 (constants.%bound_method.a8b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @AccessGeneric.%ptr.loc8_56.1 (%ptr.e8f) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %I.ref: @AccessGeneric.%Interface.type.loc8_49.1 (%Interface.type.19a) = name_ref I, %I.loc8_36.2 [symbolic = %I.loc8_36.1 (constants.%I.72e)]
 // CHECK:STDOUT:     %I.as_type.loc9_11.1: type = facet_access_type %I.ref [symbolic = %I.as_type.loc9_11.2 (constants.%I.as_type.2e2)]
 // CHECK:STDOUT:     %.loc9_11.1: type = converted %I.ref, %I.as_type.loc9_11.1 [symbolic = %I.as_type.loc9_11.2 (constants.%I.as_type.2e2)]
-// CHECK:STDOUT:     %.loc9_11.2: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = specific_constant @X.%assoc0, @Interface.WithSelf(constants.%T.67d, constants.%I.72e) [symbolic = %assoc0 (constants.%assoc0.f45)]
-// CHECK:STDOUT:     %X.ref: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = name_ref X, %.loc9_11.2 [symbolic = %assoc0 (constants.%assoc0.f45)]
+// CHECK:STDOUT:     %.loc9_11.2: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = specific_constant @X.%assoc0, @Interface.WithSelf(constants.%T.67d, constants.%I.72e) [symbolic = %assoc0 (constants.%assoc0.a01)]
+// CHECK:STDOUT:     %X.ref: @AccessGeneric.%Interface.assoc_type (%Interface.assoc_type.f63) = name_ref X, %.loc9_11.2 [symbolic = %assoc0 (constants.%assoc0.a01)]
 // CHECK:STDOUT:     %impl.elem0.loc9_11.1: @AccessGeneric.%ptr.loc8_56.1 (%ptr.e8f) = impl_witness_access constants.%Interface.lookup_impl_witness.2ad, element0 [symbolic = %impl.elem0.loc9_11.3 (constants.%impl.elem0.849)]
-// CHECK:STDOUT:     %impl.elem0.loc9_11.2: @AccessGeneric.%.loc9_11.3 (%.2bf) = impl_witness_access constants.%Copy.lookup_impl_witness.1da, element0 [symbolic = %impl.elem0.loc9_11.4 (constants.%impl.elem0.9ff)]
-// CHECK:STDOUT:     %bound_method.loc9_11.1: <bound method> = bound_method %impl.elem0.loc9_11.1, %impl.elem0.loc9_11.2 [symbolic = %bound_method.loc9_11.3 (constants.%bound_method.37c)]
-// CHECK:STDOUT:     %specific_impl_fn.loc9_11.1: <specific function> = specific_impl_function %impl.elem0.loc9_11.2, @Copy.WithSelf.Op(constants.%Copy.facet.d1a) [symbolic = %specific_impl_fn.loc9_11.2 (constants.%specific_impl_fn.dc8)]
-// CHECK:STDOUT:     %bound_method.loc9_11.2: <bound method> = bound_method %impl.elem0.loc9_11.1, %specific_impl_fn.loc9_11.1 [symbolic = %bound_method.loc9_11.4 (constants.%bound_method.013)]
+// CHECK:STDOUT:     %impl.elem0.loc9_11.2: @AccessGeneric.%.loc9_11.3 (%.b84) = impl_witness_access constants.%Copy.lookup_impl_witness.1da, element0 [symbolic = %impl.elem0.loc9_11.4 (constants.%impl.elem0.a25)]
+// CHECK:STDOUT:     %bound_method.loc9_11.1: <bound method> = bound_method %impl.elem0.loc9_11.1, %impl.elem0.loc9_11.2 [symbolic = %bound_method.loc9_11.3 (constants.%bound_method.64f)]
+// CHECK:STDOUT:     %specific_impl_fn.loc9_11.1: <specific function> = specific_impl_function %impl.elem0.loc9_11.2, @Copy.WithSelf.Op(constants.%Copy.facet.d1a) [symbolic = %specific_impl_fn.loc9_11.2 (constants.%specific_impl_fn.6af)]
+// CHECK:STDOUT:     %bound_method.loc9_11.2: <bound method> = bound_method %impl.elem0.loc9_11.1, %specific_impl_fn.loc9_11.1 [symbolic = %bound_method.loc9_11.4 (constants.%bound_method.a8b)]
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @AccessGeneric.%ptr.loc8_56.1 (%ptr.e8f) = call %bound_method.loc9_11.2(%impl.elem0.loc9_11.1)
 // CHECK:STDOUT:     return %Copy.WithSelf.Op.call
 // CHECK:STDOUT:   }
@@ -288,21 +288,21 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %I.as_type.loc13_11.2: type = facet_access_type %I.loc12_28.1 [symbolic = %I.as_type.loc13_11.2 (constants.%I.as_type.d5c)]
 // CHECK:STDOUT:   %Interface.lookup_impl_witness: <witness> = lookup_impl_witness %I.loc12_28.1, @Interface, @Interface(constants.%i32) [symbolic = %Interface.lookup_impl_witness (constants.%Interface.lookup_impl_witness.9b4)]
 // CHECK:STDOUT:   %impl.elem0.loc13_11.3: %ptr.a17 = impl_witness_access %Interface.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_11.3 (constants.%impl.elem0.663)]
-// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.bound: <bound method> = bound_method %impl.elem0.loc13_11.3, constants.%ptr.as.Copy.impl.Op.474 [symbolic = %ptr.as.Copy.impl.Op.bound (constants.%ptr.as.Copy.impl.Op.bound)]
-// CHECK:STDOUT:   %bound_method.loc13_11.3: <bound method> = bound_method %impl.elem0.loc13_11.3, constants.%ptr.as.Copy.impl.Op.specific_fn [symbolic = %bound_method.loc13_11.3 (constants.%bound_method.028)]
+// CHECK:STDOUT:   %ptr.as.Copy.impl.Op.bound: <bound method> = bound_method %impl.elem0.loc13_11.3, constants.%ptr.as.Copy.impl.Op.578 [symbolic = %ptr.as.Copy.impl.Op.bound (constants.%ptr.as.Copy.impl.Op.bound)]
+// CHECK:STDOUT:   %bound_method.loc13_11.3: <bound method> = bound_method %impl.elem0.loc13_11.3, constants.%ptr.as.Copy.impl.Op.specific_fn [symbolic = %bound_method.loc13_11.3 (constants.%bound_method.99c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: %ptr.a17 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %I.ref: %Interface.type.21e = name_ref I, %I.loc12_28.2 [symbolic = %I.loc12_28.1 (constants.%I.ff1)]
 // CHECK:STDOUT:     %I.as_type.loc13_11.1: type = facet_access_type %I.ref [symbolic = %I.as_type.loc13_11.2 (constants.%I.as_type.d5c)]
 // CHECK:STDOUT:     %.loc13_11.1: type = converted %I.ref, %I.as_type.loc13_11.1 [symbolic = %I.as_type.loc13_11.2 (constants.%I.as_type.d5c)]
-// CHECK:STDOUT:     %.loc13_11.2: %Interface.assoc_type.2d5 = specific_constant @X.%assoc0, @Interface.WithSelf(constants.%i32, constants.%I.ff1) [concrete = constants.%assoc0.8c4]
-// CHECK:STDOUT:     %X.ref: %Interface.assoc_type.2d5 = name_ref X, %.loc13_11.2 [concrete = constants.%assoc0.8c4]
+// CHECK:STDOUT:     %.loc13_11.2: %Interface.assoc_type.2d5 = specific_constant @X.%assoc0, @Interface.WithSelf(constants.%i32, constants.%I.ff1) [concrete = constants.%assoc0.916]
+// CHECK:STDOUT:     %X.ref: %Interface.assoc_type.2d5 = name_ref X, %.loc13_11.2 [concrete = constants.%assoc0.916]
 // CHECK:STDOUT:     %impl.elem0.loc13_11.1: %ptr.a17 = impl_witness_access constants.%Interface.lookup_impl_witness.9b4, element0 [symbolic = %impl.elem0.loc13_11.3 (constants.%impl.elem0.663)]
-// CHECK:STDOUT:     %impl.elem0.loc13_11.2: %.d02 = impl_witness_access constants.%Copy.impl_witness.6db, element0 [concrete = constants.%ptr.as.Copy.impl.Op.474]
+// CHECK:STDOUT:     %impl.elem0.loc13_11.2: %.50a = impl_witness_access constants.%Copy.impl_witness.6db, element0 [concrete = constants.%ptr.as.Copy.impl.Op.578]
 // CHECK:STDOUT:     %bound_method.loc13_11.1: <bound method> = bound_method %impl.elem0.loc13_11.1, %impl.elem0.loc13_11.2 [symbolic = %ptr.as.Copy.impl.Op.bound (constants.%ptr.as.Copy.impl.Op.bound)]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0.loc13_11.2, @ptr.as.Copy.impl.Op(constants.%i32) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc13_11.2: <bound method> = bound_method %impl.elem0.loc13_11.1, %specific_fn [symbolic = %bound_method.loc13_11.3 (constants.%bound_method.028)]
+// CHECK:STDOUT:     %bound_method.loc13_11.2: <bound method> = bound_method %impl.elem0.loc13_11.1, %specific_fn [symbolic = %bound_method.loc13_11.3 (constants.%bound_method.99c)]
 // CHECK:STDOUT:     %ptr.as.Copy.impl.Op.call: init %ptr.a17 = call %bound_method.loc13_11.2(%impl.elem0.loc13_11.1) [symbolic = %impl.elem0.loc13_11.3 (constants.%impl.elem0.663)]
 // CHECK:STDOUT:     return %ptr.as.Copy.impl.Op.call
 // CHECK:STDOUT:   }
@@ -314,15 +314,15 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type => constants.%Interface.type.19a
-// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.b33
+// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.64e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf(constants.%T.67d, constants.%Self.b33) {
+// CHECK:STDOUT: specific @Interface.WithSelf(constants.%T.67d, constants.%Self.64e) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%T.67d
 // CHECK:STDOUT:   %ptr => constants.%ptr.e8f
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.f63
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f45
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a01
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AccessGeneric(constants.%T.67d, constants.%I.72e) {
@@ -344,7 +344,7 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %T => constants.%T.67d
 // CHECK:STDOUT:   %ptr => constants.%ptr.e8f
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.f63
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f45
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a01
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Interface(constants.%i32) {
@@ -353,7 +353,7 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type => constants.%Interface.type.21e
-// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.b57
+// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.3fe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AccessConcrete(constants.%I.ff1) {
@@ -361,12 +361,12 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %I.loc12_28.1 => constants.%I.ff1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%Self.b33) {
+// CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%Self.64e) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%i32
 // CHECK:STDOUT:   %ptr => constants.%ptr.a17
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.2d5
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.8c4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.916
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%I.ff1) {
@@ -374,7 +374,7 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %T => constants.%i32
 // CHECK:STDOUT:   %ptr => constants.%ptr.a17
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.2d5
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.8c4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.916
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_no_member.carbon = $fail_no_member
@@ -388,10 +388,10 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %Interface.type.1b1: type = generic_interface_type @Interface [concrete]
 // CHECK:STDOUT:   %Interface.generic: %Interface.type.1b1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Interface.type.19a: type = facet_type <@Interface, @Interface(%T)> [symbolic]
-// CHECK:STDOUT:   %Self.b33: %Interface.type.19a = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.64e: %Interface.type.19a = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %Interface.assoc_type.f63: type = assoc_entity_type @Interface, @Interface(%T) [symbolic]
-// CHECK:STDOUT:   %assoc0.f45: %Interface.assoc_type.f63 = assoc_entity element0, @Interface.WithSelf.%X [symbolic]
+// CHECK:STDOUT:   %assoc0.a01: %Interface.assoc_type.f63 = assoc_entity element0, @Interface.WithSelf.%X [symbolic]
 // CHECK:STDOUT:   %pattern_type.f2f: type = pattern_type %Interface.type.19a [symbolic]
 // CHECK:STDOUT:   %I.patt.aac: %pattern_type.f2f = symbolic_binding_pattern I, 1 [symbolic]
 // CHECK:STDOUT:   %I.72e: %Interface.type.19a = symbolic_binding I, 1 [symbolic]
@@ -418,10 +418,10 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %AccessMissingConcrete.type: type = fn_type @AccessMissingConcrete [concrete]
 // CHECK:STDOUT:   %AccessMissingConcrete: %AccessMissingConcrete.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Self.b57: %Interface.type.21e = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.3fe: %Interface.type.21e = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %Interface.assoc_type.2d5: type = assoc_entity_type @Interface, @Interface(%i32) [concrete]
-// CHECK:STDOUT:   %assoc0.8c4: %Interface.assoc_type.2d5 = assoc_entity element0, @Interface.WithSelf.%X [concrete]
+// CHECK:STDOUT:   %assoc0.916: %Interface.assoc_type.2d5 = assoc_entity element0, @Interface.WithSelf.%X [concrete]
 // CHECK:STDOUT:   %I.as_type.d5c: type = facet_access_type %I.ff1 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -499,15 +499,15 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type: type = facet_type <@Interface, @Interface(%T.loc4_22.1)> [symbolic = %Interface.type (constants.%Interface.type.19a)]
-// CHECK:STDOUT:   %Self.loc4_30.2: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.b33)]
+// CHECK:STDOUT:   %Self.loc4_30.2: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.64e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc4_30.1: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.b33)]
+// CHECK:STDOUT:     %Self.loc4_30.1: @Interface.%Interface.type (%Interface.type.19a) = symbolic_binding Self, 1 [symbolic = %Self.loc4_30.2 (constants.%Self.64e)]
 // CHECK:STDOUT:     %Interface.WithSelf.decl = interface_with_self_decl @Interface [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
 // CHECK:STDOUT:     %X: @Interface.WithSelf.%ptr (%ptr.e8f) = assoc_const_decl @X [concrete] {
-// CHECK:STDOUT:       %assoc0: @Interface.WithSelf.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = @Interface.WithSelf.%assoc0 (constants.%assoc0.f45)]
+// CHECK:STDOUT:       %assoc0: @Interface.WithSelf.%Interface.assoc_type (%Interface.assoc_type.f63) = assoc_entity element0, @Interface.WithSelf.%X [symbolic = @Interface.WithSelf.%assoc0 (constants.%assoc0.a01)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -572,15 +572,15 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type => constants.%Interface.type.19a
-// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.b33
+// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.64e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf(constants.%T, constants.%Self.b33) {
+// CHECK:STDOUT: specific @Interface.WithSelf(constants.%T, constants.%Self.64e) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %ptr => constants.%ptr.e8f
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.f63
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f45
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a01
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AccessMissingGeneric(constants.%T, constants.%I.72e) {
@@ -601,7 +601,7 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %ptr => constants.%ptr.e8f
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.f63
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f45
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a01
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Interface(constants.%i32) {
@@ -610,7 +610,7 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Interface.type => constants.%Interface.type.21e
-// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.b57
+// CHECK:STDOUT:   %Self.loc4_30.2 => constants.%Self.3fe
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AccessMissingConcrete(constants.%I.ff1) {
@@ -618,12 +618,12 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %I.loc19_35.1 => constants.%I.ff1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%Self.b33) {
+// CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%Self.64e) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%i32
 // CHECK:STDOUT:   %ptr => constants.%ptr.a17
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.2d5
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.8c4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.916
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Interface.WithSelf(constants.%i32, constants.%I.ff1) {
@@ -631,6 +631,6 @@ fn AccessMissingConcrete(generic I: Interface(i32)) -> i32 {
 // CHECK:STDOUT:   %T => constants.%i32
 // CHECK:STDOUT:   %ptr => constants.%ptr.a17
 // CHECK:STDOUT:   %Interface.assoc_type => constants.%Interface.assoc_type.2d5
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.8c4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.916
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

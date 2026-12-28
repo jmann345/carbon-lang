@@ -322,7 +322,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @.b35 = internal constant ptr @_CMethod.C.Main
+// CHECK:STDOUT: @.01c = internal constant ptr @_CMethod.C.Main
 // CHECK:STDOUT: @.str = private unnamed_addr constant [87 x i8] c"carbon: C++ exception escaped into Carbon through `TakeGenericMethodPtr`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMethod.C.Main(ptr)

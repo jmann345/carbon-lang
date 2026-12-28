@@ -458,12 +458,12 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %EqWith.type.c96fb1.1: type = facet_type <@EqWith.1, @EqWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.98a86a.1: %EqWith.type.c96fb1.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.92e927.1: type = assoc_entity_type @EqWith.1, @EqWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.f3342d.1: %EqWith.assoc_type.92e927.1 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.866a15.1: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.ad6265.1: %EqWith.WithSelf.NotEqual.type.866a15.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc0.2e74ad.1: %EqWith.assoc_type.92e927.1 = assoc_entity element0, imports.%Core.Equal [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740d4f.1: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.c66506.1: %EqWith.WithSelf.Equal.type.740d4f.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.a0aaf4.1: %EqWith.assoc_type.92e927.1 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.c96abc.1: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.7ee486.1: %EqWith.WithSelf.NotEqual.type.c96abc.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.c8571b.1: %EqWith.assoc_type.92e927.1 = assoc_entity element0, imports.%Core.Equal [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.720d53.1: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.61ef70.1: %EqWith.WithSelf.Equal.type.720d53.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %EqWith.type.c96fb1.2: type = facet_type <@EqWith.1, @EqWith.1(%U)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.054: type = pattern_type %EqWith.type.c96fb1.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.1b1: %pattern_type.054 = symbolic_binding_pattern T, 1 [symbolic]
@@ -476,32 +476,32 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.param_patt.be3: %pattern_type.51d1c4.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %y.patt.678: %pattern_type.51d1c4.2 = wrapper_binding_pattern y, %y.param_patt.be3 [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.92e927.2: type = assoc_entity_type @EqWith.1, @EqWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %assoc0.2e74ad.2: %EqWith.assoc_type.92e927.2 = assoc_entity element0, imports.%Core.Equal [symbolic]
-// CHECK:STDOUT:   %assoc1.f3342d.2: %EqWith.assoc_type.92e927.2 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
+// CHECK:STDOUT:   %assoc0.c8571b.2: %EqWith.assoc_type.92e927.2 = assoc_entity element0, imports.%Core.Equal [symbolic]
+// CHECK:STDOUT:   %assoc1.a0aaf4.2: %EqWith.assoc_type.92e927.2 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
 // CHECK:STDOUT:   %require_complete.629f15.2: <witness> = require_complete_type %EqWith.type.c96fb1.2 [symbolic]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness.65a356.2: <witness> = lookup_impl_witness %T.98a, @EqWith.1, @EqWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740d4f.3: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.866a15.3: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %.c553c7.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.740d4f.3, %T.98a [symbolic]
-// CHECK:STDOUT:   %impl.elem0.c0c0be.2: %.c553c7.2 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.d86e02.2: <specific function> = specific_impl_function %impl.elem0.c0c0be.2, @EqWith.WithSelf.Equal(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %.e35: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.866a15.3, %T.98a [symbolic]
-// CHECK:STDOUT:   %impl.elem1.76d: %.e35 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.f51: <specific function> = specific_impl_function %impl.elem1.76d, @EqWith.WithSelf.NotEqual(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.720d53.3: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.c96abc.3: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %.619127.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.720d53.3, %T.98a [symbolic]
+// CHECK:STDOUT:   %impl.elem0.532b9d.2: %.619127.2 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.fe166d.2: <specific function> = specific_impl_function %impl.elem0.532b9d.2, @EqWith.WithSelf.Equal(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %.ab1: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.c96abc.3, %T.98a [symbolic]
+// CHECK:STDOUT:   %impl.elem1.325: %.ab1 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.531: <specific function> = specific_impl_function %impl.elem1.325, @EqWith.WithSelf.NotEqual(%U, %T.98a) [symbolic]
 // CHECK:STDOUT:   %EqualityComparable: type = class_type @EqualityComparable [concrete]
 // CHECK:STDOUT:   %pattern_type.73b: type = pattern_type %EqualityComparable [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %EqWith.type.8d3: type = facet_type <@EqWith.1, @EqWith.1(%EqualityComparable)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.fed: type = assoc_entity_type @EqWith.1, @EqWith.1(%EqualityComparable) [concrete]
-// CHECK:STDOUT:   %assoc0.438: %EqWith.assoc_type.fed = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.50b: %EqWith.assoc_type.fed = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.c04: %EqWith.assoc_type.fed = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.1f3: %EqWith.assoc_type.fed = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %EqualityComparable.Equal.type: type = fn_type @EqualityComparable.Equal [concrete]
 // CHECK:STDOUT:   %EqualityComparable.Equal: %EqualityComparable.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %EqualityComparable.NotEqual.type: type = fn_type @EqualityComparable.NotEqual [concrete]
 // CHECK:STDOUT:   %EqualityComparable.NotEqual: %EqualityComparable.NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.5bf: <witness> = custom_witness (%EqualityComparable.Equal, %EqualityComparable.NotEqual), @EqWith.1, @EqWith.1(%EqualityComparable) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.325: %EqWith.type.8d3 = facet_value %EqualityComparable, (%custom_witness.5bf) [concrete]
+// CHECK:STDOUT:   %custom_witness.6a6: <witness> = custom_witness (%EqualityComparable.Equal, %EqualityComparable.NotEqual), @EqWith.1, @EqWith.1(%EqualityComparable) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.b1b: %EqWith.type.8d3 = facet_value %EqualityComparable, (%custom_witness.6a6) [concrete]
 // CHECK:STDOUT:   %pattern_type.4ea: type = pattern_type %EqWith.type.8d3 [concrete]
 // CHECK:STDOUT:   %T.patt.466: %pattern_type.4ea = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.427: %pattern_type.73b = value_param_pattern [concrete]
@@ -509,17 +509,17 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.param_patt.464: %pattern_type.73b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.522: %pattern_type.73b = wrapper_binding_pattern y, %y.param_patt.464 [concrete]
 // CHECK:STDOUT:   %complete_type.688: <witness> = complete_type_witness %EqWith.type.8d3 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.ce3: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%EqualityComparable, %EqWith.facet.325) [concrete]
-// CHECK:STDOUT:   %.d0c: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.ce3, %EqWith.facet.325 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.2b2: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%EqualityComparable, %EqWith.facet.325) [concrete]
-// CHECK:STDOUT:   %.b23: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.2b2, %EqWith.facet.325 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.ee2: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%EqualityComparable, %EqWith.facet.b1b) [concrete]
+// CHECK:STDOUT:   %.a15: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.ee2, %EqWith.facet.b1b [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.5b3: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%EqualityComparable, %EqWith.facet.b1b) [concrete]
+// CHECK:STDOUT:   %.954: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.5b3, %EqWith.facet.b1b [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.2e74ad.1)]
-// CHECK:STDOUT:   %Core.import_ref.74a: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc1 (constants.%assoc1.f3342d.1)]
-// CHECK:STDOUT:   %Core.Equal: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740d4f.1) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66506.1)]
-// CHECK:STDOUT:   %Core.NotEqual: @EqWith.WithSelf.%EqWith.WithSelf.NotEqual.type (%EqWith.WithSelf.NotEqual.type.866a15.1) = import_ref Core//prelude/operators/comparison, NotEqual, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.NotEqual (constants.%EqWith.WithSelf.NotEqual.ad6265.1)]
+// CHECK:STDOUT:   %Core.import_ref.e3c: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.c8571b.1)]
+// CHECK:STDOUT:   %Core.import_ref.50f: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc1 (constants.%assoc1.a0aaf4.1)]
+// CHECK:STDOUT:   %Core.Equal: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.720d53.1) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.61ef70.1)]
+// CHECK:STDOUT:   %Core.NotEqual: @EqWith.WithSelf.%EqWith.WithSelf.NotEqual.type (%EqWith.WithSelf.NotEqual.type.c96abc.1) = import_ref Core//prelude/operators/comparison, NotEqual, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.NotEqual (constants.%EqWith.WithSelf.NotEqual.7ee486.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @EqWith.loc11(%U.loc11_12.2: type, %T.loc11_21.2: @EqWith.loc11.%EqWith.type.loc11_36.1 (%EqWith.type.c96fb1.2)) {
@@ -529,38 +529,38 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc13: <witness> = require_complete_type %EqWith.type.loc11_36.1 [symbolic = %require_complete.loc13 (constants.%require_complete.629f15.2)]
 // CHECK:STDOUT:   %EqWith.assoc_type: type = assoc_entity_type @EqWith.1, @EqWith.1(%U.loc11_12.1) [symbolic = %EqWith.assoc_type (constants.%EqWith.assoc_type.92e927.2)]
-// CHECK:STDOUT:   %assoc0: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element0, imports.%Core.Equal [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.740d4f.3)]
-// CHECK:STDOUT:   %.loc13_5.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type, %T.loc11_21.1 [symbolic = %.loc13_5.2 (constants.%.c553c7.2)]
+// CHECK:STDOUT:   %assoc0: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element0, imports.%Core.Equal [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.720d53.3)]
+// CHECK:STDOUT:   %.loc13_5.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type, %T.loc11_21.1 [symbolic = %.loc13_5.2 (constants.%.619127.2)]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc11_21.1, @EqWith.1, @EqWith.1(%U.loc11_12.1) [symbolic = %EqWith.lookup_impl_witness (constants.%EqWith.lookup_impl_witness.65a356.2)]
-// CHECK:STDOUT:   %impl.elem0.loc13_5.2: @EqWith.loc11.%.loc13_5.2 (%.c553c7.2) = impl_witness_access %EqWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_5.2 (constants.%impl.elem0.c0c0be.2)]
-// CHECK:STDOUT:   %specific_impl_fn.loc13_5.2: <specific function> = specific_impl_function %impl.elem0.loc13_5.2, @EqWith.WithSelf.Equal(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %specific_impl_fn.loc13_5.2 (constants.%specific_impl_fn.d86e02.2)]
-// CHECK:STDOUT:   %assoc1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element1, imports.%Core.NotEqual [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %EqWith.WithSelf.NotEqual.type (constants.%EqWith.WithSelf.NotEqual.type.866a15.3)]
-// CHECK:STDOUT:   %.loc14_5.2: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type, %T.loc11_21.1 [symbolic = %.loc14_5.2 (constants.%.e35)]
-// CHECK:STDOUT:   %impl.elem1.loc14_5.2: @EqWith.loc11.%.loc14_5.2 (%.e35) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc14_5.2 (constants.%impl.elem1.76d)]
-// CHECK:STDOUT:   %specific_impl_fn.loc14_5.2: <specific function> = specific_impl_function %impl.elem1.loc14_5.2, @EqWith.WithSelf.NotEqual(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %specific_impl_fn.loc14_5.2 (constants.%specific_impl_fn.f51)]
+// CHECK:STDOUT:   %impl.elem0.loc13_5.2: @EqWith.loc11.%.loc13_5.2 (%.619127.2) = impl_witness_access %EqWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc13_5.2 (constants.%impl.elem0.532b9d.2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc13_5.2: <specific function> = specific_impl_function %impl.elem0.loc13_5.2, @EqWith.WithSelf.Equal(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %specific_impl_fn.loc13_5.2 (constants.%specific_impl_fn.fe166d.2)]
+// CHECK:STDOUT:   %assoc1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element1, imports.%Core.NotEqual [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %EqWith.WithSelf.NotEqual.type (constants.%EqWith.WithSelf.NotEqual.type.c96abc.3)]
+// CHECK:STDOUT:   %.loc14_5.2: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type, %T.loc11_21.1 [symbolic = %.loc14_5.2 (constants.%.ab1)]
+// CHECK:STDOUT:   %impl.elem1.loc14_5.2: @EqWith.loc11.%.loc14_5.2 (%.ab1) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc14_5.2 (constants.%impl.elem1.325)]
+// CHECK:STDOUT:   %specific_impl_fn.loc14_5.2: <specific function> = specific_impl_function %impl.elem1.loc14_5.2, @EqWith.WithSelf.NotEqual(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %specific_impl_fn.loc14_5.2 (constants.%specific_impl_fn.531)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type), %y.param: @EqWith.loc11.%U.loc11_12.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc13: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc13: @EqWith.loc11.%U.loc11_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc13: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc11_36.1 (constants.%EqWith.type.c96fb1.2)]
-// CHECK:STDOUT:     %.loc13_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:     %Equal.ref: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref Equal, %.loc13_5.1 [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:     %impl.elem0.loc13_5.1: @EqWith.loc11.%.loc13_5.2 (%.c553c7.2) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element0 [symbolic = %impl.elem0.loc13_5.2 (constants.%impl.elem0.c0c0be.2)]
+// CHECK:STDOUT:     %.loc13_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.e3c, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:     %Equal.ref: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref Equal, %.loc13_5.1 [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:     %impl.elem0.loc13_5.1: @EqWith.loc11.%.loc13_5.2 (%.619127.2) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element0 [symbolic = %impl.elem0.loc13_5.2 (constants.%impl.elem0.532b9d.2)]
 // CHECK:STDOUT:     %bound_method.loc13_5.1: <bound method> = bound_method %x.ref.loc13, %impl.elem0.loc13_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc13_5.1: <specific function> = specific_impl_function %impl.elem0.loc13_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc13_5.2 (constants.%specific_impl_fn.d86e02.2)]
+// CHECK:STDOUT:     %specific_impl_fn.loc13_5.1: <specific function> = specific_impl_function %impl.elem0.loc13_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc13_5.2 (constants.%specific_impl_fn.fe166d.2)]
 // CHECK:STDOUT:     %bound_method.loc13_5.2: <bound method> = bound_method %x.ref.loc13, %specific_impl_fn.loc13_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.Equal.call: init bool = call %bound_method.loc13_5.2(%x.ref.loc13, %y.ref.loc13)
 // CHECK:STDOUT:     %x.ref.loc14: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc14: @EqWith.loc11.%U.loc11_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc14: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc11_36.1 (constants.%EqWith.type.c96fb1.2)]
-// CHECK:STDOUT:     %.loc14_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.74a, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:     %NotEqual.ref: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref NotEqual, %.loc14_5.1 [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:     %impl.elem1.loc14_5.1: @EqWith.loc11.%.loc14_5.2 (%.e35) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element1 [symbolic = %impl.elem1.loc14_5.2 (constants.%impl.elem1.76d)]
+// CHECK:STDOUT:     %.loc14_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.50f, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:     %NotEqual.ref: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref NotEqual, %.loc14_5.1 [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:     %impl.elem1.loc14_5.1: @EqWith.loc11.%.loc14_5.2 (%.ab1) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element1 [symbolic = %impl.elem1.loc14_5.2 (constants.%impl.elem1.325)]
 // CHECK:STDOUT:     %bound_method.loc14_5.1: <bound method> = bound_method %x.ref.loc14, %impl.elem1.loc14_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc14_5.1: <specific function> = specific_impl_function %impl.elem1.loc14_5.1, @EqWith.WithSelf.NotEqual(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc14_5.2 (constants.%specific_impl_fn.f51)]
+// CHECK:STDOUT:     %specific_impl_fn.loc14_5.1: <specific function> = specific_impl_function %impl.elem1.loc14_5.1, @EqWith.WithSelf.NotEqual(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc14_5.2 (constants.%specific_impl_fn.531)]
 // CHECK:STDOUT:     %bound_method.loc14_5.2: <bound method> = bound_method %x.ref.loc14, %specific_impl_fn.loc14_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.NotEqual.call: init bool = call %bound_method.loc14_5.2(%x.ref.loc14, %y.ref.loc14)
 // CHECK:STDOUT:     <elided>
@@ -583,13 +583,13 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc11_46.2 => constants.%y.patt.678
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc11(constants.%EqualityComparable, constants.%EqWith.facet.325) {
+// CHECK:STDOUT: specific @EqWith.loc11(constants.%EqualityComparable, constants.%EqWith.facet.b1b) {
 // CHECK:STDOUT:   %U.patt.loc11_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc11_12.1 => constants.%EqualityComparable
 // CHECK:STDOUT:   %EqWith.type.loc11_36.1 => constants.%EqWith.type.8d3
 // CHECK:STDOUT:   %pattern_type.loc11_21 => constants.%pattern_type.4ea
 // CHECK:STDOUT:   %T.patt.loc11_21.2 => constants.%T.patt.466
-// CHECK:STDOUT:   %T.loc11_21.1 => constants.%EqWith.facet.325
+// CHECK:STDOUT:   %T.loc11_21.1 => constants.%EqWith.facet.b1b
 // CHECK:STDOUT:   %T.as_type.loc11_42.1 => constants.%EqualityComparable
 // CHECK:STDOUT:   %pattern_type.loc11_40 => constants.%pattern_type.73b
 // CHECK:STDOUT:   %x.param_patt.loc11_40.2 => constants.%x.param_patt.427
@@ -603,15 +603,15 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc11_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc13 => constants.%complete_type.688
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.fed
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.438
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.ce3
-// CHECK:STDOUT:   %.loc13_5.2 => constants.%.d0c
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.5bf
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c04
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.ee2
+// CHECK:STDOUT:   %.loc13_5.2 => constants.%.a15
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.6a6
 // CHECK:STDOUT:   %impl.elem0.loc13_5.2 => constants.%EqualityComparable.Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc13_5.2 => constants.%EqualityComparable.Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.50b
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.2b2
-// CHECK:STDOUT:   %.loc14_5.2 => constants.%.b23
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.1f3
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.5b3
+// CHECK:STDOUT:   %.loc14_5.2 => constants.%.954
 // CHECK:STDOUT:   %impl.elem1.loc14_5.2 => constants.%EqualityComparable.NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc14_5.2 => constants.%EqualityComparable.NotEqual
 // CHECK:STDOUT: }
@@ -627,12 +627,12 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %EqWith.type.c96fb1.1: type = facet_type <@EqWith.1, @EqWith.1(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.98a86a.1: %EqWith.type.c96fb1.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.92e927.1: type = assoc_entity_type @EqWith.1, @EqWith.1(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.f3342d.1: %EqWith.assoc_type.92e927.1 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.866a15.1: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.ad6265.1: %EqWith.WithSelf.NotEqual.type.866a15.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc0.2e74ad.1: %EqWith.assoc_type.92e927.1 = assoc_entity element0, imports.%Core.Equal [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740d4f.1: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.c66506.1: %EqWith.WithSelf.Equal.type.740d4f.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc1.a0aaf4.1: %EqWith.assoc_type.92e927.1 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.c96abc.1: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.7ee486.1: %EqWith.WithSelf.NotEqual.type.c96abc.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %assoc0.c8571b.1: %EqWith.assoc_type.92e927.1 = assoc_entity element0, imports.%Core.Equal [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.720d53.1: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Other, %Self.98a86a.1) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.61ef70.1: %EqWith.WithSelf.Equal.type.720d53.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %EqWith.type.c96fb1.2: type = facet_type <@EqWith.1, @EqWith.1(%U)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.054: type = pattern_type %EqWith.type.c96fb1.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.1b1: %pattern_type.054 = symbolic_binding_pattern T, 1 [symbolic]
@@ -645,18 +645,18 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.param_patt.be3: %pattern_type.51d1c4.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %y.patt.678: %pattern_type.51d1c4.2 = wrapper_binding_pattern y, %y.param_patt.be3 [symbolic]
 // CHECK:STDOUT:   %EqWith.assoc_type.92e927.2: type = assoc_entity_type @EqWith.1, @EqWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %assoc0.2e74ad.2: %EqWith.assoc_type.92e927.2 = assoc_entity element0, imports.%Core.Equal [symbolic]
-// CHECK:STDOUT:   %assoc1.f3342d.2: %EqWith.assoc_type.92e927.2 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
+// CHECK:STDOUT:   %assoc0.c8571b.2: %EqWith.assoc_type.92e927.2 = assoc_entity element0, imports.%Core.Equal [symbolic]
+// CHECK:STDOUT:   %assoc1.a0aaf4.2: %EqWith.assoc_type.92e927.2 = assoc_entity element1, imports.%Core.NotEqual [symbolic]
 // CHECK:STDOUT:   %require_complete.629f15.2: <witness> = require_complete_type %EqWith.type.c96fb1.2 [symbolic]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness.65a356.2: <witness> = lookup_impl_witness %T.98a, @EqWith.1, @EqWith.1(%U) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.740d4f.3: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.866a15.3: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %.c553c7.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.740d4f.3, %T.98a [symbolic]
-// CHECK:STDOUT:   %impl.elem0.c0c0be.2: %.c553c7.2 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.d86e02.2: <specific function> = specific_impl_function %impl.elem0.c0c0be.2, @EqWith.WithSelf.Equal(%U, %T.98a) [symbolic]
-// CHECK:STDOUT:   %.e35: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.866a15.3, %T.98a [symbolic]
-// CHECK:STDOUT:   %impl.elem1.76d: %.e35 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element1 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.f51: <specific function> = specific_impl_function %impl.elem1.76d, @EqWith.WithSelf.NotEqual(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.720d53.3: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.c96abc.3: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %.619127.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.720d53.3, %T.98a [symbolic]
+// CHECK:STDOUT:   %impl.elem0.532b9d.2: %.619127.2 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.fe166d.2: <specific function> = specific_impl_function %impl.elem0.532b9d.2, @EqWith.WithSelf.Equal(%U, %T.98a) [symbolic]
+// CHECK:STDOUT:   %.ab1: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.c96abc.3, %T.98a [symbolic]
+// CHECK:STDOUT:   %impl.elem1.325: %.ab1 = impl_witness_access %EqWith.lookup_impl_witness.65a356.2, element1 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.531: <specific function> = specific_impl_function %impl.elem1.325, @EqWith.WithSelf.NotEqual(%U, %T.98a) [symbolic]
 // CHECK:STDOUT:   %A1: type = class_type @A1 [concrete]
 // CHECK:STDOUT:   %pattern_type.3b4: type = pattern_type %A1 [concrete]
 // CHECK:STDOUT:   %B1: type = class_type @B1 [concrete]
@@ -673,14 +673,14 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %EqWith.type.253: type = facet_type <@EqWith.1, @EqWith.1(%B1)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.d5f: type = assoc_entity_type @EqWith.1, @EqWith.1(%B1) [concrete]
-// CHECK:STDOUT:   %assoc0.d52: %EqWith.assoc_type.d5f = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.98a: %EqWith.assoc_type.d5f = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.0fc: %EqWith.assoc_type.d5f = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.505: %EqWith.assoc_type.d5f = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %A1.Equal.type: type = fn_type @A1.Equal [concrete]
 // CHECK:STDOUT:   %A1.Equal: %A1.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %A1.NotEqual.type: type = fn_type @A1.NotEqual [concrete]
 // CHECK:STDOUT:   %A1.NotEqual: %A1.NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.908: <witness> = custom_witness (%A1.Equal, %A1.NotEqual), @EqWith.1, @EqWith.1(%B1) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.391: %EqWith.type.253 = facet_value %A1, (%custom_witness.908) [concrete]
+// CHECK:STDOUT:   %custom_witness.869: <witness> = custom_witness (%A1.Equal, %A1.NotEqual), @EqWith.1, @EqWith.1(%B1) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.a20: %EqWith.type.253 = facet_value %A1, (%custom_witness.869) [concrete]
 // CHECK:STDOUT:   %pattern_type.d3f: type = pattern_type %EqWith.type.253 [concrete]
 // CHECK:STDOUT:   %T.patt.634: %pattern_type.d3f = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.c7f: %pattern_type.3b4 = value_param_pattern [concrete]
@@ -689,14 +689,14 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.9fc: %pattern_type.5b2 = wrapper_binding_pattern y, %y.param_patt.9d7 [concrete]
 // CHECK:STDOUT:   %EqWith.type.4f1: type = facet_type <@EqWith.1, @EqWith.1(%A1)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.e22: type = assoc_entity_type @EqWith.1, @EqWith.1(%A1) [concrete]
-// CHECK:STDOUT:   %assoc0.66a: %EqWith.assoc_type.e22 = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.e84: %EqWith.assoc_type.e22 = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.244: %EqWith.assoc_type.e22 = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.ff5: %EqWith.assoc_type.e22 = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %B1.Equal.type: type = fn_type @B1.Equal [concrete]
 // CHECK:STDOUT:   %B1.Equal: %B1.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B1.NotEqual.type: type = fn_type @B1.NotEqual [concrete]
 // CHECK:STDOUT:   %B1.NotEqual: %B1.NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.abd: <witness> = custom_witness (%B1.Equal, %B1.NotEqual), @EqWith.1, @EqWith.1(%A1) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.e9f: %EqWith.type.4f1 = facet_value %B1, (%custom_witness.abd) [concrete]
+// CHECK:STDOUT:   %custom_witness.7f2: <witness> = custom_witness (%B1.Equal, %B1.NotEqual), @EqWith.1, @EqWith.1(%A1) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.08f: %EqWith.type.4f1 = facet_value %B1, (%custom_witness.7f2) [concrete]
 // CHECK:STDOUT:   %pattern_type.be9: type = pattern_type %EqWith.type.4f1 [concrete]
 // CHECK:STDOUT:   %T.patt.584: %pattern_type.be9 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.bff: %pattern_type.5b2 = value_param_pattern [concrete]
@@ -705,14 +705,14 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.ab9: %pattern_type.3b4 = wrapper_binding_pattern y, %y.param_patt.257 [concrete]
 // CHECK:STDOUT:   %EqWith.type.23a: type = facet_type <@EqWith.1, @EqWith.1(%A2)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.491: type = assoc_entity_type @EqWith.1, @EqWith.1(%A2) [concrete]
-// CHECK:STDOUT:   %assoc0.b23: %EqWith.assoc_type.491 = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.dddac: %EqWith.assoc_type.491 = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.37c: %EqWith.assoc_type.491 = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.f55: %EqWith.assoc_type.491 = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %B2.Equal.type: type = fn_type @B2.Equal [concrete]
 // CHECK:STDOUT:   %B2.Equal: %B2.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B2.NotEqual.type: type = fn_type @B2.NotEqual [concrete]
 // CHECK:STDOUT:   %B2.NotEqual: %B2.NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.b31: <witness> = custom_witness (%B2.Equal, %B2.NotEqual), @EqWith.1, @EqWith.1(%A2) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.a8c: %EqWith.type.23a = facet_value %B2, (%custom_witness.b31) [concrete]
+// CHECK:STDOUT:   %custom_witness.677: <witness> = custom_witness (%B2.Equal, %B2.NotEqual), @EqWith.1, @EqWith.1(%A2) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.88d: %EqWith.type.23a = facet_value %B2, (%custom_witness.677) [concrete]
 // CHECK:STDOUT:   %pattern_type.077: type = pattern_type %EqWith.type.23a [concrete]
 // CHECK:STDOUT:   %T.patt.f1c: %pattern_type.077 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0e6: %pattern_type.d1e = value_param_pattern [concrete]
@@ -721,14 +721,14 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.a96: %pattern_type.9f0 = wrapper_binding_pattern y, %y.param_patt.a4f [concrete]
 // CHECK:STDOUT:   %EqWith.type.ef6: type = facet_type <@EqWith.1, @EqWith.1(%B3)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.a72: type = assoc_entity_type @EqWith.1, @EqWith.1(%B3) [concrete]
-// CHECK:STDOUT:   %assoc0.e86: %EqWith.assoc_type.a72 = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.ddda0: %EqWith.assoc_type.a72 = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.720: %EqWith.assoc_type.a72 = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.94a: %EqWith.assoc_type.a72 = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %A3.Equal.type: type = fn_type @A3.Equal [concrete]
 // CHECK:STDOUT:   %A3.Equal: %A3.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %NotEqual.type: type = fn_type @NotEqual [concrete]
 // CHECK:STDOUT:   %NotEqual: %NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.910: <witness> = custom_witness (%A3.Equal, %NotEqual), @EqWith.1, @EqWith.1(%B3) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.ed8: %EqWith.type.ef6 = facet_value %A3, (%custom_witness.910) [concrete]
+// CHECK:STDOUT:   %custom_witness.2e7: <witness> = custom_witness (%A3.Equal, %NotEqual), @EqWith.1, @EqWith.1(%B3) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.dbd: %EqWith.type.ef6 = facet_value %A3, (%custom_witness.2e7) [concrete]
 // CHECK:STDOUT:   %pattern_type.3c2: type = pattern_type %EqWith.type.ef6 [concrete]
 // CHECK:STDOUT:   %T.patt.b5f: %pattern_type.3c2 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.429: %pattern_type.7fe = value_param_pattern [concrete]
@@ -737,14 +737,14 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.e2b: %pattern_type.2dd = wrapper_binding_pattern y, %y.param_patt.b51 [concrete]
 // CHECK:STDOUT:   %EqWith.type.fdd: type = facet_type <@EqWith.1, @EqWith.1(%A3)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.532: type = assoc_entity_type @EqWith.1, @EqWith.1(%A3) [concrete]
-// CHECK:STDOUT:   %assoc0.151: %EqWith.assoc_type.532 = assoc_entity element0, imports.%Core.Equal [concrete]
-// CHECK:STDOUT:   %assoc1.17b: %EqWith.assoc_type.532 = assoc_entity element1, imports.%Core.NotEqual [concrete]
+// CHECK:STDOUT:   %assoc0.db5: %EqWith.assoc_type.532 = assoc_entity element0, imports.%Core.Equal [concrete]
+// CHECK:STDOUT:   %assoc1.fc6: %EqWith.assoc_type.532 = assoc_entity element1, imports.%Core.NotEqual [concrete]
 // CHECK:STDOUT:   %Equal.type: type = fn_type @Equal [concrete]
 // CHECK:STDOUT:   %Equal: %Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B3.NotEqual.type: type = fn_type @B3.NotEqual [concrete]
 // CHECK:STDOUT:   %B3.NotEqual: %B3.NotEqual.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.7d4: <witness> = custom_witness (%Equal, %B3.NotEqual), @EqWith.1, @EqWith.1(%A3) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.8cc: %EqWith.type.fdd = facet_value %B3, (%custom_witness.7d4) [concrete]
+// CHECK:STDOUT:   %custom_witness.1cb: <witness> = custom_witness (%Equal, %B3.NotEqual), @EqWith.1, @EqWith.1(%A3) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.c0e: %EqWith.type.fdd = facet_value %B3, (%custom_witness.1cb) [concrete]
 // CHECK:STDOUT:   %pattern_type.c27: type = pattern_type %EqWith.type.fdd [concrete]
 // CHECK:STDOUT:   %T.patt.135: %pattern_type.c27 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.074: %pattern_type.2dd = value_param_pattern [concrete]
@@ -752,37 +752,37 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.param_patt.d86: %pattern_type.7fe = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.426: %pattern_type.7fe = wrapper_binding_pattern y, %y.param_patt.d86 [concrete]
 // CHECK:STDOUT:   %complete_type.b62: <witness> = complete_type_witness %EqWith.type.253 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.3db: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%B1, %EqWith.facet.391) [concrete]
-// CHECK:STDOUT:   %.3d1: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.3db, %EqWith.facet.391 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.f68: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%B1, %EqWith.facet.391) [concrete]
-// CHECK:STDOUT:   %.bec: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.f68, %EqWith.facet.391 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a0d: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%B1, %EqWith.facet.a20) [concrete]
+// CHECK:STDOUT:   %.0ea: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a0d, %EqWith.facet.a20 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.6e0: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%B1, %EqWith.facet.a20) [concrete]
+// CHECK:STDOUT:   %.646: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.6e0, %EqWith.facet.a20 [concrete]
 // CHECK:STDOUT:   %complete_type.69c: <witness> = complete_type_witness %EqWith.type.4f1 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.945: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A1, %EqWith.facet.e9f) [concrete]
-// CHECK:STDOUT:   %.3b8: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.945, %EqWith.facet.e9f [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.873: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A1, %EqWith.facet.e9f) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.873, %EqWith.facet.e9f [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a54: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A1, %EqWith.facet.08f) [concrete]
+// CHECK:STDOUT:   %.d80: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a54, %EqWith.facet.08f [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.de86: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A1, %EqWith.facet.08f) [concrete]
+// CHECK:STDOUT:   %.a90: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.de86, %EqWith.facet.08f [concrete]
 // CHECK:STDOUT:   %complete_type.89a: <witness> = complete_type_witness %EqWith.type.23a [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.8d1: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A2, %EqWith.facet.a8c) [concrete]
-// CHECK:STDOUT:   %.b4b: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.8d1, %EqWith.facet.a8c [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.59e: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A2, %EqWith.facet.a8c) [concrete]
-// CHECK:STDOUT:   %.ab8: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.59e, %EqWith.facet.a8c [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a00: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A2, %EqWith.facet.88d) [concrete]
+// CHECK:STDOUT:   %.eb0: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a00, %EqWith.facet.88d [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.acc: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A2, %EqWith.facet.88d) [concrete]
+// CHECK:STDOUT:   %.e84: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.acc, %EqWith.facet.88d [concrete]
 // CHECK:STDOUT:   %complete_type.e44: <witness> = complete_type_witness %EqWith.type.ef6 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.f6a: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%B3, %EqWith.facet.ed8) [concrete]
-// CHECK:STDOUT:   %.fbb: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.f6a, %EqWith.facet.ed8 [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.fc1: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%B3, %EqWith.facet.ed8) [concrete]
-// CHECK:STDOUT:   %.77f: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.fc1, %EqWith.facet.ed8 [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.9ba: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%B3, %EqWith.facet.dbd) [concrete]
+// CHECK:STDOUT:   %.4e7: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.9ba, %EqWith.facet.dbd [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.21d: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%B3, %EqWith.facet.dbd) [concrete]
+// CHECK:STDOUT:   %.2da: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.21d, %EqWith.facet.dbd [concrete]
 // CHECK:STDOUT:   %complete_type.3b9: <witness> = complete_type_witness %EqWith.type.fdd [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.282: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A3, %EqWith.facet.8cc) [concrete]
-// CHECK:STDOUT:   %.14a: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.282, %EqWith.facet.8cc [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.37c: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A3, %EqWith.facet.8cc) [concrete]
-// CHECK:STDOUT:   %.989: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.37c, %EqWith.facet.8cc [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a19: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%A3, %EqWith.facet.c0e) [concrete]
+// CHECK:STDOUT:   %.bbbe: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a19, %EqWith.facet.c0e [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.2fe: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%A3, %EqWith.facet.c0e) [concrete]
+// CHECK:STDOUT:   %.bbb9: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.2fe, %EqWith.facet.c0e [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.fc7: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.2e74ad.1)]
-// CHECK:STDOUT:   %Core.import_ref.74a: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc1 (constants.%assoc1.f3342d.1)]
-// CHECK:STDOUT:   %Core.Equal: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.740d4f.1) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.c66506.1)]
-// CHECK:STDOUT:   %Core.NotEqual: @EqWith.WithSelf.%EqWith.WithSelf.NotEqual.type (%EqWith.WithSelf.NotEqual.type.866a15.1) = import_ref Core//prelude/operators/comparison, NotEqual, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.NotEqual (constants.%EqWith.WithSelf.NotEqual.ad6265.1)]
+// CHECK:STDOUT:   %Core.import_ref.e3c: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc0 (constants.%assoc0.c8571b.1)]
+// CHECK:STDOUT:   %Core.import_ref.50f: @EqWith.WithSelf.%EqWith.assoc_type (%EqWith.assoc_type.92e927.1) = import_ref Core//prelude/operators/comparison, loc{{\d+_\d+}}, loaded [symbolic = @EqWith.WithSelf.%assoc1 (constants.%assoc1.a0aaf4.1)]
+// CHECK:STDOUT:   %Core.Equal: @EqWith.WithSelf.%EqWith.WithSelf.Equal.type (%EqWith.WithSelf.Equal.type.720d53.1) = import_ref Core//prelude/operators/comparison, Equal, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.Equal (constants.%EqWith.WithSelf.Equal.61ef70.1)]
+// CHECK:STDOUT:   %Core.NotEqual: @EqWith.WithSelf.%EqWith.WithSelf.NotEqual.type (%EqWith.WithSelf.NotEqual.type.c96abc.1) = import_ref Core//prelude/operators/comparison, NotEqual, loaded [symbolic = @EqWith.WithSelf.%EqWith.WithSelf.NotEqual (constants.%EqWith.WithSelf.NotEqual.7ee486.1)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @EqWith.loc34(%U.loc34_12.2: type, %T.loc34_21.2: @EqWith.loc34.%EqWith.type.loc34_36.1 (%EqWith.type.c96fb1.2)) {
@@ -792,38 +792,38 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %require_complete.loc36: <witness> = require_complete_type %EqWith.type.loc34_36.1 [symbolic = %require_complete.loc36 (constants.%require_complete.629f15.2)]
 // CHECK:STDOUT:   %EqWith.assoc_type: type = assoc_entity_type @EqWith.1, @EqWith.1(%U.loc34_12.1) [symbolic = %EqWith.assoc_type (constants.%EqWith.assoc_type.92e927.2)]
-// CHECK:STDOUT:   %assoc0: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element0, imports.%Core.Equal [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.740d4f.3)]
-// CHECK:STDOUT:   %.loc36_5.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type, %T.loc34_21.1 [symbolic = %.loc36_5.2 (constants.%.c553c7.2)]
+// CHECK:STDOUT:   %assoc0: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element0, imports.%Core.Equal [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %EqWith.WithSelf.Equal.type (constants.%EqWith.WithSelf.Equal.type.720d53.3)]
+// CHECK:STDOUT:   %.loc36_5.2: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type, %T.loc34_21.1 [symbolic = %.loc36_5.2 (constants.%.619127.2)]
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc34_21.1, @EqWith.1, @EqWith.1(%U.loc34_12.1) [symbolic = %EqWith.lookup_impl_witness (constants.%EqWith.lookup_impl_witness.65a356.2)]
-// CHECK:STDOUT:   %impl.elem0.loc36_5.2: @EqWith.loc34.%.loc36_5.2 (%.c553c7.2) = impl_witness_access %EqWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc36_5.2 (constants.%impl.elem0.c0c0be.2)]
-// CHECK:STDOUT:   %specific_impl_fn.loc36_5.2: <specific function> = specific_impl_function %impl.elem0.loc36_5.2, @EqWith.WithSelf.Equal(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %specific_impl_fn.loc36_5.2 (constants.%specific_impl_fn.d86e02.2)]
-// CHECK:STDOUT:   %assoc1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element1, imports.%Core.NotEqual [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %EqWith.WithSelf.NotEqual.type (constants.%EqWith.WithSelf.NotEqual.type.866a15.3)]
-// CHECK:STDOUT:   %.loc37_5.2: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type, %T.loc34_21.1 [symbolic = %.loc37_5.2 (constants.%.e35)]
-// CHECK:STDOUT:   %impl.elem1.loc37_5.2: @EqWith.loc34.%.loc37_5.2 (%.e35) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc37_5.2 (constants.%impl.elem1.76d)]
-// CHECK:STDOUT:   %specific_impl_fn.loc37_5.2: <specific function> = specific_impl_function %impl.elem1.loc37_5.2, @EqWith.WithSelf.NotEqual(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %specific_impl_fn.loc37_5.2 (constants.%specific_impl_fn.f51)]
+// CHECK:STDOUT:   %impl.elem0.loc36_5.2: @EqWith.loc34.%.loc36_5.2 (%.619127.2) = impl_witness_access %EqWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc36_5.2 (constants.%impl.elem0.532b9d.2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc36_5.2: <specific function> = specific_impl_function %impl.elem0.loc36_5.2, @EqWith.WithSelf.Equal(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %specific_impl_fn.loc36_5.2 (constants.%specific_impl_fn.fe166d.2)]
+// CHECK:STDOUT:   %assoc1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = assoc_entity element1, imports.%Core.NotEqual [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %EqWith.WithSelf.NotEqual.type (constants.%EqWith.WithSelf.NotEqual.type.c96abc.3)]
+// CHECK:STDOUT:   %.loc37_5.2: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type, %T.loc34_21.1 [symbolic = %.loc37_5.2 (constants.%.ab1)]
+// CHECK:STDOUT:   %impl.elem1.loc37_5.2: @EqWith.loc34.%.loc37_5.2 (%.ab1) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc37_5.2 (constants.%impl.elem1.325)]
+// CHECK:STDOUT:   %specific_impl_fn.loc37_5.2: <specific function> = specific_impl_function %impl.elem1.loc37_5.2, @EqWith.WithSelf.NotEqual(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %specific_impl_fn.loc37_5.2 (constants.%specific_impl_fn.531)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type), %y.param: @EqWith.loc34.%U.loc34_12.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc36: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc36: @EqWith.loc34.%U.loc34_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc36: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc34_36.1 (constants.%EqWith.type.c96fb1.2)]
-// CHECK:STDOUT:     %.loc36_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.fc7, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:     %Equal.ref: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref Equal, %.loc36_5.1 [symbolic = %assoc0 (constants.%assoc0.2e74ad.2)]
-// CHECK:STDOUT:     %impl.elem0.loc36_5.1: @EqWith.loc34.%.loc36_5.2 (%.c553c7.2) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element0 [symbolic = %impl.elem0.loc36_5.2 (constants.%impl.elem0.c0c0be.2)]
+// CHECK:STDOUT:     %.loc36_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.e3c, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:     %Equal.ref: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref Equal, %.loc36_5.1 [symbolic = %assoc0 (constants.%assoc0.c8571b.2)]
+// CHECK:STDOUT:     %impl.elem0.loc36_5.1: @EqWith.loc34.%.loc36_5.2 (%.619127.2) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element0 [symbolic = %impl.elem0.loc36_5.2 (constants.%impl.elem0.532b9d.2)]
 // CHECK:STDOUT:     %bound_method.loc36_5.1: <bound method> = bound_method %x.ref.loc36, %impl.elem0.loc36_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc36_5.1: <specific function> = specific_impl_function %impl.elem0.loc36_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc36_5.2 (constants.%specific_impl_fn.d86e02.2)]
+// CHECK:STDOUT:     %specific_impl_fn.loc36_5.1: <specific function> = specific_impl_function %impl.elem0.loc36_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc36_5.2 (constants.%specific_impl_fn.fe166d.2)]
 // CHECK:STDOUT:     %bound_method.loc36_5.2: <bound method> = bound_method %x.ref.loc36, %specific_impl_fn.loc36_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.Equal.call: init bool = call %bound_method.loc36_5.2(%x.ref.loc36, %y.ref.loc36)
 // CHECK:STDOUT:     %x.ref.loc37: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc37: @EqWith.loc34.%U.loc34_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc37: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc34_36.1 (constants.%EqWith.type.c96fb1.2)]
-// CHECK:STDOUT:     %.loc37_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.74a, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:     %NotEqual.ref: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref NotEqual, %.loc37_5.1 [symbolic = %assoc1 (constants.%assoc1.f3342d.2)]
-// CHECK:STDOUT:     %impl.elem1.loc37_5.1: @EqWith.loc34.%.loc37_5.2 (%.e35) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element1 [symbolic = %impl.elem1.loc37_5.2 (constants.%impl.elem1.76d)]
+// CHECK:STDOUT:     %.loc37_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = specific_constant imports.%Core.import_ref.50f, @EqWith.WithSelf(constants.%U, constants.%Self.98a86a.1) [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:     %NotEqual.ref: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.92e927.2) = name_ref NotEqual, %.loc37_5.1 [symbolic = %assoc1 (constants.%assoc1.a0aaf4.2)]
+// CHECK:STDOUT:     %impl.elem1.loc37_5.1: @EqWith.loc34.%.loc37_5.2 (%.ab1) = impl_witness_access constants.%EqWith.lookup_impl_witness.65a356.2, element1 [symbolic = %impl.elem1.loc37_5.2 (constants.%impl.elem1.325)]
 // CHECK:STDOUT:     %bound_method.loc37_5.1: <bound method> = bound_method %x.ref.loc37, %impl.elem1.loc37_5.1
-// CHECK:STDOUT:     %specific_impl_fn.loc37_5.1: <specific function> = specific_impl_function %impl.elem1.loc37_5.1, @EqWith.WithSelf.NotEqual(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc37_5.2 (constants.%specific_impl_fn.f51)]
+// CHECK:STDOUT:     %specific_impl_fn.loc37_5.1: <specific function> = specific_impl_function %impl.elem1.loc37_5.1, @EqWith.WithSelf.NotEqual(constants.%U, constants.%T.98a) [symbolic = %specific_impl_fn.loc37_5.2 (constants.%specific_impl_fn.531)]
 // CHECK:STDOUT:     %bound_method.loc37_5.2: <bound method> = bound_method %x.ref.loc37, %specific_impl_fn.loc37_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.NotEqual.call: init bool = call %bound_method.loc37_5.2(%x.ref.loc37, %y.ref.loc37)
 // CHECK:STDOUT:     <elided>
@@ -846,13 +846,13 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.678
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc34(constants.%B1, constants.%EqWith.facet.391) {
+// CHECK:STDOUT: specific @EqWith.loc34(constants.%B1, constants.%EqWith.facet.a20) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%B1
 // CHECK:STDOUT:   %EqWith.type.loc34_36.1 => constants.%EqWith.type.253
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.d3f
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.634
-// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.391
+// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.a20
 // CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%A1
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.3b4
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.c7f
@@ -866,26 +866,26 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.b62
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.d5f
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.d52
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.3db
-// CHECK:STDOUT:   %.loc36_5.2 => constants.%.3d1
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.908
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.0fc
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.a0d
+// CHECK:STDOUT:   %.loc36_5.2 => constants.%.0ea
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.869
 // CHECK:STDOUT:   %impl.elem0.loc36_5.2 => constants.%A1.Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc36_5.2 => constants.%A1.Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.98a
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.f68
-// CHECK:STDOUT:   %.loc37_5.2 => constants.%.bec
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.505
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.6e0
+// CHECK:STDOUT:   %.loc37_5.2 => constants.%.646
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2 => constants.%A1.NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2 => constants.%A1.NotEqual
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc34(constants.%A1, constants.%EqWith.facet.e9f) {
+// CHECK:STDOUT: specific @EqWith.loc34(constants.%A1, constants.%EqWith.facet.08f) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%A1
 // CHECK:STDOUT:   %EqWith.type.loc34_36.1 => constants.%EqWith.type.4f1
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.be9
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.584
-// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.e9f
+// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.08f
 // CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%B1
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.5b2
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.bff
@@ -899,26 +899,26 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.69c
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.e22
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.66a
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.945
-// CHECK:STDOUT:   %.loc36_5.2 => constants.%.3b8
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.abd
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.244
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.a54
+// CHECK:STDOUT:   %.loc36_5.2 => constants.%.d80
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.7f2
 // CHECK:STDOUT:   %impl.elem0.loc36_5.2 => constants.%B1.Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc36_5.2 => constants.%B1.Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e84
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.873
-// CHECK:STDOUT:   %.loc37_5.2 => constants.%.1cc
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ff5
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.de86
+// CHECK:STDOUT:   %.loc37_5.2 => constants.%.a90
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2 => constants.%B1.NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2 => constants.%B1.NotEqual
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc34(constants.%A2, constants.%EqWith.facet.a8c) {
+// CHECK:STDOUT: specific @EqWith.loc34(constants.%A2, constants.%EqWith.facet.88d) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%A2
 // CHECK:STDOUT:   %EqWith.type.loc34_36.1 => constants.%EqWith.type.23a
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.077
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.f1c
-// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.a8c
+// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.88d
 // CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%B2
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.d1e
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.0e6
@@ -932,26 +932,26 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.89a
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.491
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b23
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.8d1
-// CHECK:STDOUT:   %.loc36_5.2 => constants.%.b4b
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.b31
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.37c
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.a00
+// CHECK:STDOUT:   %.loc36_5.2 => constants.%.eb0
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.677
 // CHECK:STDOUT:   %impl.elem0.loc36_5.2 => constants.%B2.Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc36_5.2 => constants.%B2.Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.dddac
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.59e
-// CHECK:STDOUT:   %.loc37_5.2 => constants.%.ab8
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f55
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.acc
+// CHECK:STDOUT:   %.loc37_5.2 => constants.%.e84
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2 => constants.%B2.NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2 => constants.%B2.NotEqual
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc34(constants.%B3, constants.%EqWith.facet.ed8) {
+// CHECK:STDOUT: specific @EqWith.loc34(constants.%B3, constants.%EqWith.facet.dbd) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%B3
 // CHECK:STDOUT:   %EqWith.type.loc34_36.1 => constants.%EqWith.type.ef6
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.3c2
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.b5f
-// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.ed8
+// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.dbd
 // CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%A3
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.7fe
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.429
@@ -965,26 +965,26 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.e44
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.a72
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e86
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.f6a
-// CHECK:STDOUT:   %.loc36_5.2 => constants.%.fbb
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.910
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.720
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.9ba
+// CHECK:STDOUT:   %.loc36_5.2 => constants.%.4e7
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.2e7
 // CHECK:STDOUT:   %impl.elem0.loc36_5.2 => constants.%A3.Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc36_5.2 => constants.%A3.Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.ddda0
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.fc1
-// CHECK:STDOUT:   %.loc37_5.2 => constants.%.77f
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.94a
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.21d
+// CHECK:STDOUT:   %.loc37_5.2 => constants.%.2da
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2 => constants.%NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2 => constants.%NotEqual
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @EqWith.loc34(constants.%A3, constants.%EqWith.facet.8cc) {
+// CHECK:STDOUT: specific @EqWith.loc34(constants.%A3, constants.%EqWith.facet.c0e) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%A3
 // CHECK:STDOUT:   %EqWith.type.loc34_36.1 => constants.%EqWith.type.fdd
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.c27
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.135
-// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.8cc
+// CHECK:STDOUT:   %T.loc34_21.1 => constants.%EqWith.facet.c0e
 // CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%B3
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.2dd
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.074
@@ -998,15 +998,15 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.3b9
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.532
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.151
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.282
-// CHECK:STDOUT:   %.loc36_5.2 => constants.%.14a
-// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.7d4
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.db5
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.a19
+// CHECK:STDOUT:   %.loc36_5.2 => constants.%.bbbe
+// CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%custom_witness.1cb
 // CHECK:STDOUT:   %impl.elem0.loc36_5.2 => constants.%Equal
 // CHECK:STDOUT:   %specific_impl_fn.loc36_5.2 => constants.%Equal
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.17b
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.37c
-// CHECK:STDOUT:   %.loc37_5.2 => constants.%.989
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.fc6
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type => constants.%EqWith.WithSelf.NotEqual.type.2fe
+// CHECK:STDOUT:   %.loc37_5.2 => constants.%.bbb9
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2 => constants.%B3.NotEqual
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2 => constants.%B3.NotEqual
 // CHECK:STDOUT: }

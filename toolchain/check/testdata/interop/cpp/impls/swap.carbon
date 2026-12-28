@@ -327,8 +327,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.6a8: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.918: %Swap.WithSelf.Op.type.6a8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
 // CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type.40fede.1: type = fn_type @swap.1 [concrete]
@@ -339,8 +339,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %Op.743f40.1: %Op.type.ca6261.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.a77876.1: <witness> = custom_witness (%Op.743f40.1), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.d80: %Swap.type = facet_value %Adl, (%custom_witness.a77876.1) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.045: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.d80) [concrete]
-// CHECK:STDOUT:   %.5d1: type = fn_type_with_self_type %Swap.WithSelf.Op.type.045, %Swap.facet.d80 [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.285: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.d80) [concrete]
+// CHECK:STDOUT:   %.d34: type = fn_type_with_self_type %Swap.WithSelf.Op.type.285, %Swap.facet.d80 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -353,8 +353,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.import_ref.59b: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.6a8) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.918)]
 // CHECK:STDOUT:   %swap.decl.11f6cd.1: %swap.type.40fede.1 = fn_decl @swap.1 [concrete = constants.%swap.462d58.1] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -373,9 +373,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %a.ref: ref %Adl = name_ref a, %a
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.59b [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.5d1 = impl_witness_access constants.%custom_witness.a77876.1, element0 [concrete = constants.%Op.743f40.1]
+// CHECK:STDOUT:   %impl.elem0: %.d34 = impl_witness_access constants.%custom_witness.a77876.1, element0 [concrete = constants.%Op.743f40.1]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %b.ref: ref %Adl = name_ref b, %b
 // CHECK:STDOUT:   %.loc9: %Adl = ref_tag %b.ref
@@ -392,8 +392,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
 // CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.d96: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.c3d: %Swap.WithSelf.Op.type.d96 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.6a8: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.918: %Swap.WithSelf.Op.type.6a8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
 // CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
@@ -404,8 +404,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.a77: <witness> = custom_witness (%Op), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.5b2: %Swap.type = facet_value %Both.d8e, (%custom_witness.a77) [concrete]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.377: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.5b2) [concrete]
-// CHECK:STDOUT:   %.321: type = fn_type_with_self_type %Swap.WithSelf.Op.type.377, %Swap.facet.5b2 [concrete]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.bc4: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.5b2) [concrete]
+// CHECK:STDOUT:   %.d1a: type = fn_type_with_self_type %Swap.WithSelf.Op.type.bc4, %Swap.facet.5b2 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -415,8 +415,8 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.3de: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.d96) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.c3d)]
+// CHECK:STDOUT:   %Core.import_ref.59b: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.6a8) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.918)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -434,9 +434,9 @@ fn Test(ref a: Cpp.ns.NonVoid, ref b: Cpp.ns.NonVoid) {
 // CHECK:STDOUT:   %a.ref: ref %Both.d8e = name_ref a, %a
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc10_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.3de [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc10_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.59b [concrete = constants.%assoc0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.321 = impl_witness_access constants.%custom_witness.a77, element0 [concrete = constants.%Op]
+// CHECK:STDOUT:   %impl.elem0: %.d1a = impl_witness_access constants.%custom_witness.a77, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %b.ref: ref %Both.d8e = name_ref b, %b
 // CHECK:STDOUT:   %.loc10: %Both.d8e = ref_tag %b.ref

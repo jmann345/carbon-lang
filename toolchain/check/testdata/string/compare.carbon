@@ -66,14 +66,14 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %EqWith.type.758: type = facet_type <@EqWith, @EqWith(%str)> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.48b: <witness> = impl_witness imports.%EqWith.impl_witness_table.89a [concrete]
 // CHECK:STDOUT:   %EqWith.facet.34d: %EqWith.type.758 = facet_value %str, (%EqWith.impl_witness.48b) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.676: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%str, %EqWith.facet.34d) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.523: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%str, %EqWith.facet.34d) [concrete]
-// CHECK:STDOUT:   %.2a3: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.676, %EqWith.facet.34d [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.868: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%str, %EqWith.facet.34d) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.e19: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%str, %EqWith.facet.34d) [concrete]
+// CHECK:STDOUT:   %.f9c: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.868, %EqWith.facet.34d [concrete]
 // CHECK:STDOUT:   %str.as.EqWith.impl.Equal.type: type = fn_type @str.as.EqWith.impl.Equal [concrete]
 // CHECK:STDOUT:   %str.as.EqWith.impl.Equal: %str.as.EqWith.impl.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Ne.type: type = fn_type @Ne [concrete]
 // CHECK:STDOUT:   %Ne: %Ne.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.a9d: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.523, %EqWith.facet.34d [concrete]
+// CHECK:STDOUT:   %.516: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.e19, %EqWith.facet.34d [concrete]
 // CHECK:STDOUT:   %str.as.EqWith.impl.NotEqual.type: type = fn_type @str.as.EqWith.impl.NotEqual [concrete]
 // CHECK:STDOUT:   %str.as.EqWith.impl.NotEqual: %str.as.EqWith.impl.NotEqual.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Lt.type: type = fn_type @Lt [concrete]
@@ -81,27 +81,27 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %OrderedWith.type.294: type = facet_type <@OrderedWith, @OrderedWith(%str)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.0b8: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.10e [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.127: %OrderedWith.type.294 = facet_value %str, (%OrderedWith.impl_witness.0b8) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.a89: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%str, %OrderedWith.facet.127) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.f45: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%str, %OrderedWith.facet.127) [concrete]
-// CHECK:STDOUT:   %.999: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.a89, %OrderedWith.facet.127 [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.891: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%str, %OrderedWith.facet.127) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.3d2: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%str, %OrderedWith.facet.127) [concrete]
+// CHECK:STDOUT:   %.620: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.891, %OrderedWith.facet.127 [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less.type: type = fn_type @str.as.OrderedWith.impl.Less [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less: %str.as.OrderedWith.impl.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Ge.type: type = fn_type @Ge [concrete]
 // CHECK:STDOUT:   %Ge: %Ge.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.b19: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.f45, %OrderedWith.facet.127 [concrete]
+// CHECK:STDOUT:   %.b27: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.3d2, %OrderedWith.facet.127 [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.GreaterOrEquivalent.type: type = fn_type @str.as.OrderedWith.impl.GreaterOrEquivalent [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.GreaterOrEquivalent: %str.as.OrderedWith.impl.GreaterOrEquivalent.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.a87: %str.as.EqWith.impl.Equal.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.EqWith.impl.Equal]
-// CHECK:STDOUT:   %Core.import_ref.adc: %str.as.EqWith.impl.NotEqual.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.EqWith.impl.NotEqual]
-// CHECK:STDOUT:   %EqWith.impl_witness_table.89a = impl_witness_table (%Core.import_ref.a87, %Core.import_ref.adc), @str.as.EqWith.impl.516 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.0e8: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
-// CHECK:STDOUT:   %Core.import_ref.714 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.6ed = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.381: %str.as.OrderedWith.impl.GreaterOrEquivalent.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.10e = impl_witness_table (%Core.import_ref.0e8, %Core.import_ref.714, %Core.import_ref.6ed, %Core.import_ref.381), @str.as.OrderedWith.impl.4f3 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.429f: %str.as.EqWith.impl.Equal.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %Core.import_ref.1b64: %str.as.EqWith.impl.NotEqual.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.EqWith.impl.NotEqual]
+// CHECK:STDOUT:   %EqWith.impl_witness_table.89a = impl_witness_table (%Core.import_ref.429f, %Core.import_ref.1b64), @str.as.EqWith.impl.516 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.b29: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %Core.import_ref.104 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.fa8 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.c1f: %str.as.OrderedWith.impl.GreaterOrEquivalent.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.10e = impl_witness_table (%Core.import_ref.b29, %Core.import_ref.104, %Core.import_ref.fa8, %Core.import_ref.c1f), @str.as.OrderedWith.impl.4f3 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -187,7 +187,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %str = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %str = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.2a3 = impl_witness_access constants.%EqWith.impl_witness.48b, element0 [concrete = constants.%str.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %impl.elem0: %.f9c = impl_witness_access constants.%EqWith.impl_witness.48b, element0 [concrete = constants.%str.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %str.as.EqWith.impl.Equal.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %str.as.EqWith.impl.Equal.call
@@ -197,7 +197,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %str = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %str = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1: %.a9d = impl_witness_access constants.%EqWith.impl_witness.48b, element1 [concrete = constants.%str.as.EqWith.impl.NotEqual]
+// CHECK:STDOUT:   %impl.elem1: %.516 = impl_witness_access constants.%EqWith.impl_witness.48b, element1 [concrete = constants.%str.as.EqWith.impl.NotEqual]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   %str.as.EqWith.impl.NotEqual.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %str.as.EqWith.impl.NotEqual.call
@@ -207,7 +207,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %str = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %str = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.999 = impl_witness_access constants.%OrderedWith.impl_witness.0b8, element0 [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %impl.elem0: %.620 = impl_witness_access constants.%OrderedWith.impl_witness.0b8, element0 [concrete = constants.%str.as.OrderedWith.impl.Less]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %str.as.OrderedWith.impl.Less.call
@@ -217,7 +217,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %str = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %str = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem3: %.b19 = impl_witness_access constants.%OrderedWith.impl_witness.0b8, element3 [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
+// CHECK:STDOUT:   %impl.elem3: %.b27 = impl_witness_access constants.%OrderedWith.impl_witness.0b8, element3 [concrete = constants.%str.as.OrderedWith.impl.GreaterOrEquivalent]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem3
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.GreaterOrEquivalent.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %str.as.OrderedWith.impl.GreaterOrEquivalent.call
@@ -246,8 +246,8 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %EqWith.type.758: type = facet_type <@EqWith, @EqWith(%str)> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.f5e: <witness> = impl_witness imports.%EqWith.impl_witness_table.601 [concrete]
 // CHECK:STDOUT:   %EqWith.facet.23d: %EqWith.type.758 = facet_value %StringBuf, (%EqWith.impl_witness.f5e) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.37b: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%str, %EqWith.facet.23d) [concrete]
-// CHECK:STDOUT:   %.f70: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.37b, %EqWith.facet.23d [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.066: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%str, %EqWith.facet.23d) [concrete]
+// CHECK:STDOUT:   %.da1: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.066, %EqWith.facet.23d [concrete]
 // CHECK:STDOUT:   %StringBuf.as.EqWith.impl.Equal.type: type = fn_type @StringBuf.as.EqWith.impl.Equal [concrete]
 // CHECK:STDOUT:   %StringBuf.as.EqWith.impl.Equal: %StringBuf.as.EqWith.impl.Equal.type = struct_value () [concrete]
 // CHECK:STDOUT:   %a.param_patt.300: %pattern_type.adf = value_param_pattern [concrete]
@@ -261,16 +261,16 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %OrderedWith.type.0b9: type = facet_type <@OrderedWith, @OrderedWith(%StringBuf)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.e65: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.649 [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.cdf: %OrderedWith.type.0b9 = facet_value %str, (%OrderedWith.impl_witness.e65) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.60f: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%StringBuf, %OrderedWith.facet.cdf) [concrete]
-// CHECK:STDOUT:   %.f27: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.60f, %OrderedWith.facet.cdf [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.ce8: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%StringBuf, %OrderedWith.facet.cdf) [concrete]
+// CHECK:STDOUT:   %.698: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.ce8, %OrderedWith.facet.cdf [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less.type: type = fn_type @str.as.OrderedWith.impl.Less [concrete]
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less: %str.as.OrderedWith.impl.Less.type = struct_value () [concrete]
 // CHECK:STDOUT:   %GtBufBuf.type: type = fn_type @GtBufBuf [concrete]
 // CHECK:STDOUT:   %GtBufBuf: %GtBufBuf.type = struct_value () [concrete]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.b6e: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.651 [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.76d: %OrderedWith.type.0b9 = facet_value %StringBuf, (%OrderedWith.impl_witness.b6e) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.089: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%StringBuf, %OrderedWith.facet.76d) [concrete]
-// CHECK:STDOUT:   %.0e1: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.089, %OrderedWith.facet.76d [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.cf1: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%StringBuf, %OrderedWith.facet.76d) [concrete]
+// CHECK:STDOUT:   %.5e7: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.cf1, %OrderedWith.facet.76d [concrete]
 // CHECK:STDOUT:   %StringBuf.as.OrderedWith.impl.Greater.type: type = fn_type @StringBuf.as.OrderedWith.impl.Greater [concrete]
 // CHECK:STDOUT:   %StringBuf.as.OrderedWith.impl.Greater: %StringBuf.as.OrderedWith.impl.Greater.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -289,20 +289,20 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT:   %Core.String: type = import_ref Core//prelude/types/string, String, loaded [concrete = constants.%str]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
 // CHECK:STDOUT:   %Core.EqWith: %EqWith.type.f77 = import_ref Core//prelude/operators/comparison, EqWith, loaded [concrete = constants.%EqWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.a87: %StringBuf.as.EqWith.impl.Equal.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.EqWith.impl.Equal]
-// CHECK:STDOUT:   %Core.import_ref.e3a = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %EqWith.impl_witness_table.601 = impl_witness_table (%Core.import_ref.a87, %Core.import_ref.e3a), @StringBuf.as.EqWith.impl.ea2 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.41c: %StringBuf.as.EqWith.impl.Equal.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %Core.import_ref.c0d = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %EqWith.impl_witness_table.601 = impl_witness_table (%Core.import_ref.41c, %Core.import_ref.c0d), @StringBuf.as.EqWith.impl.ea2 [concrete]
 // CHECK:STDOUT:   %Core.OrderedWith: %OrderedWith.type.ad8 = import_ref Core//prelude/operators/comparison, OrderedWith, loaded [concrete = constants.%OrderedWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.0e8: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
-// CHECK:STDOUT:   %Core.import_ref.714485.1 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.6ed = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.cba3d9.1 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.649 = impl_witness_table (%Core.import_ref.0e8, %Core.import_ref.714485.1, %Core.import_ref.6ed, %Core.import_ref.cba3d9.1), @str.as.OrderedWith.impl.ca2 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.255 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.714485.2 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.c32: %StringBuf.as.OrderedWith.impl.Greater.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.OrderedWith.impl.Greater]
-// CHECK:STDOUT:   %Core.import_ref.cba3d9.2 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.651 = impl_witness_table (%Core.import_ref.255, %Core.import_ref.714485.2, %Core.import_ref.c32, %Core.import_ref.cba3d9.2), @StringBuf.as.OrderedWith.impl.79a [concrete]
+// CHECK:STDOUT:   %Core.import_ref.971: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %Core.import_ref.f6a = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.973 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.f9b = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.649 = impl_witness_table (%Core.import_ref.971, %Core.import_ref.f6a, %Core.import_ref.973, %Core.import_ref.f9b), @str.as.OrderedWith.impl.ca2 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.df00 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.a8a = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.452: %StringBuf.as.OrderedWith.impl.Greater.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%StringBuf.as.OrderedWith.impl.Greater]
+// CHECK:STDOUT:   %Core.import_ref.7941 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.651 = impl_witness_table (%Core.import_ref.df00, %Core.import_ref.a8a, %Core.import_ref.452, %Core.import_ref.7941), @StringBuf.as.OrderedWith.impl.79a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -381,7 +381,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %StringBuf = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %str = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.f70 = impl_witness_access constants.%EqWith.impl_witness.f5e, element0 [concrete = constants.%StringBuf.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %impl.elem0: %.da1 = impl_witness_access constants.%EqWith.impl_witness.f5e, element0 [concrete = constants.%StringBuf.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %StringBuf.as.EqWith.impl.Equal.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %StringBuf.as.EqWith.impl.Equal.call
@@ -391,7 +391,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %str = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %StringBuf = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.f27 = impl_witness_access constants.%OrderedWith.impl_witness.e65, element0 [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %impl.elem0: %.698 = impl_witness_access constants.%OrderedWith.impl_witness.e65, element0 [concrete = constants.%str.as.OrderedWith.impl.Less]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %str.as.OrderedWith.impl.Less.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %str.as.OrderedWith.impl.Less.call
@@ -401,7 +401,7 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %StringBuf = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %StringBuf = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem2: %.0e1 = impl_witness_access constants.%OrderedWith.impl_witness.b6e, element2 [concrete = constants.%StringBuf.as.OrderedWith.impl.Greater]
+// CHECK:STDOUT:   %impl.elem2: %.5e7 = impl_witness_access constants.%OrderedWith.impl_witness.b6e, element2 [concrete = constants.%StringBuf.as.OrderedWith.impl.Greater]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem2
 // CHECK:STDOUT:   %StringBuf.as.OrderedWith.impl.Greater.call: init bool = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %StringBuf.as.OrderedWith.impl.Greater.call
@@ -442,13 +442,13 @@ fn UseMin() -> str { return Min("pear", "apple"); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.0e8: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
-// CHECK:STDOUT:   %Core.import_ref.714 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.6ed = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.cba = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.10e = impl_witness_table (%Core.import_ref.0e8, %Core.import_ref.714, %Core.import_ref.6ed, %Core.import_ref.cba), @str.as.OrderedWith.impl.4f3 [concrete]
-// CHECK:STDOUT:   %Core.import_ref.283: %str.as.Copy.impl.Op.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.903 = impl_witness_table (%Core.import_ref.283), @str.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.b29: %str.as.OrderedWith.impl.Less.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.OrderedWith.impl.Less]
+// CHECK:STDOUT:   %Core.import_ref.1046 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.fa8 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.4d6 = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.10e = impl_witness_table (%Core.import_ref.b29, %Core.import_ref.1046, %Core.import_ref.fa8, %Core.import_ref.4d6), @str.as.OrderedWith.impl.4f3 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.66d: %str.as.Copy.impl.Op.type = import_ref Core//prelude/types/string, loc{{\d+_\d+}}, loaded [concrete = constants.%str.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.903 = impl_witness_table (%Core.import_ref.66d), @str.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

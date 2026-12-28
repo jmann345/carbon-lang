@@ -39,7 +39,7 @@ fn G(generic T: Z, generic U: Empty(T), generic V: type) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_struct.26b: %Empty.type.f30 = struct_value () [concrete]
 // CHECK:STDOUT:   %Empty.type.288: type = facet_type <@Empty, @Empty(%T.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.efe: %Empty.type.288 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.4e0: %Empty.type.288 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.fcb: type = pattern_type %Empty.type.288 [symbolic]
 // CHECK:STDOUT:   %U.patt.493: %pattern_type.fcb = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U.e71: %Empty.type.288 = symbolic_binding U, 1 [symbolic]
@@ -131,10 +131,10 @@ fn G(generic T: Z, generic U: Empty(T), generic V: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Empty.type: type = facet_type <@Empty, @Empty(%T.loc16_19.1)> [symbolic = %Empty.type (constants.%Empty.type.288)]
-// CHECK:STDOUT:   %Self.loc16_27.2: @Empty.%Empty.type (%Empty.type.288) = symbolic_binding Self, 1 [symbolic = %Self.loc16_27.2 (constants.%Self.efe)]
+// CHECK:STDOUT:   %Self.loc16_27.2: @Empty.%Empty.type (%Empty.type.288) = symbolic_binding Self, 1 [symbolic = %Self.loc16_27.2 (constants.%Self.4e0)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   constraint {
-// CHECK:STDOUT:     %Self.loc16_27.1: @Empty.%Empty.type (%Empty.type.288) = symbolic_binding Self, 1 [symbolic = %Self.loc16_27.2 (constants.%Self.efe)]
+// CHECK:STDOUT:     %Self.loc16_27.1: @Empty.%Empty.type (%Empty.type.288) = symbolic_binding Self, 1 [symbolic = %Self.loc16_27.2 (constants.%Self.4e0)]
 // CHECK:STDOUT:     %Empty.WithSelf.decl = constraint_with_self_decl @Empty [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -239,7 +239,7 @@ fn G(generic T: Z, generic U: Empty(T), generic V: type) {
 // CHECK:STDOUT:   %T.loc16_19.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Empty.WithSelf(constants.%T.67d, constants.%Self.efe) {}
+// CHECK:STDOUT: specific @Empty.WithSelf(constants.%T.67d, constants.%Self.4e0) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.67d, constants.%U.e71) {
 // CHECK:STDOUT:   %T.patt.loc18_15.2 => constants.%T.patt.a4c

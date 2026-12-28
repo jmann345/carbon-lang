@@ -98,9 +98,9 @@ fn Reject() {
 // CHECK:STDOUT:   %Take.type: type = fn_type @Take [concrete]
 // CHECK:STDOUT:   %Take: %Take.type = struct_value () [concrete]
 // CHECK:STDOUT:   %I.assoc_type.7c8: type = assoc_entity_type @I, @I(bool) [concrete]
-// CHECK:STDOUT:   %assoc0.22e: %I.assoc_type.7c8 = assoc_entity element0, imports.%Main.import_ref.daf [concrete]
-// CHECK:STDOUT:   %Tag.5aa: type = class_type @Tag, @Tag(%I.assoc_type.7c8, %assoc0.22e) [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %Tag.5aa [concrete]
+// CHECK:STDOUT:   %assoc0.d6c: %I.assoc_type.7c8 = assoc_entity element0, imports.%Main.import_ref.05e [concrete]
+// CHECK:STDOUT:   %Tag.2cc: type = class_type @Tag, @Tag(%I.assoc_type.7c8, %assoc0.d6c) [concrete]
+// CHECK:STDOUT:   %ptr: type = ptr_type %Tag.2cc [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -108,7 +108,7 @@ fn Reject() {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Make: %Make.type = import_ref Main//make, Make, loaded [concrete = constants.%Make]
 // CHECK:STDOUT:   %Main.Take: %Take.type = import_ref Main//take, Take, loaded [concrete = constants.%Take]
-// CHECK:STDOUT:   %Main.import_ref.daf = import_ref Main//types, loc5_9, unloaded
+// CHECK:STDOUT:   %Main.import_ref.05e = import_ref Main//types, loc5_9, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() {

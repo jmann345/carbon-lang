@@ -73,11 +73,11 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %NotGeneric.generic: %NotGeneric.type.fec = struct_value () [concrete]
 // CHECK:STDOUT:   %NotGeneric.type.3aa: type = facet_type <@NotGeneric.loc28, @NotGeneric.loc28(%T.67d)> [symbolic]
-// CHECK:STDOUT:   %Self.feb: %NotGeneric.type.3aa = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.669: %NotGeneric.type.3aa = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Generic.type.30d: type = generic_interface_type @Generic.loc30 [concrete]
 // CHECK:STDOUT:   %Generic.generic: %Generic.type.30d = struct_value () [concrete]
 // CHECK:STDOUT:   %Generic.type.8b3: type = facet_type <@Generic.loc43> [concrete]
-// CHECK:STDOUT:   %Self.99a: %Generic.type.8b3 = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.76a: %Generic.type.8b3 = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %DifferentParams.type.998819.1: type = generic_interface_type @DifferentParams.loc45 [concrete]
 // CHECK:STDOUT:   %DifferentParams.generic.54c122.1: %DifferentParams.type.998819.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
@@ -87,7 +87,7 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:   %DifferentParams.type.998819.2: type = generic_interface_type @DifferentParams.loc61 [concrete]
 // CHECK:STDOUT:   %DifferentParams.generic.54c122.2: %DifferentParams.type.998819.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %DifferentParams.type.007: type = facet_type <@DifferentParams.loc61, @DifferentParams.loc61(%T.d5f)> [symbolic]
-// CHECK:STDOUT:   %Self.bdf: %DifferentParams.type.007 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Self.934: %DifferentParams.type.007 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -145,10 +145,10 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %NotGeneric.type: type = facet_type <@NotGeneric.loc28, @NotGeneric.loc28(%T.loc28_23.1)> [symbolic = %NotGeneric.type (constants.%NotGeneric.type.3aa)]
-// CHECK:STDOUT:   %Self.loc28_31.2: @NotGeneric.loc28.%NotGeneric.type (%NotGeneric.type.3aa) = symbolic_binding Self, 1 [symbolic = %Self.loc28_31.2 (constants.%Self.feb)]
+// CHECK:STDOUT:   %Self.loc28_31.2: @NotGeneric.loc28.%NotGeneric.type (%NotGeneric.type.3aa) = symbolic_binding Self, 1 [symbolic = %Self.loc28_31.2 (constants.%Self.669)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc28_31.1: @NotGeneric.loc28.%NotGeneric.type (%NotGeneric.type.3aa) = symbolic_binding Self, 1 [symbolic = %Self.loc28_31.2 (constants.%Self.feb)]
+// CHECK:STDOUT:     %Self.loc28_31.1: @NotGeneric.loc28.%NotGeneric.type (%NotGeneric.type.3aa) = symbolic_binding Self, 1 [symbolic = %Self.loc28_31.2 (constants.%Self.669)]
 // CHECK:STDOUT:     %NotGeneric.WithSelf.decl = interface_with_self_decl @NotGeneric.loc28 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -167,7 +167,7 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Generic.loc43 {
-// CHECK:STDOUT:   %Self: %Generic.type.8b3 = symbolic_binding Self, 0 [symbolic = constants.%Self.99a]
+// CHECK:STDOUT:   %Self: %Generic.type.8b3 = symbolic_binding Self, 0 [symbolic = constants.%Self.76a]
 // CHECK:STDOUT:   %Generic.WithSelf.decl = interface_with_self_decl @Generic.loc43 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -190,10 +190,10 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %DifferentParams.type: type = facet_type <@DifferentParams.loc61, @DifferentParams.loc61(%T.loc61_28.1)> [symbolic = %DifferentParams.type (constants.%DifferentParams.type.007)]
-// CHECK:STDOUT:   %Self.loc61_34.2: @DifferentParams.loc61.%DifferentParams.type (%DifferentParams.type.007) = symbolic_binding Self, 1 [symbolic = %Self.loc61_34.2 (constants.%Self.bdf)]
+// CHECK:STDOUT:   %Self.loc61_34.2: @DifferentParams.loc61.%DifferentParams.type (%DifferentParams.type.007) = symbolic_binding Self, 1 [symbolic = %Self.loc61_34.2 (constants.%Self.934)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc61_34.1: @DifferentParams.loc61.%DifferentParams.type (%DifferentParams.type.007) = symbolic_binding Self, 1 [symbolic = %Self.loc61_34.2 (constants.%Self.bdf)]
+// CHECK:STDOUT:     %Self.loc61_34.1: @DifferentParams.loc61.%DifferentParams.type (%DifferentParams.type.007) = symbolic_binding Self, 1 [symbolic = %Self.loc61_34.2 (constants.%Self.934)]
 // CHECK:STDOUT:     %DifferentParams.WithSelf.decl = interface_with_self_decl @DifferentParams.loc61 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -209,14 +209,14 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:   %T.loc28_23.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @NotGeneric.WithSelf(constants.%T.67d, constants.%Self.feb) {}
+// CHECK:STDOUT: specific @NotGeneric.WithSelf(constants.%T.67d, constants.%Self.669) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Generic.loc30(constants.%T.67d) {
 // CHECK:STDOUT:   %T.patt.loc30_20.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc30_20.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Generic.WithSelf(constants.%Self.99a) {}
+// CHECK:STDOUT: specific @Generic.WithSelf(constants.%Self.76a) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DifferentParams.loc45(constants.%T.67d) {
 // CHECK:STDOUT:   %T.patt.loc45_28.2 => constants.%T.patt.a4c
@@ -228,5 +228,5 @@ interface DifferentParams(T: ()) {}
 // CHECK:STDOUT:   %T.loc61_28.1 => constants.%T.d5f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DifferentParams.WithSelf(constants.%T.d5f, constants.%Self.bdf) {}
+// CHECK:STDOUT: specific @DifferentParams.WithSelf(constants.%T.d5f, constants.%Self.934) {}
 // CHECK:STDOUT:

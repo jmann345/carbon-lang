@@ -83,7 +83,7 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_15.1.temp = alloca { ptr, i64 }, align 8, !dbg !16
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc7_15.1.temp), !dbg !16
-// CHECK:STDOUT:   call void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8"(ptr %.loc7_15.1.temp, ptr %s), !dbg !16
+// CHECK:STDOUT:   call void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.495e51b98ec9aecd"(ptr %.loc7_15.1.temp, ptr %s), !dbg !16
 // CHECK:STDOUT:   call void @_Z7ConsumeNSt3__14spanIKiLm18446744073709551615EEE.carbon_thunk._(ptr %.loc7_15.1.temp), !dbg !19
 // CHECK:STDOUT:   ret void, !dbg !20
 // CHECK:STDOUT: }
@@ -199,29 +199,29 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8"(ptr sret({ ptr, i64 }) %return, ptr %self) #0 !dbg !29 {
-// CHECK:STDOUT:   %1 = call ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !34
-// CHECK:STDOUT:   %2 = call i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self), !dbg !35
-// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.d019171404fe18f2(ptr %return, ptr %1, i64 %2), !dbg !38
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.495e51b98ec9aecd"(ptr sret({ ptr, i64 }) %return, ptr %self) #0 !dbg !29 {
+// CHECK:STDOUT:   %1 = call ptr @_CData.Slice.Core.495e51b98ec9aecd(ptr %self), !dbg !34
+// CHECK:STDOUT:   %2 = call i64 @_CSize.Slice.Core.495e51b98ec9aecd(ptr %self), !dbg !35
+// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.5e7b97dd3ca339da(ptr %return, ptr %1, i64 %2), !dbg !38
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !43 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CData.Slice.Core.495e51b98ec9aecd(ptr %self) #0 !dbg !43 {
 // CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !48
 // CHECK:STDOUT:   %1 = load ptr, ptr %ptr, align 8, !dbg !48
 // CHECK:STDOUT:   ret ptr %1, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.aa25305c681a8dd8(ptr %self) #0 !dbg !51 {
+// CHECK:STDOUT: define linkonce_odr i64 @_CSize.Slice.Core.495e51b98ec9aecd(ptr %self) #0 !dbg !51 {
 // CHECK:STDOUT:   %size = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !56
 // CHECK:STDOUT:   %1 = load i64, ptr %size, align 8, !dbg !56
 // CHECK:STDOUT:   ret i64 %1, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CUnsafeMake.Slice.Core.d019171404fe18f2(ptr sret({ ptr, i64 }) %return, ptr %p, i64 %size) #0 !dbg !59 {
+// CHECK:STDOUT: define linkonce_odr void @_CUnsafeMake.Slice.Core.5e7b97dd3ca339da(ptr sret({ ptr, i64 }) %return, ptr %p, i64 %size) #0 !dbg !59 {
 // CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !68
 // CHECK:STDOUT:   store ptr %p, ptr %ptr, align 8, !dbg !68
 // CHECK:STDOUT:   %size1 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !68
@@ -296,7 +296,7 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: !25 = !DILocation(line: 11, column: 10, scope: !22)
 // CHECK:STDOUT: !26 = !DILocation(line: 11, column: 3, scope: !22)
 // CHECK:STDOUT: !28 = !DIFile(filename: "{{.*}}/prelude/types/slice.carbon", directory: "")
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.aa25305c681a8dd8", scope: null, file: !28, line: 86, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Slice.535cb57531807375.Core:ImplicitAs.31dfda08ef50cfb0.Core.495e51b98ec9aecd", scope: null, file: !28, line: 86, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !42)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !8)
 // CHECK:STDOUT: !34 = !DILocation(line: 87, column: 38, scope: !29)
 // CHECK:STDOUT: !35 = !DILocation(line: 87, column: 63, scope: !29)
@@ -307,17 +307,17 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: !40 = !DISubroutineType(types: !39)
 // CHECK:STDOUT: !41 = !DILocation(line: 87, column: 5, scope: !29)
 // CHECK:STDOUT: !42 = !{!30}
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.aa25305c681a8dd8", scope: null, file: !28, line: 37, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Data", linkageName: "_CData.Slice.Core.495e51b98ec9aecd", scope: null, file: !28, line: 37, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !8)
 // CHECK:STDOUT: !48 = !DILocation(line: 37, column: 32, scope: !43)
 // CHECK:STDOUT: !49 = !DILocation(line: 37, column: 25, scope: !43)
 // CHECK:STDOUT: !50 = !{!44}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.aa25305c681a8dd8", scope: null, file: !28, line: 34, type: !37, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !58)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Size", linkageName: "_CSize.Slice.Core.495e51b98ec9aecd", scope: null, file: !28, line: 34, type: !37, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !58)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !8)
 // CHECK:STDOUT: !56 = !DILocation(line: 34, column: 33, scope: !51)
 // CHECK:STDOUT: !57 = !DILocation(line: 34, column: 26, scope: !51)
 // CHECK:STDOUT: !58 = !{!52}
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "UnsafeMake", linkageName: "_CUnsafeMake.Slice.Core.d019171404fe18f2", scope: null, file: !28, line: 31, type: !40, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "UnsafeMake", linkageName: "_CUnsafeMake.Slice.Core.5e7b97dd3ca339da", scope: null, file: !28, line: 31, type: !40, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !8)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 2, scope: !59, type: !7)
 // CHECK:STDOUT: !68 = !DILocation(line: 32, column: 12, scope: !59)

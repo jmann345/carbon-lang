@@ -390,8 +390,16 @@ struct Worklist {
       return;
     }
 
-    // For non-package scopes, add the name and parent scope.
+    // The scope of a class, interface or named constraint has no name of its
+    // own. Add its declaration, which identifies the entity and so its parent,
+    // so that the members of `Left` and `Right` differ.
     const auto& scope = sem_ir->name_scopes().Get(name_scope_id);
+    if (!scope.name_id().has_value() && scope.inst_id().has_value()) {
+      Add(scope.inst_id());
+      return;
+    }
+
+    // For other non-package scopes, add the name and parent scope.
     Add(scope.name_id());
     if (scope.parent_scope_id().has_value()) {
       auto parent_id = scope.parent_scope_id();
@@ -465,19 +473,6 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto AddClassEntity(const EntityWithParamsBase& entity) -> void {
-    AddEntity(entity);
-    // A class scope stores no name. Include its class's name so Left.Tag
-    // and Right.Tag in the same library have different fingerprints.
-    const auto& scopes = sem_ir->name_scopes();
-    auto parent_id = entity.parent_scope_id;
-    if (auto parent = scopes.TryGetInstAs<ClassDecl>(parent_id);
-        parent && parent->class_id.has_value() &&
-        !scopes.Get(parent_id).is_cpp_scope()) {
-      Add(sem_ir->classes().Get(parent->class_id).name_id);
-    }
-  }
-
   auto Add(ClassId class_id) -> void {
     // A synthetic import scope can omit the name or contain a different
     // declaration. Fingerprint the scope and its privacy in the same file.
@@ -486,14 +481,14 @@ struct Worklist {
             sem_ir->name_scopes().GetImportedDecl(cls.first_owning_decl_id);
         original && original->entity->parent_scope_id.has_value()) {
       llvm::SaveAndRestore in_file(sem_ir, original->file);
-      AddClassEntity(*original->entity);
+      AddEntity(*original->entity);
     } else {
-      AddClassEntity(cls);
+      AddEntity(cls);
     }
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++
-    // identity. Carbon classes use the identity from `AddClassEntity`.
+    // identity. Carbon classes use the identity from `AddEntity`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
     if (sem_ir->AppendCppMangledTypeName(class_id, os)) {

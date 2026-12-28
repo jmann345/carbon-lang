@@ -147,13 +147,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %IndexWith.type.8ba: type = facet_type <@IndexWith, @IndexWith(bool)> [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %IndexWith.impl_witness.47a: <witness> = impl_witness imports.%IndexWith.impl_witness_table.f69 [concrete]
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type.f6be33.2: type = fn_type @Ramp.as.IndexWith.impl.At.2 [concrete]
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.25eb93.2: %Ramp.as.IndexWith.impl.At.type.f6be33.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.type.697: type = fn_type @Ramp.as.IndexWith.impl.At.2 [concrete]
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.16e: %Ramp.as.IndexWith.impl.At.type.697 = struct_value () [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %x.patt.16f: %pattern_type.d94 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %IndexWith.facet.0f4: %IndexWith.type.8ba = facet_value %Ramp, (%IndexWith.impl_witness.47a) [concrete]
-// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.0b6: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(bool, %IndexWith.facet.0f4) [concrete]
-// CHECK:STDOUT:   %.6d3: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.0b6, %IndexWith.facet.0f4 [concrete]
+// CHECK:STDOUT:   %IndexWith.WithSelf.At.type.5d2: type = fn_type @IndexWith.WithSelf.At, @IndexWith.WithSelf(bool, %IndexWith.facet.0f4) [concrete]
+// CHECK:STDOUT:   %.3d5: type = fn_type_with_self_type %IndexWith.WithSelf.At.type.5d2, %IndexWith.facet.0f4 [concrete]
 // CHECK:STDOUT:   %y.patt: %pattern_type.d94 = value_binding_pattern y [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.type.1f7622.1: type = fn_type @operator_Subscript__carbon_thunk.1 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.8fe9f1.1: %operator_Subscript__carbon_thunk.type.1f7622.1 = struct_value () [concrete]
@@ -163,16 +163,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.8fe9f1.2: %operator_Subscript__carbon_thunk.type.1f7622.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.9c1: <witness> = impl_witness imports.%Copy.impl_witness_table.296 [concrete]
 // CHECK:STDOUT:   %Copy.facet.767: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.93a: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.767) [concrete]
-// CHECK:STDOUT:   %.41c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93a, %Copy.facet.767 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d4c: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.767) [concrete]
+// CHECK:STDOUT:   %.16f: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d4c, %Copy.facet.767 [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.import_ref.2ba884.2 = import_ref Main//ramp, loc11_35, unloaded
-// CHECK:STDOUT:   %Main.import_ref.b7b16e.2: %Ramp.as.IndexWith.impl.At.type.f6be33.2 = import_ref Main//ramp, loc12_39, loaded [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
-// CHECK:STDOUT:   %IndexWith.impl_witness_table.f69 = impl_witness_table (%Main.import_ref.2ba884.2, %Main.import_ref.b7b16e.2), @Ramp.as.IndexWith.impl.bb8 [concrete]
+// CHECK:STDOUT:   %Main.import_ref.bf6: %Ramp.as.IndexWith.impl.At.type.697 = import_ref Main//ramp, loc12_39, loaded [concrete = constants.%Ramp.as.IndexWith.impl.At.16e]
+// CHECK:STDOUT:   %IndexWith.impl_witness_table.f69 = impl_witness_table (%Main.import_ref.2ba884.2, %Main.import_ref.bf6), @Ramp.as.IndexWith.impl.bb8 [concrete]
 // CHECK:STDOUT:   %operator_Subscript__carbon_thunk.decl.3a15c0.1: %operator_Subscript__carbon_thunk.type.1f7622.1 = fn_decl @operator_Subscript__carbon_thunk.1 [concrete = constants.%operator_Subscript__carbon_thunk.8fe9f1.1] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -183,8 +183,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.9c3: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.9c3), @bool.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.33ce: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %Copy.impl_witness_table.296 = impl_witness_table (%Core.import_ref.33ce), @bool.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -192,7 +192,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %r.ref: %Ramp = name_ref r, %r
 // CHECK:STDOUT:   %b.ref.loc22: bool = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1.loc22: %.6d3 = impl_witness_access constants.%IndexWith.impl_witness.47a, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At.25eb93.2]
+// CHECK:STDOUT:   %impl.elem1.loc22: %.3d5 = impl_witness_access constants.%IndexWith.impl_witness.47a, element1 [concrete = constants.%Ramp.as.IndexWith.impl.At.16e]
 // CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %r.ref, %impl.elem1.loc22
 // CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call: init %i32 = call %bound_method.loc22(%r.ref, %b.ref.loc22)
 // CHECK:STDOUT:   %.loc22_19.1: %i32 = value_of_initializer %Ramp.as.IndexWith.impl.At.call
@@ -220,7 +220,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc24_16.1: ref %Ramp = class_element_access %d.ref.loc24, element0
 // CHECK:STDOUT:   %.loc24_16.2: ref %Ramp = converted %d.ref.loc24, %.loc24_16.1
 // CHECK:STDOUT:   %.loc24_16.3: %Ramp = acquire_value %.loc24_16.2
-// CHECK:STDOUT:   %impl.elem0.loc24: %.41c = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
+// CHECK:STDOUT:   %impl.elem0.loc24: %.16f = impl_witness_access constants.%Copy.impl_witness.9c1, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc24: <bound method> = bound_method %b.ref.loc24, %impl.elem0.loc24
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method.loc24(%b.ref.loc24)
 // CHECK:STDOUT:   %.loc24_18.1: ref bool = temporary_storage

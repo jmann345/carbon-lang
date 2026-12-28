@@ -137,10 +137,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %CppUnsafeDeref.type: type = facet_type <@CppUnsafeDeref> [concrete]
 // CHECK:STDOUT:   %Self.82d: %CppUnsafeDeref.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.127: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%Self.82d) [symbolic]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.ded: %CppUnsafeDeref.WithSelf.Op.type.127 = struct_value () [symbolic]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.cd9: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%Self.82d) [symbolic]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.f06: %CppUnsafeDeref.WithSelf.Op.type.cd9 = struct_value () [symbolic]
 // CHECK:STDOUT:   %CppUnsafeDeref.assoc_type: type = assoc_entity_type @CppUnsafeDeref [concrete]
-// CHECK:STDOUT:   %assoc1: %CppUnsafeDeref.assoc_type = assoc_entity element1, imports.%Core.Op.54a [concrete]
+// CHECK:STDOUT:   %assoc1: %CppUnsafeDeref.assoc_type = assoc_entity element1, imports.%Core.Op.170 [concrete]
 // CHECK:STDOUT:   %ConstDeref.cpp_operator.type: type = fn_type @ConstDeref.cpp_operator [concrete]
 // CHECK:STDOUT:   %ConstDeref.cpp_operator: %ConstDeref.cpp_operator.type = struct_value () [concrete]
 // CHECK:STDOUT:   %operator_Star__carbon_thunk.type: type = fn_type @operator_Star__carbon_thunk [concrete]
@@ -148,10 +148,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %ConstDeref.Op.type: type = fn_type @ConstDeref.Op [concrete]
 // CHECK:STDOUT:   %ConstDeref.Op: %ConstDeref.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %custom_witness.f45: <witness> = custom_witness (%i32, %ConstDeref.Op), @CppUnsafeDeref [concrete]
-// CHECK:STDOUT:   %CppUnsafeDeref.facet.b9c: %CppUnsafeDeref.type = facet_value %ConstDeref, (%custom_witness.f45) [concrete]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.773: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%CppUnsafeDeref.facet.b9c) [concrete]
-// CHECK:STDOUT:   %.1bf: type = fn_type_with_self_type %CppUnsafeDeref.WithSelf.Op.type.773, %CppUnsafeDeref.facet.b9c [concrete]
+// CHECK:STDOUT:   %custom_witness.617: <witness> = custom_witness (%i32, %ConstDeref.Op), @CppUnsafeDeref [concrete]
+// CHECK:STDOUT:   %CppUnsafeDeref.facet.f2e: %CppUnsafeDeref.type = facet_value %ConstDeref, (%custom_witness.617) [concrete]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.9e4: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%CppUnsafeDeref.facet.f2e) [concrete]
+// CHECK:STDOUT:   %.976: type = fn_type_with_self_type %CppUnsafeDeref.WithSelf.Op.type.9e4, %CppUnsafeDeref.facet.f2e [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -164,8 +164,8 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.CppUnsafeDeref: type = import_ref Core//prelude/operators/deref, CppUnsafeDeref, loaded [concrete = constants.%CppUnsafeDeref.type]
-// CHECK:STDOUT:   %Core.import_ref.f8e: %CppUnsafeDeref.assoc_type = import_ref Core//prelude/operators/deref, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1]
-// CHECK:STDOUT:   %Core.Op.54a: @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op.type (%CppUnsafeDeref.WithSelf.Op.type.127) = import_ref Core//prelude/operators/deref, Op, loaded [symbolic = @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op (constants.%CppUnsafeDeref.WithSelf.Op.ded)]
+// CHECK:STDOUT:   %Core.import_ref.daa: %CppUnsafeDeref.assoc_type = import_ref Core//prelude/operators/deref, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %Core.Op.170: @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op.type (%CppUnsafeDeref.WithSelf.Op.type.cd9) = import_ref Core//prelude/operators/deref, Op, loaded [symbolic = @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op (constants.%CppUnsafeDeref.WithSelf.Op.f06)]
 // CHECK:STDOUT:   %ConstDeref.cpp_operator.decl: %ConstDeref.cpp_operator.type = fn_decl @ConstDeref.cpp_operator [concrete = constants.%ConstDeref.cpp_operator] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -184,10 +184,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %int_ptr.ref: ref %ConstDeref = name_ref int_ptr, %int_ptr
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %CppUnsafeDeref.ref: type = name_ref CppUnsafeDeref, imports.%Core.CppUnsafeDeref [concrete = constants.%CppUnsafeDeref.type]
-// CHECK:STDOUT:   %Op.ref.loc13_38: %CppUnsafeDeref.assoc_type = name_ref Op, imports.%Core.import_ref.f8e [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %Op.ref.loc13_38: %CppUnsafeDeref.assoc_type = name_ref Op, imports.%Core.import_ref.daa [concrete = constants.%assoc1]
 // CHECK:STDOUT:   %impl_witness_assoc_constant: type = impl_witness_assoc_constant constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem1: %.1bf = impl_witness_access constants.%custom_witness.f45, element1 [concrete = constants.%ConstDeref.Op]
+// CHECK:STDOUT:   %impl.elem1: %.976 = impl_witness_access constants.%custom_witness.617, element1 [concrete = constants.%ConstDeref.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_ptr.ref, %impl.elem1
 // CHECK:STDOUT:   %.loc13: %ConstDeref = acquire_value %int_ptr.ref
 // CHECK:STDOUT:   %Op.ref.loc13_43: %ConstDeref.cpp_operator.type = name_ref Op, imports.%ConstDeref.cpp_operator.decl [concrete = constants.%ConstDeref.cpp_operator]
@@ -207,10 +207,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %CppUnsafeDeref.type: type = facet_type <@CppUnsafeDeref> [concrete]
 // CHECK:STDOUT:   %Self.82d: %CppUnsafeDeref.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.127: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%Self.82d) [symbolic]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.ded: %CppUnsafeDeref.WithSelf.Op.type.127 = struct_value () [symbolic]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.cd9: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%Self.82d) [symbolic]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.f06: %CppUnsafeDeref.WithSelf.Op.type.cd9 = struct_value () [symbolic]
 // CHECK:STDOUT:   %CppUnsafeDeref.assoc_type: type = assoc_entity_type @CppUnsafeDeref [concrete]
-// CHECK:STDOUT:   %assoc1: %CppUnsafeDeref.assoc_type = assoc_entity element1, imports.%Core.Op.54a [concrete]
+// CHECK:STDOUT:   %assoc1: %CppUnsafeDeref.assoc_type = assoc_entity element1, imports.%Core.Op.170 [concrete]
 // CHECK:STDOUT:   %MutableDeref.cpp_operator.type: type = fn_type @MutableDeref.cpp_operator [concrete]
 // CHECK:STDOUT:   %MutableDeref.cpp_operator: %MutableDeref.cpp_operator.type = struct_value () [concrete]
 // CHECK:STDOUT:   %operator_Star__carbon_thunk.type: type = fn_type @operator_Star__carbon_thunk [concrete]
@@ -218,10 +218,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %MutableDeref.Op.type: type = fn_type @MutableDeref.Op [concrete]
 // CHECK:STDOUT:   %MutableDeref.Op: %MutableDeref.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %custom_witness.f45: <witness> = custom_witness (%i32, %MutableDeref.Op), @CppUnsafeDeref [concrete]
-// CHECK:STDOUT:   %CppUnsafeDeref.facet.042: %CppUnsafeDeref.type = facet_value %MutableDeref, (%custom_witness.f45) [concrete]
-// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.462: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%CppUnsafeDeref.facet.042) [concrete]
-// CHECK:STDOUT:   %.60b: type = fn_type_with_self_type %CppUnsafeDeref.WithSelf.Op.type.462, %CppUnsafeDeref.facet.042 [concrete]
+// CHECK:STDOUT:   %custom_witness.602: <witness> = custom_witness (%i32, %MutableDeref.Op), @CppUnsafeDeref [concrete]
+// CHECK:STDOUT:   %CppUnsafeDeref.facet.5c4: %CppUnsafeDeref.type = facet_value %MutableDeref, (%custom_witness.602) [concrete]
+// CHECK:STDOUT:   %CppUnsafeDeref.WithSelf.Op.type.0b8: type = fn_type @CppUnsafeDeref.WithSelf.Op, @CppUnsafeDeref.WithSelf(%CppUnsafeDeref.facet.5c4) [concrete]
+// CHECK:STDOUT:   %.d74: type = fn_type_with_self_type %CppUnsafeDeref.WithSelf.Op.type.0b8, %CppUnsafeDeref.facet.5c4 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -234,8 +234,8 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.CppUnsafeDeref: type = import_ref Core//prelude/operators/deref, CppUnsafeDeref, loaded [concrete = constants.%CppUnsafeDeref.type]
-// CHECK:STDOUT:   %Core.import_ref.f8e: %CppUnsafeDeref.assoc_type = import_ref Core//prelude/operators/deref, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1]
-// CHECK:STDOUT:   %Core.Op.54a: @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op.type (%CppUnsafeDeref.WithSelf.Op.type.127) = import_ref Core//prelude/operators/deref, Op, loaded [symbolic = @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op (constants.%CppUnsafeDeref.WithSelf.Op.ded)]
+// CHECK:STDOUT:   %Core.import_ref.daa: %CppUnsafeDeref.assoc_type = import_ref Core//prelude/operators/deref, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %Core.Op.170: @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op.type (%CppUnsafeDeref.WithSelf.Op.type.cd9) = import_ref Core//prelude/operators/deref, Op, loaded [symbolic = @CppUnsafeDeref.WithSelf.%CppUnsafeDeref.WithSelf.Op (constants.%CppUnsafeDeref.WithSelf.Op.f06)]
 // CHECK:STDOUT:   %MutableDeref.cpp_operator.decl: %MutableDeref.cpp_operator.type = fn_decl @MutableDeref.cpp_operator [concrete = constants.%MutableDeref.cpp_operator] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -254,10 +254,10 @@ fn TestDerefFail(not_ptr: Cpp.NotAPtr) {
 // CHECK:STDOUT:   %int_ptr.ref: ref %MutableDeref = name_ref int_ptr, %int_ptr
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %CppUnsafeDeref.ref: type = name_ref CppUnsafeDeref, imports.%Core.CppUnsafeDeref [concrete = constants.%CppUnsafeDeref.type]
-// CHECK:STDOUT:   %Op.ref.loc13_38: %CppUnsafeDeref.assoc_type = name_ref Op, imports.%Core.import_ref.f8e [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %Op.ref.loc13_38: %CppUnsafeDeref.assoc_type = name_ref Op, imports.%Core.import_ref.daa [concrete = constants.%assoc1]
 // CHECK:STDOUT:   %impl_witness_assoc_constant: type = impl_witness_assoc_constant constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem1: %.60b = impl_witness_access constants.%custom_witness.f45, element1 [concrete = constants.%MutableDeref.Op]
+// CHECK:STDOUT:   %impl.elem1: %.d74 = impl_witness_access constants.%custom_witness.602, element1 [concrete = constants.%MutableDeref.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_ptr.ref, %impl.elem1
 // CHECK:STDOUT:   %.loc13: %MutableDeref = acquire_value %int_ptr.ref
 // CHECK:STDOUT:   %Op.ref.loc13_43: %MutableDeref.cpp_operator.type = name_ref Op, imports.%MutableDeref.cpp_operator.decl [concrete = constants.%MutableDeref.cpp_operator]

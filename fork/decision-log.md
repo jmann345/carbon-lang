@@ -1308,3 +1308,11 @@ deliberations are archived in git history at commit `cb7821735`.
     struct, is still rejected with the semantics TODO, since the choice would
     contain itself.
 -   Prune when upstream sets its own choice payload rule.
+
+### F-078: String literals in C++ calls and initializers (2026-12-28)
+
+Preserve calls won by a C++ view candidate. On a miss retry direct zero-free
+literals as arrays before Carbon fallbacks under the
+[literal rules](/docs/design/interoperability/literals.md#string-literals).
+Replace this rule when upstream specifies how C++ receives Carbon string
+literals.

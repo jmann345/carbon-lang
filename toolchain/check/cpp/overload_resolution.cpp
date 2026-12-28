@@ -483,7 +483,8 @@ static auto GetPreparedSlot(Context& context, const clang::FunctionDecl& fn,
 static auto CanForwardArgument(
     Context& context, const clang::ParmVarDecl& param,
     const clang::ImplicitConversionSequence& conversion, const clang::Expr& arg,
-    SemIR::ClangDeclSignature::PassingMode mode) -> bool {
+    SemIR::ClangDeclSignature::PassingMode mode, SemIR::InstId id,
+    llvm::ArrayRef<SemIR::InstId> prepared) -> bool {
   using Mode = SemIR::ClangDeclSignature::PassingMode;
   auto type = param.getType();
   if (param.hasAttrs() || !conversion.isStandard() || arg.getType().isNull() ||
@@ -499,8 +500,25 @@ static auto CanForwardArgument(
   if (scs.ReferenceBinding) {
     // A direct binding to an existing object needs no extra lifetime.
     // This includes const references, which use the Carbon value convention.
-    return type->isLValueReferenceType() && scs.DirectBinding &&
-           !scs.BindsToRvalue && arg.isLValue();
+    if (!type->isLValueReferenceType() || !scs.DirectBinding) {
+      return false;
+    }
+    if (!scs.BindsToRvalue) {
+      return arg.isLValue();
+    }
+    // An initializer can also supply a borrow. Require its own storage,
+    // since Clang also sees ephemeral subobject references as xvalues.
+    if (mode != Mode::ByValue || !type.getNonReferenceType().isConstQualified() ||
+        !arg.isXValue() || scs.CopyConstructor) {
+      return false;
+    }
+    const auto& ir = context.sem_ir();
+    auto arg_type = ir.insts().Get(id).type_id();
+    auto slot = GetPreparedInitializerSlot(context, id, arg_type);
+    return slot.has_value() && !llvm::is_contained(prepared, slot) &&
+           ir.types().IsComplete(arg_type) &&
+           SemIR::ValueRepr::ForType(ir, arg_type).kind ==
+               SemIR::ValueRepr::Pointer;
   }
   if (mode != Mode::ByValue || !scs.isIdentityConversion() ||
       (scs.First != clang::ICK_Identity &&
@@ -544,7 +562,7 @@ static auto GetPreparedSignature(Context& context,
   for (auto [i, mode] : llvm::enumerate(signature.passing_modes)) {
     if (mode != Mode::ByPrepared &&
         !CanForwardArgument(context, *best.Function->getParamDecl(i),
-                            best.Conversions[i], *args[i], mode)) {
+                            best.Conversions[i], *args[i], mode, ids[i], slots)) {
       return original_id;
     }
   }

@@ -56,6 +56,15 @@ class CppContext {
 
   auto clang_mangle_context() -> clang::MangleContext&;
 
+  // Whether every instantiation of a generic defined in this file must
+  // use this file's C++ code generator.
+  auto generic_definitions_are_local() const -> bool {
+    return generic_definitions_are_local_;
+  }
+  void set_generic_definitions_are_local(bool value) {
+    generic_definitions_are_local_ = value;
+  }
+
   auto carbon_file_locations() -> llvm::SmallVector<clang::SourceLocation>& {
     return carbon_file_locations_;
   }
@@ -105,6 +114,7 @@ class CppContext {
  private:
   // The C++ compilation domain.
   SemIR::CppDomain* domain_;
+  bool generic_definitions_are_local_ = false;
 
   // The per-file lookup-only `::Carbon` namespace and child namespaces.
   // These are only used for C++ name lookup within this Carbon file, and are

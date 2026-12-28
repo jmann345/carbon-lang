@@ -21,6 +21,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/call.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
@@ -298,9 +299,42 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   return context.clang_decl_signatures().Add(std::move(signature));
 }
 
+// A prepared thunk is internal to the output containing its C++ declaration.
+// A checked generic may call it if its definition cannot be imported and the
+// call's parameter types are already fixed.
+static auto SupportsPreparedCaller(Context& context,
+                                   const clang::FunctionDecl& fn,
+                                   llvm::ArrayRef<SemIR::InstId> args) -> bool {
+  auto specific_id = context.scope_stack().PeekSpecificId();
+  if (!specific_id.has_value()) {
+    return true;
+  }
+  if (!context.cpp_context()->generic_definitions_are_local() ||
+      fn.getTemplatedKind() != clang::FunctionDecl::TK_NonTemplate) {
+    return false;
+  }
+  const auto& generic =
+      context.generics().Get(context.specifics().Get(specific_id).generic_id);
+  if (specific_id != generic.self_specific_id) {
+    return false;
+  }
+  for (auto id : context.inst_blocks().Get(generic.bindings_id)) {
+    auto binding = context.insts().TryGetAs<SemIR::AnyBinding>(id);
+    if (!binding ||
+        context.entity_names().Get(binding->entity_name_id).is_template) {
+      return false;
+    }
+  }
+  return llvm::all_of(args, [&](SemIR::InstId id) {
+    auto type = context.insts().Get(id).type_id();
+    return type.has_value() && type.is_concrete();
+  });
+}
+
 // The forwarder requires a direct int-returning function on Linux x86-64 SysV.
 static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
-                                 const clang::OverloadCandidate& best) -> bool {
+                                 const clang::OverloadCandidate& best,
+                                 llvm::ArrayRef<SemIR::InstId> args) -> bool {
   const auto& fn = *best.Function;
   const auto& ast = context.ast_context();
   const auto& target = ast.getTargetInfo();
@@ -314,7 +348,7 @@ static auto SupportsPreparedCall(Context& context, SemIR::LocId loc,
          !IsCatchingCallSite(context, loc) && !context.delayed_action_depth() &&
          context.scope_stack().IsInFunctionScope() &&
          context.scope_stack().IsCleanupScope() &&
-         !context.scope_stack().PeekSpecificId().has_value() &&
+         SupportsPreparedCaller(context, fn, args) &&
          &fn.getASTContext() == &ast &&
          triple.getArch() == llvm::Triple::x86_64 && triple.isOSLinux() &&
          triple.isOSBinFormatELF() && target.getCXXABI().isItaniumFamily() &&
@@ -528,7 +562,7 @@ auto PerformCppOverloadResolution(
       if (!self_expr && !arg_ids.empty() &&
           arg_ids.size() == arg_exprs.size() &&
           arg_ids.size() == best_viable_fn->Function->getNumParams() &&
-          SupportsPreparedCall(context, loc_id, *best_viable_fn)) {
+          SupportsPreparedCall(context, loc_id, *best_viable_fn, arg_ids)) {
         signature_id = GetPreparedSignature(context, *best_viable_fn, arg_ids,
                                             arg_exprs, signature_id);
       }

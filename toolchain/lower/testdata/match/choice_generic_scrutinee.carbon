@@ -64,20 +64,20 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc27_13.4 = load i8, ptr %.loc27_13.3.discriminant, align 1, !dbg !21
 // CHECK:STDOUT:   %.loc27_13.42 = trunc i8 %.loc27_13.4 to i1, !dbg !21
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc27 = icmp eq i1 true, %.loc27_13.42, !dbg !21
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc27, label %match.case.then.loc27, label %match.done, !dbg !21
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc27, label %match.case.then.loc27, label %match.case.else.loc27, !dbg !21
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc27:                            ; preds = %match.case.else.loc26
+// CHECK:STDOUT: match.case.then.loc27:                            ; preds = %match.case.else.loc27, %match.case.else.loc26
 // CHECK:STDOUT:   ret i32 1, !dbg !22
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc26
-// CHECK:STDOUT:   ret i32 -1, !dbg !24
+// CHECK:STDOUT: match.case.else.loc27:                            ; preds = %match.case.else.loc26
+// CHECK:STDOUT:   br label %match.case.then.loc27, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !26 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !25 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main(ptr @P.val.af4.B.ref), !dbg !32
-// CHECK:STDOUT:   ret i32 %Classify.call, !dbg !33
+// CHECK:STDOUT:   %Classify.call = call i32 @_CClassify.Main(ptr @P.val.af4.B.ref), !dbg !31
+// CHECK:STDOUT:   ret i32 %Classify.call, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -95,15 +95,15 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !10 = !DISubroutineType(types: !9)
 // CHECK:STDOUT: !11 = !{!7}
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
-// CHECK:STDOUT: !13 = distinct !DISubprogram(name: "Classify", linkageName: "_CClassify.Main", scope: null, file: !4, line: 24, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !25)
+// CHECK:STDOUT: !13 = distinct !DISubprogram(name: "Classify", linkageName: "_CClassify.Main", scope: null, file: !4, line: 24, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !24)
 // CHECK:STDOUT: !14 = !DILocalVariable(arg: 1, scope: !13, type: !8)
 // CHECK:STDOUT: !19 = !DILocation(line: 26, column: 5, scope: !13)
 // CHECK:STDOUT: !20 = !DILocation(line: 26, column: 18, scope: !13)
 // CHECK:STDOUT: !21 = !DILocation(line: 27, column: 5, scope: !13)
 // CHECK:STDOUT: !22 = !DILocation(line: 27, column: 18, scope: !13)
-// CHECK:STDOUT: !24 = !DILocation(line: 29, column: 3, scope: !13)
-// CHECK:STDOUT: !25 = !{!14}
-// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 32, type: !12, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !32 = !DILocation(line: 37, column: 10, scope: !26)
-// CHECK:STDOUT: !33 = !DILocation(line: 37, column: 3, scope: !26)
+// CHECK:STDOUT: !23 = !DILocation(line: 25, column: 3, scope: !13)
+// CHECK:STDOUT: !24 = !{!14}
+// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 32, type: !12, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !31 = !DILocation(line: 37, column: 10, scope: !25)
+// CHECK:STDOUT: !32 = !DILocation(line: 37, column: 3, scope: !25)
 // CHECK:STDOUT:

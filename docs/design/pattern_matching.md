@@ -880,8 +880,6 @@ fn Area(s: Shape) -> i32 {
     case .Rect(w: i32, h: i32) => { return w * h; }
     case .Empty => { return 0; }
   }
-  // Still required in 0.1; see the note on exhaustive `match` below.
-  return -1;
 }
 
 fn Classify(n: i32) -> i32 {
@@ -995,11 +993,6 @@ The toolchain reports ``expected `(` after `if` ``.
 Not in the 0.1 toolchain, each a filed fork work item or a pinned
 `semantics TODO` in `toolchain/check/testdata/match/`:
 
--   An exhaustive `match` without a `default` arm does not end control flow:
-    the code after it is treated as reachable, which is why `Area` above ends
-    with a `return`, and why `IsTrue` in
-    [Refutability, overlap, usefulness, and exhaustiveness](#refutability-overlap-usefulness-and-exhaustiveness)
-    is rejected (fork work item W-155).
 -   An alternative pattern inside a tuple pattern, a struct pattern field, or a
     payload subpattern is read as an expression, so the usefulness example
     above cannot be written yet (W-182).
@@ -1019,20 +1012,53 @@ Not in the 0.1 toolchain, each a filed fork work item or a pinned
 -   A refutable pattern in a plain `var` declaration, such as `var 5 = n;`
     above, stops the compiler instead of being diagnosed (W-080).
 
-Because an exhaustive `match` does not end control flow, `IsTrue` is rejected:
+An exhaustive `match` without a `default` can end control flow when all its
+arms exit. Both `Area` above and
+[`IsTrue` in the exhaustiveness example](#refutability-overlap-usefulness-and-exhaustiveness)
+return a value for every possible input.
+
+The toolchain still requires a following `return` if it cannot prove that
+the tests cover the same value throughout the match. For example, a guard
+that returns `false` can first modify a referenced object. The new value can
+be one whose case has already been tried. The toolchain is conservative
+about such guards and about expression patterns that can run user code.
+
+In this example the first case sees `true`. The guard changes `b` to `false`
+and rejects the second arm. The final case now sees `false`, so no arm
+runs. The toolchain reports
+``missing `return` at end of function with declared return type``.
 
 ```carbon
-fn IsTrue(b: bool) -> bool {
+fn Reject(ref b: bool) -> bool {
+  b = false;
+  return false;
+}
+
+fn Test() -> i32 {
+  var b: bool = true;
   match (b) {
-    case false => { return false; }
-    case true => { return true; }
+    case false => { return 1; }
+    case ref r: bool if (Reject(ref r)) => { return 2; }
+    case true => { return 3; }
   }
 }
 ```
 
-The toolchain reports ``missing `return` at end of function with declared
-return type``. An alternative pattern nested in a tuple pattern is read as an
-expression:
+The toolchain can also report a missing `return` when nothing changes the
+scrutinee and every arm returns (W-155). For example, given
+`choice Opt { Some(n: i32), None }`, the unguarded cases `.None` and
+`.Some(n: i32)` cover every value. When matching a parameter of type `Opt`
+passed by value, the toolchain still requires a trailing `return` in each of
+these cases.
+
+-   A guarded arm `.Some(n: i32) if (n < 0)` comes between `.None` and
+    `.Some(n: i32)`. Even a guard that only reads a `bool` parameter can
+    trigger the diagnostic after an earlier arm.
+-   An arm with an integer literal in the payload, `.Some(0)`, comes before
+    `.Some(n: i32)` and `.None`. The payload has type `i32`, and none of
+    the arms has a guard.
+
+An alternative pattern nested in a tuple pattern is read as an expression:
 
 ```carbon
 choice Flag { Off, On }

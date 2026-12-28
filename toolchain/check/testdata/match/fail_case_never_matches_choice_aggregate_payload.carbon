@@ -193,10 +193,12 @@ class W {
 // payload, then fails when the payload is copied, with the diagnostic at the
 // `choice` declaration. Either copy it as the scalar it adapts, or reject the
 // payload type with a diagnostic at the alternative.
-// CHECK:STDERR:        ╭─┤ fail_todo_non_copyable_adapter_payload.carbon:[[@LINE+6]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_non_copyable_adapter_payload.carbon:[[@LINE+8]]:16
 // CHECK:STDERR: ->     │ choice C { Hold(w: W), N }
-// CHECK:STDERR:        · ━━━━━┳━━━━
-// CHECK:STDERR:        ·      ┗━━┫ error: cannot copy value of type `W` [CopyOfUncopyableType]
+// CHECK:STDERR:        ·                ┳━━━━━
+// CHECK:STDERR:        ·                ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·                   ┃        `choice alternative payload that cannot be copied`
+// CHECK:STDERR:        ·                   ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 choice C { Hold(w: W), N }

@@ -17,6 +17,7 @@
 #include "toolchain/sem_ir/ids.h"
 
 namespace clang {
+class CallExpr;
 class Decl;
 class FunctionDecl;
 }  // namespace clang
@@ -197,9 +198,9 @@ struct ClangDecl : public Printable<ClangDecl> {
   // created by exporting some Carbon declaration to C++.
   bool is_imported = false;
 
-  // If this is a C++ thunk for a prepared parameter, the hidden declaration
-  // called by that thunk. Like the thunk itself it belongs to the Clang AST.
-  clang::FunctionDecl* prepared_bridge = nullptr;
+  // For a thunk with prepared arguments, the native call containing their
+  // initialization markers. Like the thunk itself it belongs to the Clang AST.
+  clang::CallExpr* prepared_call = nullptr;
 
   // Returns the declaration to give to Clang. `key.decl` is only the identity
   // of the entity: it is the canonical declaration, which for a class or an

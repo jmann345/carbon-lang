@@ -1013,17 +1013,9 @@ Not in the 0.1 toolchain, each a filed fork work item or a pinned
     above, stops the compiler instead of being diagnosed (W-080).
 
 An exhaustive `match` without a `default` can end control flow when all its
-arms exit. In `Area` above every alternative returns. Both values of a
-`bool` return here:
-
-```carbon
-fn IsTrue(b: bool) -> bool {
-  match (b) {
-    case false => { return false; }
-    case true => { return true; }
-  }
-}
-```
+arms exit. Both `Area` above and
+[`IsTrue` in the exhaustiveness example](#refutability-overlap-usefulness-and-exhaustiveness)
+return a value for every possible input.
 
 The toolchain still requires a following `return` if it cannot prove that
 the tests cover the same value throughout the match. For example, a guard

@@ -134,6 +134,7 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
     expect_exit = "0"
     stdout_lines: list[str] | None = None
     build_script: str | None = None
+    carbon_build: list[str] = []
     compile_args: list[str] = []
     bullet: str | None = None
     in_stdout = False
@@ -168,6 +169,8 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
             in_stdout = True
         elif stripped.startswith("// BUILD-SCRIPT:"):
             build_script = stripped[len("// BUILD-SCRIPT:") :].strip()
+        elif stripped.startswith("// CARBON-BUILD:"):
+            carbon_build.append(stripped[len("// CARBON-BUILD:") :].strip())
         elif stripped.startswith("// COMPILE-ARGS:"):
             compile_args.append(stripped[len("// COMPILE-ARGS:") :].strip())
         elif stripped.startswith("// CONFORMANCE-BULLET:"):
@@ -180,6 +183,7 @@ def parse_conformance_oracle(text: str) -> dict[str, object]:
         "expect_exit": expect_exit,
         "expect_stdout": stdout_lines,
         "build_script": build_script,
+        "carbon_build": carbon_build,
         "compile_args": compile_args,
         "bullet": bullet,
         "body": body,
@@ -510,6 +514,19 @@ def check_diff(
                         head,
                         [new_path, path],
                         f"Altered `// BUILD-SCRIPT:` directive on conformance "
+                        f"program: {new_path}",
+                        token_map,
+                        errors,
+                        notes,
+                    )
+                    flagged = True
+                if old_meta["carbon_build"] != new_meta["carbon_build"]:
+                    record_violation(
+                        repo,
+                        mb,
+                        head,
+                        [new_path, path],
+                        f"Altered `// CARBON-BUILD:` directive on conformance "
                         f"program: {new_path}",
                         token_map,
                         errors,
@@ -1140,6 +1157,28 @@ def run_self_test() -> int:
         commit("add compile args")
         errs, _ = check_diff(repo, base_sha, "HEAD")
         check_case(len(errs) == 1, f"COMPILE-ARGS missed: {errs}")
+
+        # A changed order, an added and a removed CARBON-BUILD -> MUST FAIL.
+        reset()
+        prog.write_text(
+            "// CARBON-BUILD: a.carbon b.carbon\n" + base_prog_txt,
+            encoding="utf-8",
+        )
+        commit("add carbon build")
+        errs, _ = check_diff(repo, base_sha, "HEAD")
+        check_case(len(errs) == 1, f"added CARBON-BUILD missed: {errs}")
+        build_sha = run_git(repo, "rev-parse", "HEAD").strip()
+        prog.write_text(
+            "// CARBON-BUILD: b.carbon a.carbon\n" + base_prog_txt,
+            encoding="utf-8",
+        )
+        commit("change the order of carbon build")
+        errs, _ = check_diff(repo, build_sha, "HEAD")
+        check_case(len(errs) == 1, f"changed CARBON-BUILD missed: {errs}")
+        prog.write_text(base_prog_txt, encoding="utf-8")
+        commit("remove carbon build")
+        errs, _ = check_diff(repo, build_sha, "HEAD")
+        check_case(len(errs) == 1, f"removed CARBON-BUILD missed: {errs}")
 
         # Both splitlines and strip used to hide this oracle change.
         reset()

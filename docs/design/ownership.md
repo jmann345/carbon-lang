@@ -78,8 +78,10 @@ allow that its destructor runs or does not run, and that it is assigned to.
     parameter of C++ or a returned object directly, without a copy.** Any other
     argument for these is copied, and that is an error if its type has no copy.
     An ordinary Carbon parameter is a value binding: it refers to the argument
-    and needs no copy. Who destroys a C++ parameter is what the C++ ABI says: on
-    Linux, the caller.
+    and needs no copy. Who destroys a C++ parameter is what the C++ ABI says for
+    its class. On Linux that is the caller, but the function itself for a class
+    with `[[clang::trivial_abi]]`, as `std::unique_ptr` is in this toolchain
+    (Clang's `isParamDestroyedInCallee()`).
 7.  **A `choice` owns the payload of its current alternative.** Destroying or
     copying it does that to this payload and to no other.
 

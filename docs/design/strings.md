@@ -69,7 +69,7 @@ Core.PrintChar(v[0]);         // C
 | `fn Make(s: str) -> Self` | a new string holding a copy of `s`'s bytes; also the explicit deep copy of a `Core.StringBuf`, which converts to `str` at the call |
 | `fn Concat(a: str, b: str) -> Self` | a new string holding `a`'s bytes then `b`'s; what every `+` impl calls |
 | `fn Size(self) -> i64` | the number of bytes |
-| `fn AsStr(self) -> str` | the view; valid until `self` is destroyed or appended to, and for a temporary `self` until the end of its full-expression |
+| `fn AsStr(self) -> str` | the view; valid until `self` is destroyed or appended to, and for a temporary `self` until the end of its full-expression, or as long as the names of the declaration that it initializes |
 | `impl as Destroy` | frees the block |
 | `impl as AddAssignWith(str)`, `impl StringBuf as AddAssignWith(StringBuf)` | `s += t`: join into a new block, free the old one, then update `s` |
 | `impl StringBuf as ImplicitAs(str)` | the owning-to-view conversion of [String types](README.md#string-types) |

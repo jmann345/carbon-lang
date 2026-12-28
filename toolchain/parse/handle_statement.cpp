@@ -52,6 +52,12 @@ auto HandleStatement(Context& context) -> void {
       break;
     }
     case Lex::TokenKind::PeriodPeriodPeriod: {
+      // `...and` and `...or` start an expression statement.
+      if (context.PositionIsPackExpansionReduce()) {
+        context.PushState(StateKind::ExprStatementFinish);
+        context.PushStateForExpr(PrecedenceGroup::ForExprStatement());
+        break;
+      }
       context.PushState(StateKind::StatementPackExpansionFinish);
       context.AddLeafNode(NodeKind::PackExpansionStart, context.Consume());
       context.PushState(StateKind::Statement);

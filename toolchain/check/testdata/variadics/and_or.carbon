@@ -36,6 +36,17 @@ library "[[@TEST_NAME]]";
 
 fn F(x: bool, ... each b: bool) -> bool { return x and ...and each b; }
 
+// --- statement.carbon
+library "[[@TEST_NAME]]";
+
+fn Check(b: bool) -> bool { return b; }
+
+fn F(... each b: bool) {
+  // `...and` starts an expression statement, not a statement expansion.
+  ...and Check(each b);
+  ...or Check(each b);
+}
+
 // --- generic_pack.carbon
 library "[[@TEST_NAME]]";
 

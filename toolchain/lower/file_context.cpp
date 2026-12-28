@@ -237,6 +237,26 @@ auto FileContext::LowerDefinitions() -> void {
   }
 }
 
+// Lets the linker merge the vtables and the type information of C++ classes.
+//
+// Clang emits them as strong definitions wherever they are used, if the AST has
+// the body of the key function of the class. In an AST that files share, that
+// can be the body in another file, which emits them too.
+static auto WeakenVtables(llvm::Module& module) -> void {
+  for (auto& global : module.globals()) {
+    // The vtable, the type information and its name, the VTT, and the vtables
+    // for the construction of a base class.
+    static constexpr llvm::StringLiteral Prefixes[] = {"_ZTV", "_ZTI", "_ZTS",
+                                                       "_ZTT", "_ZTC"};
+    if (global.hasExternalLinkage() && !global.isDeclaration() &&
+        llvm::any_of(Prefixes, [&](llvm::StringRef prefix) {
+          return global.getName().starts_with(prefix);
+        })) {
+      global.setLinkage(llvm::GlobalValue::WeakODRLinkage);
+    }
+  }
+}
+
 auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
@@ -251,6 +271,9 @@ auto FileContext::Finalize() -> bool {
     // pointers into it, including those used by the coalescer below.
     if (!generator->GetModule()) {
       return false;
+    }
+    if (cpp_file()->has_shared_ast()) {
+      WeakenVtables(*generator->GetModule());
     }
   }
 

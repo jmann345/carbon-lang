@@ -8,6 +8,7 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
@@ -33,6 +34,7 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -1337,6 +1339,96 @@ static auto ParseImports(Context& context,
 
 namespace {
 
+// Passes C++ declarations to the code generator of one Carbon file, without the
+// strong definitions in the inline C++ code of other Carbon files. With one AST
+// for all files, each generator sees the C++ code of every file, but only one
+// object file can hold a strong definition.
+class FileCodeGenConsumer : public clang::MultiplexConsumer {
+ public:
+  // `filenames` has the names of all files, which are also the names of their
+  // modules. `filename` is the one that code is generated for.
+  explicit FileCodeGenConsumer(
+      std::vector<std::unique_ptr<clang::ASTConsumer>> code_generator,
+      std::shared_ptr<const llvm::StringSet<>> filenames,
+      llvm::StringRef filename)
+      : MultiplexConsumer(std::move(code_generator)),
+        filenames_(std::move(filenames)),
+        filename_(filename) {}
+
+  auto HandleTopLevelDecl(clang::DeclGroupRef group) -> bool override {
+    llvm::SmallVector<clang::Decl*> worklist(llvm::reverse(group));
+    while (!worklist.empty()) {
+      auto* decl = worklist.pop_back_val();
+      if (IsInOtherFile(*decl)) {
+        // Look for definitions in `namespace` and `extern "C"`.
+        if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+          llvm::append_range(
+              worklist, llvm::reverse(llvm::to_vector(
+                            cast<clang::DeclContext>(decl)->noload_decls())));
+          continue;
+        }
+        if (IsStrongDefinition(*decl)) {
+          continue;
+        }
+      }
+      if (!MultiplexConsumer::HandleTopLevelDecl(clang::DeclGroupRef(decl))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Clang imports each module where it ends, and code generation emits the
+  // variables of an imported module. `HandleTopLevelDecl` has them already.
+  auto HandleImplicitImportDecl(clang::ImportDecl* import) -> void override {
+    if (!IsOtherFile(import->getImportedModule())) {
+      MultiplexConsumer::HandleImplicitImportDecl(import);
+    }
+  }
+
+ private:
+  // Returns whether `module` is the one of another Carbon file.
+  auto IsOtherFile(const clang::Module* module) const -> bool {
+    return module && module->Name != filename_ &&
+           filenames_->contains(module->Name);
+  }
+
+  // Returns whether `decl` is C++ code in another Carbon file. Code from a
+  // header belongs to no file.
+  auto IsInOtherFile(const clang::Decl& decl) const -> bool {
+    return IsOtherFile(decl.getOwningModule());
+  }
+
+  // Returns whether `decl` defines something that only one object file can
+  // have.
+  static auto IsStrongDefinition(const clang::Decl& decl) -> bool {
+    // `asm("...")` outside of a function can define symbols.
+    if (isa<clang::FileScopeAsmDecl>(decl) ||
+        decl.hasAttr<clang::AliasAttr>() || decl.hasAttr<clang::IFuncAttr>()) {
+      return true;
+    }
+    const auto& ast_context = decl.getASTContext();
+    if (const auto* function = dyn_cast<clang::FunctionDecl>(&decl)) {
+      return function->doesThisDeclarationHaveABody() &&
+             !function->isDependentContext() &&
+             ast_context.GetGVALinkageForFunction(function) ==
+                 clang::GVA_StrongExternal;
+    }
+    if (const auto* var = dyn_cast<clang::VarDecl>(&decl)) {
+      return var->isThisDeclarationADefinition() !=
+                 clang::VarDecl::DeclarationOnly &&
+             !var->getType()->isDependentType() &&
+             !var->getDeclContext()->isDependentContext() &&
+             ast_context.GetGVALinkageForVariable(var) ==
+                 clang::GVA_StrongExternal;
+    }
+    return false;
+  }
+
+  std::shared_ptr<const llvm::StringSet<>> filenames_;
+  llvm::StringRef filename_;
+};
+
 // An action and a set of registered Clang callbacks used to generate an AST
 // from a set of Cpp imports.
 class GenerateASTAction : public clang::ASTFrontendAction {
@@ -1367,14 +1459,15 @@ class GenerateASTAction : public clang::ASTFrontendAction {
     // TODO: Consider supporting generating code for multiple Carbon files into
     // a single object file, for a faster `carbon build` mode.
     std::vector<std::unique_ptr<clang::ASTConsumer>> consumers;
+    auto filenames = std::make_shared<llvm::StringSet<>>();
+    for (const auto& input : inputs_) {
+      filenames->insert(input.filename);
+    }
     for (const auto& input : inputs_) {
       if (!input.is_lowered) {
         code_generators_.push_back(nullptr);
         continue;
       }
-      // TODO: Filter what goes into each code generator. If there are strong
-      // external C++ definitions in a Carbon file (for example, in inline C++
-      // code), they should be emitted only in that one file.
       auto code_generator =
           std::unique_ptr<clang::CodeGenerator>(clang::CreateLLVMCodeGen(
               clang_instance.getDiagnostics(), input.filename,
@@ -1383,7 +1476,10 @@ class GenerateASTAction : public clang::ASTFrontendAction {
               clang_instance.getPreprocessorOpts(),
               clang_instance.getCodeGenOpts(), *llvm_context_));
       code_generators_.push_back(code_generator.get());
-      consumers.push_back(std::move(code_generator));
+      std::vector<std::unique_ptr<clang::ASTConsumer>> file_consumers;
+      file_consumers.push_back(std::move(code_generator));
+      consumers.push_back(std::make_unique<FileCodeGenConsumer>(
+          std::move(file_consumers), filenames, input.filename));
     }
     return std::make_unique<clang::MultiplexConsumer>(std::move(consumers));
   }

@@ -69,6 +69,9 @@ class CppDomain {
   auto parser() const -> clang::Parser& { return *parser_; }
   auto llvm_context() const -> llvm::LLVMContext* { return llvm_context_; }
 
+  // Whether the C++ code of more than one Carbon file is in this domain.
+  auto is_shared() const -> bool { return is_shared_; }
+
   auto GetCodeGenerator(CheckIRId check_ir_id) const -> clang::CodeGenerator* {
     auto res = code_generators_.Lookup(check_ir_id);
     CARBON_CHECK(res, "No CodeGenerator found for CheckIRId {0}", check_ir_id);
@@ -98,6 +101,7 @@ class CppDomain {
   clang::NamespaceDecl* carbon_namespace_ = nullptr;
   SemanticNamespacesMap semantic_namespaces_;
   llvm::LLVMContext* llvm_context_ = nullptr;
+  bool is_shared_;
 };
 
 }  // namespace Carbon::SemIR

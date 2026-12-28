@@ -57,7 +57,11 @@ class CppFile {
   auto code_generator() const -> clang::CodeGenerator* {
     return code_generator_;
   }
+  // Only valid during checking.
   auto cpp_domain() const -> CppDomain* { return cpp_domain_; }
+
+  // Whether the AST has the C++ code of other Carbon files too.
+  auto has_shared_ast() const -> bool { return has_shared_ast_; }
 
  private:
   std::shared_ptr<clang::CompilerInstance> clang_;
@@ -65,6 +69,7 @@ class CppFile {
   llvm::LLVMContext* llvm_context_;
   clang::CodeGenerator* code_generator_;
   CppDomain* cpp_domain_;
+  bool has_shared_ast_;
 };
 
 }  // namespace Carbon::SemIR

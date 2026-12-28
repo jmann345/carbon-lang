@@ -15,7 +15,8 @@ CppDomain::CppDomain(std::shared_ptr<clang::CompilerInstance> clang_instance,
                      llvm::LLVMContext* llvm_context)
     : clang_instance_(std::move(clang_instance)),
       parser_(std::move(parser)),
-      llvm_context_(llvm_context) {
+      llvm_context_(llvm_context),
+      is_shared_(inputs.size() > 1) {
   CARBON_CHECK(inputs.size() == code_generators.size());
   for (size_t i = 0; i < inputs.size(); ++i) {
     auto res =

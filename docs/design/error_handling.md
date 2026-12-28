@@ -670,14 +670,14 @@ ReturnT __carbon_thunk__f(Args... args) {
 ```
 
 If an exception reaches the fence, the program prints a diagnostic identifying
-the boundary and terminates by way of `std::terminate`. Objects that Carbon passed
-by value are destroyed before that. This is a **defined,
-documented** behavior — the language-boundary analog of an exception escaping
-a `noexcept` C++ function — and replaces the undefined behavior of unwinding
-through frames with no unwind support. Termination is not an error-handling
-strategy; it is the guarantee that makes the boundary safe by default while
-keeping un-annotated calls zero-cost on the success path. Code that wants to
-_handle_ the exception uses a catching import instead.
+the boundary and terminates by way of `std::terminate`. Objects that Carbon
+passed by value are destroyed before that. This is a **defined, documented**
+behavior — the language-boundary analog of an exception escaping a `noexcept`
+C++ function — and replaces the undefined behavior of unwinding through frames
+with no unwind support. Termination is not an error-handling strategy; it is the
+guarantee that makes the boundary safe by default while keeping un-annotated
+calls zero-cost on the success path. Code that wants to _handle_ the exception
+uses a catching import instead.
 
 The same fencing applies in the reverse direction where generated code could
 otherwise let an exception cross into Carbon (for example, C++ callbacks

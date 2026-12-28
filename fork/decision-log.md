@@ -1213,3 +1213,36 @@ deliberations are archived in git history at commit `cb7821735`.
     (`let (a: auto, b: i32) = ...`), which needs the pattern's type built
     after the initializer.
 -   Prune when upstream implements `auto` bindings: adopt its rules.
+
+### F-073: An impl uses the interface's `default let` for an associated constant it gives no value (2026-12-28)
+
+-   Decision: when an impl definition starts, each associated constant that
+    the impl declaration gives no value takes the interface's default
+    (docs/design/generics/details.md, "Interface defaults"). The default is
+    the interface's constant with the interface's arguments and the impl's
+    `Self` substituted, entry by entry in declaration order, so a default
+    can name an associated constant that a `where` clause or an earlier
+    default gave a value (`default let Pointer: type = Element*;`). The
+    interface's specific with that `Self` is not formed for this, because
+    resolving it evaluates every default at once, before the table holds
+    the values they name.
+-   Only a `default let` gives impls a value: an initializer without
+    `default` is not kept, so an impl that leaves that constant unset is
+    still told to give it a value. Rejecting such an initializer in the
+    interface is still the TODO that
+    toolchain/check/testdata/interface/todo_define_not_default.carbon pins.
+    `default let` without a value and a default that is not constant are
+    diagnosed. `final let` stays a semantics TODO.
+-   The defaults are filled in once the impl's body block is pushed, so
+    their witness entries sit in the impl's block like the others.
+-   Upstream at `428a0800c` reports ``semantics TODO: `interface modifier` ``
+    for `default let`. Its test fail_todo_assoc_const_default.carbon is
+    renamed assoc_const_default.carbon here, since it now checks cleanly.
+-   Not covered, because the defaults are filled in at the definition: a
+    use of the constant through an impl that is declared but not yet
+    defined, and a `where` clause of the impl that names a constant left to
+    its default (`impl A as I where .U = .T*`, conformance
+    generics/interface_default_let_in_where, a known failure). Both report
+    "accessing member from impl before it has a defined value"; the design
+    has the first declaration fix the values.
+-   Prune when upstream implements `default let`: adopt its rules.

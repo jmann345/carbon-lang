@@ -57,7 +57,7 @@ struct BindingPatternInfo {
 };
 
 // The phase of a binding pattern.
-enum class BindingPhase { Template, Symbolic, Runtime };
+enum class BindingPhase { Template, Symbolic, CheckedLet, Runtime };
 
 // Creates an entity name for a binding pattern with the given properties.
 // `type_inst_id` is the declared type of the binding as written, if known; see

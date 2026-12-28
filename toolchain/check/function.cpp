@@ -17,6 +17,7 @@
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/scope_stack.h"
+#include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
@@ -548,12 +549,58 @@ auto CheckFunctionDefinitionSignature(Context& context,
   }
 }
 
+// A local checked binding can contribute to the returned value without
+// appearing in its type. Inspect just the canonical type, including the
+// arguments of any nested specifics.
+static auto ReturnTypeUsesLocalBinding(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  if (!type_id.is_symbolic()) {
+    return false;
+  }
+
+  class FindLocalBinding final : public SubstInstCallbacks {
+   public:
+    explicit FindLocalBinding(Context* context) : SubstInstCallbacks(context) {}
+
+    auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
+      if (found || !context().constant_values().Get(inst_id).is_symbolic()) {
+        return FullySubstituted;
+      }
+      if (auto binding =
+              context().insts().TryGetAs<SemIR::SymbolicBinding>(inst_id)) {
+        found = IsLocalCheckedBinding(context(), *binding);
+        return FullySubstituted;
+      }
+      return SubstOperands;
+    }
+
+    auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst /*new_inst*/)
+        -> SemIR::InstId override {
+      return orig_inst_id;
+    }
+
+    bool found = false;
+  };
+
+  FindLocalBinding callbacks(&context);
+  SubstInst(context, context.types().GetTypeInstId(type_id), callbacks);
+  return callbacks.found;
+}
+
 auto SetDeducedReturnType(Context& context, SemIR::FunctionId function_id,
                           SemIR::LocId loc_id, SemIR::TypeId type_id) -> void {
   auto& function = context.functions().Get(function_id);
   CARBON_CHECK(function.has_pending_deduced_return_type());
 
   loc_id = context.insts().GetLocIdForDesugaring(loc_id);
+
+  // We don't support exposing a body-local binding in a signature. Replacing
+  // it with its initializer here would expose a new type equality.
+  if (ReturnTypeUsesLocalBinding(context, type_id)) {
+    context.TODO(loc_id,
+                 "deduced return type depending on a local compile-time let");
+    type_id = SemIR::ErrorInst::TypeId;
+  }
 
   // A function with a deduced return type can't be redeclared, so there is only
   // one declaration to complete.
@@ -968,6 +1015,14 @@ auto CheckFunctionTerseBody(Context& context,
 
 auto FinishFunctionDefinition(Context& context, SemIR::FunctionId function_id)
     -> void {
+  // The eval block includes checked bindings whenever the body needs them,
+  // including uses of enclosing bindings rebuilt for a nested function.
+  // Retain this definition's block before popping its function scope.
+  if (!context.functions().Get(function_id).generic_id.has_value() &&
+      HasLocalCheckedBindingInEvalBlock(context)) {
+    MarkFunctionBodyForSpecific(context);
+  }
+
   context.inst_block_stack().Pop();
   // Any cleanups for a function will have been handled when emitting `return`s.
   context.scope_stack().DiscardCleanupsSince(
@@ -982,8 +1037,14 @@ auto FinishFunctionDefinition(Context& context, SemIR::FunctionId function_id)
   function.body_block_ids = context.region_stack().PopRegion();
   function.observe_block_id = observe_block_id;
 
-  // If this is a generic function, collect information about the definition.
-  FinishGenericDefinition(context, function.generic_id);
+  auto body_generic_id = function.GetBodyGenericId(context.sem_ir());
+  FinishGenericDefinition(context, body_generic_id);
+  if (auto specific_id = function.body_specific_id; specific_id.has_value()) {
+    // This definition has no generic caller to request its one specific.
+    auto loc_id = SemIR::LocId(function.definition_id);
+    ResolveSpecificDecl(context, loc_id, specific_id);
+    ResolveSpecificDefinition(context, loc_id, specific_id);
+  }
 }
 
 }  // namespace Carbon::Check

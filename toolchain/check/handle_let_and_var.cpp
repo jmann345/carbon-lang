@@ -449,6 +449,12 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
                              SemIR::InstId::None)) {
       return false;
     }
+    if (context.insts().Is<SemIR::SymbolicBindingPattern>(
+            decl_info.pattern_id)) {
+      // Finish the placeholder so a later use sees an error.
+      LocalPatternMatch(context, node_id, decl_info.pattern_id,
+                        SemIR::ErrorInst::InstId);
+    }
   }
 
   auto pattern_block_id = context.pattern_block_stack().Pop();

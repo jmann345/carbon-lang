@@ -284,6 +284,10 @@ class ScopeStack {
   auto GetNonConstantAccess(ScopeIndex target_scope_index) const
       -> NonConstantAccess;
 
+  // Does the reference cross an entity boundary? Unlike a runtime read,
+  // a symbolic dependency crosses that boundary even inside `typeof`.
+  auto IsInEnclosingEntity(ScopeIndex target_scope_index) const -> bool;
+
   // Looks up the name `name_id` in the current scope, or in `scope_index` if
   // specified. Returns the existing instruction if the name is already declared
   // in that scope or any unfinished scope within it, and otherwise adds the

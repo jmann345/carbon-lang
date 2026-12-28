@@ -57,6 +57,7 @@ toolchain/check/testdata/interop/cpp/template/non_type_param.carbon b79ee45a736d
 toolchain/check/testdata/interop/cpp/template/var_template.carbon c1cc4d529fe2 errors +CppInteropParseError*2 +CppInteropParseNote*2 +InCppInclude*2 # invalid C++ in the test: a static member that is not `inline` has an initializer
 toolchain/check/testdata/interop/cpp/var/export/var.carbon 6925479d26a8 errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
 toolchain/check/testdata/lambda/lambda.carbon 20ae788c94a0 errors -CallToNonCallable*1 -ResolvingSpecificHere*1 # a template argument can be a runtime function value
+toolchain/check/testdata/let/compile_time_bindings.carbon 2dbe673bb571 errors -SemanticsTodo*2 # local checked integer bindings work in a function and a block
 toolchain/check/testdata/let/fail_generic_import.carbon 1709033a5ed9 errors -TypeExprEvaluationFailure*1 # a type from a `let generic` of the API file works
 toolchain/check/testdata/let/generic_import.carbon bdc2759e602d errors -TypeExprEvaluationFailure*2 # a type from a `let generic` of the API file works
 toolchain/check/testdata/main_run/fail_mismatch_return.carbon 4ac3f1b56976 text

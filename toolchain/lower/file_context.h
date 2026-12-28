@@ -47,8 +47,10 @@ struct FunctionInfo {
   // not have it as an attribute, if it was declared when a type was incomplete.
   llvm::Type* sret_type = nullptr;
 
-  // The lowered function declaration.
-  llvm::Function* llvm_function;
+  // The lowered function declaration. This is an `llvm::Function`, except for a
+  // C++ function that Clang emits as an alias or an ifunc. Clang does that for
+  // the destructor of a complete object, if it is defined outside the class.
+  llvm::GlobalValue* llvm_function;
 
   // How the lowered function returns its result.
   ReturnKind return_kind;
@@ -91,7 +93,7 @@ class FileContext {
   // have not lowered.
   auto GetFunction(SemIR::FunctionId function_id,
                    SemIR::SpecificId specific_id = SemIR::SpecificId::None)
-      -> llvm::Function* {
+      -> llvm::GlobalValue* {
     const auto& function_info = GetFunctionInfo(function_id, specific_id);
     return function_info ? function_info->llvm_function : nullptr;
   }
@@ -264,7 +266,7 @@ class FileContext {
   // Notes that a C++ function has been referenced for the first time, so we
   // should ask Clang to generate a definition for it if possible.
   auto HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
-      -> llvm::Function*;
+      -> llvm::GlobalValue*;
 
   // Gets the LLVM function that Clang uses for a Carbon thunk exported to C++,
   // given the thunk's C++ declaration. The thunk's definition is lowered into
@@ -288,7 +290,7 @@ class FileContext {
   auto GetOrCreateLLVMFunction(const FunctionTypeInfo& function_type_info,
                                SemIR::FunctionId function_id,
                                SemIR::SpecificId specific_id)
-      -> llvm::Function*;
+      -> llvm::GlobalValue*;
 
   // Builds the declaration for the given function, which should then be cached
   // by the caller.

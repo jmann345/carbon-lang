@@ -200,8 +200,8 @@ static auto FinishPackExpansionBody(Context& context, Parse::NodeId node_id,
     context.TODO(node_id, "control flow in a pack expansion");
     return std::nullopt;
   }
-  // A temporary in an expansion element would need to be destroyed once per
-  // element.
+  // A statement has already emitted its cleanups in the body. A temporary
+  // still pending here would have to outlive the expansion element.
   if (context.scope_stack().cleanup_scope_depth() != scope.cleanup_depth) {
     context.TODO(node_id, "pack expansion element that needs a cleanup");
     return std::nullopt;

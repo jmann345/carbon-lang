@@ -37,6 +37,32 @@ void F() {
 }
 ''';
 
+// --- alias_cpp_overloads.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+inline Cpp '''
+namespace lib {
+constexpr int Read(int) { return 1; }
+constexpr int Read(double) { return 2; }
+template <typename T> constexpr int Size() { return sizeof(T); }
+}
+''';
+
+alias Read = Cpp.lib.Read;
+alias Size = Cpp.lib.Size;
+
+inline Cpp '''
+namespace client {
+using Carbon::Read;
+using Carbon::Size;
+static_assert(Read(0) == 1 && Read(0.0) == 2);
+static_assert(Size<int>() == sizeof(int));
+using P = int (*)(int);
+static_assert(static_cast<P>(&Read) == static_cast<P>(&lib::Read));
+}
+''';
+
 // --- fail_todo_alias_generic_fn_in_multi_param_class.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

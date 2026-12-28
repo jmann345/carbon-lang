@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH in a template, an object that a call with a dependent argument makes inside a pack expansion is never destroyed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

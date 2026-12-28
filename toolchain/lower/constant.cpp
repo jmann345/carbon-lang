@@ -64,9 +64,7 @@ class ConstantContext {
 
   // Gets a callable's function. Returns nullptr for a builtin.
   auto GetFunction(SemIR::FunctionId function_id) -> llvm::Function* {
-    return file_context_
-        ->GetOrCreateFunctionInfo(function_id, SemIR::SpecificId::None)
-        ->llvm_function;
+    return file_context_->GetFunction(function_id);
   }
 
   // Returns the address of the value constant `const_id`, as function lowering
@@ -85,6 +83,11 @@ class ConstantContext {
     return file_context_->GetVtable(vtable_id, specific_id);
   }
 
+  auto IsCppVtableOfOtherFile(SemIR::VtableId vtable_id) const -> bool {
+    return file_context_->IsCppVtableOfOtherFile(
+        sem_ir().vtables().Get(vtable_id));
+  }
+
   // Returns a lowered type for the given type_id.
   auto GetType(SemIR::TypeId type_id) const -> llvm::Type* {
     return file_context_->GetType(type_id);
@@ -95,7 +98,8 @@ class ConstantContext {
     return file_context_->GetTypeAsValue();
   }
 
-  // Returns a lowered global variable declaration.
+  // Returns a lowered global variable declaration, or nullptr if this file
+  // can't use the variable.
   auto BuildGlobalVariableDecl(SemIR::VarStorage inst) -> llvm::Constant* {
     return file_context_->BuildGlobalVariableDecl(inst);
   }
@@ -304,6 +308,11 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
     // didn't actually use it.
     return nullptr;
   }
+  if (context.IsCppVtableOfOtherFile(inst.vtable_id)) {
+    // `FileContext::GetConstant` declares this if it is used. It isn't a part
+    // of another constant: only a C++ constructor makes an object that has it.
+    return nullptr;
+  }
   return context.GetVtable(inst.vtable_id, inst.specific_id);
 }
 
@@ -463,6 +472,10 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::StringLiteral inst)
 static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
     -> llvm::Constant* {
   auto* const_value = context.GetConstant(inst.init_id);
+  if (!const_value) {
+    // This file can't use a part of the object, so it doesn't use the object.
+    return nullptr;
+  }
 
   llvm::StringRef const_name;
   if (context.inst_namer()) {

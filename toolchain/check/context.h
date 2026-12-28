@@ -608,7 +608,7 @@ class Context {
     SemIR::LocId loc_id;
     // The query for a witness of an impl for an interface.
     SemIR::LookupImplWitness query;
-    // The resulting final witness.
+    // The resulting final witness, or `None` if the query found no impl.
     SemIR::ConstantId witness_id;
   };
   auto poisoned_concrete_impl_lookup_queries()
@@ -690,6 +690,12 @@ class Context {
   // instead of rejecting them, and no per-specific requirement is added for
   // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
+
+  // Call completion indices for storage registered by a pending block.
+  // The storage instruction can precede the call that initializes it.
+  auto cleanup_completion_indices() -> Map<SemIR::InstId, int32_t>& {
+    return cleanup_completion_indices_;
+  }
 
   // While a specific's eval block is evaluated, the temporaries that its
   // delayed actions made so far, by the action's instruction in the eval
@@ -1107,6 +1113,9 @@ class Context {
 
   // See `delayed_action_depth()`.
   int delayed_action_depth_ = 0;
+
+  // See `cleanup_completion_indices()`.
+  Map<SemIR::InstId, int32_t> cleanup_completion_indices_;
 
   // See `delayed_action_cleanups()`.
   Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;

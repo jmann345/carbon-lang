@@ -46,7 +46,7 @@ write yourself.
     the Bazel job can still run. [AGENTS.md](/AGENTS.md) has the message for the
     reviewer. A pull request that changes only documents, comments or records
     needs none, with four exceptions that decide what others get away with: the
-    rules (this page, the rulebook, `AGENTS.md`, `CLAUDE.md`), the review skills
+    rules (this page, the rulebook, `AGENTS.md`), the review skills
     (`upstream_maintainer_review`, `review_testdata_changes`), a design page
     that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
     batch (step 7) needs none either.

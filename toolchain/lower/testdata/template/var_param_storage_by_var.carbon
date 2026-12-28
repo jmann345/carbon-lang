@@ -61,17 +61,6 @@ struct D { D(C); ~D(); };
 ''';
 
 fn UseConcrete() {
-  // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+18]]:3
-  // CHECK:STDERR:        │ struct A { A(A&&); A(const A&) = delete; ~A(); static auto Make() -> A; };
-  // CHECK:STDERR:        ·                    ┬
-  // CHECK:STDERR:        ·                    ╰──┤ 'A' has been explicitly marked deleted here
-  // CHECK:STDERR:        ·                       │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   var unused d: Cpp.D = Cpp.A.Make();
-  // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: attempt to use a deleted function [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_by_var_converted_arg.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   var unused d: Cpp.D = Cpp.A.Make();
   // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━━━

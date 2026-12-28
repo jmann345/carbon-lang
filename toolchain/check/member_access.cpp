@@ -310,6 +310,32 @@ static auto AccessMemberOfImplWitnessForType(
                                    rewrite_bundle_id);
 }
 
+// Looks up the associated entity by name and accesses it through the selected
+// witness. Returns `None` if the interface is incomplete or the member is
+// missing.
+static auto AccessNamedMemberOfImplWitness(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeInstId type_inst_id,
+    SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id,
+    SemIR::NameId name_id) -> SemIR::InstId {
+  const auto& interface =
+      context.interfaces().Get(specific_interface.interface_id);
+  if (!interface.is_complete()) {
+    return SemIR::InstId::None;
+  }
+
+  auto lookup_result = LookupNameInExactScope(
+      context, loc_id, name_id, interface.scope_with_self_id,
+      context.name_scopes().Get(interface.scope_with_self_id));
+  if (!lookup_result.is_found()) {
+    return SemIR::InstId::None;
+  }
+
+  return AccessMemberOfImplWitnessForType(
+      context, loc_id, type_inst_id, specific_interface, witness_id,
+      lookup_result.target_inst_id(),
+      /*rewrite_bundle_id=*/SemIR::BundleId<SemIR::RewriteTarget::Args>::None);
+}
+
 auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
                            SemIR::TypeInstId type_inst_id,
                            SemIR::SpecificInterface specific_interface,
@@ -322,24 +348,12 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
     return SemIR::FunctionId::None;
   }
 
-  // Name lookup in the interface finds the associated entity.
-  const auto& interface =
-      context.interfaces().Get(specific_interface.interface_id);
-  if (!interface.is_complete()) {
+  auto member_id = AccessNamedMemberOfImplWitness(context, loc_id, type_inst_id,
+                                                  specific_interface,
+                                                  witness_id, assoc_fn_name_id);
+  if (!member_id.has_value()) {
     return SemIR::FunctionId::None;
   }
-
-  auto lookup_result = LookupNameInExactScope(
-      context, loc_id, assoc_fn_name_id, interface.scope_with_self_id,
-      context.name_scopes().Get(interface.scope_with_self_id));
-  if (!lookup_result.is_found()) {
-    return SemIR::FunctionId::None;
-  }
-
-  auto member_id = AccessMemberOfImplWitnessForType(
-      context, loc_id, type_inst_id, specific_interface, witness_id,
-      lookup_result.target_inst_id(),
-      /*rewrite_bundle_id=*/SemIR::BundleId<SemIR::RewriteTarget::Args>::None);
   auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
   if (std::holds_alternative<SemIR::CalleeError>(callee)) {
     return std::nullopt;
@@ -654,6 +668,35 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
       lookup_in_type_of_base, required, access_info, /*diagnose=*/true);
 }
 
+// Returns whether `member_id` is an unbound instance method whose `self`
+// parameter is a `var` pattern, as in `fn F(var self)`.
+static auto TakesVarSelf(Context& context, SemIR::InstId member_id) -> bool {
+  auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
+  auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+  if (!fn || fn->self_id.has_value() ||
+      !IsInstanceMethod(context.sem_ir(), fn->function_id)) {
+    return false;
+  }
+  auto pattern_id = context.functions().Get(fn->function_id).self_param_id;
+  while (pattern_id.has_value()) {
+    if (auto const_inst_id =
+            context.constant_values().GetConstantInstId(pattern_id);
+        const_inst_id.has_value()) {
+      pattern_id = const_inst_id;
+    }
+    auto inst = context.insts().Get(pattern_id);
+    if (inst.Is<SemIR::AnyVarPattern>()) {
+      return true;
+    }
+    if (auto binding = inst.TryAs<SemIR::WrapperBindingPattern>()) {
+      pattern_id = binding->subpattern_id;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+
 // Performs the instance binding step in member access. If the found member is a
 // field, forms a class member access. If the found member is an instance
 // method, forms a bound method. Otherwise, the member is returned unchanged.
@@ -728,6 +771,32 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
 
   // Not an instance member: no instance binding.
   return member_id;
+}
+
+auto BindSelectedWitnessMethod(Context& context, SemIR::LocId loc_id,
+                               SemIR::InstId object_id,
+                               SemIR::SpecificInterface specific_interface,
+                               SemIR::InstId witness_id, SemIR::NameId name_id)
+    -> SemIR::InstId {
+  auto type_id = context.insts().Get(object_id).type_id();
+  auto member_id = AccessNamedMemberOfImplWitness(
+      context, loc_id, context.types().GetTypeInstId(type_id),
+      specific_interface, witness_id, name_id);
+  if (!member_id.has_value()) {
+    const auto& interface =
+        context.interfaces().Get(specific_interface.interface_id);
+    if (!interface.is_complete()) {
+      context.TODO(loc_id, "incomplete interface for generated witness method");
+    } else {
+      context.TODO(loc_id, "missing operation for generated witness method");
+    }
+    return SemIR::ErrorInst::InstId;
+  }
+  if (member_id == SemIR::ErrorInst::InstId) {
+    return member_id;
+  }
+  // Bind the access itself so the call retains the implementation's specific.
+  return PerformInstanceBinding(context, loc_id, object_id, member_id);
 }
 
 // Validates that the index (required to be an IntValue) is valid within the
@@ -895,9 +964,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // Materialize a temporary for the base expression if necessary.
-  base_id = ConvertToValueOrRefExpr(context, base_id);
-  base_type_id = context.insts().Get(base_id).type_id();
+  // The base is materialized below, after lookup: a method that takes
+  // `var self` is initialized by an initializing base expression itself.
 
   // If the type has qualifiers, use the unqualified type for lookup.
   auto unqualified_base_type_id =
@@ -933,11 +1001,26 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
         context, loc_id, base_id, name_id, lookup_const_id, lookup_scopes,
         /*lookup_in_type_of_base=*/true, required, /*rewrite_target=*/false);
 
+    // `self` is "initialized by `x`" (see member_access.md in
+    // docs/design/expressions), so a method that takes `var self` gets an
+    // initializing base expression as its object, without a temporary that it
+    // would copy, as a compound member access does. A call consumes the
+    // initializer; any other use of the bound method materializes it
+    // (`Convert`). Anything else uses a value or a reference, so materialize a
+    // temporary for the base expression if necessary.
+    if (!TakesVarSelf(context, member_id)) {
+      base_id = ConvertToValueOrRefExpr(context, base_id);
+    }
+
     // Perform instance binding if we found an instance member.
     member_id = PerformInstanceBinding(context, loc_id, base_id, member_id);
 
     return member_id;
   }
+
+  // Materialize a temporary for the base expression if necessary.
+  base_id = ConvertToValueOrRefExpr(context, base_id);
+  base_type_id = context.insts().Get(base_id).type_id();
 
   // The base type is not a name scope. Try some fallback options.
   if (auto struct_type = context.insts().TryGetAs<SemIR::StructType>(

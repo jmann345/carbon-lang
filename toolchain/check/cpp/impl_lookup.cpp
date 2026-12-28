@@ -6,7 +6,9 @@
 
 #include <utility>
 
+#include "clang/AST/DeclCXX.h"
 #include "clang/Basic/SourceLocation.h"
+#include "clang/Basic/Specifiers.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
@@ -183,11 +185,18 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
 
-    SemIR::ClangDeclSignatureId signature_id = MakeSignature(
-        context, {SemIR::ClangDeclSignature::PassingMode::ByValue});
-    auto decl_info = DeclInfo{.decl = clang_sema.LookupCopyingConstructor(
-                                  class_decl, clang::Qualifiers::Const),
-                              .signature_id = signature_id};
+    // A Core.Copy witness must be usable in any scope. A deleted or
+    // inaccessible constructor can still win overload resolution. Let a
+    // match_first fallback apply without diagnosing a use of that winner.
+    auto* ctor = clang_sema.LookupCopyingConstructor(class_decl,
+                                                     clang::Qualifiers::Const);
+    if (!ctor || ctor->isDeleted() || ctor->getAccess() != clang::AS_public) {
+      return SemIR::InstId::None;
+    }
+    auto decl_info = DeclInfo{
+        .decl = ctor,
+        .signature_id = MakeSignature(
+            context, {SemIR::ClangDeclSignature::PassingMode::ByValue})};
     auto fn_id = GetFunctionId(context, loc_id, decl_info);
     if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
       return fn_id;

@@ -21,7 +21,11 @@
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
+#include "clang/Sema/Template.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/Support/Casting.h"
 #include "toolchain/base/int.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/base/value_ids.h"
@@ -199,7 +203,9 @@ static auto PrepareResultArg(Context& context, SemIR::InstId arg_id)
     const auto& class_info = context.classes().Get(class_type->class_id);
     if (!SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type)
              .is_valid() &&
-        !IsTriviallyCopyableForExport(context, class_info, *class_type)) {
+        !IsTriviallyCopyableForExport(context,
+                                      SemIR::LocId(class_info.first_decl_id()),
+                                      class_info, *class_type)) {
       return {};
     }
   }
@@ -684,6 +690,173 @@ auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
       return mapped_type;
     }
   }
+}
+
+// With several expansions, let Clang count the parameters produced by each
+// expansion. Keep the primary's reference pattern for the forwarding check.
+static auto GetCppParameterPatternWithMultiplePacks(
+    clang::Sema& sema, const clang::FunctionDecl& fn, unsigned index)
+    -> clang::QualType {
+  auto* primary = fn.getPrimaryTemplate();
+  const auto* args = fn.getTemplateSpecializationArgs();
+  if (!args || llvm::any_of(fn.parameters(), [](const auto* p) {
+        return p->isParameterPack() || p->getType()->isDependentType();
+      })) {
+    return {};
+  }
+
+  // Only the innermost level belongs to this function template. Retain
+  // enclosing levels so Clang indexes these arguments at the correct depth.
+  clang::MultiLevelTemplateArgumentList template_args(primary, args->asArray(),
+                                                      /*Final=*/true);
+  template_args.addOuterRetainedLevels(
+      primary->getTemplateParameters()->getDepth());
+  if (template_args.isAnyArgInstantiationDependent()) {
+    return {};
+  }
+
+  llvm::SmallDenseMap<const clang::NamedDecl*, unsigned> local_widths;
+  clang::QualType result;
+  unsigned offset = 0;
+  for (const auto* param : primary->getTemplatedDecl()->parameters()) {
+    auto pattern = param->getType();
+    unsigned width = 1;
+    if (const auto* expansion = pattern->getAs<clang::PackExpansionType>()) {
+      auto count = expansion->getNumExpansions();
+      if (!count) {
+        // An expansion like decltype(g)... refers to a preceding function
+        // parameter pack. Its instantiation scope is gone, but we have
+        // already counted that pack, including when it was empty.
+        llvm::SmallVector<clang::UnexpandedParameterPack, 2> packs;
+        sema.collectUnexpandedParameterPacks(expansion->getPattern(), packs);
+        llvm::SmallVector<clang::UnexpandedParameterPack, 2> template_packs;
+        for (const auto& pack : packs) {
+          const auto* decl =
+              llvm::dyn_cast_if_present<clang::NamedDecl*>(pack.first);
+          if (!decl || decl->isTemplateParameter()) {
+            template_packs.push_back(pack);
+            continue;
+          }
+          auto it = local_widths.find(decl);
+          if (it == local_widths.end() || (count && *count != it->second)) {
+            return {};
+          }
+          count = it->second;
+        }
+        if (!count) {
+          count = sema.getNumArgumentsInExpansion(pattern, template_args);
+        } else if (!template_packs.empty()) {
+          // Never pass local declarations to Sema outside their scope.
+          auto other = sema.getNumArgumentsInExpansionFromUnexpanded(
+              template_packs, template_args);
+          if (other != count) {
+            return {};
+          }
+        }
+        if (!count) {
+          return {};
+        }
+      }
+      width = *count;
+      pattern = expansion->getPattern();
+    } else if (param->isParameterPack()) {
+      return {};
+    }
+
+    if (width > fn.getNumParams() - offset) {
+      return {};
+    }
+    if (param->isParameterPack()) {
+      local_widths.try_emplace(param, width);
+    }
+    if (index >= offset && index - offset < width) {
+      result = pattern;
+    }
+    offset += width;
+  }
+  // Validate the entire correspondence even if the index matched early.
+  return offset == fn.getNumParams() ? result : clang::QualType();
+}
+
+// Find the primary template's parameter corresponding to a specialization's
+// parameter. A single pack consumes all positions before the fixed suffix.
+static auto GetCppParameterPattern(Context& context,
+                                   const clang::FunctionDecl& fn,
+                                   unsigned index) -> clang::QualType {
+  auto params = fn.getPrimaryTemplate()->getTemplatedDecl()->parameters();
+  for (auto [i, param] : llvm::enumerate(params)) {
+    auto type = param->getType();
+    if (const auto* pack = type->getAs<clang::PackExpansionType>()) {
+      auto suffix = params.drop_front(i + 1);
+      if (llvm::any_of(suffix, [](auto* p) { return p->isParameterPack(); })) {
+        return GetCppParameterPatternWithMultiplePacks(context.clang_sema(), fn,
+                                                       index);
+      }
+      unsigned remaining = fn.getNumParams() - index;
+      if (remaining > suffix.size()) {
+        return pack->getPattern();
+      }
+      return suffix[suffix.size() - remaining]->getType();
+    }
+    if (i == index) {
+      return type;
+    }
+  }
+  return {};
+}
+
+auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
+                           unsigned index, SemIR::TypeId arg_type_id,
+                           SemIR::TypeId param_type_id) -> bool {
+  if (!context.types().Is<SemIR::PointerType>(arg_type_id)) {
+    return false;
+  }
+  auto param_class = context.types().TryGetAs<SemIR::ClassType>(param_type_id);
+  if (!param_class ||
+      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *param_class).kind !=
+          SemIR::RecognizedTypeInfo::Optional) {
+    return false;
+  }
+
+  auto* fn = callee.decl()->getAsFunction();
+  if (!fn || !fn->getPrimaryTemplate()) {
+    return false;
+  }
+  if (IsObjectMemberFunction(*fn) &&
+      !fn->hasCXXExplicitFunctionObjectParameter()) {
+    if (index == 0) {
+      return false;
+    }
+    --index;
+  }
+  if (index >= fn->getNumParams()) {
+    return false;
+  }
+  auto type = fn->getMostRecentDecl()->getParamDecl(index)->getType();
+  const auto* ref = type->getAs<clang::LValueReferenceType>();
+  if (!ref) {
+    return false;
+  }
+  auto nullability = ref->getPointeeType()->getNullability();
+  if (nullability && *nullability != clang::NullabilityKind::NonNull) {
+    return false;
+  }
+
+  // Look at the primary template. A forwarding reference T&& collapses
+  // to an lvalue reference, even spelled int*& in an explicit specialization.
+  // Other rvalue references can also collapse, such as Alias<int*&>&&.
+  auto pattern = GetCppParameterPattern(context, *fn, index);
+  if (pattern.isNull()) {
+    return false;
+  }
+  const auto* rref = pattern->getAs<clang::RValueReferenceType>();
+  if (!rref || rref->getPointeeType().hasQualifiers() ||
+      !rref->getPointeeType()->isTemplateTypeParmType()) {
+    return false;
+  }
+  auto arg_type = MapToCppType(context, arg_type_id, /*diagnose=*/false);
+  return !arg_type.isNull() &&
+         clang::ASTContext::hasSameType(arg_type, ref->getPointeeType());
 }
 
 // Invent a primitive Clang argument given the form of the corresponding Carbon

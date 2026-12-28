@@ -14,6 +14,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/class.h"
+#include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
@@ -24,9 +25,11 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
+#include "toolchain/check/literal.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
+#include "toolchain/check/pending_block.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -251,6 +254,20 @@ class DestroyFormatWitnessContext {
       return DestroyFormat::NonTrivial;
     }
 
+    auto is_no_op = IsDestroyOpNoOp(context, loc_id, type_inst_id);
+    if (!is_no_op) {
+      return std::nullopt;
+    }
+    return *is_no_op ? DestroyFormat::Trivial : DestroyFormat::NonTrivial;
+  }
+
+  // Returns whether `Core.Destroy.Op` is a no-op for the type, which has to
+  // implement `Core.SubobjectDestroy`. This doesn't tell whether the subobjects
+  // need destruction. Returns `std::nullopt` if a toolchain error occurs.
+  auto IsDestroyOpNoOp(Context& context, SemIR::LocId loc_id,
+                       SemIR::TypeInstId type_inst_id) -> std::optional<bool> {
+    const auto op_name_id =
+        context.core_identifiers().AddNameId(CoreIdentifier::Op);
     auto destroy_op_fn_id = GetAssociatedFunction(
         context, loc_id, type_inst_id, destroy_interface_, op_name_id);
     if (destroy_op_fn_id == std::nullopt) {
@@ -267,10 +284,8 @@ class DestroyFormatWitnessContext {
       return std::nullopt;
     }
     const auto& destroy_op_fn = context.functions().Get(*destroy_op_fn_id);
-    auto builtin_kind = destroy_op_fn.GetBuiltinFunctionKind(context.sem_ir());
-    return builtin_kind == SemIR::BuiltinFunctionKind::NoOp
-               ? DestroyFormat::Trivial
-               : DestroyFormat::NonTrivial;
+    return destroy_op_fn.GetBuiltinFunctionKind(context.sem_ir()) ==
+           SemIR::BuiltinFunctionKind::NoOp;
   }
 
  private:
@@ -388,6 +403,35 @@ static auto GetTupleDestroyFormat(Context& context, SemIR::LocId loc_id,
   return result;
 }
 
+// Returns the type of the base of `class_info` in `specific_id` if that base is
+// an abstract Carbon class, and `None` otherwise. A C++ base is destroyed by
+// C++ (`LookupCppImpl`), abstract or not.
+static auto GetAbstractBaseType(Context& context,
+                                const SemIR::Class& class_info,
+                                SemIR::SpecificId specific_id)
+    -> SemIR::TypeId {
+  auto base_type_id = class_info.GetBaseType(context.sem_ir(), specific_id);
+  if (!base_type_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+  auto base_class_type =
+      context.types().TryGetAs<SemIR::ClassType>(base_type_id);
+  if (!base_class_type) {
+    return SemIR::TypeId::None;
+  }
+  const auto& base_class_info =
+      context.classes().Get(base_class_type->class_id);
+  if (base_class_info.inheritance_kind !=
+          SemIR::Class::InheritanceKind::Abstract ||
+      context.name_scopes().Get(base_class_info.scope_id).is_cpp_scope()) {
+    return SemIR::TypeId::None;
+  }
+  return base_type_id;
+}
+
+static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId base_type_id) -> bool;
+
 // Determines the destroy format for a class type.
 //
 // Returns:
@@ -475,6 +519,38 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
 
   auto object_repr_id =
       class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
+
+  // An abstract base doesn't implement `Core.SubobjectDestroy`: its subobject
+  // is destroyed as `partial Base`, after the base's own `Core.DestroyImpl`
+  // runs (docs/design/values.md, "Core.SubobjectDestroy").
+  if (auto base_type_id =
+          GetAbstractBaseType(context, class_info, class_type.specific_id);
+      base_type_id.has_value()) {
+    auto result = DestroyFormat::Trivial;
+    for (const auto& field : context.struct_type_fields().Get(
+             context.types()
+                 .GetAs<SemIR::StructType>(object_repr_id)
+                 .fields_id)) {
+      auto field_type_inst_id = field.type_inst_id;
+      if (field.name_id == SemIR::NameId::Base) {
+        field_type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
+            context, base_type_id, SemIR::TypeQualifiers::Partial));
+        if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
+          result = std::max(result, DestroyFormat::NonTrivial);
+        }
+      }
+      auto destroy_format = witness_context.GetDestroyFormatForOneType(
+          context, loc_id, field_type_inst_id);
+      if (!destroy_format) {
+        return std::nullopt;
+      }
+      if (*destroy_format == DestroyFormat::NoDestroy) {
+        return DestroyFormat::NoDestroy;
+      }
+      result = std::max(result, *destroy_format);
+    }
+    return result;
+  }
 
   return witness_context.GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(object_repr_id));
@@ -672,27 +748,6 @@ static auto IsCoreInterfaceInFile(const SemIR::File& sem_ir,
          interface.name_id.AsIdentifierId().has_value();
 }
 
-// Returns true if `interface_id` in `sem_ir` is `Core.DestroyImpl`, the
-// declared-destructor interface, which is not a `CoreInterface` kind (the
-// custom witnesses serve `SubobjectDestroy` and `TrivialDestroyImpl`), so
-// unlike `IsCoreInterfaceInFile` there is no per-interface tag to read. The
-// name is compared as a string through the IR's OWN identifier store: a
-// `NameId` is an index into its compilation unit's `SharedValueStores`, so the
-// check unit's `CoreIdentifierCache` id means nothing in an imported IR.
-static auto IsCoreDestroyImplInFile(const SemIR::File& sem_ir,
-                                    SemIR::InterfaceId interface_id) -> bool {
-  if (!interface_id.has_value()) {
-    return false;
-  }
-  const auto& interface = sem_ir.interfaces().Get(interface_id);
-  if (!sem_ir.name_scopes().IsCorePackage(interface.parent_scope_id)) {
-    return false;
-  }
-  auto identifier_id = interface.name_id.AsIdentifierId();
-  return identifier_id.has_value() && sem_ir.identifiers().Get(identifier_id) ==
-                                          CoreIdentifier::DestroyImpl.name();
-}
-
 // Returns true if the given impl of `sem_ir` is declared in package `Core`. Any
 // file can hold impls of the prelude, as imports.
 static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
@@ -701,196 +756,23 @@ static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
              .first->package_id() == PackageNameId::Core;
 }
 
-// Returns true if a user-declared `impl` of `Core.Destroy` covers the given
-// class (`self_const_id` is the class type's constant in this file). This
-// mirrors, read-only, the impl population the destroy lookup's candidate
-// collection draws from (`CollectCandidateImplsForQuery`,
-// check/impl_lookup.cpp): the local impl store PLUS every imported IR's impl
-// store. The collection materializes relevant imported impls with
-// `ImportId` and then matches them through the local store's canonical
-// constants; this scan needs only existence — no witness — so it matches
-// each imported store in place and materializes nothing:
-//   - interface identity across IRs by `IsCoreDestroyImplInFile` above;
-//   - self identity across IRs by canonical defining declaration: two class
-//     types in different IRs denote the same class iff their defining decls
-//     canonicalize to the same (file, inst) pair (`GetCanonicalFileAndInstId`,
-//     sem_ir/import_ir.cpp) — the identity import deduplication itself
-//     verifies (`VerifySameCanonicalImportIRInst`).
-// Divergences from the collection, both in the conservative (non-trivial)
-// direction: ALL import IRs are walked, a superset of its orphan-rule-filtered
-// `FindAssociatedImportIRs` set; and a symbolic impl self that is NOT a class
-// type (a blanket `impl forall [T: type] T as Destroy`, local or imported) is
-// treated as covering without a structure match. A symbolic self that IS a
-// class type — `impl forall [T] MyBox(T) as Destroy`, or the prelude's in-class
-// `impl as Destroy` of `Core.Buf(T)` — is keyed on its class exactly like a
-// concrete self: a specific of another class is never this class, so it does
-// not cover it. Applying the shortcut to EVERY symbolic self would let
-// `Buf(T)`'s impl, which is in every file's import set through the prelude, put
-// every class outside the trivially-destructible set (`i32` included, since it
-// is the class `Int(32)`), breaking the union field rule and the C++ export
-// predicate. Known same-file ordering hole: an impl textually after the class's
-// first clang completion is not yet in the local store when this scan runs,
-// where real lookup would poison and diagnose the use-before-declaration.
+// Checks whether the program declares a Copy impl for any specific of
+// this class. Only a class with such an impl needs the full lookup. Core's
+// impls for trivially destructible shapes copy their bytes, so they do not
+// count as user-provided copies under the union field rule.
 //
-// This is the EXPORT predicate's scan, deliberately broader than the destroy
-// lookup's own yield (`GetDestroyFormatForOneType`, which asks impl lookup for
-// the one `Destroy` impl a class uses): a class covered by any user `Destroy`
-// impl, blanket or class-keyed, declares destruction work and stays out of the
-// trivially-destructible set, so the exported record's triviality is identical
-// across the defining and importing TUs. A class-keyed user impl is selected by
-// destroy lookup and its `Op` runs at scope exit; the synthesized
-// `SubobjectDestroy.Op` of a choice or union holding such a class is still a
-// placeholder (the `is_choice` and `CustomLayoutType` clauses in
-// `MakeSubobjectDestroyOpBody`), which runs no member destructors.
-//
-// With `outside_core_only`, impls declared in package `Core` do not count, as
-// for `HasClassKeyedImpl`.
-static auto HasUserDestroyImpl(Context& context, SemIR::ClassType class_type,
-                               const SemIR::Class& class_info,
-                               bool outside_core_only) -> bool {
-  // The local store: impls declared in this file, plus any already
-  // materialized here from imports (whose classes are deduplicated into this
-  // file's class store, so `class_id` identity holds for them too).
-  bool in_core = context.sem_ir().package_id() == PackageNameId::Core;
-  for (auto [_, impl] : context.impls().enumerate()) {
-    if ((outside_core_only && in_core) ||
-        !IsCoreDestroyImplInFile(context.sem_ir(),
-                                 impl.interface.interface_id)) {
-      continue;
-    }
-    if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
-      // Materialized from an import; classified by its defining file below
-      // (the prelude's blanket `no_op` impl is skipped there).
-      continue;
-    }
-    auto impl_self_const_id = context.constant_values().Get(impl.self_id);
-    if (!impl_self_const_id.has_value()) {
-      continue;
-    }
-    if (auto impl_self_class_type = context.insts().TryGetAs<SemIR::ClassType>(
-            context.constant_values().GetInstId(impl_self_const_id))) {
-      // Class-keyed: concrete, or a symbolic specific of the class.
-      if (impl_self_class_type->class_id == class_type.class_id) {
-        return true;
-      }
-      continue;
-    }
-    if (impl_self_const_id.is_symbolic()) {
-      // A blanket impl covers every class, except the prelude's own `impl
-      // forall [T: SubobjectDestroy] T as DestroyImpl`, whose `Op` is a
-      // `no_op`.
-      if (in_core) {
-        continue;
-      }
-      return true;
-    }
-  }
-
-  // The imported stores, matched in place. The queried class's canonical
-  // identity is its defining file and declaration.
-  std::pair<const SemIR::File*, SemIR::InstId> class_canonical = {
-      nullptr, SemIR::InstId::None};
-  if (class_info.first_owning_decl_id.has_value()) {
-    class_canonical = SemIR::GetCanonicalFileAndInstId(
-        &context.sem_ir(), class_info.first_owning_decl_id);
-  }
-  for (const auto& import_ir : context.import_irs().values()) {
-    // Skips the `Local` slot, whose impls are the local store above, and the
-    // slots without a file, such as `Cpp`; C++ code cannot declare a
-    // `Core.Destroy` impl.
-    if (import_ir.sem_ir == nullptr || import_ir.sem_ir == &context.sem_ir()) {
-      continue;
-    }
-    const auto& import_sem_ir = *import_ir.sem_ir;
-    for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
-      if (!IsCoreDestroyImplInFile(import_sem_ir,
-                                   impl.interface.interface_id)) {
-        continue;
-      }
-      bool impl_in_core = IsDeclaredInCore(import_sem_ir, impl);
-      if (outside_core_only && impl_in_core) {
-        continue;
-      }
-      auto impl_self_const_id =
-          import_sem_ir.constant_values().Get(impl.self_id);
-      if (!impl_self_const_id.has_value()) {
-        continue;
-      }
-      auto self_inst_id =
-          import_sem_ir.constant_values().GetInstId(impl_self_const_id);
-      auto self_class_type =
-          import_sem_ir.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
-      if (!self_class_type) {
-        if (impl_self_const_id.is_symbolic()) {
-          // A blanket impl covers every class, except the prelude's `no_op`
-          // default.
-          if (impl_in_core) {
-            continue;
-          }
-          return true;
-        }
-        // A concrete non-class self (a tuple, a pointer, ...) is not a class.
-        continue;
-      }
-      if (class_canonical.first == nullptr) {
-        // A class without an owning declaration cannot be named by an
-        // imported impl; only the blanket case above can cover it.
-        continue;
-      }
-      // A class-typed impl self — concrete or a symbolic specific — covers
-      // the class iff its defining declaration canonicalizes to the queried
-      // class's.
-      const auto& impl_class =
-          import_sem_ir.classes().Get(self_class_type->class_id);
-      if (!impl_class.first_owning_decl_id.has_value()) {
-        continue;
-      }
-      if (SemIR::GetCanonicalFileAndInstId(&import_sem_ir,
-                                           impl_class.first_owning_decl_id) ==
-          class_canonical) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-// Returns true if a declared `impl` of the given core interface covers the
-// given class: an impl whose self is a `ClassType` of the same class —
-// concrete, or a symbolic specific of it (`impl forall [T] MyBox(T) as Copy`
-// covers a `MyBox(i32)` field; `impl as Destroy` inside `class Buf(T)` covers
-// `Buf(i32)`). Class-keyed, deliberately NOT `HasUserDestroyImpl`'s
-// symbolic-self shortcut: the prelude declares several blanket `Core.Copy`
-// impls (`T*`, `const T`, `Int(N)`, `Optional(T)`, ...), so "any
-// symbolic-self impl in scope" would disqualify every class.
-//
-// With `outside_core_only`, impls declared in package `Core` do not count —
-// the package of the DECLARING file is the trust boundary of the union field
-// rule (docs/design/unions.md, "Trivially destructible and trivially copyable
-// types", 0.1 note): the prelude's `Copy` impls over trivially destructible
-// shapes are bitwise by construction, so only impls declared by the program
-// count as user-provided, bodied or builtin alike. Otherwise the prelude's
-// impls count too, such as the one through which `Core.Buf(T)` frees its
-// block. Walks the same two impl
-// populations as `HasUserDestroyImpl`: the local store, where an impl that
-// import materialized here (its first declaration has an import source; its
-// `parent_scope_id` is `None`, so a scope-based test would misclassify it)
-// is skipped because its defining file classifies it in the imported leg; and
-// every imported IR's store, matched in place by canonical defining
-// declaration — read-only, materializing nothing (`ImportId` would add
-// `import_ref`s to every file that destroys a class).
-static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
-                              SemIR::CoreInterface core_interface,
-                              bool outside_core_only) -> bool {
+// Check imported impls in their declaring files without materializing them
+// in the local store.
+static auto HasUserCopyImplForClass(Context& context,
+                                    SemIR::ClassType class_type) -> bool {
   const auto& class_info = context.classes().Get(class_type.class_id);
 
   // The local store: impls declared in this file.
-  if (!outside_core_only ||
-      context.sem_ir().package_id() != PackageNameId::Core) {
+  if (context.sem_ir().package_id() != PackageNameId::Core) {
     for (auto [_, impl] : context.impls().enumerate()) {
       if (!impl.interface.interface_id.has_value() ||
           GetCoreInterface(context, impl.interface.interface_id) !=
-              core_interface) {
+              SemIR::CoreInterface::Copy) {
         continue;
       }
       if (context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
@@ -929,10 +811,10 @@ static auto HasClassKeyedImpl(Context& context, SemIR::ClassType class_type,
     const auto& import_sem_ir = *import_ir.sem_ir;
     for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
       if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
-                                 core_interface)) {
+                                 SemIR::CoreInterface::Copy)) {
         continue;
       }
-      if (outside_core_only && IsDeclaredInCore(import_sem_ir, impl)) {
+      if (IsDeclaredInCore(import_sem_ir, impl)) {
         // The prelude's impls are inside the trust boundary.
         continue;
       }
@@ -1023,43 +905,12 @@ static auto GetAdaptedTypeOrObjectRepr(Context& context,
                                         class_type.specific_id);
 }
 
-auto HasNonTrivialUserCopyImpl(Context& context, SemIR::TypeId type_id)
-    -> bool {
-  // Iterative worklist, mirroring `IsTriviallyDestructible`'s walk through
-  // arrays, adapters, object representations and aggregates; a class found
-  // anywhere in the shape is checked for a user `Core.Copy` impl.
-  llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
-  while (!worklist.empty()) {
-    auto current_id = worklist.pop_back_val();
-    if (AddPartsOfAggregate(context, current_id, worklist)) {
-      continue;
-    }
-    auto class_type = context.types().TryGetAs<SemIR::ClassType>(current_id);
-    if (!class_type) {
-      // Scalars, pointers and everything else contain no class.
-      continue;
-    }
-    if (HasClassKeyedImpl(context, *class_type, SemIR::CoreInterface::Copy,
-                          /*outside_core_only=*/true)) {
-      return true;
-    }
-    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
-    if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
-      // Not a shape this walk knows; the destructible half rejects it.
-      continue;
-    }
-    worklist.push_back(object_repr_id);
-  }
-  return false;
-}
-
 // Returns whether an object of the class is copied by an `impl` of `Core.Copy`
 // that is declared outside of package `Core`.
 static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::ClassType class_type) -> bool {
   // Most classes have no such impl, and need no lookup.
-  if (!HasClassKeyedImpl(context, class_type, SemIR::CoreInterface::Copy,
-                         /*outside_core_only=*/true)) {
+  if (!HasUserCopyImplForClass(context, class_type)) {
     return false;
   }
 
@@ -1090,13 +941,137 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
+auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> bool {
+  // Iterative worklist, mirroring `IsTriviallyDestructible`'s walk through
+  // arrays, adapters, object representations and aggregates; a class found
+  // anywhere in the shape is checked for a user `Core.Copy` impl.
+  llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
+  while (!worklist.empty()) {
+    auto current_id = worklist.pop_back_val();
+    if (AddPartsOfAggregate(context, current_id, worklist)) {
+      continue;
+    }
+    auto class_type = context.types().TryGetAs<SemIR::ClassType>(current_id);
+    if (!class_type) {
+      // Scalars, pointers and everything else contain no class.
+      continue;
+    }
+    if (IsCopiedByUserImpl(context, loc_id, *class_type)) {
+      return true;
+    }
+    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
+    if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
+      // Not a shape this walk knows; the destructible half rejects it.
+      continue;
+    }
+    worklist.push_back(object_repr_id);
+  }
+  return false;
+}
+
+// What impl lookup finds for `Base as Core.DestroyImpl`.
+enum class BaseDestroyImpl : uint8_t {
+  // An impl declared outside `Core`: the base class's own.
+  Own,
+  // The prelude's blanket `no_op` impl.
+  Core,
+  // No impl. An abstract class doesn't satisfy the prelude's blanket impl,
+  // which requires `Core.SubobjectDestroy`.
+  None,
+};
+
+static auto LookupBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::InterfaceId destroy_impl_id,
+                                  SemIR::TypeId base_type_id)
+    -> BaseDestroyImpl {
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(base_type_id),
+      GetInterfaceType(context, destroy_impl_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return BaseDestroyImpl::None;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(
+          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
+  if (!witness) {
+    return BaseDestroyImpl::Core;
+  }
+  auto impl_id = context.insts()
+                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
+                     .impl_id;
+  return IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id))
+             ? BaseDestroyImpl::Core
+             : BaseDestroyImpl::Own;
+}
+
+// Returns whether the base class `base_type_id` has a `Core.DestroyImpl` of its
+// own for this specific: an impl that impl lookup finds for it and that isn't
+// the prelude's. When a concrete query finds no impl at all, as for an abstract
+// class without one, the query is also poisoned as one that found no impl, so
+// that an `impl` declared later in the file that would be found is diagnosed
+// at the end of the file (docs/design/generics/details.md, "Declaring
+// implementations": an `impl` that matches a query must be declared before the
+// query). A query that finds the prelude's impl was poisoned by the lookup that
+// found it, or by the lookup of the base's destroy format.
+static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId base_type_id) -> bool {
+  auto destroy_impl_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::DestroyImpl);
+  if (!destroy_impl_id.has_value()) {
+    return false;
+  }
+  auto found =
+      LookupBaseDestroyImpl(context, loc_id, destroy_impl_id, base_type_id);
+  if (found == BaseDestroyImpl::None &&
+      context.types().GetConstantId(base_type_id).is_concrete()) {
+    SemIR::LookupImplWitness query = {
+        .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+        .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
+        .query_specific_interface_id = context.specific_interfaces().Add(
+            {.interface_id = destroy_impl_id,
+             .specific_id = SemIR::SpecificId::None})};
+    auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+    if (llvm::none_of(poisoned, [&](const auto& poison) {
+          return !poison.witness_id.has_value() &&
+                 poison.query.query_self_inst_id == query.query_self_inst_id &&
+                 poison.query.query_specific_interface_id ==
+                     query.query_specific_interface_id;
+        })) {
+      poisoned.push_back({.loc_id = loc_id,
+                          .query = query,
+                          .witness_id = SemIR::ConstantId::None});
+    }
+  }
+  return found == BaseDestroyImpl::Own;
+}
+
 auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
   return !class_info.base_id.has_value() &&
          !class_info.vtable_decl_id.has_value() && !class_info.is_dynamic &&
          class_info.inheritance_kind != SemIR::Class::InheritanceKind::Abstract;
 }
 
-auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
+// Returns true if no `impl` makes the destruction of the given concrete type do
+// anything. Impl lookup gives the same answer in every file, and makes an
+// `impl` that follows and changes the answer an error.
+static auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
+                                     SemIR::TypeId type_id) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::TrivialDestroyImpl)
+           .has_value()) {
+    // Without the interfaces of the prelude, there is no such `impl`.
+    return true;
+  }
+  context.inst_block_stack().Push();
+  auto is_trivial = HasTrivialDestruction(context, loc_id, type_id);
+  context.inst_block_stack().PopAndDiscard();
+  return is_trivial.value_or(false);
+}
+
+auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id) -> bool {
   // Iterative worklist (upstream lint forbids recursive call chains,
   // misc-no-recursion). Every type popped must itself be trivially
   // destructible; aggregate arms push their element types. Value types are
@@ -1138,23 +1113,9 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         if (!HasTrivialClassShapeForExport(class_info)) {
           return false;
         }
-        auto object_repr_id =
-            class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
-        // The `Core.DestroyImpl` impls of `Core.Array` in the prelude only
-        // destroy the elements, so without an impl that the program declares,
-        // an array is as trivially destructible as its elements are.
-        bool is_array = object_repr_id.has_value() &&
-                        context.types().Is<SemIR::ArrayType>(object_repr_id);
-        if (HasUserDestroyImpl(context, class_type, class_info,
-                               /*outside_core_only=*/is_array)) {
-          return false;
-        }
         // Walk into the adapted type or the object representation — the
         // same dispatch `GetClassDestroyFormat` uses for its member walk.
-        if (!object_repr_id.has_value()) {
-          object_repr_id = class_info.GetObjectRepr(context.sem_ir(),
-                                                    class_type.specific_id);
-        }
+        auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, class_type);
         if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
           return false;
         }
@@ -1180,11 +1141,151 @@ auto IsTriviallyDestructible(Context& context, SemIR::TypeId type_id) -> bool {
         return false;
     }
   }
-  return true;
+  return HasNoDestroyImplWithWork(context, loc_id, type_id);
+}
+
+// Returns whether an `impl` of `Core.DestroyImpl` does something when an object
+// of the class is destroyed, apart from destroying its parts.
+static auto IsDestroyedByImpl(Context& context, SemIR::LocId loc_id,
+                              SemIR::ClassType class_type) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::DestroyImpl)
+           .has_value()) {
+    return false;
+  }
+  auto type_id =
+      GetClassType(context, class_type.class_id, class_type.specific_id);
+  if (context.classes().Get(class_type.class_id).inheritance_kind ==
+      SemIR::Class::InheritanceKind::Abstract) {
+    // An abstract base has no destroy format as a complete object. Its
+    // subobjects are already in the walk, so only its own impl matters.
+    return BaseHasOwnDestroyImpl(context, loc_id, type_id);
+  }
+  auto witness_context =
+      DestroyFormatWitnessContext::PrepareForLookup(context, loc_id);
+  if (!witness_context) {
+    return true;
+  }
+  auto type_inst_id = context.types().GetTypeInstId(type_id);
+  auto format = witness_context->GetDestroyFormatForOneType(context, loc_id,
+                                                            type_inst_id);
+  if (format == DestroyFormat::Trivial) {
+    return false;
+  }
+  // This is not trivial if there is a C++ class in the object either.
+  return format != DestroyFormat::NonTrivial ||
+         witness_context->IsDestroyOpNoOp(context, loc_id, type_inst_id) !=
+             true;
+}
+
+// Returns whether `self_const_id` in `sem_ir` is a struct type, when
+// `want_struct`, or a tuple type otherwise.
+static auto IsAggregateSelf(const SemIR::File& sem_ir,
+                            SemIR::ConstantId self_const_id, bool want_struct)
+    -> bool {
+  if (!self_const_id.has_value()) {
+    return false;
+  }
+  auto self_inst_id = sem_ir.constant_values().GetInstId(self_const_id);
+  return want_struct ? sem_ir.insts().Is<SemIR::StructType>(self_inst_id)
+                     : sem_ir.insts().Is<SemIR::TupleType>(self_inst_id);
+}
+
+// Checks whether the program declares a `Core.Copy` impl for any struct type,
+// when `want_struct`, or any tuple type otherwise. Only then does a copy of
+// such a type need the full lookup. Mirrors `HasUserCopyImplForClass`.
+static auto HasUserCopyImplForAggregates(Context& context, bool want_struct)
+    -> bool {
+  if (context.sem_ir().package_id() != PackageNameId::Core) {
+    for (auto [_, impl] : context.impls().enumerate()) {
+      if (!impl.interface.interface_id.has_value() ||
+          GetCoreInterface(context, impl.interface.interface_id) !=
+              SemIR::CoreInterface::Copy ||
+          context.insts().GetImportSource(impl.first_decl_id()).has_value()) {
+        continue;
+      }
+      if (IsAggregateSelf(context.sem_ir(),
+                          context.constant_values().Get(impl.self_id),
+                          want_struct)) {
+        return true;
+      }
+    }
+  }
+  for (const auto& import_ir : context.import_irs().values()) {
+    if (import_ir.sem_ir == nullptr || import_ir.sem_ir == &context.sem_ir()) {
+      continue;
+    }
+    const auto& import_sem_ir = *import_ir.sem_ir;
+    for (auto [_, impl] : import_sem_ir.impls().enumerate()) {
+      if (!IsCoreInterfaceInFile(import_sem_ir, impl.interface.interface_id,
+                                 SemIR::CoreInterface::Copy) ||
+          IsDeclaredInCore(import_sem_ir, impl)) {
+        continue;
+      }
+      if (IsAggregateSelf(import_sem_ir,
+                          import_sem_ir.constant_values().Get(impl.self_id),
+                          want_struct)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> bool {
+  if (!context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(type_id)) {
+    return false;
+  }
+  // For a symbolic type, the `impl` is chosen for each specific, and may be
+  // a user's `impl` that isn't declared yet, so copy by `Core.Copy`
+  // whenever the type implements it. In a specific without such an `impl`,
+  // that is the language's own copy, field by field.
+  auto type_const_id = context.types().GetConstantId(type_id);
+  // TODO: A template-dependent type is copied field by field in the
+  // template's body, and that copy is not converted again for each
+  // instantiation, so a user's `impl` for the specific's type isn't used.
+  if (context.constant_values().GetDependence(type_const_id) ==
+      SemIR::ConstantDependence::Template) {
+    return false;
+  }
+  bool is_concrete = type_const_id.is_concrete();
+  // For a concrete type, most programs declare no such `impl`, and need no
+  // lookup.
+  if (is_concrete &&
+      !HasUserCopyImplForAggregates(
+          context, context.types().Is<SemIR::StructType>(type_id))) {
+    return false;
+  }
+  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!copy_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+    return false;
+  }
+  if (!is_concrete) {
+    return true;
+  }
+  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
+      context.constant_values().GetConstantInstId(
+          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
+  if (!witness) {
+    return false;
+  }
+  auto impl_id = context.insts()
+                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
+                     .impl_id;
+  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId type_id) -> bool {
+  llvm::SmallVector<SemIR::ClassType> classes;
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
@@ -1217,35 +1318,110 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
     if (!object_repr_id.has_value() || !object_repr_id.is_concrete()) {
       return false;
     }
-    // As in `IsTriviallyDestructible`, the impls of `Core.Array` only destroy
-    // the elements. Most classes have no other impl, and need no lookup. If
-    // there is one, it can be for another specific of the class.
-    bool is_array = context.types().Is<SemIR::ArrayType>(object_repr_id);
-    if (HasUserDestroyImpl(context, *class_type, class_info,
-                           /*outside_core_only=*/is_array) &&
-        HasTrivialDestruction(context, loc_id, current_id) != true) {
-      return false;
-    }
-    if (IsCopiedByUserImpl(context, loc_id, *class_type)) {
-      return false;
-    }
+    classes.push_back(*class_type);
     // The payload of a choice is copied as bytes and not destroyed, whatever
     // its type is.
     if (!class_info.is_choice) {
       worklist.push_back(object_repr_id);
     }
   }
-  return true;
+
+  // Ask about impls only if all parts are trivially copyable: this looks up the
+  // destructors of C++ classes.
+  return llvm::none_of(classes, [&](SemIR::ClassType class_type) {
+    // The impls of `Core.Array` in the prelude only destroy the elements.
+    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, class_type);
+    return (!context.types().Is<SemIR::ArrayType>(object_repr_id) &&
+            IsDestroyedByImpl(context, loc_id, class_type)) ||
+           IsCopiedByUserImpl(context, loc_id, class_type);
+  });
 }
 
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
+// Destroys `base_id`, a base subobject, as `partial Base`
+// (docs/design/values.md, "Core.SubobjectDestroy"): runs the base class's own
+// `Core.DestroyImpl`, if it has one, then `SelfDestruct` on the subobject as
+// `partial Base`. The prelude can't yet pass `DestroyImpl` from `partial T` to
+// `T`, which docs/design/values.md, "Core.Destroy", describes, so the base's
+// own impl is called here. `partial Base` implements `Core.SubobjectDestroy`
+// even where an abstract `Base` does not.
+//
+// `base_id` has the type `Base`, or `partial Base` when the object being
+// destroyed is itself `partial`, so it is viewed as each of `Base` and
+// `partial Base` in turn.
+static auto DestroyBaseAsPartial(Context& context, SemIR::LocId loc_id,
+                                 SemIR::InstId base_id,
+                                 SemIR::TypeId base_type_id) -> void {
+  auto view_as = [&](SemIR::TypeId type_id) {
+    if (context.insts().Get(base_id).type_id() == type_id) {
+      return base_id;
+    }
+    return AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = type_id, .source_id = base_id});
+  };
+  if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
+    DiscardExpr(context, BuildUnaryOperator(
+                             context, loc_id,
+                             {.interface_name = CoreIdentifier::DestroyImpl},
+                             view_as(base_type_id)));
+  }
+  auto partial_id = view_as(
+      GetQualifiedType(context, base_type_id, SemIR::TypeQualifiers::Partial));
+  auto self_destruct_call = BuildSelfDestructCall(context, partial_id);
+  if (self_destruct_call.has_value()) {
+    DiscardExpr(context, self_destruct_call);
+  }
+}
+
+// Returns the Carbon class type of the base subobject `base_id` if it is to be
+// destroyed by `DestroyBaseAsPartial`: when its class is abstract
+// (`abstract_base_type_id`), or when it has the type `partial Base`. A C++ base
+// is destroyed by C++. Otherwise returns `None`, and the base is destroyed by
+// `SelfDestruct[Base]`, which runs the same impls.
+static auto TryGetBaseDestroyedAsPartial(Context& context,
+                                         SemIR::InstId base_id,
+                                         SemIR::TypeId abstract_base_type_id)
+    -> SemIR::TypeId {
+  if (abstract_base_type_id.has_value()) {
+    return abstract_base_type_id;
+  }
+  auto partial_type = context.types().TryGetAs<SemIR::PartialType>(
+      context.insts().Get(base_id).type_id());
+  if (!partial_type) {
+    return SemIR::TypeId::None;
+  }
+  auto base_type_id =
+      context.types().GetTypeIdForTypeInstId(partial_type->inner_id);
+  auto base_class_type =
+      context.types().TryGetAs<SemIR::ClassType>(base_type_id);
+  if (!base_class_type ||
+      context.name_scopes()
+          .Get(context.classes().Get(base_class_type->class_id).scope_id)
+          .is_cpp_scope()) {
+    return SemIR::TypeId::None;
+  }
+  return base_type_id;
+}
+
+// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. The
+// `.base` field is destroyed by `DestroyBaseAsPartial` where
+// `TryGetBaseDestroyedAsPartial` says so. `abstract_base_type_id` is the type
+// of an abstract base.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
-    llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
+    llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
+    SemIR::TypeId abstract_base_type_id = SemIR::TypeId::None) -> void {
   for (auto i = static_cast<std::int64_t>(struct_fields.size()) - 1; i >= 0;
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
+    if (struct_fields[i].name_id == SemIR::NameId::Base) {
+      if (auto base_type_id = TryGetBaseDestroyedAsPartial(
+              context, member_id, abstract_base_type_id);
+          base_type_id.has_value()) {
+        DestroyBaseAsPartial(context, loc_id, member_id, base_type_id);
+        continue;
+      }
+    }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {
       DiscardExpr(context, self_destruct_call);
@@ -1308,7 +1484,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                   return struct_field.name_id == SemIR::NameId::Vptr ||
                          struct_field.name_id ==
                              SemIR::NameId::ChoiceDiscriminant;
-                }));
+                }),
+            GetAbstractBaseType(context, class_info, class_type.specific_id));
         return;
       }
       case CARBON_KIND(SemIR::ConstType const_type): {
@@ -1653,6 +1830,128 @@ auto BuildPrimitiveCopyWitness(
                             query_specific_interface, {op_id});
 }
 
+// For an adapter A of D, implement Op(self: A) -> A by calling D's Op once.
+// Keep its result an initializer so returning it doesn't ask A to copy again.
+static auto MakeExtendingCopyOpBody(Context& context, SemIR::LocId loc_id,
+                                    const SemIR::Function& function,
+                                    SemIR::TypeId self_type_id,
+                                    SemIR::SpecificInterface copy,
+                                    SemIR::TypeId adapted_type_id,
+                                    SemIR::InstId adapted_witness_id) -> bool {
+  auto repr = SemIR::InitRepr::ForType(context.sem_ir(), self_type_id);
+  if (!repr.is_valid()) {
+    // Checking the function signature diagnosed the invalid return type.
+    BuildReturnWithExpr(context, loc_id, SemIR::ErrorInst::InstId);
+    return false;
+  }
+
+  // The adapted view of the return slot must dominate the call whose
+  // temporary storage it replaces.
+  auto params = context.inst_blocks().Get(function.call_params_id);
+  auto out_id = SemIR::InstId::None;
+  auto adapted_out_id = SemIR::InstId::None;
+  if (repr.MightBeInPlace()) {
+    CARBON_CHECK(function.call_param_ranges.return_size() == 1);
+    out_id = params[function.call_param_ranges.return_begin().index];
+    adapted_out_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = adapted_type_id, .source_id = out_id});
+  }
+
+  auto self_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id,
+      {.type_id = adapted_type_id, .source_id = params.front()});
+  auto op_id = BindSelectedWitnessMethod(context, loc_id, self_id, copy,
+                                         adapted_witness_id, function.name_id);
+  auto init_id = op_id == SemIR::ErrorInst::InstId
+                     ? SemIR::ErrorInst::InstId
+                     : PerformCall(context, loc_id, op_id, {},
+                                   /*is_desugared=*/true);
+  if (init_id != SemIR::ErrorInst::InstId) {
+    // Inlining a thunk can leave its result unconverted to D.
+    PendingBlock target_block(&context);
+    init_id = Convert(context, loc_id, init_id,
+                      {.kind = ConversionTarget::Kind::Initializing,
+                       .type_id = adapted_type_id,
+                       .storage_id = adapted_out_id,
+                       .storage_access_block = &target_block});
+  }
+  if (init_id == SemIR::ErrorInst::InstId) {
+    BuildReturnWithExpr(context, loc_id, init_id);
+    return false;
+  }
+
+  auto result_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id, {.type_id = self_type_id, .source_id = init_id});
+  if (out_id.has_value()) {
+    // The call already initializes the slot through its D view.
+    AddReturnInstWithCleanups(context, loc_id,
+                              {.expr_id = result_id, .dest_id = out_id});
+  } else {
+    BuildReturnWithExpr(context, loc_id, result_id);
+  }
+  return true;
+}
+
+auto BuildExtendingCopyWitness(Context& context, SemIR::LocId loc_id,
+                               SemIR::ConstantId query_self_const_id,
+                               SemIR::SpecificInterface copy,
+                               SemIR::TypeId adapted_type_id,
+                               SemIR::InstId adapted_witness_id)
+    -> SemIR::InstId {
+  if (adapted_witness_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+  auto key = MakeGeneratedFunctionKey(context, copy, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, key);
+  if (!decl_id.has_value()) {
+    const auto& interface = context.interfaces().Get(copy.interface_id);
+    std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+        context, loc_id,
+        {.parent_scope_id = interface.scope_with_self_id,
+         .name_id = name_id,
+         .self_type_id = self_type_id,
+         .self_kind = ParamPatternKind::Value,
+         .return_type_id = self_type_id});
+
+    context.inst_block_stack().Push();
+    StartFunctionDefinition(context, decl_id, function_id);
+    bool ok = MakeExtendingCopyOpBody(
+        context, loc_id, context.functions().Get(function_id), self_type_id,
+        copy, adapted_type_id, adapted_witness_id);
+    FinishFunctionDefinition(context, function_id);
+    context.inst_block_stack().Pop();
+    if (!ok) {
+      return SemIR::ErrorInst::InstId;
+    }
+
+    auto generated_id = context.generated_functions().Add(
+        {.canonical_key = key,
+         .function_id = function_id,
+         .decl_id = decl_id,
+         .builtin_function_kind = SemIR::BuiltinFunctionKind::None});
+    context.functions().Get(function_id).SetGenerated(generated_id);
+  }
+  return BuildCustomWitness(context, loc_id, query_self_const_id, copy,
+                            {decl_id});
+}
+
+// Returns the class of the query self, or null if the self is not a class
+// type.
+static auto TryGetQuerySelfClass(Context& context,
+                                 SemIR::ConstantId query_self_const_id)
+    -> const SemIR::Class* {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
+  if (!class_type) {
+    return nullptr;
+  }
+  return &context.classes().Get(class_type->class_id);
+}
+
 // Returns the custom witness to use for copying a choice type or a native
 // `union`, or nullopt for every other self so that classes, tuples, and
 // primitives keep their existing behavior. See `LookupCustomWitness`. Mirrors
@@ -1665,9 +1964,10 @@ auto BuildPrimitiveCopyWitness(
 // argument as for choices. Only NATIVE unions take this witness: an imported
 // C++ union keeps Clang's determination and copies through the C++ copy
 // constructor (cpp/impl_lookup.cpp `BuildCopyWitness`), where a non-trivial
-// member deletes it. As for choices, this witness shadows a user `impl as
+// member deletes it. Unlike for choices, this witness shadows a user `impl as
 // Core.Copy` written inside a union body (the custom-witness dispatch
-// precedes candidate-impl iteration).
+// precedes candidate-impl iteration for a union self), because a union is
+// always copied as bytes.
 //
 // Every definable choice's payload passes the payload check
 // (`IsInSliceChoicePayloadType`, type.cpp): looked at through any adapters, it
@@ -1682,11 +1982,13 @@ auto BuildPrimitiveCopyWitness(
 // `is_choice` predicate: upstream is undecided on class copyability
 // (check/testdata/var/fail_not_copyable.carbon).
 //
-// Because the custom-witness dispatch precedes candidate-impl iteration at both
-// call sites (impl_lookup.cpp: "Only consider candidates when a custom witness
-// didn't apply"), this witness SHADOWS a user out-of-line
-// `impl <choice> as Core.Copy` — the same posture `Destroy` already has for
-// choices; pinned by check/testdata/choice/alternative_copy.carbon.
+// For a choice self this witness is the least specific candidate
+// (`IsFallbackCustomWitness`): impl lookup tries the candidate `impl`s first,
+// so a user out-of-line `impl <choice> as Core.Copy` is used in its place, and
+// an `impl` declared after a use that took this witness is diagnosed; pinned by
+// check/testdata/choice/alternative_copy.carbon. For a native union this
+// witness still precedes the candidates, since a union is always copied as
+// bytes.
 //
 // The triviality argument — concrete and symbolic alike — is valid exactly
 // while the payload check holds. When the check admits more payload types, or a
@@ -1697,13 +1999,12 @@ static auto LookupChoiceCopyWitness(
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface, bool build_witness)
     -> std::optional<SemIR::InstId> {
-  auto self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  auto class_type = context.insts().TryGetAs<SemIR::ClassType>(self_inst_id);
-  if (!class_type) {
+  const auto* class_info_ptr =
+      TryGetQuerySelfClass(context, query_self_const_id);
+  if (!class_info_ptr) {
     return std::nullopt;
   }
-  const auto& class_info = context.classes().Get(class_type->class_id);
+  const auto& class_info = *class_info_ptr;
   bool is_native_union =
       class_info.is_union && class_info.scope_id.has_value() &&
       !context.name_scopes().Get(class_info.scope_id).is_cpp_scope();
@@ -1725,6 +2026,363 @@ static auto LookupChoiceCopyWitness(
   // is passed any more.
   return BuildPrimitiveCopyWitness(context, loc_id, query_self_const_id,
                                    query_specific_interface);
+}
+
+// Makes the `Copy.Op` function for a struct type, whose body is
+// `return {.a = self.a.(Core.Copy.Op)(), ...};`: each field is copied by its
+// own type's `Core.Copy` impl, in field order, and initializes its field of
+// the return in place. A field of struct or tuple type is copied by that
+// type's own `Core.Copy`, so a user's `impl` for it is used.
+static auto MakeStructCopyOpFunction(Context& context, SemIR::LocId loc_id,
+                                     SemIR::TypeId self_type_id,
+                                     SemIR::InterfaceId interface_id)
+    -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+  const auto& interface = context.interfaces().Get(interface_id);
+  auto specific_interface = MakeCoreSpecificInterface(
+      context, loc_id, interface_id, interface.generic_id, {});
+  auto canonical_key = MakeGeneratedFunctionKey(context, specific_interface,
+                                                self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (decl_id.has_value()) {
+    return decl_id;
+  }
+
+  std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = interface.scope_with_self_id,
+       .name_id = name_id,
+       .self_type_id = self_type_id,
+       .self_kind = ParamPatternKind::Value,
+       .return_form = ReturnExprAsForm(
+           context, loc_id, context.types().GetTypeInstId(self_type_id))});
+  auto& function = context.functions().Get(function_id);
+  // Register the function before building its body, so that a lookup of the
+  // same witness while the body is built finds this declaration.
+  function.SetGenerated(context.generated_functions().Add(
+      {.canonical_key = canonical_key,
+       .function_id = function_id,
+       .decl_id = decl_id,
+       .builtin_function_kind = SemIR::BuiltinFunctionKind::None}));
+
+  CARBON_CHECK(function.call_param_ranges.implicit_size() +
+                       function.call_param_ranges.explicit_size() ==
+                   1,
+               "`Core.Copy.Op` should only have `self` as its parameter");
+  auto self_param_id =
+      context.inst_blocks().Get(function.call_params_id).front();
+  context.inst_block_stack().Push();
+  StartFunctionDefinition(context, decl_id, function_id);
+  auto fields_id =
+      context.types().GetAs<SemIR::StructType>(self_type_id).fields_id;
+  llvm::SmallVector<SemIR::InstId> copy_ids;
+  for (auto [i, field] :
+       llvm::enumerate(context.struct_type_fields().Get(fields_id))) {
+    auto field_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id = context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+         .struct_id = self_param_id,
+         .index = SemIR::ElementIndex(i)});
+    copy_ids.push_back(BuildUnaryOperator(
+        context, loc_id, {.interface_name = CoreIdentifier::Copy}, field_id));
+  }
+  // A struct literal has a parse node of its own; this one is generated.
+  auto copy_id = AddInst(
+      context,
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
+          SemIR::StructLiteral{
+              .type_id = self_type_id,
+              .elements_id = context.inst_blocks().Add(copy_ids)}));
+  BuildReturnWithExpr(context, loc_id, copy_id);
+  FinishFunctionDefinition(context, function_id);
+  context.inst_block_stack().Pop();
+  return decl_id;
+}
+
+// Returns the custom witness that a struct type implements `Core.Copy`, or
+// nullopt for every other self. A struct type is copied field-wise, so it
+// implements `Core.Copy` when the type of each of its fields does
+// (docs/design/classes.md, "Operations performed field-wise"). See
+// `LookupCustomWitness`. As for choices, this witness is the least specific
+// candidate (`IsFallbackCustomWitness`): a user's `impl {.c: C} as Core.Copy`
+// is used in its place, and one declared after a use that took this witness
+// is diagnosed.
+static auto LookupStructCopyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto struct_type = context.insts().TryGetAs<SemIR::StructType>(self_inst_id);
+  if (!struct_type) {
+    return std::nullopt;
+  }
+
+  auto copy_facet_const_id =
+      GetInterfaceType(context, query_specific_interface.interface_id,
+                       query_specific_interface.specific_id)
+          .AsConstantId();
+  for (auto field : context.struct_type_fields().Get(struct_type->fields_id)) {
+    auto field_type_const_id =
+        context.constant_values().Get(field.type_inst_id);
+    auto witnesses_id =
+        LookupImplWitness(context, loc_id, field_type_const_id,
+                          copy_facet_const_id, /*diagnose=*/false);
+    if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+      return std::nullopt;
+    }
+  }
+
+  if (!build_witness || query_self_const_id.is_symbolic()) {
+    // The struct can be copied, but the witness is built later, for each
+    // concrete struct type: the `LookupChoiceCopyWitness` posture.
+    return SemIR::InstId::None;
+  }
+
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto op_id = MakeStructCopyOpFunction(context, loc_id, self_type_id,
+                                        query_specific_interface.interface_id);
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {op_id});
+}
+
+// Returns the single type argument of `specific_interface`, or `None`.
+static auto GetSingleInterfaceTypeArg(
+    Context& context, SemIR::SpecificInterface specific_interface)
+    -> SemIR::TypeId {
+  if (!specific_interface.specific_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+  auto args = context.inst_blocks().Get(
+      context.specifics().Get(specific_interface.specific_id).args_id);
+  if (args.size() != 1) {
+    return SemIR::TypeId::None;
+  }
+  auto arg_const_id = context.constant_values().Get(args[0]);
+  if (!arg_const_id.has_value() ||
+      context.insts()
+              .Get(context.constant_values().GetInstId(arg_const_id))
+              .type_id() != SemIR::TypeType::TypeId) {
+    return SemIR::TypeId::None;
+  }
+  return context.types().GetTypeIdForTypeConstantId(arg_const_id);
+}
+
+// For each field of the struct type `self_fields_id`, returns the index of the
+// field of `other_fields_id` with the same name, or nullopt when the two
+// struct types do not have the same set of field names.
+static auto MatchStructFieldsByName(Context& context,
+                                    SemIR::StructTypeFieldsId self_fields_id,
+                                    SemIR::StructTypeFieldsId other_fields_id)
+    -> std::optional<llvm::SmallVector<int>> {
+  auto self_fields = context.struct_type_fields().Get(self_fields_id);
+  auto other_fields = context.struct_type_fields().Get(other_fields_id);
+  if (self_fields.size() != other_fields.size()) {
+    return std::nullopt;
+  }
+  llvm::SmallVector<int> other_index;
+  for (auto self_field : self_fields) {
+    const auto* it =
+        llvm::find_if(other_fields, [&](SemIR::StructTypeField other) {
+          return other.name_id == self_field.name_id;
+        });
+    if (it == other_fields.end()) {
+      return std::nullopt;
+    }
+    other_index.push_back(it - other_fields.begin());
+  }
+  return other_index;
+}
+
+// Makes `EqWith(Other).Equal` or `EqWith(Other).NotEqual` for the struct type
+// `self_type_id` compared with the struct type `other_type_id`. The body
+// compares the fields in the order of `self_type_id`, each with its own
+// type's operator, and returns as soon as one comparison decides the result,
+// like the prelude's tuple impl:
+//
+//   Equal:    if (not (self.a == other.a)) { return false; } ... return true;
+//   NotEqual: if (self.a != other.a) { return true; } ... return false;
+static auto MakeStructCompareFunction(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId self_type_id,
+    SemIR::TypeId other_type_id,
+    SemIR::SpecificInterface query_specific_interface, CoreIdentifier op_name,
+    llvm::ArrayRef<int> other_index) -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(op_name);
+  const auto& interface =
+      context.interfaces().Get(query_specific_interface.interface_id);
+  auto canonical_key = MakeGeneratedFunctionKey(
+      context, query_specific_interface, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (decl_id.has_value()) {
+    return decl_id;
+  }
+
+  auto bool_type_id = GetSingletonType(context, SemIR::BoolType::TypeInstId);
+  SemIR::TypeId param_type_ids[] = {other_type_id};
+  ParamPatternKind param_kinds[] = {ParamPatternKind::Value};
+  std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = interface.scope_with_self_id,
+       .name_id = name_id,
+       .self_type_id = self_type_id,
+       .self_kind = ParamPatternKind::Value,
+       .param_type_ids = param_type_ids,
+       .param_kinds = param_kinds,
+       .return_form = ReturnExprAsForm(
+           context, loc_id, context.types().GetTypeInstId(bool_type_id))});
+  auto& function = context.functions().Get(function_id);
+  function.SetGenerated(context.generated_functions().Add(
+      {.canonical_key = canonical_key,
+       .function_id = function_id,
+       .decl_id = decl_id,
+       .builtin_function_kind = SemIR::BuiltinFunctionKind::None}));
+
+  auto call_params = context.inst_blocks().Get(function.call_params_id);
+  CARBON_CHECK(call_params.size() == 3,
+               "`EqWith` functions take `self`, `other` and a return slot");
+  auto self_param_id = call_params[0];
+  auto other_param_id = call_params[1];
+
+  bool is_equal = op_name == CoreIdentifier::Equal;
+  auto self_fields_id =
+      context.types().GetAs<SemIR::StructType>(self_type_id).fields_id;
+  auto other_fields_id =
+      context.types().GetAs<SemIR::StructType>(other_type_id).fields_id;
+
+  context.inst_block_stack().Push();
+  StartFunctionDefinition(context, decl_id, function_id);
+  for (auto [i, self_field] :
+       llvm::enumerate(context.struct_type_fields().Get(self_fields_id))) {
+    auto other_field =
+        context.struct_type_fields().Get(other_fields_id)[other_index[i]];
+    auto lhs_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id =
+             context.types().GetTypeIdForTypeInstId(self_field.type_inst_id),
+         .struct_id = self_param_id,
+         .index = SemIR::ElementIndex(i)});
+    auto rhs_id = AddInst<SemIR::StructAccess>(
+        context, loc_id,
+        {.type_id =
+             context.types().GetTypeIdForTypeInstId(other_field.type_inst_id),
+         .struct_id = other_param_id,
+         .index = SemIR::ElementIndex(other_index[i])});
+    SemIR::InstId interface_args[] = {other_field.type_inst_id};
+    auto result_id =
+        BuildBinaryOperator(context, loc_id,
+                            {.interface_name = CoreIdentifier::EqWith,
+                             .interface_args_ref = interface_args,
+                             .op_name = op_name},
+                            lhs_id, rhs_id);
+    auto cond_id = ConvertToBoolValue(context, loc_id, result_id);
+
+    // Branch to a block that returns the decided result, or on to the next
+    // field.
+    auto decided_block_id = context.inst_blocks().AddPlaceholder();
+    auto next_block_id = context.inst_blocks().AddPlaceholder();
+    AddInst<SemIR::BranchIf>(
+        context, loc_id,
+        {.target_id = is_equal ? next_block_id : decided_block_id,
+         .cond_id = cond_id});
+    AddInst<SemIR::Branch>(
+        context, loc_id,
+        {.target_id = is_equal ? decided_block_id : next_block_id});
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(decided_block_id);
+    context.region_stack().AddToRegion(decided_block_id, loc_id);
+    BuildReturnWithExpr(
+        context, loc_id,
+        MakeBoolLiteral(context, loc_id, SemIR::BoolValue::From(!is_equal)));
+    context.inst_block_stack().Pop();
+
+    context.inst_block_stack().Push(next_block_id);
+    context.region_stack().AddToRegion(next_block_id, loc_id);
+  }
+  BuildReturnWithExpr(
+      context, loc_id,
+      MakeBoolLiteral(context, loc_id, SemIR::BoolValue::From(is_equal)));
+  FinishFunctionDefinition(context, function_id);
+  context.inst_block_stack().Pop();
+  return decl_id;
+}
+
+// Returns the custom witness that a struct type implements `Core.EqWith` of
+// another struct type, or nullopt for every other query. Two struct values
+// are compared field-wise when both struct types have the same set of field
+// names, in any order, and each pair of fields with the same name can be
+// compared (docs/design/classes.md, "Operations performed field-wise"). The
+// witness is the least specific candidate (`IsFallbackCustomWitness`), so a
+// user's `impl` for one struct type is used in its place. See
+// `LookupCustomWitness`.
+static auto LookupStructEqWithWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  auto self_struct = context.insts().TryGetAs<SemIR::StructType>(self_inst_id);
+  if (!self_struct) {
+    return std::nullopt;
+  }
+  auto other_type_id =
+      GetSingleInterfaceTypeArg(context, query_specific_interface);
+  if (!other_type_id.has_value()) {
+    return std::nullopt;
+  }
+  auto other_struct =
+      context.types().TryGetAs<SemIR::StructType>(other_type_id);
+  if (!other_struct) {
+    return std::nullopt;
+  }
+  auto other_index = MatchStructFieldsByName(context, self_struct->fields_id,
+                                             other_struct->fields_id);
+  if (!other_index) {
+    return std::nullopt;
+  }
+
+  const auto& interface =
+      context.interfaces().Get(query_specific_interface.interface_id);
+  auto self_fields = context.struct_type_fields().Get(self_struct->fields_id);
+  for (auto [i, self_field] : llvm::enumerate(self_fields)) {
+    auto other_field = context.struct_type_fields().Get(
+        other_struct->fields_id)[(*other_index)[i]];
+    auto field_interface = MakeCoreSpecificInterface(
+        context, loc_id, query_specific_interface.interface_id,
+        interface.generic_id,
+        {context.types().GetTypeIdForTypeInstId(other_field.type_inst_id)});
+    auto witnesses_id = LookupImplWitness(
+        context, loc_id, context.constant_values().Get(self_field.type_inst_id),
+        GetInterfaceType(context, field_interface.interface_id,
+                         field_interface.specific_id)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+      return std::nullopt;
+    }
+  }
+
+  if (!build_witness || query_self_const_id.is_symbolic() ||
+      context.types().GetConstantId(other_type_id).is_symbolic()) {
+    // The struct types can be compared, but the witness is built later, for
+    // each concrete pair: the `LookupChoiceCopyWitness` posture.
+    return SemIR::InstId::None;
+  }
+
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto equal_id = MakeStructCompareFunction(
+      context, loc_id, self_type_id, other_type_id, query_specific_interface,
+      CoreIdentifier::Equal, *other_index);
+  auto not_equal_id = MakeStructCompareFunction(
+      context, loc_id, self_type_id, other_type_id, query_specific_interface,
+      CoreIdentifier::NotEqual, *other_index);
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {equal_id, not_equal_id});
 }
 
 // Returns the custom witness that a native `union` implements
@@ -2037,6 +2695,25 @@ static auto MakeFloatFitsInWitness(
                             query_specific_interface, {});
 }
 
+auto IsFallbackCustomWitness(Context& context,
+                             SemIR::CoreInterface core_interface,
+                             SemIR::ConstantId query_self_const_id) -> bool {
+  if (core_interface != SemIR::CoreInterface::Copy &&
+      core_interface != SemIR::CoreInterface::EqWith) {
+    return false;
+  }
+  auto self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
+  if (context.insts().Is<SemIR::StructType>(self_inst_id)) {
+    return true;
+  }
+  if (core_interface != SemIR::CoreInterface::Copy) {
+    return false;
+  }
+  const auto* class_info = TryGetQuerySelfClass(context, query_self_const_id);
+  return class_info && class_info->is_choice;
+}
+
 auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
                          SemIR::CoreInterface core_interface,
                          SemIR::ConstantId query_self_const_id,
@@ -2045,10 +2722,21 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
   switch (core_interface) {
     case SemIR::CoreInterface::Copy:
       // Choice types and native unions take a synthesized primitive-copy
-      // witness; every other self answers nullopt, leaving the TODO below in
-      // place for upstream's own copy/move/conversion work.
-      return LookupChoiceCopyWitness(context, loc_id, query_self_const_id,
+      // witness, and struct types a field-wise one; every other self answers
+      // nullopt, leaving the TODO below in place for upstream's own
+      // copy/move/conversion work.
+      if (auto witness = LookupChoiceCopyWitness(
+              context, loc_id, query_self_const_id, query_specific_interface,
+              build_witness)) {
+        return witness;
+      }
+      return LookupStructCopyWitness(context, loc_id, query_self_const_id,
                                      query_specific_interface, build_witness);
+    case SemIR::CoreInterface::EqWith:
+      // Struct types are compared field-wise; every other self answers
+      // nullopt.
+      return LookupStructEqWithWitness(context, loc_id, query_self_const_id,
+                                       query_specific_interface, build_witness);
     case SemIR::CoreInterface::UnformedInit:
       // Native unions implement `UnformedInit` through an empty custom witness;
       // every other self answers nullopt, so the prelude's own `UnformedInit`
@@ -2079,7 +2767,6 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::Default:
     case SemIR::CoreInterface::DivAssignWith:
     case SemIR::CoreInterface::DivWith:
-    case SemIR::CoreInterface::EqWith:
     case SemIR::CoreInterface::Inc:
     case SemIR::CoreInterface::ModAssignWith:
     case SemIR::CoreInterface::ModWith:

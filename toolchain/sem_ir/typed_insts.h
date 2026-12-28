@@ -116,7 +116,8 @@ struct AcquireValue {
   InstId value_id;
 };
 
-// An adapted type declaration in a class, of the form `adapt T;`.
+// An adapted type declaration in a class, either `adapt T;` or `extend adapt
+// T;`.
 struct AdaptDecl {
   static constexpr auto Kind = InstKind::AdaptDecl.Define<Parse::AdaptDeclId>(
       {.ir_name = "adapt_decl",
@@ -125,6 +126,7 @@ struct AdaptDecl {
 
   // No type_id; this is not a value.
   TypeInstId adapted_type_inst_id;
+  BoolValue is_extending;
 };
 
 // Takes the address of a reference expression, such as for the `&` address-of
@@ -1479,6 +1481,12 @@ struct InitializeAction {
 // initializing expression that initializes the storage at `dest_id`, by
 // performing a final copy from source to destination for types whose
 // initialization is not in-place.
+//
+// One exception: a choice's constructor uses its value parameter as `src_id`
+// to initialize a payload element (check/handle_choice.cpp). The payload's
+// type is trivially copyable, and lowering copies the value's bytes even where
+// that type is initialized in place (`FunctionContext::InitializeStorage`).
+// Nothing else may rely on that.
 struct InPlaceInit {
   // Note this Parse::NodeId is unused. InPlaceInit is only constructed by
   // reusing locations.

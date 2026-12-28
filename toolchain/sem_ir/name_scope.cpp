@@ -11,7 +11,9 @@
 #include "toolchain/base/value_store_impl.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/file.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/impl.h"
+#include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/interface.h"
 #include "toolchain/sem_ir/named_constraint.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -171,25 +173,69 @@ auto NameScopeStore::GetScopeNameAndParent(NameScopeId scope_id) const
   return {NameId::None, scope.parent_scope_id()};
 }
 
-auto NameScopeStore::IsPrivateToLibrary(NameId name_id,
-                                        NameScopeId parent_scope_id) const
-    -> bool {
-  if (!name_id.has_value() || !parent_scope_id.has_value()) {
-    return false;
+auto NameScopeStore::GetImportedDecl(InstId decl_id) const
+    -> std::optional<ImportedDecl> {
+  if (!decl_id.has_value() ||
+      !file_->insts().GetImportSource(decl_id).has_value()) {
+    return std::nullopt;
   }
-  if (IsPrivateWithinNamespace(name_id, parent_scope_id)) {
-    return true;
+  auto [owner, id] = GetCanonicalFileAndInstId(file_, decl_id);
+  if (owner == file_) {
+    return std::nullopt;
   }
-  NameScopeId scope_id = parent_scope_id;
-  while (scope_id.has_value() && !IsPackage(scope_id)) {
-    auto [parent_name_id, parent_parent_scope_id] =
-        GetScopeNameAndParent(scope_id);
-    if (IsPrivateWithinNamespace(parent_name_id, parent_parent_scope_id)) {
-      return true;
+  if (auto decl = owner->insts().TryGetAs<ClassDecl>(id);
+      decl && decl->class_id.has_value()) {
+    return ImportedDecl{owner, &owner->classes().Get(decl->class_id)};
+  }
+  if (auto decl = owner->insts().TryGetAs<InterfaceDecl>(id);
+      decl && decl->interface_id.has_value()) {
+    return ImportedDecl{owner, &owner->interfaces().Get(decl->interface_id)};
+  }
+  if (auto decl = owner->insts().TryGetAs<FunctionDecl>(id);
+      decl && decl->function_id.has_value()) {
+    return ImportedDecl{owner, &owner->functions().Get(decl->function_id)};
+  }
+  if (auto decl = owner->insts().TryGetAs<NamedConstraintDecl>(id);
+      decl && decl->named_constraint_id.has_value()) {
+    return ImportedDecl{
+        owner, &owner->named_constraints().Get(decl->named_constraint_id)};
+  }
+  return std::nullopt;
+}
+
+auto NameScopeStore::GetPrivateLibrary(NameId name_id,
+                                       NameScopeId parent_scope_id,
+                                       InstId decl_id) const -> const File* {
+  if (!name_id.has_value()) {
+    return nullptr;
+  }
+  const auto* file = file_;
+  while (parent_scope_id.has_value()) {
+    const auto& scopes = file->name_scopes();
+    // A public signature can refer to a private declaration absent
+    // from the importer's namespace. Check access with the name and scope
+    // IDs of its defining library.
+    if (decl_id.has_value() && scopes.InstIs<Namespace>(parent_scope_id)) {
+      if (auto original = scopes.GetImportedDecl(decl_id)) {
+        file = original->file;
+        name_id = original->entity->name_id;
+        parent_scope_id = original->entity->parent_scope_id;
+        decl_id = InstId::None;
+        continue;
+      }
     }
-    scope_id = parent_parent_scope_id;
+    if (scopes.IsPrivateWithinNamespace(name_id, parent_scope_id)) {
+      return file;
+    }
+    if (scopes.IsPackage(parent_scope_id)) {
+      break;
+    }
+    decl_id = scopes.Get(parent_scope_id).inst_id();
+    auto [name, parent] = scopes.GetScopeNameAndParent(parent_scope_id);
+    name_id = name;
+    parent_scope_id = parent;
   }
-  return false;
+  return nullptr;
 }
 
 }  // namespace Carbon::SemIR

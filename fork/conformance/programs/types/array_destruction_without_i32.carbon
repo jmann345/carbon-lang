@@ -3,13 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes in lowering for an array whose elements have to be destroyed, in a file that does not use `i32`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   udd
 //
-// The prelude destroys an array with a counter of type `i32`. In a file that
-// uses `i32` anywhere, this works.
+// The prelude destroys an array with a counter of type `i32`, and this file does
+// not use `i32`.
 
 import Cpp inline '''c++
 #include <stdio.h>
@@ -24,7 +23,12 @@ class Item {
 
 fn Make() -> array(Item, 2) { return ({}, {}); }
 
-fn Run() {
+fn UseItems() {
   var unused items: array(Item, 2) = Make();
   Cpp.Report('u');
+}
+
+fn Run() {
+  UseItems();
+  Cpp.Report('\n');
 }

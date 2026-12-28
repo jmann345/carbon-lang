@@ -118,6 +118,24 @@ class FileContext {
       SemIR::SpecificId fallback_specific_id = SemIR::SpecificId::None)
       -> std::optional<FunctionInfo>&;
 
+  // Points every function info of this file that refers to `old_function` at
+  // `new_function` instead. Only `llvm_function` changes: an info that was
+  // inexact keeps `inexact` and its `void()` type, which is safe because an
+  // inexact info is never used for a call or a definition.
+  auto ReplaceFunction(llvm::Function* old_function,
+                       llvm::Function* new_function) -> void {
+    for (auto& info : functions_.values()) {
+      if (info && info->llvm_function == old_function) {
+        info->llvm_function = new_function;
+      }
+    }
+    for (auto& info : specific_functions_.values()) {
+      if (info && info->llvm_function == old_function) {
+        info->llvm_function = new_function;
+      }
+    }
+  }
+
   // Returns a lowered type for the given type_id.
   auto GetType(SemIR::TypeId type_id) -> llvm::Type* {
     return GetTypeAndDIType(type_id).llvm_ir_type;
@@ -186,6 +204,12 @@ class FileContext {
            cpp_file()->code_generator() == code_generator;
   }
 
+  // Returns whether only Clang can declare `vtable`, and it is in the C++ AST
+  // of another file.
+  auto IsCppVtableOfOtherFile(const SemIR::Vtable& vtable) -> bool {
+    return !vtable.carbon_native_vtable && !OwnsCppCodeGenerator();
+  }
+
   auto inst_namer() -> const SemIR::InstNamer* { return inst_namer_; }
   auto mangler() -> SemIR::Mangler& { return mangler_; }
   auto global_variables() -> const Map<SemIR::InstId, llvm::GlobalVariable*>& {
@@ -205,7 +229,8 @@ class FileContext {
   }
 
   // Builds the global for the given instruction, which should then be cached by
-  // the caller.
+  // the caller. Returns nullptr for a C++ variable if there is no code
+  // generator for C++.
   auto BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
       -> llvm::Constant*;
 
@@ -305,6 +330,16 @@ class FileContext {
   // declaration of the same vtable.
   auto BuildVtableDecl(const SemIR::Vtable& vtable,
                        SemIR::SpecificId specific_id) -> llvm::Constant*;
+
+  // Returns the function that the vtable slot of an abstract function points
+  // to. It traps: nothing calls it, because no object of an abstract class can
+  // be formed, and an object of a derived class has the derived vtable.
+  auto GetAbstractFunctionStub() -> llvm::Function*;
+
+  // Creates an `llvm::Function` with the given signature and name, and sets up
+  // the names of its parameters and its return slot.
+  auto CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                          llvm::StringRef name) -> llvm::Function*;
 
   // Builds the definition of a vtable with Carbon's layout, given the
   // declaration that `BuildVtableDecl` returned for it.

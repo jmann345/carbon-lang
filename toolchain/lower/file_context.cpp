@@ -18,7 +18,9 @@
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "toolchain/base/kind_switch.h"
@@ -72,15 +74,22 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
-// Returns whether Clang declares `function`, because it is a C++ function or a
-// thunk for one.
-static auto IsCppFunction(const SemIR::File& sem_ir,
-                          const SemIR::Function& function) -> bool {
+// Returns the declaration that Clang has for `function` if it is a C++ function
+// or a thunk for one, which Clang declares, or nullptr otherwise.
+static auto GetCppFunctionDecl(const SemIR::File& sem_ir,
+                               const SemIR::Function& function)
+    -> const SemIR::ClangDecl* {
+  // The global constructor has no declaration.
+  if (!function.first_decl_id().has_value()) {
+    return nullptr;
+  }
   const auto* clang_decl =
       sem_ir.clang_decls().Lookup(function.first_decl_id());
-  return clang_decl && (clang_decl->is_imported ||
-                        function.special_function_kind ==
-                            SemIR::Function::SpecialFunctionKind::CppThunk);
+  bool is_cpp =
+      clang_decl && (clang_decl->is_imported ||
+                     function.special_function_kind ==
+                         SemIR::Function::SpecialFunctionKind::CppThunk);
+  return is_cpp ? clang_decl : nullptr;
 }
 
 // TODO: Move this to lower.cpp.
@@ -104,7 +113,7 @@ auto FileContext::PrepareToLower() -> void {
       // musteval functions are never lowered.
       continue;
     }
-    if (!OwnsCppCodeGenerator() && IsCppFunction(sem_ir(), function)) {
+    if (!OwnsCppCodeGenerator() && GetCppFunctionDecl(sem_ir(), function)) {
       // This is declared when it is called.
       continue;
     }
@@ -112,9 +121,10 @@ auto FileContext::PrepareToLower() -> void {
   }
 
   // Lower vtable declarations. The vtables that aren't owned by the file that
-  // defines the class are built when they are used.
+  // defines the class are built when they are used, and so are those that only
+  // Clang can declare, from the C++ AST of another file.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
-    if ((OwnsCppCodeGenerator() || vtable.carbon_native_vtable) &&
+    if (!IsCppVtableOfOtherFile(vtable) &&
         GetVtableLinkage(vtable) == llvm::GlobalValue::ExternalLinkage) {
       vtables_.Set(id, BuildVtableDecl(vtable, SemIR::SpecificId::None));
     }
@@ -236,6 +246,13 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
                               SemIR::InstId use_inst_id) -> llvm::Value* {
   auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
   auto* const_value = constants_.Get(const_inst_id);
+  if (!const_value) {
+    if (auto vtable_ptr =
+            sem_ir().insts().TryGetAs<SemIR::VtablePtr>(const_inst_id)) {
+      // `LowerConstants` leaves out the C++ vtables of other files.
+      return GetVtable(vtable_ptr->vtable_id, vtable_ptr->specific_id);
+    }
+  }
 
   // For value expressions and initializing expressions, the value produced by
   // a constant instruction is a value representation of the constant. For
@@ -297,6 +314,9 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
   if (auto result = global_variables().Lookup(const_inst_id)) {
     return result.value();
   }
+
+  CARBON_CHECK(value, "Using constant {0} that has no value in this file",
+               sem_ir().insts().Get(const_inst_id));
 
   // Include both the name of the constant, if any, and the point of use in
   // the name of the variable.
@@ -471,12 +491,21 @@ auto FileContext::GetOrCreateFunctionInfo(
     FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
     SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
-  // TODO: If the existing declaration is inexact, and we now have a fallback,
-  // we should try again.
   auto& result = GetFunctionInfo(function_id, specific_id);
   if (!result) {
     result = BuildFunctionDecl(function_id, specific_id, fallback_file,
                                fallback_function_id, fallback_specific_id);
+  } else if (result->inexact && fallback_file) {
+    // An earlier declaration had incomplete types, such as one made for a
+    // vtable entry or a function value. Try again with the fallback;
+    // `GetOrCreateLLVMFunction` replaces the inexact `llvm::Function` when the
+    // fallback gives the exact signature.
+    auto rebuilt =
+        BuildFunctionDecl(function_id, specific_id, fallback_file,
+                          fallback_function_id, fallback_specific_id);
+    if (rebuilt && !rebuilt->inexact) {
+      result = std::move(rebuilt);
+    }
   }
   return result;
 }
@@ -620,24 +649,13 @@ auto FileContext::GetOrCreateLLVMFunction(
   const auto& function = sem_ir().functions().Get(function_id);
 
   // If this is a C++ function, tell Clang that we referenced it.
-  // The global_ctor function can't be a C++ function (but doesn't have any
-  // decl_id so it doesn't fall out naturally from the handling below)
-  if (function_id != sem_ir().global_ctor_id()) {
-    if (const auto* clang_decl =
-            sem_ir().clang_decls().Lookup(function.first_decl_id())) {
-      if (clang_decl->is_imported) {
-        CARBON_CHECK(!specific_id.has_value(),
-                     "Specific functions cannot have C++ definitions");
-        return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
-      }
-      if (function.special_function_kind ==
-          SemIR::Function::SpecialFunctionKind::CppThunk) {
-        CARBON_CHECK(!specific_id.has_value(),
-                     "Specific functions cannot be C++ thunks");
-        return GetCppThunkLLVMFunction(function_type_info,
-                                       clang_decl->decl()->getAsFunction());
-      }
-    }
+  if (const auto* clang_decl = GetCppFunctionDecl(sem_ir(), function)) {
+    CARBON_CHECK(!specific_id.has_value(),
+                 "Specific functions cannot be C++ functions or C++ thunks");
+    auto* cpp_function = clang_decl->decl()->getAsFunction();
+    return clang_decl->is_imported
+               ? HandleReferencedCppFunction(cpp_function)
+               : GetCppThunkLLVMFunction(function_type_info, cpp_function);
   }
 
   std::string mangled_name = mangler_.Mangle(function_id, specific_id);
@@ -654,14 +672,28 @@ auto FileContext::GetOrCreateLLVMFunction(
       coalescer_.CreateTypeFingerprint(specific_id, function_type_info.type,
                                        function_type_info.sret_type);
     }
-    // TODO: If the prior function was inexact and the new one is not, we should
-    // lower this new one and replace the existing function with it.
     // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
     // always be able to see this problem. In theory, name collisions could
     // also occur due to fingerprint collision.
+    if (!function_type_info.inexact && existing->isDeclaration() &&
+        existing->getFunctionType() != function_type_info.type &&
+        existing->getFunctionType() ==
+            llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                                    /*isVarArg=*/false)) {
+      // The prior declaration was inexact and this one is not: lower this one
+      // and replace the existing function with it. An inexact declaration is
+      // always `void()`, and the declaring `FunctionInfo` may belong to
+      // another file, so its type is what is checked here. An exact `fn F()`
+      // has the same type as the new signature and is not replaced; a
+      // different `void()` function with this name would be a name collision,
+      // which the TODO above covers.
+      auto* exact_function = CreateLLVMFunction(function_type_info, "");
+      context().ReplaceInexactFunction(existing, exact_function);
+      return exact_function;
+    }
     return existing;
   }
 
@@ -673,11 +705,17 @@ auto FileContext::GetOrCreateLLVMFunction(
                                      function_type_info.sret_type);
   }
 
-  auto* llvm_function = llvm::Function::Create(function_type_info.type,
-                                               llvm::Function::ExternalLinkage,
-                                               mangled_name, llvm_module());
+  auto* llvm_function = CreateLLVMFunction(function_type_info, mangled_name);
   CARBON_CHECK(llvm_function->getName() == mangled_name,
                "Mangled name collision: {0}", mangled_name);
+  return llvm_function;
+}
+
+auto FileContext::CreateLLVMFunction(const FunctionTypeInfo& function_type_info,
+                                     llvm::StringRef name) -> llvm::Function* {
+  auto* llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::ExternalLinkage,
+                                               name, llvm_module());
 
   // Set up parameters and the return slot.
   for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
@@ -686,12 +724,11 @@ auto FileContext::GetOrCreateLLVMFunction(
   }
   if (function_type_info.sret_type != nullptr) {
     CARBON_CHECK(!llvm_function->arg_empty(),
-                 "Return slot for {0} without parameters", mangled_name);
+                 "Return slot for {0} without parameters", name);
     auto& return_arg = *llvm_function->args().begin();
     return_arg.addAttr(llvm::Attribute::getWithStructRetType(
         llvm_context(), function_type_info.sret_type));
   }
-
   return llvm_function;
 }
 
@@ -908,8 +945,9 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   auto* subprogram = BuildDISubprogram(declaration_function, *function_info);
   FunctionContext function_lowering(
       definition_context, function_info->llvm_function, *this, function_id,
-      specific_id, coalescer_.InitializeFingerprintForSpecific(specific_id),
-      subprogram, vlog_stream_);
+      specific_id, definition_function.generic_id,
+      coalescer_.InitializeFingerprintForSpecific(specific_id), subprogram,
+      vlog_stream_);
 
   auto call_param_ids = definition_ir.inst_blocks().GetOrEmpty(
       definition_function.call_params_id);
@@ -1094,13 +1132,17 @@ auto FileContext::BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
   // llvm::GlobalVariable.
   if (const auto* clang_decl =
           sem_ir().clang_decls().Lookup(var_storage.pattern_id)) {
-    // TODO: This code generator can be for the wrong AST if we're not using
-    // --share-cpp-ast.
-    auto* constant = context().cpp_code_generator()->GetAddrOfGlobal(
-        CreateGlobalDecl(cast<clang::NamedDecl>(clang_decl->decl())),
-        /*isForDefinition=*/false);
-    if (constant) {
-      return constant;
+    if (auto* code_generator = context().cpp_code_generator()) {
+      // TODO: This code generator can be for the wrong AST if we're not using
+      // --share-cpp-ast.
+      if (auto* constant = code_generator->GetAddrOfGlobal(
+              CreateGlobalDecl(cast<clang::NamedDecl>(clang_decl->decl())),
+              /*isForDefinition=*/false)) {
+        return constant;
+      }
+    } else if (clang_decl->is_imported) {
+      // This is a C++ variable of another file, and this file has no C++.
+      return nullptr;
     }
   }
 
@@ -1309,6 +1351,24 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
   return llvm_vtable;
 }
 
+auto FileContext::GetAbstractFunctionStub() -> llvm::Function* {
+  constexpr llvm::StringLiteral Name = "_C$abstract_function";
+  if (auto* existing = llvm_module().getFunction(Name)) {
+    return existing;
+  }
+  auto* stub = llvm::Function::Create(
+      llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                              /*isVarArg=*/false),
+      llvm::GlobalValue::InternalLinkage, Name, llvm_module());
+  stub->addFnAttr(llvm::Attribute::NoReturn);
+  stub->addFnAttr(llvm::Attribute::NoUnwind);
+  llvm::IRBuilder<> builder(
+      llvm::BasicBlock::Create(llvm_context(), "entry", stub));
+  builder.CreateIntrinsic(llvm::Intrinsic::trap, {});
+  builder.CreateUnreachable();
+  return stub;
+}
+
 auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                         SemIR::SpecificId specific_id,
                                         llvm::GlobalVariable* llvm_vtable)
@@ -1342,10 +1402,14 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
         definition_fn_id = definition_ir_fn_id;
       }
     }
-    auto* llvm_function =
-        GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
-                                definition_fn_id)
-            ->llvm_function;
+    // An abstract function has no definition to point to.
+    llvm::Function* llvm_function =
+        sem_ir().functions().Get(fn_id).virtual_modifier ==
+                SemIR::Function::VirtualModifier::Abstract
+            ? GetAbstractFunctionStub()
+            : GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
+                                      definition_fn_id)
+                  ->llvm_function;
 
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(
         llvm::ConstantExpr::getSub(

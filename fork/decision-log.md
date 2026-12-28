@@ -1145,7 +1145,7 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
 
-### F-075: A function that takes `var self` cannot be overridden in 0.1 (2026-12-28)
+### F-075: An `override fn` cannot override a function with `var self` in 0.1 (2026-12-28)
 
 -   Shipping default: an `override fn` of a `virtual` or `abstract` function
     that takes `var self` is an error. The function of the base class takes
@@ -1160,6 +1160,10 @@ deliberations are archived in git history at commit `cb7821735`.
     So for the support, the caller passes the object and the function makes the
     copy. Loading the vtable from the object alone is wrong: the override would
     read behind the end of a copy of the base class.
+-   Not covered: a function with `self:? form(var Self)`, which is the same
+    parameter, and an override in a C++ class. The function of the base class
+    still runs there (known failures `types/virtual_method_form_var_self` and
+    `interop/cpp_overrides_method_with_var_self`).
 -   A `virtual` function with `var self` alone stays valid. It is right for each
     object while nothing overrides it, but it is of no use in a base class.
 -   C++23 forbids more: a function with an explicit object parameter cannot be

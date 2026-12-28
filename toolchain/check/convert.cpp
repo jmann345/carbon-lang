@@ -1439,8 +1439,16 @@ static auto ConvertPartialInitializerToNonPartial(
       IsInPlaceInitializing(context, result_id),
       "Type with vptr should have in-place initializing representation");
 
-  target.storage_access_block->InsertHere();
-  auto dest_id = PerformVptrAccess(context, loc_id, target.storage_id);
+  // The vptr is stored in the object that the initializer initializes. When
+  // the initializer already refers to its storage, as a call's return slot
+  // that an element of an aggregate placed, that storage is used, because the
+  // instructions that compute the target's storage were moved there.
+  auto storage_id = FindStorageArgForInitializer(context.sem_ir(), result_id);
+  if (!storage_id.has_value()) {
+    target.storage_access_block->InsertHere();
+    storage_id = target.storage_id;
+  }
+  auto dest_id = PerformVptrAccess(context, loc_id, storage_id);
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
       context, loc_id,
       {.type_id = context.insts().Get(dest_id).type_id(),

@@ -44,3 +44,25 @@ fn Run() {
   Use(A.Make());
   let unused a: A = A.Make();
 }
+
+// --- aggregate.carbon
+library "[[@TEST_NAME]]";
+
+// A returned `partial` object initializes an element of an array, a tuple or
+// a struct, or a field of a class.
+base class Shape {
+  var sides: i32;
+  fn Make() -> partial Self { return {.sides = 3}; }
+  virtual fn Sides(self) -> i32 { return self.sides; }
+}
+
+class Holder {
+  var s: Shape;
+}
+
+fn Run() {
+  var unused a: array(Shape, 2) = (Shape.Make(), Shape.Make());
+  var unused t: (Shape, i32) = (Shape.Make(), 1);
+  var unused s: {.x: Shape} = {.x = Shape.Make()};
+  var unused h: Holder = {.s = Shape.Make()};
+}

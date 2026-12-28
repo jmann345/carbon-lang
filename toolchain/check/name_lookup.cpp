@@ -262,6 +262,21 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
             : context.generic_region_stack().PeekPendingGeneric().generic_id;
     if (decl_generic_id.has_value() && decl_generic_id != current_generic_id) {
       specific_id = context.generics().GetSelfSpecific(decl_generic_id);
+      // A nongeneric function's body has no self specific. A nested
+      // function body can rebuild a checked binding in its own eval block,
+      // but a declaration cannot capture it, and an alias can carry actions
+      // that must be evaluated by the enclosing body.
+      if (!specific_id.has_value() && !context.region_stack().empty() &&
+          context.generic_region_stack().HasDefinition(decl_generic_id) &&
+          context.scope_stack().IsInEnclosingEntity(
+              lexical_lookup_result.scope_index) &&
+          !(context.scope_stack().IsInFunctionScope() &&
+            context.insts().Is<SemIR::SymbolicBinding>(lexical_result))) {
+        context.TODO(
+            loc_id, "nested declaration depending on a local compile-time let");
+        return {.specific_id = SemIR::SpecificId::None,
+                .scope_result = SemIR::ScopeLookupResult::MakeError()};
+      }
     }
 
     return {.specific_id = specific_id,

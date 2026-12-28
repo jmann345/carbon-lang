@@ -210,13 +210,19 @@ auto IsTriviallyCopyableForExport(Context& context, SemIR::LocId loc_id,
                                   const SemIR::Class& class_info,
                                   SemIR::ClassType class_type) -> bool;
 
-// Export a Carbon destructor into C++.
+// Declares the C++ destructor of an exported Carbon class.
+auto DeclareExportedDestructor(Context& context, const SemIR::Class& class_info,
+                               clang::CXXRecordDecl* record_decl)
+    -> clang::CXXDestructorDecl*;
+
+// Defines a destructor that `DeclareExportedDestructor` returned. This asks for
+// the destructors of the fields, so every class around has to be complete.
 //
 // The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
 // destructor, C++ then destroys the fields and base of the class.
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
-                           clang::CXXRecordDecl* record_decl)
-    -> clang::CXXDestructorDecl*;
+auto DefineExportedDestructor(Context& context,
+                              clang::CXXDestructorDecl* cpp_destructor_decl)
+    -> void;
 
 // Export a Carbon variable into C++.
 //
@@ -230,6 +236,15 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<clang::NamedDecl*>;
+
+// Exports the impls of an operator that C++ has as functions which are no
+// members, because they are not in the file of the class that they are for.
+// `decl_context` is a namespace that has exported classes, or the namespace for
+// the operators of this file.
+auto ExportNonMemberOperatorsToCpp(Context& context,
+                                   clang::DeclContext* decl_context,
+                                   clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*>;
 
 }  // namespace Carbon::Check

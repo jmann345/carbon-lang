@@ -381,6 +381,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `Core.Negate` and the arithmetic `*With` interfaces, whose `Op` takes `self`
     by value, keep the prvalue object, where a Carbon value is a `const` object
     to C++. Not changed here.
+-   With a copyable class that has both an `&&` member subtraction and a
+    conversion to `bool`, the fork selects the member on a private receiver
+    before falling back to built-in subtraction. In
+    `interop/cpp_operator_rvalue_bool`, subtracting 3 from the object numbered
+    40 returns 237 and leaves the source at 40. Built-in subtraction after
+    conversion to `true` would return −2. This records the existing behavior
+    for direct calls, checked generics and templates (PR 476).
 -   An enum imported from C++ is not a record, so it keeps the prvalue object,
     and a non-member `E& operator++(E&)` still does not implement `Core.Inc` for
     it in a generic. Not changed here.
@@ -1360,14 +1367,16 @@ literals.
 
 ### F-079: Global variables of an imported library come first (2026-12-28)
 
--   Decision: when a program starts, the global variables of a library are
-    initialized before those of a file that imports it, whatever the order on
-    the command line. A library's implementation files come before its importers
-    too, unless one of them imports that importer, directly or not: then the
-    importer comes first.
--   If implementation files of two libraries import each other's library,
-    neither order gives both what they expect. The order between them follows
-    the import graph and the command line, and programs must not depend on it.
+-   Decision: when a program built by `carbon build` starts, the global
+    variables of a library are initialized before those of a library that
+    imports it, whatever the order on the command line. All files of a library
+    count, also its implementation files.
+-   Libraries can use each other: through imports in their implementation files,
+    or if one declares a function of the other with `extern library`. They then
+    have no order, and neither have the files of one library or libraries that
+    don't use each other, also if they share a variable through C++. Programs
+    must not depend on it. `carbon build` keeps the order of the command line
+    where it can.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.
 

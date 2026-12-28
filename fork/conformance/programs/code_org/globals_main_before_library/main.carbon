@@ -4,7 +4,6 @@
 
 // CONFORMANCE-BULLET: Code organization: Importing
 // CARBON-BUILD: main.carbon middle.carbon source.carbon
-// KNOWN-FAIL: OUTPUT-MISMATCH the globals of the files are initialized in the order of the command line
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

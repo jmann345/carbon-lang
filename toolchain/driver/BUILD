@@ -264,6 +264,16 @@ cc_library(
 )
 
 cc_library(
+    name = "import_order",
+    srcs = ["import_order.cpp"],
+    hdrs = ["import_order.h"],
+    deps = [
+        "//toolchain/sem_ir:file",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
     name = "language_server_subcommand",
     srcs = ["language_server_subcommand.cpp"],
     hdrs = ["language_server_subcommand.h"],
@@ -342,12 +352,14 @@ cc_library(
         ":compile_options",
         ":driver_env",
         ":driver_subcommand",
+        ":import_order",
         ":link_subcommand",
         "//common:command_line",
         "//common:error",
         "//common:filesystem",
         "//common:hashing",
         "//common:ostream",
+        "//toolchain/sem_ir:file",
         "@llvm-project//llvm:Support",
     ],
 )

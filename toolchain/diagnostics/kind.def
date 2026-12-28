@@ -481,6 +481,7 @@ CARBON_DIAGNOSTIC_KIND(TemplateConstraintOnNonTemplateBinding)
 CARBON_DIAGNOSTIC_KIND(ObserveInWrongScope)
 
 // Let declaration checking.
+CARBON_DIAGNOSTIC_KIND(CompileTimeLetRequiresConstant)
 CARBON_DIAGNOSTIC_KIND(ExpectedInitializerAfterLet)
 CARBON_DIAGNOSTIC_KIND(AutoBindingWithoutInitializer)
 

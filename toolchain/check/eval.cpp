@@ -149,6 +149,18 @@ class EvalContext {
       return const_id;
     }
 
+    // An interpreted nested call has no frame for an enclosing binding.
+    if (local_eval_info_ && local_specific_id_.has_value() &&
+        const_id.is_symbolic()) {
+      auto owner =
+          source_constant_values().GetSymbolicConstant(const_id).generic_id;
+      if (owner.has_value() &&
+          owner != local_specifics().Get(local_specific_id_).generic_id) {
+        context().TODO(fallback_loc_id(),
+                       "compile-time call reading an enclosing local `let`");
+        return SemIR::ErrorInst::ConstantId;
+      }
+    }
     return GetConstantValueInSpecific(local_ir(), local_specific_id_,
                                       source_ir(), source_inst_id, pack_index_)
         .second;
@@ -1202,6 +1214,12 @@ static auto ReplaceTypeWithConstantValue(EvalContext& eval_context,
 
 auto AddImportedConstant(Context& context, SemIR::Inst inst)
     -> SemIR::ConstantId {
+  if (auto binding = inst.TryAs<SemIR::SymbolicBinding>();
+      binding && IsLocalCheckedBinding(context, *binding)) {
+    // The importer has already mapped the initializer and allocated one
+    // local entity for this declaration. Preserve that identity.
+    return MakeConstantResult(context, inst, Phase::CheckedSymbolic);
+  }
   // This treats context.sem_ir() as both the source and local IR, so we can
   // pass `inst` to `ReplaceAllFieldsWithConstantValues` even though it expects
   // its operand to be in the source ID space.
@@ -3692,6 +3710,40 @@ auto TryEvalTypedInst<SemIR::SymbolicBinding>(EvalContext& eval_context,
   // local ID space.
   auto bind = source_inst.As<SemIR::SymbolicBinding>();
 
+  const auto& name =
+      eval_context.source_entity_names().Get(bind.entity_name_id);
+  if (bind.value_id.has_value() && !name.bind_index().has_value()) {
+    // A local checked let uses the definition eval block, not an argument
+    // index. An empty argument list is concrete only outside the self
+    // specific. Do not expose a value when forming a symbolic specific.
+    auto value = eval_context.source_constant_values().Get(bind.value_id);
+    if (value == SemIR::ErrorInst::ConstantId) {
+      return value;
+    }
+    if (auto specific_id = eval_context.local_specific_id();
+        specific_id.has_value()) {
+      const auto& specific = eval_context.local_specifics().Get(specific_id);
+      auto self_id =
+          eval_context.local_generics().GetSelfSpecific(specific.generic_id);
+      auto args = eval_context.local_inst_blocks().Get(specific.args_id);
+      const auto& values = eval_context.local_constant_values();
+      if (specific_id != self_id && llvm::all_of(args, [&](SemIR::InstId id) {
+            return values.Get(id).is_concrete();
+          })) {
+        return ImportOrPassThrough(eval_context, value);
+      }
+    }
+    if (eval_context.import_ir_id() != SemIR::ImportIRId::Local) {
+      return ImportOrPassThrough(
+          eval_context,
+          eval_context.source_constant_values().Get(source_inst_id));
+    }
+    // Canonicalizing the entity name would identify distinct lexical
+    // bindings with the same spelling, type and initializer.
+    return MakeConstantResult(eval_context.context(), bind,
+                              Phase::CheckedSymbolic);
+  }
+
   // If we know which specific we're evaluating within and this is an argument
   // of that specific, its constant value is the corresponding argument value.
   if (auto value = GetCompileTimeBindValue(eval_context, bind);
@@ -4693,6 +4745,7 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
     return SemIR::ConstantId::NotConstant;
   }
 
+  local_specific_id = local_function.GetBodySpecificId(local_specific_id);
   if (local_specific_id.has_value()) {
     // Even if we're calling a function with an `identified` specific, we don't
     // want the evaluation to see that we're identifying. That leads to

@@ -11,6 +11,7 @@
 #include "common/check.h"
 #include "common/map.h"
 #include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "clang/AST/DeclarationName.h"
 #include "toolchain/check/cpp/diagnostic_listener.h"
@@ -27,6 +28,7 @@ class MangleContext;
 class NamespaceDecl;
 class Parser;
 class Sema;
+class UsingShadowDecl;
 }  // namespace clang
 
 namespace Carbon::Check {
@@ -72,6 +74,30 @@ class CppContext {
     return lookup_namespaces_;
   }
 
+  // The per-file namespace in which C++ code of this file finds the operators
+  // that this file implements for the classes of other files.
+  auto operator_namespace() const -> clang::NamespaceDecl* {
+    return operator_namespace_;
+  }
+  void set_operator_namespace(clang::NamespaceDecl* decl) {
+    operator_namespace_ = decl;
+  }
+
+  // The function of each exported impl and operator.
+  auto operator_exports()
+      -> llvm::DenseMap<std::pair<int32_t, int>, clang::FunctionDecl*>& {
+    return operator_exports_;
+  }
+  auto operator_functions() -> llvm::DenseSet<const clang::FunctionDecl*>& {
+    return operator_functions_;
+  }
+
+  // The declarations in `operator_namespace` of functions from elsewhere.
+  auto operators_of_file()
+      -> llvm::DenseMap<const clang::FunctionDecl*, clang::UsingShadowDecl*>& {
+    return operators_of_file_;
+  }
+
   auto placement_new_decl() const -> clang::FunctionDecl* {
     return placement_new_decl_;
   }
@@ -91,9 +117,8 @@ class CppContext {
     return concept_helpers_;
   }
 
-  auto pending_virtual_destructors()
-      -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
-    return pending_virtual_destructors_;
+  auto pending_destructors() -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
+    return pending_destructors_;
   }
 
   // The operators that this file found in exported classes. Another file can see
@@ -121,6 +146,13 @@ class CppContext {
   clang::NamespaceDecl* carbon_lookup_namespace_ = nullptr;
   Map<SemIR::NameScopeId, clang::NamespaceDecl*> lookup_namespaces_;
 
+  clang::NamespaceDecl* operator_namespace_ = nullptr;
+  llvm::DenseMap<std::pair<int32_t, int>, clang::FunctionDecl*>
+      operator_exports_;
+  llvm::DenseSet<const clang::FunctionDecl*> operator_functions_;
+  llvm::DenseMap<const clang::FunctionDecl*, clang::UsingShadowDecl*>
+      operators_of_file_;
+
   // TODO: All of the below state that is not specific to a particular
   // Check::Context or SemIR::File should be moved into CppDomain.
 
@@ -147,9 +179,9 @@ class CppContext {
   llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>
       concept_helpers_;
 
-  // Implicit virtual destructors of generic classes, to be defined once the C++
-  // code is complete (generate_ast.cpp).
-  llvm::SmallVector<clang::CXXDestructorDecl*> pending_virtual_destructors_;
+  // Destructors of Carbon classes, to be defined once the C++ code is complete
+  // (generate_ast.cpp).
+  llvm::SmallVector<clang::CXXDestructorDecl*> pending_destructors_;
 
   llvm::SmallVector<std::pair<clang::DeclContext*, clang::DeclarationName>>
       exported_operator_lookups_;

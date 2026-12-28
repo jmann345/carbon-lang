@@ -29,6 +29,7 @@
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
 #include "common/check.h"
+#include "common/growing_range.h"
 #include "common/map.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
@@ -452,6 +453,28 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
   tu_decl->addDecl(lookup_carbon_namespace);
   lookup_carbon_namespace->setHasExternalVisibleStorage();
 
+  // Create a per-file namespace for the operators that this file implements for
+  // the classes of other files. The C++ code of this file finds them without
+  // argument-dependent lookup, as if it had declared them.
+  auto* operator_namespace = clang::NamespaceDecl::Create(
+      ast_context, tu_decl, /*Inline=*/false, clang::SourceLocation(),
+      clang::SourceLocation(),
+      &ast_context.Idents.get(
+          llvm::formatv("__carbon_operators_{0}",
+                        context_->sem_ir().check_ir_id().index)
+              .str()),
+      /*PrevDecl=*/nullptr, /*Nested=*/false);
+  operator_namespace->clearIdentifierNamespace();
+  tu_decl->addHiddenDecl(operator_namespace);
+  operator_namespace->setHasExternalVisibleStorage();
+  auto* using_directive = clang::UsingDirectiveDecl::Create(
+      ast_context, tu_decl, clang::SourceLocation(), clang::SourceLocation(),
+      clang::NestedNameSpecifierLoc(), clang::SourceLocation(),
+      operator_namespace, /*CommonAncestor=*/tu_decl);
+  using_directive->setImplicit();
+  tu_decl->addDecl(using_directive);
+  context_->cpp_context()->set_operator_namespace(operator_namespace);
+
   context_->cpp_context()->set_carbon_lookup_namespace(lookup_carbon_namespace);
   context_->cpp_context()->lookup_namespaces().Insert(
       SemIR::NameScopeId::Package, lookup_carbon_namespace);
@@ -472,6 +495,41 @@ static auto ForgetNegativeLookup(clang::DeclContext* primary_context,
       lookup_map->erase(it);
     }
   }
+}
+
+// Makes Clang ask this source again on the next lookup of `decl_name`, which it
+// adds to what it has. Returns whether that is anything.
+static auto KeepAskingForName(clang::DeclContext* primary_context,
+                              clang::DeclarationName decl_name) -> bool {
+  ForgetNegativeLookup(primary_context, decl_name);
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      it->second.setHasExternalDecls();
+      return true;
+    }
+  }
+  return false;
+}
+
+// Adds the declarations that `decl_context` doesn't have to it.
+static auto AddOperators(clang::DeclContext* decl_context,
+                         clang::DeclarationName decl_name,
+                         llvm::ArrayRef<clang::NamedDecl*> decls)
+    -> llvm::SmallVector<clang::NamedDecl*> {
+  auto* primary_context = decl_context->getPrimaryContext();
+  llvm::SmallVector<clang::NamedDecl*> added;
+  for (auto* decl : decls) {
+    bool found = false;
+    if (auto* lookup_map = primary_context->getLookupPtr()) {
+      if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+        found = llvm::is_contained(it->second.getLookupResult(), decl);
+      }
+    }
+    if (!found) {
+      added.push_back(decl);
+    }
+  }
+  return added;
 }
 
 // Given a name in Carbon for which nothing was exported, returns whether it is
@@ -570,6 +628,44 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
   ImportExportedDecl(*context_,
                      cast<clang::Decl>(decl_context->getPrimaryContext()));
+
+  // An `impl` declares an operator, so the set of them is not that of a scope.
+  // More of them can be declared until the end of the file, so Clang asks each
+  // time.
+  auto op_kind = decl_name.getCXXOverloadedOperator();
+  auto* primary_context = decl_context->getPrimaryContext();
+  bool is_operator =
+      op_kind != clang::OO_None && !GetCoreOperatorMembers(op_kind).empty();
+  if (auto* namespace_decl = dyn_cast<clang::NamespaceDecl>(decl_context);
+      namespace_decl && namespace_decl->getIdentifierNamespace() == 0) {
+    if (!is_operator) {
+      SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+      return false;
+    }
+    if (auto added =
+            AddOperators(decl_context, decl_name,
+                         ExportNonMemberOperatorsToCpp(*context_, decl_context,
+                                                       op_kind));
+        !added.empty()) {
+      SetExternalVisibleDeclsForName(decl_context, decl_name, added);
+    }
+    return KeepAskingForName(primary_context, decl_name);
+  }
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && is_operator) {
+    ImportExportedDecl(*context_, record_decl->getPrimaryContext());
+    if (auto class_info =
+            SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl)) {
+      if (auto added =
+              AddOperators(decl_context, decl_name,
+                           ExportOperatorsToCpp(*context_, record_decl,
+                                                class_info->second, op_kind));
+          !added.empty()) {
+        SetExternalVisibleDeclsForName(decl_context, decl_name, added);
+      }
+      return KeepAskingForName(primary_context, decl_name);
+    }
+  }
 
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,
@@ -949,8 +1045,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     // the thunk-bodied destructor calling the Carbon `Destroy` operator.
     if (!IsTriviallyCopyableForExport(*context_, loc_id, class_info,
                                       class_type)) {
-      class_decl->addDecl(
-          ExportDestructorToCpp(*context_, class_info, class_decl));
+      auto* destructor_decl =
+          DeclareExportedDestructor(*context_, class_info, class_decl);
+      class_decl->addDecl(destructor_decl);
+      context_->cpp_context()->pending_destructors().push_back(destructor_decl);
     }
   }
 
@@ -1040,8 +1138,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     if (implicit_dtor->isVirtual()) {
       // C++ classes around this one can still be incomplete, so its exception
       // specification and its definition have to wait.
-      context_->cpp_context()->pending_virtual_destructors().push_back(
-          implicit_dtor);
+      context_->cpp_context()->pending_destructors().push_back(implicit_dtor);
     }
   }
 
@@ -1739,30 +1836,41 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
-// Checks and defines the virtual destructors that were declared for generic
-// classes. All C++ classes that the C++ code completes are complete now.
+// Defines the destructors that C++ sees in Carbon classes. All C++ classes that
+// the C++ code completes are complete now.
 //
-// The vtable refers to a virtual destructor. Lowering uses that vtable without
-// a C++ use of the destructor that would define it. Whether lowering will need
-// the vtable is not known here, so this also defines the destructor of a class
-// that C++ only refers to, as for a class that is not generic. See
+// `CompleteType` only declares them. It can run in the middle of anything that
+// asks about a class: while a class around it is incomplete, in an unevaluated
+// operand, or during the Carbon impl lookup that the definition needs too. The
+// definition asks for the destructors of the fields, which can ask about the
+// class or about a class around it.
+//
+// For a generic class, this is the implicit virtual destructor. The vtable
+// refers to it, and lowering uses that vtable without a C++ use of the
+// destructor that would define it. Whether lowering will need the vtable is not
+// known here, so this also defines the destructor of a class that C++ only
+// refers to, as for a class that is not generic. See
 // `interop/cpp_virtual_dtor_generic_incomplete` in the conformance suite.
-static auto DefinePendingVirtualDestructors(CppContext& cpp_context) -> void {
-  auto& pending = cpp_context.pending_virtual_destructors();
-  // Defining a destructor can complete another generic class.
-  while (!pending.empty()) {
+static auto DefinePendingDestructors(Context& context) -> void {
+  auto& pending = context.cpp_context()->pending_destructors();
+  auto& sema = context.clang_sema();
+  // Defining a destructor can complete another class.
+  for (auto* dtor : GrowingRange(pending)) {
+    if (!dtor->isDefaulted()) {
+      DefineExportedDestructor(context, dtor);
+      continue;
+    }
     // Declaring a destructor in an incomplete class queued the comparison of
     // its exception specification with the one it overrides. Clang does it
     // at the end of a C++ class around it, and otherwise only after checking,
     // when an error no longer stops lowering.
-    cpp_context.sema().CheckDelayedMemberExceptionSpecs();
-    auto* dtor = pending.pop_back_val();
+    sema.CheckDelayedMemberExceptionSpecs();
     // A use in C++ can have defined it.
     if (!dtor->isDeleted() && !dtor->doesThisDeclarationHaveABody()) {
-      cpp_context.sema().DefineImplicitDestructor(
-          dtor->getParent()->getLocation(), dtor);
+      sema.DefineImplicitDestructor(dtor->getParent()->getLocation(), dtor);
     }
   }
+  pending.clear();
 }
 
 auto FinalizeCppAstFragment(Context& context) -> void {
@@ -1781,11 +1889,11 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   // sharing the domain have been checked.
   auto& cpp_context = *context.cpp_context();
   do {
-    DefinePendingVirtualDestructors(cpp_context);
-    // This can instantiate templates, which complete generic classes.
+    DefinePendingDestructors(context);
+    // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);
-  } while (!cpp_context.pending_virtual_destructors().empty());
+  } while (!cpp_context.pending_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();
@@ -1820,15 +1928,6 @@ auto DisconnectCppAst(Context& context) -> void {
   // Deliver them before removing this file's diagnostic listener.
   context.emitter().Flush();
 
-  // Let the next file ask for the operators that it sees.
-  if (context.cpp_context()->domain().exported_decls()) {
-    for (auto [decl_context, name] :
-         context.cpp_context()->exported_operator_lookups()) {
-      if (auto* lookup_map = decl_context->getLookupPtr()) {
-        lookup_map->erase(name);
-      }
-    }
-  }
 
   // Hide the per-file lookup-only `::Carbon` namespace from the further lookup
   // results and remove it from the translation unit's name lookup table if it's

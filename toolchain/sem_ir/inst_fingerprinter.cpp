@@ -529,13 +529,15 @@ struct Worklist {
     if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
       // Only this implementation file can use the entity, and another one can
       // have a function with the same name, which is private without saying so.
-      // An implementation file has no name but that of the file.
-      // TODO: Two implementation files of a library can have the same file
-      // name, if they are compiled from different directories.
+      // An implementation file has no name but that of the file, and two files
+      // of a library can have the same one if they are compiled from different
+      // directories. So add the number of the declaration too: nothing outside
+      // of this file depends on it.
       AddPackage(NameScopeId::Package);
       AddLibrary(sem_ir);
       AddString("<impl file>");
       AddString(sem_ir->filename());
+      AddInteger(sem_ir->insts().GetRawIndex(decl_id));
     }
     if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
       const auto& function = sem_ir->functions().Get(location->function_id);

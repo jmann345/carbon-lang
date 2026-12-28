@@ -390,8 +390,15 @@ struct Worklist {
       return;
     }
 
-    // For non-package scopes, add the name and parent scope.
     const auto& scope = sem_ir->name_scopes().Get(name_scope_id);
+    if (!sem_ir->name_scopes().InstIs<Namespace>(name_scope_id)) {
+      // The scope of a class, interface, constraint, or impl has no name. Its
+      // declaration identifies it.
+      Add(scope.inst_id());
+      return;
+    }
+
+    // For namespaces, add the name and parent scope.
     Add(scope.name_id());
     if (scope.parent_scope_id().has_value()) {
       auto parent_id = scope.parent_scope_id();
@@ -401,15 +408,20 @@ struct Worklist {
         Add(sem_ir->name_scopes().Get(parent_id).inst_id());
       }
     } else {
-      // TODO: If the parent has no associated name scope, such as for a
-      // function-local entity, we should still identify it uniquely somehow.
+      // This is an invalid namespace in a function.
       AddInvalid();
     }
   }
 
   auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
                        InstId decl_id = InstId::None) -> void {
+    // TODO: If the parent has no associated name scope, such as for a
+    // function-local entity, we should still identify it uniquely somehow.
     Add(parent_scope_id);
+    if (!sem_ir->name_scopes().InstIs<Namespace>(parent_scope_id)) {
+      // If the scope is private, its declaration has the library.
+      return;
+    }
     if (const auto* owner = sem_ir->name_scopes().GetPrivateLibrary(
             name_id, parent_scope_id, decl_id)) {
       AddLibrary(owner);
@@ -417,9 +429,16 @@ struct Worklist {
   }
 
   auto AddEntity(const EntityWithParamsBase& entity) -> void {
-    Add(entity.name_id);
-    AddEntityParent(entity.name_id, entity.parent_scope_id,
-                    entity.first_owning_decl_id);
+    // The file that declares the entity knows its scope and whether it is
+    // private. An importing file can have no scope for it, or another
+    // declaration.
+    const auto original =
+        sem_ir->name_scopes().GetImportedDecl(entity.first_decl_id());
+    const auto& declared = original ? *original->entity : entity;
+    llvm::SaveAndRestore in_file(sem_ir, original ? original->file : sem_ir);
+    Add(declared.name_id);
+    AddEntityParent(declared.name_id, declared.parent_scope_id,
+                    declared.first_owning_decl_id);
   }
 
   auto Add(FunctionId function_id) -> void {
@@ -465,35 +484,12 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto AddClassEntity(const EntityWithParamsBase& entity) -> void {
-    AddEntity(entity);
-    // A class scope stores no name. Include its class's name so Left.Tag
-    // and Right.Tag in the same library have different fingerprints.
-    const auto& scopes = sem_ir->name_scopes();
-    auto parent_id = entity.parent_scope_id;
-    if (auto parent = scopes.TryGetInstAs<ClassDecl>(parent_id);
-        parent && parent->class_id.has_value() &&
-        !scopes.Get(parent_id).is_cpp_scope()) {
-      Add(sem_ir->classes().Get(parent->class_id).name_id);
-    }
-  }
-
   auto Add(ClassId class_id) -> void {
-    // A synthetic import scope can omit the name or contain a different
-    // declaration. Fingerprint the scope and its privacy in the same file.
-    const auto& cls = sem_ir->classes().Get(class_id);
-    if (auto original =
-            sem_ir->name_scopes().GetImportedDecl(cls.first_owning_decl_id);
-        original && original->entity->parent_scope_id.has_value()) {
-      llvm::SaveAndRestore in_file(sem_ir, original->file);
-      AddClassEntity(*original->entity);
-    } else {
-      AddClassEntity(cls);
-    }
+    AddEntity(sem_ir->classes().Get(class_id));
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++
-    // identity. Carbon classes use the identity from `AddClassEntity`.
+    // identity. Carbon classes use the identity from `AddEntity`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
     if (sem_ir->AppendCppMangledTypeName(class_id, os)) {
@@ -570,7 +566,12 @@ struct Worklist {
       return;
     }
 
-    const auto& impl = sem_ir->impls().Get(impl_id);
+    // An imported impl has no parent scope.
+    auto [file, decl_id] = GetCanonicalFileAndInstId(
+        sem_ir, sem_ir->impls().Get(impl_id).first_decl_id());
+    llvm::SaveAndRestore in_file(sem_ir, file);
+    const auto& impl =
+        file->impls().Get(file->insts().GetAs<ImplDecl>(decl_id).impl_id);
     Add(sem_ir->constant_values().Get(impl.self_id));
     Add(sem_ir->constant_values().Get(impl.constraint_id));
     Add(impl.parent_scope_id);

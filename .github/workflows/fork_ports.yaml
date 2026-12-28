@@ -1,0 +1,71 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Compares each port in fork/ports with the C++ library that it is a port of.
+# The conformance suite holds expected output; this builds and runs the original
+# library too, at a pinned commit. It is not part of the merge gate.
+
+name: 'Fork ports'
+
+on:
+  pull_request:
+    branches: [trunk]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'fork/ports/**'
+      - '.github/workflows/fork_ports.yaml'
+  workflow_dispatch:
+
+# `kit.py` downloads the compiler that `Fork CI` packed as an artifact.
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: fork-ports-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  earcut:
+    name: 'Earcut against Mapbox v2.2.4'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout the original library
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: mapbox/earcut.hpp
+          ref: 4811a2b69b91f6127a75e780de6e2113609ddabb
+          path: original/earcut
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          version: '0.11.15'
+
+      - name: Build Carbon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CARBON="$(uv run --no-project --python 3.12 \
+            python -B fork/devkit/kit.py build | tail -n 1)"
+          test -x "$CARBON"
+          echo "CARBON=$CARBON" >> "$GITHUB_ENV"
+
+      - name: Compare
+        run: |
+          uv run --no-project --python 3.12 \
+            python -B fork/ports/earcut/earcut_test.py \
+            --carbon "$CARBON" --include original/earcut/include

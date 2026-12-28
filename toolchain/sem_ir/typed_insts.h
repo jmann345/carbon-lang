@@ -1853,7 +1853,7 @@ struct PackExpansionExpr {
 // expansion is "evaluated by executing _statement_ N times").
 struct PackExpansionNext {
   static constexpr auto Kind =
-      InstKind::PackExpansionNext.Define<Parse::PackExpansionStatementId>(
+      InstKind::PackExpansionNext.Define<Parse::NodeId>(
           {.ir_name = "pack_expansion_next",
            .constant_kind = InstConstantKind::Never,
            .terminator_kind = TerminatorKind::Terminator});
@@ -1888,7 +1888,7 @@ struct PackExpansionPattern {
 // `PackExpansionNext`.
 struct PackExpansionStatement {
   static constexpr auto Kind =
-      InstKind::PackExpansionStatement.Define<Parse::PackExpansionStatementId>(
+      InstKind::PackExpansionStatement.Define<Parse::NodeId>(
           {.ir_name = "pack_expansion_statement",
            .constant_kind = InstConstantKind::Never});
 

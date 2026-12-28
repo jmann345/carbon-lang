@@ -10,6 +10,7 @@ toolchain/check/testdata/class/access/inheritance_access.carbon 9eacd78adaac tex
 toolchain/check/testdata/class/access/init_access.carbon 16a9e8e820da text
 toolchain/check/testdata/eval/call.carbon 063376377319 errors -InvalidArrayExpr*1 # a constant call can return a tuple
 toolchain/check/testdata/facet/access.carbon 06ae92baf9a3 errors +AliasRequiresConstantValue*1 -SemanticsTodo*1 # `auto` works as the type of a file-scope `let`; the alias to it is an error
+toolchain/check/testdata/facet/require_import.carbon adf600707a02 errors -MissingImplInMemberAccess*1 # a generic can use a direct `require impls` requirement
 toolchain/check/testdata/facet/validate_rewrite_constraints.carbon a8c9fffd2dea errors -ConversionFailureTypeToFacet*1 -InitializingGenericParam*1 # one error less that follows from an earlier one
 toolchain/check/testdata/function/definition/terse.carbon edf3cc577806 errors +CopyOfUncopyableType*1 -MissingImplInMemberAccess*1 # one error less precise, for the same line; the error for `Run` names one more result type
 toolchain/check/testdata/generic/template/call.carbon b37c092b81dc errors +CoreNotFound*1 +InCallToFunctionParam*1 -CallToNonCallable*2 -ResolvingSpecificHere*1 # a dependent call with a runtime argument works; `Core.ImplicitAs` is missing in this test
@@ -28,6 +29,7 @@ toolchain/check/testdata/impl/rewrites.carbon 0c3becc6af9f text
 toolchain/check/testdata/interface/fail_todo_assoc_const_default.carbon a372e3e47acc errors -SemanticsTodo*2 # `default let` works
 toolchain/check/testdata/interface/modifiers.carbon 0cdf111b0caa errors -SemanticsTodo*1 # `default let` works
 toolchain/check/testdata/interface/observe.carbon 482669353471 errors +ConversionFailure*4 +InCallToFunctionParam*4 -ConversionFailureFacetToFacet*4 -DeductionGenericHere*4 # `observe` is unsupported in both; another error for the same lines
+toolchain/check/testdata/interface/require.carbon 1f2222497183 errors -ConversionFailureFacetToFacet*4 -ConversionFailureTypeToFacet*1 -MissingImplInMemberAccess*3 # a generic can use a direct `require impls` requirement
 toolchain/check/testdata/interop/cpp/basics/unused_internal.carbon 223a205f9233 errors -CppInteropParseWarning*1 # F-034: Clang does not warn about an unused variable outside its main file
 toolchain/check/testdata/interop/cpp/class/export/class.carbon bc471a692973 errors +ArrayBoundNegative*1 +CppInteropParseNote*1 +InTypeCompletion*2 +ResolvingSpecificHere*2 -SemanticsTodo*2 # integer parameters of a generic class are exported; the error is in its specific
 toolchain/check/testdata/interop/cpp/class/export/field.carbon ad4532cc404f errors +CppInteropParseNote*2 # F-054: C++ sees a name that it cannot use as deleted

@@ -1141,9 +1141,9 @@ fn Test(c: C, s: {.a: i32, .b: i32}) {
 // CHECK:STDOUT:   %.1ac.a = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !458
 // CHECK:STDOUT:   store i32 %.68f, ptr %.1ac.a, align 4, !dbg !458
 // CHECK:STDOUT:   %.loc37_16.4.b = getelementptr inbounds nuw i8, ptr %.a5da46.1.temp, i64 4, !dbg !458
-// CHECK:STDOUT:   %.23d = load i32, ptr %.loc37_16.4.b, align 4, !dbg !458
+// CHECK:STDOUT:   %.23d9 = load i32, ptr %.loc37_16.4.b, align 4, !dbg !458
 // CHECK:STDOUT:   %.67b.b = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !458
-// CHECK:STDOUT:   store i32 %.23d, ptr %.67b.b, align 4, !dbg !458
+// CHECK:STDOUT:   store i32 %.23d9, ptr %.67b.b, align 4, !dbg !458
 // CHECK:STDOUT:   %.loc38_11.1.b = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !460
 // CHECK:STDOUT:   %.loc38_11.2 = load i32, ptr %.loc38_11.1.b, align 4, !dbg !460
 // CHECK:STDOUT:   ret i32 %.loc38_11.2, !dbg !461

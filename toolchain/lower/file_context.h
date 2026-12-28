@@ -86,8 +86,9 @@ class FileContext {
   // Lowers all the definitions provided by the SemIR::File to LLVM IR.
   auto LowerDefinitions() -> void;
 
-  // Perform final cleanup tasks once all lowering has been completed.
-  auto Finalize() -> void;
+  // Finish lowering. Returns false if Clang diagnosed an error and
+  // discarded the LLVM module.
+  auto Finalize() -> bool;
 
   // Gets a callable's function. Returns nullptr for a builtin or a function we
   // have not lowered.

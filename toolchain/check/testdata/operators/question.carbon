@@ -2526,13 +2526,13 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %MyResult.c78: type = class_type @MyResult, @MyResult(%T.d9f, %i32) [symbolic]
 // CHECK:STDOUT:   %MakeMR.specific_fn: <specific function> = specific_function %MakeMR, @MakeMR(%T.d9f, %i32) [symbolic]
 // CHECK:STDOUT:   %.890: type = custom_layout_type {size=0, align=0, .Success@0: %tuple.type.54b232.1, .Failure@0: %tuple.type.294} [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.0e7: <witness> = lookup_impl_witness %MyResult.c78, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f34: <witness> = lookup_impl_witness %MyResult.c78, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet.adb: %Destroy.type = facet_value %MyResult.c78, (%DestroyImpl.lookup_impl_witness.0e7, %SubobjectDestroy.lookup_impl_witness.f34) [symbolic]
 // CHECK:STDOUT:   %Discard.specific_fn.c86: <specific function> = specific_function %Discard, @Discard(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.121: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9 [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.0e7: <witness> = lookup_impl_witness %MyResult.c78, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f34: <witness> = lookup_impl_witness %MyResult.c78, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.adb: %Destroy.type = facet_value %MyResult.c78, (%DestroyImpl.lookup_impl_witness.0e7, %SubobjectDestroy.lookup_impl_witness.f34) [symbolic]
 // CHECK:STDOUT:   %e.patt.aa8: %pattern_type.d94 = value_binding_pattern e [concrete]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
 // CHECK:STDOUT:   %.12f: %pattern_type.6e0 = tuple_pattern (%e.patt.aa8) [concrete]
@@ -3071,16 +3071,16 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %require_complete.loc101: <witness> = require_complete_type %T.loc101_22.1 [symbolic = %require_complete.loc101 (constants.%require_complete.4b70cb.1)]
 // CHECK:STDOUT:   %MakeMR.specific_fn.loc102_10.2: <specific function> = specific_function constants.%MakeMR, @MakeMR(%T.loc101_22.1, constants.%i32) [symbolic = %MakeMR.specific_fn.loc102_10.2 (constants.%MakeMR.specific_fn)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.0e7)]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.f34)]
-// CHECK:STDOUT:   %Destroy.facet.loc102_26.3: %Destroy.type = facet_value %MyResult, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc102_26.3 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %v.patt.loc103_20.2: @WidenedScrutinee.%pattern_type.loc101 (%pattern_type.e6836e.1) = value_binding_pattern v [symbolic = %v.patt.loc103_20.2 (constants.%v.patt.261)]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%T.loc101_22.1) [symbolic = %tuple.type (constants.%tuple.type.54b232.1)]
 // CHECK:STDOUT:   %pattern_type.loc103: type = pattern_type %tuple.type [symbolic = %pattern_type.loc103 (constants.%pattern_type.dec)]
 // CHECK:STDOUT:   %.loc103_20.2: @WidenedScrutinee.%pattern_type.loc103 (%pattern_type.dec) = tuple_pattern (%v.patt.loc103_20.2) [symbolic = %.loc103_20.2 (constants.%.86c)]
 // CHECK:STDOUT:   %.loc103_25.10: type = custom_layout_type {size=0, align=0, .Success@0: @WidenedScrutinee.%tuple.type (%tuple.type.54b232.1), .Failure@0: %tuple.type.294} [symbolic = %.loc103_25.10 (constants.%.890)]
 // CHECK:STDOUT:   %Discard.specific_fn.loc104_7.2: <specific function> = specific_function constants.%Discard, @Discard(%T.loc101_22.1) [symbolic = %Discard.specific_fn.loc104_7.2 (constants.%Discard.specific_fn.c86)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.0e7)]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %MyResult, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.f34)]
+// CHECK:STDOUT:   %Destroy.facet.loc102_26.7: %Destroy.type = facet_value %MyResult, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @WidenedScrutinee.%T.loc101_22.1 (%T.d9f)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -3092,12 +3092,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %.loc102_26.1: ref @WidenedScrutinee.%MyResult (%MyResult.c78) = temporary_storage
 // CHECK:STDOUT:     %MakeMR.call: init @WidenedScrutinee.%MyResult (%MyResult.c78) to %.loc102_26.1 = call %MakeMR.specific_fn.loc102_10.1(%t.ref)
 // CHECK:STDOUT:     %.loc102_26.2: ref @WidenedScrutinee.%MyResult (%MyResult.c78) = temporary %.loc102_26.1, %MakeMR.call
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.1: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.3 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.3: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.1 [symbolic = %Destroy.facet.loc102_26.3 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %Destroy.facet.loc102_26.2: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.3 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     %.loc102_26.4: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.2 [symbolic = %Destroy.facet.loc102_26.3 (constants.%Destroy.facet.adb)]
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc102_26.2)
 // CHECK:STDOUT:     name_binding_decl {
 // CHECK:STDOUT:       %v.patt.loc103_20.1: @WidenedScrutinee.%pattern_type.loc101 (%pattern_type.e6836e.1) = value_binding_pattern v [symbolic = %v.patt.loc103_20.2 (constants.%v.patt.261)]
 // CHECK:STDOUT:       %.loc103_20.1: @WidenedScrutinee.%pattern_type.loc103 (%pattern_type.dec) = tuple_pattern (%v.patt.loc103_20.1) [symbolic = %.loc103_20.2 (constants.%.86c)]
@@ -3139,6 +3133,12 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %bound_method.loc105_15.2: <bound method> = bound_method %int_1.loc105, %specific_fn.loc105 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc105: init %i32 = call %bound_method.loc105_15.2(%int_1.loc105) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %.loc105: init %i32 = converted %int_1.loc105, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc105 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.1: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.3: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.1 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.2: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.4: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.2 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %SelfDestruct.call.loc102_26.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc102_26.2)
 // CHECK:STDOUT:     return %.loc105
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !match.case.else.loc103:
@@ -3178,12 +3178,24 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:     %specific_fn.loc107_39: <specific function> = specific_function %impl.elem0.loc107_39, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc107_39.2: <bound method> = bound_method %e.ref, %specific_fn.loc107_39
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc107_39.2(%e.ref)
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.3: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.5: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.3 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.4: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.6: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.4 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %SelfDestruct.call.loc102_26.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc102_26.2)
 // CHECK:STDOUT:     return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !match.case.else.loc107:
 // CHECK:STDOUT:     br !match.done
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !match.done:
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.5: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.7: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.5 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %Destroy.facet.loc102_26.6: %Destroy.type = facet_value constants.%MyResult.c78, (constants.%DestroyImpl.lookup_impl_witness.0e7, constants.%SubobjectDestroy.lookup_impl_witness.f34) [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     %.loc102_26.8: %Destroy.type = converted constants.%MyResult.c78, %Destroy.facet.loc102_26.6 [symbolic = %Destroy.facet.loc102_26.7 (constants.%Destroy.facet.adb)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %SelfDestruct.call.loc102_26.3: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc102_26.2)
 // CHECK:STDOUT:     %int_1.loc111: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:     %impl.elem1: %.325 = impl_witness_access constants.%Negate.impl_witness, element1 [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op]
 // CHECK:STDOUT:     %bound_method.loc111_10: <bound method> = bound_method %int_1.loc111, %impl.elem1 [concrete = constants.%Core.IntLiteral.as.Negate.impl.Op.bound]

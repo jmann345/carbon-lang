@@ -201,6 +201,7 @@ cc_library(
         "//toolchain/base:shared_value_stores",
         "//toolchain/base:timings",
         "//toolchain/check",
+        "//toolchain/check:context",
         "//toolchain/codegen",
         "//toolchain/diagnostics:emitter",
         "//toolchain/diagnostics:format_providers",

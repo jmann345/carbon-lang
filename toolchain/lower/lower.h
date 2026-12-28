@@ -15,7 +15,7 @@
 
 namespace Carbon::Lower {
 
-// Lowers SemIR to LLVM IR.
+// Lowers SemIR to LLVM IR. Returns null on a diagnosed C++ codegen error.
 auto LowerToLLVM(
     llvm::LLVMContext& llvm_context,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,

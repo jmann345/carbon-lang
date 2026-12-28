@@ -237,21 +237,28 @@ auto FileContext::LowerDefinitions() -> void {
   }
 }
 
-auto FileContext::Finalize() -> void {
+auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
   if (OwnsCppCodeGenerator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
-    cpp_file()->code_generator()->HandleTranslationUnit(
+    auto* generator = cpp_file()->code_generator();
+    generator->HandleTranslationUnit(
         const_cast<clang::ASTContext&>(cpp_file()->ast_context()));
+    // A code generation error deletes the module and invalidates all
+    // pointers into it, including those used by the coalescer below.
+    if (!generator->GetModule()) {
+      return false;
+    }
   }
 
   // Find equivalent specifics (from the same generic), replace all uses and
   // remove duplicately lowered function definitions.
   coalescer_.CoalesceEquivalentSpecifics(lowered_specifics_,
                                          specific_functions_);
+  return true;
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,
@@ -701,8 +708,9 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
   }
-  for (auto& handle : prepared_calls_) {
-    auto* prior = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
+  for (auto& prepared : prepared_calls_) {
+    auto* prior =
+        llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(prepared.call));
     if (prior->getFunction() == fn) {
       CARBON_CHECK(prior->getFunctionType() == ty &&
                    prior->getCalledOperand() == callee);
@@ -721,6 +729,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
                fi.getEffectiveCallingConvention() == llvm::CallingConv::C &&
                fn->getCallingConv() == fi.getEffectiveCallingConvention());
   llvm::SmallVector<llvm::Value*> args;
+  llvm::SmallVector<unsigned, 2> prepared_args;
   for (auto& arg : fn->args()) {
     unsigned i = arg.getArgNo();
     args.push_back(&arg);
@@ -734,6 +743,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
           !abi.getPaddingType() && !abi.getDirectOffset());
       continue;
     }
+    prepared_args.push_back(i);
     auto type = target->getParamDecl(i)->getType();
     auto* tag = type->getAsCXXRecordDecl();
     auto* record = tag ? tag->getDefinition() : nullptr;
@@ -764,7 +774,8 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   // attributes. An alias or ifunc has no function attributes to copy.
   call->setCallingConv(fi.getEffectiveCallingConvention());
   b.CreateRet(call);
-  prepared_calls_.emplace_back(call);
+  prepared_calls_.push_back(
+      {.call = call, .prepared_args = std::move(prepared_args)});
 }
 
 auto FileContext::GetOrCreateLLVMFunction(

@@ -1144,3 +1144,28 @@ deliberations are archived in git history at commit `cb7821735`.
     `array(MyType, 3)`; no accepted proposal asks for that.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
+
+### F-073: An impl uses the interface's `default let` for an associated constant it gives no value (2026-12-28)
+
+-   Decision: when an impl definition starts, each associated constant that
+    the impl declaration gives no value takes the interface's default
+    (docs/design/generics/details.md, "Interface defaults"). The default is
+    the interface's constant with the interface's arguments and the impl's
+    `Self` substituted, entry by entry in declaration order, so a default
+    can name an associated constant that a `where` clause or an earlier
+    default gave a value (`default let Pointer: type = Element*;`). The
+    interface's specific with that `Self` is not formed for this, because
+    resolving it evaluates every default at once, before the table holds
+    the values they name.
+-   `default let` without a value and a default that is not constant are
+    diagnosed. A value without `default` is kept as upstream keeps it, so
+    it also acts as a default; rejecting it is still the TODO that
+    toolchain/check/testdata/interface/todo_define_not_default.carbon pins.
+    `final let` stays a semantics TODO.
+-   Upstream at `428a0800c` reports ``semantics TODO: `interface modifier` ``
+    for `default let`. Its test fail_todo_assoc_const_default.carbon is
+    renamed assoc_const_default.carbon here, since it now checks cleanly.
+-   Not covered: a use of the constant through an impl that is declared but
+    not yet defined reports "accessing member from impl before it has a
+    defined value", because the defaults are filled in at the definition.
+-   Prune when upstream implements `default let`: adopt its rules.

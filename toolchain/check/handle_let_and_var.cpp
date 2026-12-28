@@ -470,22 +470,35 @@ auto HandleParseNode(Context& context, Parse::AssociatedConstantDeclId node_id)
   auto decl = context.insts().GetAs<SemIR::AssociatedConstantDecl>(
       decl_info.pattern_id);
 
-  if (decl_info.introducer.modifier_set.HasAnyOf(
-          KeywordModifierSet::Interface)) {
+  bool is_default =
+      decl_info.introducer.modifier_set.HasAnyOf(KeywordModifierSet::Default);
+  if (decl_info.introducer.modifier_set.HasAnyOf(KeywordModifierSet::Final)) {
     context.TODO(decl_info.introducer.modifier_node_id(ModifierOrder::Decl),
                  "interface modifier");
   }
 
-  // If there was an initializer, convert it and store it on the constant.
+  // A `default let` gives the value that an impl uses when it gives none
+  // (docs/design/generics/details.md, "Interface defaults").
   if (decl_info.init_id.has_value()) {
-    // TODO: Diagnose if the `default` modifier was not used.
     auto default_value_id =
         ConvertToValueOfType(context, node_id, decl_info.init_id, decl.type_id);
-    auto& assoc_const = context.associated_constants().Get(decl.assoc_const_id);
-    assoc_const.default_value_id = default_value_id;
-  } else {
-    // TODO: Either allow redeclarations of associated constants or diagnose if
-    // the `default` modifier was used.
+    // TODO: Diagnose an initializer without `default`. Like upstream, such a
+    // value is kept, and so it is used as a default too.
+    if (!context.constant_values().Get(default_value_id).is_constant()) {
+      CARBON_DIAGNOSTIC(AssociatedConstantDefaultNotConstant, Error,
+                        "default value of an associated constant is not "
+                        "constant");
+      context.emitter().Emit(decl_info.init_id,
+                             AssociatedConstantDefaultNotConstant);
+    } else {
+      auto& assoc_const =
+          context.associated_constants().Get(decl.assoc_const_id);
+      assoc_const.default_value_id = default_value_id;
+    }
+  } else if (is_default) {
+    CARBON_DIAGNOSTIC(AssociatedConstantDefaultWithoutValue, Error,
+                      "`default` associated constant must have a value");
+    context.emitter().Emit(node_id, AssociatedConstantDefaultWithoutValue);
   }
 
   // Store the decl block on the declaration.

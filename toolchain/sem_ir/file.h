@@ -240,20 +240,9 @@ class File : public Printable<File> {
     return declared_facet_types_;
   }
 
-  // Where the name that `AppendCppMangledTypeName` gives a class is unique.
-  enum class CppTypeNameScope : int8_t {
-    // The class isn't from C++, so it has no such name.
-    NoName,
-    // In this file: other files can have another class of this name.
-    File,
-    // In the program.
-    Program,
-  };
-
-  // If `class_id` is an imported C++ class, appends a name to `out` that
-  // identifies its type. This is the Clang mangled name, and for a class that
-  // is made from a declaration without external linkage, also the position of
-  // that declaration.
+  // If `class_id` is an imported C++ class, appends the Clang mangled name of
+  // its type to `out` and returns true. Otherwise returns false and leaves
+  // `out` unchanged.
   //
   // A Carbon class is uniquely identified by its name and parent scope, but
   // that is not true of imported C++ classes: different class template
@@ -263,7 +252,7 @@ class File : public Printable<File> {
   // fingerprinting -- and hence mangling -- them. It is computed on demand
   // rather than stored.
   auto AppendCppMangledTypeName(ClassId class_id, llvm::raw_ostream& out) const
-      -> CppTypeNameScope;
+      -> bool;
 
   auto impls() -> ImplStore& { return impls_; }
   auto impls() const -> const ImplStore& { return impls_; }

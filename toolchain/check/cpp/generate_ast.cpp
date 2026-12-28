@@ -1435,7 +1435,7 @@ auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     llvm::LLVMContext* llvm_context,
-    std::shared_ptr<clang::CompilerInvocation> base_invocation, bool is_shared)
+    std::shared_ptr<clang::CompilerInvocation> base_invocation)
     -> std::unique_ptr<SemIR::CppDomain> {
   std::shared_ptr<clang::CompilerInstance> clang_instance;
   llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine> diags;
@@ -1528,7 +1528,7 @@ auto InitializeCppDomain(
   CARBON_CHECK(action.code_generators().size() == inputs.size());
   return std::make_unique<SemIR::CppDomain>(
       std::move(clang_instance), std::move(parser), inputs,
-      action.code_generators(), llvm_context, is_shared);
+      action.code_generators(), llvm_context);
 }
 
 auto GenerateAst(Context& context,

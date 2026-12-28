@@ -12,11 +12,10 @@ CppDomain::CppDomain(std::shared_ptr<clang::CompilerInstance> clang_instance,
                      std::unique_ptr<clang::Parser> parser,
                      llvm::ArrayRef<CppInputFile> inputs,
                      llvm::ArrayRef<clang::CodeGenerator*> code_generators,
-                     llvm::LLVMContext* llvm_context, bool is_shared)
+                     llvm::LLVMContext* llvm_context)
     : clang_instance_(std::move(clang_instance)),
       parser_(std::move(parser)),
-      llvm_context_(llvm_context),
-      is_shared_(is_shared) {
+      llvm_context_(llvm_context) {
   CARBON_CHECK(inputs.size() == code_generators.size());
   for (size_t i = 0; i < inputs.size(); ++i) {
     auto res =

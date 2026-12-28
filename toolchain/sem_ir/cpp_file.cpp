@@ -8,7 +8,6 @@
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "common/check.h"
-#include "toolchain/sem_ir/cpp_domain.h"
 
 namespace Carbon::SemIR {
 
@@ -20,8 +19,7 @@ CppFile::CppFile(std::shared_ptr<clang::CompilerInstance> clang,
       mangle_context_(std::move(mangle_context)),
       llvm_context_(llvm_context),
       code_generator_(code_generator),
-      cpp_domain_(cpp_domain),
-      is_ast_shared_(cpp_domain->is_shared()) {}
+      cpp_domain_(cpp_domain) {}
 
 CppFile::~CppFile() = default;
 

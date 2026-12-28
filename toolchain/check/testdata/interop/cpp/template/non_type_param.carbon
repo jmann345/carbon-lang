@@ -255,12 +255,12 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %MakeDependentNonType123__carbon_thunk: %MakeDependentNonType123__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %StaticInt.patt: %pattern_type.d94 = ref_binding_pattern StaticInt [concrete]
 // CHECK:STDOUT:   %StaticInt.var_patt: %pattern_type.d94 = var_pattern %StaticInt.patt [concrete]
-// CHECK:STDOUT:   %DependentNonType.34c: type = class_type @DependentNonType.2 [concrete]
-// CHECK:STDOUT:   %pattern_type.7e5: type = pattern_type %DependentNonType.34c [concrete]
-// CHECK:STDOUT:   %y.patt: %pattern_type.7e5 = ref_binding_pattern y [concrete]
-// CHECK:STDOUT:   %y.var_patt: %pattern_type.7e5 = var_pattern %y.patt [concrete]
+// CHECK:STDOUT:   %DependentNonType.d43: type = class_type @DependentNonType.2 [concrete]
+// CHECK:STDOUT:   %pattern_type.70d: type = pattern_type %DependentNonType.d43 [concrete]
+// CHECK:STDOUT:   %y.patt: %pattern_type.70d = ref_binding_pattern y [concrete]
+// CHECK:STDOUT:   %y.var_patt: %pattern_type.70d = var_pattern %y.patt [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
-// CHECK:STDOUT:   %DependentNonType.val: %DependentNonType.34c = struct_value () [concrete]
+// CHECK:STDOUT:   %DependentNonType.val: %DependentNonType.d43 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -289,11 +289,11 @@ fn G() -> i32 {
 // CHECK:STDOUT:     %x.patt: %pattern_type.eef = ref_binding_pattern x [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %x.var_patt: %pattern_type.eef = var_pattern %x.patt [concrete = constants.%x.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %y.var: ref %DependentNonType.34c = var_storage %y.var_patt [concrete]
-// CHECK:STDOUT:   %y: ref %DependentNonType.34c = wrapper_binding y, %y.var [concrete = %y.var]
+// CHECK:STDOUT:   %y.var: ref %DependentNonType.d43 = var_storage %y.var_patt [concrete]
+// CHECK:STDOUT:   %y: ref %DependentNonType.d43 = wrapper_binding y, %y.var [concrete = %y.var]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %y.patt: %pattern_type.7e5 = ref_binding_pattern y [concrete = constants.%y.patt]
-// CHECK:STDOUT:     %y.var_patt: %pattern_type.7e5 = var_pattern %y.patt [concrete = constants.%y.var_patt]
+// CHECK:STDOUT:     %y.patt: %pattern_type.70d = ref_binding_pattern y [concrete = constants.%y.patt]
+// CHECK:STDOUT:     %y.var_patt: %pattern_type.70d = var_pattern %y.patt [concrete = constants.%y.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -307,8 +307,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %.loc7_69: init %DependentNonType.43e to %.loc7_1 = mark_in_place_init %MakeDependentNonType123__carbon_thunk.call
 // CHECK:STDOUT:   assign file.%x.var, %.loc7_69
 // CHECK:STDOUT:   %.loc8_54.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc8_54.2: init %DependentNonType.34c to file.%y.var = class_init () [concrete = constants.%DependentNonType.val]
-// CHECK:STDOUT:   %.loc8_1: init %DependentNonType.34c = converted %.loc8_54.1, %.loc8_54.2 [concrete = constants.%DependentNonType.val]
+// CHECK:STDOUT:   %.loc8_54.2: init %DependentNonType.d43 to file.%y.var = class_init () [concrete = constants.%DependentNonType.val]
+// CHECK:STDOUT:   %.loc8_1: init %DependentNonType.d43 = converted %.loc8_54.1, %.loc8_54.2 [concrete = constants.%DependentNonType.val]
 // CHECK:STDOUT:   assign file.%y.var, %.loc8_1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

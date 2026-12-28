@@ -4,7 +4,4 @@
 
 library "name";
 
-interface Name {
-  fn Get() -> i32;
-  fn Count(generic T: type, n: i32) -> i32;
-}
+interface Name { fn Count(generic T: type, n: i32) -> i32; }

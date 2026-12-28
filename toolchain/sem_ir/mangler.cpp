@@ -7,12 +7,14 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/Decl.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -130,12 +132,10 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
 
             MangleUnqualifiedName(os, class_info, class_type.specific_id);
             // The qualified name of a C++ class doesn't identify it: the class
-            // can be local to a function, a member of a specialization, or have
-            // no name.
-            bool is_cpp_class =
-                class_info.scope_id.has_value() &&
-                sem_ir().name_scopes().Get(class_info.scope_id).is_cpp_scope();
-            if (is_cpp_class || is_private(class_info)) {
+            // can be local to a function or a member of a specialization. Its
+            // fingerprint does if Clang's name for it does.
+            // TODO: Also identify the C++ classes without external linkage.
+            if (is_private(class_info) || HasExternalCppName(class_info)) {
               append_fingerprint(class_info);
             }
             break;
@@ -216,6 +216,16 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                  .prefix = '.'});
     }
   }
+}
+
+auto Mangler::HasExternalCppName(const Class& class_info) const -> bool {
+  if (!class_info.scope_id.has_value()) {
+    return false;
+  }
+  const auto& scope = sem_ir().name_scopes().Get(class_info.scope_id);
+  return scope.is_cpp_scope() &&
+         SemIR::HasExternalCppName(cast<clang::TagDecl>(
+             sem_ir().clang_decls().Get(scope.clang_decl_context_id()).decl()));
 }
 
 auto Mangler::MangleImpl(SemIR::FunctionId function_id,

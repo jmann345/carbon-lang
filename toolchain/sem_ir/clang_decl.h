@@ -19,9 +19,20 @@
 namespace clang {
 class Decl;
 class FunctionDecl;
+class TagDecl;
 }  // namespace clang
 
 namespace Carbon::SemIR {
+
+// Returns whether a C++ class or enumeration has external linkage, and so has
+// every declaration that it is made from: the entities that contain it and its
+// template arguments. Then the name that Clang mangles for it is the same in
+// each file, and no other class has it.
+//
+// Otherwise another file can have another class of that name, such as one in an
+// unnamed namespace. And the name can have a number that depends on the order
+// in which one `clang::MangleContext` is asked for names.
+auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool;
 
 // Information about how to form the Carbon function signature from the Clang
 // function signature.

@@ -6,14 +6,83 @@
 
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclBase.h"
+#include "clang/AST/DeclTemplate.h"
+#include "clang/AST/DynamicRecursiveASTVisitor.h"
 #include "clang/AST/TextNodeDumper.h"
 #include "common/hashtable_key_context.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "toolchain/base/canonical_value_store_impl.h"
 #include "toolchain/base/value_store_impl.h"
 
 namespace Carbon::SemIR {
+
+namespace {
+// Looks for a declaration without external linkage in what a C++ declaration is
+// made from. Each function returns false once it has found one.
+class ExternalLinkageChecker : public clang::ConstDynamicRecursiveASTVisitor {
+ public:
+  // Checks the declaration, its template arguments, and the same for each
+  // entity that contains it. Clang's linkage doesn't take all template
+  // arguments into account: one can be a value of an unnamed enumeration.
+  auto Check(const clang::Decl* decl) -> bool {
+    while (const auto* named_decl = dyn_cast_or_null<clang::NamedDecl>(decl)) {
+      if (!visited_.insert(named_decl->getCanonicalDecl()).second) {
+        return true;
+      }
+      if (!named_decl->isExternallyVisible()) {
+        return false;
+      }
+      llvm::ArrayRef<clang::TemplateArgument> args;
+      if (const auto* spec =
+              dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
+        args = spec->getTemplateArgs().asArray();
+      } else if (const auto* function = dyn_cast<clang::FunctionDecl>(decl)) {
+        if (const auto* function_args =
+                function->getTemplateSpecializationArgs()) {
+          args = function_args->asArray();
+        }
+      }
+      if (!TraverseTemplateArguments(args)) {
+        return false;
+      }
+      decl = cast<clang::Decl>(decl->getDeclContext());
+    }
+    return true;
+  }
+
+  auto VisitType(const clang::Type* type) -> bool override {
+    return Check(type->getAsTagDecl());
+  }
+
+  auto TraverseTemplateArgument(const clang::TemplateArgument& arg)
+      -> bool override {
+    switch (arg.getKind()) {
+      case clang::TemplateArgument::Declaration:
+        return Check(arg.getAsDecl());
+      case clang::TemplateArgument::Integral:
+        return TraverseType(arg.getIntegralType());
+      case clang::TemplateArgument::NullPtr:
+        return TraverseType(arg.getNullPtrType());
+      case clang::TemplateArgument::StructuralValue:
+        return TraverseType(arg.getStructuralValueType());
+      case clang::TemplateArgument::Template:
+        return Check(arg.getAsTemplate().getAsTemplateDecl());
+      default:
+        return clang::ConstDynamicRecursiveASTVisitor::TraverseTemplateArgument(
+            arg);
+    }
+  }
+
+ private:
+  llvm::SmallPtrSet<const clang::Decl*, 4> visited_;
+};
+}  // namespace
+
+auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool {
+  return ExternalLinkageChecker().Check(tag_decl);
+}
 
 auto ClangDeclSignature::Print(llvm::raw_ostream& out) const -> void {
   out << "{kind: ";

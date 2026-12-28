@@ -57,7 +57,7 @@ class CppDomain {
                      std::unique_ptr<clang::Parser> parser,
                      llvm::ArrayRef<CppInputFile> inputs,
                      llvm::ArrayRef<clang::CodeGenerator*> code_generators,
-                     llvm::LLVMContext* llvm_context, bool is_shared);
+                     llvm::LLVMContext* llvm_context);
   ~CppDomain();
 
   auto clang_instance() const -> clang::CompilerInstance& {
@@ -68,10 +68,6 @@ class CppDomain {
   }
   auto parser() const -> clang::Parser& { return *parser_; }
   auto llvm_context() const -> llvm::LLVMContext* { return llvm_context_; }
-
-  // Returns whether the domain is for all Carbon files of the compilation, and
-  // not for one. This is also true if there is only one file.
-  auto is_shared() const -> bool { return is_shared_; }
 
   auto GetCodeGenerator(CheckIRId check_ir_id) const -> clang::CodeGenerator* {
     auto res = code_generators_.Lookup(check_ir_id);
@@ -102,7 +98,6 @@ class CppDomain {
   clang::NamespaceDecl* carbon_namespace_ = nullptr;
   SemanticNamespacesMap semantic_namespaces_;
   llvm::LLVMContext* llvm_context_ = nullptr;
-  bool is_shared_;
 };
 
 }  // namespace Carbon::SemIR

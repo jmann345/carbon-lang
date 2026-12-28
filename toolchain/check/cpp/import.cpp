@@ -875,8 +875,13 @@ static auto ImportTagDecl(Context& context, clang::TagDecl* clang_decl)
   auto import_ir_inst_id =
       AddImportIRInst(context.sem_ir(), clang_decl->getLocation());
 
-  // An unnamed class or enumeration can have a typedef name instead.
+  // An unnamed class or enumeration can have a typedef name instead. If it has
+  // no external linkage, another class can have that name, and the empty name
+  // tells them apart in Carbon's mangled names.
   const auto* typedef_decl = clang_decl->getTypedefNameForAnonDecl();
+  if (typedef_decl && !SemIR::HasExternalCppName(clang_decl)) {
+    typedef_decl = nullptr;
+  }
   auto [class_id, class_inst_id] = BuildClassDecl(
       context, import_ir_inst_id, GetParentNameScopeId(context, clang_decl),
       AddIdentifierName(context, typedef_decl ? typedef_decl->getName()

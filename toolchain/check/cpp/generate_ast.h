@@ -31,13 +31,13 @@ class Consumer;
 namespace Carbon::Check {
 
 // Initializes a Clang compilation instance, which can be used to parse C++ code
-// within one or more Carbon files. `is_shared` is whether all Carbon files use
-// it. Returns the initialized state, or null on failure.
+// within one or more Carbon files. Returns the initialized state, or null on
+// failure.
 auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     llvm::LLVMContext* llvm_context,
-    std::shared_ptr<clang::CompilerInvocation> base_invocation, bool is_shared)
+    std::shared_ptr<clang::CompilerInvocation> base_invocation)
     -> std::unique_ptr<SemIR::CppDomain>;
 
 // Generates a Clang AST for the given C++ imports and sets it as the context's

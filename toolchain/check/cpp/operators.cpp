@@ -847,11 +847,11 @@ static auto CanReadConversionInput(clang::QualType type) -> bool {
 // Clang keeps the tied functions, but no Before sequence for each one.
 static auto IsSafeConversionAlternative(const clang::FunctionDecl* decl)
     -> bool {
-  if (auto* fn = dyn_cast_or_null<clang::CXXConversionDecl>(decl)) {
+  if (const auto* fn = dyn_cast_or_null<clang::CXXConversionDecl>(decl)) {
     return CanReadConversionInput(
         fn->getFunctionObjectParameterReferenceType());
   }
-  auto* ctor = dyn_cast_or_null<clang::CXXConstructorDecl>(decl);
+  const auto* ctor = dyn_cast_or_null<clang::CXXConstructorDecl>(decl);
   return ctor && ctor->getNumParams() != 0 &&
          !ctor->getParamDecl(0)->isParameterPack() &&
          CanReadConversionInput(ctor->getParamDecl(0)->getType());

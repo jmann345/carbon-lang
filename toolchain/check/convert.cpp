@@ -1424,7 +1424,9 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
 }
 
 // Converts an initializer for a type `partial T` to an initializer for `T` by
-// initializing the vptr if necessary.
+// initializing the vptr if necessary. When the initializer's own storage is of
+// a class derived from `T`, the result is an initializer for that class, which
+// the caller converts to `T`.
 static auto ConvertPartialInitializerToNonPartial(
     Context& context, SemIR::LocId loc_id, ConversionTarget target,
     SemIR::ClassType vtable_class_type, SemIR::InstId result_id)

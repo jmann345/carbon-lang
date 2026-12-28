@@ -259,22 +259,17 @@ rejects `s.push_str(&s)`. The explicit copy is the spelling that stays valid.
 -   A `str` view of a `Core.StringBuf` is valid until that string is destroyed
     or appended to. A view of a temporary `Core.StringBuf`, such as the result
     of `+`, is valid until the end of the full-expression that creates the
-    temporary. This is the rule of F-013 decision D-SAFE-12 ("A loan on a
-    temporary lives until the end of the full-expression"); upstream leaves the
-    lifetime of temporaries open
+    temporary, or, in the initializer of a declaration, until the end of the
+    scope of that declaration ([Ownership](ownership.md#the-rules)). Upstream
+    leaves the lifetime of temporaries open in its design pages
     ([Values](values.md#temporary-materialization): "The lifetimes of
-    temporaries is not yet specified"). Code that keeps a view binds a `var`
-    owner first:
+    temporaries is not yet specified"), so code that keeps a view should bind a
+    `var` owner first:
 
     ```carbon
     var c: Core.StringBuf = a + b;
     let v: str = c;
     ```
-
--   Today's toolchain destroys a declaration initializer's temporaries at the
-    end of the enclosing block, and an expression statement's at the end of the
-    statement. That is toolchain behavior, not design: programs must not rely
-    on a view of a temporary outliving its full-expression.
 
 -   **A function returning `str` never returns a `+` result or a local
     `Core.StringBuf`; it returns `Core.StringBuf`.** The returned view would

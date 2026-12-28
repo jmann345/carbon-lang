@@ -21,10 +21,11 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 ## Overview
 
-This page has the rules that every part of the 0.1 toolchain uses to decide when
-an object is destroyed or copied. Most of them restate upstream's design, and
-[the table below](#where-each-rule-comes-from) says which ones are the fork's
-own. How an object is moved, and what C++ sees of a Carbon object, is
+This page has the rules that every part of the 0.1 toolchain has to follow when
+it decides when an object is destroyed or copied. Most of them restate
+upstream's design, and [the table below](#where-each-rule-comes-from) says which
+ones are the fork's own. How an object is moved, and what C++ sees of a Carbon
+object, is
 [not decided yet](#not-decided-yet).
 
 The invariant is: **each object that was initialized is destroyed exactly once,
@@ -44,24 +45,33 @@ allow that its destructor runs or does not run, and that it is assigned to.
     which their initialization completed.** The order in which the compiler
     gives them storage does not matter. There is one exception: a local `var` is
     destroyed after the temporaries of its own initializer, although it was
-    completed last.
+    completed last. The parts of a completed object are destroyed in the reverse
+    order of their declaration, whatever the order of their initialization.
 3.  **A temporary lives until the end of its statement:** the `;` of an
-    expression statement, the `)` of an `if` or `while` condition. In a `for`,
-    those of the implied call of `HasValue` end after it. One that is made in
-    the initializer of a `let` or `var` lives as long as the scope of that
-    declaration. One that is made in the scrutinee of a `match`, `if (let` or
-    `while (let` lives as long as the names that the pattern binds. One that is
-    made in code that runs only on some paths is destroyed only if that code
-    ran.
-4.  **In the 0.1 toolchain, such a temporary ends earlier.** An arm of an `if`
-    expression, the right side of `and` and `or`, and an expression in a pattern
-    have a scope of their own, which ends in the block that evaluated them. This
-    is a limit and not the goal: a pointer that an arm gets from a temporary
-    dangles, where rule 3 keeps the object. Upstream has the same limit and a
-    TODO for it (`BeginConditionalExprOperand` in `control_flow.h`). An arm that
-    is an initializing expression initializes the result, outside of its scope,
-    or the program is an error. The value of an arm can also refer to an object
-    that outlives it, such as a variable.
+    expression statement, the `)` of an `if` or `while` condition, the end of a
+    `return` after its result is complete. In a `for`, those of the range live
+    until the end of the loop, and those of the implied call of `HasValue` end
+    after it. One that is made in the initializer of a `let` or `var`, or in the
+    pattern of a `let`, `var` or `for`, lives as long as the scope of the names
+    that the pattern binds. So does one that is made in the scrutinee of a
+    `match`, `if (let` or `while (let`, and one in a guard that succeeds. One
+    that is made in code that runs only on some paths is destroyed only if that
+    code ran.
+4.  **In the 0.1 toolchain, some temporaries end earlier.** These are limits and
+    not the goal.
+    -   An arm of an `if` expression and the right side of `and` and `or` have a
+        scope of their own, which ends in the block that evaluated them. A
+        pointer that an arm gets from a temporary dangles, where rule 3 keeps
+        the object. Upstream has the same limit and a TODO for it
+        (`BeginConditionalExprOperand` in `control_flow.h`). An arm that is an
+        initializing expression initializes the result, outside of its scope,
+        or the program is an error. The value of an arm can also refer to an
+        object that outlives it, such as a variable.
+    -   An expression in a pattern that can fail ends its temporaries as soon as
+        it is evaluated. Its value is a type, or a constant integer or `bool`,
+        and can't refer to them.
+    -   The temporaries of the scrutinee of a pattern that can fail end before
+        its names are bound (PR 414 repairs this).
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`
@@ -84,8 +94,8 @@ These questions have one answer for each concrete type, and each part of the
 compiler asks for it instead of having a list of the types that it supports:
 
 -   **How is it destroyed?** As `Core.Destroy` says: the destructor of the type,
-    then the parts in reverse order. There is nothing to do if no part has a
-    destructor.
+    then the parts in reverse order of their declaration. There is nothing to do
+    if no part has a destructor.
 -   **How is it copied?** A tuple, struct, array or `choice` is copied part by
     part, if each part can be copied. A class or an adapter is copied only by
     the `Core.Copy` that impl lookup finds. For `extend adapt` it also looks at

@@ -19,6 +19,10 @@ struct Lazy {
   int n;
   Lazy() = default;
   Lazy(const Lazy&) { T::missing(); }
+  Lazy& operator=(const Lazy&) {
+    T::missing();
+    return *this;
+  }
 };
 using Resource = Lazy<int>;
 
@@ -42,9 +46,10 @@ class OfRestricted { adapt Cpp.Restricted; }
 class OfNonAssignable { adapt Cpp.NonAssignable; }
 
 inline Cpp '''c++
-// Completing the adapter and checking a trait do not use the constructor body.
+// Checking a trait does not instantiate the special member bodies.
 static_assert(!__is_empty(Carbon::Adapter));
 static_assert(__is_constructible(Carbon::Adapter, const Carbon::Adapter&));
+static_assert(__is_assignable(Carbon::Adapter&, const Carbon::Adapter&));
 
 // A private copy or deleted assignment must not remove the adapter's
 // existing C++ operations.
@@ -53,6 +58,49 @@ static_assert(__is_constructible(Carbon::OfRestricted,
 static_assert(__is_assignable(Carbon::OfNonAssignable&,
                               const Carbon::OfNonAssignable&));
 ''';
+
+// --- unusable_operations.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct ExplicitCopy {
+  ExplicitCopy() = default;
+  explicit ExplicitCopy(const ExplicitCopy&) {}
+  ExplicitCopy& operator=(ExplicitCopy) { return *this; }
+};
+// The argument to operator= cannot use the explicit copy constructor.
+static_assert(!__is_assignable(ExplicitCopy&, const ExplicitCopy&));
+
+struct NoCopy {
+  NoCopy() = default;
+  NoCopy(const NoCopy&) __attribute__((unavailable("no copies")));
+};
+
+struct NoAssignment {
+  NoAssignment() = default;
+  NoAssignment(const NoAssignment&) {}
+  NoAssignment& operator=(const NoAssignment&)
+      __attribute__((diagnose_if(true, "no assignment", "error")));
+};
+''';
+
+class A { adapt Cpp.ExplicitCopy; }
+class B { adapt Cpp.NoCopy; }
+class C { adapt Cpp.NoAssignment; }
+
+inline Cpp '''c++
+// Actually use each operation. Checking the declaration alone can miss
+// an error in the definition of the adapter's implicit special member.
+inline void Exercise() {
+  Carbon::A a, other;
+  a = other;
+  Carbon::B b, copy(b);
+  Carbon::C c, source;
+  c = source;
+}
+''';
+
+fn Test() { Cpp.Exercise(); }
 
 // --- fail_late_adapter_copy.carbon
 library "[[@TEST_NAME]]";

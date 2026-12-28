@@ -12,10 +12,13 @@
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
+#include "clang/AST/ExprCXX.h"
+#include "clang/Basic/BuiltinTraits.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
 #include "llvm/Support/Casting.h"
@@ -1006,6 +1009,60 @@ auto ExportAllFieldsToCpp(Context& context,
   }
 }
 
+// Check the operations that a C++ member would require without requesting
+// definitions. A failed probe leaves the adapter's representation unchanged.
+static auto HasUsableAdapterMemberOperations(clang::Sema& sema,
+                                             clang::CXXRecordDecl* record,
+                                             clang::QualType type,
+                                             clang::SourceLocation loc)
+    -> bool {
+  clang::Sema::SFINAETrap trap(sema, /*WithAccessChecking=*/true);
+  clang::EnterExpressionEvaluationContext unevaluated(
+      sema, clang::Sema::ExpressionEvaluationContext::Unevaluated);
+
+  // A viable overload can still diagnose every use.
+  auto usable = [&](clang::CXXMethodDecl* method) {
+    return method && !method->isInvalidDecl() && !method->isDeleted() &&
+           method->getAccess() == clang::AS_public &&
+           sema.CanUseDecl(method, /*TreatUnavailableAsInvalid=*/true) &&
+           !sema.diagnoseArgIndependentDiagnoseIfAttrs(method, loc);
+  };
+  if (!usable(sema.LookupDestructor(record)) ||
+      !usable(sema.LookupDefaultConstructor(record)) ||
+      !usable(
+          sema.LookupCopyingConstructor(record, clang::Qualifiers::Const)) ||
+      !usable(sema.LookupCopyingAssignment(record, clang::Qualifiers::Const,
+                                           /*RValueThis=*/false,
+                                           /*ThisQuals=*/0))) {
+    return false;
+  }
+
+  // Check the expressions as well as the declarations. For example,
+  // operator=(T) can be selected even if a const T& cannot initialize its
+  // parameter because the copy constructor is explicit.
+  auto satisfies = [&](clang::TypeTrait kind,
+                       llvm::ArrayRef<clang::TypeSourceInfo*> args) {
+    auto result = sema.BuildTypeTrait(kind, loc, args, loc);
+    if (!result.isUsable()) {
+      return false;
+    }
+    auto* trait = llvm::dyn_cast<clang::TypeTraitExpr>(result.get());
+    return trait && !trait->isValueDependent() && trait->isStoredAsBoolean() &&
+           trait->getBoolValue();
+  };
+  auto& ast = sema.Context;
+  auto* member = ast.getTrivialTypeSourceInfo(type, loc);
+  auto* dest = ast.getTrivialTypeSourceInfo(ast.getLValueReferenceType(type),
+                                            loc);
+  auto* source = ast.getTrivialTypeSourceInfo(
+      ast.getLValueReferenceType(type.withConst()), loc);
+  return satisfies(clang::UTT_IsDestructible, {member}) &&
+         satisfies(clang::TT_IsConstructible, {member}) &&
+         satisfies(clang::TT_IsConstructible, {member, source}) &&
+         satisfies(clang::BTT_IsAssignable, {dest, source}) &&
+         !trap.hasErrorOccurred();
+}
+
 // A plain adapter directly containing an imported C++ object can let
 // Clang copy and destroy a member of that type. Keep the byte representation
 // for trivial records. Do not introduce a member that would delete a usable
@@ -1044,17 +1101,8 @@ static auto TryExportAdaptedCppObject(Context& context, SemIR::TypeId type_id,
   }
 
   auto& sema = context.clang_sema();
-  auto usable = [](const clang::CXXMethodDecl* method) {
-    return method && !method->isInvalidDecl() && !method->isDeleted() &&
-           method->getAccess() == clang::AS_public;
-  };
-  if (!usable(sema.LookupDestructor(record)) ||
-      !usable(sema.LookupDefaultConstructor(record)) ||
-      !usable(
-          sema.LookupCopyingConstructor(record, clang::Qualifiers::Const)) ||
-      !usable(sema.LookupCopyingAssignment(record, clang::Qualifiers::Const,
-                                           /*RValueThis=*/false,
-                                           /*ThisQuals=*/0))) {
+  if (!HasUsableAdapterMemberOperations(sema, record, member_type,
+                                        class_decl->getLocation())) {
     return;
   }
   context.inst_block_stack().Push();

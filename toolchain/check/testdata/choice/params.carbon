@@ -51,20 +51,16 @@ fn Make(n: i32) -> C(i32) {
   return C(i32).Alt(n);
 }
 
-// --- fail_todo_self_param.carbon
+// --- self_pointer_param.carbon
 library "[[@TEST_NAME]]";
 
+// An alternative can carry a pointer to the choice, as a linked list does.
 choice C {
-  // CHECK:STDERR:        ╭─┤ fail_todo_self_param.carbon:[[@LINE+8]]:6
-  // CHECK:STDERR: ->     │   Alt(a: Self*)
-  // CHECK:STDERR:        ·      ┳━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·         ┃        `choice alternative payload with Self-dependent type`
-  // CHECK:STDERR:        ·         ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  Nil,
   Alt(a: Self*)
 }
+
+fn Make(p: C*) -> C { return C.Alt(p); }
 
 // --- fail_unknown_payload_type.carbon
 library "[[@TEST_NAME]]";

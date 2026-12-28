@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL a choice alternative cannot carry a pointer to the choice
 // EXPECT-EXIT: 42
 //
 // A linked list is a choice that holds a pointer to itself. An alternative has

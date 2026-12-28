@@ -124,18 +124,53 @@ fn F() {
 // --- fail_self_dependent.carbon
 library "[[@TEST_NAME]]";
 
-// The narrowed Self-dependence gate (plan §6): a symbolic payload type in a
-// generic choice proceeds to synthesis, but one that mentions the choice
-// being defined keeps a definition-time rejection with the narrowed string.
+// A payload that holds the choice being defined by value, here in a tuple,
+// would make the choice contain itself, and is rejected at the definition.
+// A pointer to it is fine (see `self_pointer` below).
 choice P(T: type) {
   // CHECK:STDERR:        ╭─┤ fail_self_dependent.carbon:[[@LINE+8]]:4
-  // CHECK:STDERR: ->     │   A(x: Self*),
-  // CHECK:STDERR:        ·    ┳━━━━━━━━━
+  // CHECK:STDERR: ->     │   A(x: (T, Self)),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━━━━━━
   // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
   // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
   // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  A(x: Self*),
+  A(x: (T, Self)),
   B
+}
+
+// --- fail_self_by_value.carbon
+library "[[@TEST_NAME]]";
+
+// A payload that is the choice itself is rejected.
+choice F {
+  // CHECK:STDERR:        ╭─┤ fail_self_by_value.carbon:[[@LINE+8]]:4
+  // CHECK:STDERR: ->     │   X(a: Self),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  X(a: Self),
+  Y
+}
+
+// --- fail_self_in_struct.carbon
+library "[[@TEST_NAME]]";
+
+// A struct payload that holds the choice by value is rejected, even next to a
+// pointer to it.
+choice B {
+  // CHECK:STDERR:        ╭─┤ fail_self_in_struct.carbon:[[@LINE+8]]:4
+  // CHECK:STDERR: ->     │   X(s: {.n: B*, .v: B}),
+  // CHECK:STDERR:        ·    ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·       ┃        `choice alternative payload with Self-dependent type`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  X(s: {.n: B*, .v: B}),
+  Y
 }

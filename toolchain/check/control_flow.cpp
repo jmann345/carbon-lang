@@ -204,6 +204,10 @@ auto GetCallCleanupIndex(Context& context, SemIR::InstId id)
       id = converted->result_id;
     } else if (auto compatible = inst.TryAs<SemIR::AsCompatible>()) {
       id = compatible->source_id;
+    } else if (auto update = inst.TryAs<SemIR::UpdateInit>()) {
+      // A call that returns a `partial` class makes the object. Storing its
+      // vtable pointer afterwards adds nothing that has to be destroyed.
+      id = update->base_init_id;
     } else {
       // A C++ thunk can initialize the object through MarkInPlaceInit.
       if (inst.Is<SemIR::Call>() || inst.Is<SemIR::MarkInPlaceInit>()) {

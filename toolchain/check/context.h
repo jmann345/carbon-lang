@@ -546,7 +546,7 @@ class Context {
 
     Kind kind;
     // The `...` that starts the expansion.
-    Parse::PackExpansionStartId start_node_id;
+    Parse::NodeId start_node_id;
     // For a statement or expression: the block that holds the body, the
     // cleanup depth on entry, and the arity of the packs that the body's
     // each-names refer to, which is `None` until the first each-name. For a

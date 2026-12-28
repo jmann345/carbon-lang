@@ -3303,7 +3303,7 @@
         "toolchain/parse/testdata/variadics/pack_expansion_expr.carbon split `fail_todo_and_or`: `...and` and `...or` fail to parse (\"expected expression\")"
       ],
       "blocked_by": [],
-      "notes": "Filed at the VA-1 discharge (fork/variadics/plan.md §1.11). Short-circuiting folds over a pack; they also need control flow in expansion bodies (W-219). Break condition: Zip's loop condition `...and each iter != each vector.End()` checks. Follows VA-1 slice 1."
+      "notes": "DISCHARGED (F-074, 2026-12-28): `...and` and `...or` parse, check and run with short-circuiting; the parse split is renamed and_or. Filed at the VA-1 discharge (fork/variadics/plan.md §1.11). Short-circuiting folds over a pack; they also need control flow in expansion bodies (W-219). Break condition: Zip's loop condition `...and each iter != each vector.End()` checks. Follows VA-1 slice 1."
     },
     {
       "id": "W-217",

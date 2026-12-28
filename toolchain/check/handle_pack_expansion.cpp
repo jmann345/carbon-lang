@@ -9,6 +9,7 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
+#include "toolchain/check/pending_block.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -266,6 +267,35 @@ static auto IsExpandableIfStatement(Context& context, Parse::NodeId if_id)
   return true;
 }
 
+// Adds the `PackExpansionStatement` that runs `body_block_id` once per element
+// of the packs that `scope` expands.
+static auto AddPackExpansionStatement(Context& context, Parse::NodeId node_id,
+                                      const PackExpansionScope& scope,
+                                      SemIR::InstBlockId body_block_id)
+    -> void {
+  // The arity of an expansion over a pack of an enclosing generic, such as a
+  // variadic impl's pack in one of the impl's functions, is a binding of that
+  // generic. It is referred to by a `specific_constant` of the enclosing
+  // generic's self specific, as upstream refers to a name from an enclosing
+  // generic, so that each specific of this generic gives it a value.
+  auto arity_id = scope.arity_id;
+  if (auto const_id = context.constant_values().GetAttached(arity_id);
+      const_id.is_symbolic() && !context.generic_region_stack().Empty()) {
+    auto generic_id =
+        context.constant_values().GetSymbolicConstant(const_id).generic_id;
+    if (generic_id.has_value() &&
+        generic_id !=
+            context.generic_region_stack().PeekPendingGeneric().generic_id) {
+      arity_id =
+          WrapInstForSpecific(context, node_id, arity_id,
+                              context.generics().GetSelfSpecific(generic_id))
+              .inst_id;
+    }
+  }
+  AddInst<SemIR::PackExpansionStatement>(
+      context, node_id, {.arity_id = arity_id, .body_block_id = body_block_id});
+}
+
 auto HandleParseNode(Context& context, Parse::PackExpansionStatementId node_id)
     -> bool {
   context.node_stack()
@@ -304,28 +334,7 @@ auto HandleParseNode(Context& context, Parse::PackExpansionStatementId node_id)
   if (!body_block_id->has_value()) {
     return true;
   }
-  // The arity of an expansion over a pack of an enclosing generic, such as a
-  // variadic impl's pack in one of the impl's functions, is a binding of that
-  // generic. It is referred to by a `specific_constant` of the enclosing
-  // generic's self specific, as upstream refers to a name from an enclosing
-  // generic, so that each specific of this generic gives it a value.
-  auto arity_id = scope.arity_id;
-  if (auto const_id = context.constant_values().GetAttached(arity_id);
-      const_id.is_symbolic() && !context.generic_region_stack().Empty()) {
-    auto generic_id =
-        context.constant_values().GetSymbolicConstant(const_id).generic_id;
-    if (generic_id.has_value() &&
-        generic_id !=
-            context.generic_region_stack().PeekPendingGeneric().generic_id) {
-      arity_id =
-          WrapInstForSpecific(context, node_id, arity_id,
-                              context.generics().GetSelfSpecific(generic_id))
-              .inst_id;
-    }
-  }
-  AddInst<SemIR::PackExpansionStatement>(
-      context, node_id,
-      {.arity_id = arity_id, .body_block_id = *body_block_id});
+  AddPackExpansionStatement(context, node_id, scope, *body_block_id);
   return true;
 }
 
@@ -577,6 +586,136 @@ auto HandleParseNode(Context& context, Parse::EachNameExprId node_id) -> bool {
 auto HandleParseNode(Context& context, Parse::PrefixOperatorExpandId node_id)
     -> bool {
   return context.TODO(node_id, "HandlePrefixOperatorExpand");
+}
+
+// Starts `...and` or `...or` (docs/design/variadics.md, "Execution
+// Semantics"): a `bool` variable `$R` starts as `true` for `...and` and
+// `false` for `...or`, and each element evaluates the operand into `$R` only
+// while `$R` keeps that value, which is the design's early termination. The
+// element's body is the expansion's region: a branch on `$R` to the operand,
+// and a resumption block that ends the element.
+static auto HandlePackExpansionReduceStart(Context& context,
+                                           Parse::NodeId node_id, bool is_or)
+    -> bool {
+  if (!context.pack_expansion_stack().empty()) {
+    CARBON_DIAGNOSTIC(NestedPackExpansion, Error,
+                      "pack expansion cannot contain another pack expansion");
+    CARBON_DIAGNOSTIC_LABEL(EnclosingPackExpansion,
+                            "enclosing pack expansion is here");
+    context.emitter()
+        .Build(node_id, NestedPackExpansion)
+        .Attach(context.pack_expansion_stack().back().start_node_id,
+                EnclosingPackExpansion)
+        .Emit();
+    return false;
+  }
+  if (!context.scope_stack().IsInFunctionScope()) {
+    return context.TODO(node_id, "`...and` or `...or` outside a function");
+  }
+
+  auto bool_type_id = GetSingletonType(context, SemIR::BoolType::TypeInstId);
+  PendingBlock storage_block(&context);
+  auto storage_id = storage_block.AddInstWithCleanup<SemIR::VarStorage>(
+      node_id,
+      {.type_id = bool_type_id, .pattern_id = SemIR::AbsoluteInstId::None});
+  auto initial_id = AddInst<SemIR::BoolLiteral>(
+      context, node_id,
+      {.type_id = bool_type_id, .value = SemIR::BoolValue::From(!is_or)});
+  auto init_result =
+      Initialize(context, node_id,
+                 // NOLINTNEXTLINE(performance-move-const-arg)
+                 std::move(storage_id), std::move(storage_block), initial_id);
+  AddInst<SemIR::Assign>(
+      context, node_id,
+      {.lhs_id = init_result.storage_id, .rhs_id = init_result.init_id});
+  storage_id = init_result.storage_id;
+
+  PackExpansionScope scope = {.kind = PackExpansionScope::Kind::Statement,
+                              .start_node_id = node_id};
+  context.inst_block_stack().Push();
+  scope.body_block_id = context.inst_block_stack().PeekOrAdd();
+  scope.cleanup_depth = context.scope_stack().cleanup_scope_depth();
+  context.region_stack().PushRegion(scope.body_block_id);
+
+  // Evaluate the operand while `$R` is still `true` for `...and`, or still
+  // `false` for `...or`.
+  auto result_id = ConvertToValueExpr(context, storage_id);
+  auto cond_id = is_or ? AddInst<SemIR::UnaryOperatorNot>(
+                             context, node_id,
+                             {.type_id = bool_type_id, .operand_id = result_id})
+                       : result_id;
+  auto operand_block_id =
+      AddDominatedBlockAndBranchIf(context, node_id, cond_id);
+  auto resume_block_id = AddDominatedBlockAndBranch(context, node_id);
+  context.inst_block_stack().Pop();
+  context.inst_block_stack().Push(resume_block_id);
+  context.inst_block_stack().Push(operand_block_id);
+  context.region_stack().AddToRegion(operand_block_id, node_id);
+  context.region_stack().AddToRegion(resume_block_id, node_id);
+  BeginConditionalExprOperand(context);
+
+  context.pack_expansion_stack().push_back(scope);
+  context.node_stack().Push(node_id, storage_id);
+  return true;
+}
+
+// Finishes `...and` or `...or`: the operand's value is stored in `$R`, the
+// element ends in the resumption block, and the expression's value is `$R`
+// after the last element.
+template <const Parse::NodeKind& StartKind>
+static auto HandlePackExpansionReduce(Context& context, Parse::NodeId node_id)
+    -> bool {
+  auto operand_id = context.node_stack().PopExpr();
+  auto storage_id = context.node_stack().Pop<StartKind>();
+
+  operand_id = ConvertToBoolValue(context, node_id, operand_id);
+  if (!EndConditionalExprOperand(context, node_id, operand_id)) {
+    return false;
+  }
+  AddInst<SemIR::Assign>(context, node_id,
+                         {.lhs_id = storage_id, .rhs_id = operand_id});
+  auto resume_block_id = context.inst_block_stack().PeekOrAdd(/*depth=*/1);
+  AddInst<SemIR::Branch>(context, node_id, {.target_id = resume_block_id});
+  context.inst_block_stack().Pop();
+  AddInst<SemIR::PackExpansionNext>(context, node_id, {});
+
+  auto scope = context.pack_expansion_stack().pop_back_val();
+  CARBON_CHECK(scope.kind == PackExpansionScope::Kind::Statement);
+  context.region_stack().PopAndDiscardRegion();
+  auto body_block_id = FinishPackExpansionBody(context, node_id, scope,
+                                               /*body_is_region=*/true);
+  if (!body_block_id) {
+    return false;
+  }
+  if (!body_block_id->has_value()) {
+    context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
+    return true;
+  }
+  AddPackExpansionStatement(context, node_id, scope, *body_block_id);
+  context.node_stack().Push(node_id, ConvertToValueExpr(context, storage_id));
+  return true;
+}
+
+auto HandleParseNode(Context& context, Parse::PackExpansionAndStartId node_id)
+    -> bool {
+  return HandlePackExpansionReduceStart(context, node_id, /*is_or=*/false);
+}
+
+auto HandleParseNode(Context& context, Parse::PackExpansionOrStartId node_id)
+    -> bool {
+  return HandlePackExpansionReduceStart(context, node_id, /*is_or=*/true);
+}
+
+auto HandleParseNode(Context& context, Parse::PackExpansionAndExprId node_id)
+    -> bool {
+  return HandlePackExpansionReduce<Parse::NodeKind::PackExpansionAndStart>(
+      context, node_id);
+}
+
+auto HandleParseNode(Context& context, Parse::PackExpansionOrExprId node_id)
+    -> bool {
+  return HandlePackExpansionReduce<Parse::NodeKind::PackExpansionOrStart>(
+      context, node_id);
 }
 
 }  // namespace Carbon::Check

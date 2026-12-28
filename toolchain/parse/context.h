@@ -513,6 +513,14 @@ class Context {
 
   // Tests whether the next token to be consumed is of the specified kind. If
   // `lookahead` is provided, it specifies which token to inspect.
+  // Returns whether the current position starts a `...` pack expansion,
+  // rather than a `...and` or `...or` expression.
+  auto PositionIsPackExpansion() const -> bool {
+    return PositionIs(Lex::TokenKind::PeriodPeriodPeriod) &&
+           !PositionIs(Lex::TokenKind::And, Lookahead::NextToken) &&
+           !PositionIs(Lex::TokenKind::Or, Lookahead::NextToken);
+  }
+
   auto PositionIs(Lex::TokenKind kind,
                   Lookahead lookahead = Lookahead::CurrentToken) const -> bool {
     return PositionKind(lookahead) == kind;

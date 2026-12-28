@@ -1144,3 +1144,23 @@ deliberations are archived in git history at commit `cb7821735`.
     `array(MyType, 3)`; no accepted proposal asks for that.
 -   Prune when upstream applies an impl's rewrites in a symbolic query
     without `final`, or makes the impl `final` itself.
+
+### F-074: `...and` and `...or` as a statement expansion over a `bool` variable (2026-12-28)
+
+-   Decision: `...and E` and `...or E` parse as an expression whose operand is
+    an operand of `and` or `or`, so `...and each n > 0` needs no parentheses,
+    and which can itself be an operand of `and` or `or` (`x and ...and y`).
+    Check builds them from what statement expansions already have: a `bool`
+    variable `$R`, set to `true` for `...and` and `false` for `...or`, and a
+    statement expansion whose element branches on `$R` and evaluates `E`
+    into `$R` only while `$R` still has its first value. That is the design's
+    "`$R = $R and` _expression_ ... terminated early"
+    (docs/design/variadics.md, "Execution Semantics"): no operand is
+    evaluated after the result is decided. The value of the expression is
+    `$R` after the expansion.
+-   In a tuple literal or call argument list, `...and` and `...or` start an
+    element expression, not a `...` pack expansion element.
+-   Not covered: `...and` or `...or` outside a function (a semantics TODO, as
+    for other control-flow expressions there, W-036), and inside another pack
+    expansion, which the design forbids.
+-   Prune when upstream implements `...and` and `...or`: adopt its SemIR.

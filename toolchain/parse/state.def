@@ -655,6 +655,15 @@ CARBON_PARSE_STATE(ExprLoopForInfixOperator)
 //   1. ExprLoop
 CARBON_PARSE_STATE(ExprLoopForPrefixOperator)
 
+// Completes an ExprLoop pass by adding a `...and` or `...or` pack expansion,
+// then goes back to ExprLoop.
+//
+// ...and expr <...>
+//            ^
+//   1. ExprLoop
+CARBON_PARSE_STATE(ExprLoopForPackExpansionAnd)
+CARBON_PARSE_STATE(ExprLoopForPackExpansionOr)
+
 // Completes an ExprLoop pass by adding a short circuit operator, then goes back
 // to ExprLoop.
 //

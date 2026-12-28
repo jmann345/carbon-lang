@@ -701,8 +701,9 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   if (const auto* owner = gen.GetDeclForMangledName(fn->getName())) {
     CARBON_CHECK(owner->getCanonicalDecl() == bridge->getCanonicalDecl());
   }
-  for (auto& handle : prepared_calls_) {
-    auto* prior = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
+  for (auto& prepared : prepared_calls_) {
+    auto* prior =
+        llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(prepared.call));
     if (prior->getFunction() == fn) {
       CARBON_CHECK(prior->getFunctionType() == ty &&
                    prior->getCalledOperand() == callee);
@@ -721,6 +722,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
                fi.getEffectiveCallingConvention() == llvm::CallingConv::C &&
                fn->getCallingConv() == fi.getEffectiveCallingConvention());
   llvm::SmallVector<llvm::Value*> args;
+  llvm::SmallVector<unsigned, 2> prepared_args;
   for (auto& arg : fn->args()) {
     unsigned i = arg.getArgNo();
     args.push_back(&arg);
@@ -734,6 +736,7 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
           !abi.getPaddingType() && !abi.getDirectOffset());
       continue;
     }
+    prepared_args.push_back(i);
     auto type = target->getParamDecl(i)->getType();
     auto* tag = type->getAsCXXRecordDecl();
     auto* record = tag ? tag->getDefinition() : nullptr;
@@ -764,7 +767,8 @@ auto Context::EmitPreparedCall(FileContext& file, SemIR::ThunkId id,
   // attributes. An alias or ifunc has no function attributes to copy.
   call->setCallingConv(fi.getEffectiveCallingConvention());
   b.CreateRet(call);
-  prepared_calls_.emplace_back(call);
+  prepared_calls_.push_back(
+      {.call = call, .prepared_args = std::move(prepared_args)});
 }
 
 auto FileContext::GetOrCreateLLVMFunction(

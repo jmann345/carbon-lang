@@ -12,6 +12,8 @@
 #include "common/growing_range.h"
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
+#include "llvm/IR/Attributes.h"
+#include "llvm/IR/Function.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
@@ -150,14 +152,25 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
-  // Clang has finished emitting deferred definitions. Follow replacements
-  // of the call to find our helper. Even with an identical LLVM type, the
-  // global at the far end can belong to a different C++ declaration.
-  for (auto& handle : prepared_calls_) {
+  // Follow replacements after Clang has emitted deferred definitions.
+  for (auto& [handle, prepared_args] : prepared_calls_) {
     auto* call = llvm::cast<llvm::CallInst>(static_cast<llvm::Value*>(handle));
     auto* helper = call->getFunction();
     CARBON_CHECK(!helper->hasComdat());
     helper->setLinkage(llvm::GlobalValue::InternalLinkage);
+
+    // Another declaration with the same asm label can mark a prepared
+    // parameter dead on return. Its caller-side destructor can still read
+    // the writes. Weaken that guarantee without redirecting alias calls.
+    auto* callee = llvm::dyn_cast<llvm::Function>(
+        call->getCalledOperand()->stripPointerCastsAndAliases());
+    if (callee && callee->getFunctionType() == helper->getFunctionType() &&
+        call->getFunctionType() == helper->getFunctionType() &&
+        callee->getCallingConv() == call->getCallingConv()) {
+      for (unsigned i : prepared_args) {
+        callee->removeParamAttr(i, llvm::Attribute::DeadOnReturn);
+      }
+    }
   }
 
   // Clang expects that there is no list of constructors before it finishes the

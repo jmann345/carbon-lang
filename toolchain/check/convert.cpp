@@ -1429,6 +1429,27 @@ static auto ConvertPartialInitializerToNonPartial(
     Context& context, SemIR::LocId loc_id, ConversionTarget target,
     SemIR::ClassType vtable_class_type, SemIR::InstId result_id)
     -> SemIR::InstId {
+  // The vptr is stored in the object that the initializer initializes. When
+  // the initializer already refers to its storage, as a call's return slot
+  // that an element of an aggregate placed, that storage is used, because the
+  // instructions that compute the target's storage were moved there. The
+  // object is of the storage's class, which can be derived from the target's
+  // class, and takes that class's vtable.
+  auto storage_id = FindStorageArgForInitializer(context.sem_ir(), result_id);
+  auto result_type_id = target.type_id;
+  if (storage_id.has_value()) {
+    auto object_type_id = context.types().GetUnqualifiedType(
+        context.insts().Get(storage_id).type_id());
+    if (auto object_class_type =
+            context.types().TryGetAs<SemIR::ClassType>(object_type_id);
+        object_class_type &&
+        (object_class_type->class_id != vtable_class_type.class_id ||
+         object_class_type->specific_id != vtable_class_type.specific_id)) {
+      vtable_class_type = *object_class_type;
+      result_type_id = object_type_id;
+    }
+  }
+
   auto vptr_id = CreateVtablePtrRef(context, loc_id, vtable_class_type);
   if (!vptr_id.has_value()) {
     // No vtable pointer in this class, nothing to do.
@@ -1439,11 +1460,6 @@ static auto ConvertPartialInitializerToNonPartial(
       IsInPlaceInitializing(context, result_id),
       "Type with vptr should have in-place initializing representation");
 
-  // The vptr is stored in the object that the initializer initializes. When
-  // the initializer already refers to its storage, as a call's return slot
-  // that an element of an aggregate placed, that storage is used, because the
-  // instructions that compute the target's storage were moved there.
-  auto storage_id = FindStorageArgForInitializer(context.sem_ir(), result_id);
   if (!storage_id.has_value()) {
     target.storage_access_block->InsertHere();
     storage_id = target.storage_id;
@@ -1455,7 +1471,7 @@ static auto ConvertPartialInitializerToNonPartial(
        .src_id = vptr_id,
        .dest_id = dest_id});
   return AddInst<SemIR::UpdateInit>(context, loc_id,
-                                    {.type_id = target.type_id,
+                                    {.type_id = result_type_id,
                                      .base_init_id = result_id,
                                      .update_init_id = vptr_init_id});
 }

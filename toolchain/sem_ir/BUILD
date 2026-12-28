@@ -62,6 +62,7 @@ cc_library(
         "//toolchain/base:canonical_value_store",
         "//toolchain/base:value_store",
         "@llvm-project//clang:ast",
+        "@llvm-project//llvm:Support",
     ],
 )
 

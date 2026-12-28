@@ -59,6 +59,11 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #         CARBON_BUILD_DIR=<out>/build/<name> \
 #         <script> [args...]    # link timeout, capture exit code + stdout
 #
+# Whole-program builds: a program with a `// CARBON-BUILD: <units>` directive is
+# built by one command, with the units in the order of the directive:
+#
+#     <carbon> build --output=<out>/bin/<name> <units...>
+#
 # Differential Carbon-vs-C++ checking: a program `<name>.carbon` may have a
 # sibling `<name>.diff.cpp` — an equivalent plain C++17 program. When present,
 # after the Carbon binary runs (and passes its EXPECT-* checks, which stay
@@ -176,6 +181,7 @@ DIRECTIVE_PREFIXES = (
     "// SKIP:",
     "// KNOWN-FAIL:",
     "// BUILD-SCRIPT:",
+    "// CARBON-BUILD:",
 )
 
 
@@ -212,6 +218,9 @@ class Program:
         # When set, the runner runs the script instead of its own
         # compile/link/run (see the header comment and README.md).
         self.build_script = None
+        # From `// CARBON-BUILD:`: the names of all units, in the order in
+        # which one `carbon build` command gets them.
+        self.carbon_build = None
 
 
 def source_lines(path):
@@ -231,6 +240,7 @@ def parse_directives(path, rel):
       // SKIP: <reason>
       // KNOWN-FAIL: <one of FAILURES> <reason>
       // BUILD-SCRIPT: <repository-root-relative script> [args...]
+      // CARBON-BUILD: <all units, in the order of the command line>
     """
     prog = Program(path, rel)
     in_stdout = False
@@ -296,6 +306,8 @@ def parse_directives(path, rel):
                 )
             prog.known_failure = status
             prog.known_failure_reason = reason.strip()
+        elif comment.startswith("// CARBON-BUILD:"):
+            prog.carbon_build = comment[len("// CARBON-BUILD:") :].split()
         elif comment.startswith("// BUILD-SCRIPT:"):
             value = comment[len("// BUILD-SCRIPT:") :].strip()
             if not value:
@@ -444,6 +456,23 @@ def discover_multi_unit_programs(programs_dir, filter_substr):
     return programs, errors, unit_files
 
 
+def validate_carbon_build(prog):
+    """Checks that `// CARBON-BUILD:` names each unit once.
+
+    Raises DirectiveError.
+    """
+    if prog.build_script is not None:
+        raise DirectiveError(
+            f"{prog.rel}: CARBON-BUILD and BUILD-SCRIPT exclude each other"
+        )
+    units = sorted(u.name for u in prog.units)
+    if sorted(prog.carbon_build) != units:
+        raise DirectiveError(
+            f"{prog.rel}: CARBON-BUILD must name each unit once: "
+            f"{' '.join(units)}"
+        )
+
+
 def validate_build_script(prog, root):
     """Guard rails for a program carrying `// BUILD-SCRIPT:`.
 
@@ -512,9 +541,12 @@ def discover_programs(programs_dir, filter_substr, root=REPO_ROOT):
                 f"program that can run needs no SKIP"
             )
             continue
-        if prog.build_script is not None:
+        if prog.build_script is not None or prog.carbon_build is not None:
             try:
-                validate_build_script(prog, root)
+                if prog.carbon_build is not None:
+                    validate_carbon_build(prog)
+                if prog.build_script is not None:
+                    validate_build_script(prog, root)
             except DirectiveError as e:
                 errors.append(str(e))
                 continue
@@ -742,7 +774,7 @@ def execute_program(
     # Single-file programs degenerate to exactly the historical command.
     multi_unit = len(prog.units) > 1
     obj_paths = []
-    for unit in prog.units:
+    for unit in prog.units if prog.carbon_build is None else ():
         obj_path = obj_dir / (
             f"{prog.name}.{unit.stem}.o" if multi_unit else f"{prog.name}.o"
         )
@@ -780,19 +812,32 @@ def execute_program(
             return COMPILE_FAIL, detail
 
     # --- Link ---
+    step = "link"
     link_cmd = [
         toolchain,
         "link",
         f"--output={bin_path}",
         *obj_paths,
     ]
+    if prog.carbon_build is not None:
+        # One command compiles all units and links them.
+        step = "build"
+        by_name = {u.name: u for u in prog.units}
+        link_cmd = [
+            toolchain,
+            "build",
+            *extra_compile_args,
+            *prog.compile_args,
+            f"--output={bin_path}",
+            *[by_name[name] for name in prog.carbon_build],
+        ]
     rc, out, err, timed_out = run_cmd(link_cmd, timeouts["link"])
     if timed_out or rc != 0:
         detail = (
-            "link timed out (note: the first link builds runtimes "
+            f"{step} timed out (note: the first link builds runtimes "
             "on demand and can be slow)"
             if timed_out
-            else f"link exited with {rc}"
+            else f"{step} exited with {rc}"
         )
         write_log(
             log_dir,
@@ -804,7 +849,7 @@ def execute_program(
                 ("stderr", err),
             ],
         )
-        return LINK_FAIL, detail
+        return LINK_FAIL if step == "link" else COMPILE_FAIL, detail
 
     # --- Run ---
     rc, out, err, timed_out = run_cmd([bin_path], timeouts["run"])
@@ -1089,6 +1134,28 @@ def discovery_self_check():
             "single-file program parsed wrong alongside a multi-unit one",
         )
 
+    # 1b. CARBON-BUILD keeps its order and names each unit once.
+    for names, ok in (
+        ("main.carbon lib.carbon", True),
+        ("main.carbon", False),
+        ("main.carbon lib.carbon lib.carbon", False),
+        ("main.carbon other.carbon", False),
+        ("", False),
+    ):
+        programs, errors = run_fixture(
+            {
+                "cat/build/lib.carbon": 'library "l";\n',
+                "cat/build/main.carbon": bullet
+                + f"// CARBON-BUILD: {names}\nfn Run() {{}}\n",
+            }
+        )
+        check(
+            programs[0].carbon_build == names.split()
+            if ok and programs
+            else not ok and any("name each unit once" in e for e in errors),
+            f"CARBON-BUILD: {names!r} parsed wrong: {errors}",
+        )
+
     # 2. SKIP stays an in-file marker: honored from main.carbon.
     programs, errors = run_fixture(
         {
@@ -1299,6 +1366,7 @@ def directive_sync_self_check():
             "// SKIP: soon\n"
             "// KNOWN-FAIL: RUN-FAIL a defect\n"
             "// BUILD-SCRIPT: examples/x/test.sh --only y\n"
+            "// CARBON-BUILD: prog.carbon\n"
             "fn Run() {}\n",
             encoding="utf-8",
         )
@@ -1316,6 +1384,7 @@ def directive_sync_self_check():
         # all of them.
         "// BUILD-SCRIPT:": prog.build_script
         == ["examples/x/test.sh", "--only", "y"],
+        "// CARBON-BUILD:": prog.carbon_build == ["prog.carbon"],
     }
     check(
         set(effects) == set(DIRECTIVE_PREFIXES),
@@ -1383,8 +1452,8 @@ def main():
             return 1
         out.write_text("stub object: %s\\n" % target.name, encoding="utf-8")
         return 0
-    if sub == "link":
-        if "linkfail" in out.name:
+    if sub in ("link", "build"):
+        if "linkfail" in out.name or "buildfail" in out.name:
             sys.stderr.write("stub: link failure requested\\n")
             return 1
         out.write_text(RUN_BIN, encoding="utf-8")
@@ -1427,6 +1496,8 @@ def execution_self_check():
       - BUILD-SCRIPT exit 2 -> COMPILE-FAIL; stdout `bye` against an
         expected `hi` -> OUTPUT-MISMATCH.
       - Byte-exact stdout against EXPECT-STDOUT and the C++ oracle.
+      - CARBON-BUILD: one `carbon build` with the units in the order of the
+        directive, and COMPILE-FAIL if it fails.
       - KNOWN-FAIL: a program that fails as its directive says does not fail
         the run, but its bullet; one that passes, or fails in another way,
         fails the run.
@@ -1462,6 +1533,13 @@ def execution_self_check():
             "exec/pass_multi/main.carbon": header
             + "// COMPILE-ARGS: --level=program\n"
             + "// EXPECT-STDOUT:\n//   42\nfn Run() {}\n",
+            "exec/build_multi/a_base.carbon": 'library "base";\n',
+            "exec/build_multi/main.carbon": header
+            + "// COMPILE-ARGS: --level=program\n"
+            + "// CARBON-BUILD: main.carbon a_base.carbon\n"
+            + "// EXPECT-STDOUT:\n//   42\nfn Run() {}\n",
+            "exec/buildfail.carbon": header
+            + "// CARBON-BUILD: buildfail.carbon\nfn Run() {}\n",
             "exec/midfail/a_base.carbon": 'library "base";\n',
             # The marker sits after the first code line, so it is not a
             # leading-comment directive; the stub fails this unit.
@@ -1610,7 +1688,7 @@ def execution_self_check():
                     "--extra-compile-arg=--level=run",
                 ]
             )
-        check(rc == 1, f"main() exited {rc}, expected 1 (4 failing programs)")
+        check(rc == 1, f"main() exited {rc}, expected 1 (5 failing programs)")
 
         scoreboard_path = out_dir / "scoreboard.json"
         check(scoreboard_path.is_file(), "scoreboard.json not written")
@@ -1706,6 +1784,28 @@ def execution_self_check():
                 f"link must name all per-unit objects in unit order: {objs}",
             )
 
+        # --- CARBON-BUILD: one command, with the units in the given order. ---
+        check(
+            entries.get("exec/build_multi", {}).get("status") == PASS
+            and entries.get("exec/buildfail.carbon", {}).get("status")
+            == COMPILE_FAIL,
+            f"CARBON-BUILD status: {entries.get('exec/build_multi')}, "
+            f"{entries.get('exec/buildfail.carbon')}",
+        )
+        own = [r for r in records if out_name(r).startswith("exec_build_multi")]
+        check(
+            [r["kind"] for r in own] == ["build"]
+            and [Path(a).name for a in own[0]["argv"]]
+            == [
+                "--level=run",
+                "--level=program",
+                "exec_build_multi",
+                "main.carbon",
+                "a_base.carbon",
+            ],
+            f"CARBON-BUILD must run one `carbon build`: {own}",
+        )
+
         # --- Middle-unit COMPILE-FAIL: unit named, no link attempted. ---
         entry = entries.get("exec/midfail", {})
         check(
@@ -1753,8 +1853,8 @@ def execution_self_check():
             "LINK-FAIL program must attempt exactly one link",
         )
         check(
-            len(runs) == 1,
-            f"exactly one binary run expected (the PASS program), "
+            len(runs) == 2,
+            f"exactly two binary runs expected (the PASS programs), "
             f"got {len(runs)}",
         )
 

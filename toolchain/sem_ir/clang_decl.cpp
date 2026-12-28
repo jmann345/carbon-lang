@@ -23,6 +23,9 @@
 
 namespace Carbon::SemIR {
 
+// The recursion is as deep as the nesting in the C++ source, and Clang's
+// mangler recurses in the same way. NOLINTBEGIN(misc-no-recursion)
+
 // These check that the mangled name of a C++ declaration, type or template
 // argument is made only from entities with external linkage, and only from the
 // kinds that are listed here. The answer for any other kind is false.
@@ -103,6 +106,8 @@ static auto IsExternalDecl(const clang::Decl* decl) -> bool {
   }
   return IsExternalDecl(cast<clang::Decl>(decl->getDeclContext()));
 }
+
+// NOLINTEND(misc-no-recursion)
 
 auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool {
   if (!IsExternalDecl(tag_decl)) {

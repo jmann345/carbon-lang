@@ -595,7 +595,8 @@ auto PerformCppOverloadResolution(
       // Static functions have no object conversion. For compound access,
       // check that the winning declaration is a member of the supplied
       // object's class or a base, as in CheckQualifiedMemberReference.
-      if (auto* method = dyn_cast<clang::CXXMethodDecl>(best_viable_fn->Function);
+      if (auto* method =
+              dyn_cast<clang::CXXMethodDecl>(best_viable_fn->Function);
           self_expr && method && method->isStatic()) {
         auto* found = best_viable_fn->FoundDecl.getDecl();
         auto* owner = cast<clang::CXXRecordDecl>(

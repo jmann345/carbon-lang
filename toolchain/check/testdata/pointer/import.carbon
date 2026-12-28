@@ -176,7 +176,8 @@ var a: i32* = a_ref;
 // CHECK:STDOUT:   %Implicit.import_ref.cb3: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Implicit//default, inst{{[0-9A-F]+}} [indirect], loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.39f = impl_witness_table (%Implicit.import_ref.cb3), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
-// CHECK:STDOUT:   %a_ref.var: ref %ptr.a17 = var_storage constants.%a_ref.var_patt [concrete]
+// CHECK:STDOUT:   %Implicit.import_ref.2cc: %pattern_type.7dc = import_ref Implicit//default, loc5_1, loaded [concrete = constants.%a_ref.var_patt]
+// CHECK:STDOUT:   %a_ref.var: ref %ptr.a17 = var_storage %Implicit.import_ref.2cc [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

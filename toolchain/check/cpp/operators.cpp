@@ -654,18 +654,19 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 };
 }  // namespace
 
-static auto FindClangOperator(
-    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
-    llvm::ArrayRef<clang::Expr*> arg_exprs,
-    llvm::ArrayRef<CppOperatorOperand> operands = {}) -> SemIR::InstId;
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              llvm::ArrayRef<CppOperatorOperand> operands = {})
+    -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
   llvm::SmallVector<CppOperatorOperand, 2> operands;
   for (SemIR::TypeId arg_type_id : arg_type_ids) {
-    operands.push_back({.type_id = arg_type_id,
-                        .category = CppOperandCategory::WitnessValue});
+    operands.push_back(
+        {.type_id = arg_type_id, .category = CppOperandCategory::WitnessValue});
   }
   return LookupCppOperatorRequiringCompleteOperands(context, loc_id, op,
                                                     operands);
@@ -848,10 +849,11 @@ static auto GetWitnessBinding(
   return WitnessBinding::NeedsConst;
 }
 
-static auto FindClangOperator(
-    Context& context, SemIR::LocId loc_id, clang::OverloadedOperatorKind op_kind,
-    llvm::ArrayRef<clang::Expr*> arg_exprs,
-    llvm::ArrayRef<CppOperatorOperand> operands) -> SemIR::InstId {
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              llvm::ArrayRef<CppOperatorOperand> operands)
+    -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);

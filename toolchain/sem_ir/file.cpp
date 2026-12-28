@@ -295,25 +295,26 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
       : source_manager_(source_manager), out_(out) {}
 
   auto Print(const clang::Decl* decl) -> void {
-    const auto* named_decl = dyn_cast_or_null<clang::NamedDecl>(decl);
-    if (!named_decl ||
-        !visited_.insert(named_decl->getCanonicalDecl()).second) {
-      return;
-    }
-    // Look into one with external linkage too: it can have a template argument
-    // that is a value of an unnamed enumeration.
-    if (!named_decl->isExternallyVisible()) {
-      PrintPosition(named_decl->getCanonicalDecl()->getLocation());
-    }
-    if (const auto* spec =
-            dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
-      TraverseTemplateArguments(spec->getTemplateArgs().asArray());
-    } else if (const auto* function = dyn_cast<clang::FunctionDecl>(decl)) {
-      if (const auto* args = function->getTemplateSpecializationArgs()) {
-        TraverseTemplateArguments(args->asArray());
+    // Look at the declaration, and then at each entity that contains it.
+    while (const auto* named_decl = dyn_cast_or_null<clang::NamedDecl>(decl)) {
+      if (!visited_.insert(named_decl->getCanonicalDecl()).second) {
+        return;
       }
+      // Look into one with external linkage too: it can have a template
+      // argument that is a value of an unnamed enumeration.
+      if (!named_decl->isExternallyVisible()) {
+        PrintPosition(named_decl->getCanonicalDecl()->getLocation());
+      }
+      if (const auto* spec =
+              dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
+        TraverseTemplateArguments(spec->getTemplateArgs().asArray());
+      } else if (const auto* function = dyn_cast<clang::FunctionDecl>(decl)) {
+        if (const auto* args = function->getTemplateSpecializationArgs()) {
+          TraverseTemplateArguments(args->asArray());
+        }
+      }
+      decl = cast<clang::Decl>(decl->getDeclContext());
     }
-    Print(cast<clang::Decl>(decl->getDeclContext()));
   }
 
   auto VisitType(const clang::Type* type) -> bool override {

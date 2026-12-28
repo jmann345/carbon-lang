@@ -4,6 +4,7 @@
 
 #include "toolchain/check/convert.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
@@ -85,6 +86,61 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
     }
     storage_arg_id =
         sem_ir.constant_values().GetInstAs<SemIR::InstValue>(const_id).inst_id;
+  }
+}
+
+auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
+  // T may itself adapt a MaybeUnformed type. In that case, looking for
+  // the qualifier on both sides cannot distinguish MaybeUnformed(T) from T.
+  auto count_layers = [&](SemIR::TypeId type_id) {
+    int count = 0;
+    while (true) {
+      type_id = context.types().GetTransitiveAdaptedType(type_id);
+      auto qual = context.types().TryGetAs<SemIR::AnyQualifiedType>(type_id);
+      if (!qual) {
+        return count;
+      }
+      if (qual->kind == SemIR::MaybeUnformedType::Kind) {
+        ++count;
+      }
+      type_id = context.types().GetTypeIdForTypeInstId(qual->inner_id);
+    }
+  };
+
+  // An instruction of a template's body has a type that can be symbolic in the
+  // parameters of the template, which hides the layers that they add.
+  auto type_in_specific = [&](SemIR::InstId inst_id) {
+    return SemIR::GetTypeOfInstInSpecific(
+        context.sem_ir(), context.delayed_action_specific().specific_id,
+        inst_id);
+  };
+
+  // Compatible casts are views of the same storage. A live object can be
+  // viewed as MaybeUnformed and back, so compare only the endpoints.
+  auto view_type_id = SemIR::TypeId::None;
+  auto source_type_id = SemIR::TypeId::None;
+  // In an assignment action the cast can itself be the result of a
+  // conversion action in this specific. Inspect it without changing the
+  // pending instructions that evaluate the left operand.
+  while (true) {
+    lhs_id = ResolveStorageArg(context, lhs_id);
+    auto inst = context.insts().Get(lhs_id);
+    if (auto converted = inst.TryAs<SemIR::Converted>()) {
+      lhs_id = converted->result_id;
+    } else if (auto specific = inst.TryAs<SemIR::SpecificInst>();
+               specific && specific->specific_id ==
+                               context.delayed_action_specific().specific_id) {
+      lhs_id = specific->inst_id;
+    } else if (auto cast = inst.TryAs<SemIR::AsCompatible>()) {
+      if (!view_type_id.has_value()) {
+        view_type_id = type_in_specific(lhs_id);
+      }
+      lhs_id = cast->source_id;
+      source_type_id = type_in_specific(lhs_id);
+    } else {
+      return source_type_id.has_value() &&
+             count_layers(source_type_id) > count_layers(view_type_id);
+    }
   }
 }
 
@@ -4188,6 +4244,7 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
                 SemIR::InstId value_id) -> InitializeResult {
   CARBON_CHECK(storage_id.has_value());
   auto type_id = context.insts().Get(storage_id).type_id();
+  auto init_depth = context.scope_stack().cleanup_scope_depth();
   auto result_id = Convert(context, loc_id, value_id,
                            {.kind = ConversionTarget::Kind::Initializing,
                             .type_id = type_id,
@@ -4196,10 +4253,29 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
 
   // Insert the storage block now, in case it wasn't used by the initializer.
   storage_access_block.InsertHere();
+  auto storage_depth = context.scope_stack().cleanup_scope_depth();
   storage_access_block.AddPendingCleanups();
   if (result_id == SemIR::ErrorInst::InstId) {
     return {.storage_id = SemIR::ErrorInst::InstId,
             .init_id = SemIR::ErrorInst::InstId};
+  }
+
+  // Pending storage initialized by a call belongs with other call results.
+  // A `var` parameter or cursor must die before the temporaries of its own
+  // initializer. Count only dependencies added during this conversion.
+  auto pending = context.scope_stack().GetCleanupsSince(storage_depth);
+  if (!pending.empty()) {
+    if (auto index = GetCallCleanupIndex(context, result_id)) {
+      auto dependencies = context.scope_stack().GetCleanupsSince(init_depth);
+      for (auto id : dependencies.drop_back(pending.size())) {
+        *index = std::max(*index, GetCleanupIndex(context, id));
+      }
+      // Keep the storage after its dependencies on a tie. MergeReplacing
+      // can have changed which storage was registered.
+      for (auto id : pending) {
+        context.cleanup_completion_indices().Insert(id, *index);
+      }
+    }
   }
 
   // Find the storage argument. If the storage block was spliced or written over

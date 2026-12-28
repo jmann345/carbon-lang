@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: LINK-FAIL the owner and importer use different names for the same impl of Wrap
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

@@ -200,11 +200,15 @@ auto HandleParseNode(Context& context, Parse::AdaptDeclId node_id) -> bool {
   }
 
   // Build a SemIR representation for the declaration.
+  bool is_extending =
+      introducer.modifier_set.HasAnyOf(KeywordModifierSet::Extend);
   class_info.adapt_id = AddInst<SemIR::AdaptDecl>(
-      context, node_id, {.adapted_type_inst_id = adapted_type_inst_id});
+      context, node_id,
+      {.adapted_type_inst_id = adapted_type_inst_id,
+       .is_extending = SemIR::BoolValue::From(is_extending)});
 
   // Extend the class scope with the adapted type's scope if requested.
-  if (introducer.modifier_set.HasAnyOf(KeywordModifierSet::Extend)) {
+  if (is_extending) {
     auto& class_scope = context.name_scopes().Get(class_info.scope_id);
     class_scope.AddExtendedScope({adapted_type_inst_id});
   }

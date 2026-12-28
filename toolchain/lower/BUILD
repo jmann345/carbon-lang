@@ -15,6 +15,7 @@ cc_library(
     name = "options",
     hdrs = ["options.h"],
     deps = [
+        "//toolchain/diagnostics:emitter",
         "@llvm-project//llvm:Core",
         "@llvm-project//llvm:Support",
         "@llvm-project//llvm:TargetParser",

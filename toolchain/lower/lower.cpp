@@ -43,7 +43,7 @@ auto LowerToLLVM(
   if (options.generate_inst_names) {
     inst_namer = &get_inst_namer();
   }
-  context.SetFiles(files);
+  context.SetFiles(files, options.consumer);
   for (const auto* file : files) {
     context.GetFileContext(file, files.size() == 1 ? inst_namer : nullptr)
         .LowerDefinitions();

@@ -30,7 +30,9 @@
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/xxhash.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/lower/file_context.h"
+#include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/inst_namer.h"
 
 namespace Carbon::Lower {
@@ -94,6 +96,49 @@ auto Context::GetFileContext(const SemIR::File* file,
   return *file_context;
 }
 
+namespace {
+// Emits errors at locations in the files of a module.
+class FileEmitter
+    : public Diagnostics::Emitter<std::pair<const SemIR::File*, SemIR::LocId>> {
+ public:
+  explicit FileEmitter(Diagnostics::Consumer* consumer,
+                       const Parse::GetTreeAndSubtreesStore* getters)
+      : Emitter(consumer), getters_(getters) {}
+
+ protected:
+  auto ConvertLoc(std::pair<const SemIR::File*, SemIR::LocId> loc,
+                  ContextFnT /*context_fn*/) const
+      -> Diagnostics::ConvertedLoc override {
+    return SemIR::DiagnosticLocConverter(getters_, loc.first)
+        .Convert(loc.second, Parse::LocExtent::DeclaredName);
+  }
+
+ private:
+  const Parse::GetTreeAndSubtreesStore* getters_;
+};
+}  // namespace
+
+auto Context::RecordDefinition(const llvm::GlobalValue* global,
+                               const SemIR::File* file, SemIR::LocId loc_id)
+    -> bool {
+  auto [it, inserted] = definitions_.insert({global, {file, loc_id}});
+  if (inserted || it->second.first == file) {
+    return true;
+  }
+  CARBON_CHECK(consumer_, "Several files need a diagnostic consumer");
+  FileEmitter emitter(consumer_, tree_and_subtrees_getters_);
+  CARBON_DIAGNOSTIC(
+      CompileDuplicateSymbol, Error,
+      "definition of the symbol `{0}`, which another file defines "
+      "too",
+      std::string);
+  CARBON_DIAGNOSTIC_LABEL(CompileDuplicateSymbolOther, "other definition");
+  emitter.Build({file, loc_id}, CompileDuplicateSymbol, global->getName().str())
+      .Attach(it->second, CompileDuplicateSymbolOther)
+      .Emit();
+  return false;
+}
+
 auto Context::LowerPendingDefinitions() -> void {
   // Lower function definitions for generics.
   for (auto [file_context, function_id, specific_id] :
@@ -143,8 +188,14 @@ static auto AddGlobalInit(llvm::Module& llvm_module, llvm::Function& init)
   llvm::appendToGlobalCtors(llvm_module, &init, /*Priority=*/65535);
 }
 
-// Appends `file` to `order`, after the files that it imports.
+using ImplFiles =
+    llvm::DenseMap<const SemIR::File*, llvm::SmallVector<const SemIR::File*>>;
+
+// Appends `file` to `order`: after the files that it imports, and before the
+// implementation files of its library. So a file that imports a library comes
+// after its implementation files too, except if one of them imports that file.
 static auto AddInImportOrder(const SemIR::File* file,
+                             const ImplFiles& impl_files,
                              llvm::SetVector<const SemIR::File*>& order,
                              llvm::SmallPtrSetImpl<const SemIR::File*>& visited)
     -> void {
@@ -153,10 +204,13 @@ static auto AddInImportOrder(const SemIR::File* file,
   }
   for (const auto& import_ir : file->import_irs().values()) {
     if (import_ir.sem_ir && import_ir.sem_ir != file) {
-      AddInImportOrder(import_ir.sem_ir, order, visited);
+      AddInImportOrder(import_ir.sem_ir, impl_files, order, visited);
     }
   }
   order.insert(file);
+  for (const auto* impl_file : impl_files.lookup(file)) {
+    AddInImportOrder(impl_file, impl_files, order, visited);
+  }
 }
 
 // Makes one function that initializes the global variables of all files. A file
@@ -235,8 +289,15 @@ static auto AddProgramInit(
   call_all(unordered);
   llvm::SetVector<const SemIR::File*> order;
   llvm::SmallPtrSet<const SemIR::File*, 16> visited;
+  ImplFiles impl_files;
   for (const auto* file : files) {
-    AddInImportOrder(file, order, visited);
+    if (const auto* api =
+            file->import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
+      impl_files[api].push_back(file);
+    }
+  }
+  for (const auto* file : files) {
+    AddInImportOrder(file, impl_files, order, visited);
   }
   for (const auto* file : order) {
     call_all(groups[llvm::formatv("{0}{1:x-}", Prefix,

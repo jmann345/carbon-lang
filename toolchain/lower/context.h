@@ -84,12 +84,19 @@ class Context {
     specific_function_definitions_.push_back(pending);
   }
 
+  // Records that `file` defines `global`, which has external linkage, at
+  // `loc_id`. Returns false after an error if another file defines it too.
+  auto RecordDefinition(const llvm::GlobalValue* global,
+                        const SemIR::File* file, SemIR::LocId loc_id) -> bool;
+
   // Sets the function that initializes the file's global variables.
   auto TakeCppFinalization() -> bool {
     return !std::exchange(cpp_finalized_, true);
   }
-  auto SetFiles(llvm::ArrayRef<const SemIR::File*> files) -> void {
+  auto SetFiles(llvm::ArrayRef<const SemIR::File*> files,
+                Diagnostics::Consumer* consumer) -> void {
     files_.assign(files.begin(), files.end());
+    consumer_ = consumer;
   }
   auto SetGlobalInit(const SemIR::File* file, llvm::Function* function)
       -> void {
@@ -241,6 +248,11 @@ class Context {
   llvm::SmallVector<std::pair<const SemIR::File*, llvm::Function*>>
       global_inits_;
   bool cpp_finalized_ = false;
+  // The file and the location of each strong definition.
+  llvm::DenseMap<const llvm::GlobalValue*,
+                 std::pair<const SemIR::File*, SemIR::LocId>>
+      definitions_;
+  Diagnostics::Consumer* consumer_ = nullptr;
 
   // The `FileContext`s for each IR that is involved in this lowering action.
   using FileContextStore =

@@ -556,6 +556,11 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       // Convert the declaration of this variable into a definition by adding an
       // initializer.
       global_variables_.Insert(inst_id, llvm_var);
+      if (!llvm_var->hasLocalLinkage() &&
+          !context().RecordDefinition(llvm_var, &sem_ir(),
+                                      SemIR::LocId(inst_id))) {
+        continue;
+      }
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
       // A custom layout can lower to an array of bytes. LLVM's type then
@@ -1007,6 +1012,12 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   if (!llvm_function->isDeclaration() &&
       (llvm_function->hasLinkOnceODRLinkage() ||
        llvm_function->hasWeakODRLinkage())) {
+    return;
+  }
+  if (function_id != sem_ir().global_ctor_id() && !specific_id.has_value() &&
+      !context().RecordDefinition(
+          llvm_function, &sem_ir(),
+          SemIR::LocId(declaration_function.definition_id))) {
     return;
   }
 

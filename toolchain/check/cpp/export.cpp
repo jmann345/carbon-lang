@@ -2907,13 +2907,15 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   }
   SemIR::Mangler m(*file, context.total_ir_count(),
                    context.mangle_string_fingerprint());
-  std::string mangled_name = m.MangleGlobalVariable(pattern_id);
+  // Use the selected binding directly. MangleGlobalVariable follows the
+  // import again, even when we kept the local pattern for a C++ declaration.
+  auto binding_id = GetFirstBindingNameFromPatternId(*file, pattern_id);
+  std::string mangled_name = m.MangleGlobalBinding(binding_id, pattern_id);
   var_decl->addAttr(
       clang::AsmLabelAttr::Create(context.ast_context(), mangled_name));
 
   if (!decl_context->isRecord()) {
-    const auto& name = file->entity_names().Get(
-        GetFirstBindingNameFromPatternId(*file, pattern_id));
+    const auto& name = file->entity_names().Get(binding_id);
     if (file->name_scopes().GetPrivateLibrary(name.name_id,
                                               name.parent_scope_id)) {
       AddPrivateAbiTag(context, var_decl, m.MangleDeclFingerprint(pattern_id));

@@ -374,23 +374,23 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CGeneric_a.Main.e43630e9a6c38c3f() #0 !dbg !104 {
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f"(), !dbg !105
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.21bc97a78b5a3a27.e43630e9a6c38c3f"(), !dbg !105
 // CHECK:STDOUT:   ret void, !dbg !106
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CGeneric_b.Main.e43630e9a6c38c3f() #0 !dbg !107 {
-// CHECK:STDOUT:   call void @"_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f"(), !dbg !108
+// CHECK:STDOUT:   call void @"_CG.Local:enclosed.64353af41747c432.e43630e9a6c38c3f"(), !dbg !108
 // CHECK:STDOUT:   ret void, !dbg !109
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f"() #0 !dbg !110 {
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.21bc97a78b5a3a27.e43630e9a6c38c3f"() #0 !dbg !110 {
 // CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f"() #0 !dbg !112 {
+// CHECK:STDOUT: define linkonce_odr void @"_CG.Local:enclosed.64353af41747c432.e43630e9a6c38c3f"() #0 !dbg !112 {
 // CHECK:STDOUT:   ret void, !dbg !113
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -417,8 +417,8 @@ fn Use() {
 // CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Generic_b", linkageName: "_CGeneric_b.Main.e43630e9a6c38c3f", scope: null, file: !96, line: 4, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !108 = !DILocation(line: 8, column: 3, scope: !107)
 // CHECK:STDOUT: !109 = !DILocation(line: 4, column: 1, scope: !107)
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.3d487be65ad6fcb9.e43630e9a6c38c3f", scope: null, file: !94, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.21bc97a78b5a3a27.e43630e9a6c38c3f", scope: null, file: !94, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !111 = !DILocation(line: 6, column: 5, scope: !110)
-// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.43ca108545bb7f88.e43630e9a6c38c3f", scope: null, file: !96, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !112 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.64353af41747c432.e43630e9a6c38c3f", scope: null, file: !96, line: 6, type: !22, spFlags: DISPFlagDefinition, unit: !99)
 // CHECK:STDOUT: !113 = !DILocation(line: 6, column: 5, scope: !112)
 // CHECK:STDOUT:

@@ -16,8 +16,12 @@ write yourself.
     known failure, after a look at the open pull requests (rulebook R8). Prefer
     work whose result a design page or upstream's code already decides.
 2.  **Prove the cause.** Reproduce the defect with a small program, find the
-    line that causes it, and check what else the same cause breaks. A prototype
-    is welcome at any time.
+    line that causes it, and check what else the same cause breaks. Then look in
+    [causes.toml](/fork/causes.toml), the causes that several known failures
+    share. If yours is there, fix the causes that it `needs` first, and then the
+    cause and not one of its programs. If yours is missing and explains three or
+    more failures, add it in a pull request of its own before the fix. A
+    prototype is welcome at any time.
 3.  **Design Gate, when the design changes.** That is a change, of code or of a
     page under `docs/design/`, that sets behaviour which upstream and our design
     pages on `trunk` do not settle, that changes a data model or an interface

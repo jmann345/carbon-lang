@@ -106,14 +106,18 @@ programs = [
 
 [operand-conversions]
 what = "An operand keeps a reference until the whole list is checked, so a later operand can change the value that an earlier one copies"
-where = "check/param_and_arg_refs_stack.h ApplyComma, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep"
+where = "check/param_and_arg_refs_stack.h ApplyComma, check/handle_operator.cpp HandleBinaryOperator, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep"
 needs = []
 programs = [
+    "error_handling/question_implicit_argument_order.carbon",
     "generics/var_argument_order_checked/main.carbon",
     "generics/var_argument_order_template/main.carbon",
     "interop/cpp_int_argument_before_write.carbon",
     "interop/cpp_method_int_argument_before_write.carbon",
+    "interop/cpp_named_int_before_write.carbon",
+    "interop/cpp_operator_int_before_write.carbon",
     "types/array_element_before_write.carbon",
+    "types/conversion_before_var_argument_and_write.carbon",
     "types/nested_tuple_elements_before_write.carbon",
     "types/nested_var_arguments_before_write.carbon",
     "types/struct_field_before_write.carbon",

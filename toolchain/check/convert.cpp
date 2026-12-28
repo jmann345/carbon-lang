@@ -4,6 +4,7 @@
 
 #include "toolchain/check/convert.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
@@ -4243,6 +4244,7 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
                 SemIR::InstId value_id) -> InitializeResult {
   CARBON_CHECK(storage_id.has_value());
   auto type_id = context.insts().Get(storage_id).type_id();
+  auto init_depth = context.scope_stack().cleanup_scope_depth();
   auto result_id = Convert(context, loc_id, value_id,
                            {.kind = ConversionTarget::Kind::Initializing,
                             .type_id = type_id,
@@ -4251,10 +4253,29 @@ auto Initialize(Context& context, SemIR::LocId loc_id,
 
   // Insert the storage block now, in case it wasn't used by the initializer.
   storage_access_block.InsertHere();
+  auto storage_depth = context.scope_stack().cleanup_scope_depth();
   storage_access_block.AddPendingCleanups();
   if (result_id == SemIR::ErrorInst::InstId) {
     return {.storage_id = SemIR::ErrorInst::InstId,
             .init_id = SemIR::ErrorInst::InstId};
+  }
+
+  // Pending storage initialized by a call belongs with other call results.
+  // A `var` parameter or cursor must die before the temporaries of its own
+  // initializer. Count only dependencies added during this conversion.
+  auto pending = context.scope_stack().GetCleanupsSince(storage_depth);
+  if (!pending.empty()) {
+    if (auto index = GetCallCleanupIndex(context, result_id)) {
+      auto dependencies = context.scope_stack().GetCleanupsSince(init_depth);
+      for (auto id : dependencies.drop_back(pending.size())) {
+        *index = std::max(*index, GetCleanupIndex(context, id));
+      }
+      // Keep the storage after its dependencies on a tie. MergeReplacing
+      // can have changed which storage was registered.
+      for (auto id : pending) {
+        context.cleanup_completion_indices().Insert(id, *index);
+      }
+    }
   }
 
   // Find the storage argument. If the storage block was spliced or written over

@@ -22,7 +22,12 @@ namespace Carbon::Check {
 auto HandleParseNode(Context& context, Parse::ObserveIntroducerId node_id)
     -> bool {
   auto scope_inst_id = context.scope_stack().PeekInstId();
-  if (!context.insts()
+  // In a block inside a function body, the `observe` belongs to the function.
+  if (!scope_inst_id.has_value() && context.scope_stack().IsInFunctionScope()) {
+    scope_inst_id = context.scope_stack().GetReturnScopeDeclId();
+  }
+  if (!scope_inst_id.has_value() ||
+      !context.insts()
            .IsOneOf<SemIR::InterfaceWithSelfDecl, SemIR::FunctionDecl>(
                scope_inst_id)) {
     CARBON_DIAGNOSTIC(
@@ -153,7 +158,10 @@ auto HandleParseNode(Context& context, Parse::ObserveDeclId node_id) -> bool {
                               .enclosing_scope_inst_id = scope_inst_id});
   ReplaceInstBeforeConstantUse(context, decl_id, observe_decl);
   if (IsObserveConfirmed(context, node_id, scope_inst_id, operations_id)) {
-    context.confirmed_observes().Insert(observe_decl.observe_id);
+    // The `observe` applies until the end of the scope it is in, which can be
+    // a block inside the function body.
+    context.confirmed_observes().Insert(observe_decl.observe_id,
+                                        context.scope_stack().PeekIndex());
   }
   context.observe_stack().AppendToTop(observe_decl.observe_id);
   return true;

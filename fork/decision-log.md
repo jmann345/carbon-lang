@@ -1360,15 +1360,17 @@ literals.
 
 ### F-079: Global variables of an imported library come first (2026-12-28)
 
--   Decision: when a program starts, the global variables of a library are
+-   Decision: when a program built by `carbon build` starts, the global
+    variables of a library, also those in its implementation files, are
     initialized before those of a file that imports it, whatever the order on
-    the command line. A library's implementation files come before its importers
-    too, unless one of them imports that importer, directly or not: then the
-    importer comes first.
--   If implementation files of two libraries import each other's library,
-    neither order gives both what they expect. The order between them follows
-    the import graph and the command line, and programs must not depend on it.
--   Such a cycle comes after everything outside it that one of its files needs,
-    and before every other file that needs one of its files.
+    the command line.
+-   Files can need each other: an implementation file can import a file that
+    imports its library. Such files form a group. The group comes after
+    everything that one of its files needs, and before everything else that
+    needs one of them.
+-   In a group, a file should still come after those that it imports. That is
+    open: for now, a group keeps the order of the command line
+    (`code_org/globals_import_in_cycle`). Beyond imports, programs must not
+    depend on the order in a group.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.

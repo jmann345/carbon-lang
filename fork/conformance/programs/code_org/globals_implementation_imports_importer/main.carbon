@@ -9,8 +9,8 @@
 // EXPECT-STDOUT:
 //   7
 //
-// The implementation file of `first` imports `last`, which imports `first`. So
-// `last` has to be initialized before it, and `main` after both (F-079).
+// The implementation file of `first` imports `last`, which imports `first`. They
+// need each other and keep their order, and `main` comes after both (F-079).
 
 import Core library "io";
 import library "last";

@@ -12,11 +12,11 @@
 namespace Carbon {
 
 // Returns the indices of `files` in the order in which their global variables
-// have to be initialized. A file comes after each file that it imports. It also
-// comes after the implementation files of each library that it imports,
-// directly or not, unless they need the file itself first. Files that need each
-// other come together: after what one of them needs, and before what needs one
-// of them. Otherwise, the order of `files` stays.
+// should be initialized. A file needs the files that it imports, directly or
+// not, and the implementation files of those libraries. It comes after them,
+// except those that need it too: files that need each other stay in the order
+// of `files`. So if `files` has a file after one that it needs, the result has
+// too.
 auto GetImportOrder(llvm::ArrayRef<const SemIR::File*> files)
     -> llvm::SmallVector<int>;
 

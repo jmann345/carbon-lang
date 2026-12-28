@@ -1039,12 +1039,14 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
         // TODO: Model this as producing a lookup result, and do instance
         // binding separately. Perhaps a struct type should be a name scope.
         auto field_type_id =
-            const_type ? GetConstType(context, field.type_inst_id)
-                       : context.types().GetTypeIdForTypeInstId(field.type_inst_id);
+            const_type
+                ? GetConstType(context, field.type_inst_id)
+                : context.types().GetTypeIdForTypeInstId(field.type_inst_id);
         return GetOrAddInst<SemIR::StructAccess>(
-            context, loc_id, {.type_id = field_type_id,
-                              .struct_id = base_id,
-                              .index = SemIR::ElementIndex(i)});
+            context, loc_id,
+            {.type_id = field_type_id,
+             .struct_id = base_id,
+             .index = SemIR::ElementIndex(i)});
       }
     }
     if (required) {

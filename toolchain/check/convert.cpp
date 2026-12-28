@@ -2576,6 +2576,23 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
   // correspond to `final impl`s, so we don't need to worry about `ImplicitAs`
   // being specialized in any of these cases.
 
+  // In a template, the category of a struct or tuple can depend on a
+  // parameter, as for `x as {.a: i32}` that calls the `impl` of a class.
+  // Converting it part by part would access the parts of what is an
+  // initializer in some specifics, so the whole conversion is deferred instead,
+  // by `Convert` when the types differ and by the category conversion when they
+  // are the same, and each specific converts the result as a concrete
+  // conversion does.
+  if (SemIR::GetExprCategory(sem_ir, value_id) ==
+          SemIR::ExprCategory::Dependent &&
+      (value_type_id == target.type_id ||
+       (context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
+            value_type_id) &&
+        context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
+            target.type_id)))) {
+    return value_id;
+  }
+
   // If the value is already of the right kind and expression category, there's
   // nothing to do. Performing a conversion would decompose and rebuild tuples
   // and structs, so it's important that we bail out early in this case.

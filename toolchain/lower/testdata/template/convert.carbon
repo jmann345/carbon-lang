@@ -185,6 +185,43 @@ fn Run() {
   MakeA(B);
 }
 
+
+// --- as_aggregate.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var n: i32;
+  impl as Core.As({.a: i32, .b: i32}) {
+    fn Convert(self) -> {.a: i32, .b: i32} { return {.a = self.n, .b = 1}; }
+  }
+  impl as Core.As((i32, i32)) {
+    fn Convert(self) -> (i32, i32) { return (self.n, 2); }
+  }
+}
+
+fn SameStruct[template T: type](x: T) -> i32 {
+  let s: {.a: i32, .b: i32} = x as {.a: i32, .b: i32};
+  return s.a;
+}
+
+fn ReorderStruct[template T: type](x: T) -> i32 {
+  let s: {.b: i32, .a: i32} = x as {.a: i32, .b: i32};
+  return s.b;
+}
+
+fn Tuple[template T: type](x: T) -> i32 {
+  let t: (i32, i32) = x as (i32, i32);
+  return t.1;
+}
+
+fn Test(c: C, s: {.a: i32, .b: i32}) {
+  let _: i32 = SameStruct(c);
+  let _: i32 = ReorderStruct(c);
+  let _: i32 = Tuple(c);
+  let _: i32 = SameStruct(s);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'convert.carbon'
 // CHECK:STDOUT: source_filename = "convert.carbon"
@@ -933,4 +970,184 @@ fn Run() {
 // CHECK:STDOUT: !341 = !DILocation(line: 16, column: 15, scope: !338)
 // CHECK:STDOUT: !342 = !DILocation(line: 15, column: 11, scope: !338)
 // CHECK:STDOUT: !343 = !DILocation(line: 15, column: 4, scope: !338)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'as_aggregate.carbon'
+// CHECK:STDOUT: source_filename = "as_aggregate.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CConvert.C.Main:As.252306d7e1a77ca2.Core"(ptr sret({ i32, i32 }) %return, ptr %self) #0 !dbg !348 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc7_63.1.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !353
+// CHECK:STDOUT:   %.loc7_63.2 = load i32, ptr %.loc7_63.1.n, align 4, !dbg !353
+// CHECK:STDOUT:   %.loc7_73.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !354
+// CHECK:STDOUT:   store i32 %.loc7_63.2, ptr %.loc7_73.2.a, align 4, !dbg !354
+// CHECK:STDOUT:   %.loc7_73.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !354
+// CHECK:STDOUT:   store i32 1, ptr %.loc7_73.5.b, align 4, !dbg !354
+// CHECK:STDOUT:   ret void, !dbg !355
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CConvert.C.Main:As.21463f880400c67f.Core"(ptr sret({ i32, i32 }) %return, ptr %self) #0 !dbg !357 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc10_50.1.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !362
+// CHECK:STDOUT:   %.loc10_50.2 = load i32, ptr %.loc10_50.1.n, align 4, !dbg !362
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !363
+// CHECK:STDOUT:   store i32 %.loc10_50.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !363
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !363
+// CHECK:STDOUT:   store i32 2, ptr %tuple.elem1.tuple.elem, align 4, !dbg !363
+// CHECK:STDOUT:   ret void, !dbg !364
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CTest.Main(ptr %c, ptr %s) #0 !dbg !366 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %SameStruct.call.loc30 = call i32 @_CSameStruct.Main.9522ff908e97e267(ptr %c), !dbg !372
+// CHECK:STDOUT:   %ReorderStruct.call = call i32 @_CReorderStruct.Main.9522ff908e97e267(ptr %c), !dbg !376
+// CHECK:STDOUT:   %Tuple.call = call i32 @_CTuple.Main.9522ff908e97e267(ptr %c), !dbg !380
+// CHECK:STDOUT:   %SameStruct.call.loc33 = call i32 @_CSameStruct.Main.252306d7e1a77ca2(ptr %s), !dbg !384
+// CHECK:STDOUT:   ret void, !dbg !387
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CSameStruct.Main.9522ff908e97e267(ptr %x) #0 !dbg !389 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.a5da46.2.temp = alloca { i32, i32 }, align 4, !dbg !394
+// CHECK:STDOUT:   %struct.c7f = alloca { i32, i32 }, align 4, !dbg !394
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.a5da46.2.temp), !dbg !394
+// CHECK:STDOUT:   call void @"_CConvert.C.Main:As.252306d7e1a77ca2.Core"(ptr %.a5da46.2.temp, ptr %x), !dbg !394
+// CHECK:STDOUT:   %.39b.a = getelementptr inbounds nuw i8, ptr %.a5da46.2.temp, i64 0, !dbg !394
+// CHECK:STDOUT:   %.a5d4 = load i32, ptr %.39b.a, align 4, !dbg !394
+// CHECK:STDOUT:   %.aaf.b = getelementptr inbounds nuw i8, ptr %.a5da46.2.temp, i64 4, !dbg !394
+// CHECK:STDOUT:   %.80ad = load i32, ptr %.aaf.b, align 4, !dbg !394
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.c7f), !dbg !394
+// CHECK:STDOUT:   %struct.c7f1 = getelementptr inbounds nuw i8, ptr %struct.c7f, i64 0, !dbg !394
+// CHECK:STDOUT:   store i32 %.a5d4, ptr %struct.c7f1, align 4, !dbg !394
+// CHECK:STDOUT:   %struct.c7f2 = getelementptr inbounds nuw i8, ptr %struct.c7f, i64 4, !dbg !394
+// CHECK:STDOUT:   store i32 %.80ad, ptr %struct.c7f2, align 4, !dbg !394
+// CHECK:STDOUT:   %.loc16.a = getelementptr inbounds nuw i8, ptr %struct.c7f, i64 0, !dbg !397
+// CHECK:STDOUT:   %.loc16.a.load = load i32, ptr %.loc16.a, align 4, !dbg !397
+// CHECK:STDOUT:   ret i32 %.loc16.a.load, !dbg !398
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CReorderStruct.Main.9522ff908e97e267(ptr %x) #0 !dbg !400 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.a5da46.1.temp = alloca { i32, i32 }, align 4, !dbg !405
+// CHECK:STDOUT:   %struct.5b8 = alloca { i32, i32 }, align 4, !dbg !405
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.a5da46.1.temp), !dbg !405
+// CHECK:STDOUT:   call void @"_CConvert.C.Main:As.252306d7e1a77ca2.Core"(ptr %.a5da46.1.temp, ptr %x), !dbg !405
+// CHECK:STDOUT:   %.35d.b = getelementptr inbounds nuw i8, ptr %.a5da46.1.temp, i64 4, !dbg !405
+// CHECK:STDOUT:   %.79c = load i32, ptr %.35d.b, align 4, !dbg !405
+// CHECK:STDOUT:   %.c4d.a = getelementptr inbounds nuw i8, ptr %.a5da46.1.temp, i64 0, !dbg !405
+// CHECK:STDOUT:   %.4da = load i32, ptr %.c4d.a, align 4, !dbg !405
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %struct.5b8), !dbg !405
+// CHECK:STDOUT:   %struct.5b81 = getelementptr inbounds nuw i8, ptr %struct.5b8, i64 0, !dbg !405
+// CHECK:STDOUT:   store i32 %.79c, ptr %struct.5b81, align 4, !dbg !405
+// CHECK:STDOUT:   %struct.5b82 = getelementptr inbounds nuw i8, ptr %struct.5b8, i64 4, !dbg !405
+// CHECK:STDOUT:   store i32 %.4da, ptr %struct.5b82, align 4, !dbg !405
+// CHECK:STDOUT:   %.loc21.b = getelementptr inbounds nuw i8, ptr %struct.5b8, i64 0, !dbg !408
+// CHECK:STDOUT:   %.loc21.b.load = load i32, ptr %.loc21.b, align 4, !dbg !408
+// CHECK:STDOUT:   ret i32 %.loc21.b.load, !dbg !409
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CTuple.Main.9522ff908e97e267(ptr %x) #0 !dbg !411 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.905.temp = alloca { i32, i32 }, align 4, !dbg !416
+// CHECK:STDOUT:   %tuple.5b2 = alloca { i32, i32 }, align 4, !dbg !416
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.905.temp), !dbg !416
+// CHECK:STDOUT:   call void @"_CConvert.C.Main:As.21463f880400c67f.Core"(ptr %.905.temp, ptr %x), !dbg !416
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.905.temp, i64 0, !dbg !416
+// CHECK:STDOUT:   %.0da = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !416
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.905.temp, i64 4, !dbg !416
+// CHECK:STDOUT:   %.733 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !416
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.5b2), !dbg !416
+// CHECK:STDOUT:   %tuple.5b21 = getelementptr inbounds nuw i8, ptr %tuple.5b2, i64 0, !dbg !416
+// CHECK:STDOUT:   store i32 %.0da, ptr %tuple.5b21, align 4, !dbg !416
+// CHECK:STDOUT:   %tuple.5b22 = getelementptr inbounds nuw i8, ptr %tuple.5b2, i64 4, !dbg !416
+// CHECK:STDOUT:   store i32 %.733, ptr %tuple.5b22, align 4, !dbg !416
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem3 = getelementptr inbounds nuw i8, ptr %tuple.5b2, i64 4, !dbg !419
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem.load = load i32, ptr %tuple.elem1.tuple.elem3, align 4, !dbg !419
+// CHECK:STDOUT:   ret i32 %tuple.elem1.tuple.elem.load, !dbg !420
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CSameStruct.Main.252306d7e1a77ca2(ptr %x) #0 !dbg !422 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16.a = getelementptr inbounds nuw i8, ptr %x, i64 0, !dbg !430
+// CHECK:STDOUT:   %.loc16.a.load = load i32, ptr %.loc16.a, align 4, !dbg !430
+// CHECK:STDOUT:   ret i32 %.loc16.a.load, !dbg !431
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!345}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !39 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !40 = !{!6, !39}
+// CHECK:STDOUT: !41 = !DISubroutineType(types: !40)
+// CHECK:STDOUT: !127 = !{!39, !39}
+// CHECK:STDOUT: !128 = !DISubroutineType(types: !127)
+// CHECK:STDOUT: !344 = !DIFile(filename: "as_aggregate.carbon", directory: "")
+// CHECK:STDOUT: !345 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !344, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !346 = !{null, !39, !39}
+// CHECK:STDOUT: !347 = !DISubroutineType(types: !346)
+// CHECK:STDOUT: !348 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.C.Main:As.252306d7e1a77ca2.Core", scope: null, file: !344, line: 7, type: !128, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !356)
+// CHECK:STDOUT: !349 = !DILocalVariable(arg: 1, scope: !348, type: !39)
+// CHECK:STDOUT: !353 = !DILocation(line: 7, column: 59, scope: !348)
+// CHECK:STDOUT: !354 = !DILocation(line: 7, column: 53, scope: !348)
+// CHECK:STDOUT: !355 = !DILocation(line: 7, column: 46, scope: !348)
+// CHECK:STDOUT: !356 = !{!349}
+// CHECK:STDOUT: !357 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.C.Main:As.21463f880400c67f.Core", scope: null, file: !344, line: 10, type: !128, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !365)
+// CHECK:STDOUT: !358 = !DILocalVariable(arg: 1, scope: !357, type: !39)
+// CHECK:STDOUT: !362 = !DILocation(line: 10, column: 46, scope: !357)
+// CHECK:STDOUT: !363 = !DILocation(line: 10, column: 45, scope: !357)
+// CHECK:STDOUT: !364 = !DILocation(line: 10, column: 38, scope: !357)
+// CHECK:STDOUT: !365 = !{!358}
+// CHECK:STDOUT: !366 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !344, line: 29, type: !347, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !388)
+// CHECK:STDOUT: !367 = !DILocalVariable(arg: 1, scope: !366, type: !39)
+// CHECK:STDOUT: !368 = !DILocalVariable(arg: 2, scope: !366, type: !39)
+// CHECK:STDOUT: !372 = !DILocation(line: 30, column: 16, scope: !366)
+// CHECK:STDOUT: !376 = !DILocation(line: 31, column: 16, scope: !366)
+// CHECK:STDOUT: !380 = !DILocation(line: 32, column: 16, scope: !366)
+// CHECK:STDOUT: !384 = !DILocation(line: 33, column: 16, scope: !366)
+// CHECK:STDOUT: !387 = !DILocation(line: 29, column: 1, scope: !366)
+// CHECK:STDOUT: !388 = !{!367, !368}
+// CHECK:STDOUT: !389 = distinct !DISubprogram(name: "SameStruct", linkageName: "_CSameStruct.Main.9522ff908e97e267", scope: null, file: !344, line: 14, type: !41, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !399)
+// CHECK:STDOUT: !390 = !DILocalVariable(arg: 1, scope: !389, type: !39)
+// CHECK:STDOUT: !394 = !DILocation(line: 15, column: 31, scope: !389)
+// CHECK:STDOUT: !397 = !DILocation(line: 16, column: 10, scope: !389)
+// CHECK:STDOUT: !398 = !DILocation(line: 16, column: 3, scope: !389)
+// CHECK:STDOUT: !399 = !{!390}
+// CHECK:STDOUT: !400 = distinct !DISubprogram(name: "ReorderStruct", linkageName: "_CReorderStruct.Main.9522ff908e97e267", scope: null, file: !344, line: 19, type: !41, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !410)
+// CHECK:STDOUT: !401 = !DILocalVariable(arg: 1, scope: !400, type: !39)
+// CHECK:STDOUT: !405 = !DILocation(line: 20, column: 31, scope: !400)
+// CHECK:STDOUT: !408 = !DILocation(line: 21, column: 10, scope: !400)
+// CHECK:STDOUT: !409 = !DILocation(line: 21, column: 3, scope: !400)
+// CHECK:STDOUT: !410 = !{!401}
+// CHECK:STDOUT: !411 = distinct !DISubprogram(name: "Tuple", linkageName: "_CTuple.Main.9522ff908e97e267", scope: null, file: !344, line: 24, type: !41, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !421)
+// CHECK:STDOUT: !412 = !DILocalVariable(arg: 1, scope: !411, type: !39)
+// CHECK:STDOUT: !416 = !DILocation(line: 25, column: 23, scope: !411)
+// CHECK:STDOUT: !419 = !DILocation(line: 26, column: 10, scope: !411)
+// CHECK:STDOUT: !420 = !DILocation(line: 26, column: 3, scope: !411)
+// CHECK:STDOUT: !421 = !{!412}
+// CHECK:STDOUT: !422 = distinct !DISubprogram(name: "SameStruct", linkageName: "_CSameStruct.Main.252306d7e1a77ca2", scope: null, file: !344, line: 14, type: !41, spFlags: DISPFlagDefinition, unit: !345, retainedNodes: !432)
+// CHECK:STDOUT: !423 = !DILocalVariable(arg: 1, scope: !422, type: !39)
+// CHECK:STDOUT: !430 = !DILocation(line: 16, column: 10, scope: !422)
+// CHECK:STDOUT: !431 = !DILocation(line: 16, column: 3, scope: !422)
+// CHECK:STDOUT: !432 = !{!423}
 // CHECK:STDOUT:

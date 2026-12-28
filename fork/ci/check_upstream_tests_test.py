@@ -18,31 +18,37 @@ ERROR = "// CHECK:STDERR:  · ┗━━┫ error: no [ImplIsOrphan]"
 
 class DescribeTest(unittest.TestCase):
     def test_code(self) -> None:
-        diff = "--- a/x\n+++ b/x\n-// CHECK:STDOUT: a\n+// CHECK:STDOUT: b\n"
-        self.assertEqual(check.describe(diff), "code")
+        old = "// CHECK:STDOUT: a\nfn F();\n"
+        new = "// CHECK:STDOUT: b\n// CHECK:STDOUT: c\nfn F();\n"
+        self.assertEqual(check.describe(old, new), "code")
 
-    def test_moved_message_is_code(self) -> None:
-        old = "// CHECK:STDERR:  ╭─┤ x.carbon:[[@LINE+3]]:1"
-        diff = f"-{old}\n+{old.replace('+3', '+4')}\n"
-        self.assertEqual(check.describe(diff), "code")
+    def test_moved_position_is_code(self) -> None:
+        old = "// CHECK:STDERR:  ╭─┤ x.carbon:[[@LINE+3]]:1\nfn F();\n"
+        self.assertEqual(check.describe(old, old.replace("+3", "+4")), "code")
 
     def test_reworded(self) -> None:
-        diff = f"-{ERROR}\n+{ERROR.replace('no', 'orphan')}\n"
-        kind = check.describe(diff)
+        old = f"{ERROR}\nfn F();\n"
+        kind = check.describe(old, old.replace("no", "orphan"))
         self.assertRegex(kind, "^text [0-9a-f]{12}$")
-        self.assertNotEqual(kind, check.describe(diff.replace("orphan", "o")))
+        self.assertNotEqual(kind, check.describe(old, old.replace("no", "o")))
 
     def test_errors(self) -> None:
         other = ERROR.replace("ImplIsOrphan", "SemanticsTodo")
-        diff = f"+{ERROR}\n+{ERROR}\n-{other}\n"
         self.assertEqual(
-            check.describe(diff), "errors +ImplIsOrphan*2 -SemanticsTodo*1"
+            check.describe(
+                f"{other}\nfn F();\n", f"{ERROR}\n{ERROR}\nfn F();\n"
+            ),
+            "errors +ImplIsOrphan*2 -SemanticsTodo*1",
         )
 
-    def test_error_moves_to_another_line(self) -> None:
-        diff = f"-{ERROR}\n fn F();\n // --- b.carbon\n+{ERROR}\n fn G();\n"
+    def test_error_moves_to_an_equal_line_of_another_file(self) -> None:
+        # The messages are longer than the source between the two places, so a
+        # diff would show the source as moved and the messages as unchanged.
+        block = f"{ERROR}\n" + "// CHECK:STDERR: x\n" * 9
+        split = "fn F();\n// --- b.carbon\nfn F();\n"
         self.assertEqual(
-            check.describe(diff), "errors +ImplIsOrphan*1 -ImplIsOrphan*1"
+            check.describe(block + split, split[:-8] + block + split[-8:]),
+            "errors +ImplIsOrphan*1 -ImplIsOrphan*1",
         )
 
 
@@ -68,10 +74,14 @@ class MeasureTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "exit code 3"):
             self.run_command("import sys; sys.exit(3)")
 
-    def test_unwritten(self) -> None:
-        text = "`a/b.carbon` is NOAUTOUPDATE and its output doesn't match"
-        found, _ = self.run_command(f"print({text!r})")
-        self.assertEqual(found, {"a/b.carbon": "unwritten"})
+    def test_file_that_is_not_updated(self) -> None:
+        # Copied from the output of an update.
+        line = (
+            "  - `toolchain/driver/testdata/fail_output_is_directory.carbon` "
+            "is NOAUTOUPDATE and its output doesn't match expectations."
+        )
+        with self.assertRaisesRegex(SystemExit, "fail_output_is_directory"):
+            self.run_command(f"print({line!r})")
 
 
 class RecordTest(unittest.TestCase):

@@ -9,13 +9,12 @@ messages with `fork/upstream_tests.txt`, which holds each known difference:
 
     <file> text <hash of the messages that differ>
     <file> errors +<DiagnosticId>*<n> -<DiagnosticId>*<n> # <reason>
-    <file> unwritten # <reason>
 
 `text`: messages differ, but not which errors there are. `errors`: other errors
 than upstream's, with a reason, counted for each source line, so that one which
-moves to another line is both `+` and `-`. `unwritten`: the output differs, and
-the file says that no command may update it (`NOAUTOUPDATE`). A difference that
-is not in the record, or a record without a difference, fails.
+moves to another line is both `+` and `-`. A difference that is not in the
+record, or a record without a difference, fails. So does any difference in a
+file that no command may update (`NOAUTOUPDATE`).
 
 Files where only the dumped or generated code differs are counted and not
 judged: the fork's own golden files and the conformance suite cover that.
@@ -52,8 +51,8 @@ HEADER = """\
 # How the output of the fork's compiler differs from upstream's golden tests.
 # Written by fork/ci/check_upstream_tests.py --write, except for the reasons.
 """
-NEEDS_REASON = ("errors", "unwritten")
-UNWRITTEN = re.compile(r"^`(.+)` is NOAUTOUPDATE and its output doesn't", re.M)
+# What `file_test` prints for such a file. It exits with 0 all the same.
+NOT_UPDATED = "is NOAUTOUPDATE and its output doesn't match"
 DIAGNOSTIC = re.compile(r"CHECK:STDERR:.*\[([A-Z]\w+)\]\s*$")
 
 
@@ -78,30 +77,45 @@ def testdata(commit: str) -> list[str]:
     return sorted(set(found))
 
 
-def describe(diff: str) -> str:
-    """Return the kind of a file's difference, from a diff with all lines."""
+def messages(text: str) -> dict[int, list[str]]:
+    """Return the messages above each source line, by the number of the line.
+
+    An update changes only `CHECK` lines, so the numbers of two versions agree.
+    """
+    found: dict[int, list[str]] = collections.defaultdict(list)
+    source = 0
+    for line in text.splitlines():
+        # The position of a message changes with the messages around it.
+        if "// CHECK:STDERR:" in line and "[[@LINE" not in line:
+            found[source].append(line)
+        elif "// CHECK:" not in line:
+            source += 1
+    return found
+
+
+def describe(old: str, new: str) -> str:
+    """Return the kind of the difference between two versions of a file."""
+    before, after = messages(old), messages(new)
     errors: collections.Counter[str] = collections.Counter()
-    # The messages between two lines of source belong to the second one.
-    here: collections.Counter[str] = collections.Counter()
-    messages = []
-    for line in [*diff.splitlines(), " end"]:
-        if "// CHECK:" not in line and not line.startswith(("+++", "---")):
-            for name, n in here.items():
-                if n:
-                    errors["+-"[n < 0] + name] += abs(n)
-            here.clear()
-        if line[:1] not in "+-" or "CHECK:STDERR:" not in line:
+    changed = []
+    for source in sorted(before.keys() | after.keys()):
+        lines = before.get(source, []), after.get(source, [])
+        if lines[0] == lines[1]:
             continue
-        # Otherwise only the position of a message changed.
-        if "[[@LINE" not in line:
-            messages.append(line)
-        if found := DIAGNOSTIC.search(line):
-            here[found[1]] += 1 if line[0] == "+" else -1
+        changed.append((source, *lines))
+        lost, gained = (
+            collections.Counter(
+                m[1] for line in side if (m := DIAGNOSTIC.search(line))
+            )
+            for side in lines
+        )
+        errors.update({f"-{name}": n for name, n in (lost - gained).items()})
+        errors.update({f"+{name}": n for name, n in (gained - lost).items()})
     if errors:
         found = (f"{name}*{n}" for name, n in sorted(errors.items()))
         return "errors " + " ".join(found)
-    if messages:
-        digest = hashlib.sha256("\n".join(messages).encode()).hexdigest()
+    if changed:
+        digest = hashlib.sha256(repr(changed).encode()).hexdigest()
         return f"text {digest[:12]}"
     return "code"
 
@@ -127,7 +141,7 @@ def compare(
         new = found.get(file, "no difference")
         if old != new:
             problems.append(f"{file}: recorded: {old}; now: {new}")
-        elif new.startswith(NEEDS_REASON) and reason in ("", "TODO"):
+        elif new.startswith("errors") and reason in ("", "TODO"):
             problems.append(f"{file}: the record gives no reason")
     return problems
 
@@ -136,7 +150,7 @@ def render(record: dict[str, tuple[str, str]], found: dict[str, str]) -> str:
     lines = []
     for file, kind in sorted(found.items()):
         old, reason = record.get(file, ("", ""))
-        if kind.startswith(NEEDS_REASON):
+        if kind.startswith("errors"):
             kind += f" # {reason if old == kind and reason else 'TODO'}"
         lines.append(f"{file} {kind}\n")
     return HEADER + "".join(lines)
@@ -157,11 +171,15 @@ def measure(commit: str, command: list[str]) -> dict[str, str]:
             # The compiler crashed, and the tests after that did not run.
             print(done.stdout)
             sys.exit(f"The update failed with exit code {done.returncode}")
+        if problems := [x for x in done.stdout.split("\n") if NOT_UPDATED in x]:
+            sys.exit("\n".join(problems))
         names = git("diff", "--name-only", "--", *theirs).splitlines()
-        found = {f: describe(git("diff", "-U999999", "--", f)) for f in names}
-        return found | dict.fromkeys(
-            UNWRITTEN.findall(done.stdout), "unwritten"
-        )
+        return {
+            name: describe(
+                git("show", f"{commit}:{name}"), Path(name).read_text("utf-8")
+            )
+            for name in names
+        }
     finally:
         git("rm", "-rqf", "--ignore-unmatch", "--", *theirs)
         git("checkout", "HEAD", "--", *ours)

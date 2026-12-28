@@ -58,6 +58,7 @@ import Cpp inline '''c++
 struct Named {};
 typedef struct {} Typedef;
 template <class T> struct Box {};
+template <auto V> struct Value {};
 struct { int n; } unnamed;
 // CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:1}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
@@ -73,13 +74,19 @@ enum { A, B };
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 #define UNNAMED(name) struct {} name
-// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:23 names.carbon:[[@LINE+26]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:23 names.carbon:[[@LINE+32]]:1}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CF.Box.{class_decl,Box,Cpp,<package root>,_ZTS3BoxI3$_0E names.carbon:[[@LINE-22]]:27 names.carbon:[[@LINE-21]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF.Box.{class_decl,Box,Cpp,<package root>,_ZTS3BoxI3$_0E names.carbon:[[@LINE-23]]:27 names.carbon:[[@LINE-21]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_CF.Value.{class_decl,Value,Cpp,<package root>,_ZTS5ValueIL3$_00EE names.carbon:[[@LINE-20]]:1}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -105,6 +112,7 @@ inline Cpp '''
 using Unnamed = decltype(unnamed);
 using Enum = decltype(A);
 using FromMacro = decltype(from_macro);
+using ValueOfEnum = Value<A>;
 ''';
 
 interface I { fn F(); }
@@ -117,3 +125,4 @@ impl Cpp.Unnamed as I { fn F() {} }
 impl Cpp.Enum as I { fn F() {} }
 impl Cpp.FromMacro as I { fn F() {} }
 impl Cpp.Box(Cpp.Unnamed) as I { fn F() {} }
+impl Cpp.ValueOfEnum as I { fn F() {} }

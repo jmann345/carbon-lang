@@ -295,12 +295,16 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
       : source_manager_(source_manager), out_(out) {}
 
   auto Print(const clang::Decl* decl) -> void {
-    const auto* named_decl = dyn_cast<clang::NamedDecl>(decl);
-    if (!named_decl || named_decl->isExternallyVisible() ||
-        !printed_.insert(named_decl->getCanonicalDecl()).second) {
+    const auto* named_decl = dyn_cast_or_null<clang::NamedDecl>(decl);
+    if (!named_decl ||
+        !visited_.insert(named_decl->getCanonicalDecl()).second) {
       return;
     }
-    PrintPosition(named_decl->getCanonicalDecl()->getLocation());
+    // Look into one with external linkage too: it can have a template argument
+    // that is a value of an unnamed enumeration.
+    if (!named_decl->isExternallyVisible()) {
+      PrintPosition(named_decl->getCanonicalDecl()->getLocation());
+    }
     if (const auto* spec =
             dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
       TraverseTemplateArguments(spec->getTemplateArgs().asArray());
@@ -327,6 +331,10 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
         return true;
       case clang::TemplateArgument::Integral:
         return TraverseType(arg.getIntegralType());
+      case clang::TemplateArgument::NullPtr:
+        return TraverseType(arg.getNullPtrType());
+      case clang::TemplateArgument::StructuralValue:
+        return TraverseType(arg.getStructuralValueType());
       case clang::TemplateArgument::Template:
         Print(arg.getAsTemplate().getAsTemplateDecl());
         return true;
@@ -359,7 +367,7 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
 
   const clang::SourceManager* source_manager_;
   llvm::raw_ostream* out_;
-  llvm::SmallPtrSet<const clang::Decl*, 4> printed_;
+  llvm::SmallPtrSet<const clang::Decl*, 4> visited_;
 };
 
 }  // namespace
@@ -386,7 +394,11 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
   auto* tag_decl =
       clang::cast<clang::TagDecl>(clang_decls().Get(clang_decl_id).decl());
   auto type = cpp_file_->ast_context().getCanonicalTagType(tag_decl);
-  if (tag_decl->isExternallyVisible()) {
+  llvm::SmallString<128> positions;
+  llvm::raw_svector_ostream positions_os(positions);
+  LocalDeclPositionPrinter(&cpp_file_->source_manager(), &positions_os)
+      .Print(tag_decl);
+  if (positions.empty()) {
     cpp_file_->mangle_context().mangleCanonicalTypeName(type, out);
     return true;
   }
@@ -399,7 +411,7 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
   std::unique_ptr<clang::MangleContext> mangle_context(
       cpp_file_->ast_context().createMangleContext());
   mangle_context->mangleCanonicalTypeName(type, out);
-  LocalDeclPositionPrinter(&cpp_file_->source_manager(), &out).Print(tag_decl);
+  out << positions;
   return true;
 }
 

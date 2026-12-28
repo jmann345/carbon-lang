@@ -237,21 +237,28 @@ auto FileContext::LowerDefinitions() -> void {
   }
 }
 
-auto FileContext::Finalize() -> void {
+auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
   if (OwnsCppCodeGenerator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
-    cpp_file()->code_generator()->HandleTranslationUnit(
+    auto* generator = cpp_file()->code_generator();
+    generator->HandleTranslationUnit(
         const_cast<clang::ASTContext&>(cpp_file()->ast_context()));
+    // A code generation error deletes the module and invalidates all
+    // pointers into it, including those used by the coalescer below.
+    if (!generator->GetModule()) {
+      return false;
+    }
   }
 
   // Find equivalent specifics (from the same generic), replace all uses and
   // remove duplicately lowered function definitions.
   coalescer_.CoalesceEquivalentSpecifics(lowered_specifics_,
                                          specific_functions_);
+  return true;
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,

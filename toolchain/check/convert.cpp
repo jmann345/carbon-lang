@@ -2749,8 +2749,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
             auto partial_target = target;
             auto vtable_class_type = *target_class_type;
             PendingBlock storage_block(&context);
-            // An initializer with no storage is not in place, so its class
-            // has no vptr, and the conversion below does nothing.
+            // An initializer with no storage is normally not in place, so its
+            // class has no vptr, and the conversion below does nothing.
             if (auto storage_id =
                     FindStorageArgForInitializer(context.sem_ir(), value_id);
                 !target.is_initializer() && storage_id.has_value()) {

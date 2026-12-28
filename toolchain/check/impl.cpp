@@ -6,6 +6,8 @@
 
 #include <algorithm>
 
+#include "llvm/ADT/ScopeExit.h"
+#include "llvm/ADT/Sequence.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
@@ -595,13 +597,10 @@ class ImplWitnessDefaults {
   // there has one.
   auto Fill(llvm::MutableArrayRef<SemIR::InstId> table,
             SemIR::InstId assoc_entity, SemIR::ElementIndex index) -> void {
-    // At an impl declaration the interface's entities may not be loaded yet,
-    // or have constant values yet.
+    // At an impl declaration an imported interface's entities may not be
+    // loaded yet.
     LoadImportRef(*context_, assoc_entity);
-    auto decl_const_id = context_->constant_values().Get(assoc_entity);
-    auto decl_id = decl_const_id.has_value()
-                       ? context_->constant_values().GetInstId(decl_const_id)
-                       : assoc_entity;
+    auto decl_id = context_->constant_values().GetConstantInstId(assoc_entity);
     auto decl =
         context_->insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id);
     if (!decl) {
@@ -723,45 +722,35 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
          .specific_id = self_specific_id});
   }
 
-  // An `impl as` statement has exactly one extended interface, and the rewrites
-  // in the IdentifiedFacetType only contains rewrites into extended interfaces.
-  // So we don't need to filter them any further here.
-  //
-  // The entries are filled in declaration order. An entry that no rewrite gives
-  // a value takes the interface's default, if it has one, so that a later
-  // rewrite can name it (docs/design/generics/details.md, "Interface
-  // defaults").
-  llvm::SmallVector<std::pair<int32_t, size_t>> rewrite_order;
-  for (auto [i, rewrite] : llvm::enumerate(identified.rewrites())) {
-    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
-        rewrite.lhs.RawValue());
-    rewrite_order.push_back({target.index.index, i});
-  }
-  llvm::stable_sort(rewrite_order);
+  // Each entry takes the value of its rewrite, or else the interface's default
+  // if it has one (docs/design/generics/details.md, "Interface defaults").
+  // Rewrites are applied in order, but a rewrite can read another entry of the
+  // table, as in `.U = .T*` where `T` is left to its default, or through an
+  // `eval fn` that reads `.Self`. Such an entry is filled when it is first
+  // read, through `Context::impl_witness_entry_filler`. The defaults that are
+  // left are filled after the rewrites.
   ImplWitnessDefaults defaults(context, constraint_loc_id, impl,
                                witness_inst_id, interface);
-  int32_t next_default_index = 0;
-  auto fill_defaults_before = [&](int32_t end) {
-    for (int32_t index = next_default_index; index < end; ++index) {
-      if (table[index] == SemIR::InstId::ImplWitnessTablePlaceholder) {
-        defaults.Fill(table, assoc_entities[index], SemIR::ElementIndex(index));
-      }
-    }
-    next_default_index = std::max(next_default_index, end);
-  };
-  for (auto [target_index, rewrite_index] : rewrite_order) {
-    auto rewrite = identified.rewrites()[rewrite_index];
-    fill_defaults_before(target_index);
-    // We use the rewrite LHS without replacing and evaluating the RewriteTarget
-    // away.
+  auto rewrites = identified.rewrites();
+  llvm::SmallVector<llvm::SmallVector<size_t, 1>> rewrites_by_target(
+      table.size());
+  for (auto [rewrite_index, rewrite] : llvm::enumerate(rewrites)) {
+    // We use the rewrite LHS without replacing and evaluating the
+    // RewriteTarget away.
     auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
         rewrite.lhs.RawValue());
-    auto& table_entry = table[target.index.index];
-    if (table_entry == SemIR::ErrorInst::InstId) {
+    rewrites_by_target[target.index.index].push_back(rewrite_index);
+  }
+
+  auto apply_rewrite = [&](size_t rewrite_index) {
+    auto rewrite = rewrites[rewrite_index];
+    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
+        rewrite.lhs.RawValue());
+    if (table[target.index.index] == SemIR::ErrorInst::InstId) {
       // Don't overwrite an error value. This prioritizes not generating
       // multiple errors for one associated constant over picking a value
       // for it to use to attempt recovery.
-      continue;
+      return;
     }
 
     // The RHS of the rewrite may contain IdentifiedWitness, but also
@@ -781,8 +770,47 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
     SetTableEntry(context, constraint_loc_id, impl, interface, table,
                   target.index, context.constant_values().GetInstId(rhs),
                   /*convert_symbolic_only=*/true);
+  };
+
+  auto witness_table_id = context.insts()
+                              .GetAs<SemIR::ImplWitness>(witness_inst_id)
+                              .witness_table_id;
+  // An entry is filled at most once. One that is read while it is being filled,
+  // directly or through other entries, stays unset, and the read is diagnosed.
+  llvm::SmallVector<bool> is_entry_started(table.size(), false);
+  auto fill_entry = [&](SemIR::InstId read_table_id,
+                        SemIR::ElementIndex index) -> bool {
+    auto i = static_cast<size_t>(index.index);
+    if (read_table_id != witness_table_id || is_entry_started[i]) {
+      return false;
+    }
+    is_entry_started[i] = true;
+    if (rewrites_by_target[i].empty()) {
+      defaults.Fill(table, assoc_entities[i], index);
+    } else {
+      for (auto rewrite_index : rewrites_by_target[i]) {
+        apply_rewrite(rewrite_index);
+      }
+    }
+    return table[i] != SemIR::InstId::ImplWitnessTablePlaceholder;
+  };
+  auto outer_filler =
+      std::exchange(context.impl_witness_entry_filler(), fill_entry);
+  llvm::scope_exit restore_filler(
+      [&] { context.impl_witness_entry_filler() = outer_filler; });
+
+  // An `impl as` statement has exactly one extended interface, and the rewrites
+  // in the IdentifiedFacetType only contains rewrites into extended interfaces.
+  // So we don't need to filter them any further here.
+  for (auto rewrite : rewrites) {
+    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
+        rewrite.lhs.RawValue());
+    fill_entry(witness_table_id, target.index);
   }
-  fill_defaults_before(static_cast<int32_t>(table.size()));
+  for (auto index : llvm::seq(table.size())) {
+    fill_entry(witness_table_id,
+               SemIR::ElementIndex(static_cast<int32_t>(index)));
+  }
   return witness_inst_id;
 }
 

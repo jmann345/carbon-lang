@@ -10,7 +10,7 @@ toolchain/check/testdata/class/access/inheritance_access.carbon 9eacd78adaac tex
 toolchain/check/testdata/class/access/init_access.carbon 16a9e8e820da text
 toolchain/check/testdata/eval/call.carbon 063376377319 errors -InvalidArrayExpr*1 # a constant call can return a tuple
 toolchain/check/testdata/facet/access.carbon 06ae92baf9a3 errors +AliasRequiresConstantValue*1 -SemanticsTodo*1 # `auto` works as the type of a file-scope `let`; the alias to it is an error
-toolchain/check/testdata/facet/eval_fn_in_identify.carbon 8582d05d2294 errors -ImplAccessMemberBeforeSet*1 -ResolvingSpecificHere*1 # an impl's witness table is filled in the interface's declaration order, so `.B` can read `.A`
+toolchain/check/testdata/facet/eval_fn_in_identify.carbon 8582d05d2294 errors -ImplAccessMemberBeforeSet*1 -ResolvingSpecificHere*1 # an impl's witness entry is filled when a rewrite first reads it, so `.B` can read `.A`
 toolchain/check/testdata/facet/require_import.carbon adf600707a02 errors -MissingImplInMemberAccess*1 # a generic can use a direct `require impls` requirement
 toolchain/check/testdata/facet/validate_rewrite_constraints.carbon a8c9fffd2dea errors -ConversionFailureTypeToFacet*1 -InitializingGenericParam*1 # one error less that follows from an earlier one
 toolchain/check/testdata/function/definition/terse.carbon edf3cc577806 errors +CopyOfUncopyableType*1 -MissingImplInMemberAccess*1 # one error less precise, for the same line; the error for `Run` names one more result type

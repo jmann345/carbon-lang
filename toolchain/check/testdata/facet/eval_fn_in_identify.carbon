@@ -211,15 +211,9 @@ eval fn LookupWithType(template T: I) -> type {
 
 // This makes the canonical instruction `.Self.(I.B)` have a lower id index
 // than `.Self.(I.A)`, which changes the order of the rewrites in the
-// DeclaredFacetType. The witness table is filled in the interface's
-// declaration order, so `.A` is still set before `.B` and LookupWithType can
-// read it.
-//
-// TODO: A rewrite that names an associated constant declared after its own
-// still fails. If we do rewrite constraint resolution in identify then could
-// we reorder constraints in the IdentifiedFacetType so that dependencies come
-// first, and defer any RHS with an eval fn call to be assumed dependent on
-// everything without a call?
+// DeclaredFacetType, so `.B` is set in the witness table below before `.A`.
+// When LookupWithType reads `.A` before it has a value, `.A` is filled from its
+// own rewrite at that read.
 impl {} as I where .B = () and .A = () {}
 
 impl () as I where .A = () and .B = LookupWithType(.Self) {}

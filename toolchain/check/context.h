@@ -5,12 +5,14 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CONTEXT_H_
 #define CARBON_TOOLCHAIN_CHECK_CONTEXT_H_
 
+#include <optional>
 #include <string>
 #include <utility>
 
 #include "common/map.h"
 #include "common/ostream.h"
 #include "common/set.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/canonical_value_store.h"
 #include "toolchain/base/int.h"
@@ -629,6 +631,16 @@ class Context {
   using ImplLookupCacheMap = Map<ImplLookupCacheKey, SemIR::ConstantId>;
   auto impl_lookup_cache() -> ImplLookupCacheMap& { return impl_lookup_cache_; }
 
+  // While an impl declaration fills its witness table, this fills an entry that
+  // is read before it has a value, from its rewrite or else from the
+  // interface's `default let`. It returns whether the entry now has a value.
+  // See `AddImplWitnessForDeclaration`.
+  using ImplWitnessEntryFiller = llvm::function_ref<
+      auto(SemIR::InstId witness_table_id, SemIR::ElementIndex index)->bool>;
+  auto impl_witness_entry_filler() -> std::optional<ImplWitnessEntryFiller>& {
+    return impl_witness_entry_filler_;
+  }
+
   auto impl_lookup_no_symbolic_final_lookups() -> int32_t& {
     return impl_lookup_no_symbolic_final_lookups_;
   }
@@ -1108,6 +1120,9 @@ class Context {
   // Tracks a mapping from (self, interface) to witness, for queries that had
   // final results.
   ImplLookupCacheMap impl_lookup_cache_;
+
+  // See `impl_witness_entry_filler()`.
+  std::optional<ImplWitnessEntryFiller> impl_witness_entry_filler_;
 
   // While non-zero, symbolic lookups for final impls are prevented in order to
   // prevent cycles. This is incremented while replacing `.Self` in a facet type

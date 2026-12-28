@@ -145,6 +145,12 @@ class Context {
     return observe_stack_;
   }
 
+  // The `observe` declarations that were confirmed where they were declared,
+  // so impl lookup uses them.
+  auto confirmed_observes() -> Set<SemIR::ObserveId>& {
+    return confirmed_observes_;
+  }
+
   auto decl_name_stack() -> DeclNameStack& { return decl_name_stack_; }
 
   auto decl_introducer_state_stack() -> DeclIntroducerStateStack& {
@@ -979,6 +985,9 @@ class Context {
   // The stack of Observe for in-progress Interface and Function
   // definitions.
   ArrayStack<SemIR::ObserveId> observe_stack_;
+
+  // See `confirmed_observes()`.
+  Set<SemIR::ObserveId> confirmed_observes_;
 
   // The stack used for qualified declaration name construction.
   DeclNameStack decl_name_stack_;

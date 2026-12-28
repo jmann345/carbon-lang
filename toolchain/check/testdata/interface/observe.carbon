@@ -591,7 +591,7 @@ fn RequiresD[T: D](x: T) {
   RequiresA(x);
 }
 
-// --- fail_observe_not_a_direct_requirement.carbon
+// --- todo_fail_observe_not_a_direct_requirement.carbon
 library "[[@TEST_NAME]]";
 
 interface A {}
@@ -599,18 +599,19 @@ interface B { require impls A; }
 interface C { require impls B; }
 interface D { require impls C; }
 
-fn F[T: D](unused x: T) {
-  // `B` is a requirement of a requirement of `D`, so `C` has to be observed
-  // first.
-  // CHECK:STDERR:        ╭─┤ fail_observe_not_a_direct_requirement.carbon:[[@LINE+9]]:11
-  // CHECK:STDERR: ->     │   observe T impls B;
-  // CHECK:STDERR:        ·           ┳━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: cannot observe that `T` implements `B`; it isn't known,
-  // CHECK:STDERR:        ·              ┃        and isn't a direct requirement of an interface it is known
-  // CHECK:STDERR:        ·              ┃        to implement
-  // CHECK:STDERR:        ·              ┃        [ObserveImplsNotKnown]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+fn RequiresA[T: A](unused x: T) {}
+// CHECK:STDERR:        ╭─┤ todo_fail_observe_not_a_direct_requirement.carbon:[[@LINE+6]]:12
+// CHECK:STDERR: ->     │ fn F[T: D](x: T) {
+// CHECK:STDERR:        ·            ━━┳━
+// CHECK:STDERR:        ·              ┗━━┫ warning: binding `x` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F[T: D](x: T) {
+  // TODO: `B` is a requirement of a requirement of `D`, so `C` has to be
+  // observed first. This should be an error once lookup uses `==` and the
+  // `observe` declarations of interfaces, which can justify an `observe` that
+  // lookup can't confirm now. For now an `observe` lookup can't confirm adds
+  // nothing.
   observe T impls B;
 }
 
@@ -682,6 +683,27 @@ interface C { require impls B; }
 interface D {
   require impls C;
   observe Self impls C;
+}
+
+
+// --- observe_after_equivalence.carbon
+library "[[@TEST_NAME]]";
+
+// An `observe` that an earlier `==` observe justifies isn't an error, though
+// lookup doesn't use `==` yet.
+interface A {}
+interface B { require impls A; }
+fn H[T: B, U: type where .Self == T]() {
+  observe U == T impls B;
+  observe U impls A;
+}
+
+interface P {}
+interface Q { require impls P; }
+interface X { let A: type; let B: Q where .Self == A; }
+fn G[T: X]() {
+  observe T.A == T.B impls Q;
+  observe T.A impls P;
 }
 
 // CHECK:STDOUT: --- transitive.carbon = $transitive

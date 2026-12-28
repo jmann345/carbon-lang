@@ -572,9 +572,9 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
-// Returns the `self impls interface` pairs that the `observe ... impls`
-// declarations in scope state. Each was checked where it was declared, so it
-// adds an interface, and its direct requirements, to what lookup knows
+// Returns the `self impls interface` pairs that the confirmed `observe ...
+// impls` declarations in scope state. Each adds an interface, and its direct
+// requirements, to what lookup knows
 // (docs/design/generics/details.md, "Observing interface requirements").
 static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
     -> llvm::SmallVector<FacetWitnessSource> {
@@ -582,13 +582,8 @@ static auto CollectObservedImpls(Context& context, SemIR::LocId loc_id)
   for (auto observe_id : context.observe_stack().PeekAllValues()) {
     const auto& observe = context.observes().Get(observe_id);
     auto op_ids = context.inst_blocks().Get(observe.operations_id);
-    // Only a function's `observe T impls X` is checked where it is declared,
-    // so only those are used. Lookup doesn't use `==` yet.
-    if (!context.insts().Is<SemIR::FunctionDecl>(
-            observe.enclosing_scope_inst_id) ||
-        llvm::any_of(op_ids, [&](SemIR::InstId op_id) {
-          return context.insts().Is<SemIR::ObserveEquivalent>(op_id);
-        })) {
+    // Only the ones confirmed where they were declared are used.
+    if (!context.confirmed_observes().Contains(observe_id)) {
       continue;
     }
     for (auto op_id : op_ids) {

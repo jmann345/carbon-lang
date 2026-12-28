@@ -89,8 +89,8 @@ class Context {
     global_init_ = function;
   }
 
-  // Finishes lowering and takes ownership of the LLVM module. The context
-  // cannot be used further after calling this.
+  // Finishes lowering and takes ownership of the LLVM module, or returns
+  // null on a diagnosed error. This consumes the context in either case.
   auto Finalize() && -> std::unique_ptr<llvm::Module>;
 
   // Returns location information for use with DebugInfo.

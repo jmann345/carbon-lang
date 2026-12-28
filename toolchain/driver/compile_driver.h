@@ -62,9 +62,7 @@ class CompilationUnit {
   // Runs the optimization pipeline.
   auto RunOptimize(const clang::CompilerInvocation& clang_invocation) -> void;
 
-  // Runs post-lowering-to-LLVM-IR logic. This is always called if we do any
-  // lowering work, after we've finished building the IR in RunLower() and,
-  // optionally, RunOptimize().
+  // Called after successful lowering and any requested optimization.
   auto PostLower() -> void;
 
   auto RunCodeGen() -> void;

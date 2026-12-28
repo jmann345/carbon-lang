@@ -36,6 +36,9 @@ auto LowerToLLVM(
   context.GetFileContext(&sem_ir, inst_namer).LowerDefinitions();
 
   std::unique_ptr<llvm::Module> module = std::move(context).Finalize();
+  if (!module) {
+    return nullptr;
+  }
 
   if (options.vlog_stream) {
     CARBON_VLOG_TO(options.vlog_stream, "*** llvm::Module ***\n");

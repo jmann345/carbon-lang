@@ -145,8 +145,8 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   LowerPendingDefinitions();
 
   for (auto& file_context : file_contexts_.values()) {
-    if (file_context) {
-      file_context->Finalize();
+    if (file_context && !file_context->Finalize()) {
+      return nullptr;
     }
   }
 

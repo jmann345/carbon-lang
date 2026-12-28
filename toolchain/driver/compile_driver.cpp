@@ -34,6 +34,7 @@
 #include "toolchain/base/clang_invocation.h"
 #include "toolchain/base/timings.h"
 #include "toolchain/check/check.h"
+#include "toolchain/check/cpp/diagnostic_consumer.h"
 #include "toolchain/codegen/codegen.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
@@ -172,9 +173,8 @@ auto CompilationUnit::GetCheckUnit() -> Check::Unit {
 auto CompilationUnit::PostCheck() -> void {
   CARBON_CHECK(sem_ir_, "Must call GetCheckUnit first");
 
-  // We've finished all steps that can produce diagnostics. Emit the
-  // diagnostics now, so that the developer sees them sooner and doesn't need
-  // to wait for code generation.
+  // Show diagnostics from checking without waiting for code generation.
+  // Clang can still produce diagnostics while lowering C++ code.
   consumer_->Flush();
 
   if (mem_usage_) {
@@ -204,9 +204,14 @@ auto CompilationUnit::RunLower(
     options.generate_inst_names = options_->dump_llvm_ir;
     options.target_triple = target_machine_->getTargetTriple();
     options.data_layout = target_machine_->createDataLayout();
-    module_ = Lower::LowerToLLVM(*llvm_context_, driver_env_->fs,
-                                 cache_->tree_and_subtrees_getters(), *sem_ir_,
-                                 total_ir_count_, get_inst_namer(), options);
+    Check::WithCppDiagnostics(sem_ir_->cpp_file(), *consumer_, [&] {
+      module_ = Lower::LowerToLLVM(
+          *llvm_context_, driver_env_->fs, cache_->tree_and_subtrees_getters(),
+          *sem_ir_, total_ir_count_, get_inst_namer(), options);
+    });
+    if (!module_) {
+      success_ = false;
+    }
   });
 }
 
@@ -676,6 +681,9 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
     }
 
     unit->RunLower(*clang_invocation_);
+    if (!unit->success()) {
+      return make_result();
+    }
 
     if (options_->phase != CompileOptions::Phase::Lower) {
       unit->RunOptimize(*clang_invocation_);

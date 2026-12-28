@@ -10,7 +10,7 @@
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
 where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp ExportDestructorToCpp, ExportObjectBytesToCpp"
-needs = ["cpp-by-value"]
+needs = []
 programs = [
     "interop/cpp_abstract_without_own_destroy.carbon",
     "interop/cpp_adapter_of_class_with_own_copy.carbon",
@@ -148,18 +148,9 @@ needs = []
 programs = [
     "interop/cpp_alias_of_carbon_constant.carbon",
     "interop/cpp_alias_renamed_cpp_function.carbon",
+    "interop/cpp_export_alias_hides_base_member.carbon",
     "interop/cpp_alias_static_cpp_method.carbon",
     "interop/cpp_using_renamed_cpp_function.carbon",
-]
-
-[cpp-extended-impls]
-what = "C++ does not see the members that a class gets from an extended interface"
-where = "check/cpp/generate_ast.cpp ExportDeclsForName"
-needs = []
-programs = [
-    "interop/cpp_concept_export_predicate.carbon",
-    "interop/cpp_export_alias_hides_base_member.carbon",
-    "interop/cpp_member_behind_extend_impl.carbon",
 ]
 
 [cpp-nested-completion]
@@ -197,10 +188,13 @@ what = "A choice does not copy, move or destroy its payload, so only a list of t
 where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
 needs = ["temporary-cleanup"]
 programs = [
+    "types/choice_payload_class.carbon",
+    "types/choice_payload_owning_class.carbon",
     "types/choice_payload_tuple_and_str.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since
-# this list exists. An older one that no cause names is isolated too.
+# this list exists. For an older one that no cause names, nobody has shown a
+# shared cause.
 [isolated]
 programs = []

@@ -188,9 +188,13 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
-  // When a late definition changes a symbol's prototype, Clang can
-  // replace the call itself. Follow its returned i32 to the new call.
-  llvm::SmallVector<llvm::WeakTrackingVH, 0> prepared_calls_;
+  struct PreparedCall {
+    // A late definition can change a symbol's prototype. Follow the returned
+    // i32 if Clang replaces the call, and retain the prepared LLVM indices.
+    llvm::WeakTrackingVH call;
+    llvm::SmallVector<unsigned, 2> prepared_args;
+  };
+  llvm::SmallVector<PreparedCall, 0> prepared_calls_;
 
   // The filesystem for source code.
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> file_system_;

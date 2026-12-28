@@ -443,10 +443,13 @@ static auto PerformInstanceImplAccess(
     auto qualified = context.types().TryGetAs<SemIR::ConstType>(self_type_id);
     if (qualified && GetInterfaceType(context, specific_interface.interface_id,
                                       specific_interface.specific_id)
-                         .AsConstantId().is_concrete()) {
-      auto inner_id = context.types().GetTypeIdForTypeInstId(qualified->inner_id);
-      auto inner_witness_id = LookupSingleImplWitness(
-          context, loc_id, inner_id.AsConstantId(), specific_interface, diagnose);
+                         .AsConstantId()
+                         .is_concrete()) {
+      auto inner_id =
+          context.types().GetTypeIdForTypeInstId(qualified->inner_id);
+      auto inner_witness_id =
+          LookupSingleImplWitness(context, loc_id, inner_id.AsConstantId(),
+                                  specific_interface, diagnose);
       if (inner_witness_id == SemIR::ErrorInst::InstId) {
         return inner_witness_id;
       }
@@ -458,7 +461,8 @@ static auto PerformInstanceImplAccess(
               context.constant_values().GetConstantInstId(inner_witness_id))) {
         // A later impl for const T would change the selected method.
         SemIR::LookupImplWitness query = {
-            .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+            .type_id =
+                GetSingletonType(context, SemIR::WitnessType::TypeInstId),
             .query_self_inst_id = context.types().GetTypeInstId(self_type_id),
             .query_specific_interface_id =
                 context.specific_interfaces().Add(specific_interface)};
@@ -1507,9 +1511,10 @@ static auto PerformCompoundMemberAccessAction(
     if (IsInstanceType(context, decl_type_id)) {
       // Step 2a: For instance methods, lookup the impl of the interface for
       // this type and get the method.
-      member_id = PerformInstanceImplAccess(
-          context, loc_id, base_type_const_id, assoc_type->GetSpecificInterface(),
-          member_id, diagnose, missing_impl_diagnostic);
+      member_id = PerformInstanceImplAccess(context, loc_id, base_type_const_id,
+                                            assoc_type->GetSpecificInterface(),
+                                            member_id, diagnose,
+                                            missing_impl_diagnostic);
       // Next we will perform instance binding.
     } else {
       // Step 2b: For non-instance methods and associated constants, we access

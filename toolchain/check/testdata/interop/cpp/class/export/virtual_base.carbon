@@ -11,8 +11,8 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/virtual_base.carbon
 
 // A C++ class with a virtual base is final in Carbon. A Carbon class that
-// extends one anyway is an invalid class for C++, and no use of it crashes the
-// compiler.
+// extends one anyway keeps its base in C++, and using it there is no other
+// error.
 
 // --- fail_destructor_of_virtual_base.carbon
 library "[[@TEST_NAME]]";

@@ -135,9 +135,10 @@ Before forming any opinion:
         it, and whether the change removes the cause, removes a real part of it,
         or only makes its own example pass, which is `A2`. Look in
         [causes.toml](/fork/causes.toml) as it is on `trunk`: when the change
-        repairs a program of a cause that `needs` another one with programs
-        that still fail, that is `A4`, unless you find that the need is wrong.
-        An edit of `needs` in the pull request is a claim to verify.
+        repairs a program of a cause that `needs` another one, does not work on
+        that one, and leaves programs of it failing, that is `A4`, unless you
+        find that the need is wrong. An edit of `needs` in the pull request is
+        a claim to verify. A sync answers this for its own commits only.
     -   **New known failures.** A program that records what `trunk` already gets
         wrong never counts against a change. Say whether it shares the cause.
 5.  Check PR scope and decomposition:

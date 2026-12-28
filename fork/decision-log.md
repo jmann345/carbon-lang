@@ -1406,3 +1406,18 @@ literals as arrays before Carbon fallbacks under the
 [literal rules](/docs/design/interoperability/literals.md#string-literals).
 Replace this rule when upstream specifies how C++ receives Carbon string
 literals.
+
+### F-079: Global variables of an imported library come first (2026-12-28)
+
+-   Decision: when a program built by `carbon build` starts, the global
+    variables of a library are initialized before those of a library that
+    imports it, whatever the order on the command line. All files of a library
+    count, also its implementation files.
+-   Libraries can use each other: through imports in their implementation files,
+    or if one declares a function of the other with `extern library`. They then
+    have no order, and neither have the files of one library or libraries that
+    don't use each other, also if they share a variable through C++. Programs
+    must not depend on it. `carbon build` keeps the order of the command line
+    where it can.
+-   Upstream's design does not set an order: `docs/design/README.md` has, for
+    now, no global variables at all. Prune when it does.

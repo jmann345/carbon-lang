@@ -1,0 +1,204 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Root causes that several known failures share, or that another cause needs.
+# `needs` names the causes that have to be fixed first. See
+# `fork/ci/check_causes.py`.
+
+[cpp-object-rules]
+what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
+where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp ExportDestructorToCpp, ExportObjectBytesToCpp"
+needs = ["cpp-by-value"]
+programs = [
+    "interop/cpp_abstract_without_own_destroy.carbon",
+    "interop/cpp_adapter_of_class_with_own_copy.carbon",
+    "interop/cpp_adapter_of_cpp_class_with_carbon_destructor.carbon",
+    "interop/cpp_adapter_of_cpp_string.carbon",
+    "interop/cpp_adapter_of_destructible_abstract_base.carbon",
+    "interop/cpp_adapter_of_tuple_with_destructor.carbon",
+    "interop/cpp_adapter_of_tuple_with_own_destructor.carbon",
+    "interop/cpp_adapter_with_own_copy.carbon",
+    "interop/cpp_array_field_destructor.carbon",
+    "interop/cpp_copies_class_with_own_copy.carbon",
+    "interop/cpp_destroys_adapter_field.carbon",
+    "interop/cpp_destroys_generic_base.carbon",
+    "interop/cpp_destroys_generic_field.carbon",
+    "interop/cpp_gets_class_with_own_copy.carbon",
+    "interop/cpp_virtual_dtor_generic_impl.carbon",
+]
+
+[cpp-by-value]
+what = "An object passed to C++ by value is copied and both objects are destroyed, unless an allowlist admits the call"
+where = "check/cpp/overload_resolution.cpp SupportsPreparedCall, GetPreparedSlot, GetPreparedSignature"
+needs = []
+programs = [
+    "interop/cpp_by_value_result_types.carbon",
+    "interop/cpp_by_value_static_method.carbon",
+    "interop/cpp_prepared_cast_literal.carbon",
+    "interop/cpp_prepared_cpp_factory.carbon",
+    "interop/cpp_prepared_field_destruction.carbon",
+    "interop/cpp_prepared_padded_cpp_field.carbon",
+    "interop/cpp_prepared_parameter_catching.carbon",
+    "interop/cpp_prepared_parameter_cold.carbon",
+    "interop/cpp_prepared_parameter_generic_caller.carbon",
+    "interop/cpp_prepared_parameter_generic_class.carbon",
+    "interop/cpp_prepared_parameter_method.carbon",
+    "interop/cpp_prepared_parameters_long.carbon",
+    "interop/cpp_prepared_typedef_redeclared_alignment.carbon",
+    "interop/cpp_prepared_typedef_reduced_alignment.carbon",
+]
+
+[cpp-ast-per-file]
+what = "Each Carbon file has a C++ syntax tree of its own, and matches declarations of other trees by name"
+where = "check/cpp/import.cpp FindCorrespondingClangDeclKey; lower/file_context.cpp HandleReferencedCppFunction"
+needs = []
+programs = [
+    "interop/cpp_alias_function_from_library/main.carbon",
+    "interop/cpp_call_in_generic_without_cpp/main.carbon",
+    "interop/cpp_call_in_imported_generic/main.carbon",
+    "interop/cpp_forward_declared_class_conversion/main.carbon",
+    "interop/cpp_forward_declared_class_impl/main.carbon",
+    "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_inline_global_in_imported_generic/main.carbon",
+    "interop/cpp_missing_type_in_generic_signature/main.carbon",
+    "interop/cpp_optional_class_across_libraries/main.carbon",
+    "interop/cpp_override_across_libraries/main.carbon",
+    "interop/cpp_static_global_in_imported_generic/main.carbon",
+    "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
+    "interop/cpp_variable_in_generic_without_cpp/main.carbon",
+    "interop/impl_for_function_pointer_in_api_file/main.carbon",
+]
+
+[temporary-cleanup]
+what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
+where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"
+needs = []
+programs = [
+    "error_handling/question_pending_class_argument.carbon",
+    "generics/templates_nested_call_cleanup.carbon",
+    "generics/templates_pack_discard_adapter.carbon",
+    "generics/templates_pack_propagate_cleanup.carbon",
+    "types/cleanup_converted_sources.carbon",
+    "types/cleanup_late_literal.carbon",
+    "types/cleanup_literal_copy.carbon",
+    "types/cleanup_template_nested_call.carbon",
+    "types/cleanup_value_token_element.carbon",
+]
+
+[compile-time-temporaries]
+what = "A temporary in a compile-time evaluation has no identity"
+where = "check/eval.cpp TryEvalTypedInst<Temporary>; lower/constant.cpp EmitAsConstant(Temporary)"
+needs = []
+programs = [
+    "generics/musteval_forward_tuple.carbon",
+    "types/musteval_temporary_address.carbon",
+    "types/musteval_temporary_base.carbon",
+    "types/musteval_temporary_field.carbon",
+    "types/musteval_temporary_field_unoptimized.carbon",
+    "types/musteval_temporary_forward_distinct.carbon",
+    "types/musteval_temporary_pointer_field.carbon",
+    "types/musteval_temporary_recursion.carbon",
+]
+
+[literals-through-calls]
+what = "A compile-time-only literal is lost when it passes through an ordinary function"
+where = "lower/handle_call.cpp HandleBuiltinCall; sem_ir/builtin_function_kind.cpp IsCompTimeOnlyCall"
+needs = []
+programs = [
+    "stdlib/char_plus_integer_literal.carbon",
+    "stdlib/const_int_literal_let_from_const.carbon",
+    "stdlib/explicit_int_literal_array_bound.carbon",
+    "stdlib/int_literal_var_from_const.carbon",
+    "stdlib/optional_from_literal.carbon",
+    "stdlib/struct_equality_with_literal.carbon",
+    "stdlib/tuple_eq_literal.carbon",
+]
+
+[assignment]
+what = "Assignment does not destroy the old value, or builds the new one over it, for some types"
+where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
+needs = []
+programs = [
+    "interop/cpp_assign_swaps_strings.carbon",
+    "interop/cpp_field_replace_generic_owner.carbon",
+    "interop/cpp_generic_assign_tail_padding.carbon",
+    "types/assign_in_generic_destroys_old_value.carbon",
+    "types/class_assign_destroys_old_value.carbon",
+]
+
+[names-across-files]
+what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
+where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl)"
+needs = []
+programs = [
+    "code_org/impl_arg_default_function_type/main.carbon",
+    "code_org/impl_arg_interface_function_type/main.carbon",
+    "generics/impl_for_class_with_constraint_across_libraries/main.carbon",
+    "generics/impl_for_facet_of_library/main.carbon",
+    "interop/cpp_private_variable_two_libraries/main.carbon",
+]
+
+[cpp-aliases]
+what = "An alias has no C++ declaration of its own"
+where = "check/cpp/generate_ast.cpp MapInstIdToClangDeclOrType, IsKnownMissingInCpp"
+needs = []
+programs = [
+    "interop/cpp_alias_of_carbon_constant.carbon",
+    "interop/cpp_alias_renamed_cpp_function.carbon",
+    "interop/cpp_alias_static_cpp_method.carbon",
+    "interop/cpp_using_renamed_cpp_function.carbon",
+]
+
+[cpp-extended-impls]
+what = "C++ does not see the members that a class gets from an extended interface"
+where = "check/cpp/generate_ast.cpp ExportDeclsForName"
+needs = []
+programs = [
+    "interop/cpp_concept_export_predicate.carbon",
+    "interop/cpp_export_alias_hides_base_member.carbon",
+    "interop/cpp_member_behind_extend_impl.carbon",
+]
+
+[cpp-nested-completion]
+what = "Naming a nested item in C++ forces its enclosing class to be complete"
+where = "check/cpp/export.cpp ExportNameScopeToCpp; check/type_completion.cpp AddNestedIncompleteTypes"
+needs = []
+programs = [
+    "interop/cpp_export_member_class_by_value.carbon",
+    "interop/cpp_field_of_own_function_pointer.carbon",
+    "interop/cpp_template_of_own_member_class.carbon",
+]
+
+[templates-across-files]
+what = "A generic whose body is resolved at each instantiation can not be imported"
+where = "check/import_ref.cpp IsDeclResolvedPerInstantiation"
+needs = []
+programs = [
+    "generics/eval_call_struct_member_across_files/main.carbon",
+    "generics/generic_member_out_of_line_template_across_files/main.carbon",
+    "types/musteval_temporary_import_generic/main.carbon",
+]
+
+[eval-across-files]
+what = "The body of an imported compile-time function is not available"
+where = "check/eval.cpp TryEvalCall"
+needs = []
+programs = [
+    "code_org/import_eval_array_bound/main.carbon",
+    "stdlib/array_bound_imported_conversion/main.carbon",
+    "types/musteval_temporary_import_method/main.carbon",
+]
+
+[choices-own-payloads]
+what = "A choice does not copy, move or destroy its payload, so only a list of types can be one"
+where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
+needs = ["temporary-cleanup"]
+programs = [
+    "types/choice_payload_tuple_and_str.carbon",
+]
+
+# Known failures that share their cause with no other program, recorded since
+# this list exists. An older one that no cause names is isolated too.
+[isolated]
+programs = []

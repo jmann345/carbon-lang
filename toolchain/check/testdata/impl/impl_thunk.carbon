@@ -472,11 +472,37 @@ library "[[@TEST_NAME]]";
 // implementation's parameter by copying the caller's copy.
 interface Get { fn Read(var p: ()*) -> (); }
 impl () as Get {
-  // CHECK:STDERR:        ╭─┤ fail_var_parameter_reference_result.carbon:[[@LINE+13]]:11
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_reference_result.carbon:[[@LINE+14]]:11
   // CHECK:STDERR:        │ interface Get { fn Read(var p: ()*) -> (); }
-  // CHECK:STDERR:        ·                 ──┬───────────────────────
-  // CHECK:STDERR:        ·                   ╰──┤ adapting to this signature would copy the parameter again
-  // CHECK:STDERR:        ·                      │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ·                 ┬─────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ adapting to this signature would copy the argument into the
+  // CHECK:STDERR:        ·                    │ `var` parameter
+  // CHECK:STDERR:        ·                    │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(var p: ()*) -> ref ();
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·              ┃        the interface signature
+  // CHECK:STDERR:        ·              ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(var p: ()*) -> ref ();
+}
+
+// --- fail_value_to_var_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// A value parameter in the interface still requires a copy into the
+// implementation's `var` parameter when the result needs a thunk.
+interface Get { fn Read(p: ()*) -> (); }
+impl () as Get {
+  // CHECK:STDERR:        ╭─┤ fail_value_to_var_reference_result.carbon:[[@LINE+14]]:11
+  // CHECK:STDERR:        │ interface Get { fn Read(p: ()*) -> (); }
+  // CHECK:STDERR:        ·                 ┬─────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ adapting to this signature would copy the argument into the
+  // CHECK:STDERR:        ·                    │ `var` parameter
+  // CHECK:STDERR:        ·                    │ [ImplThunkVarParamHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn Read(var p: ()*) -> ref ();
   // CHECK:STDERR:        ·           ┳━━━━━━━━━

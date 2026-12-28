@@ -645,7 +645,8 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   }
 
   // Adapting a reference result requires a forwarding call. P3763
-  // forbids copying a `var` parameter again in that call.
+  // forbids wrapping an implementation with a `var` parameter because
+  // the forwarding call would always copy the argument into it.
   // TODO: Check the other kinds of impl thunks that copy parameters.
   if (adapt_reference) {
     const auto& impl = context.functions().Get(callee.function_id);
@@ -658,7 +659,7 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                           "parameter to the interface signature");
         CARBON_DIAGNOSTIC_LABEL(ImplThunkVarParamHere,
                                 "adapting to this signature would copy the "
-                                "parameter again");
+                                "argument into the `var` parameter");
         context.emitter()
             .Build(pattern_id, ImplThunkVarParam)
             .Attach(context.functions().Get(signature_id).first_owning_decl_id,

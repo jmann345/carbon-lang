@@ -336,6 +336,11 @@ class ScopeStack {
     return llvm::ArrayRef(destroy_id_stack_).slice(depth.index);
   }
 
+  // Returns the exclusive ends of ranges in GetCleanupsSince(depth) whose
+  // objects die together. A branch can exit several scopes at once.
+  auto GetCleanupRangeEnds(CleanupScopeDepth depth) const
+      -> llvm::SmallVector<size_t>;
+
   // Add all cleanups created so far in this scope to the ambient state of the
   // scope. This causes them to be deferred until the scope is exited.
   auto DeferCleanups() -> void {
@@ -435,6 +440,9 @@ class ScopeStack {
 
     // How this scope affects access to non-constant locals in outer scopes.
     NonConstantAccess non_constant_access = NonConstantAccess::Disallowed;
+
+    // The depth on entry, even if the scope later defers more cleanups.
+    CleanupScopeDepth initial_cleanup_depth;
 
     // The ambient cleanup scope depth in this scope. This is the depth that we
     // will return to at the end of a statement in this scope.

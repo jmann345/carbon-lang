@@ -186,6 +186,9 @@ auto IsCppThunkFenceRequired(Context& context,
 auto IsCppThunkFenceRequired(Context& context, const clang::FunctionDecl* decl)
     -> bool;
 
+// Returns whether the source call is the operand of `?`, ignoring parentheses.
+auto IsCatchingCallSite(Context& context, SemIR::LocId loc_id) -> bool;
+
 // Returns whether the given C++ imported function requires a C++ thunk to be
 // used to call it. A C++ thunk is required for functions whose ABI uses any
 // type except void, pointer and reference types, and signed 32-bit and 64-bit
@@ -196,8 +199,10 @@ auto IsCppThunkRequired(Context& context,
 
 // Builds a C++ thunk with simple ABI (pointers, i32 and i64 types) that calls
 // the specified callee. Assumes `IsCppThunkRequired()` return true for
-// `callee_info`. Returns `nullptr` on failure.
-auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
+// `callee_info`. Returns `nullptr` on failure. If the thunk needs an ABI
+// forwarder, stores its declaration in `prepared_bridge`.
+auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
+                   clang::FunctionDecl*& prepared_bridge)
     -> clang::FunctionDecl*;
 
 // Given a callee function, builds the CATCHING C++ thunk for it

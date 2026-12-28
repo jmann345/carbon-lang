@@ -572,6 +572,16 @@ struct FacetWitnessSource {
   SemIR::InstId final_witness_id;
 };
 
+// Returns whether a confirmed `observe` declaration is in scope, so that
+// lookup can use it.
+static auto HasConfirmedObserveInScope(Context& context) -> bool {
+  return llvm::any_of(
+      context.observe_stack().PeekAllValues(),
+      [&](SemIR::ObserveId observe_id) {
+        return context.confirmed_observes().Contains(observe_id);
+      });
+}
+
 // Returns the `self impls interface` pairs that the confirmed `observe ...
 // impls` declarations in scope state. Each adds an interface, and its direct
 // requirements, to what lookup knows
@@ -2064,8 +2074,12 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
          .witness_id = SemIR::ConstantId::None});
   }
 
+  // A symbolic result can depend on the `observe` declarations in scope, so it
+  // isn't cached while there are any: the cache would reuse it outside their
+  // scope.
   if (mode != EvalImplLookupMode::RecheckPoisonedLookup &&
-      lookup_result.witness_id.has_value()) {
+      lookup_result.witness_id.has_value() &&
+      (query_is_concrete || !HasConfirmedObserveInScope(context))) {
     context.impl_lookup_cache().Insert(impl_lookup_cache_key,
                                        lookup_result.witness_id);
   }

@@ -706,6 +706,83 @@ fn G[T: X]() {
   observe T.A impls P;
 }
 
+
+// --- fail_observe_does_not_leak_through_final_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+interface E {}
+final impl forall [U: B] U as E {}
+fn RequiresE[T: E](unused x: T) {}
+
+class Box(T: D) {
+  fn Run(x: T) {
+    observe T impls C;
+    observe T impls B;
+    RequiresE(x);
+  }
+  fn Run2(x: T) {
+    // The `observe` declarations in `Run` don't apply here.
+    // CHECK:STDERR:        ╭─┤ fail_observe_does_not_leak_through_final_impl.carbon:[[@LINE+13]]:5
+    // CHECK:STDERR:        │ fn RequiresE[T: E](unused x: T) {}
+    // CHECK:STDERR:        ·    ────┬────
+    // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+    // CHECK:STDERR:        ·           │ [DeductionGenericHere]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     RequiresE(x);
+    // CHECK:STDERR:        ·     ┳━━━━━━━━━━━
+    // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `T` that implements `D` into type
+    // CHECK:STDERR:        ·        ┃        implementing `E`
+    // CHECK:STDERR:        ·        ┃        [ConversionFailureFacetToFacet]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    RequiresE(x);
+  }
+}
+
+fn Outer[T: D](x: T) {
+  fn Inner(y: T) {
+    observe T impls C;
+    observe T impls B;
+    RequiresE(y);
+  }
+  // The `observe` declarations in `Inner` don't apply here.
+  // CHECK:STDERR:        ╭─┤ fail_observe_does_not_leak_through_final_impl.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn RequiresE[T: E](unused x: T) {}
+  // CHECK:STDERR:        ·    ────┬────
+  // CHECK:STDERR:        ·        ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·           │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   RequiresE(x);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `D` into type implementing
+  // CHECK:STDERR:        ·      ┃        `E`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  RequiresE(x);
+}
+
+// --- observe_with_non_final_impl.carbon
+library "[[@TEST_NAME]]";
+
+interface A {}
+interface B { require impls A; }
+interface C { require impls B; }
+interface D { require impls C; }
+interface E {}
+impl forall [U: B] U as E {}
+fn RequiresE[T: E](unused x: T) {}
+
+fn F[T: D](x: T) {
+  observe T impls C;
+  observe T impls B;
+  RequiresE(x);
+}
+
 // CHECK:STDOUT: --- transitive.carbon = $transitive
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

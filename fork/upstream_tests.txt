@@ -17,8 +17,9 @@ toolchain/check/testdata/generic/template/operator.carbon 3d90c3c87620 errors +A
 toolchain/check/testdata/generic/template/stringify.carbon 39571a27901f errors -DerefOfNonPointer*15 # dereferences that depend on a template are checked for each specific
 toolchain/check/testdata/generic/template/unimplemented.carbon b02d82433f99 errors -DerefOfNonPointer*2 # dereferences that depend on a template are checked for each specific
 toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/classes.carbon 5497f1a6c561 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
-toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/const.carbon aa7e60ef6297 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/const.carbon 79ee9005dd96 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 -QualifiedExprUnsupported*1 # the base can be abstract and is destroyed, and a const struct supports qualified expressions
 toolchain/check/testdata/impl/custom_witness/destruction/trivial/classes.carbon 729df01ca61b errors -ConversionFailureTypeToFacet*4 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
+toolchain/check/testdata/impl/custom_witness/destruction/trivial/const.carbon cb40c1a42eab errors -QualifiedExprUnsupported*1 # a const struct supports qualified expressions
 toolchain/check/testdata/impl/import_generic.carbon e2962305408d errors +ImplIsOrphan*2 +ImplIsOrphanDeclaredInApiFile*2 # F-052: upstream allows these `impl`s; no importer can see them
 toolchain/check/testdata/impl/lookup/fail_poison_custom_witness.carbon 69e9293b1121 errors -PoisonedImplLookupCustomResult*1 -PoisonedImplLookupCustomResultNoteBadImpl*1 # the C++ operation is preferred to an `impl` from the start, so no use contradicts it
 toolchain/check/testdata/impl/period_self.carbon 9695544859a6 text

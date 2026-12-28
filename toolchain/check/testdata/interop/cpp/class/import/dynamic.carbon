@@ -108,6 +108,7 @@ auto DoThing() -> int {
 // CHECK:STDOUT: vtable @Derived.vtable {
 // CHECK:STDOUT:   constants.%FurtherBase.further_base_func
 // CHECK:STDOUT:   constants.%Base.func
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.other_func.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

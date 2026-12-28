@@ -775,6 +775,16 @@ auto FileContext::GetOrCreateLLVMFunction(
     CARBON_CHECK(!specific_id.has_value(),
                  "Specific functions cannot be C++ functions or C++ thunks");
     auto* cpp_function = clang_decl->decl()->getAsFunction();
+    if (clang_decl->is_carbon_virtual_entry) {
+      // Only this file's vtables reference the hidden declaration. Clang
+      // may already have given it a placeholder type. Use the Carbon ABI.
+      CARBON_CHECK(OwnsCppCodeGenerator());
+      auto name = context().cpp_code_generator()->GetMangledName(
+          CreateGlobalDecl(cpp_function));
+      auto* entry = CreateLLVMFunction(function_type_info, "");
+      context().AddCarbonVirtualEntry(name, entry);
+      return entry;
+    }
     if (!clang_decl->is_imported) {
       return GetCppThunkLLVMFunction(function_type_info, cpp_function);
     }

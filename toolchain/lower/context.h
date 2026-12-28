@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "llvm/ADT/SmallVector.h"
@@ -76,6 +77,12 @@ class Context {
   // infos, then removes `old_function`.
   auto ReplaceInexactFunction(llvm::Function* old_function,
                               llvm::Function* new_function) -> void;
+
+  // Bind the Clang slot to its Carbon definition after Clang emits vtables.
+  auto AddCarbonVirtualEntry(llvm::StringRef name, llvm::Function* entry)
+      -> void {
+    carbon_virtual_entries_.emplace_back(name.str(), entry);
+  }
 
   // Registers a specific function definition to be lowered later.
   auto AddPendingSpecificFunctionDefinition(
@@ -188,6 +195,8 @@ class Context {
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
+  llvm::SmallVector<std::pair<std::string, llvm::Function*>>
+      carbon_virtual_entries_;
   // When a late definition changes a symbol's prototype, Clang can
   // replace the call itself. Follow its returned i32 to the new call.
   llvm::SmallVector<llvm::WeakTrackingVH, 0> prepared_calls_;

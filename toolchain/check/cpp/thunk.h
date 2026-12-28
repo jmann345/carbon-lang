@@ -198,9 +198,9 @@ auto IsCppThunkRequired(Context& context,
                         const CppCalleeFunctionInfo& callee_info) -> bool;
 
 // Builds a C++ thunk with simple ABI (pointers, i32 and i64 types) that calls
-// the specified callee. Assumes `IsCppThunkRequired()` return true for
-// `callee_info`. Returns `nullptr` on failure. If the thunk needs an ABI
-// forwarder, stores its declaration in `prepared_bridge`.
+// the specified callee. A Carbon entry in a C++ vtable needs this even
+// for a simple signature, to dispatch virtually. Returns nullptr on failure.
+// If the thunk needs an ABI forwarder, stores it in `prepared_bridge`.
 auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
                    clang::FunctionDecl*& prepared_bridge)
     -> clang::FunctionDecl*;

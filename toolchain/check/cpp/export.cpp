@@ -103,6 +103,83 @@ static auto AddAbiTagIfPrivate(Context& context,
                    mangler.MangleDeclFingerprint(entity.first_decl_id()));
 }
 
+// The `operator_kind` of the helper of a concept in `ExportedDeclStore`.
+static constexpr int32_t ConceptHelperKind = -1;
+
+static auto GetExportedEntity(Context& context, SemIR::InstId inst_id,
+                              int32_t operator_kind)
+    -> SemIR::ExportedDeclStore::Entity {
+  auto [file, canonical_inst_id] =
+      SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), inst_id);
+  return {.file = file,
+          .inst_id = canonical_inst_id,
+          .operator_kind = operator_kind};
+}
+
+auto AddExportedDecl(Context& context, SemIR::InstId inst_id,
+                     clang::Decl* decl, int32_t operator_kind) -> void {
+  if (auto* exported = context.cpp_context()->domain().exported_decls()) {
+    exported->Add(GetExportedEntity(context, inst_id, operator_kind),
+                  decl->getCanonicalDecl());
+  }
+}
+
+static auto GetExportedFunctionKey(Context& context,
+                                   clang::FunctionDecl* clang_function_decl)
+    -> SemIR::ClangDeclKey;
+
+// Maps `decl`, which another file made for the entity that `inst_id` declares,
+// to `inst_id` in this file.
+static auto MapExportedDecl(Context& context, SemIR::InstId inst_id,
+                            clang::Decl* decl,
+                            SemIR::InstId var_storage_inst_id =
+                                SemIR::InstId::None) -> SemIR::ClangDeclId {
+  auto* function_decl = dyn_cast<clang::FunctionDecl>(decl);
+  auto* method_decl = dyn_cast<clang::CXXMethodDecl>(decl);
+  auto key =
+      method_decl && method_decl->isVirtual()
+          ? SemIR::ClangDeclKey::ForFunctionDecl(
+                method_decl, MakeVirtualFunctionSignature(context, method_decl))
+      : function_decl ? GetExportedFunctionKey(context, function_decl)
+                      : SemIR::ClangDeclKey::ForNonFunctionDecl(decl);
+  auto clang_decl_id =
+      context.clang_decls().Add({.key = key,
+                                 .inst_id = inst_id,
+                                 .var_storage_inst_id = var_storage_inst_id});
+  if (auto class_decl = context.insts().TryGetAs<SemIR::ClassDecl>(inst_id);
+      class_decl && isa<clang::TagDecl>(decl)) {
+    const auto& class_info = context.classes().Get(class_decl->class_id);
+    if (class_info.scope_id.has_value()) {
+      context.name_scopes()
+          .Get(class_info.scope_id)
+          .set_clang_decl_context_id(clang_decl_id, /*is_cpp_scope=*/false);
+    }
+  }
+  return clang_decl_id;
+}
+
+// Returns the C++ declaration of the Carbon entity that `inst_id` declares, if
+// this file or another one exported it.
+static auto FindExportedDecl(Context& context, SemIR::InstId inst_id,
+                             SemIR::InstId var_storage_inst_id =
+                                 SemIR::InstId::None)
+    -> const SemIR::ClangDecl* {
+  if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
+    return clang_decl;
+  }
+  auto* exported = context.cpp_context()->domain().exported_decls();
+  if (!exported) {
+    return nullptr;
+  }
+  auto* decl =
+      exported->Lookup(GetExportedEntity(context, inst_id, clang::OO_None));
+  if (!decl) {
+    return nullptr;
+  }
+  return &context.clang_decls().Get(
+      MapExportedDecl(context, inst_id, decl, var_storage_inst_id));
+}
+
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
 //
 // This does not check for an existing export of the class, nor does it add
@@ -417,7 +494,7 @@ static auto ExportParameterizedClassToCppInDeclContext(
   // Use existing export if possible.
   const auto& class_info = context.classes().Get(class_id);
   auto decl_id = class_info.first_decl_id();
-  if (const auto* clang_decl = context.clang_decls().Lookup(decl_id)) {
+  if (const auto* clang_decl = FindExportedDecl(context, decl_id)) {
     return cast<clang::ClassTemplateDecl>(clang_decl->decl());
   }
 
@@ -444,6 +521,7 @@ static auto ExportParameterizedClassToCppInDeclContext(
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       cast<clang::Decl>(class_template_decl));
   context.clang_decls().Add({.key = key, .inst_id = decl_id});
+  AddExportedDecl(context, decl_id, class_template_decl);
 
   return class_template_decl;
 }
@@ -531,6 +609,27 @@ static auto ExportClassSpecificToCpp(
   // and so have exported it.
   if (auto* decl = GetExistingExportedClassSpecific(context, class_type)) {
     return decl;
+  }
+  // Another file can have exported it.
+  if (context.cpp_context()->domain().exported_decls()) {
+    auto is_same = [&](const clang::TemplateArgument& a,
+                       const clang::TemplateArgument& b) {
+      const auto& ast_context = context.ast_context();
+      return ast_context.getCanonicalTemplateArgument(a).structurallyEquals(
+          ast_context.getCanonicalTemplateArgument(b));
+    };
+    for (auto* decl : class_template_decl->specializations()) {
+      if (llvm::equal(decl->getTemplateArgs().asArray(),
+                      llvm::ArrayRef<clang::TemplateArgument>(template_args),
+                      is_same)) {
+        context.clang_decls().Add(
+            {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(decl),
+             .inst_id =
+                 context.classes().Get(class_type.class_id).first_decl_id(),
+             .specific_id = class_type.specific_id});
+        return decl;
+      }
+    }
   }
   return CreateClassTemplateSpecializationDecl(
       context, class_template_decl, template_args, class_type.class_id,
@@ -632,11 +731,18 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     } else if (auto class_type =
                    context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
       const auto& class_info = context.classes().Get(class_type->class_id);
-      decl_context = ExportClassToCppInDeclContext(
+      if (const auto* clang_decl =
+              FindExportedDecl(context, class_info.first_decl_id())) {
+        decl_context = cast<clang::CXXRecordDecl>(clang_decl->decl());
+        continue;
+      }
+      auto* record_decl = ExportClassToCppInDeclContext(
           context, decl_context, class_info, class_type->specific_id);
-      if (!decl_context) {
+      if (!record_decl) {
         return nullptr;
       }
+      decl_context = record_decl;
+      AddExportedDecl(context, class_info.first_decl_id(), record_decl);
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
                        type_inst_id)) {
@@ -732,7 +838,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
   // already been exported to C++, return the corresponding Clang declaration.
   // That could either be a CXXRecordDecl or an EnumDecl.
   if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
+          FindExportedDecl(context, class_info.first_decl_id())) {
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
@@ -745,7 +851,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
   // That completes an enclosing class, which can have a field of this type, and
   // so have exported it.
   if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
+          FindExportedDecl(context, class_info.first_decl_id())) {
     return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
@@ -755,6 +861,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));
   auto clang_decl_id = context.clang_decls().Add(
       {.key = key, .inst_id = class_info.first_decl_id()});
+  AddExportedDecl(context, class_info.first_decl_id(), record_decl);
   if (class_info.scope_id.has_value()) {
     // TODO: Record the Carbon class -> clang declaration mapping for incomplete
     // classes too.
@@ -841,6 +948,92 @@ static auto MakeSpecificForTemplateArgs(
   }
 
   return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);
+}
+
+auto ImportExportedDecl(Context& context, clang::Decl* decl) -> void {
+  if (!context.cpp_context() ||
+      !context.cpp_context()->domain().exported_decls()) {
+    return;
+  }
+  auto* exported = context.cpp_context()->domain().exported_decls();
+
+  if (auto* specialization =
+          dyn_cast<clang::ClassTemplateSpecializationDecl>(decl)) {
+    // Its template arguments give the specific, so only the template has an
+    // entry.
+    auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(specialization);
+    auto* template_decl =
+        specialization->getSpecializedTemplate()->getCanonicalDecl();
+    if (context.clang_decls().LookupId(key).has_value() ||
+        !exported->Lookup(template_decl)) {
+      return;
+    }
+    ImportExportedDecl(context, template_decl);
+    auto template_decl_id = context.clang_decls().LookupId(
+        SemIR::ClangDeclKey::ForNonFunctionDecl(template_decl));
+    if (!template_decl_id.has_value()) {
+      return;
+    }
+    auto class_decl_id = context.clang_decls().Get(template_decl_id).inst_id;
+    auto class_id =
+        context.insts().GetAs<SemIR::ClassDecl>(class_decl_id).class_id;
+    auto specific_id = MakeSpecificForTemplateArgs(
+        context, SemIR::LocId(class_decl_id),
+        context.classes().Get(class_id).generic_id,
+        specialization->getTemplateArgs().asArray());
+    if (!specific_id.has_value()) {
+      return;
+    }
+    // `SemIR::GetClassSpecializationConstantId` needs the type.
+    GetClassType(context, class_id, specific_id);
+    context.clang_decls().Add(
+        {.key = key, .inst_id = class_decl_id, .specific_id = specific_id});
+    return;
+  }
+
+  auto entity = exported->Lookup(decl->getCanonicalDecl());
+  if (!entity || entity->operator_kind > 0 ||
+      entity->file == &context.sem_ir()) {
+    return;
+  }
+  auto ref_id = AddImportRef(
+      context,
+      {GetOrAddImportIR(context, {.decl_id = SemIR::InstId::None,
+                                  .is_export = false,
+                                  .sem_ir = entity->file}),
+       entity->inst_id},
+      SemIR::EntityNameId::None);
+  LoadImportRef(context, ref_id);
+  if (entity->operator_kind == ConceptHelperKind) {
+    context.cpp_context()->concept_helpers().insert(
+        {cast<clang::FunctionTemplateDecl>(decl->getCanonicalDecl()),
+         {.loc_id = SemIR::LocId(ref_id),
+          .facet_type_const_id = context.constant_values().Get(ref_id)}});
+    return;
+  }
+
+  auto const_inst_id = context.constant_values().GetConstantInstId(ref_id);
+  if (!const_inst_id.has_value()) {
+    return;
+  }
+  auto type_inst_id = context.types().GetTypeInstId(
+      context.insts().Get(const_inst_id).type_id());
+  auto inst_id = SemIR::InstId::None;
+  if (auto class_type =
+          context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
+    inst_id = context.classes().Get(class_type->class_id).first_decl_id();
+  } else if (auto generic_class =
+                 context.insts().TryGetAs<SemIR::ParameterizedClassType>(
+                     type_inst_id)) {
+    inst_id = context.classes().Get(generic_class->class_id).first_decl_id();
+  } else if (auto function_type =
+                 context.insts().TryGetAs<SemIR::FunctionType>(type_inst_id)) {
+    inst_id =
+        context.functions().Get(function_type->function_id).first_decl_id();
+  }
+  if (inst_id.has_value() && !context.clang_decls().Lookup(inst_id)) {
+    MapExportedDecl(context, inst_id, decl->getCanonicalDecl());
+  }
 }
 
 auto ExportParameterizedClassToCpp(
@@ -993,9 +1186,28 @@ auto ExportAllFieldsToCpp(Context& context,
         class_info.first_decl_id(), class_type.specific_id);
     auto* record_decl = llvm::cast<clang::CXXRecordDecl>(clang_decl->decl());
 
-    auto* cpp_field_decl = CreateCppFieldDecl(
-        context, class_scope, record_decl, class_field->inst_id,
-        class_field->inst, class_type.specific_id);
+    auto* exported = context.cpp_context()->domain().exported_decls();
+    const auto* completing_file =
+        exported ? exported->GetCompletingFile(record_decl->getFirstDecl())
+                 : nullptr;
+    clang::FieldDecl* cpp_field_decl = nullptr;
+    if (completing_file && completing_file != &context.sem_ir()) {
+      // Another file completed the class, so the class has its fields.
+      auto* name = GetClangIdentifierInfo(
+          context,
+          context.fields().Get(class_field->inst.field_id).name_id);
+      for (auto* member : record_decl->noload_decls()) {
+        if (auto* field = dyn_cast<clang::FieldDecl>(member);
+            field && field->getIdentifier() == name) {
+          cpp_field_decl = field;
+          break;
+        }
+      }
+    } else {
+      cpp_field_decl = CreateCppFieldDecl(
+          context, class_scope, record_decl, class_field->inst_id,
+          class_field->inst, class_type.specific_id);
+    }
 
     // If the field cannot be exported, create an invalid `FieldDecl` to store
     // in `clang_decls`. This marks the field as unsuccessfully exported, so
@@ -2639,11 +2851,21 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return llvm::cast<clang::NamedDecl>(
         context.clang_decls().Get(clang_decl_id).decl());
   }
+  if (!scope_specific_id.has_value()) {
+    if (const auto* clang_decl =
+            FindExportedDecl(context, function.first_decl_id())) {
+      return llvm::cast<clang::NamedDecl>(clang_decl->decl());
+    }
+  }
 
   auto* named_decl =
       ExportFunctionToCpp(context, loc_id, function_id, scope_specific_id);
   if (!named_decl) {
     return nullptr;
+  }
+  if (!scope_specific_id.has_value()) {
+    AddExportedDecl(context, context.functions().Get(function_id).first_decl_id(),
+                    named_decl);
   }
 
   if (auto* function_template_decl =
@@ -2860,7 +3082,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // `VarDecl` if so. Note that the `pattern_id` is used as the key
   // rather than the `InstId` for the `VarStorage`.
   if (const auto* clang_decl =
-          context.clang_decls().Lookup(var_storage.pattern_id)) {
+          FindExportedDecl(context, var_storage.pattern_id, inst_id)) {
     return cast<clang::VarDecl>(clang_decl->decl());
   }
 
@@ -2901,6 +3123,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
       {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(var_decl),
        .inst_id = var_storage.pattern_id,
        .var_storage_inst_id = inst_id});
+  AddExportedDecl(context, var_storage.pattern_id, var_decl);
 
   if (scope_inst.Is<SemIR::ClassDecl>()) {
     SetCppClassMemberAccess(name_scope, entity_name.name_id, var_decl);
@@ -3074,6 +3297,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
 
   struct Candidate {
     SemIR::LocId loc_id;
+    SemIR::InstId impl_decl_id;
     FunctionInfo target;
     llvm::SmallVector<clang::QualType, 1> cpp_param_types;
     bool has_const_operand;
@@ -3145,7 +3369,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       has_const_operand |= context.types().Is<SemIR::ConstType>(param.type_id);
     }
     candidates.push_back(
-        {loc_id, target, std::move(cpp_param_types), has_const_operand});
+        {loc_id, impl.first_decl_id(), target, std::move(cpp_param_types),
+         has_const_operand});
   }
 
   // When impls' members would have the same C++ signature, C++ sees only the
@@ -3162,8 +3387,16 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
          llvm::count_if(candidates, same_non_const) != 1)) {
       continue;
     }
+    if (auto* shared = context.cpp_context()->domain().exported_decls()) {
+      if (auto* decl = shared->Lookup(GetExportedEntity(
+              context, candidate.impl_decl_id, op_kind))) {
+        exported.push_back(cast<clang::NamedDecl>(decl));
+        continue;
+      }
+    }
     if (auto* method_decl = ExportNonGenericFunctionToCpp(
             context, candidate.loc_id, candidate.target)) {
+      AddExportedDecl(context, candidate.impl_decl_id, method_decl, op_kind);
       exported.push_back(method_decl);
     }
   }
@@ -3224,6 +3457,7 @@ static auto MakeInterfaceConstraint(Context& context, SemIR::InstId decl_id,
       {helper_decl,
        {.loc_id = SemIR::LocId(decl_id),
         .facet_type_const_id = context.constant_values().Get(decl_id)}});
+  AddExportedDecl(context, decl_id, helper_decl, ConceptHelperKind);
 
   auto args = MakeTypeTemplateArgs(context, param_type, clang_loc);
   clang::UnresolvedSet<1> helper_set;
@@ -3288,6 +3522,7 @@ static auto CreateConcept(Context& context, SemIR::InstId inst_id,
   context.clang_decls().Add(
       {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(concept_decl),
        .inst_id = inst_id});
+  AddExportedDecl(context, inst_id, concept_decl);
   return concept_decl;
 }
 
@@ -3298,7 +3533,7 @@ static auto TryGetInterfaceConcept(Context& context,
     -> clang::ConceptDecl* {
   const auto& interface = context.interfaces().Get(interface_id);
   auto decl_id = interface.first_decl_id();
-  if (const auto* clang_decl = context.clang_decls().Lookup(decl_id)) {
+  if (const auto* clang_decl = FindExportedDecl(context, decl_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
   auto* identifier = GetClangIdentifierInfo(context, interface.name_id);
@@ -3325,7 +3560,7 @@ static auto TryGetInterfaceConcept(Context& context,
 // Returns the concept already created for `decl_id`, if any.
 static auto LookupConcept(Context& context, SemIR::InstId decl_id)
     -> clang::ConceptDecl* {
-  const auto* clang_decl = context.clang_decls().Lookup(decl_id);
+  const auto* clang_decl = FindExportedDecl(context, decl_id);
   return clang_decl ? dyn_cast<clang::ConceptDecl>(clang_decl->decl())
                     : nullptr;
 }
@@ -3506,7 +3741,7 @@ auto ExportFacetTypeAsConceptToCpp(Context& context, SemIR::InstId inst_id,
       concepts.front()->getDeclContext()->Equals(decl_context)) {
     return concepts.front();
   }
-  if (const auto* clang_decl = context.clang_decls().Lookup(inst_id)) {
+  if (const auto* clang_decl = FindExportedDecl(context, inst_id)) {
     return dyn_cast<clang::ConceptDecl>(clang_decl->decl());
   }
   if (concepts.empty()) {

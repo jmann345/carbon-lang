@@ -9,9 +9,12 @@
 
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTConsumer.h"
+#include "clang/AST/CXXInheritance.h"
+#include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
+#include "clang/Sema/Lookup.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
@@ -40,6 +43,7 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -1761,6 +1765,99 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
+// An override can resolve a name shared by unrelated public bases. Clang
+// records ambiguous declarations without merging in the access of each path.
+// Use those declarations only if every path and declaration is public.
+static auto HasPublicBasePaths(const clang::LookupResult& lookup) -> bool {
+  const auto* paths = lookup.getBasePaths();
+  if (!paths || lookup.getAmbiguityKind() !=
+                    clang::LookupAmbiguityKind::AmbiguousBaseSubobjectTypes) {
+    return false;
+  }
+  for (const auto& path : *paths) {
+    if (path.Access != clang::AS_public) {
+      return false;
+    }
+    for (auto it = path.Decls; it != it.end(); ++it) {
+      if ((*it)->getAccess() != clang::AS_public) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Carbon exports a single public base. Walk those edges up to the signature
+// itself or the first C++ class, where inheritance and using can change access.
+static auto GetCppOverrideAccess(Context& context, clang::FunctionDecl* method,
+                                 const clang::NamedDecl* signature)
+    -> clang::AccessSpecifier {
+  auto* parent = cast<clang::CXXRecordDecl>(method->getDeclContext());
+  while (parent->hasDefinition() && parent->getNumBases() == 1) {
+    auto* base = parent->bases_begin()->getType()->getAsCXXRecordDecl();
+    if (!base || !base->hasDefinition()) {
+      break;
+    }
+    if (signature->getDeclContext()->Equals(base)) {
+      return signature->getAccess();
+    }
+    if (SemIR::GetAsCarbonOwnedClass(context.sem_ir(), base)) {
+      parent = base;
+      continue;
+    }
+
+    auto& sema = context.clang_sema();
+    clang::LookupResult lookup(sema, signature->getDeclName(),
+                               method->getLocation(),
+                               clang::Sema::LookupNameKind::LookupOrdinaryName);
+    lookup.suppressDiagnostics();
+    if (sema.LookupQualifiedName(lookup, base) &&
+        (!lookup.isAmbiguous() || HasPublicBasePaths(lookup))) {
+      for (auto found : lookup.asUnresolvedSet().pairs()) {
+        // Match through a using shadow, but keep its lookup access.
+        if (found->getUnderlyingDecl()->getCanonicalDecl() ==
+            signature->getCanonicalDecl()) {
+          return MapToCppAccess(MapCppAccess(found));
+        }
+      }
+    }
+    break;
+  }
+  // Keep the override private if lookup cannot establish its access.
+  return clang::AS_private;
+}
+
+static auto SetCppMethodAccess(Context& context,
+                               const SemIR::Function& function,
+                               clang::FunctionDecl* method) -> void {
+  // Carbon hides an `override fn` from lookup so that calls use the base
+  // signature. Export its vtable thunk with the access of that signature.
+  // A Carbon base may itself have an override thunk in this slot.
+  const auto* source = &function;
+  while (source->thunk_id().has_value()) {
+    const auto& thunk = context.thunks().Get(source->thunk_id());
+    if (!thunk.override_self_type_id.has_value()) {
+      break;
+    }
+    source = &context.functions().Get(thunk.signature_id);
+    if (const auto* clang_decl =
+            context.clang_decls().Lookup(source->first_decl_id())) {
+      method->setAccess(GetCppOverrideAccess(
+          context, method, cast<clang::NamedDecl>(clang_decl->decl())));
+      return;
+    }
+  }
+
+  // TODO: Support exporting member functions whose parent scope is not a
+  // class, such as a function in an `impl`.
+  auto parent_scope_id = source->parent_scope_id;
+  CARBON_CHECK(context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+               "Parent scope of member function is non-class {0}",
+               context.name_scopes().GetInstIfValid(parent_scope_id).second);
+  SetCppClassMemberAccess(context.name_scopes().Get(parent_scope_id),
+                          source->name_id, method);
+}
+
 // Create the declaration of the C++ thunk.
 static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
                                       const FunctionInfo& target,
@@ -1825,17 +1922,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       // An operator comes from an `impl`, whose members are always public.
       thunk_function_decl->setAccess(clang::AS_public);
     } else {
-      // Map Carbon access to C++ access.
-      auto parent_scope_id = target.function.parent_scope_id;
-      // TODO: Support exporting member functions whose parent scope is not a
-      // class, such as a function in an `impl`.
-      CARBON_CHECK(
-          context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
-          "Parent scope of member function is non-class {0}",
-          context.name_scopes().GetInstIfValid(parent_scope_id).second);
-      const auto& class_scope = context.name_scopes().Get(parent_scope_id);
-      SetCppClassMemberAccess(class_scope, target.function.name_id,
-                              thunk_function_decl);
+      SetCppMethodAccess(context, target.function, thunk_function_decl);
     }
 
     // Carbon overriders are non-virtual in C++; only the corresponding thunk is
@@ -2599,19 +2686,10 @@ auto ExportFunctionToCppPointerConversion(
 static auto HasAnyAbstractMethods(Context& context,
                                   const SemIR::Class& class_info,
                                   SemIR::SpecificId class_specific_id) -> bool {
-  if (class_info.vtable_decl_id == SemIR::InstId::None) {
+  auto vtable_id = LoadClassVtable(context, class_info, class_specific_id);
+  if (!vtable_id.has_value()) {
     return false;
   }
-
-  LoadImportRef(context, class_info.vtable_decl_id);
-  auto vtable_decl_const_id = GetConstantValueInSpecific(
-      context.sem_ir(), class_specific_id, class_info.vtable_decl_id);
-  if (vtable_decl_const_id == SemIR::ErrorInst::ConstantId) {
-    return false;
-  }
-  auto vtable_id = context.constant_values()
-                       .GetInstAs<SemIR::VtableDecl>(vtable_decl_const_id)
-                       .vtable_id;
   const auto& vtable = context.vtables().Get(vtable_id);
   for (auto virtual_fn_id :
        context.inst_blocks().Get(vtable.virtual_functions_id)) {

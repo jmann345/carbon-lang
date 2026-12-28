@@ -1394,7 +1394,8 @@ static auto BuildEnumDefinition(Context& context,
   class_info.adapt_id = AddInst(
       context, SemIR::LocIdAndInst::RuntimeVerified(
                    context.sem_ir(), import_ir_inst_id,
-                   SemIR::AdaptDecl{.adapted_type_inst_id = object_repr_id}));
+                   SemIR::AdaptDecl{.adapted_type_inst_id = object_repr_id,
+                                    .is_extending = SemIR::BoolValue::False}));
   class_info.complete_type_witness_id =
       AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
                            context.sem_ir(), import_ir_inst_id,

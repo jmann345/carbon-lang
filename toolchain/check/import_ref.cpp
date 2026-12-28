@@ -2258,7 +2258,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   // Create a corresponding instruction to represent the declaration.
   return ResolveResult::Unique<SemIR::AdaptDecl>(
-      resolver, import_inst_id, {.adapted_type_inst_id = adapted_type_inst_id});
+      resolver, import_inst_id,
+      {.adapted_type_inst_id = adapted_type_inst_id,
+       .is_extending = inst.is_extending});
 }
 
 template <typename ParamPatternT>
@@ -3705,6 +3707,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
         GetLocalConstantId(resolver, vtable_entry_id));
   }
 
+  auto introducers =
+      GetLocalBlockImportRefInfo(resolver, import_vtable.carbon_introducers_id);
+
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3726,6 +3731,31 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
             : resolver.local_constant_values().GetInstIdIfValid(const_id));
   }
 
+  // An override changes the dispatch target but keeps the introducing
+  // function. Import the latter independently, preserving physical indices.
+  auto introducers_id = SemIR::InstBlockId::None;
+  if (introducers) {
+    CARBON_CHECK(introducers->size() == virtual_functions.size());
+    llvm::SmallVector<SemIR::InstId> local_introducers;
+    local_introducers.reserve(introducers->size());
+    for (const auto& info : *introducers) {
+      auto id = resolver.local_constant_values().GetInstIdIfValid(
+          info.local_const_id);
+      if (id.has_value() && info.local_const_id.is_symbolic()) {
+        // Keep the attached specific, as for symbolic entries above.
+        id = AddLoadedImportRef(resolver, info);
+      } else if (id.has_value() &&
+                 resolver.local_insts().Is<SemIR::StructValue>(id)) {
+        // A FunctionDecl's constant is its empty function value.
+        auto type_id = resolver.local_insts().Get(id).type_id();
+        auto fn = resolver.local_types().GetAs<SemIR::FunctionType>(type_id);
+        id = resolver.local_functions().Get(fn.function_id).first_decl_id();
+      }
+      local_introducers.push_back(id);
+    }
+    introducers_id = resolver.local_inst_blocks().Add(local_introducers);
+  }
+
   auto class_id = SemIR::ClassId::None;
   if (class_const_inst.Is<SemIR::ClassType>()) {
     class_id = class_const_inst.As<SemIR::ClassType>().class_id;
@@ -3740,6 +3770,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       {{.class_id = class_id,
         .virtual_functions_id =
             resolver.local_inst_blocks().Add(lazy_virtual_functions),
+        .carbon_introducers_id = introducers_id,
         .carbon_native_vtable = import_vtable.carbon_native_vtable}});
 
   return ResolveResult::Deduplicated<SemIR::VtableDecl>(

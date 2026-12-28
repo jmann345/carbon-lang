@@ -10,6 +10,7 @@
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/check/pointer_dereference.h"
@@ -224,31 +225,14 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
   return AddSpliceInst(context, action_id, SemIR::TypeInstId::None);
 }
 
-// Returns whether `lhs_id` names raw storage reinterpreted as an object, as in
-// `m unsafe as T = v;` for `m: Core.MaybeUnformed(T)`, a class that adapts a
-// type with the `MaybeUnformed` qualifier. Such an assignment initializes the
-// object: there is no old value to destroy.
-static auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool {
-  while (auto converted = context.insts().TryGetAs<SemIR::Converted>(lhs_id)) {
-    lhs_id = converted->result_id;
-  }
-  auto as_compatible = context.insts().TryGetAs<SemIR::AsCompatible>(lhs_id);
-  if (!as_compatible) {
-    return false;
-  }
-  auto [_, quals] = context.types().GetTransitiveUnqualifiedAdaptedType(
-      context.insts().Get(as_compatible->source_id).type_id());
-  return quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed);
-}
-
 // Where an assignment to an object of `type_id` destroys the old value of the
 // left operand: after the right operand is evaluated and while the old value is
 // still there.
 enum class DestroyOldValue : int8_t {
-  // Not at all: the type is symbolic, and so decided only in each specific, or
-  // the right operand initializes the left operand in place.
+  // The layout depends on a specific or the right operand initializes the
+  // left operand in place.
   Never,
-  // Before the `Assign`, which stores the value of a by-copy initializer.
+  // Before the `Assign`, for a by-copy initializer or an empty value.
   BeforeAssign,
   // Before the `FinishAssign`, which moves the object from a temporary.
   BeforeFinishAssign,
@@ -257,14 +241,22 @@ enum class DestroyOldValue : int8_t {
 // Returns where an assignment to an object of `type_id` destroys the old value.
 // This is called after the right operand is converted, so the type is complete
 // if it can be.
-static auto GetDestroyOldValue(Context& context, SemIR::TypeId type_id)
-    -> DestroyOldValue {
-  if (context.types().GetConstantId(type_id).is_symbolic() ||
-      !context.types().IsComplete(type_id)) {
+static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
+                               SemIR::TypeId type_id) -> DestroyOldValue {
+  // A symbolic type can already have a fixed layout, for example a class
+  // containing a T*. An unknown layout cannot tell us how the object moves.
+  if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {
     return DestroyOldValue::Never;
   }
-  if (SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
-      SemIR::InitRepr::ByCopy) {
+  auto kind = SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind;
+  // An empty adapter can have a destructor even though it has no value
+  // bytes. Without the prelude there is no such impl to call.
+  if (kind == SemIR::InitRepr::None &&
+      !TryLookupNameInCore(context, loc_id, CoreIdentifier::TrivialDestroyImpl)
+           .has_value()) {
+    return DestroyOldValue::Never;
+  }
+  if (kind == SemIR::InitRepr::ByCopy || kind == SemIR::InitRepr::None) {
     return DestroyOldValue::BeforeAssign;
   }
   if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
@@ -307,15 +299,14 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Destroy the old value in a checked generic, and for a type whose
-  // object is not moved by a copy of its bytes, once such an object can be
-  // moved. Before the first, `Core.Buf(T).Make` has to initialize its elements
-  // rather than assign to uninitialized memory.
+  // TODO: Handle a dependent layout or a move that cannot copy the bytes.
+  // Before handling dependent layouts, `Core.Buf(T).Make` has to initialize
+  // its elements rather than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
   auto destroy = IsRawStorage(context, lhs_id)
                      ? DestroyOldValue::Never
-                     : GetDestroyOldValue(context, type_id);
+                     : GetDestroyOldValue(context, loc_id, type_id);
   if (destroy == DestroyOldValue::BeforeAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }

@@ -184,13 +184,12 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice does not copy, move or destroy its payload, so only a list of types can be one"
-where = "check/type.cpp IsInSliceChoicePayloadType; check/custom_witness.cpp LookupChoiceCopyWitness"
+what = "A choice is built from a copy of its payload, and a generic choice from its bytes, so a class without a copy and any class in a generic choice are rejected"
+where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
 needs = ["temporary-cleanup"]
 programs = [
+    "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
-    "types/choice_payload_owning_class.carbon",
-    "types/choice_payload_tuple_and_str.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since

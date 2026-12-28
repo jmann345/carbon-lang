@@ -39,11 +39,12 @@
 
 // The name of a function of an `impl` identifies the C++ class. With external
 // linkage, the class has the name that Clang mangles. Without it, the class also
-// has its position, and that of each such class in its template arguments.
+// has its position, that of each such class in its template arguments, and the
+// library, because another file has its own class.
 
 // --- local.h
 namespace { struct Local {}; }
-// CHECK:STDOUT: define void @"_CF.Local.{class_decl,Local,,Cpp,_ZTSN12_GLOBAL__N_15LocalE local.h:[[@LINE-1]]:20}..Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF.Local.{class_decl,Local,,Cpp,_ZTSN12_GLOBAL__N_15LocalE local.h:[[@LINE-1]]:20,,<library>,names}..Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -60,33 +61,33 @@ typedef struct {} Typedef;
 template <class T> struct Box {};
 template <auto V> struct Value {};
 struct { int n; } unnamed;
-// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:1,,<library>,names}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 enum { A, B };
-// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:1,,<library>,names}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 #define UNNAMED(name) struct {} name
-// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:23 names.carbon:[[@LINE+32]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF..{class_decl,,Cpp,<package root>,_ZTS3$_0 names.carbon:[[@LINE-1]]:23 names.carbon:[[@LINE+32]]:1,,<library>,names}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CF.Box.{class_decl,Box,Cpp,<package root>,_ZTS3BoxI3$_0E names.carbon:[[@LINE-23]]:27 names.carbon:[[@LINE-21]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF.Box.{class_decl,Box,Cpp,<package root>,_ZTS3BoxI3$_0E names.carbon:[[@LINE-23]]:27 names.carbon:[[@LINE-21]]:1,,<library>,names}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CF.Value.{class_decl,Value,Cpp,<package root>,_ZTS5ValueIL3$_00EE names.carbon:[[@LINE-20]]:1}.Cpp:I.Main"() #0 {
+// CHECK:STDOUT: define void @"_CF.Value.{class_decl,Value,Cpp,<package root>,_ZTS5ValueIL3$_00EE names.carbon:[[@LINE-20]]:1,,<library>,names}.Cpp:I.Main"() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

@@ -486,15 +486,22 @@ struct Worklist {
       AddClassEntity(cls);
     }
     // Imported C++ classes are not uniquely identified by their name and parent
-    // scope, so we also include the Clang mangled type name, which is computed
-    // on demand. The Clang type name is unique, as it is the canonical C++
-    // identity. Carbon classes use the identity from `AddClassEntity`.
+    // scope, so we also include a name that is, which is computed on demand.
+    // Carbon classes use the identity from `AddClassEntity`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
-    if (sem_ir->AppendCppMangledTypeName(class_id, os)) {
-      AddString(cpp_mangled_name);
-    } else {
-      AddInvalid();
+    switch (sem_ir->AppendCppMangledTypeName(class_id, os)) {
+      case File::CppTypeNameScope::NoName:
+        AddInvalid();
+        break;
+      case File::CppTypeNameScope::File:
+        AddString(cpp_mangled_name);
+        AddPackage(NameScopeId::Package);
+        AddLibrary(sem_ir);
+        break;
+      case File::CppTypeNameScope::Program:
+        AddString(cpp_mangled_name);
+        break;
     }
   }
 

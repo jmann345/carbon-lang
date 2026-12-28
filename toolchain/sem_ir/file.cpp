@@ -346,17 +346,15 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
 
  private:
   // Prints the position in the file, and the one in each macro that expands to
-  // the declaration. The name of the file is the one that it was opened with,
-  // so that it doesn't depend on where the sources are.
+  // the declaration. The position has no directory, because two compilations
+  // can open one file with different paths.
   auto PrintPosition(clang::SourceLocation loc) -> void {
     while (true) {
       auto position =
           source_manager_->getPresumedLoc(source_manager_->getSpellingLoc(loc));
       if (position.isValid()) {
-        llvm::SmallString<128> filename(position.getFilename());
-        llvm::sys::path::remove_dots(filename, /*remove_dot_dot=*/true);
-        *out_ << ' ' << filename << ':' << position.getLine() << ':'
-              << position.getColumn();
+        *out_ << ' ' << llvm::sys::path::filename(position.getFilename()) << ':'
+              << position.getLine() << ':' << position.getColumn();
       }
       if (!loc.isMacroID()) {
         return;
@@ -373,22 +371,23 @@ class LocalDeclPositionPrinter : public clang::ConstDynamicRecursiveASTVisitor {
 }  // namespace
 
 auto File::AppendCppMangledTypeName(ClassId class_id,
-                                    llvm::raw_ostream& out) const -> bool {
+                                    llvm::raw_ostream& out) const
+    -> CppTypeNameScope {
   // Only classes imported *from* C++ need this. A C++ scope records the Clang
   // declaration it came from; note that a Carbon class exported *to* C++ also
   // has an associated Clang declaration, but its scope is not a C++ scope and
   // it is already uniquely identified by its name and parent scope.
   auto scope_id = classes().Get(class_id).scope_id;
   if (!scope_id.has_value()) {
-    return false;
+    return CppTypeNameScope::NoName;
   }
   const auto& scope = name_scopes().Get(scope_id);
   if (!scope.is_cpp_scope()) {
-    return false;
+    return CppTypeNameScope::NoName;
   }
   auto clang_decl_id = scope.clang_decl_context_id();
   if (!clang_decl_id.has_value()) {
-    return false;
+    return CppTypeNameScope::NoName;
   }
   // A C++ class's scope always maps to a Clang tag declaration.
   auto* tag_decl =
@@ -400,7 +399,7 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
       .Print(tag_decl);
   if (positions.empty()) {
     cpp_file_->mangle_context().mangleCanonicalTypeName(type, out);
-    return true;
+    return CppTypeNameScope::Program;
   }
 
   // Other files can have another class for which Clang mangles the same name,
@@ -412,7 +411,8 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
       cpp_file_->ast_context().createMangleContext());
   mangle_context->mangleCanonicalTypeName(type, out);
   out << positions;
-  return true;
+  return cpp_file_->is_ast_shared() ? CppTypeNameScope::Program
+                                    : CppTypeNameScope::File;
 }
 
 }  // namespace Carbon::SemIR

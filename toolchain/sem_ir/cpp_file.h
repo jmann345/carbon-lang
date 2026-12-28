@@ -59,12 +59,17 @@ class CppFile {
   }
   auto cpp_domain() const -> CppDomain* { return cpp_domain_; }
 
+  // Returns whether all Carbon files of the compilation use this C++ AST.
+  auto is_ast_shared() const -> bool { return is_ast_shared_; }
+
  private:
   std::shared_ptr<clang::CompilerInstance> clang_;
   std::unique_ptr<clang::MangleContext> mangle_context_;
   llvm::LLVMContext* llvm_context_;
   clang::CodeGenerator* code_generator_;
   CppDomain* cpp_domain_;
+  // A copy, because the domain doesn't live until lowering.
+  bool is_ast_shared_;
 };
 
 }  // namespace Carbon::SemIR

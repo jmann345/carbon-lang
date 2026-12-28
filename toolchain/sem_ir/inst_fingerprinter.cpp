@@ -585,6 +585,7 @@ struct Worklist {
     Add(entity.name_id);
     if (!entity.parent_scope_id.has_value()) {
       if (!AddEnclosingFunction(entity.first_decl_id())) {
+        // The program is invalid, or its function is not checked yet.
         AddInvalid();
       }
       return;

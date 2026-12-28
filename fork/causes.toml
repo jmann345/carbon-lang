@@ -73,6 +73,17 @@ programs = [
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
 ]
 
+[one-cpp-ast]
+what = "With `--share-cpp-ast`, each Carbon file still generates code and exports declarations as if it had the C++ syntax tree for itself"
+where = "check/cpp/generate_ast.cpp; check/cpp/export.cpp; lower/file_context.cpp"
+needs = []
+programs = [
+    "interop/cpp_ast_shared_function_exported_twice/main.carbon",
+    "interop/cpp_ast_shared_returns_class_of_library/main.carbon",
+    "interop/cpp_ast_shared_thunk_of_library/main.carbon",
+    "interop/cpp_ast_shared_unnamed_namespace/main.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"

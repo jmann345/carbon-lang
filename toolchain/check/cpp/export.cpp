@@ -2786,7 +2786,8 @@ static auto NeedsCompleteArrayDestructor(Context& context, SemIR::LocId loc_id,
     if (!member) {
       return false;
     }
-    auto* decl = context.clang_decls().Lookup(member->inst_id, specific_id);
+    const auto* decl =
+        context.clang_decls().Lookup(member->inst_id, specific_id);
     if (!decl || decl->decl()->isInvalidDecl()) {
       return false;
     }

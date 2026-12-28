@@ -18,6 +18,7 @@
 #include "llvm/Support/VirtualFileSystem.h"
 #include "toolchain/base/fixed_size_value_store.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -172,6 +173,13 @@ auto CheckUnit::InitPackageScopeAndImports() -> void {
   // imports.
   ImportCpp(context_, unit_and_imports_->cpp_imports,
             unit_and_imports_->cpp_domain);
+  if (auto* cpp = context_.cpp_context()) {
+    // A named API must use the same calling convention even when compiled
+    // without its clients. Only an impl or Main//default can be file-local.
+    cpp->set_generic_definitions_are_local(
+        (!packaging || packaging->is_impl) &&
+        unit_and_imports_->incoming_imports.empty());
+  }
 }
 
 auto CheckUnit::CollectDirectImports(

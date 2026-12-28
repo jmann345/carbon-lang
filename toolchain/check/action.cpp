@@ -13,6 +13,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/copy_on_write_block.h"
+#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/id_kind.h"
@@ -619,7 +620,10 @@ static auto RefineTypedOperandInSpecific(Context& /*context*/,
 // converted element by element (`GetAggregateLiteralElements`), so a runtime
 // literal such as `{.a = x, .b = N}` needs one too when an element does, so
 // that its elements are referred to in the specific: `N` is the specific's
-// constant there rather than a template-dependent value.
+// constant there rather than a template-dependent value. An instruction of a
+// concrete type whose expression category depends on the specific, such as the
+// name of `let ref r: C = *p;` where the type of `p` depends on a template
+// parameter, needs one too, so that its category is found in the specific.
 static auto NeedsSpecificInst(Context& context, SemIR::InstId inst_id) -> bool {
   // The instruction and the elements of the literals it holds, still to test.
   llvm::SmallVector<SemIR::InstId> work = {inst_id};
@@ -627,7 +631,9 @@ static auto NeedsSpecificInst(Context& context, SemIR::InstId inst_id) -> bool {
     auto id = work.pop_back_val();
     auto inst = context.insts().Get(id);
     if (inst.type_id().is_symbolic() ||
-        context.constant_values().Get(id).is_symbolic()) {
+        context.constant_values().Get(id).is_symbolic() ||
+        SemIR::GetExprCategory(context.sem_ir(), id) ==
+            SemIR::ExprCategory::Dependent) {
       return true;
     }
     if (auto literal = inst.TryAs<SemIR::StructLiteral>()) {

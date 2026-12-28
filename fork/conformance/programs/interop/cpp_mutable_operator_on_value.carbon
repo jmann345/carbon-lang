@@ -3,19 +3,24 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: RUN-FAIL C++ operator+ modifies the caller's object through a Carbon value parameter
+// KNOWN-FAIL: RUN-FAIL the checked generic calls the mutable overload and returns 41
 // EXPECT-EXIT: 40
 //
-// A value parameter must not let the callee write the caller's object.
+// A direct call on the value uses the const overload. Passing the same
+// object through a checked generic must also leave the counter alone.
 
 import Cpp inline '''c++
 struct Counter {
   int hits;
   int operator+(int k) { ++hits; return k; }
+  int operator+(int k) const { return k; }
 };
 ''';
 
-fn Peek(c: Cpp.Counter) -> i32 { return c + (3 as i32); }
+fn Peek[T: Core.AddWith(i32) where .Result = i32](c: T) -> i32 {
+  return c + (3 as i32);
+}
+
 fn Run() -> i32 {
   var c: Cpp.Counter = Cpp.Counter.Counter();
   c.hits = 40;

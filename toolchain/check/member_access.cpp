@@ -393,15 +393,17 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
                          .is_concrete()) {
       auto inner_id =
           context.types().GetTypeIdForTypeInstId(qualified->inner_id);
-      witness_id = LookupSingleImplWitness(
-          context, loc_id, inner_id.AsConstantId(), specific_interface, diagnose);
+      witness_id =
+          LookupSingleImplWitness(context, loc_id, inner_id.AsConstantId(),
+                                  specific_interface, diagnose);
       if (witness_id == SemIR::ErrorInst::InstId) {
         return witness_id;
       }
       if (witness_id.has_value()) {
         // A later impl for const T would change the selected method.
         SemIR::LookupImplWitness query = {
-            .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+            .type_id =
+                GetSingletonType(context, SemIR::WitnessType::TypeInstId),
             .query_self_inst_id = context.types().GetTypeInstId(self_type_id),
             .query_specific_interface_id =
                 context.specific_interfaces().Add(specific_interface)};

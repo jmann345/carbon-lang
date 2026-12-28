@@ -9,7 +9,7 @@
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
-where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp ExportDestructorToCpp, ExportObjectBytesToCpp"
+where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cpp DefineExportedDestructor, ExportObjectBytesToCpp"
 needs = []
 programs = [
     "interop/cpp_abstract_without_own_destroy.carbon",

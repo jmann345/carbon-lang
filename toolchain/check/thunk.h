@@ -69,8 +69,7 @@ auto BuildThunkDefinitionForExport(
 // the complete destructor call was invalid.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
                        SemIR::NameScopeId scope_id, SemIR::TypeId self_type_id,
-                       bool complete)
-    -> SemIR::FunctionId;
+                       bool complete) -> SemIR::FunctionId;
 
 }  // namespace Carbon::Check
 

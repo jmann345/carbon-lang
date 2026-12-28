@@ -2780,8 +2780,8 @@ static auto NeedsCompleteArrayDestructor(Context& context, SemIR::LocId loc_id,
   bool has_array = false;
   llvm::SmallVector<SemIR::TypeId> records;
   const auto& scope = context.name_scopes().Get(class_info.scope_id);
-  for (const auto& field : class_info.GetStructTypeFields(
-           context.sem_ir(), specific_id)) {
+  for (const auto& field :
+       class_info.GetStructTypeFields(context.sem_ir(), specific_id)) {
     auto member = LookupClassFieldByStructField(context, scope, field);
     if (!member) {
       return false;
@@ -2808,9 +2808,9 @@ static auto NeedsCompleteArrayDestructor(Context& context, SemIR::LocId loc_id,
   // subobject destructor. Only admit specializations whose record members
   // and innermost array elements are known trivial in Carbon.
   return has_array && llvm::all_of(records, [&](SemIR::TypeId type_id) {
-    return type_id.is_concrete() &&
-           IsTriviallyDestructible(context, loc_id, type_id);
-  });
+           return type_id.is_concrete() &&
+                  IsTriviallyDestructible(context, loc_id, type_id);
+         });
 }
 
 auto ExportDestructorToCpp(Context& context, SemIR::LocId use_loc_id,
@@ -2873,8 +2873,8 @@ auto ExportDestructorToCpp(Context& context, SemIR::LocId use_loc_id,
     }
   }
 
-  auto thunk_function_id =
-      BuildDestroyThunk(context, loc_id, class_info.scope_id, owner_id, complete);
+  auto thunk_function_id = BuildDestroyThunk(
+      context, loc_id, class_info.scope_id, owner_id, complete);
   if (complete) {
     if (!thunk_function_id.has_value()) {
       cpp_destructor_decl->setInvalidDecl();

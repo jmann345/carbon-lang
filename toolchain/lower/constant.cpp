@@ -310,7 +310,8 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)
   }
   if (context.IsCppVtableOfOtherFile(inst.vtable_id)) {
     // `FileContext::GetConstant` declares this if it is used. It isn't a part
-    // of another constant: only a C++ constructor makes an object that has it.
+    // of another constant: the base of an object that has it comes from a call
+    // of a C++ constructor, so the object is never a constant.
     return nullptr;
   }
   return context.GetVtable(inst.vtable_id, inst.specific_id);

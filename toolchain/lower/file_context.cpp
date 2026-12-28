@@ -229,7 +229,7 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    context().SetGlobalInit(&sem_ir(), llvm_function);
+    context().AddFileInit(llvm_function);
   }
 }
 

@@ -16,19 +16,12 @@
 #include "common/raw_string_ostream.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
-#include "llvm/ADT/SetVector.h"
-#include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/StringMap.h"
 #include "llvm/IR/Attributes.h"
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/Function.h"
-#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InlineAsm.h"
-#include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
-#include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/xxhash.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/lower/file_context.h"
@@ -57,7 +50,8 @@ Context::Context(
     clang::CodeGenerator* cpp_code_generator, llvm::StringRef module_name,
     const llvm::Triple& target_triple, const llvm::DataLayout& data_layout,
     int total_ir_count, Lower::OptimizationLevel opt_level,
-    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream)
+    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream,
+    Diagnostics::Consumer* consumer)
     : llvm_context_(llvm_context),
       cpp_code_generator_(cpp_code_generator),
       llvm_module_owner_(cpp_code_generator_ ? nullptr
@@ -76,6 +70,7 @@ Context::Context(
       vlog_stream_(vlog_stream),
       total_ir_count_(total_ir_count),
       mangle_string_fingerprint_(mangle_string_fingerprint),
+      consumer_(consumer),
       file_contexts_(
           FileContextStore::MakeForOverwriteWithExplicitSize(total_ir_count_)) {
   if (llvm_module_owner_) {
@@ -186,156 +181,6 @@ static auto AddGlobalInit(llvm::Module& llvm_module, llvm::Function& init)
 
   // This is the priority of the constructors of C++ globals.
   llvm::appendToGlobalCtors(llvm_module, &init, /*Priority=*/65535);
-}
-
-using ImplFiles =
-    llvm::DenseMap<const SemIR::File*, llvm::SmallVector<const SemIR::File*>>;
-
-// Appends `file` to `order`: after the files that it imports, and before the
-// implementation files of its library. So a file that imports a library comes
-// after its implementation files too, except if one of them imports that file.
-static auto AddInImportOrder(const SemIR::File* file,
-                             const ImplFiles& impl_files,
-                             llvm::SetVector<const SemIR::File*>& order,
-                             llvm::SmallPtrSetImpl<const SemIR::File*>& visited)
-    -> void {
-  if (!visited.insert(file).second) {
-    return;
-  }
-  for (const auto& import_ir : file->import_irs().values()) {
-    if (import_ir.sem_ir && import_ir.sem_ir != file) {
-      AddInImportOrder(import_ir.sem_ir, impl_files, order, visited);
-    }
-  }
-  order.insert(file);
-  for (const auto* impl_file : impl_files.lookup(file)) {
-    AddInImportOrder(impl_file, impl_files, order, visited);
-  }
-}
-
-// Makes one function that initializes the global variables of all files. A file
-// comes after those that it imports, and its C++ variables before its Carbon
-// variables.
-static auto AddProgramInit(
-    llvm::Module& llvm_module, llvm::ArrayRef<const SemIR::File*> files,
-    llvm::ArrayRef<std::pair<const SemIR::File*, llvm::Function*>> inits)
-    -> void {
-  constexpr llvm::StringRef Prefix = "_C__file_end.";
-  auto& llvm_context = llvm_module.getContext();
-  llvm::StringMap<llvm::SmallVector<llvm::Function*>> groups;
-  llvm::SmallVector<llvm::Function*> pending;
-  // Returns the name of the marker that `function` calls.
-  auto get_marker = [&](llvm::Function& function) -> llvm::StringRef {
-    for (auto& inst : llvm::instructions(function)) {
-      if (auto* call = dyn_cast<llvm::CallBase>(&inst)) {
-        if (auto* callee = call->getCalledFunction();
-            callee && callee->getName().starts_with(Prefix)) {
-          return callee->getName();
-        }
-      }
-    }
-    return "";
-  };
-  auto add = [&](llvm::Function* function) {
-    if (auto marker = get_marker(*function); !marker.empty()) {
-      llvm::append_range(groups[marker], pending);
-      pending.clear();
-    } else {
-      pending.push_back(function);
-    }
-  };
-
-  llvm::SmallVector<llvm::Constant*> other_entries;
-  llvm::SmallVector<llvm::Function*> in_file_order;
-  llvm::SmallVector<llvm::Function*> unordered;
-  if (auto* ctors = llvm_module.getNamedGlobal("llvm.global_ctors")) {
-    for (auto* operand :
-         cast<llvm::ConstantArray>(ctors->getInitializer())->operand_values()) {
-      auto* entry = cast<llvm::ConstantStruct>(operand);
-      auto* function = cast<llvm::Function>(entry->getOperand(1));
-      if (cast<llvm::ConstantInt>(entry->getOperand(0))->getZExtValue() !=
-          65535) {
-        other_entries.push_back(entry);
-      } else if (function->getName().starts_with("_GLOBAL__sub_I_")) {
-        for (auto& inst : llvm::instructions(*function)) {
-          if (auto* call = dyn_cast<llvm::CallBase>(&inst)) {
-            in_file_order.push_back(call->getCalledFunction());
-          }
-        }
-      } else {
-        // The linker can drop the group of an `inline` variable.
-        function->setComdat(nullptr);
-        add(function);
-      }
-    }
-    unordered = std::exchange(pending, {});
-    ctors->eraseFromParent();
-  }
-  for (auto* function : in_file_order) {
-    add(function);
-  }
-
-  auto* type = llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context),
-                                       /*isVarArg=*/false);
-  auto* start = llvm::Function::Create(type, llvm::Function::InternalLinkage,
-                                       "_C__program_init", llvm_module);
-  llvm::IRBuilder<> builder(
-      llvm::BasicBlock::Create(llvm_context, "entry", start));
-  auto call_all = [&](llvm::ArrayRef<llvm::Function*> functions) {
-    for (auto* function : functions) {
-      builder.CreateCall(function);
-    }
-  };
-  call_all(unordered);
-  llvm::SetVector<const SemIR::File*> order;
-  llvm::SmallPtrSet<const SemIR::File*, 16> visited;
-  ImplFiles impl_files;
-  for (const auto* file : files) {
-    if (const auto* api =
-            file->import_irs().Get(SemIR::ImportIRId::ApiForImpl).sem_ir) {
-      impl_files[api].push_back(file);
-    }
-  }
-  for (const auto* file : files) {
-    AddInImportOrder(file, impl_files, order, visited);
-  }
-  for (const auto* file : order) {
-    call_all(groups[llvm::formatv("{0}{1:x-}", Prefix,
-                                  llvm::xxh3_64bits(file->filename()))
-                        .str()]);
-    for (auto [init_file, init] : inits) {
-      if (init_file == file) {
-        builder.CreateCall(init);
-      }
-    }
-  }
-  call_all(pending);
-  bool is_empty = start->getEntryBlock().empty();
-  builder.CreateRetVoid();
-
-  for (auto& function : llvm::make_early_inc_range(llvm_module)) {
-    if (function.getName().starts_with("_GLOBAL__sub_I_")) {
-      function.eraseFromParent();
-    } else if (function.getName().starts_with(Prefix)) {
-      for (auto* user : llvm::make_early_inc_range(function.users())) {
-        auto* call = cast<llvm::CallBase>(user);
-        call->replaceAllUsesWith(llvm::Constant::getNullValue(call->getType()));
-        call->eraseFromParent();
-      }
-      function.eraseFromParent();
-    }
-  }
-  if (is_empty) {
-    start->eraseFromParent();
-  } else {
-    llvm::appendToGlobalCtors(llvm_module, start, /*Priority=*/65535);
-  }
-  for (auto* entry : other_entries) {
-    llvm::appendToGlobalCtors(
-        llvm_module, cast<llvm::Function>(entry->getOperand(1)),
-        cast<llvm::ConstantInt>(entry->getOperand(0))->getZExtValue(),
-        cast<llvm::Constant>(entry->getOperand(2)));
-  }
 }
 
 auto Context::ReplaceInexactFunction(llvm::Function* old_function,
@@ -493,12 +338,10 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
 
   // Clang expects that there is no list of constructors before it finishes the
   // translation unit, so this has to wait until then.
-  if (files_.size() > 1) {
-    AddProgramInit(*llvm_module_, files_, global_inits_);
-  } else {
-    for (auto [_, global_init] : global_inits_) {
-      AddGlobalInit(*llvm_module_, *global_init);
-    }
+  // TODO: With several files, the C++ variables of a file have to come after
+  // the Carbon variables of the files that it imports.
+  for (auto* global_init : global_inits_) {
+    AddGlobalInit(*llvm_module_, *global_init);
   }
 
   if (di_compile_unit_) {

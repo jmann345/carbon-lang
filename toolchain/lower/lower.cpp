@@ -37,13 +37,13 @@ auto LowerToLLVM(
                   &tree_and_subtrees_getters, generator,
                   files.front()->filename(), options.target_triple,
                   options.data_layout, total_ir_count, options.opt_level,
-                  options.mangle_string_fingerprint, options.vlog_stream);
+                  options.mangle_string_fingerprint, options.vlog_stream,
+                  options.consumer);
 
   const SemIR::InstNamer* inst_namer = nullptr;
   if (options.generate_inst_names) {
     inst_namer = &get_inst_namer();
   }
-  context.SetFiles(files, options.consumer);
   for (const auto* file : files) {
     context.GetFileContext(file, files.size() == 1 ? inst_namer : nullptr)
         .LowerDefinitions();

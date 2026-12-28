@@ -1361,8 +1361,7 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
   auto HandleImplicitImportDecl(clang::ImportDecl* import) -> void override {
     auto* module = import->getImportedModule();
     if (module && filenames_.contains(module->Name)) {
-      AddEndMarker(*import, module->Name, /*is_inline=*/true);
-      AddEndMarker(*import, module->Name, /*is_inline=*/false);
+      // The end of a Carbon file. The code generator already has its code.
       CloseUnnamedNamespaces(*import->getASTContext().getTranslationUnitDecl());
       return;
     }
@@ -1370,46 +1369,6 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
   }
 
  private:
-  // Defines a variable whose initializer calls a function that doesn't exist.
-  // Lowering finds the call and learns which initializers are in which file.
-  auto AddEndMarker(clang::ImportDecl& import, llvm::StringRef filename,
-                    bool is_inline) -> void {
-    auto& ast = import.getASTContext();
-    auto* unit = ast.getTranslationUnitDecl();
-    auto loc = import.getLocation();
-    std::string name =
-        llvm::formatv("_C__file_end.{0:x-}", llvm::xxh3_64bits(filename));
-    clang::FunctionProtoType::ExtProtoInfo proto_info;
-    proto_info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
-    auto function_type = ast.getFunctionType(ast.IntTy, {}, proto_info);
-    auto* function = clang::FunctionDecl::Create(
-        ast, unit, loc, loc, clang::DeclarationName(&ast.Idents.get(name)),
-        function_type, ast.getTrivialTypeSourceInfo(function_type),
-        clang::SC_Extern);
-    function->addAttr(clang::AsmLabelAttr::CreateImplicit(ast, name));
-    auto* ref = clang::DeclRefExpr::Create(
-        ast, clang::NestedNameSpecifierLoc(), clang::SourceLocation(), function,
-        /*RefersToEnclosingVariableOrCapture=*/false, loc, function_type,
-        clang::VK_LValue);
-    auto* callee = clang::ImplicitCastExpr::Create(
-        ast, ast.getPointerType(function_type),
-        clang::CK_FunctionToPointerDecay, ref, /*BasePath=*/nullptr,
-        clang::VK_PRValue, clang::FPOptionsOverride());
-    auto* call =
-        clang::CallExpr::Create(ast, callee, {}, ast.IntTy, clang::VK_PRValue,
-                                loc, clang::FPOptionsOverride());
-    auto* var = clang::VarDecl::Create(
-        ast, unit, loc, loc,
-        &ast.Idents.get(name + (is_inline ? ".inline" : ".static")), ast.IntTy,
-        ast.getTrivialTypeSourceInfo(ast.IntTy),
-        is_inline ? clang::SC_None : clang::SC_Static);
-    if (is_inline) {
-      var->setInlineSpecified();
-    }
-    var->setInit(call);
-    MultiplexConsumer::HandleTopLevelDecl(clang::DeclGroupRef(var));
-  }
-
   // Clang continues an unnamed namespace where it finds another one. The next
   // file has to start its own.
   static auto CloseUnnamedNamespaces(clang::DeclContext& context) -> void {

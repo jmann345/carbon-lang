@@ -1454,13 +1454,57 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
                                      .update_init_id = vptr_init_id});
 }
 
+// Returns whether `file`, or a file that it imports directly or not, has C++
+// code.
+static auto HasCppCode(const SemIR::File& file) -> bool {
+  llvm::SmallVector<const SemIR::File*> files = {&file};
+  Set<const SemIR::File*> visited;
+  while (!files.empty()) {
+    const auto* next = files.pop_back_val();
+    if (!visited.Insert(next).is_inserted()) {
+      continue;
+    }
+    if (next->cpp_file()) {
+      return true;
+    }
+    for (const auto& import_ir : next->import_irs().values()) {
+      if (import_ir.sem_ir) {
+        files.push_back(import_ir.sem_ir);
+      }
+    }
+  }
+  return false;
+}
+
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
 // this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
 static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     -> SemIR::TypeId {
+  // Each file that refers to the vtable of a specific emits it, and lowers the
+  // virtual functions, which can call C++ functions that only another file has.
+  // The file that names the arguments of the specific imports all that these
+  // functions can call.
+  // TODO: Support such a specific. See `cpp-ast-per-file` in fork/causes.toml.
+  const auto* naming_file = &context.sem_ir();
+  auto can_emit_vtable = [&](SemIR::ClassType class_type) {
+    if (class_type.specific_id.has_value()) {
+      return !HasCppCode(*naming_file);
+    }
+    naming_file =
+        SemIR::GetCanonicalFileAndInstId(
+            &context.sem_ir(),
+            context.classes().Get(class_type.class_id).first_owning_decl_id)
+            .first;
+    return true;
+  };
+
   auto adapted_type_id = SemIR::TypeId::None;
   while (true) {
+    if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+        class_type && !can_emit_vtable(*class_type)) {
+      return SemIR::TypeId::None;
+    }
     auto next_type_id = context.types().GetAdaptedType(type_id);
     if (!next_type_id.has_value()) {
       break;
@@ -1488,6 +1532,9 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
       return SemIR::TypeId::None;
     }
     has_vptr |= class_info.vtable_decl_id.has_value();
+    if (!can_emit_vtable(*class_type)) {
+      return SemIR::TypeId::None;
+    }
     type_id = class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
   }
   return has_vptr ? adapted_type_id : SemIR::TypeId::None;

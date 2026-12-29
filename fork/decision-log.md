@@ -992,17 +992,24 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
+    -   a specific of a generic class, if the file that names its arguments, or
+        a file that it imports, has C++ code
+        (`interop/partial_adapter_over_generic_class_completed`). Each file that
+        refers to the vtable of a specific lowers its functions, which can call
+        C++ functions that only another file has;
     -   a checked generic in which only a specific tells at which class the
         chain ends (`types/partial_completed_in_checked_generic`). That needs a
         store in each specific;
     -   a conversion from an adapter of `partial C` to `C`
         (`types/adapter_of_partial_class_completed`);
     -   a constant, if the class inherits its pointer
-        (`types/constant_object_of_derived_adapter_dispatches`) or if only a
-        specific has the object, as for a call of an `eval fn` with a symbolic
-        argument. With the pointer, a virtual call would get the constant for
-        the object of the base class, which is not a part of the constant for
-        the whole object.
+        (`types/constant_object_of_derived_adapter_dispatches`). With the
+        pointer, a virtual call would get the constant for the object of the
+        base class, which is not a part of the constant for the whole object;
+    -   an object that is a constant only in a specific, as for a call of an
+        `eval fn` with a symbolic argument
+        (`generics/partial_adapter_of_symbolic_constant`). The store is dropped
+        while the constant is symbolic.
 -   Prune when upstream completes such objects: adopt its rule.
 
 ### F-066: An exported override keeps the access of the base signature (2026-12-27)

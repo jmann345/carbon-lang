@@ -137,6 +137,7 @@ programs = [
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
+    "interop/partial_adapter_over_generic_class_completed.carbon",
 ]
 
 [one-cpp-ast]
@@ -403,6 +404,7 @@ programs = [
 programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
+    "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",

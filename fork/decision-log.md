@@ -539,6 +539,15 @@ deliberations are archived in git history at commit `cb7821735`.
 -   As a later overload in C++, a later impl can change what the same code means
     below it: it can be the better match, as in `x + 1.5` with an impl for `i32`
     and then one for `f64`, or make the use ambiguous.
+-   A generic impl loses to a later impl that takes the operand through a C++
+    conversion, because C++ only sees the second. If a Carbon expression above
+    the later impl uses the generic one, that is an error, as for each impl that
+    comes after a use which it matches: the same lookup has another result at
+    the end of the file.
+-   Limit: Carbon's impl lookup keeps a C++ operator that it found. If a
+    constraint `T: Core.AddWith(U)` found one above a later impl that is the
+    better match, Carbon still uses it below, and C++ uses the later one
+    (`interop/cpp_operator_late_impl_after_constraint.carbon`).
 -   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.
 
@@ -1397,3 +1406,27 @@ literals.
     where it can.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.
+
+### F-081: Moving a completed value on assignment (2026-12-29)
+
+-   The [move design](/docs/design/moves.md) gives direct replacement a
+    compiler-provided constraint, `Core.Movable`, on the destination type.
+    It entails destruction. A checked generic must establish the constraint
+    in its definition.
+-   A field needs a complete object's transfer. A base must preserve the
+    enclosing object's dynamic type. A pointer that could designate either
+    needs an operation valid for both.
+-   A Carbon class whose parts can all move cannot opt out yet. This leaves
+    address-sensitive classes such as a mutex without that guarantee.
+-   [Upstream proposal #7640](https://github.com/carbon-language/carbon-lang/pull/7640)
+    would restrict `MaybeUnformed(T)` to `T: UnformedInit`, with separate
+    assignment and destruction rules for possibly unformed objects. The
+    fork still takes `T: Destroy` and lacks those checks. Only a known empty
+    slot gets first initialization. An untagged slot cannot authorize
+    moving a possibly absent object by calling a constructor. Use an
+    explicit active alternative for optional storage.
+-   This is a design decision. The toolchain still has
+    [known assignment failures](/fork/causes.toml), and the constraint is
+    not yet implemented. No syntax for a move expression is added.
+-   Replace this decision when upstream specifies the transfer in default
+    replacement and the requirements on checked definitions.

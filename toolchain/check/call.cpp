@@ -607,10 +607,25 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
 
       // This recurses back into `PerformCall`. However, we never form a thunk
       // to a thunk, so we only recurse once.
-      return PerformThunkCall(context, loc_id, callee_function.function_id,
-                              param_pattern_ids,
-                              context.inst_blocks().Get(converted_args_id),
-                              thunk_ref_id, thunk_info.override_self_type_id);
+      auto result_id = PerformThunkCall(
+          context, loc_id, callee_function.function_id, param_pattern_ids,
+          context.inst_blocks().Get(converted_args_id), thunk_ref_id,
+          thunk_info.override_self_type_id);
+      // A thunk can't convert a value result: the converted object would end
+      // with the call of the thunk. So the caller converts it, and the call has
+      // the type that the interface declares (docs/design/generics/details.md,
+      // "`impl` members vs `interface` members"). A result that can't be
+      // converted was diagnosed where the thunk was built, so it is left as is.
+      if (return_type_id != SemIR::ErrorInst::TypeId &&
+          context.insts().Get(result_id).type_id() != return_type_id &&
+          CallerConvertsThunkValueResult(context, thunk_info)) {
+        auto converted_id =
+            TryConvertToValueOfType(context, loc_id, result_id, return_type_id);
+        if (converted_id != SemIR::ErrorInst::InstId) {
+          result_id = converted_id;
+        }
+      }
+      return result_id;
     }
 
     case SemIR::Function::SpecialFunctionKind::HasCppThunk: {

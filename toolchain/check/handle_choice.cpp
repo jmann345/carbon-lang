@@ -2,7 +2,6 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <algorithm>
 #include <array>
 
 #include "common/map.h"
@@ -506,15 +505,11 @@ static auto BuildAlternativeConstructor(
       //    requires defined filler, since the update step only partially
       //    overwrites the copied region (lower/constant.cpp,
       //    `EmitAsConstant(UninitializedValue)`).
-      // 2. Update: the parameters are stored raw into the payload tuple. The
-      //    choice payload rule guarantees every admissible specific's element
-      //    types are trivially copyable (enforced per specific at
-      //    monomorphization, `EvalConstantInst` for `CustomLayoutType`), so a
-      //    byte copy of each parameter IS the copy: a store of its value
-      //    representation for a scalar, or, for a choice without payloads,
-      //    whose value representation is a pointer and whose initializer is in
-      //    place, a copy of the bytes it points to
-      //    (`FunctionContext::InitializeStorage` copies a value parameter into
+      // 2. Update: the parameters are stored raw into the payload tuple.
+      //    ValidateChoicePayloads checks the substituted element types.
+      //    A scalar stores its value representation. A choice without
+      //    payloads has a pointer value representation and initializes in
+      //    place (`FunctionContext::InitializeStorage` copies its bytes into
       //    in-place storage).
       //
       // The steps are sequenced by the `UpdateInit` built below — the
@@ -695,11 +690,6 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
   // (docs/design/unions.md, "Relationship to choice types").
   llvm::SmallVector<ChoiceAlternativeFunctionInfo> function_alternatives;
   llvm::SmallVector<SemIR::StructTypeField> payload_fields;
-  auto payload_size = SemIR::ObjectSize::Zero();
-  auto payload_align = SemIR::ObjectSize::Bytes(1);
-  // Whether any payload tuple type is symbolic, making the region's layout
-  // dependent on the choice's generic arguments.
-  bool payload_is_symbolic = false;
   for (auto [i, deferred_binding] :
        llvm::enumerate(context.choice_deferred_bindings())) {
     if (is_duplicate_alternative[i]) {
@@ -767,10 +757,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         break;
       }
       if (context.types().GetConstantId(param_type_id).is_symbolic()) {
-        // A symbolic payload type in a generic choice: the layout and the
-        // choice payload rule are resolved per specific at
-        // monomorphization (`EvalConstantInst` for `CustomLayoutType`,
-        // eval_inst.cpp).
+        // ValidateChoicePayloads checks the concrete specific.
         info.param_type_ids.push_back(param_type_id);
         continue;
       }
@@ -814,20 +801,6 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       payload_fields.push_back({.name_id = name_component.name_id,
                                 .type_inst_id = context.types().GetTypeInstId(
                                     info.payload_tuple_type_id)});
-      if (context.types()
-              .GetConstantId(info.payload_tuple_type_id)
-              .is_symbolic()) {
-        // A symbolic payload tuple completes with a dependent (no-value)
-        // layout; the fold below would read zeros. The whole region's layout
-        // is dependent instead (see the sentinel emission below).
-        payload_is_symbolic = true;
-      } else {
-        auto layout = context.types()
-                          .GetCompleteTypeInfo(info.payload_tuple_type_id)
-                          .object_layout;
-        payload_size = std::max(payload_size, layout.size);
-        payload_align = std::max(payload_align, layout.alignment);
-      }
     }
     function_alternatives.push_back(std::move(info));
   }
@@ -843,32 +816,14 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
     // tuple at offset zero, sized/aligned by the max-of-fields rule.
     // Payload-free choices don't get here, keeping their representation
     // bit-identical to before.
-    llvm::SmallVector<SemIR::ObjectSize> layout;
-    if (payload_is_symbolic) {
-      // The sizes are unknowable at the definition: emit the dependent-layout
-      // sentinel — a zero alignment word, the `ObjectLayout::has_value()`
-      // encoding — bypassing the `AlignedTo` fold, which requires a power-of-2
-      // alignment. Monomorphization rebuilds the block from the substituted
-      // field types (`EvalConstantInst` for `CustomLayoutType`, eval_inst.cpp).
-      layout.append(
-          SemIR::CustomLayoutId::FirstFieldIndex + payload_fields.size(),
-          SemIR::ObjectSize::Zero());
-    } else {
-      static_assert(SemIR::CustomLayoutId::SizeIndex == 0);
-      layout.push_back(payload_size.AlignedTo(payload_align));
-      static_assert(SemIR::CustomLayoutId::AlignIndex == 1);
-      layout.push_back(payload_align);
-      static_assert(SemIR::CustomLayoutId::FirstFieldIndex == 2);
-      layout.append(payload_fields.size(), SemIR::ObjectSize::Zero());
-    }
-
+    auto payload_fields_id =
+        context.struct_type_fields().AddCanonical(payload_fields);
     auto payload_type_inst_id = AddTypeInst(
         context, node_id,
         SemIR::CustomLayoutType{
             .type_id = SemIR::TypeType::TypeId,
-            .fields_id =
-                context.struct_type_fields().AddCanonical(payload_fields),
-            .layout_id = context.custom_layouts().AddCanonical(layout)});
+            .fields_id = payload_fields_id,
+            .layout_id = GetChoicePayloadLayout(context, payload_fields_id)});
     payload_type_id =
         context.types().GetTypeIdForTypeInstId(payload_type_inst_id);
     struct_type_fields.push_back({

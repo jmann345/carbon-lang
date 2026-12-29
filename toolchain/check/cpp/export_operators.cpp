@@ -384,9 +384,14 @@ class OperatorFinder {
   auto FindNonMembers(clang::NamespaceDecl* namespace_decl)
       -> llvm::SmallVector<Candidate>;
 
-  // Whether the answers can only change with a new impl, or with a new class
-  // for operators that are no members.
-  auto is_final() const -> bool { return is_final_; }
+  // Returns whether C++ can see one of these impls now.
+  auto CanSeeAny(llvm::ArrayRef<ExportedOperators::UnseenImpl> impls,
+                 clang::DeclContext* decl_context) -> bool;
+
+  // Returns the impls that can change the answers without a new impl.
+  auto unseen() && -> llvm::SmallVector<ExportedOperators::UnseenImpl> {
+    return std::move(unseen_);
+  }
 
  private:
   struct FoundImpl {
@@ -426,7 +431,7 @@ class OperatorFinder {
 
   Context* context_;
   clang::OverloadedOperatorKind op_kind_;
-  bool is_final_ = true;
+  llvm::SmallVector<ExportedOperators::UnseenImpl> unseen_;
 };
 }  // namespace
 
@@ -475,7 +480,7 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id, OperatorScope scope)
     }
     if (MissingCppTypeFinder(*context_, file).IsNeededForOperator(impl)) {
       // The C++ code of this file can still declare it.
-      is_final_ = false;
+      unseen_.push_back(key);
       continue;
     }
     ImportId(*context_, ir_id, impl_id);
@@ -501,7 +506,7 @@ auto OperatorFinder::FindImpls() -> llvm::SmallVector<FoundImpl> {
       continue;
     }
     if (!impl.is_complete()) {
-      is_final_ = false;
+      unseen_.push_back({SemIR::ImportIRId::Local, impl_id});
       continue;
     }
     // The file that has the impl decides about its scope.
@@ -561,7 +566,7 @@ auto OperatorFinder::MakeCandidate(const FoundImpl& found,
   // C++ does not see an impl whose operand or result type has no C++ type.
   auto operands = MapOperatorOperandsToCpp(*context_, loc_id, op);
   if (!operands) {
-    is_final_ = false;
+    unseen_.push_back({SemIR::ImportIRId::Local, found.impl_id});
     return std::nullopt;
   }
   return Candidate{.impl_id = found.impl_id,
@@ -644,6 +649,25 @@ auto OperatorFinder::FindNonMembers(clang::NamespaceDecl* namespace_decl)
   return candidates;
 }
 
+auto OperatorFinder::CanSeeAny(
+    llvm::ArrayRef<ExportedOperators::UnseenImpl> impls,
+    clang::DeclContext* decl_context) -> bool {
+  return llvm::any_of(impls, [&](ExportedOperators::UnseenImpl unseen) {
+    auto [ir_id, impl_id] = unseen;
+    if (ir_id != SemIR::ImportIRId::Local) {
+      const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
+      return !MissingCppTypeFinder(*context_, file)
+                  .IsNeededForOperator(file.impls().Get(impl_id));
+    }
+    const auto& impl = context_->impls().Get(impl_id);
+    return impl.is_complete() && MakeCandidate({.impl_id = impl_id,
+                                                .self_class_id = GetSelfClassId(
+                                                    context_->sem_ir(), impl)},
+                                               decl_context)
+                                     .has_value();
+  });
+}
+
 // C++ can't have two operators with the same signature. Returns the one of
 // these that it has: the one with no `const` operand. If there is not exactly
 // one, C++ keeps what it has, which can be none.
@@ -675,15 +699,18 @@ auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
   auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
   std::pair<const clang::DeclContext*, clang::OverloadedOperatorKind> question(
       decl_context, op_kind);
-  // The import of an impl can add others, so count them before. The classes
-  // only count where the friends of a class can be.
-  std::pair<int, int> num_known(context.impls().size(), 0);
-  if (!record_decl) {
-    num_known.second = GetClassesInCpp(context).size();
-  }
-  if (auto last = state.num_known.Lookup(question);
-      last && last.value() == num_known) {
-    return result;
+  // The import of an impl can add others, so count them before.
+  auto num_impls = static_cast<int>(context.impls().size());
+  // The friends in a namespace also depend on the classes.
+  auto num_classes =
+      record_decl ? 0 : static_cast<int>(GetClassesInCpp(context).size());
+  if (auto last = state.answers.Lookup(question);
+      last && last.value().num_impls == num_impls &&
+      last.value().num_classes == num_classes) {
+    auto unseen = last.value().unseen;
+    if (!OperatorFinder(context, op_kind).CanSeeAny(unseen, decl_context)) {
+      return result;
+    }
   }
 
   OperatorFinder finder(context, op_kind);
@@ -733,9 +760,9 @@ auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
       (is_visible ? result.visible : result.hidden).push_back(lookup.value());
     }
   }
-  if (finder.is_final()) {
-    state.num_known.Update(question, num_known);
-  }
+  state.answers.Update(question, {.num_impls = num_impls,
+                                  .num_classes = num_classes,
+                                  .unseen = std::move(finder).unseen()});
   return result;
 }
 

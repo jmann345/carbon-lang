@@ -1524,14 +1524,29 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
   auto* vtable_const_int =
       llvm::ConstantExpr::getPtrToInt(llvm_vtable, i64_type);
 
+  // An imported vtable only has references to its functions. Read them in the
+  // file that defines the class.
+  auto [class_ir, class_decl_id] = SemIR::GetCanonicalFileAndInstId(
+      &sem_ir(), sem_ir().classes().Get(vtable.class_id).definition_id);
+  const auto& class_info = class_ir->classes().Get(
+      class_ir->insts().GetAs<SemIR::ClassDecl>(class_decl_id).class_id);
+  const auto& class_vtable = class_ir->vtables().Get(
+      class_ir->insts()
+          .GetAs<SemIR::VtableDecl>(class_info.vtable_decl_id)
+          .vtable_id);
   auto vtable_inst_block =
-      sem_ir().inst_blocks().Get(vtable.virtual_functions_id);
+      class_ir->inst_blocks().Get(class_vtable.virtual_functions_id);
   llvm::SmallVector<llvm::Constant*> vfuncs;
   vfuncs.reserve(vtable_inst_block.size());
 
-  for (auto fn_decl_id : vtable_inst_block) {
-    auto [_1, _2, fn_id, fn_specific_id] =
-        DecomposeVirtualFunction(sem_ir(), fn_decl_id, specific_id);
+  for (auto entry_id : vtable_inst_block) {
+    // A function that depends on a parameter of the class is in this file, as
+    // the specific is. Any other is in the file that defines the class.
+    auto [fn_ir, fn_const_id] = SemIR::GetConstantValueInSpecific(
+        sem_ir(), specific_id, *class_ir, entry_id);
+    auto [_1, _2, fn_id, fn_specific_id] = DecomposeVirtualFunction(
+        *fn_ir, fn_ir->constant_values().GetInstId(fn_const_id),
+        SemIR::SpecificId::None);
 
     // The definition of a specific function is lowered here too, but types in
     // its signature might only be complete in the file that defines the generic
@@ -1540,19 +1555,21 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
     auto definition_fn_id = SemIR::FunctionId::None;
     if (fn_specific_id.has_value()) {
       auto [definition_ir, definition_ir_fn_id] =
-          GetFunctionDefinition(&sem_ir(), fn_id);
-      if (definition_ir && definition_ir != &sem_ir()) {
+          GetFunctionDefinition(fn_ir, fn_id);
+      if (definition_ir && definition_ir != fn_ir) {
         definition_context = &context().GetFileContext(definition_ir);
         definition_fn_id = definition_ir_fn_id;
       }
     }
     // An abstract function has no definition to point to.
     llvm::GlobalValue* llvm_function =
-        sem_ir().functions().Get(fn_id).virtual_modifier ==
+        fn_ir->functions().Get(fn_id).virtual_modifier ==
                 SemIR::Function::VirtualModifier::Abstract
             ? GetAbstractFunctionStub()
-            : GetOrCreateFunctionInfo(fn_id, fn_specific_id, definition_context,
-                                      definition_fn_id)
+            : context()
+                  .GetFileContext(fn_ir)
+                  .GetOrCreateFunctionInfo(fn_id, fn_specific_id,
+                                           definition_context, definition_fn_id)
                   ->llvm_function;
 
     vfuncs.push_back(llvm::ConstantExpr::getTrunc(

@@ -570,13 +570,17 @@ auto InstNamer::NoteBranchesAfterBranchIf(llvm::ArrayRef<InstId> inst_ids)
         !sem_ir_->insts().Is<BranchIf>(prev_id)) {
       continue;
     }
-    auto node_id = sem_ir_->insts().GetCanonicalLocId(inst_id).node_id();
-    if (!node_id.has_value() ||
-        sem_ir_->insts().GetCanonicalLocId(prev_id).node_id() != node_id) {
+    // Synthesized branches can have an imported location with no local node.
+    auto loc_id = sem_ir_->insts().GetCanonicalLocId(inst_id);
+    auto prev_loc_id = sem_ir_->insts().GetCanonicalLocId(prev_id);
+    if (loc_id.kind() != LocId::Kind::NodeId ||
+        prev_loc_id.kind() != LocId::Kind::NodeId ||
+        prev_loc_id.node_id() != loc_id.node_id()) {
       continue;
     }
     // Only a node with a label for a lone branch reads the set.
-    auto names = BranchNames::For(sem_ir_->parse_tree().node_kind(node_id));
+    auto names =
+        BranchNames::For(sem_ir_->parse_tree().node_kind(loc_id.node_id()));
     if (names && !names->lone_branch.empty()) {
       branches_after_branch_if_.Insert(inst_id);
     }
@@ -590,7 +594,7 @@ auto InstNamer::AddBlockLabel(ScopeId scope_id, InstId branch_inst_id,
   std::string label;
   auto loc_id = sem_ir_->insts().GetCanonicalLocId(branch_inst_id);
 
-  if (loc_id.node_id().has_value()) {
+  if (loc_id.kind() == LocId::Kind::NodeId) {
     if (auto names = BranchNames::For(
             sem_ir_->parse_tree().node_kind(loc_id.node_id()))) {
       auto suffix = names->GetSuffix(branch.kind);

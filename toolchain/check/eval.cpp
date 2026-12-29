@@ -4162,7 +4162,8 @@ static auto GetChoiceWitnessIndex(Context& context, SemIR::GenericId generic_id)
   if (!choice.is_choice || !choice.is_complete()) {
     return SemIR::GenericInstIndex::None;
   }
-  auto id = context.constant_values().GetAttached(choice.complete_type_witness_id);
+  auto id =
+      context.constant_values().GetAttached(choice.complete_type_witness_id);
   if (!id.is_symbolic()) {
     return SemIR::GenericInstIndex::None;
   }

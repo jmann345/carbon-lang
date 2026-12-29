@@ -518,7 +518,8 @@ auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool {
   return repr && context.struct_type_fields().Get(repr->fields_id).size() == 1;
 }
 
-auto GetChoicePayloadLayout(Context& context, SemIR::StructTypeFieldsId fields_id)
+auto GetChoicePayloadLayout(Context& context,
+                            SemIR::StructTypeFieldsId fields_id)
     -> SemIR::CustomLayoutId {
   auto fields = context.struct_type_fields().Get(fields_id);
   // The tuples overlap at offset zero. A dependent region also has a
@@ -549,10 +550,11 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
   auto class_id = context.insts().GetAs<SemIR::ClassDecl>(decl_id).class_id;
   const auto& choice = context.classes().Get(class_id);
   auto loc_id = SemIR::LocId(choice.complete_type_witness_id);
-  auto witness = context.constant_values().GetInstAs<
-      SemIR::CompleteTypeWitness>(witness_id);
-  auto repr_id = context.types().GetTypeIdForTypeInstId(
-      witness.object_repr_type_inst_id);
+  auto witness =
+      context.constant_values().GetInstAs<SemIR::CompleteTypeWitness>(
+          witness_id);
+  auto repr_id =
+      context.types().GetTypeIdForTypeInstId(witness.object_repr_type_inst_id);
   for (const auto& alt : choice.choice_alternatives) {
     if (alt.payload_field_index < 0) {
       continue;
@@ -560,15 +562,16 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
     auto payload =
         GetChoicePayloadInfoForRepr(context, repr_id, alt.payload_field_index);
     CARBON_CHECK(payload, "Missing field in a concrete choice representation");
-    auto tuple = context.types().GetAs<SemIR::TupleType>(
-        payload->payload_tuple_type_id);
+    auto tuple =
+        context.types().GetAs<SemIR::TupleType>(payload->payload_tuple_type_id);
     for (auto type_id : context.types().GetBlockAsTypeIds(
              context.inst_blocks().Get(tuple.type_elements_id))) {
       if (!IsInSliceChoicePayloadType(context, type_id)) {
-        CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
-                          "choice alternative payload type {0} is not "
-                          "trivially copyable and destructible in this specific",
-                          InstIdAsType);
+        CARBON_DIAGNOSTIC(
+            ChoicePayloadNotTrivialInSpecific, Error,
+            "choice alternative payload type {0} is not "
+            "trivially copyable and destructible in this specific",
+            InstIdAsType);
         context.emitter().Emit(loc_id, ChoicePayloadNotTrivialInSpecific,
                                context.types().GetTypeInstId(type_id));
         return false;

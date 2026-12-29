@@ -241,7 +241,8 @@ auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool;
 
 // Returns the canonical overlapping layout of a choice's completed payload
 // tuples. It stays dependent while any of their types are symbolic.
-auto GetChoicePayloadLayout(Context& context, SemIR::StructTypeFieldsId fields_id)
+auto GetChoicePayloadLayout(Context& context,
+                            SemIR::StructTypeFieldsId fields_id)
     -> SemIR::CustomLayoutId;
 
 // Checks the concrete payloads of the generic choice declared by `decl_id`.

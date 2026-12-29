@@ -4,7 +4,6 @@
 
 // CONFORMANCE-BULLET: Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions)
 // COMPILE-ARGS: --cpp-exceptions=catch
-// KNOWN-FAIL: OUTPUT-MISMATCH when a companion constructor throws neither prepared parameter is destroyed
 // EXPECT-EXIT: 7
 // EXPECT-STDOUT:
 //   2 1 0 2 2

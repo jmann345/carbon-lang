@@ -2613,8 +2613,12 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
 
     // If the function is trivial, mark it as being a builtin if possible.
     if (clang_decl->isTrivial()) {
-      // Trivial destructors map to a "no_op" builtin.
       if (isa<clang::CXXDestructorDecl>(clang_decl)) {
+        // The builtin already supports constant evaluation. Keeping the
+        // C++20 constexpr destructor's `eval` mode would wrap it in a thunk
+        // for SubobjectDestroy.Op, hiding the no-op from TrivialDestroy.
+        imported_function.evaluation_mode =
+            SemIR::Function::EvaluationMode::None;
         imported_function.SetBuiltinFunction(SemIR::BuiltinFunctionKind::NoOp);
       }
       // TODO: Should we model a trivial default constructor as performing

@@ -3336,21 +3336,22 @@ static auto GetOrExportOperator(Context& context,
   return function_decl;
 }
 
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
-                          clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*> {
-  llvm::SmallVector<clang::NamedDecl*> exported;
-  auto members = GetOperatorMembers(context, op_kind);
+// Returns the operators that are members of an exported class: the impls in the
+// file of the class.
+static auto FindMemberOperators(Context& context,
+                                clang::CXXRecordDecl* record_decl,
+                                SemIR::ClassType class_type,
+                                clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<OperatorCandidate> {
+  llvm::SmallVector<OperatorCandidate> candidates;
   const auto& class_info = context.classes().Get(class_type.class_id);
   if (class_info.generic_id.has_value() || class_type.specific_id.has_value()) {
     // Only concrete non-generic classes are supported here.
-    return exported;
+    return candidates;
   }
+  auto members = GetOperatorMembers(context, op_kind);
   ImportOperatorImpls(context, GetClassDefiningIR(context, class_info),
                       members);
-
-  llvm::SmallVector<OperatorCandidate> candidates;
   for (auto impl_id : FindOperatorImpls(context, members)) {
     const auto& impl = context.impls().Get(impl_id);
     auto self_class = GetOperatorSelfClass(context, impl);
@@ -3365,6 +3366,16 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       candidates.push_back(std::move(*candidate));
     }
   }
+  return candidates;
+}
+
+auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+                          SemIR::ClassType class_type,
+                          clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<clang::NamedDecl*> {
+  llvm::SmallVector<clang::NamedDecl*> exported;
+  auto candidates =
+      FindMemberOperators(context, record_decl, class_type, op_kind);
   for (const auto& candidate : candidates) {
     if (IsHiddenByOtherOperator(candidate, candidates)) {
       continue;
@@ -3447,6 +3458,25 @@ auto ExportNonMemberOperatorsToCpp(Context& context,
                       candidate.target.decl_context->getPrimaryContext() !=
                           decl_context->getPrimaryContext()))) {
       continue;
+    }
+    // A member hides the same operator with a `const` operand here too.
+    if (candidate.has_const_operand) {
+      auto self_type_id = context.types().GetTypeIdForTypeConstantId(
+          GetCanonicalFacet(context.sem_ir(),
+                            context.constant_values().Get(
+                                context.impls().Get(candidate.impl_id).self_id)));
+      auto* self_decl =
+          MapToCppType(context, self_type_id)->getAsCXXRecordDecl();
+      if (llvm::any_of(
+              FindMemberOperators(
+                  context, self_decl,
+                  context.types().GetAs<SemIR::ClassType>(self_type_id),
+                  op_kind),
+              [&](const OperatorCandidate& member) {
+                return member.cpp_param_types == candidate.cpp_param_types;
+              })) {
+        continue;
+      }
     }
     auto* decl = GetOrExportOperator(context, candidate, friend_class);
     if (!decl) {

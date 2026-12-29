@@ -193,10 +193,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                           clang::DeclarationName decl_name,
                           LookupResult& result) -> bool;
 
-  // Exports the operators `decl_name` that the impls in Carbon have by now in
-  // an exported class or in the namespace of one. Returns false if there are
-  // none.
-  auto ExportOperatorsForName(clang::DeclContext* decl_context,
+  // Exports the operators `decl_name` that the impls in Carbon have by now for
+  // an exported class. Returns false if there are none.
+  auto ExportOperatorsForName(clang::CXXRecordDecl* record_decl,
                               clang::DeclarationName decl_name) -> bool;
 
   // Returns the declarations of a name that `decl_context` has in Carbon for
@@ -624,12 +623,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 }
 
 auto CarbonExternalASTSource::ExportOperatorsForName(
-    clang::DeclContext* decl_context, clang::DeclarationName decl_name)
+    clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
     -> bool {
-  auto* primary_context = decl_context->getPrimaryContext();
+  auto* primary_context = record_decl->getPrimaryContext();
   // An export can look for the same operator, and finds what there is so far.
   SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-  auto op_decls = ExportOperatorsToCpp(*context_, decl_context,
+  auto op_decls = ExportOperatorsToCpp(*context_, record_decl,
                                        decl_name.getCXXOverloadedOperator());
 
   // Only change what is different. Clang can be in the middle of a list that an
@@ -641,8 +640,7 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
       for (auto* decl : llvm::to_vector(decl_list.getLookupResult())) {
         if (llvm::is_contained(*op_decls, decl)) {
           llvm::erase(*op_decls, decl);
-        } else if (!isa<clang::FunctionTemplateDecl>(decl)) {
-          // A template is a deleted operator in a namespace, which stays.
+        } else {
           decl_list.remove(decl);
         }
       }
@@ -667,25 +665,15 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
 auto CarbonExternalASTSource::ExportDeclsForName(
     clang::DeclContext* decl_context, clang::DeclarationName decl_name,
     LookupResult& result) -> bool {
-  bool is_operator =
-      !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty();
-  if (IsSemanticNamespace(decl_context)) {
-    // C++ finds nothing else in this namespace, not even by argument-dependent
-    // lookup.
-    if (is_operator) {
-      return ExportOperatorsForName(decl_context, decl_name);
-    }
-    SetNoExternalVisibleDeclsForName(decl_context->getPrimaryContext(),
-                                     decl_name);
-    return false;
-  }
-
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
   }
-  if (is_operator && isa<clang::CXXRecordDecl>(decl_context)) {
-    return ExportOperatorsForName(decl_context, decl_name);
+
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl &&
+      !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    return ExportOperatorsForName(record_decl, decl_name);
   }
 
   auto* primary_context = decl_context->getPrimaryContext();

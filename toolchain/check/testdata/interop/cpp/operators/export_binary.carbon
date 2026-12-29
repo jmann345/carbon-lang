@@ -262,7 +262,8 @@ import library "meters";
 import library "feet";
 import Cpp;
 
-// The impl in the `Feet` library is a friend of `Feet`.
+// The impl is in the `Feet` library, so C++ has it here only for operands of
+// exactly these types.
 inline Cpp '''
 inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);

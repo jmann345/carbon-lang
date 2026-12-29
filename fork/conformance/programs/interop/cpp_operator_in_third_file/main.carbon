@@ -7,10 +7,12 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   111
-//   122
+//   211
 //   12
 //   1001
-//   10
+//   1011
+//   42
+//   4
 //
 // This is neither the file of X nor that of Own, whose file has the operators.
 
@@ -20,40 +22,49 @@ import Core library "io";
 import Cpp;
 
 inline Cpp '''c++
-struct Derived : Carbon::Own {};
-struct ToOwn {
-  operator Carbon::Own() const;
-};
+using Carbon::Own;
+using Carbon::X;
 
-template <class T, class U>
-concept CanAdd = requires(const T& t, const U& u) { t + u; };
+inline int Add(const X& x, const Own& own) { return x + own; }
 
-inline int Add(const Carbon::X& x, const Carbon::Own& own) { return x + own; }
+inline int AddPointer(X x, Own own) { return (x + &own).n; }
 
-inline int AddDerived(const Carbon::X& x, int n) {
-  Derived derived;
-  derived.n = n;
-  return x + derived;
-}
-
-inline int AddAssign(Carbon::X x, const Carbon::Own& own) {
+inline int AddAssign(X x, const Own& own) {
   x += own;
   x += own;
   return x.v;
 }
 
-inline int Compare(const Carbon::X& x) {
-  Carbon::Own same;
+inline int Compare(const X& x) {
+  Own same;
   same.n = x.v;
-  Carbon::Own other;
+  Own other;
   other.n = x.v + 1;
-  return 1000 * (x == same) + 100 * (x == other) + 10 * (same != x) +
+  return 1000 * (x == same) + 100 * (x == other) + 10 * (x != same) +
          (x != other);
 }
 
-// No operand is an Own here, so there is no operator to find.
+// The operand is no Own, so this uses the operator of X itself.
+struct Both {
+  operator Own() const;
+  operator int() const { return 1; }
+};
+inline int AddConverted(const X& x) { return x + Both(); }
+
+// C++ prefers its own operators.
+inline int operator-(const X&, const Own&) { return 42; }
+inline int Subtract(const X& x, const Own& own) { return x - own; }
+
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+template <class T, class U>
+concept CanAddAssign = requires(T& t, const U& u) { t += u; };
+template <class T, class U>
+concept CanCompare = requires(const T& t, const U& u) { t == u; };
+
 inline int Concepts() {
-  return 10 * CanAdd<Carbon::X, Derived> + CanAdd<Carbon::X, ToOwn>;
+  return 4 * (CanAdd<X, Own> && CanAdd<X, Own*> && CanAddAssign<X, Own>) +
+         2 * CanAddAssign<const X, Own> + CanCompare<Own, X>;
 }
 ''';
 
@@ -61,9 +72,11 @@ fn Run() -> i32 {
   let x: X = {.v = 10};
   let own: Own = {.n = 1};
   Core.Print(Cpp.Add(x, own));
-  Core.Print(Cpp.AddDerived(x, 12));
+  Core.Print(Cpp.AddPointer(x, own));
   Core.Print(Cpp.AddAssign(x, own));
   Core.Print(Cpp.Compare(x));
+  Core.Print(Cpp.AddConverted(x));
+  Core.Print(Cpp.Subtract(x, own));
   Core.Print(Cpp.Concepts());
   return 0;
 }

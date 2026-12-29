@@ -16,7 +16,6 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
-#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/export_operators.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
@@ -821,14 +820,10 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                            arg_type_ids);
 }
 
-// Returns whether `function` is an operator that a Carbon impl exported to C++:
-// a member of a Carbon class, or a function in a namespace that C++ code can't
-// name.
+// Returns whether `function` is a member of a Carbon class, which here is a
+// Carbon impl's operator member exported to C++.
 static auto IsCarbonExport(Context& context,
                            const clang::FunctionDecl* function) -> bool {
-  if (function && IsSemanticNamespace(function->getDeclContext())) {
-    return true;
-  }
   const auto* record_decl =
       function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())
                : nullptr;
@@ -882,12 +877,16 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   clang::OverloadCandidateSet::iterator best_viable_fn;
   auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
   if (result == clang::OverloadingResult::OR_Deleted ||
-      result == clang::OverloadingResult::OR_Ambiguous) {
-    // Only C++ can't call the operator of a Carbon impl. If the impl is for
-    // these operands, Carbon finds it itself. Otherwise, ignore the function.
-    bool has_uncallable = false;
+      result == clang::OverloadingResult::OR_Ambiguous ||
+      (result == clang::OverloadingResult::OR_Success &&
+       GetImplOfOperatorTemplate(context, best_viable_fn->Function)
+           .has_value())) {
+    // This can be the operator of a Carbon impl for exactly these C++ types. If
+    // it is also for these Carbon types, Carbon finds it itself. Otherwise,
+    // ignore the function.
+    bool has_template = false;
     for (auto& candidate : candidate_set) {
-      auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
+      auto impl_id = GetImplOfOperatorTemplate(context, candidate.Function);
       if (candidate.Viable && impl_id.has_value()) {
         if (IsImplForOperands(context, impl_id, arg_type_ids)) {
           return SemIR::InstId::None;
@@ -895,10 +894,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
         candidate.Viable = false;
         // Any reason that has no message of its own will do.
         candidate.FailureKind = clang::ovl_non_default_multiversion_function;
-        has_uncallable = true;
+        has_template = true;
       }
     }
-    if (has_uncallable) {
+    if (has_template) {
       result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
     }
   }
@@ -912,9 +911,9 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
         return TryBuildBuiltinOperator(context, loc_id, op_kind,
                                        best_viable_fn);
       }
-      // When C++ would call the exported operator of a Carbon impl with every
-      // argument as is, Carbon drops it and uses its own impl lookup on the
-      // operand types. That
+      // A Carbon class's member here is a Carbon impl's operator member
+      // exported to C++. When C++ would call it with every argument as is,
+      // Carbon drops it and uses its own impl lookup on the operand types. That
       // is coarser than reaching this export's impl: a `const` difference, or a
       // `First` step that `isIdentityConversion` ignores (lvalue-to-rvalue, or
       // array- or function-to-pointer for a pointer operand), still counts as

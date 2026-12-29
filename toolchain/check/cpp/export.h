@@ -32,10 +32,6 @@ auto CreateSemanticNamespace(Context& context,
                              clang::IdentifierInfo* identifier)
     -> clang::NamespaceDecl*;
 
-// Returns whether `decl_context` is such a namespace. C++ code can't name it or
-// declare anything in it.
-auto IsSemanticNamespace(const clang::DeclContext* decl_context) -> bool;
-
 // Exports a Carbon namespace into C++ as a semantic sub-namespace of
 // `parent_context` (used as the parent `DeclContext` of exported Carbon
 // entities), or returns the existing namespace if already exported in this C++
@@ -242,15 +238,10 @@ struct ExportedOperator {
   SemIR::NameId member_name_id = SemIR::NameId::None;
   SemIR::NameScopeId impl_scope_id = SemIR::NameScopeId::None;
 
-  // The C++ class that has the operator as a member, or a namespace. A function
-  // in a namespace has `self` as its first parameter.
-  clang::DeclContext* decl_context;
+  // The C++ class that has the operator as a member.
+  clang::CXXRecordDecl* record_decl;
 
-  // For a function in a namespace, the class that it is a friend of, if any.
-  // C++ finds a friend by argument-dependent lookup only.
-  clang::CXXRecordDecl* friend_class = nullptr;
-
-  // Whether this replaces another function that has the same C++ signature.
+  // Whether this replaces another member that has the same C++ signature.
   bool is_replacement = false;
 };
 

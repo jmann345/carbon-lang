@@ -11,7 +11,6 @@
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
-#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -20,7 +19,6 @@
 
 namespace clang {
 class CXXRecordDecl;
-class DeclContext;
 class EnumDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
@@ -46,10 +44,18 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The operators that C++ can't call, and have a deleted function.
-  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
-      deleted_functions;
-  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+  // The templates for operands of exactly the types of an impl, and their
+  // impls.
+  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
+      clang::FunctionTemplateDecl*>
+      templates;
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_templates;
+  // The same for the impls in other files that have a type which this file's
+  // C++ code doesn't declare.
+  Map<std::tuple<SemIR::ImportIRId, SemIR::ImplId,
+                 clang::OverloadedOperatorKind>,
+      clang::FunctionTemplateDecl*>
+      templates_for_missing_types;
 
   // The deleted members for the impls in the files of their classes that have a
   // type which this file's C++ code doesn't declare, by the type of the
@@ -62,43 +68,42 @@ struct ExportedOperators {
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;
 
-  // What the last answer depends on, when C++ asked for an operator in a
-  // context.
+  // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {
     // How many impls the file knew.
     int num_impls = -1;
-    // How many exported classes it knew, if the answer depends on them.
-    int num_classes = 0;
     // The impls that C++ didn't see, but can see without a new impl: they were
     // not complete, or an operand or the result had no C++ type.
     llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
+    // How many classes of Carbon C++ knew.
+    int num_classes = 0;
   };
-  Map<std::pair<const clang::DeclContext*, clang::OverloadedOperatorKind>,
+  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>
       answers;
 };
 
-// Exports the operators `op_kind` of Carbon `impl`s that C++ finds in
-// `decl_context`. For an exported Carbon class, these are its members: the
-// operators of the `impl`s for this class that are in the file of the class or
-// in this file. For the namespace of an exported class, they are the friends of
-// the classes in it: the operators of the `impl`s in the file of such a class
-// that are for another class. Returns those of all `impl`s that are complete by
-// now, so this has to be asked again after others follow. Returns `nullopt` if
-// nothing can have changed since the last time.
+// Exports Carbon operator `impl`s corresponding to `op_kind` for the class of
+// `record_decl` as its C++ member operators. Returns those of all `impl`s
+// that are complete by now, so this has to be asked again after others follow.
+// Returns `nullopt` if nothing can have changed since the last time.
 //
 // If C++ can't call an operator, but has the types of the operands, it gets a
 // deleted function that is only for operands of exactly these types. So it is
 // an error to use this operator, and C++ doesn't convert an operand for another
 // one.
-auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
+//
+// An operator of an `impl` in the file of another operand's class is a function
+// for exactly these types, too.
+auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
-// Returns the `impl` whose operator C++ can't call if `function_decl` is the
-// deleted function for it. Otherwise, or if it is null, returns `None`.
-auto GetImplOfDeletedOperator(Context& context,
-                              const clang::FunctionDecl* function_decl)
+// Returns the `impl` whose operator is `function_decl` if this is a function
+// for operands of exactly its types. Otherwise, or if it is null, returns
+// `None`.
+auto GetImplOfOperatorTemplate(Context& context,
+                               const clang::FunctionDecl* function_decl)
     -> SemIR::ImplId;
 
 // Defines the exported operators that are used by now, and returns whether

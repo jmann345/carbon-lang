@@ -15,21 +15,19 @@
 
 struct Num { int n; };
 inline Num MakeNum() { return {1}; }
-struct ToNum { operator Num() const; };
-template <class T> struct Vec { T element; };
 
 template <class T, class U>
-concept CanAdd = requires(const T& t, const U& u) { t + u; };
+concept CanAdd = requires(T& t, U& u) { t + u; };
 template <class T, class U>
-concept CanAddAssign = requires(T& t, const U& u) { t += u; };
-template <class T>
-concept CanAddAssignBraces = requires(T& t) { t += {1}; };
+concept CanAddAssign = requires(T& t, U& u) { t += u; };
+template <class T, class U>
+concept CanCompare = requires(T& t, U& u) { t == u; };
 
 // --- x.carbon
 library "[[@TEST_NAME]]";
 
 base class X { var v: i32; }
-base class Box(T: type) { var element: T; }
+class Box(T: type) { var element: T; }
 
 // --- own.carbon
 library "[[@TEST_NAME]]";
@@ -46,24 +44,24 @@ impl X as Core.AddWith(Own) where .Result = i32 {
 impl X as Core.AddWith(Box(Own)) where .Result = i32 {
   fn Op(self, unused other: Box(Own)) -> i32 { return self.v; }
 }
-impl X as Core.AddWith(Cpp.Vec(Own)) where .Result = i32 {
-  fn Op(self, unused other: Cpp.Vec(Own)) -> i32 { return self.v; }
-}
-impl X as Core.SubWith(Own*) where .Result = i32 {
-  fn Op(self, unused other: Own*) -> i32 { return self.v; }
+impl X as Core.AddWith(Own*) where .Result = Own {
+  fn Op(self, unused other: Own*) -> Own { return {.n = self.v}; }
 }
 impl X as Core.AddAssignWith(Own) {
   fn Op(ref self, other: Own) { self.v = self.v + other.n; }
 }
 impl X as Core.EqWith(Own) {
   fn Equal(self, other: Own) -> bool { return self.v == other.n; }
+  fn NotEqual(self, other: Own) -> bool { return self.v != other.n; }
 }
 
-// Another file can't have these. It doesn't include the header of `Num`.
-impl X as Core.AddWith(Box(Own)*) where .Result = Cpp.Num {
-  fn Op(unused self, unused other: Box(Own)*) -> Cpp.Num {
-    return Cpp.MakeNum();
-  }
+// C++ code that doesn't include the header can't call this.
+impl X as Core.SubWith(Own) where .Result = Cpp.Num {
+  fn Op(unused self, unused other: Own) -> Cpp.Num { return Cpp.MakeNum(); }
+}
+// No C++ code can call this.
+impl X as Core.MulWith(Own) where .Result = (i32, i32) {
+  fn Op(self, other: Own) -> (i32, i32) { return (self.v, other.n); }
 }
 
 // --- third_file.carbon
@@ -74,28 +72,62 @@ import library "own";
 import Cpp library "header.h";
 
 inline Cpp '''
-struct ToOwn { operator Carbon::Own() const; };
-struct XDerived : Carbon::X {};
-struct OwnDerived : Carbon::Own {};
-struct BoxDerived : Carbon::Box<Carbon::Own> {};
+using Carbon::Own;
+using Carbon::X;
 
-inline int Uses(Carbon::X& x, const Carbon::Own& own, Carbon::Own* pointer,
-                const XDerived& x_derived, const OwnDerived& derived,
-                const Carbon::Box<Carbon::Own>& box,
-                const BoxDerived& box_derived) {
+inline int Uses(X& x, const Own& own, Own* pointer,
+                const Carbon::Box<Own>& box) {
   x += own;
-  return x + own + (x_derived + own) + (x + derived) + (x + box) +
-         (x + box_derived) + (x - pointer) +
-         (x == own) + (own == x) + (x != own);
+  return x + own + (x + box) + (x + pointer).n + (x - own).n + (x == own) +
+         (x != own);
 }
 
-static_assert(CanAdd<Carbon::X, Carbon::Own>);
-static_assert(CanAdd<Carbon::X, OwnDerived>);
-static_assert(!CanAdd<Carbon::X, ToOwn>);
-static_assert(!CanAddAssignBraces<Carbon::X>);
+struct XDerived : X {};
+struct OwnDerived : Own {};
+struct ToOwn { operator Own() const; };
+
+static_assert(CanAdd<X, Own>);
+static_assert(CanAdd<const X, const Own>);
+static_assert(CanAddAssign<X, const Own>);
+static_assert(CanCompare<X, Own>);
+
+static_assert(!CanAdd<X, OwnDerived>);
+static_assert(!CanAdd<XDerived, Own>);
+static_assert(!CanAdd<X, ToOwn>);
+static_assert(!CanAdd<X, const Own*>);
+static_assert(!CanAddAssign<const X, Own>);
+static_assert(!CanCompare<Own, X>);
 ''';
 
-// --- third_file_without_a_type.carbon
+// --- cpp_operators_in_third_file.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import library "own";
+import Cpp library "header.h";
+
+// These are as good for an `X` and an `Own`, so C++ uses them as if there were
+// no impl.
+inline Cpp '''
+struct A {};
+struct B {};
+struct C {};
+
+A operator+(const Carbon::X&, const Carbon::Own&);
+
+template <class T, class U>
+B operator-(const T&, const U&);
+
+template <class T, class U>
+  requires (sizeof(U) == sizeof(int))
+C operator*(const T&, const U&);
+
+A F(const Carbon::X& x, const Carbon::Own& own) { return x + own; }
+B G(const Carbon::X& x, const Carbon::Own& own) { return x - own; }
+C H(const Carbon::X& x, const Carbon::Own& own) { return x * own; }
+''';
+
+// --- type_declared_later.carbon
 library "[[@TEST_NAME]]";
 
 import library "x";
@@ -103,10 +135,31 @@ import library "own";
 import Cpp;
 
 inline Cpp '''
-inline int F(const Carbon::X& x, const Carbon::Own& own) { return x + own; }
+template <class T, class U>
+constexpr bool can_subtract = requires(T& t, U& u) { t - u; };
+static_assert(!can_subtract<Carbon::X, Carbon::Own>);
 ''';
 
-// --- derived_class_with_operator.carbon
+inline Cpp '''
+#include "header.h"
+
+inline int F(const Carbon::X& x, const Carbon::Own& own) {
+  return (x - own).n;
+}
+''';
+
+// --- fail_third_file_without_a_type.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import library "own";
+import Cpp;
+
+inline Cpp '''
+void F(const Carbon::X& x, const Carbon::Own& own) { x - own; }
+''';
+
+// --- fail_third_file_uncallable.carbon
 library "[[@TEST_NAME]]";
 
 import library "x";
@@ -114,32 +167,5 @@ import library "own";
 import Cpp library "header.h";
 
 inline Cpp '''
-struct FromOwn { FromOwn(const Carbon::Own&); };
-struct XWithAdd : Carbon::X { int operator+(const FromOwn&) const; };
-
-// A member of the derived class would hide one of `X`, but not a friend of
-// `Own`. The first operand is better for one of them, and the second operand
-// for the other one, so C++ finds the use ambiguous.
-static_assert(CanAdd<XWithAdd, FromOwn>);
-static_assert(!CanAdd<XWithAdd, Carbon::Own>);
-''';
-
-// --- fail_conversion_in_third_file.carbon
-library "[[@TEST_NAME]]";
-
-import library "x";
-import library "own";
-import Cpp;
-
-// No operand is an `Own`, so C++ doesn't look for the friends of `Own`.
-inline Cpp '''
-struct ToOwn { operator Carbon::Own() const; };
-// CHECK:STDERR:        ╭─┤ fail_conversion_in_third_file.carbon:[[@LINE+7]]:33
-// CHECK:STDERR: ->     │ inline void F(Carbon::X& x) { x += ToOwn(); }
-// CHECK:STDERR:        ·                               ━ ┳  ━━━━━━━
-// CHECK:STDERR:        ·                                 ┗━━┫ error: no viable overloaded '+='
-// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-inline void F(Carbon::X& x) { x += ToOwn(); }
+void F(const Carbon::X& x, const Carbon::Own& own) { x * own; }
 ''';

@@ -4,4 +4,10 @@
 
 library "x";
 
-base class X { var v: i32; }
+class X {
+  var v: i32;
+}
+
+impl X as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, other: i32) -> i32 { return 1000 + self.v + other; }
+}

@@ -221,8 +221,8 @@ fn G() {
 // CHECK:STDOUT:   %TakeMethodPtr.cpp_overload_set.value: %TakeMethodPtr.cpp_overload_set.type = cpp_overload_set_value @TakeMethodPtr.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetMethodPtr.cpp_overload_set.type: type = cpp_overload_set_type @GetMethodPtr.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetMethodPtr.cpp_overload_set.value: %GetMethodPtr.cpp_overload_set.type = cpp_overload_set_value @GetMethodPtr.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
-// CHECK:STDOUT:   %ptr.796: type = ptr_type %.659 [concrete]
+// CHECK:STDOUT:   %.edd: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
+// CHECK:STDOUT:   %ptr.ede: type = ptr_type %.edd [concrete]
 // CHECK:STDOUT:   %GetMethodPtr__carbon_thunk.type: type = fn_type @GetMethodPtr__carbon_thunk [concrete]
 // CHECK:STDOUT:   %GetMethodPtr__carbon_thunk: %GetMethodPtr__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeMethodPtr__carbon_thunk.type: type = fn_type @TakeMethodPtr__carbon_thunk [concrete]
@@ -231,9 +231,9 @@ fn G() {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.63c: %Copy.type = facet_value %.659, (%custom_witness.579) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2c5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.63c) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2c5, %Copy.facet.63c [concrete]
+// CHECK:STDOUT:   %Copy.facet.a81: %Copy.type = facet_value %.edd, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d15: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.a81) [concrete]
+// CHECK:STDOUT:   %.0e2: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d15, %Copy.facet.a81 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -262,24 +262,24 @@ fn G() {
 // CHECK:STDOUT:   %TakeMethodPtr.ref: %TakeMethodPtr.cpp_overload_set.type = name_ref TakeMethodPtr, imports.%TakeMethodPtr.cpp_overload_set.value [concrete = constants.%TakeMethodPtr.cpp_overload_set.value]
 // CHECK:STDOUT:   %Cpp.ref.loc7_21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %GetMethodPtr.ref: %GetMethodPtr.cpp_overload_set.type = name_ref GetMethodPtr, imports.%GetMethodPtr.cpp_overload_set.value [concrete = constants.%GetMethodPtr.cpp_overload_set.value]
-// CHECK:STDOUT:   %.loc7_38.1: ref %.659 = temporary_storage
-// CHECK:STDOUT:   %addr.loc7_38: %ptr.796 = addr_of %.loc7_38.1
+// CHECK:STDOUT:   %.loc7_38.1: ref %.edd = temporary_storage
+// CHECK:STDOUT:   %addr.loc7_38: %ptr.ede = addr_of %.loc7_38.1
 // CHECK:STDOUT:   %GetMethodPtr__carbon_thunk.call: init %empty_tuple.type = call imports.%GetMethodPtr__carbon_thunk.decl(%addr.loc7_38)
-// CHECK:STDOUT:   %.loc7_38.2: init %.659 to %.loc7_38.1 = mark_in_place_init %GetMethodPtr__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7_38.3: ref %.659 = temporary %.loc7_38.1, %.loc7_38.2
-// CHECK:STDOUT:   %.loc7_38.4: %.659 = acquire_value %.loc7_38.3
+// CHECK:STDOUT:   %.loc7_38.2: init %.edd to %.loc7_38.1 = mark_in_place_init %GetMethodPtr__carbon_thunk.call
+// CHECK:STDOUT:   %.loc7_38.3: ref %.edd = temporary %.loc7_38.1, %.loc7_38.2
+// CHECK:STDOUT:   %.loc7_38.4: %.edd = acquire_value %.loc7_38.3
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.1cc = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %impl.elem0: %.0e2 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc7_38.4, %impl.elem0
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc7_38.4)
-// CHECK:STDOUT:   %.loc7_38.5: ref %.659 = temporary_storage
-// CHECK:STDOUT:   %.loc7_38.6: ref %.659 = temporary %.loc7_38.5, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   %addr.loc7_39: %ptr.796 = addr_of %.loc7_38.6
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.edd = call %bound_method(%.loc7_38.4)
+// CHECK:STDOUT:   %.loc7_38.5: ref %.edd = temporary_storage
+// CHECK:STDOUT:   %.loc7_38.6: ref %.edd = temporary %.loc7_38.5, %Copy.WithSelf.Op.call
+// CHECK:STDOUT:   %addr.loc7_39: %ptr.ede = addr_of %.loc7_38.6
 // CHECK:STDOUT:   %TakeMethodPtr__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeMethodPtr__carbon_thunk.decl(%addr.loc7_39)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.edd) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- convert_method_ptr.carbon = $convert_method_ptr
 // CHECK:STDOUT:
@@ -288,48 +288,48 @@ fn G() {
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %C.Method.type: type = fn_type @C.Method [concrete]
 // CHECK:STDOUT:   %C.Method: %C.Method.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
-// CHECK:STDOUT:   %pattern_type.4b7: type = pattern_type %.659 [concrete]
-// CHECK:STDOUT:   %ptr.patt: %pattern_type.4b7 = ref_binding_pattern ptr [concrete]
-// CHECK:STDOUT:   %ptr.var_patt: %pattern_type.4b7 = var_pattern %ptr.patt [concrete]
-// CHECK:STDOUT:   %.01c: %.659 = cpp_addr_of_fn %C.Method, @C.Method [concrete]
+// CHECK:STDOUT:   %.7a6: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
+// CHECK:STDOUT:   %pattern_type.988: type = pattern_type %.7a6 [concrete]
+// CHECK:STDOUT:   %ptr.patt: %pattern_type.988 = ref_binding_pattern ptr [concrete]
+// CHECK:STDOUT:   %ptr.var_patt: %pattern_type.988 = var_pattern %ptr.patt [concrete]
+// CHECK:STDOUT:   %.46d: %.7a6 = cpp_addr_of_fn %C.Method, @C.Method [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.63c: %Copy.type = facet_value %.659, (%custom_witness.579) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2c5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.63c) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2c5, %Copy.facet.63c [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.01c, %Copy.WithSelf.Op.5ce [concrete]
+// CHECK:STDOUT:   %Copy.facet.ed5: %Copy.type = facet_value %.7a6, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c47: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.ed5) [concrete]
+// CHECK:STDOUT:   %.187: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c47, %Copy.facet.ed5 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.46d, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
-// CHECK:STDOUT:     .MethodPtrType = constants.%.659
+// CHECK:STDOUT:     .MethodPtrType = constants.%.7a6
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %ptr.var: ref %.659 = var_storage %ptr.var_patt
+// CHECK:STDOUT:   %ptr.var: ref %.7a6 = var_storage %ptr.var_patt
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Method.ref: %C.Method.type = name_ref Method, @C.%C.Method.decl [concrete = constants.%C.Method]
-// CHECK:STDOUT:   %.loc15_3.1: %.659 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.01c]
-// CHECK:STDOUT:   %.loc15_3.2: %.659 = converted %Method.ref, %.loc15_3.1 [concrete = constants.%.01c]
+// CHECK:STDOUT:   %.loc15_3.1: %.7a6 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.46d]
+// CHECK:STDOUT:   %.loc15_3.2: %.7a6 = converted %Method.ref, %.loc15_3.1 [concrete = constants.%.46d]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.1cc = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %impl.elem0: %.187 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc15_3.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc15_3.2) [concrete = constants.%.01c]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.7a6 = call %bound_method(%.loc15_3.2) [concrete = constants.%.46d]
 // CHECK:STDOUT:   assign %ptr.var, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   %.loc15_22: type = splice_block %MethodPtrType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc15_22: type = splice_block %MethodPtrType.ref [concrete = constants.%.7a6] {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %MethodPtrType.ref: type = name_ref MethodPtrType, constants.%.659 [concrete = constants.%.659]
+// CHECK:STDOUT:     %MethodPtrType.ref: type = name_ref MethodPtrType, constants.%.7a6 [concrete = constants.%.7a6]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %ptr: ref %.659 = wrapper_binding ptr, %ptr.var
+// CHECK:STDOUT:   %ptr: ref %.7a6 = wrapper_binding ptr, %ptr.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %ptr.patt: %pattern_type.4b7 = ref_binding_pattern ptr [concrete = constants.%ptr.patt]
-// CHECK:STDOUT:     %ptr.var_patt: %pattern_type.4b7 = var_pattern %ptr.patt [concrete = constants.%ptr.var_patt]
+// CHECK:STDOUT:     %ptr.patt: %pattern_type.988 = ref_binding_pattern ptr [concrete = constants.%ptr.patt]
+// CHECK:STDOUT:     %ptr.var_patt: %pattern_type.988 = var_pattern %ptr.patt [concrete = constants.%ptr.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -341,7 +341,7 @@ fn G() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref %.7a6) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pass_method_ptr.carbon = $pass_method_ptr
 // CHECK:STDOUT:
@@ -353,21 +353,21 @@ fn G() {
 // CHECK:STDOUT:   %C.Method: %C.Method.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeGenericMethodPtr.cpp_overload_set.type: type = cpp_overload_set_type @TakeGenericMethodPtr.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakeGenericMethodPtr.cpp_overload_set.value: %TakeGenericMethodPtr.cpp_overload_set.type = cpp_overload_set_value @TakeGenericMethodPtr.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type75000000 [concrete]
-// CHECK:STDOUT:   %ptr.796: type = ptr_type %.659 [concrete]
+// CHECK:STDOUT:   %.7a6: type = cpp_fn_ptr_type clang_function_pointer_type75000000 [concrete]
+// CHECK:STDOUT:   %ptr.df5: type = ptr_type %.7a6 [concrete]
 // CHECK:STDOUT:   %TakeGenericMethodPtr__carbon_thunk.type: type = fn_type @TakeGenericMethodPtr__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakeGenericMethodPtr__carbon_thunk: %TakeGenericMethodPtr__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.01c: %.659 = cpp_addr_of_fn %C.Method, @C.Method [concrete]
+// CHECK:STDOUT:   %.46d: %.7a6 = cpp_addr_of_fn %C.Method, @C.Method [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.63c: %Copy.type = facet_value %.659, (%custom_witness.579) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2c5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.63c) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2c5, %Copy.facet.63c [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.01c, %Copy.WithSelf.Op.5ce [concrete]
-// CHECK:STDOUT:   %.e1f: ref %.659 = temporary invalid, %.01c [concrete]
-// CHECK:STDOUT:   %addr: %ptr.796 = addr_of %.e1f [concrete]
+// CHECK:STDOUT:   %Copy.facet.ed5: %Copy.type = facet_value %.7a6, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c47: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.ed5) [concrete]
+// CHECK:STDOUT:   %.187: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c47, %Copy.facet.ed5 [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.46d, %Copy.WithSelf.Op.5ce [concrete]
+// CHECK:STDOUT:   %.ef5: ref %.7a6 = temporary invalid, %.46d [concrete]
+// CHECK:STDOUT:   %addr: %ptr.df5 = addr_of %.ef5 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -389,20 +389,20 @@ fn G() {
 // CHECK:STDOUT:   %TakeGenericMethodPtr.ref: %TakeGenericMethodPtr.cpp_overload_set.type = name_ref TakeGenericMethodPtr, imports.%TakeGenericMethodPtr.cpp_overload_set.value [concrete = constants.%TakeGenericMethodPtr.cpp_overload_set.value]
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Method.ref: %C.Method.type = name_ref Method, @C.%C.Method.decl [concrete = constants.%C.Method]
-// CHECK:STDOUT:   %.loc11_29.1: %.659 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.01c]
-// CHECK:STDOUT:   %.loc11_29.2: %.659 = converted %Method.ref, %.loc11_29.1 [concrete = constants.%.01c]
+// CHECK:STDOUT:   %.loc11_29.1: %.7a6 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.46d]
+// CHECK:STDOUT:   %.loc11_29.2: %.7a6 = converted %Method.ref, %.loc11_29.1 [concrete = constants.%.46d]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.1cc = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %impl.elem0: %.187 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc11_29.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc11_29.2) [concrete = constants.%.01c]
-// CHECK:STDOUT:   %.loc11_29.3: ref %.659 = temporary_storage
-// CHECK:STDOUT:   %.loc11_29.4: ref %.659 = temporary %.loc11_29.3, %Copy.WithSelf.Op.call [concrete = constants.%.e1f]
-// CHECK:STDOUT:   %addr: %ptr.796 = addr_of %.loc11_29.4 [concrete = constants.%addr]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.7a6 = call %bound_method(%.loc11_29.2) [concrete = constants.%.46d]
+// CHECK:STDOUT:   %.loc11_29.3: ref %.7a6 = temporary_storage
+// CHECK:STDOUT:   %.loc11_29.4: ref %.7a6 = temporary %.loc11_29.3, %Copy.WithSelf.Op.call [concrete = constants.%.ef5]
+// CHECK:STDOUT:   %addr: %ptr.df5 = addr_of %.loc11_29.4 [concrete = constants.%addr]
 // CHECK:STDOUT:   %TakeGenericMethodPtr__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeGenericMethodPtr__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %.7a6) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_type_mismatch.carbon = $fail_type_mismatch
 // CHECK:STDOUT:
@@ -413,33 +413,33 @@ fn G() {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %C.Method.type: type = fn_type @C.Method [concrete]
 // CHECK:STDOUT:   %C.Method: %C.Method.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type7D000000 [concrete]
-// CHECK:STDOUT:   %pattern_type.4b7: type = pattern_type %.659 [concrete]
-// CHECK:STDOUT:   %ptr.patt: %pattern_type.4b7 = ref_binding_pattern ptr [concrete]
-// CHECK:STDOUT:   %ptr.var_patt: %pattern_type.4b7 = var_pattern %ptr.patt [concrete]
+// CHECK:STDOUT:   %.c8a: type = cpp_fn_ptr_type clang_function_pointer_type7D000000 [concrete]
+// CHECK:STDOUT:   %pattern_type.5d4: type = pattern_type %.c8a [concrete]
+// CHECK:STDOUT:   %ptr.patt: %pattern_type.5d4 = ref_binding_pattern ptr [concrete]
+// CHECK:STDOUT:   %ptr.var_patt: %pattern_type.5d4 = var_pattern %ptr.patt [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
-// CHECK:STDOUT:     .MethodPtrType = constants.%.659
+// CHECK:STDOUT:     .MethodPtrType = constants.%.c8a
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %ptr.var: ref %.659 = var_storage %ptr.var_patt
+// CHECK:STDOUT:   %ptr.var: ref %.c8a = var_storage %ptr.var_patt
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Method.ref: %C.Method.type = name_ref Method, @C.%C.Method.decl [concrete = constants.%C.Method]
 // CHECK:STDOUT:   assign %ptr.var, <error>
-// CHECK:STDOUT:   %.loc30: type = splice_block %MethodPtrType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc30: type = splice_block %MethodPtrType.ref [concrete = constants.%.c8a] {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %MethodPtrType.ref: type = name_ref MethodPtrType, constants.%.659 [concrete = constants.%.659]
+// CHECK:STDOUT:     %MethodPtrType.ref: type = name_ref MethodPtrType, constants.%.c8a [concrete = constants.%.c8a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %ptr: ref %.659 = wrapper_binding ptr, %ptr.var
+// CHECK:STDOUT:   %ptr: ref %.c8a = wrapper_binding ptr, %ptr.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %ptr.patt: %pattern_type.4b7 = ref_binding_pattern ptr [concrete = constants.%ptr.patt]
-// CHECK:STDOUT:     %ptr.var_patt: %pattern_type.4b7 = var_pattern %ptr.patt [concrete = constants.%ptr.var_patt]
+// CHECK:STDOUT:     %ptr.patt: %pattern_type.5d4 = ref_binding_pattern ptr [concrete = constants.%ptr.patt]
+// CHECK:STDOUT:     %ptr.var_patt: %pattern_type.5d4 = var_pattern %ptr.patt [concrete = constants.%ptr.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -451,5 +451,5 @@ fn G() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc30(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc30(%self.param: ref %.c8a) = "no_op";
 // CHECK:STDOUT:

@@ -1437,6 +1437,100 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
   return class_ref_id;
 }
 
+// Stores `vptr_id` in the vptr at `dest_id`, in the object that `init_id`
+// initializes. Returns an initializer of type `type_id` for the object.
+static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
+                        SemIR::TypeId type_id, SemIR::InstId init_id,
+                        SemIR::InstId vptr_id, SemIR::InstId dest_id)
+    -> SemIR::InstId {
+  auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
+      context, loc_id,
+      {.type_id = context.insts().Get(dest_id).type_id(),
+       .src_id = vptr_id,
+       .dest_id = dest_id});
+  return AddInst<SemIR::UpdateInit>(context, loc_id,
+                                    {.type_id = type_id,
+                                     .base_init_id = init_id,
+                                     .update_init_id = vptr_init_id});
+}
+
+// An adapter has no vptr of its own, but the object of the class at the end of
+// the chain of adapters can have one. Returns that class if Carbon has to store
+// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
+static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
+    -> SemIR::TypeId {
+  auto adapted_type_id = SemIR::TypeId::None;
+  while (true) {
+    auto next_type_id = context.types().GetAdaptedType(type_id);
+    if (!next_type_id.has_value()) {
+      break;
+    }
+    auto [unqual_type_id, quals] =
+        context.types().GetUnqualifiedTypeAndQualifiers(next_type_id);
+    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial |
+                       SemIR::TypeQualifiers::MaybeUnformed)) {
+      // The adapted object stays partial, or doesn't have to exist.
+      return SemIR::TypeId::None;
+    }
+    adapted_type_id = type_id = unqual_type_id;
+  }
+
+  if (!adapted_type_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+
+  // The store must not make this file define the vtable: it would lower virtual
+  // functions, and can't lower a call to a C++ function that only the syntax
+  // tree of another file has.
+  // TODO: Support a class that is generic or in a function.
+  if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+      class_type &&
+      !SemIR::DefiningFileOwnsVtable(
+          context.sem_ir(), context.classes().Get(class_type->class_id))) {
+    return SemIR::TypeId::None;
+  }
+
+  // TODO: Support a class that is or extends a C++ class. Only Clang can emit
+  // its vtable, and only in a file that has the C++ declaration.
+  bool has_vptr = false;
+  while (type_id.has_value()) {
+    auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+    if (!class_type) {
+      return SemIR::TypeId::None;
+    }
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+      return SemIR::TypeId::None;
+    }
+    has_vptr |= class_info.vtable_decl_id.has_value();
+    type_id = class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
+  }
+  return has_vptr ? adapted_type_id : SemIR::TypeId::None;
+}
+
+// Completes the object of type `type_id` that `init_id` initializes, if the
+// type is an adapter: stores the vptr of the object that it holds.
+// `get_storage` returns the object of the adapter. Returns `init_id` if nothing
+// is stored.
+static auto InitAdaptedVptr(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
+    SemIR::InstId init_id,
+    llvm::function_ref<auto()->SemIR::InstId> get_storage) -> SemIR::InstId {
+  auto adapted_type_id = GetAdaptedClassWithVptr(
+      context, context.types().GetUnqualifiedType(type_id));
+  if (!adapted_type_id.has_value()) {
+    return init_id;
+  }
+  auto object_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id,
+      {.type_id = adapted_type_id, .source_id = get_storage()});
+  auto vptr_id = CreateVtablePtrRef(
+      context, loc_id,
+      context.types().GetAs<SemIR::ClassType>(adapted_type_id));
+  return AddVptrInit(context, loc_id, type_id, init_id, vptr_id,
+                     PerformVptrAccess(context, loc_id, object_id));
+}
+
 // Converts an initializer for a type `partial T` to an initializer for `T` by
 // initializing the vptr if necessary. When the initializer's own storage is of
 // a class derived from `T`, the result is an initializer for that class, which
@@ -1468,8 +1562,15 @@ static auto ConvertPartialInitializerToNonPartial(
 
   auto vptr_id = CreateVtablePtrRef(context, loc_id, vtable_class_type);
   if (!vptr_id.has_value()) {
-    // No vtable pointer in this class, nothing to do.
-    return result_id;
+    // No vtable pointer in this class. If it is an adapter, the object that it
+    // holds can need one.
+    return InitAdaptedVptr(context, loc_id, result_type_id, result_id, [&] {
+      if (storage_id.has_value()) {
+        return storage_id;
+      }
+      target.storage_access_block->InsertHere();
+      return target.storage_id;
+    });
   }
 
   CARBON_CHECK(
@@ -1493,15 +1594,8 @@ static auto ConvertPartialInitializerToNonPartial(
                  "with several polymorphic base classes or a virtual one");
     return SemIR::ErrorInst::InstId;
   }
-  auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
-      context, loc_id,
-      {.type_id = context.insts().Get(dest_id).type_id(),
-       .src_id = vptr_id,
-       .dest_id = dest_id});
-  return AddInst<SemIR::UpdateInit>(context, loc_id,
-                                    {.type_id = result_type_id,
-                                     .base_init_id = result_id,
-                                     .update_init_id = vptr_init_id});
+  return AddVptrInit(context, loc_id, result_type_id, result_id, vptr_id,
+                     dest_id);
 }
 
 // Common implementation for ConvertStructToStruct and ConvertStructToClass.
@@ -1738,11 +1832,20 @@ static auto ConvertStructToStructOrClass(
     // finished initializing a `Base` until we store to the vptr, but is better
     // than having an inconsistent type for the struct field initializer.
     if (dest_field_type_inst_id != dest_field.type_inst_id) {
+      auto base_type_id =
+          context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
+      // No derived class stores to the object of an adapter, so if the base
+      // class is one, its object is complete already.
+      init_id =
+          InitAdaptedVptr(context, value_loc_id, base_type_id, init_id, [&] {
+            target.storage_access_block->InsertHere();
+            return MakeElementAccessInst<TargetAccessInstT>(
+                context, value_loc_id, target.storage_id, base_type_id, context,
+                dest_field_index);
+          });
       init_id = AddInst<SemIR::AsCompatible>(
           context, value_loc_id,
-          {.type_id =
-               context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),
-           .source_id = init_id});
+          {.type_id = base_type_id, .source_id = init_id});
     }
 
     new_block.Set(dest_field_index, init_id);

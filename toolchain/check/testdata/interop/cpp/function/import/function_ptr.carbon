@@ -265,7 +265,7 @@ fn F() {
 // CHECK:STDOUT:   %TakeCallback.cpp_overload_set.value: %TakeCallback.cpp_overload_set.type = cpp_overload_set_value @TakeCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetCallback.cpp_overload_set.type: type = cpp_overload_set_type @GetCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetCallback.cpp_overload_set.value: %GetCallback.cpp_overload_set.type = cpp_overload_set_value @GetCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
+// CHECK:STDOUT:   %.f25: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
 // CHECK:STDOUT:   %GetCallback__carbon_thunk.type: type = fn_type @GetCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %GetCallback__carbon_thunk: %GetCallback__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk.type: type = fn_type @TakeCallback__carbon_thunk [concrete]
@@ -298,9 +298,9 @@ fn F() {
 // CHECK:STDOUT:   %TakeCallback.ref: %TakeCallback.cpp_overload_set.type = name_ref TakeCallback, imports.%TakeCallback.cpp_overload_set.value [concrete = constants.%TakeCallback.cpp_overload_set.value]
 // CHECK:STDOUT:   %Cpp.ref.loc7_20: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %GetCallback.ref: %GetCallback.cpp_overload_set.type = name_ref GetCallback, imports.%GetCallback.cpp_overload_set.value [concrete = constants.%GetCallback.cpp_overload_set.value]
-// CHECK:STDOUT:   %GetCallback__carbon_thunk.call: init %.659 = call imports.%GetCallback__carbon_thunk.decl()
-// CHECK:STDOUT:   %.loc7_36.1: %.659 = value_of_initializer %GetCallback__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7_36.2: %.659 = converted %GetCallback__carbon_thunk.call, %.loc7_36.1
+// CHECK:STDOUT:   %GetCallback__carbon_thunk.call: init %.f25 = call imports.%GetCallback__carbon_thunk.decl()
+// CHECK:STDOUT:   %.loc7_36.1: %.f25 = value_of_initializer %GetCallback__carbon_thunk.call
+// CHECK:STDOUT:   %.loc7_36.2: %.f25 = converted %GetCallback__carbon_thunk.call, %.loc7_36.1
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeCallback__carbon_thunk.decl(%.loc7_36.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -314,47 +314,47 @@ fn F() {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %MyCallback.type: type = fn_type @MyCallback [concrete]
 // CHECK:STDOUT:   %MyCallback: %MyCallback.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
-// CHECK:STDOUT:   %pattern_type.4b7: type = pattern_type %.659 [concrete]
-// CHECK:STDOUT:   %fn_ptr.patt: %pattern_type.4b7 = ref_binding_pattern fn_ptr [concrete]
-// CHECK:STDOUT:   %fn_ptr.var_patt: %pattern_type.4b7 = var_pattern %fn_ptr.patt [concrete]
-// CHECK:STDOUT:   %.fc9: %.659 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
+// CHECK:STDOUT:   %.f25: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
+// CHECK:STDOUT:   %pattern_type.4fb: type = pattern_type %.f25 [concrete]
+// CHECK:STDOUT:   %fn_ptr.patt: %pattern_type.4fb = ref_binding_pattern fn_ptr [concrete]
+// CHECK:STDOUT:   %fn_ptr.var_patt: %pattern_type.4fb = var_pattern %fn_ptr.patt [concrete]
+// CHECK:STDOUT:   %.fe0: %.f25 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.63c: %Copy.type = facet_value %.659, (%custom_witness.579) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2c5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.63c) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2c5, %Copy.facet.63c [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.fc9, %Copy.WithSelf.Op.5ce [concrete]
+// CHECK:STDOUT:   %Copy.facet.ffe: %Copy.type = facet_value %.f25, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.b8e: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.ffe) [concrete]
+// CHECK:STDOUT:   %.9b2: type = fn_type_with_self_type %Copy.WithSelf.Op.type.b8e, %Copy.facet.ffe [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.fe0, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
-// CHECK:STDOUT:     .CallbackType = constants.%.659
+// CHECK:STDOUT:     .CallbackType = constants.%.f25
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %fn_ptr.var: ref %.659 = var_storage %fn_ptr.var_patt
+// CHECK:STDOUT:   %fn_ptr.var: ref %.f25 = var_storage %fn_ptr.var_patt
 // CHECK:STDOUT:   %MyCallback.ref: %MyCallback.type = name_ref MyCallback, file.%MyCallback.decl [concrete = constants.%MyCallback]
-// CHECK:STDOUT:   %.loc9_3.1: %.659 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fc9]
-// CHECK:STDOUT:   %.loc9_3.2: %.659 = converted %MyCallback.ref, %.loc9_3.1 [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %.loc9_3.1: %.f25 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fe0]
+// CHECK:STDOUT:   %.loc9_3.2: %.f25 = converted %MyCallback.ref, %.loc9_3.1 [concrete = constants.%.fe0]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.1cc = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %impl.elem0: %.9b2 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc9_3.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc9_3.2) [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.f25 = call %bound_method(%.loc9_3.2) [concrete = constants.%.fe0]
 // CHECK:STDOUT:   assign %fn_ptr.var, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   %.loc9_25: type = splice_block %CallbackType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc9_25: type = splice_block %CallbackType.ref [concrete = constants.%.f25] {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.659 [concrete = constants.%.659]
+// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.f25 [concrete = constants.%.f25]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %fn_ptr: ref %.659 = wrapper_binding fn_ptr, %fn_ptr.var
+// CHECK:STDOUT:   %fn_ptr: ref %.f25 = wrapper_binding fn_ptr, %fn_ptr.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %fn_ptr.patt: %pattern_type.4b7 = ref_binding_pattern fn_ptr [concrete = constants.%fn_ptr.patt]
-// CHECK:STDOUT:     %fn_ptr.var_patt: %pattern_type.4b7 = var_pattern %fn_ptr.patt [concrete = constants.%fn_ptr.var_patt]
+// CHECK:STDOUT:     %fn_ptr.patt: %pattern_type.4fb = ref_binding_pattern fn_ptr [concrete = constants.%fn_ptr.patt]
+// CHECK:STDOUT:     %fn_ptr.var_patt: %pattern_type.4fb = var_pattern %fn_ptr.patt [concrete = constants.%fn_ptr.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -368,7 +368,7 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %.f25) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pass_fn_ptr.carbon = $pass_fn_ptr
 // CHECK:STDOUT:
@@ -379,10 +379,10 @@ fn F() {
 // CHECK:STDOUT:   %MyCallback: %MyCallback.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeCallback.cpp_overload_set.type: type = cpp_overload_set_type @TakeCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakeCallback.cpp_overload_set.value: %TakeCallback.cpp_overload_set.type = cpp_overload_set_value @TakeCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type75000000 [concrete]
+// CHECK:STDOUT:   %.f25: type = cpp_fn_ptr_type clang_function_pointer_type75000000 [concrete]
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk.type: type = fn_type @TakeCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk: %TakeCallback__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.fc9: %.659 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
+// CHECK:STDOUT:   %.fe0: %.f25 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -403,8 +403,8 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakeCallback.ref: %TakeCallback.cpp_overload_set.type = name_ref TakeCallback, imports.%TakeCallback.cpp_overload_set.value [concrete = constants.%TakeCallback.cpp_overload_set.value]
 // CHECK:STDOUT:   %MyCallback.ref: %MyCallback.type = name_ref MyCallback, file.%MyCallback.decl [concrete = constants.%MyCallback]
-// CHECK:STDOUT:   %.loc9_20.1: %.659 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fc9]
-// CHECK:STDOUT:   %.loc9_20.2: %.659 = converted %MyCallback.ref, %.loc9_20.1 [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %.loc9_20.1: %.f25 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fe0]
+// CHECK:STDOUT:   %.loc9_20.2: %.f25 = converted %MyCallback.ref, %.loc9_20.1 [concrete = constants.%.fe0]
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeCallback__carbon_thunk.decl(%.loc9_20.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -422,7 +422,7 @@ fn F() {
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.d94 = var_pattern %x.patt.b20 [concrete]
 // CHECK:STDOUT:   %GetCallback.cpp_overload_set.type: type = cpp_overload_set_type @GetCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetCallback.cpp_overload_set.value: %GetCallback.cpp_overload_set.type = cpp_overload_set_value @GetCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type4D000000 [concrete]
+// CHECK:STDOUT:   %.f25: type = cpp_fn_ptr_type clang_function_pointer_type4D000000 [concrete]
 // CHECK:STDOUT:   %GetCallback__carbon_thunk.type: type = fn_type @GetCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %GetCallback__carbon_thunk: %GetCallback__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
@@ -487,10 +487,10 @@ fn F() {
 // CHECK:STDOUT:   %x.var: ref %i32 = var_storage %x.var_patt
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %GetCallback.ref: %GetCallback.cpp_overload_set.type = name_ref GetCallback, imports.%GetCallback.cpp_overload_set.value [concrete = constants.%GetCallback.cpp_overload_set.value]
-// CHECK:STDOUT:   %GetCallback__carbon_thunk.call: init %.659 = call imports.%GetCallback__carbon_thunk.decl()
+// CHECK:STDOUT:   %GetCallback__carbon_thunk.call: init %.f25 = call imports.%GetCallback__carbon_thunk.decl()
 // CHECK:STDOUT:   %float: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6da]
-// CHECK:STDOUT:   %.loc7_39.1: %.659 = value_of_initializer %GetCallback__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7_39.2: %.659 = converted %GetCallback__carbon_thunk.call, %.loc7_39.1
+// CHECK:STDOUT:   %.loc7_39.1: %.f25 = value_of_initializer %GetCallback__carbon_thunk.call
+// CHECK:STDOUT:   %.loc7_39.2: %.f25 = converted %GetCallback__carbon_thunk.call, %.loc7_39.1
 // CHECK:STDOUT:   %impl.elem0.loc7_41.1: %.e60 = impl_witness_access constants.%ImplicitAs.impl_witness.f26, element0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.537]
 // CHECK:STDOUT:   %bound_method.loc7_41.1: <bound method> = bound_method %float, %impl.elem0.loc7_41.1 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn.loc7_41.1: <specific function> = specific_function %impl.elem0.loc7_41.1, @Core.FloatLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -534,7 +534,7 @@ fn F() {
 // CHECK:STDOUT:   %TakeComplexCallback.cpp_overload_set.value: %TakeComplexCallback.cpp_overload_set.type = cpp_overload_set_value @TakeComplexCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetComplexCallback.cpp_overload_set.type: type = cpp_overload_set_type @GetComplexCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetComplexCallback.cpp_overload_set.value: %GetComplexCallback.cpp_overload_set.type = cpp_overload_set_value @GetComplexCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type6D000000 [concrete]
+// CHECK:STDOUT:   %.e3f: type = cpp_fn_ptr_type clang_function_pointer_type6D000000 [concrete]
 // CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.type: type = fn_type @GetComplexCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %GetComplexCallback__carbon_thunk: %GetComplexCallback__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk.type: type = fn_type @TakeComplexCallback__carbon_thunk [concrete]
@@ -567,9 +567,9 @@ fn F() {
 // CHECK:STDOUT:   %TakeComplexCallback.ref: %TakeComplexCallback.cpp_overload_set.type = name_ref TakeComplexCallback, imports.%TakeComplexCallback.cpp_overload_set.value [concrete = constants.%TakeComplexCallback.cpp_overload_set.value]
 // CHECK:STDOUT:   %Cpp.ref.loc7_27: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %GetComplexCallback.ref: %GetComplexCallback.cpp_overload_set.type = name_ref GetComplexCallback, imports.%GetComplexCallback.cpp_overload_set.value [concrete = constants.%GetComplexCallback.cpp_overload_set.value]
-// CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.call: init %.659 = call imports.%GetComplexCallback__carbon_thunk.decl()
-// CHECK:STDOUT:   %.loc7_50.1: %.659 = value_of_initializer %GetComplexCallback__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7_50.2: %.659 = converted %GetComplexCallback__carbon_thunk.call, %.loc7_50.1
+// CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.call: init %.e3f = call imports.%GetComplexCallback__carbon_thunk.decl()
+// CHECK:STDOUT:   %.loc7_50.1: %.e3f = value_of_initializer %GetComplexCallback__carbon_thunk.call
+// CHECK:STDOUT:   %.loc7_50.2: %.e3f = converted %GetComplexCallback__carbon_thunk.call, %.loc7_50.1
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeComplexCallback__carbon_thunk.decl(%.loc7_50.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -581,25 +581,25 @@ fn F() {
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %MyCallback.type: type = fn_type @MyCallback [concrete]
 // CHECK:STDOUT:   %MyCallback: %MyCallback.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type5D000000 [concrete]
-// CHECK:STDOUT:   %pattern_type.4b7: type = pattern_type %.659 [concrete]
-// CHECK:STDOUT:   %fn_ptr.patt: %pattern_type.4b7 = ref_binding_pattern fn_ptr [concrete]
-// CHECK:STDOUT:   %fn_ptr.var_patt: %pattern_type.4b7 = var_pattern %fn_ptr.patt [concrete]
-// CHECK:STDOUT:   %.fc9: %.659 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
+// CHECK:STDOUT:   %.e3f: type = cpp_fn_ptr_type clang_function_pointer_type5D000000 [concrete]
+// CHECK:STDOUT:   %pattern_type.1da: type = pattern_type %.e3f [concrete]
+// CHECK:STDOUT:   %fn_ptr.patt: %pattern_type.1da = ref_binding_pattern fn_ptr [concrete]
+// CHECK:STDOUT:   %fn_ptr.var_patt: %pattern_type.1da = var_pattern %fn_ptr.patt [concrete]
+// CHECK:STDOUT:   %.643: %.e3f = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.5ce: %Copy.WithSelf.Op.type.2ae = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.579: <witness> = custom_witness (%Copy.WithSelf.Op.5ce), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.63c: %Copy.type = facet_value %.659, (%custom_witness.579) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.2c5: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.63c) [concrete]
-// CHECK:STDOUT:   %.1cc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.2c5, %Copy.facet.63c [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.fc9, %Copy.WithSelf.Op.5ce [concrete]
+// CHECK:STDOUT:   %Copy.facet.ccd: %Copy.type = facet_value %.e3f, (%custom_witness.579) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.b0a: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.ccd) [concrete]
+// CHECK:STDOUT:   %.5e5: type = fn_type_with_self_type %Copy.WithSelf.Op.type.b0a, %Copy.facet.ccd [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.643, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
 // CHECK:STDOUT:     .C = %C.decl
-// CHECK:STDOUT:     .CallbackType = constants.%.659
+// CHECK:STDOUT:     .CallbackType = constants.%.e3f
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
@@ -607,23 +607,23 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %fn_ptr.var: ref %.659 = var_storage %fn_ptr.var_patt
+// CHECK:STDOUT:   %fn_ptr.var: ref %.e3f = var_storage %fn_ptr.var_patt
 // CHECK:STDOUT:   %MyCallback.ref: %MyCallback.type = name_ref MyCallback, file.%MyCallback.decl [concrete = constants.%MyCallback]
-// CHECK:STDOUT:   %.loc9_3.1: %.659 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fc9]
-// CHECK:STDOUT:   %.loc9_3.2: %.659 = converted %MyCallback.ref, %.loc9_3.1 [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %.loc9_3.1: %.e3f = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.643]
+// CHECK:STDOUT:   %.loc9_3.2: %.e3f = converted %MyCallback.ref, %.loc9_3.1 [concrete = constants.%.643]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.1cc = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
+// CHECK:STDOUT:   %impl.elem0: %.5e5 = impl_witness_access constants.%custom_witness.579, element0 [concrete = constants.%Copy.WithSelf.Op.5ce]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc9_3.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc9_3.2) [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.e3f = call %bound_method(%.loc9_3.2) [concrete = constants.%.643]
 // CHECK:STDOUT:   assign %fn_ptr.var, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:   %.loc9_25: type = splice_block %CallbackType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc9_25: type = splice_block %CallbackType.ref [concrete = constants.%.e3f] {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.659 [concrete = constants.%.659]
+// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.e3f [concrete = constants.%.e3f]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %fn_ptr: ref %.659 = wrapper_binding fn_ptr, %fn_ptr.var
+// CHECK:STDOUT:   %fn_ptr: ref %.e3f = wrapper_binding fn_ptr, %fn_ptr.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %fn_ptr.patt: %pattern_type.4b7 = ref_binding_pattern fn_ptr [concrete = constants.%fn_ptr.patt]
-// CHECK:STDOUT:     %fn_ptr.var_patt: %pattern_type.4b7 = var_pattern %fn_ptr.patt [concrete = constants.%fn_ptr.var_patt]
+// CHECK:STDOUT:     %fn_ptr.patt: %pattern_type.1da = ref_binding_pattern fn_ptr [concrete = constants.%fn_ptr.patt]
+// CHECK:STDOUT:     %fn_ptr.var_patt: %pattern_type.1da = var_pattern %fn_ptr.patt [concrete = constants.%fn_ptr.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -638,7 +638,7 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %.e3f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pass_complex_fn_ptr.carbon = $pass_complex_fn_ptr
 // CHECK:STDOUT:
@@ -650,10 +650,10 @@ fn F() {
 // CHECK:STDOUT:   %MyCallback: %MyCallback.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeComplexCallback.cpp_overload_set.type: type = cpp_overload_set_type @TakeComplexCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakeComplexCallback.cpp_overload_set.value: %TakeComplexCallback.cpp_overload_set.type = cpp_overload_set_value @TakeComplexCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type7D000000 [concrete]
+// CHECK:STDOUT:   %.e3f: type = cpp_fn_ptr_type clang_function_pointer_type7D000000 [concrete]
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk.type: type = fn_type @TakeComplexCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk: %TakeComplexCallback__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.fc9: %.659 = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
+// CHECK:STDOUT:   %.643: %.e3f = cpp_addr_of_fn %MyCallback, @MyCallback [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -676,8 +676,8 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakeComplexCallback.ref: %TakeComplexCallback.cpp_overload_set.type = name_ref TakeComplexCallback, imports.%TakeComplexCallback.cpp_overload_set.value [concrete = constants.%TakeComplexCallback.cpp_overload_set.value]
 // CHECK:STDOUT:   %MyCallback.ref: %MyCallback.type = name_ref MyCallback, file.%MyCallback.decl [concrete = constants.%MyCallback]
-// CHECK:STDOUT:   %.loc9_27.1: %.659 = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.fc9]
-// CHECK:STDOUT:   %.loc9_27.2: %.659 = converted %MyCallback.ref, %.loc9_27.1 [concrete = constants.%.fc9]
+// CHECK:STDOUT:   %.loc9_27.1: %.e3f = cpp_addr_of_fn %MyCallback.ref, @MyCallback [concrete = constants.%.643]
+// CHECK:STDOUT:   %.loc9_27.2: %.e3f = converted %MyCallback.ref, %.loc9_27.1 [concrete = constants.%.643]
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeComplexCallback__carbon_thunk.decl(%.loc9_27.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -693,7 +693,7 @@ fn F() {
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.bbc = var_pattern %x.patt [concrete]
 // CHECK:STDOUT:   %GetComplexCallback.cpp_overload_set.type: type = cpp_overload_set_type @GetComplexCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %GetComplexCallback.cpp_overload_set.value: %GetComplexCallback.cpp_overload_set.type = cpp_overload_set_value @GetComplexCallback.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type43000000 [concrete]
+// CHECK:STDOUT:   %.e3f: type = cpp_fn_ptr_type clang_function_pointer_type43000000 [concrete]
 // CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.type: type = fn_type @GetComplexCallback__carbon_thunk [concrete]
 // CHECK:STDOUT:   %GetComplexCallback__carbon_thunk: %GetComplexCallback__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.C.cpp_overload_set.type: type = cpp_overload_set_type @C.C.cpp_overload_set [concrete]
@@ -736,7 +736,7 @@ fn F() {
 // CHECK:STDOUT:   %x.var: ref %C = var_storage %x.var_patt
 // CHECK:STDOUT:   %Cpp.ref.loc7_25: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %GetComplexCallback.ref: %GetComplexCallback.cpp_overload_set.type = name_ref GetComplexCallback, imports.%GetComplexCallback.cpp_overload_set.value [concrete = constants.%GetComplexCallback.cpp_overload_set.value]
-// CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.call: init %.659 = call imports.%GetComplexCallback__carbon_thunk.decl()
+// CHECK:STDOUT:   %GetComplexCallback__carbon_thunk.call: init %.e3f = call imports.%GetComplexCallback__carbon_thunk.decl()
 // CHECK:STDOUT:   %Cpp.ref.loc7_50: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %C.ref.loc7_53: type = name_ref C, imports.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %C.ref.loc7_55: %C.C.cpp_overload_set.type = name_ref C, imports.%C.C.cpp_overload_set.value [concrete = constants.%C.C.cpp_overload_set.value]
@@ -745,8 +745,8 @@ fn F() {
 // CHECK:STDOUT:   %C__carbon_thunk.call: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%addr.loc7_58)
 // CHECK:STDOUT:   %.loc7_58.2: init %C to %.loc7_58.1 = mark_in_place_init %C__carbon_thunk.call
 // CHECK:STDOUT:   %.loc7_3: ref %C = splice_block %x.var {}
-// CHECK:STDOUT:   %.loc7_48.1: %.659 = value_of_initializer %GetComplexCallback__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7_48.2: %.659 = converted %GetComplexCallback__carbon_thunk.call, %.loc7_48.1
+// CHECK:STDOUT:   %.loc7_48.1: %.e3f = value_of_initializer %GetComplexCallback__carbon_thunk.call
+// CHECK:STDOUT:   %.loc7_48.2: %.e3f = converted %GetComplexCallback__carbon_thunk.call, %.loc7_48.1
 // CHECK:STDOUT:   %.loc7_58.3: ref %C = temporary %.loc7_58.1, %.loc7_58.2
 // CHECK:STDOUT:   %.loc7_58.4: %C = acquire_value %.loc7_58.3
 // CHECK:STDOUT:   %.loc7_58.5: ref %C = value_as_ref %.loc7_58.4
@@ -771,10 +771,10 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type63000000 [concrete]
-// CHECK:STDOUT:   %pattern_type.4b7: type = pattern_type %.659 [concrete]
-// CHECK:STDOUT:   %callback.patt: %pattern_type.4b7 = ref_binding_pattern callback [concrete]
-// CHECK:STDOUT:   %callback.var_patt: %pattern_type.4b7 = var_pattern %callback.patt [concrete]
+// CHECK:STDOUT:   %.16c: type = cpp_fn_ptr_type clang_function_pointer_type63000000 [concrete]
+// CHECK:STDOUT:   %pattern_type.8f9: type = pattern_type %.16c [concrete]
+// CHECK:STDOUT:   %callback.patt: %pattern_type.8f9 = ref_binding_pattern callback [concrete]
+// CHECK:STDOUT:   %callback.var_patt: %pattern_type.8f9 = var_pattern %callback.patt [concrete]
 // CHECK:STDOUT:   %ReturnCallback.cpp_overload_set.type: type = cpp_overload_set_type @ReturnCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ReturnCallback.cpp_overload_set.value: %ReturnCallback.cpp_overload_set.type = cpp_overload_set_value @ReturnCallback.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ReturnCallback__carbon_thunk.type: type = fn_type @ReturnCallback__carbon_thunk [concrete]
@@ -783,7 +783,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
-// CHECK:STDOUT:     .CallbackType = constants.%.659
+// CHECK:STDOUT:     .CallbackType = constants.%.16c
 // CHECK:STDOUT:     .ReturnCallback = %ReturnCallback.cpp_overload_set.value
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
@@ -797,22 +797,22 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %callback.var: ref %.659 = var_storage %callback.var_patt
+// CHECK:STDOUT:   %callback.var: ref %.16c = var_storage %callback.var_patt
 // CHECK:STDOUT:   %Cpp.ref.loc7_43: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %ReturnCallback.ref: %ReturnCallback.cpp_overload_set.type = name_ref ReturnCallback, imports.%ReturnCallback.cpp_overload_set.value [concrete = constants.%ReturnCallback.cpp_overload_set.value]
-// CHECK:STDOUT:   %ReturnCallback__carbon_thunk.call: init %.659 = call imports.%ReturnCallback__carbon_thunk.decl()
+// CHECK:STDOUT:   %ReturnCallback__carbon_thunk.call: init %.16c = call imports.%ReturnCallback__carbon_thunk.decl()
 // CHECK:STDOUT:   assign %callback.var, %ReturnCallback__carbon_thunk.call
-// CHECK:STDOUT:   %.loc7: type = splice_block %CallbackType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc7: type = splice_block %CallbackType.ref [concrete = constants.%.16c] {
 // CHECK:STDOUT:     %Cpp.ref.loc7_24: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.659 [concrete = constants.%.659]
+// CHECK:STDOUT:     %CallbackType.ref: type = name_ref CallbackType, constants.%.16c [concrete = constants.%.16c]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %callback: ref %.659 = wrapper_binding callback, %callback.var
+// CHECK:STDOUT:   %callback: ref %.16c = wrapper_binding callback, %callback.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %callback.patt: %pattern_type.4b7 = ref_binding_pattern callback [concrete = constants.%callback.patt]
-// CHECK:STDOUT:     %callback.var_patt: %pattern_type.4b7 = var_pattern %callback.patt [concrete = constants.%callback.var_patt]
+// CHECK:STDOUT:     %callback.patt: %pattern_type.8f9 = ref_binding_pattern callback [concrete = constants.%callback.patt]
+// CHECK:STDOUT:     %callback.var_patt: %pattern_type.8f9 = var_pattern %callback.patt [concrete = constants.%callback.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.16c) = "no_op";
 // CHECK:STDOUT:

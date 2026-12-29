@@ -87,7 +87,7 @@ fn Test() {
   partial Base as Core.TrivialDestroy;
 }
 
-// --- todo_fail_nontrivial_impls_destroy.carbon
+// --- fail_nontrivial_impls_destroy.carbon
 library "[[@TEST_NAME]]";
 
 base class Base {
@@ -97,7 +97,7 @@ base class Base {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ todo_fail_nontrivial_impls_destroy.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_impls_destroy.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   partial Base as Core.TrivialDestroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `partial Base` into type implementing

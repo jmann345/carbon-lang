@@ -56,7 +56,7 @@ match_first {
     }
   }
 
-  impl forall [T: TrivialDestroy] partial T as DestroyImpl {
+  impl forall [T: TrivialDestroyImpl] partial T as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 

@@ -73,8 +73,11 @@ final match_first {
 // `partial T` is destroyed as `T` is. These impls aren't `final`, because a
 // program can have an `impl partial C as Core.DestroyImpl`.
 match_first {
-  // `partial T` has trivial destruction if `T` does.
-  impl forall [T: TrivialDestroy] partial T as DestroyImpl {
+  // `partial T` has trivial destruction if `T` does. This doesn't ask for
+  // `TrivialDestroy`, which has `DestroyImpl`: a lookup that considers the impl
+  // for all types above before the fields of `T` can't prove that a field with a
+  // pointer to `T` can be destroyed.
+  impl forall [T: TrivialDestroyImpl] partial T as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 

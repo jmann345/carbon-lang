@@ -355,7 +355,7 @@ library "[[@TEST_NAME]]";
 
 // TODO: docs/design/values.md, "Core.Destroy", makes the impl of
 // `partial T as Destroy` final, so this impl should be rejected. It is
-// accepted, and destroying a `Derived` runs it as well as `Base`'s own impl.
+// accepted, but destroying a `Derived` only runs `Base`'s own impl.
 
 base class Base {
   var b: {};

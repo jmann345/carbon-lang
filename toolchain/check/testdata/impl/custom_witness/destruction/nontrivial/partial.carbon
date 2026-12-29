@@ -103,6 +103,33 @@ fn Test() {
   //@dump-sem-ir-end
 }
 
+// --- todo_fail_virtual_call.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: Reject the call: `DestroyImpl.Op` should have a `ref self: partial Self`,
+// and a `partial` object has no virtual functions (docs/design/classes.md,
+// "Partial class type"). For now, the call stops the program that destroys a
+// `partial Shape`, because the vtable pointer of the object is null.
+
+base class Shape {
+  // CHECK:STDERR:        ╭─┤ todo_fail_virtual_call.carbon:[[@LINE+6]]:19
+  // CHECK:STDERR: ->     │   virtual fn Draw(self) {}
+  // CHECK:STDERR:        ·                   ━━┳━
+  // CHECK:STDERR:        ·                     ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn Draw(self) {}
+  impl as Core.DestroyImpl {
+    fn Op(ref self) { self.Draw(); }
+  }
+}
+
+fn MakePartial() -> partial Shape;
+
+fn Test() {
+  MakePartial();
+}
+
 // --- nontrivial_derived.carbon
 library "[[@TEST_NAME]]";
 

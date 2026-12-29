@@ -30,8 +30,8 @@ interface Handler {
   fn Handle(ref self, section: str, name: str, value: str) -> bool;
 }
 
-// The sizes include the 0 at the end, as in ini.h. The first two are functions
-// because a `let` can not be the bound of an array.
+// Sizes include the trailing zero. MaxLine and AbyssSize supply the
+// compile-time bounds of the two input buffers.
 private eval fn MaxLine() -> Core.IntLiteral { return 200; }
 private eval fn AbyssSize() -> Core.IntLiteral { return 16; }
 let MaxSection: i64 = 50;
@@ -137,8 +137,7 @@ private fn HasByteOrderMark(line: Core.Slice(char)) -> bool {
          AsStr(line.Subslice(0, 3)) == "\xEF\xBB\xBF";
 }
 
-// These call C++ for the two generic functions below: another library that uses
-// a generic function which calls C++ itself does not link.
+// Parse owns the file it opens. ParseFile borrows the caller's stream.
 private fn OpenFile(filename: Cpp.std.string) -> Core.Optional(Cpp.FILE*) {
   let mode: Cpp.std.string = Cpp.std.string.basic_string("r");
   return Cpp.fopen(filename.c_str(), mode.c_str());

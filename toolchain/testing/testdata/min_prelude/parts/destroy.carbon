@@ -29,8 +29,8 @@ constraint Destroy {
 
 // TODO: Replace the impls for `partial T` below by this one when
 // `require impls` adds a witness table entry:
-// impl forall [T: Destroy] partial T as Destroy { alias Op = T.Op; }
 //
+// impl forall [T: Destroy] partial T as Destroy { alias Op = T.Op; }
 
 fn SelfDestruct[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();

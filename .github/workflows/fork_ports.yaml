@@ -63,6 +63,23 @@ jobs:
             python -B fork/devkit/kit.py build | tail -n 1)"
           test -x "$CARBON"
           echo "CARBON=$CARBON" >> "$GITHUB_ENV"
+      # The comparisons reuse this compiler. Fetch only the CCTZ source
+      # and the base headers needed by the reference driver.
+      - name: Check out Abseil 20260107.1
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: abseil/abseil-cpp
+          ref: 255c84dadd029fd8ad25c5efb5933e47beaa00c7
+          path: original/abseil
+          sparse-checkout: |
+            absl/base
+            absl/time/internal/cctz
+          persist-credentials: false
+      - name: Compare civil time with CCTZ
+        run: |
+          uv run --no-project --python 3.12 \
+            python -B fork/ports/civil_time/civil_time_test.py \
+            --carbon "$CARBON" --abseil original/abseil
 
       - name: Compare Earcut
         run: |

@@ -988,13 +988,15 @@ deliberations are archived in git history at commit `cb7821735`.
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
     no complete object, and nothing is stored.
 -   Not done yet. The object then has the pointer that it had before, which is
-    right if it was complete once and null if not:
+    right if it was complete once, and otherwise null or that of a C++ class:
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
     -   a checked generic in which only a specific tells at which class the
         chain ends (`types/partial_completed_in_checked_generic`). That needs a
         store in each specific;
+    -   a conversion from an adapter of `partial C` to `C`
+        (`types/adapter_of_partial_class_completed`);
     -   a constant, if the class inherits its pointer
         (`types/constant_object_of_derived_adapter_dispatches`) or if only a
         specific has the object, as for a call of an `eval fn` with a symbolic

@@ -275,12 +275,14 @@ programs = [
 
 [private-storage-destruction]
 what = "The destruction proof asks for a user destructor on the compiler's storage struct or tuple even when the program declares only separate fields"
-where = "check/custom_witness.cpp GetClassDestroyFormat, GetStructDestroyFormat and AppendChoiceParts"
+where = "check/custom_witness.cpp IsTriviallyCopyable, AreTrivialChoiceParts, GetClassDestroyFormat and AppendChoiceParts"
 needs = []
 programs = [
     "generics/destroy_hidden_struct.carbon",
     "generics/destroy_no_impl_probe.carbon",
+    "types/choice_copy_extended_view.carbon",
     "types/choice_reentry_hidden_tuple.carbon",
+    "types/choice_slice_representation.carbon",
 ]
 
 [names-across-files]

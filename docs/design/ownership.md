@@ -13,6 +13,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Overview](#overview)
 -   [The rules](#the-rules)
 -   [What a type answers](#what-a-type-answers)
+-   [How an object moves](#how-an-object-moves)
 -   [Not decided yet](#not-decided-yet)
 -   [Where each rule comes from](#where-each-rule-comes-from)
 -   [Not in 0.1](#not-in-01)
@@ -24,8 +25,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 This page has the rules that every part of the 0.1 toolchain has to follow when
 it decides when an object is destroyed or copied. Most of them restate
 upstream's design, and [the table below](#where-each-rule-comes-from) says which
-ones are the fork's own. How an object is moved, and what C++ sees of a Carbon
-object, is
+ones are the fork's own. [Moves on assignment](moves.md) have a separate
+design. What C++ sees of a Carbon object is
 [not decided yet](#not-decided-yet).
 
 The invariant is: **each object that was initialized is destroyed exactly once,
@@ -104,27 +105,25 @@ compiler asks for it instead of having a list of the types that it supports:
 Copying the bytes is never an answer of its own. It is how the compiler carries
 out a copy when the result is the same.
 
+## How an object moves
+
+For the [move in an assignment](moves.md), the compiler transfers the whole
+new value into place. A field moves as a complete object. A base preserves
+the dynamic type of its enclosing object. A checked generic needs proof
+of `Core.Movable` for the destination type in its definition. A program
+cannot implement a move.
+
 ## Not decided yet
 
-Each of these gets a design of its own before the first change that needs it.
-The requirements are known:
+Before changing what C++ sees of a Carbon type, give it a design of its own.
+The C++ class needs a destructor, a copy constructor and a copy assignment,
+each trivial, calling Carbon, or deleted.
 
--   **Moves**, which assignment needs for an object that its bytes don't move.
-    -   `Core.MaybeUnformed(T)` doesn't know if it holds an object. So a type
-        that contains one can be moved only if a copy of the bytes moves a `T`.
-        `Core.Optional` first needs a storage that knows its state, such as a
-        `choice`.
-    -   A checked generic says in its definition that it needs a move, for a `T`
-        and for a type made from it, such as `Box(T)`.
-    -   No program implements a move. An operation that a program calls has to
-        move the whole object, always.
--   **What C++ sees.** The C++ class of a Carbon type needs a destructor, a copy
-    constructor and a copy assignment, each trivial, calling Carbon, or deleted.
-    -   A copy is trivial only if every part, a C++ one too, is trivially
-        copyable. This does not need `Core.Copy`, so that `std::atomic` accepts
-        a plain class.
-    -   Copy assignment follows rule 5.
-    -   C++ destroys the source of a move, and Carbon would not.
+-   A copy is trivial only if every part, a C++ one too, is trivially
+    copyable. This does not need `Core.Copy`, so that `std::atomic` accepts
+    a plain class.
+-   Copy assignment follows rule 5.
+-   C++ destroys the source of a move, and Carbon would not.
 
 ## Where each rule comes from
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: DIFF-MISMATCH extracting a by-copy adapter as a tuple or struct value element omits its destructor
 // EXPECT-EXIT: 0
 //
 // A fresh Token needs destruction after the call, whether made directly

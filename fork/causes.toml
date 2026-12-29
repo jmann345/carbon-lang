@@ -152,13 +152,10 @@ needs = []
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",
-    "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
-    "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
     "types/cleanup_template_nested_call.carbon",
-    "types/cleanup_value_token_element.carbon",
 ]
 
 [compile-time-temporaries]

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH an expanded statement skips the destructor of a discarded adapter passed by copy
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

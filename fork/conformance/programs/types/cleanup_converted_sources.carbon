@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH a nested conversion omits the destructors of its two source adapters
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   102

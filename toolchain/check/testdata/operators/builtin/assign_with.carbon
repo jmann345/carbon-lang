@@ -592,7 +592,10 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %char: type = class_type @Char [concrete]
+// CHECK:STDOUT:   %int_8: Core.IntLiteral = int_value 8 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %u8: type = class_type @UInt, @UInt(%int_8) [concrete]
+// CHECK:STDOUT:   %u8.builtin: type = int_type unsigned, %int_8 [concrete]
 // CHECK:STDOUT:   %AssignWith.type.fa5: type = facet_type <@AssignWith, @AssignWith(%char)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.6f8: type = facet_type <@ImplicitAs, @ImplicitAs(%char)> [concrete]
 // CHECK:STDOUT:   %U.729: %ImplicitAs.type.6f8 = symbolic_binding U, 0 [symbolic]
@@ -664,4 +667,10 @@ fn F(ref c: char, d: char) {
 // CHECK:STDOUT:   %char.as.AssignWith.impl.Op.call.loc9: init %empty_tuple.type = call %bound_method.loc9_5.3(%c.ref.loc9, %.loc9_7.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_7.1(%self.param: ref %u8.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_7.2(%self.param: ref %u8) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_7.3(%self.param: ref %char) = "no_op";
 // CHECK:STDOUT:

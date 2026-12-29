@@ -370,6 +370,11 @@ struct NumericTypeLiteralInfo {
 
   static const NumericTypeLiteralInfo Invalid;
 
+  // Returns the kind of number that this class type is, or `None`. Its width
+  // can be symbolic, as in `Core.Int(N)` in a generic, and then no literal
+  // names it.
+  static auto GetClassKind(const File& file, ClassType class_type) -> Kind;
+
   // Returns the numeric type literal that would evaluate to this class type, if
   // any.
   static auto ForType(const File& file, ClassType class_type)

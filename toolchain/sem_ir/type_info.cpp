@@ -133,29 +133,34 @@ auto IsAssignedThroughTemporary(const File& file, TypeId type_id) -> bool {
               .object_layout.has_nontrivial_move;
 }
 
-auto NumericTypeLiteralInfo::ForType(const File& file, ClassType class_type)
-    -> NumericTypeLiteralInfo {
+auto NumericTypeLiteralInfo::GetClassKind(const File& file,
+                                          ClassType class_type) -> Kind {
   // Quickly rule out any class that's not a specific.
   if (!class_type.specific_id.has_value()) {
-    return NumericTypeLiteralInfo::Invalid;
+    return None;
   }
 
   // The class must be declared in the `Core` package.
   const auto& class_info = file.classes().Get(class_type.class_id);
   if (!file.name_scopes().IsInCorePackageRoot(class_info.scope_id)) {
-    return NumericTypeLiteralInfo::Invalid;
+    return None;
   }
 
   // The class's name must be the name corresponding to a type literal.
   auto name_ident = file.names().GetAsStringIfIdentifier(class_info.name_id);
   if (!name_ident) {
-    return NumericTypeLiteralInfo::Invalid;
+    return None;
   }
-  Kind kind = llvm::StringSwitch<Kind>(*name_ident)
-                  .Case("Int", Int)
-                  .Case("UInt", UInt)
-                  .Case("Float", Float)
-                  .Default(None);
+  return llvm::StringSwitch<Kind>(*name_ident)
+      .Case("Int", Int)
+      .Case("UInt", UInt)
+      .Case("Float", Float)
+      .Default(None);
+}
+
+auto NumericTypeLiteralInfo::ForType(const File& file, ClassType class_type)
+    -> NumericTypeLiteralInfo {
+  Kind kind = GetClassKind(file, class_type);
   if (kind == None) {
     return NumericTypeLiteralInfo::Invalid;
   }

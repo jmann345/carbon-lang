@@ -16,6 +16,7 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/export_operators.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/overload_resolution.h"
@@ -662,8 +663,8 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId;
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              SemIR::TypeId last_arg_type_id) -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
@@ -748,7 +749,8 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
     arg_exprs.push_back(
         &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
   }
-  return FindClangOperator(context, loc_id, *op_kind, arg_exprs);
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs,
+                           operands.back().type_id);
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
@@ -810,7 +812,8 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
     return SemIR::ErrorInst::InstId;
   }
 
-  return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
+  return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs,
+                           context.insts().Get(arg_ids.back()).type_id());
 }
 
 // Returns whether `function` is a member of a Carbon class, which here is a
@@ -825,10 +828,28 @@ static auto IsCarbonExport(Context& context,
              .has_value();
 }
 
+// Returns whether C++ passes every argument to `candidate` as is.
+static auto HasIdentityConversions(const clang::OverloadCandidate& candidate)
+    -> bool {
+  return llvm::all_of(
+      candidate.Conversions, [](const clang::ImplicitConversionSequence& conv) {
+        return conv.isStandard() && conv.Standard.isIdentityConversion();
+      });
+}
+
+// Returns whether an operator `impl` is for an operand of the type `type_id`.
+static auto IsImplForOperand(Context& context, SemIR::ImplId impl_id,
+                             SemIR::TypeId type_id) -> bool {
+  auto args = context.inst_blocks().Get(context.specifics().GetArgsOrEmpty(
+      context.impls().Get(impl_id).interface.specific_id));
+  return !args.empty() &&
+         context.types().GetTypeIdForTypeInstId(args.front()) == type_id;
+}
+
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
-                              llvm::ArrayRef<clang::Expr*> arg_exprs)
-    -> SemIR::InstId {
+                              llvm::ArrayRef<clang::Expr*> arg_exprs,
+                              SemIR::TypeId last_arg_type_id) -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -842,7 +863,31 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                              arg_exprs);
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
-  switch (candidate_set.BestViableFunction(sema, loc, best_viable_fn)) {
+  auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
+  if (result == clang::OverloadingResult::OR_Deleted &&
+      !best_viable_fn->RewriteKind) {
+    // Only C++ can't call the operator. Carbon finds its impl itself.
+    auto impl_id = GetImplOfDeletedOperator(context, best_viable_fn->Function);
+    if (impl_id.has_value() &&
+        IsImplForOperand(context, impl_id, last_arg_type_id)) {
+      return SemIR::InstId::None;
+    }
+  }
+  // Otherwise, Carbon ignores the operators that C++ can't call. Templates are
+  // among the candidates by now.
+  bool has_uncallable = false;
+  for (auto& candidate : candidate_set) {
+    if (candidate.Viable &&
+        GetImplOfDeletedOperator(context, candidate.Function).has_value()) {
+      candidate.Viable = false;
+      has_uncallable = true;
+    }
+  }
+  if (has_uncallable) {
+    result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
+  }
+
+  switch (result) {
     case clang::OverloadingResult::OR_Success: {
       if (!best_viable_fn->Function) {
         // The best viable candidate was a builtin. Let the Carbon operator
@@ -861,11 +906,7 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       // identity, so Carbon may find another impl or none. Otherwise Carbon
       // calls the export, as C++ does.
       if (IsCarbonExport(context, best_viable_fn->Function) &&
-          llvm::all_of(best_viable_fn->Conversions,
-                       [](const clang::ImplicitConversionSequence& conv) {
-                         return conv.isStandard() &&
-                                conv.Standard.isIdentityConversion();
-                       })) {
+          HasIdentityConversions(*best_viable_fn)) {
         return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {
@@ -922,12 +963,13 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:
-      if (IsCarbonExport(context, best_viable_fn->Function)) {
-        // Only C++ can't call this one.
-        return SemIR::InstId::None;
-      }
       const char* spelling = clang::getOperatorSpelling(op_kind);
       auto* message = best_viable_fn->Function->getDeletedMessage();
+      if (message && IsCarbonExport(context, best_viable_fn->Function) &&
+          HasIdentityConversions(*best_viable_fn)) {
+        // C++ can't call this one, because this file doesn't declare a type.
+        return SemIR::InstId::None;
+      }
       // The best viable function might be a different operator if the best
       // candidate is a rewritten candidate, so use the operator kind of the
       // candidate itself in the diagnostic.
@@ -938,7 +980,11 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               best_viable_fn->Function->getOverloadedOperator())
                        << (message != nullptr)
                        << (message ? message->getString() : llvm::StringRef())),
-          sema, clang::OCD_AllCandidates, arg_exprs, spelling, loc);
+          sema, clang::OCD_AllCandidates, arg_exprs, spelling, loc,
+          [&](clang::OverloadCandidate& candidate) {
+            return !GetImplOfDeletedOperator(context, candidate.Function)
+                        .has_value();
+          });
       return SemIR::ErrorInst::InstId;
   }
 }

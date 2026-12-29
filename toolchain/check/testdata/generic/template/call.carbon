@@ -258,10 +258,10 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %.ffd: %empty_tuple.type = splice_inst @CallTake.%.loc15_26.10 [template]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_14.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.3: %SubobjectDestroy.WithSelf.Op.type.2cb159.3 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.2bd, %custom_witness.d60edf.3) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_14.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.2: %SubobjectDestroy.WithSelf.Op.type.2cb159.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.2), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.2bd, %custom_witness.d60edf.2) [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
@@ -320,9 +320,9 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:     %.loc15_26.2: @CallTake.%.loc15_26.6 (%.031) = splice_inst %.loc15_26.5 [template = %.loc15_26.7 (constants.%.566)]
 // CHECK:STDOUT:     %.loc15_26.3: @CallTake.%.loc15_26.6 (%.031) = splice_inst %.loc15_26.8 [template = %.loc15_26.9 (constants.%.d92)]
 // CHECK:STDOUT:     %.loc15_26.4: %empty_tuple.type = splice_inst %.loc15_26.10 [template = %.loc15_26.11 (constants.%.ffd)]
-// CHECK:STDOUT:     %Destroy.facet.loc15_14.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:     %Destroy.facet.loc15_14.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.2) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:     %.loc15_14.3: %Destroy.type = converted constants.%C, %Destroy.facet.loc15_14.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:     %Destroy.facet.loc15_14.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:     %Destroy.facet.loc15_14.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.2) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:     %.loc15_14.4: %Destroy.type = converted constants.%C, %Destroy.facet.loc15_14.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc15_14.2)
@@ -332,9 +332,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.1(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.2(%self.param: ref %struct_type.n) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.3(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.2(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @CallTake(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc13_23.2 => constants.%T.patt.f66

@@ -97,39 +97,31 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.8192ac0493e3e7c8:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !60 {
+// CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !60 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc36_3.1.text = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !62
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.94fa3f9c11b3e774(ptr %.loc36_3.1.text), !dbg !62
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !64 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc36_3.1.text = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.94fa3f9c11b3e774(ptr %.loc36_3.1.text), !dbg !66
-// CHECK:STDOUT:   ret void, !dbg !66
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.94fa3f9c11b3e774(ptr %t) #0 !dbg !69 {
-// CHECK:STDOUT:   call void @"_COp.StringBuf.Core:DestroyImpl.Core"(ptr %t), !dbg !72
-// CHECK:STDOUT:   ret void, !dbg !74
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.94fa3f9c11b3e774(ptr %t) #0 !dbg !65 {
+// CHECK:STDOUT:   call void @"_COp.StringBuf.Core:DestroyImpl.Core"(ptr %t), !dbg !68
+// CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d1e0d1123a126aef(ptr %t) #0 !dbg !76 {
-// CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !80
-// CHECK:STDOUT:   ret void, !dbg !81
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d1e0d1123a126aef(ptr %t) #0 !dbg !72 {
+// CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !76
+// CHECK:STDOUT:   ret void, !dbg !77
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.94fa3f9c11b3e774, { 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.94fa3f9c11b3e774, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -173,23 +165,19 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: !57 = !DILocation(line: 37, column: 10, scope: !47)
 // CHECK:STDOUT: !58 = !DILocation(line: 37, column: 3, scope: !47)
 // CHECK:STDOUT: !59 = !{!48}
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8192ac0493e3e7c8:core.SubobjectDestroy.Core", scope: null, file: !4, line: 36, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !63)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e502e02168ac7e71:core.SubobjectDestroy.Core", scope: null, file: !4, line: 36, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !63)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !8)
 // CHECK:STDOUT: !62 = !DILocation(line: 36, column: 3, scope: !60)
 // CHECK:STDOUT: !63 = !{!61}
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e502e02168ac7e71:core.SubobjectDestroy.Core", scope: null, file: !4, line: 36, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
-// CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !8)
-// CHECK:STDOUT: !66 = !DILocation(line: 36, column: 3, scope: !64)
-// CHECK:STDOUT: !67 = !{!65}
-// CHECK:STDOUT: !68 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !69 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.94fa3f9c11b3e774", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
-// CHECK:STDOUT: !70 = !DILocalVariable(arg: 1, scope: !69, type: !8)
-// CHECK:STDOUT: !72 = !DILocation(line: 33, column: 5, scope: !69)
-// CHECK:STDOUT: !74 = !DILocation(line: 32, column: 1, scope: !69)
-// CHECK:STDOUT: !75 = !{!70}
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d1e0d1123a126aef", scope: null, file: !68, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !82)
-// CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !8)
-// CHECK:STDOUT: !80 = !DILocation(line: 34, column: 5, scope: !76)
-// CHECK:STDOUT: !81 = !DILocation(line: 32, column: 1, scope: !76)
-// CHECK:STDOUT: !82 = !{!77}
+// CHECK:STDOUT: !64 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.94fa3f9c11b3e774", scope: null, file: !64, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !71)
+// CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !8)
+// CHECK:STDOUT: !68 = !DILocation(line: 33, column: 5, scope: !65)
+// CHECK:STDOUT: !70 = !DILocation(line: 32, column: 1, scope: !65)
+// CHECK:STDOUT: !71 = !{!66}
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d1e0d1123a126aef", scope: null, file: !64, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !78)
+// CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !8)
+// CHECK:STDOUT: !76 = !DILocation(line: 34, column: 5, scope: !72)
+// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 1, scope: !72)
+// CHECK:STDOUT: !78 = !{!73}
 // CHECK:STDOUT:

@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
 #include <optional>
+#include <tuple>
 #include <utility>
 
 #include "clang/Basic/OperatorKinds.h"
@@ -20,6 +21,7 @@ namespace clang {
 class CXXRecordDecl;
 class EnumDecl;
 class FunctionDecl;
+class FunctionTemplateDecl;
 class NamedDecl;
 class Type;
 }  // namespace clang
@@ -44,10 +46,11 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The deleted functions of the operators that C++ can't call, by the type of
-  // the operand, if any.
-  Map<std::pair<Key, const clang::Type*>, clang::FunctionDecl*>
+  // The deleted functions of the operators that C++ can't call, by the number
+  // of the classes that they exclude, and by the type of the operand, if any.
+  Map<std::tuple<Key, size_t, const clang::Type*>, clang::NamedDecl*>
       deleted_functions;
+  Map<clang::NamedDecl*, SemIR::ImplId> impls_of_deleted_functions;
   // What these have for a type that this file's C++ code can't have.
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;
@@ -80,6 +83,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
+
+// Returns the `impl` whose operator C++ can't call if `function_decl` is the
+// deleted function for it. Otherwise, or if it is null, returns `None`.
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

@@ -329,7 +329,6 @@ fn Call(s: Source, t: Target) {
 // CHECK:STDOUT:   %C.F.type.45c: type = fn_type @C.F, @C(%T.100) [symbolic]
 // CHECK:STDOUT:   %C.F.fb8: %C.F.type.45c = struct_value () [symbolic]
 // CHECK:STDOUT:   %Target: type = class_type @Target [concrete]
-// CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness imports.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Z.facet.e58: %Z.type = facet_value %Target, (%Z.impl_witness) [concrete]
 // CHECK:STDOUT:   %C.f56: type = class_type @C, @C(%Z.facet.e58) [concrete]
@@ -378,7 +377,5 @@ fn Call(s: Source, t: Target) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_15.1(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_15.2(%self.param: ref %struct_type.n) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_15.3(%self.param: ref %Target) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_15.2(%self.param: ref %Target) = "no_op";
 // CHECK:STDOUT:

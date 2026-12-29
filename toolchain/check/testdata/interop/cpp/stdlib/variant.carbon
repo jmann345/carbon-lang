@@ -1117,7 +1117,6 @@ fn R(n: i32) -> i32 {
 // CHECK:STDOUT:   %T0: type = symbolic_binding T0, 0 [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %StdVariant2.Alt1.type.320: type = fn_type @StdVariant2.Alt1, @StdVariant2(%T0, %T1) [symbolic]
 // CHECK:STDOUT:   %StdVariant2.Alt1.561: %StdVariant2.Alt1.type.320 = struct_value () [symbolic]
 // CHECK:STDOUT:   %StdVariant2.Alt0.type.ec0: type = fn_type @StdVariant2.Alt0, @StdVariant2(%T0, %T1) [symbolic]
@@ -1125,7 +1124,6 @@ fn R(n: i32) -> i32 {
 // CHECK:STDOUT:   %StdVariant2.11d: type = class_type @StdVariant2, @StdVariant2(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.28b: type = custom_layout_type {size=4, align=4, .Alt0@0: %tuple.type.294, .Alt1@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.050: type = struct_type {.discriminant: %u1, .payload: %.28b} [concrete]
 // CHECK:STDOUT:   %StdVariant2.Alt0.type.492: type = fn_type @StdVariant2.Alt0, @StdVariant2(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %StdVariant2.Alt0.7a2: %StdVariant2.Alt0.type.492 = struct_value () [concrete]
 // CHECK:STDOUT:   %StdVariant2.Alt1.type.069: type = fn_type @StdVariant2.Alt1, @StdVariant2(%i32, %i32) [concrete]
@@ -1640,17 +1638,7 @@ fn R(n: i32) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_28.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.1(%self.param: ref %u1.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.4(%self.param: ref %.28b) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.5(%self.param: ref %struct_type.discriminant.payload.050) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_74.6(%self.param: ref %StdVariant2.11d) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %StdVariant2.11d) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pointer_reverse.carbon = $pointer_reverse
 // CHECK:STDOUT:
@@ -1717,14 +1705,12 @@ fn R(n: i32) -> i32 {
 // CHECK:STDOUT:   %UInt.type: type = parameterized_class_name_type @UInt [concrete]
 // CHECK:STDOUT:   %UInt.generic: %UInt.type = struct_value () [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %StdVariant2.Alt1.type.320: type = fn_type @StdVariant2.Alt1, @StdVariant2(%T0, %T1) [symbolic]
 // CHECK:STDOUT:   %StdVariant2.Alt1.561: %StdVariant2.Alt1.type.320 = struct_value () [symbolic]
 // CHECK:STDOUT:   %StdVariant2.de9: type = class_type @StdVariant2, @StdVariant2(%i32, %Optional.ceb) [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %tuple.type.360: type = tuple_type (%Optional.ceb) [concrete]
 // CHECK:STDOUT:   %.aab: type = custom_layout_type {size=8, align=8, .Alt0@0: %tuple.type.294, .Alt1@0: %tuple.type.360} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.3b2: type = struct_type {.discriminant: %u1, .payload: %.aab} [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N.586) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -2075,17 +2061,5 @@ fn R(n: i32) -> i32 {
 // CHECK:STDOUT:   return %TakeIntOrPointer__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.1(%self.param: ref %u1.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.4(%self.param: ref %tuple.type.360) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.5(%self.param: ref %.aab) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.6(%self.param: ref %struct_type.discriminant.payload.3b2) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_66.7(%self.param: ref %StdVariant2.de9) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %StdVariant2.de9) = "no_op";
 // CHECK:STDOUT:

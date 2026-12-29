@@ -370,7 +370,7 @@ fn CallGetE() {
 // CHECK:STDOUT: @C.val.d1d = internal constant {} zeroinitializer
 // CHECK:STDOUT: @"_CC.Main.$vtable.9522ff908e97e267" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32)]
 // CHECK:STDOUT: @C.val.d1d.loc9_11.1 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.368.anon = internal constant { ptr } { ptr @"_CC.Main.$vtable.9522ff908e97e267" }
+// CHECK:STDOUT: @C.val.8b7.anon = internal constant { ptr } { ptr @"_CC.Main.$vtable.9522ff908e97e267" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallF.Main() #0 !dbg !96 {
@@ -403,7 +403,7 @@ fn CallGetE() {
 // CHECK:STDOUT:   %1 = alloca { ptr }, align 8, !dbg !119
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !119
 // CHECK:STDOUT:   %vptr = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !120
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %1, ptr align 8 @C.val.368.anon, i64 8, i1 false), !dbg !119
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %1, ptr align 8 @C.val.8b7.anon, i64 8, i1 false), !dbg !119
 // CHECK:STDOUT:   %vtable = load ptr, ptr %1, align 8, !dbg !122
 // CHECK:STDOUT:   %2 = call ptr @llvm.load.relative.i32(ptr %vtable, i32 0), !dbg !122
 // CHECK:STDOUT:   %3 = call i11 %2(ptr %1), !dbg !122
@@ -694,7 +694,7 @@ fn CallGetE() {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CC.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
-// CHECK:STDOUT: @C.val.30e.loc8_5.1 = internal constant { ptr } { ptr @"_CC.Main.$vtable.6944efcfbb6a8360" }
+// CHECK:STDOUT: @C.val.36f.loc8_5.1 = internal constant { ptr } { ptr @"_CC.Main.$vtable.6944efcfbb6a8360" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare ptr @_CGetE.Main()
 // CHECK:STDOUT:
@@ -741,7 +741,7 @@ fn CallGetE() {
 // CHECK:STDOUT:   %c.var = alloca { ptr }, align 8, !dbg !235
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !235
 // CHECK:STDOUT:   %.loc8_27.2.vptr = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !236
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %c.var, ptr align 8 @C.val.30e.loc8_5.1, i64 8, i1 false), !dbg !235
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %c.var, ptr align 8 @C.val.36f.loc8_5.1, i64 8, i1 false), !dbg !235
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.359317700e37bc04(ptr %c.var), !dbg !235
 // CHECK:STDOUT:   ret void, !dbg !238
 // CHECK:STDOUT: }

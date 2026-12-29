@@ -4,7 +4,7 @@
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
 // COMPILE-ARGS: --clang-arg=-std=c++20
-// KNOWN-FAIL: COMPILE-FAIL the compiler recurses without end if a field has a destructor with a `requires` clause that asks about the class
+// KNOWN-FAIL: OUTPUT-MISMATCH the `requires` clause of the destructor of a field is answered while the class is not complete, so the destructor without `Close` is chosen
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

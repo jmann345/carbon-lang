@@ -87,6 +87,10 @@ class Mangler {
       SemIR::SpecificId specific_id = SemIR::SpecificId::None,
       char initial_prefix = '.') -> void;
 
+  // Returns whether this is a C++ class that `SemIR::HasExternalCppName`
+  // accepts.
+  auto HasExternalCppName(const Class& class_info) const -> bool;
+
   // Mangle the unqualified name of the specified entity.
   auto MangleUnqualifiedName(llvm::raw_ostream& os,
                              const SemIR::EntityWithParamsBase& entity,

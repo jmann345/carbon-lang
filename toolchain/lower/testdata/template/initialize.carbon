@@ -2320,7 +2320,7 @@ fn Use() {
 // CHECK:STDOUT:   %.f7f.array.index = getelementptr inbounds i8, ptr %.afa.a, i64 8, !dbg !604
 // CHECK:STDOUT:   %.0b0.n = getelementptr inbounds nuw i8, ptr %.ad7.array.index, i64 12, !dbg !602
 // CHECK:STDOUT:   store i32 %x, ptr %.0b0.n, align 4, !dbg !602
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.afa.a, ptr align 4 @array.d3a, i64 12, i1 false), !dbg !602
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.afa.a, ptr align 4 @array.d3a, i64 12, i1 false), !dbg !602
 // CHECK:STDOUT:   %.aa9.array.index = getelementptr inbounds i8, ptr %v.var, i64 16, !dbg !606
 // CHECK:STDOUT:   %.676.n = getelementptr inbounds nuw i8, ptr %.aa9.array.index, i64 12, !dbg !606
 // CHECK:STDOUT:   %.ce9 = load i32, ptr %.676.n, align 4, !dbg !606

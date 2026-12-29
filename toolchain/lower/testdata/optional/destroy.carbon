@@ -167,7 +167,7 @@ fn GetBool(o: Core.Optional(bool)) -> bool { return o.Get(); }
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !115
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !115
 // CHECK:STDOUT:   call void @"_COp.Tracked.Main:Copy.Core"(ptr %assign.temp, ptr %self), !dbg !116
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %value, ptr align 4 %assign.temp, i64 4, i1 false), !dbg !115
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %value, ptr align 4 %assign.temp, i64 4, i1 false), !dbg !115
 // CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !117
 // CHECK:STDOUT:   store i8 1, ptr %has_value, align 1, !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !118

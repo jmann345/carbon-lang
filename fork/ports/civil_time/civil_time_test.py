@@ -98,17 +98,16 @@ def cycle():
     first = date(1800, 1, 1)
     days = (date(2200, 1, 1) - first).days
     steps = (-days, -1, 0, 1, days)
-    # A loop at function entry can allocate stack storage on every iteration.
-    # Check the cycle in one process once the compiler fixes this.
-    for start in range(0, days, 4096):
-        rows = []
-        for i in range(start, min(start + 4096, days)):
-            d = first + timedelta(days=i)
-            rows.append(
-                f"{d.year} {d.month} {d.day} 23 59 59 "
-                f"{steps[i % len(steps)]} {i // 7 % 7}\n"
-            )
-        yield f"day {start} of cycle", "".join(rows).encode("ascii")
+    # Use one process per program. Restarting the program in batches hides
+    # stack growth in a loop at function entry.
+    rows = []
+    for i in range(days):
+        d = first + timedelta(days=i)
+        rows.append(
+            f"{d.year} {d.month} {d.day} 23 59 59 "
+            f"{steps[i % len(steps)]} {i // 7 % 7}\n"
+        )
+    return "".join(rows).encode("ascii")
 
 
 def compare(programs, case, data, status=0, expected=None, prefix=()):
@@ -289,10 +288,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="civil-time-") as temp:
         programs = build(Path(driver).absolute(), abseil, Path(temp))
         examples(programs)
-        count = 0
-        for case, data in cycle():
-            compare(programs, case, data)
-            count += data.count(b"\n")
+        data = cycle()
+        compare(programs, "full Gregorian cycle", data)
+        count = data.count(b"\n")
         print(f"default, none and speed matched examples and {count} days")
         if args.memcheck:
             examples(

@@ -245,18 +245,21 @@ auto GetChoicePayloadLayout(Context& context,
                             SemIR::StructTypeFieldsId fields_id)
     -> SemIR::CustomLayoutId;
 
-// Checks the concrete payloads of the generic choice declared by `decl_id`.
-// Use its candidate complete-type witness before publishing it in the specific.
+// Checks a generic choice's payload operations on its concrete candidate
+// completion witness, before further uses of the specific can observe it.
 auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
                             SemIR::ConstantId witness_id) -> bool;
 
-// Returns whether the existing generic choice payload rule admits a complete,
-// concrete type. It accepts integers, floats, bools, pointers, adapters over
-// these, payload-free choices, `Core.Optional` of a pointer and tuples and
-// structs composed of admitted types.
+// Returns whether the type has the `impl`s that a `choice` uses for its
+// payload. After this, another `impl` that they would select is an error.
+auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
+                       SemIR::TypeId type_id) -> bool;
+
+// The legacy representation check for alternatives constructed by raw stores.
+// Requires a complete, concrete type.
 //
 // TODO: A user-declared adapter over a scalar with its own `Core.Copy` or
-// `Core.DestroyImpl` is accepted too, and a generic choice runs neither.
+// `Core.DestroyImpl` also passes this check, but raw stores run neither.
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool;
 

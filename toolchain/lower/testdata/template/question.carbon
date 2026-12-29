@@ -203,7 +203,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !91
 // CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !91
 // CHECK:STDOUT:   %tuple.init = insertvalue { i16 } poison, i16 %_, 0, !dbg !92
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.4f2.anon, i64 8, i1 false), !dbg !91
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.4f2.anon, i64 8, i1 false), !dbg !91
 // CHECK:STDOUT:   store { i16 } %tuple.init, ptr %Success, align 2, !dbg !91
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Success, i64 0, !dbg !92
 // CHECK:STDOUT:   store i16 %_, ptr %tuple.elem, align 2, !dbg !92
@@ -257,7 +257,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !123
 // CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !123
 // CHECK:STDOUT:   %tuple.init = insertvalue { i64 } poison, i64 %_, 0, !dbg !124
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Result.val.a1f.anon, i64 16, i1 false), !dbg !123
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @Result.val.a1f.anon, i64 16, i1 false), !dbg !123
 // CHECK:STDOUT:   store { i64 } %tuple.init, ptr %Success, align 8, !dbg !123
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Success, i64 0, !dbg !124
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem, align 8, !dbg !124
@@ -270,7 +270,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !129
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !129
 // CHECK:STDOUT:   %tuple.init = insertvalue { i16 } poison, i16 %_, 0, !dbg !130
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.3b2.anon, i64 8, i1 false), !dbg !129
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.3b2.anon, i64 8, i1 false), !dbg !129
 // CHECK:STDOUT:   store { i16 } %tuple.init, ptr %Continue, align 2, !dbg !129
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !130
 // CHECK:STDOUT:   store i16 %_, ptr %tuple.elem, align 2, !dbg !130
@@ -283,7 +283,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !134
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !134
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !134
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.4b6.anon, i64 8, i1 false), !dbg !134
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.4b6.anon, i64 8, i1 false), !dbg !134
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !134
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !134
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !134
@@ -296,7 +296,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !138
 // CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !138
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !138
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.281.anon, i64 8, i1 false), !dbg !138
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.281.anon, i64 8, i1 false), !dbg !138
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !138
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !138
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !138
@@ -312,7 +312,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !142
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !142
 // CHECK:STDOUT:   %tuple.init = insertvalue { i64 } poison, i64 %_, 0, !dbg !143
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @ControlFlow.val.41a.anon, i64 16, i1 false), !dbg !142
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @ControlFlow.val.41a.anon, i64 16, i1 false), !dbg !142
 // CHECK:STDOUT:   store { i64 } %tuple.init, ptr %Continue, align 8, !dbg !142
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !143
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem, align 8, !dbg !143
@@ -325,7 +325,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !147
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !147
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !147
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @ControlFlow.val.305.anon, i64 16, i1 false), !dbg !147
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @ControlFlow.val.305.anon, i64 16, i1 false), !dbg !147
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !147
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !147
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !147
@@ -338,7 +338,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !151
 // CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !151
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !151
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Result.val.f8d.anon, i64 16, i1 false), !dbg !151
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @Result.val.f8d.anon, i64 16, i1 false), !dbg !151
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !151
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !151
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !151
@@ -641,7 +641,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !248
 // CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !248
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !249
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.b01.anon, i64 8, i1 false), !dbg !248
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.b01.anon, i64 8, i1 false), !dbg !248
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Success, align 4, !dbg !248
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Success, i64 0, !dbg !249
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !249
@@ -668,7 +668,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !268
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !268
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !269
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.43d.anon, i64 8, i1 false), !dbg !268
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.43d.anon, i64 8, i1 false), !dbg !268
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !268
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !269
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !269
@@ -681,7 +681,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !273
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !273
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !273
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.d96.anon, i64 8, i1 false), !dbg !273
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.d96.anon, i64 8, i1 false), !dbg !273
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !273
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !273
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !273
@@ -694,7 +694,7 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !277
 // CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !277
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !277
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.aae.anon, i64 8, i1 false), !dbg !277
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.aae.anon, i64 8, i1 false), !dbg !277
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !277
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !277
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !277

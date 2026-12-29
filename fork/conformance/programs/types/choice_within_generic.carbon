@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH the enclosing class makes a choice skip both copying and cleanup
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   107

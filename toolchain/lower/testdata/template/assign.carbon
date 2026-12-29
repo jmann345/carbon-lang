@@ -212,7 +212,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   %.bd2.c = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.cca.assign.temp), !dbg !46
 // CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.cca.assign.temp), !dbg !47
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.bd2.c, ptr align 4 %.cca.assign.temp, i64 4, i1 false), !dbg !46
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.bd2.c, ptr align 4 %.cca.assign.temp, i64 4, i1 false), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -223,7 +223,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   %.a74.c = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !53
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.246.assign.temp), !dbg !53
 // CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.246.assign.temp), !dbg !54
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.a74.c, ptr align 4 %.246.assign.temp, i64 4, i1 false), !dbg !53
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.a74.c, ptr align 4 %.246.assign.temp, i64 4, i1 false), !dbg !53
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -339,11 +339,11 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   %.loc40_5.x = getelementptr inbounds nuw i8, ptr %bk, i64 0, !dbg !108
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc40_8.assign.temp), !dbg !108
 // CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.loc40_8.assign.temp, ptr %k), !dbg !109
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc40_5.x, ptr align 4 %.loc40_8.assign.temp, i64 4, i1 false), !dbg !108
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc40_5.x, ptr align 4 %.loc40_8.assign.temp, i64 4, i1 false), !dbg !108
 // CHECK:STDOUT:   %.loc41_5.x = getelementptr inbounds nuw i8, ptr %bk, i64 0, !dbg !110
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc41_8.assign.temp), !dbg !110
 // CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.loc41_8.assign.temp), !dbg !111
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc41_5.x, ptr align 4 %.loc41_8.assign.temp, i64 4, i1 false), !dbg !110
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc41_5.x, ptr align 4 %.loc41_8.assign.temp, i64 4, i1 false), !dbg !110
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -518,7 +518,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   %.087.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.8b7.assign.temp), !dbg !136
 // CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.8b7.assign.temp, ptr %v), !dbg !137
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.087.x, ptr align 4 %.8b7.assign.temp, i64 4, i1 false), !dbg !136
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.087.x, ptr align 4 %.8b7.assign.temp, i64 4, i1 false), !dbg !136
 // CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -529,7 +529,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   %.f9c.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !143
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.bf6.assign.temp), !dbg !143
 // CHECK:STDOUT:   call void @_CMake.Copyable.Main(ptr %.bf6.assign.temp), !dbg !144
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.f9c.x, ptr align 4 %.bf6.assign.temp, i64 4, i1 false), !dbg !143
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.f9c.x, ptr align 4 %.bf6.assign.temp, i64 4, i1 false), !dbg !143
 // CHECK:STDOUT:   ret void, !dbg !145
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -93,6 +93,21 @@ static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
                                               class_info.first_owning_decl_id);
 }
 
+// If C++ declares the entity that `decl_id` declares in `file`, returns the file
+// that imported it from C++, and the declaration there.
+static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
+    -> std::optional<std::pair<const SemIR::File*, SemIR::InstId>> {
+  auto [cpp_file, cpp_decl_id] =
+      SemIR::GetCanonicalFileAndInstId(&file, decl_id);
+  auto source_id = cpp_file->insts().GetImportSource(cpp_decl_id);
+  if (!source_id.has_value() ||
+      cpp_file->import_ir_insts().Get(source_id).ir_id() !=
+          SemIR::ImportIRId::Cpp) {
+    return std::nullopt;
+  }
+  return std::pair(cpp_file, cpp_decl_id);
+}
+
 namespace {
 // Looks for a type that C++ declares in another file, and that this file's C++
 // code doesn't declare. Importing it from there is an error.
@@ -151,12 +166,8 @@ class MissingCppTypeFinder {
   }
 
   auto VisitEntity(const SemIR::EntityWithParamsBase& entity) -> void {
-    auto [file, decl_id] =
-        SemIR::GetCanonicalFileAndInstId(file_, entity.first_decl_id());
-    if (auto source_id = file->insts().GetImportSource(decl_id);
-        source_id.has_value() &&
-        file->import_ir_insts().Get(source_id).ir_id() ==
-            SemIR::ImportIRId::Cpp) {
+    if (auto cpp_import = TryGetCppImport(*file_, entity.first_decl_id())) {
+      auto [file, decl_id] = *cpp_import;
       const auto* clang_decl = file->clang_decls().Lookup(decl_id);
       is_missing_ |=
           !clang_decl ||

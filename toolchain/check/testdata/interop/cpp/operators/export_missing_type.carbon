@@ -1,0 +1,95 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+// EXTRA-ARGS: --clang-arg=-std=c++20
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/operators/export_missing_type.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/operators/export_missing_type.carbon
+
+// --- num.h
+
+struct Num { int n; };
+using Fn = int (*)(int);
+
+// --- x.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "num.h";
+
+class X { var v: i32; }
+class HasNum { var n: Cpp.Num; }
+class Outer {
+  var n: Cpp.Num;
+  class Inner { var v: i32; }
+}
+
+impl X as Core.AddWith(X) where .Result = i32 {
+  fn Op(self, unused other: X) -> i32 { return self.v; }
+}
+impl X as Core.AddWith(Cpp.Num) where .Result = i32 {
+  fn Op(self, unused other: Cpp.Num) -> i32 { return self.v; }
+}
+impl X as Core.AddWith(Cpp.Fn) where .Result = i32 {
+  fn Op(self, unused other: Cpp.Fn) -> i32 { return self.v; }
+}
+impl X as Core.AddWith(HasNum) where .Result = i32 {
+  fn Op(self, unused other: HasNum) -> i32 { return self.v; }
+}
+impl X as Core.AddWith(Outer.Inner) where .Result = i32 {
+  fn Op(self, unused other: Outer.Inner) -> i32 { return self.v; }
+}
+impl X as Core.AddWith(bool) where .Result = Cpp.Num {
+  fn Op(self, unused other: bool) -> Cpp.Num { return {.n = 1}; }
+}
+
+// --- without_the_types.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp;
+
+// This file can't have the types of the other operators of `X`, so C++ doesn't
+// see them. That is no error.
+inline Cpp '''
+inline int F(const Carbon::X& x) { return x + x; }
+''';
+
+// --- fail_without_the_type_of_the_result.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp;
+
+inline Cpp '''
+inline void F(const Carbon::X& x) { x + true; }
+''';
+
+// --- with_the_types.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp library "num.h";
+
+inline Cpp '''
+inline int F(const Carbon::X& x) { return x + Num{1} + (x + true).n; }
+''';
+
+// --- with_the_types_later.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp;
+
+inline Cpp '''
+inline int F(const Carbon::X& x) { return x + x; }
+''';
+
+inline Cpp '''
+#include "num.h"
+inline int G(const Carbon::X& x) { return x + Num{1} + (x + true).n; }
+''';

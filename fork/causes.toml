@@ -35,6 +35,16 @@ programs = [
     "interop/cpp_virtual_dtor_generic_impl.carbon",
 ]
 
+[cpp-trivial-destructor]
+what = "An imported trivial constexpr destructor becomes an eval function. A thunk hides its no-op builtin from Core.TrivialDestroy."
+where = "check/cpp/import.cpp ImportFunctionDecl, check/thunk.cpp BuildThunk, check/custom_witness.cpp GetDestroyFormatForOneType"
+needs = []
+programs = [
+    "interop/cpp_trivial_destroy_defaulted.carbon",
+    "interop/cpp_trivial_destroy_indirect/main.carbon",
+    "interop/cpp_trivial_destroy_lookup.carbon",
+]
+
 [cpp-by-value]
 what = "An object passed to C++ by value is copied and both objects are destroyed, unless an allowlist admits the call"
 where = "check/cpp/overload_resolution.cpp SupportsPreparedCall, GetPreparedSlot, GetPreparedSignature"
@@ -237,6 +247,27 @@ programs = [
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
     "types/class_assign_destroys_old_value.carbon",
+    "types/clear_owning_choice.carbon",
+]
+
+[recursive-destroy-proof]
+what = "Proving Core.Destroy can enter the default DestroyImpl before checking the fields, so a pointer back to the enclosing class trips the termination rule"
+where = "core/prelude/destroy.carbon Destroy, check/impl_lookup.cpp LookupImplWitness, check/custom_witness.cpp GetClassDestroyFormat"
+needs = []
+programs = [
+    "generics/destroy_link_wrapper.carbon",
+    "generics/destroy_self_pointer.carbon",
+    "types/choice_checked_pointer_reentry.carbon",
+]
+
+[private-storage-destruction]
+what = "The destruction proof asks for a user destructor on the compiler's storage struct or tuple even when the program declares only separate fields"
+where = "check/custom_witness.cpp GetClassDestroyFormat, GetStructDestroyFormat and AppendChoiceParts"
+needs = []
+programs = [
+    "generics/destroy_hidden_struct.carbon",
+    "generics/destroy_no_impl_probe.carbon",
+    "types/choice_reentry_hidden_tuple.carbon",
 ]
 
 [names-across-files]

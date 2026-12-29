@@ -189,10 +189,10 @@ fn F() {
 // CHECK:STDOUT:   %bound_method.ea1: <bound method> = bound_method %uninit, %Cpp.nullptr_t.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %TakesFunction.cpp_overload_set.type: type = cpp_overload_set_type @TakesFunction.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesFunction.cpp_overload_set.value: %TakesFunction.cpp_overload_set.type = cpp_overload_set_value @TakesFunction.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
+// CHECK:STDOUT:   %.a69: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk.type: type = fn_type @TakesFunction__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk: %TakesFunction__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.266: %.659 = cpp_addr_of_fn %G, @G [concrete]
+// CHECK:STDOUT:   %.356: %.a69 = cpp_addr_of_fn %G, @G [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -304,8 +304,8 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc15: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakesFunction.ref: %TakesFunction.cpp_overload_set.type = name_ref TakesFunction, imports.%TakesFunction.cpp_overload_set.value [concrete = constants.%TakesFunction.cpp_overload_set.value]
 // CHECK:STDOUT:   %G.ref: %G.type = name_ref G, file.%G.decl [concrete = constants.%G]
-// CHECK:STDOUT:   %.loc15_21.1: %.659 = cpp_addr_of_fn %G.ref, @G [concrete = constants.%.266]
-// CHECK:STDOUT:   %.loc15_21.2: %.659 = converted %G.ref, %.loc15_21.1 [concrete = constants.%.266]
+// CHECK:STDOUT:   %.loc15_21.1: %.a69 = cpp_addr_of_fn %G.ref, @G [concrete = constants.%.356]
+// CHECK:STDOUT:   %.loc15_21.2: %.a69 = converted %G.ref, %.loc15_21.1 [concrete = constants.%.356]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk.call: init %empty_tuple.type = call imports.%TakesFunction__carbon_thunk.decl(%.loc15_21.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -364,7 +364,7 @@ fn F() {
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %Cpp.nullptr_t: type = class_type @NullptrT [concrete]
 // CHECK:STDOUT:   %uninit: %Cpp.nullptr_t = uninitialized_value [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
+// CHECK:STDOUT:   %.a69: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk.type: type = fn_type @TakesFunction__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk: %TakesFunction__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -434,7 +434,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc52_21: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %nullptr.ref: %Cpp.nullptr_t = name_ref nullptr, %uninit [concrete = constants.%uninit]
-// CHECK:STDOUT:   %.loc52: %.659 = converted %nullptr.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc52: %.a69 = converted %nullptr.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:   %TakesFunction__carbon_thunk.call: init %empty_tuple.type = call imports.%TakesFunction__carbon_thunk.decl(<error>)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

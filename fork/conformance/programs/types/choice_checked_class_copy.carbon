@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL the generic choice rejects a copyable class with a destructor
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1001

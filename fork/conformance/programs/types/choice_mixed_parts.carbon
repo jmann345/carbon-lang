@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH an unconstrained scalar hides the copy and destruction of the checked part
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   104

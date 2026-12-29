@@ -510,9 +510,9 @@ deliberations are archived in git history at commit `cb7821735`.
     each lookup, so C++ sees every impl above the code, as with functions. A
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
--   Only impls of the current IR and the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand with no C++ type is not seen, with no
+-   Members are only the impls of the current IR and the class's IR. An impl
+    elsewhere (such as the API file of an `.impl.carbon`), generic, or with an
+    operand with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
@@ -543,6 +543,22 @@ deliberations are archived in git history at commit `cb7821735`.
     the operand is missing, the operator has a placeholder instead. Only a list
     in braces, or a null pointer constant if the operand is a pointer, converts
     to it.
+-   Another file can have an impl for the class `X`, because the class `Own` of
+    the other operand is there. That file has a member for it, as above. Each
+    other file gets the template for operands of exactly these types, and it
+    calls the impl. So it loses to each other operator that is as good, and a
+    use only changes if C++ had none for these types. Such an impl is only
+    looked for if C++ knows all classes that it names.
+-   Limits of that: only the file of the impl finds the operator for an object
+    of a class derived from `X` or `Own`
+    (`interop/cpp_operator_in_third_file_derived`), and only that file finds
+    `[]` (`interop/cpp_subscript_in_third_file`).
+-   The approved design (pull request 513) had a friend of `Own` there, which
+    also takes such an object, and a member template for `[]`. A friend is as
+    good as an operator that C++ code has for `X` and `Own`, or for a class
+    derived from one of them. A program that uses such an operator would become
+    ambiguous when the file of `Own` gets the impl. A member template hides the
+    `[]` of a base class.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

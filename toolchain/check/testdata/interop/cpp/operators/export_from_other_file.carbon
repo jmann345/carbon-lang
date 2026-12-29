@@ -15,6 +15,8 @@
 
 struct Num { int n; };
 inline Num MakeNum() { return {1}; }
+struct NoCopy { NoCopy(); NoCopy(const NoCopy&) = delete; };
+
 
 template <class T, class U>
 concept CanAdd = requires(T& t, U& u) { t + u; };
@@ -55,6 +57,11 @@ impl X as Core.EqWith(Own) {
   fn NotEqual(self, other: Own) -> bool { return self.v != other.n; }
 }
 
+class Fixed { extend base: Cpp.NoCopy; }
+impl X as Core.AddWith(Fixed) where .Result = i32 {
+  fn Op(self, unused other: Fixed) -> i32 { return self.v; }
+}
+
 // C++ code that doesn't include the header can't call this.
 impl X as Core.SubWith(Own) where .Result = Cpp.Num {
   fn Op(unused self, unused other: Own) -> Cpp.Num { return Cpp.MakeNum(); }
@@ -76,10 +83,10 @@ using Carbon::Own;
 using Carbon::X;
 
 inline int Uses(X& x, const Own& own, Own* pointer,
-                const Carbon::Box<Own>& box) {
+                const Carbon::Box<Own>& box, const Carbon::Fixed& fixed) {
   x += own;
-  return x + own + (x + box) + (x + pointer).n + (x - own).n + (x == own) +
-         (x != own);
+  return x + own + (x + box) + (x + fixed) + (x + pointer).n + (x - own).n +
+         (x == own) + (x != own);
 }
 
 struct XDerived : X {};

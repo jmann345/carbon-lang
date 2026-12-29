@@ -169,6 +169,7 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
 
   // Clones the elements of a tuple or struct pattern, and then the pattern
   // itself.
+  // NOLINTNEXTLINE(misc-no-recursion)
   auto clone_aggregate = [&](auto aggregate) -> SemIR::InstId {
     aggregate.type_id = get_type(pattern_id);
     aggregate.elements_id =

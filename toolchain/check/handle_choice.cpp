@@ -519,9 +519,11 @@ static auto BuildAlternativeConstructor(
       //
       // The steps are sequenced by the `UpdateInit` built below — the
       // protocol `ConvertPartialInitializerToNonPartial` uses to store a vptr
-      // over a folded `ClassInit`. `UpdateInit` never constant-folds, and its
-      // lowering re-emits its folded base's covering copy at the
-      // `UpdateInit`'s own position, before the update step. Returning the
+      // over a folded `ClassInit`. This `UpdateInit` never constant-folds,
+      // because its update is no `VtablePtr` (`EvalConstantInst` for
+      // `UpdateInit`), and its lowering re-emits its folded base's covering
+      // copy at the `UpdateInit`'s own position, before the update step.
+      // Returning the
       // bare `ClassInit` instead would surface the fold at the `ReturnExpr`,
       // whose lowering re-emits the covering copy after the element stores —
       // clobbering the payload with the constant's zero filler bytes.
@@ -530,8 +532,7 @@ static auto BuildAlternativeConstructor(
       // representations a specific's payload tuple can resolve to, so it has
       // two cooperating parts, and every instruction the `UpdateInit` or the
       // `TupleInit` references is one whose lowering produces a value (a
-      // parameter, or the `TupleInit` itself) — never a bare `InPlaceInit`,
-      // which lowers as a store with no value and would fail `GetValue`:
+      // parameter, or the `TupleInit` itself):
       //
       // - The `TupleInit` over the parameter VALUES, targeting the field, is
       //   the `UpdateInit`'s update operand and precedes it in the block. For

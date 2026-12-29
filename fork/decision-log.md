@@ -969,6 +969,14 @@ deliberations are archived in git history at commit `cb7821735`.
     class writes to the adapted object then, so that object gets the pointer of
     the adapted class when it is initialized, from whatever source, also in an
     object of type `partial Derived` and for an `abstract` adapter.
+-   One exception, as before: if the source is a constant, and the class at the
+    end of the chain of adapters inherits its pointer, the object is a constant
+    whose pointer stays null, in an `eval fn` and at run time
+    (`types/eval_fn_result_of_derived_adapter_dispatches` and
+    `types/constant_object_of_derived_adapter_dispatches`, known failures). With
+    the pointer, a virtual call would get the constant for the object of the
+    base class, which is not a part of the constant for the whole object. The
+    repair is a constant for a part of an object.
 -   Otherwise nothing is stored
     -   if the chain ends at a type that is no class, such as a tuple: its
         elements are complete objects already;

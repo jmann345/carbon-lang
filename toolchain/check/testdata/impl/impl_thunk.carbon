@@ -602,6 +602,42 @@ impl () as Get {
   fn Read(var p: ()*) -> ref ();
 }
 
+// --- value_result_for_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+// The interface declares a new object and the impl returns a value. The thunk
+// initializes the object by copying the value.
+interface Make { fn Get(self) -> {.a: ()}; }
+impl () as Make {
+  fn Get(self) -> val {.a: ()} { return {.a = self}; }
+}
+
+// --- fail_value_result_for_new_object_not_copyable.carbon
+
+library "[[@TEST_NAME]]";
+
+class Locked {}
+
+interface Make { fn Get(self) -> Locked; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_value_result_for_new_object_not_copyable.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ interface Make { fn Get(self) -> Locked; }
+  // CHECK:STDERR:        ·                  ┬──────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                     │ function
+  // CHECK:STDERR:        ·                     │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(unused self) -> val Locked { return {}; }
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·      ┃        `<type component of form form(val Locked)>`
+  // CHECK:STDERR:        ·      ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(unused self) -> val Locked { return {}; }
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

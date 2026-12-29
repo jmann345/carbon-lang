@@ -37,13 +37,14 @@ programs = [
 ]
 
 [cpp-trivial-destructor]
-what = "An imported trivial constexpr destructor becomes an eval function. A thunk hides its no-op builtin from Core.TrivialDestroy."
-where = "check/cpp/import.cpp ImportFunctionDecl, check/thunk.cpp BuildThunk, check/custom_witness.cpp GetDestroyFormatForOneType"
+what = "A thunk hides a trivial defaulted C++ destructor declared noexcept(false) from Core.TrivialDestroy when exceptions are enabled"
+where = "check/cpp/import.cpp ImportFunctionDecl, check/cpp/thunk.cpp IsCppThunkFenceRequired, check/custom_witness.cpp GetDestroyFormatForOneType"
 needs = []
 programs = [
     "interop/cpp_trivial_destroy_defaulted.carbon",
     "interop/cpp_trivial_destroy_indirect/main.carbon",
     "interop/cpp_trivial_destroy_lookup.carbon",
+    "interop/cpp_trivial_throwing_spec.carbon",
 ]
 
 [cpp-enum-destruction]

@@ -56,6 +56,15 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// Returns the type that this file's C++ code has for `type` in that of `file`.
+// This is a null type if a declaration for it is missing, and `nullopt` if it
+// is not known how to translate it. If `placeholder` is given, it stands for
+// each class that is missing.
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type,
+                              clang::CXXRecordDecl* placeholder = nullptr)
+    -> std::optional<clang::QualType>;
+
 // Imports a C++ function pointer type into the current context that was
 // previously imported into another file. The declarations that it names have to
 // be in the C++ code of this file.

@@ -129,6 +129,14 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
   return std::pair(cpp_file, cpp_decl_id);
 }
 
+static auto GetFunctionPointerType(const SemIR::File& file,
+                                   SemIR::ClangFunctionPointerTypeId type_id)
+    -> clang::QualType {
+  return clang::QualType(
+      file.clang_function_pointer_types().Get(type_id).clang_type,
+      /*Quals=*/0);
+}
+
 namespace {
 // Looks for a type that C++ declares in another file, and that this file's C++
 // code doesn't declare. Importing it from there is an error.
@@ -234,13 +242,20 @@ class MissingCppTypeFinder {
       return;
     }
     // What this doesn't look into, the import has to decide.
-    //
-    // TODO: Look for the types that a C++ function pointer type names.
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
-        impl_->interface, [&](const SemIR::EntityWithParamsBase* entity) {
+        impl_->interface,
+        [&](const SemIR::EntityWithParamsBase* entity,
+            SemIR::ClangFunctionPointerTypeId function_pointer_type_id) {
           if (entity) {
             VisitEntity(*entity);
+            return;
+          }
+          auto type = GetFunctionPointerType(*file_, function_pointer_type_id);
+          if (auto corresponding =
+                  FindCorrespondingCppType(*context_, *file_, type);
+              corresponding && corresponding->isNull()) {
+            missing_name_ = type.getAsString();
           }
         });
   }
@@ -274,9 +289,7 @@ class MissingCppTypeFinder {
   llvm::SmallVector<SemIR::ClassId> class_ids_;
   Set<SemIR::ClassId> seen_class_ids_;
 };
-}  // namespace
 
-namespace {
 // An impl in the file of its class with a type that this file's C++ code
 // doesn't declare, and the name of the type.
 struct ImplWithMissingType {
@@ -547,7 +560,15 @@ static auto MapMissingOperandTypeToCpp(Context& context,
     inst = get_value(const_type->inner_id);
   }
   bool is_pointer = inst.Is<SemIR::PointerType>();
-  if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+  if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
+    is_pointer = true;
+    if (auto cpp_type = FindCorrespondingCppType(
+            context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
+            state.placeholder_class);
+        cpp_type && !cpp_type->isNull()) {
+      return cpp_type->getCanonicalType();
+    }
+  } else if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
     is_pointer = SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
                  SemIR::RecognizedTypeInfo::Optional;
     const auto* clang_decl = file.clang_decls().Lookup(
@@ -601,10 +622,10 @@ static auto GetDeletedMember(Context& context,
                              clang::OverloadedOperatorKind op_kind,
                              const ExportedOperatorOperands& operands)
     -> clang::FunctionDecl* {
-  const auto& param_types = operands.cpp_types;
   // The type of the parameter changes when this file declares a missing type.
+  const auto& param_types = operands.cpp_types;
   ExportedOperators::MemberKey key(
-      record_decl, missing.impl_id, op_kind,
+      missing.ir_id, missing.impl_id, op_kind,
       param_types.empty() ? nullptr : param_types.front().getTypePtr());
   auto& state = context.cpp_context()->exported_operators();
   auto& method_decl = state.deleted_members.Insert(key, nullptr).value();

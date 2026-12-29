@@ -599,13 +599,14 @@ struct Worklist {
   }
 
   auto Add(VtableId vtable_id) -> void {
+    // The class identifies its vtable. Another file may not have loaded the
+    // virtual functions.
     const auto& vtable = sem_ir->vtables().Get(vtable_id);
     if (vtable.class_id.has_value()) {
       Add(vtable.class_id);
     } else {
       AddInvalid();
     }
-    Add(vtable.virtual_functions_id);
   }
 
   auto Add(InterfaceId interface_id) -> void {

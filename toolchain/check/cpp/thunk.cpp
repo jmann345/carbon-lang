@@ -1571,19 +1571,6 @@ static auto ImplementsCoreTry(Context& context, SemIR::LocId loc_id,
   return implements_try;
 }
 
-// Returns whether `success_type_id` is admitted as the success payload of a
-// catching import's `Core.Result(S, Cpp.Exception)`: the check side's own
-// choice-payload predicate (`IsInSliceChoicePayloadType`, type.cpp — int,
-// float, bool, pointer after the adapter walk, and `()`), evaluated BEFORE the
-// specific is formed. The type is completed first (without diagnosing) so an
-// adapter's foundation walk resolves.
-static auto IsCatchingSuccessTypeAdmitted(Context& context, SemIR::LocId loc_id,
-                                          SemIR::TypeId success_type_id)
-    -> bool {
-  return TryToCompleteType(context, success_type_id, loc_id) &&
-         IsInSliceChoicePayloadType(context, success_type_id);
-}
-
 // Returns the Carbon type of a call to `callee_function`: its declared return
 // type, or `()` for a `void` callee.
 static auto GetCalleeResultType(Context& context,
@@ -1629,7 +1616,11 @@ static auto PerformCppCatchingThunkCall(
   // monomorphization errors.
   std::string callee_name =
       GetCalleeClangDecl(context, callee_function)->getQualifiedNameAsString();
-  if (!IsCatchingSuccessTypeAdmitted(context, loc_id, success_type_id)) {
+  if (success_type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (!TryToCompleteType(context, success_type_id, loc_id) ||
+      !IsInSliceChoicePayloadType(context, success_type_id)) {
     CARBON_DIAGNOSTIC(CppCatchingImportNonScalarSuccess, Error,
                       "catching import of `{0}` requires a scalar success "
                       "type in 0.1; {1} is not one",
@@ -1639,14 +1630,18 @@ static auto PerformCppCatchingThunkCall(
     return SemIR::ErrorInst::InstId;
   }
 
-  // Form `Core.Result(S, Cpp.Exception)` the way `MakeOptionalType` forms
-  // `Core.Optional(T)`, and complete it here. `ValidateChoicePayloads` uses
-  // the same predicate as the check above, so the specific should complete
-  // with a valid representation.
+  // Check the actual success type before forming Result. Its scalar
+  // representation alone doesn't establish that it has a Copy.
+  if (!RequireChoicePayloadOperations(context, loc_id, success_type_id)) {
+    return SemIR::ErrorInst::InstId;
+  }
   auto exception_type = ExprAsType(
       context, loc_id,
       LookupNameInCore(context, loc_id,
                        {CoreIdentifier::CppCompat, CoreIdentifier::Exception}));
+  if (exception_type.type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::InstId;
+  }
   auto result_generic_id =
       LookupNameInCore(context, loc_id, CoreIdentifier::Result);
   auto result_type =
@@ -1655,15 +1650,11 @@ static auto PerformCppCatchingThunkCall(
                              {context.types().GetTypeInstId(success_type_id),
                               exception_type.inst_id}));
   if (result_type.type_id == SemIR::ErrorInst::TypeId ||
-      exception_type.type_id == SemIR::ErrorInst::TypeId) {
+      !TryToCompleteType(context, result_type.type_id, loc_id) ||
+      context.types().GetObjectRepr(result_type.type_id) ==
+          SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
-  CARBON_CHECK(TryToCompleteType(context, result_type.type_id, loc_id) &&
-                   context.types().GetObjectRepr(result_type.type_id) !=
-                       SemIR::ErrorInst::TypeId,
-               "catching success type {0} passed IsInSliceChoicePayloadType "
-               "but Core.Result({0}, Cpp.Exception) did not complete",
-               success_type_id);
 
   // The catching thunk, built lazily and cached per file.
   auto thunk_decl_id =

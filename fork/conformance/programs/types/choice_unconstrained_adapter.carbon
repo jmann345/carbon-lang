@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH a generic choice stores an adapter's bytes and skips its operations
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0

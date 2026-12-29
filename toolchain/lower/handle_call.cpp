@@ -902,8 +902,7 @@ static auto IsCppDestructor(const SemIR::File& sem_ir,
 static auto TryEmitCppCopy(FunctionContext& context,
                            const SemIR::File& callee_file,
                            const SemIR::Function& function,
-                           llvm::ArrayRef<SemIR::InstId> arg_ids)
-    -> bool {
+                           llvm::ArrayRef<SemIR::InstId> arg_ids) -> bool {
   auto thunk_id = function.cpp_thunk_id();
   if (!thunk_id.has_value() || arg_ids.size() != 2) {
     return false;

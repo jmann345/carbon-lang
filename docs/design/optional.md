@@ -244,6 +244,11 @@ work. Each makes one copy directly in the storage it initializes. To move a
 choice the compiler needs a transfer operation for every alternative. It
 executes only the operation for the active one.
 
+At the switch, generated destruction of the active alternative replaces
+the manual destruction of the payload. Keep an empty `DestroyImpl` on the
+default storage to preserve [W-196](#ownership-and-lifetime). It does no
+payload work. The pointer specialization retains trivial destruction.
+
 `OptionalStorage` is private (its declaration says "TODO: Decide how to expose
 this in the public API"), so user code cannot name it. A type outside the
 prelude can therefore be the payload of a `Core.Optional` only through one of

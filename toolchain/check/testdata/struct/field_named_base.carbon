@@ -33,7 +33,6 @@ fn Convert() {
 // CHECK:STDOUT:   %Shape.Make.type: type = fn_type @Shape.Make [concrete]
 // CHECK:STDOUT:   %Shape.Make: %Shape.Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
-// CHECK:STDOUT:   %struct_type.vptr: type = struct_type {.<vptr>: %ptr.454} [concrete]
 // CHECK:STDOUT:   %struct_type.base.other.f0c: type = struct_type {.base: %Shape, .other: %Shape} [concrete]
 // CHECK:STDOUT:   %pattern_type.5a7: type = pattern_type %struct_type.base.other.f0c [concrete]
 // CHECK:STDOUT:   %s.patt: %pattern_type.5a7 = ref_binding_pattern s [concrete]
@@ -84,11 +83,7 @@ fn Convert() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.1(%self.param: ref %ptr.454) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.1(%self.param: ref %Shape) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.2(%self.param: ref %struct_type.vptr) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.3(%self.param: ref %Shape) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.4(%self.param: ref %struct_type.base.other.f0c) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.2(%self.param: ref %struct_type.base.other.f0c) = "no_op";
 // CHECK:STDOUT:

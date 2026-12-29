@@ -491,10 +491,13 @@ struct Candidate {
   SemIR::ClassId self_class_id;
   SemIR::LocId loc_id;
   ExportedOperator op;
-  bool is_callable = true;
   ExportedOperatorOperands operands;
   // What this file's C++ code has to declare before it can call this.
   std::string missing_name = "";
+
+  auto is_callable() const -> bool {
+    return op.fn_type.function_id.has_value();
+  }
 };
 
 // Finds the operators `op_kind` that C++ has.
@@ -624,7 +627,6 @@ auto OperatorFinder::MakeUncallableCandidate(const FoundImpl& found,
                    .self_class_id = found.self_class_id,
                    .loc_id = loc_id,
                    .op = {.kind = op_kind_, .record_decl = record_decl},
-                   .is_callable = false,
                    .operands = std::move(*operands)};
 }
 
@@ -732,7 +734,7 @@ auto OperatorFinder::HasChanged(
         {.impl = last.first, .self_class_id = SemIR::ClassId::None},
         record_decl);
     return candidate
-               ? candidate->is_callable || last.second != candidate->operands
+               ? candidate->is_callable() || last.second != candidate->operands
                : last.second.has_value();
   });
 }
@@ -843,7 +845,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     bool is_replacement = llvm::any_of(
         same, [&](const Candidate* other) { return is_exported(*other); });
     if (auto* function_decl = GetOrExportOperator(
-            context, candidate, /*is_callable=*/chosen && chosen->is_callable,
+            context, candidate, /*is_callable=*/chosen && chosen->is_callable(),
             is_replacement)) {
       exported.push_back(function_decl);
     }

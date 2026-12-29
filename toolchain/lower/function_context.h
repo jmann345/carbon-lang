@@ -14,6 +14,8 @@
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/Value.h"
+#include "llvm/Support/Alignment.h"
 #include "toolchain/lower/file_context.h"
 #include "toolchain/lower/specific_coalescer.h"
 #include "toolchain/lower/type.h"
@@ -332,17 +334,18 @@ class FunctionContext {
   auto StoreObject(TypeInFile type, llvm::Value* value, llvm::Value* addr)
       -> void;
 
-  // Emits an object representation copy for type `type` from `source` to
-  // `dest`, which must be pointers to `type` objects.
-  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
-      -> void {
-    CopyObject(type, source, dest, GetAlignment(type), /*is_volatile=*/false);
+  // A pointer to a packed subobject can have less alignment than the type.
+  // Use the guarantee on this address, which defaults to one byte.
+  auto GetAccessAlignment(llvm::Value* addr) -> llvm::Align {
+    auto align = addr->getPointerAlignment(llvm_module().getDataLayout());
+    AddIntToCurrentFingerprint(align.value());
+    return align;
   }
 
-  // As above, with the alignment known for both pointers and the
-  // access requirements of the subobjects being copied.
+  // Emits an object representation copy for type `type` from `source` to
+  // `dest`, which must be pointers to `type` objects.
   auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest,
-                  llvm::Align align, bool is_volatile) -> void;
+                  bool is_volatile = false) -> void;
 
   // Emits a value copy for type `type` from `source_id` to `dest_id`.
   // `source_id` must produce a value representation for `type`, and

@@ -15,7 +15,6 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
-#include "llvm/Support/Alignment.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/lower/aggregate.h"
 #include "toolchain/lower/function_context.h"
@@ -895,15 +894,15 @@ static auto IsCppDestructor(const SemIR::File& sem_ir,
          llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
 }
 
-// A pointer to a C++ object can also point into a larger object. Calling
-// the complete-object constructor there can overwrite a derived member
-// that reuses the base's tail padding. If Clang permits a byte copy for
-// the selected constructor, omit that padding even when the destination
-// is a complete object. We can't distinguish the two from the pointer.
-static auto TryEmitPaddedCppCopy(FunctionContext& context,
-                                 const SemIR::File& callee_file,
-                                 const SemIR::Function& function,
-                                 llvm::ArrayRef<SemIR::InstId> arg_ids)
+// A base or a potentially overlapping member (including a union) can
+// share its tail padding with another field. A complete-object constructor
+// can overwrite that field or assume natural alignment on a packed member.
+// For a selected constructor that Clang permits us to implement with a
+// byte copy, use the data extent and the actual alignment of each pointer.
+static auto TryEmitCppCopy(FunctionContext& context,
+                           const SemIR::File& callee_file,
+                           const SemIR::Function& function,
+                           llvm::ArrayRef<SemIR::InstId> arg_ids)
     -> bool {
   auto thunk_id = function.cpp_thunk_id();
   if (!thunk_id.has_value() || arg_ids.size() != 2) {
@@ -922,9 +921,6 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
     return false;
   }
   const auto* record = ctor->getParent();
-  if (record->isUnion() || record->isDynamicClass()) {
-    return false;
-  }
 
   // PerformCppThunkCall passes the const source address first and the
   // output address last. MarkInPlaceInit already names the result slot.
@@ -936,7 +932,15 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
   auto type = context.GetTypeIdOfInst(output->lvalue_id);
   const auto& layout =
       type.file->types().GetCompleteTypeInfo(type.type_id).object_layout;
-  if (!layout.has_nontrivial_move || layout.tail_padding.bytes() == 0) {
+  if (!layout.has_value()) {
+    return false;
+  }
+  auto* source = context.GetValue(arg_ids.front());
+  auto* dest = context.GetValue(arg_ids.back());
+  auto alignment = context.GetAlignment(type);
+  if ((!layout.has_nontrivial_move || layout.tail_padding.bytes() == 0) &&
+      context.GetAccessAlignment(source) >= alignment &&
+      context.GetAccessAlignment(dest) >= alignment) {
     return false;
   }
 
@@ -947,11 +951,7 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
                        return !base->hasVolatileMember();
                      });
 
-  // A packed base or member can have less alignment than its complete
-  // type. Either pointer can designate such a subobject.
-  context.CopyObject(type, context.GetValue(arg_ids.front()),
-                     context.GetValue(arg_ids.back()), llvm::Align(1),
-                     is_volatile);
+  context.CopyObject(type, source, dest, is_volatile);
   return true;
 }
 
@@ -1091,7 +1091,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                                       callee_function.function_id,
                                       callee_function.resolved_specific_id);
 
-  if (TryEmitPaddedCppCopy(context, *callee_file, function, arg_ids)) {
+  if (TryEmitCppCopy(context, *callee_file, function, arg_ids)) {
     return;
   }
 

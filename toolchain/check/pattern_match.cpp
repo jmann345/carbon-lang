@@ -2411,8 +2411,8 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
       caller_state && (*caller_state)->forward_var_args) {
     // The thunk formed the literal from this pattern, and the conversion below
     // would make values of the elements.
-    add_all_subscrutinees(context_.inst_blocks().Get(
-        GetLiteralElements(context_, scrutinee_id)));
+    add_all_subscrutinees(
+        context_.inst_blocks().Get(GetLiteralElements(context_, scrutinee_id)));
     return;
   }
 
@@ -3065,8 +3065,7 @@ static auto CanForwardOverrideVarArgs(Context& context,
     auto kind = GetFullParamPatternKind(context, param.outer_id);
     if (!kind || (index == 0 && *kind == ParamPatternKind::Var) ||
         kind != GetFullParamPatternKind(context, param.inner_id) ||
-        index == num_params ||
-        (index != 0 && param.arg_id != params[index])) {
+        index == num_params || (index != 0 && param.arg_id != params[index])) {
       return false;
     }
     ++index;

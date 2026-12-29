@@ -418,12 +418,12 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                 !declared.subpattern_id.has_value()) {
               return declared.unimported_subpattern_kind;
             }
-            auto subpattern = GetDeclaredParamPattern(
-                context, declared.subpattern_id,
-                context.constant_values().GetInst(
-                    SemIR::GetConstantValueInSpecific(
-                        context.sem_ir(), specific_id,
-                        declared.subpattern_id)));
+            auto subpattern =
+                GetDeclaredParamPattern(context, declared.subpattern_id,
+                                        context.constant_values().GetInst(
+                                            SemIR::GetConstantValueInSpecific(
+                                                context.sem_ir(), specific_id,
+                                                declared.subpattern_id)));
             if (!subpattern) {
               return std::nullopt;
             }

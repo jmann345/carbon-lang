@@ -1,39 +1,28 @@
-From 9cdafca4bb437ab9c07c7a0cdf1a561cf05546a0 Mon Sep 17 00:00:00 2001
+From bb457ae0621b1575d38563bcb317760da0d8614d Mon Sep 17 00:00:00 2001
 From: Carbon Fork <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 13:28:57 -0800
-Subject: [PATCH] [clang] Add a language option for internal names per module
+Subject: [PATCH] [clang] Name internal entities by module on request
 
-With `InternalNamesPerModule`, the Itanium mangler writes the owning module into
-the name of each entity that isn't externally visible: as an ABI tag, or in the
-name of an unnamed namespace. A client that generates code for several
-translation units from one AST into one LLVM module needs this: each of them can
-have an internal entity with the same name.
+With the module feature `internal_names_per_module`, the Itanium mangler writes
+the owning module into the name of each entity that isn't externally visible, as
+an ABI tag or in the name of an unnamed namespace. Class members with
+`[[clang::internal_linkage]]` are left out. A client that generates code for
+several translation units from one AST into one LLVM module needs this: each of
+them can have an internal entity with the same name.
 
 Such an entity must also not get the symbol of another one through an `asm`
-label, so `CodeGenModule` diagnoses that.
+label, so `CodeGenModule` diagnoses that. Implicit labels are exempt: a client
+that gives two entities the same one says that they are one.
 
-The option has no driver flag and is off by default.
+Nothing changes without the feature. It is not a language option of its own, so
+that no header changes and builds of the rest of Clang stay cached.
 ---
- clang/include/clang/Basic/LangOptions.def |  2 ++
- clang/lib/AST/ItaniumMangle.cpp           | 35 +++++++++++++++++++++--
- clang/lib/CodeGen/CodeGenModule.cpp       | 18 ++++++++++++
- 3 files changed, 53 insertions(+), 2 deletions(-)
+ clang/lib/AST/ItaniumMangle.cpp     | 43 +++++++++++++++++++++++++++--
+ clang/lib/CodeGen/CodeGenModule.cpp | 20 ++++++++++++++
+ 2 files changed, 61 insertions(+), 2 deletions(-)
 
-diff --git a/clang/include/clang/Basic/LangOptions.def b/clang/include/clang/Basic/LangOptions.def
-index 21cc0ea5..4cd5a460 100644
---- a/clang/include/clang/Basic/LangOptions.def
-+++ b/clang/include/clang/Basic/LangOptions.def
-@@ -542,6 +542,8 @@ LANGOPT(Reflection      , 1, 0, NotCompatible, "C++26 Reflection")
- 
- LANGOPT(StablePointerSubtraction, 1, 0, NotCompatible, "Make unaligned pointer subtraction stable")
- 
-+LANGOPT(InternalNamesPerModule, 1, 0, Benign, "Mangle the owning module into the names of entities that aren't externally visible")
-+
- #undef LANGOPT
- #undef ENUM_LANGOPT
- #undef VALUE_LANGOPT
 diff --git a/clang/lib/AST/ItaniumMangle.cpp b/clang/lib/AST/ItaniumMangle.cpp
-index 1ee7e3eb..e0221fd1 100644
+index 1ee7e3eb..14f9ba4d 100644
 --- a/clang/lib/AST/ItaniumMangle.cpp
 +++ b/clang/lib/AST/ItaniumMangle.cpp
 @@ -35,6 +35,7 @@
@@ -48,20 +37,35 @@ index 1ee7e3eb..e0221fd1 100644
  
    void writeAbiTags(const NamedDecl *ND,
                      ArrayRef<StringRef> AdditionalAbiTags = {});
-+  // With `InternalNamesPerModule`, writes an ABI tag for the owning module of a
-+  // declaration that isn't externally visible.
++  // With the module feature `internal_names_per_module`, writes an ABI tag for
++  // the owning module of a declaration that isn't externally visible.
 +  void writeInternalNameTag(const NamedDecl *ND);
  
    // Returns sorted unique list of ABI tags.
    AbiTagList makeFunctionReturnTypeTags(const FunctionDecl *FD);
-@@ -812,13 +816,35 @@ bool ItaniumMangleContextImpl::shouldMangleCXXName(const NamedDecl *D) {
+@@ -760,6 +764,15 @@ bool ItaniumMangleContextImpl::isUniqueInternalLinkageDecl(
+   return false;
+ }
+ 
++// Whether the client generates code for several translation units from one AST
++// into one LLVM module, so that internal names have to differ between them.
++// This is a module feature and not a language option of its own because a patch
++// of `LangOptions` would rebuild all of Clang.
++static bool hasInternalNamesPerModule(const Decl *D) {
++  return llvm::is_contained(D->getASTContext().getLangOpts().ModuleFeatures,
++                            "internal_names_per_module");
++}
++
+ bool ItaniumMangleContextImpl::shouldMangleCXXName(const NamedDecl *D) {
+   if (const auto *FD = dyn_cast<FunctionDecl>(D)) {
+     LanguageLinkage L = FD->getLanguageLinkage();
+@@ -812,13 +825,34 @@ bool ItaniumMangleContextImpl::shouldMangleCXXName(const NamedDecl *D) {
      if (DC->isTranslationUnit() && D->getFormalLinkage() != Linkage::Internal &&
          !CXXNameMangler::shouldHaveAbiTags(*this, VD) &&
          !isa<VarTemplateSpecializationDecl>(VD) &&
 -        !VD->getOwningModuleForLinkage())
 +        !VD->getOwningModuleForLinkage() &&
-+        (!getASTContext().getLangOpts().InternalNamesPerModule ||
-+         VD->isExternallyVisible()))
++        (VD->isExternallyVisible() || !hasInternalNamesPerModule(VD)))
        return false;
    }
  
@@ -69,14 +73,14 @@ index 1ee7e3eb..e0221fd1 100644
  }
  
 +static std::string getInternalNameTag(const Decl *D) {
-+  if (!D->getASTContext().getLangOpts().InternalNamesPerModule)
++  if (!hasInternalNamesPerModule(D))
 +    return "";
 +  const Module *M = D->getCanonicalDecl()->getOwningModule();
 +  if (!M)
 +    return "";
-+  return "module" + llvm::utohexstr(
-+                        llvm::xxh3_64bits(M->getTopLevelModuleName()),
-+                        /*LowerCase=*/true, /*Width=*/16);
++  return "module" +
++         llvm::utohexstr(llvm::xxh3_64bits(M->getTopLevelModuleName()),
++                         /*LowerCase=*/true, /*Width=*/16);
 +}
 +
 +void CXXNameMangler::writeInternalNameTag(const NamedDecl *ND) {
@@ -91,7 +95,7 @@ index 1ee7e3eb..e0221fd1 100644
  void CXXNameMangler::writeAbiTags(const NamedDecl *ND,
                                    ArrayRef<StringRef> AdditionalAbiTags) {
    assert(AbiTags && "require AbiTagState");
-@@ -1585,6 +1611,7 @@ void CXXNameMangler::mangleUnqualifiedName(
+@@ -1585,6 +1619,7 @@ void CXXNameMangler::mangleUnqualifiedName(
        for (auto *BD : DD->bindings())
          mangleSourceName(BD->getDeclName().getAsIdentifierInfo());
        Out << 'E';
@@ -99,7 +103,7 @@ index 1ee7e3eb..e0221fd1 100644
        writeAbiTags(ND, AdditionalAbiTags);
        break;
      }
-@@ -1643,6 +1670,7 @@ void CXXNameMangler::mangleUnqualifiedName(
+@@ -1643,6 +1678,7 @@ void CXXNameMangler::mangleUnqualifiedName(
        else
          mangleSourceName(II);
  
@@ -107,7 +111,7 @@ index 1ee7e3eb..e0221fd1 100644
        writeAbiTags(ND, AdditionalAbiTags);
        break;
      }
-@@ -1653,7 +1681,8 @@ void CXXNameMangler::mangleUnqualifiedName(
+@@ -1653,7 +1689,8 @@ void CXXNameMangler::mangleUnqualifiedName(
      if (const NamespaceDecl *NS = dyn_cast<NamespaceDecl>(ND)) {
        if (NS->isAnonymousNamespace()) {
          // This is how gcc mangles these names.
@@ -117,7 +121,7 @@ index 1ee7e3eb..e0221fd1 100644
          break;
        }
      }
-@@ -1682,6 +1711,7 @@ void CXXNameMangler::mangleUnqualifiedName(
+@@ -1682,6 +1719,7 @@ void CXXNameMangler::mangleUnqualifiedName(
        assert(FD->getIdentifier() && "Data member name isn't an identifier!");
  
        mangleSourceName(FD->getIdentifier());
@@ -125,7 +129,7 @@ index 1ee7e3eb..e0221fd1 100644
        // Not emitting abi tags: internal name anyway.
        break;
      }
-@@ -1783,6 +1813,7 @@ void CXXNameMangler::mangleUnqualifiedName(
+@@ -1783,6 +1821,7 @@ void CXXNameMangler::mangleUnqualifiedName(
    case DeclarationName::CXXConversionFunctionName:
    case DeclarationName::CXXLiteralOperatorName:
      mangleOperatorName(Name, Arity);
@@ -134,14 +138,16 @@ index 1ee7e3eb..e0221fd1 100644
      break;
  
 diff --git a/clang/lib/CodeGen/CodeGenModule.cpp b/clang/lib/CodeGen/CodeGenModule.cpp
-index 0b05a5a3..b6d5d826 100644
+index 0b05a5a3..7d0694aa 100644
 --- a/clang/lib/CodeGen/CodeGenModule.cpp
 +++ b/clang/lib/CodeGen/CodeGenModule.cpp
-@@ -2808,6 +2808,24 @@ StringRef CodeGenModule::getMangledName(GlobalDecl GD) {
+@@ -2808,6 +2808,26 @@ StringRef CodeGenModule::getMangledName(GlobalDecl GD) {
    //        "LLVM demangler must demangle clang-generated names");
  
    auto Result = Manglings.insert(std::make_pair(MangledName, GD));
-+  if (LangOpts.InternalNamesPerModule && !Result.second) {
++  if (!Result.second &&
++      llvm::is_contained(LangOpts.ModuleFeatures,
++                         "internal_names_per_module")) {
 +    // One module holds what would be several translation units. An entity that
 +    // isn't externally visible must not become another one with its name.
 +    // A client that gives two of them the same implicit label means one entity.

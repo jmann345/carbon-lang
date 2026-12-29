@@ -194,7 +194,6 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:   %Consume__carbon_thunk.type: type = fn_type @Consume__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Consume__carbon_thunk: %Consume__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.75b: type = ptr_type %const.003 [concrete]
-// CHECK:STDOUT:   %struct_type.ptr.size.132: type = struct_type {.ptr: %ptr.75b, .size: %i64} [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c69: type = facet_type <@ImplicitAs, @ImplicitAs(%Slice.aea)> [concrete]
 // CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.type.8c7: type = fn_type @Slice.as.ImplicitAs.impl.Convert, @Slice.as.ImplicitAs.impl(%T.745) [symbolic]
 // CHECK:STDOUT:   %Slice.as.ImplicitAs.impl.Convert.4a3: %Slice.as.ImplicitAs.impl.Convert.type.8c7 = struct_value () [symbolic]
@@ -326,9 +325,7 @@ fn K(unused p: Cpp.NoCopySpan*) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.3(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.4(%self.param: ref %struct_type.ptr.size.132) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.5(%self.param: ref %Slice.aea) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_15.4(%self.param: ref %Slice.aea) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() -> out %return.param: %Slice.5d5 {
 // CHECK:STDOUT: !entry:

@@ -931,7 +931,6 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.356: <witness> = impl_witness @Rank.as.Copy.impl.%Copy.impl_witness_table [concrete]
-// CHECK:STDOUT:   %struct_type.v: type = struct_type {.v: %i32} [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.ad8: type = generic_interface_type @OrderedWith [concrete]
 // CHECK:STDOUT:   %OrderedWith.generic: %OrderedWith.type.ad8 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
@@ -956,12 +955,12 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc21_34.4 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.4: %SubobjectDestroy.WithSelf.Op.type.2cb159.4 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d60edf.4: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.4), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.c6c: %SubobjectDestroy.type = facet_value %Rank, (%custom_witness.d60edf.4) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc21_34.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.3: %SubobjectDestroy.WithSelf.Op.type.2cb159.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.c6c: %SubobjectDestroy.type = facet_value %Rank, (%custom_witness.d60edf.3) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.a21: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.c6c) [concrete]
-// CHECK:STDOUT:   %facet_value.e6b: %facet_type.130 = facet_value %Rank, (%Copy.impl_witness.356, %custom_witness.d60edf.4, %DestroyImpl.impl_witness.a21) [concrete]
+// CHECK:STDOUT:   %facet_value.e6b: %facet_type.130 = facet_value %Rank, (%Copy.impl_witness.356, %custom_witness.d60edf.3, %DestroyImpl.impl_witness.a21) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.601: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.e6b) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.2bb: %OptionalStorage.type = facet_value %Rank, (%OptionalStorage.impl_witness.601) [concrete]
 // CHECK:STDOUT:   %Optional.342: type = class_type @Optional, @Optional(%OptionalStorage.facet.2bb) [concrete]
@@ -977,7 +976,7 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %T.212: %facet_type.1ef = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.3d7: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%T.212) [symbolic]
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.94d: %Optional.as.OrderedWith.impl.Less.type.3d7 = struct_value () [symbolic]
-// CHECK:STDOUT:   %facet_value.af1: %facet_type.1ef = facet_value %Rank, (%OrderedWith.impl_witness.61b, %OptionalStorage.impl_witness.601, %custom_witness.d60edf.4, %DestroyImpl.impl_witness.a21) [concrete]
+// CHECK:STDOUT:   %facet_value.af1: %facet_type.1ef = facet_value %Rank, (%OrderedWith.impl_witness.61b, %OptionalStorage.impl_witness.601, %custom_witness.d60edf.3, %DestroyImpl.impl_witness.a21) [concrete]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.5e7: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.d9d, @Optional.as.OrderedWith.impl(%facet_value.af1) [concrete]
 // CHECK:STDOUT:   %OrderedWith.facet.08d: %OrderedWith.type.801 = facet_value %Optional.342, (%OrderedWith.impl_witness.5e7) [concrete]
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.6ce: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Optional.342, %OrderedWith.facet.08d) [concrete]
@@ -1062,9 +1061,7 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.3(%self.param: ref %struct_type.v) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.4(%self.param: ref %Rank) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.3(%self.param: ref %Rank) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @RankLess(%a.param: %Optional.342, %b.param: %Optional.342) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:

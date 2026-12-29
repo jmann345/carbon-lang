@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL a destructor for an unrelated struct with the same layout prevents trivial destruction of the class
 // EXPECT-EXIT: 42
 // EXPECT-STDOUT:
 //   -42

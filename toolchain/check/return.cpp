@@ -216,12 +216,20 @@ static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
       return {.expr_id = expr_id, .dest_id = out_param_id};
     }
     case CARBON_KIND(SemIR::RefForm ref_form): {
-      return {.expr_id =
-                  Convert(context, loc_id, expr_id,
-                          ConversionTarget{
-                              .kind = ConversionTarget::Kind::DurableRef,
-                              .type_id = context.types().GetTypeIdForTypeInstId(
-                                  ref_form.type_component_inst_id)})};
+      expr_id = Convert(
+          context, loc_id, expr_id,
+          ConversionTarget{.kind = ConversionTarget::Kind::DurableRef,
+                           .type_id = context.types().GetTypeIdForTypeInstId(
+                               ref_form.type_component_inst_id)});
+      // A reference result is always the address of the object.
+      if (IsLocalStorage(context, expr_id)) {
+        CARBON_DIAGNOSTIC(ReturnRefOfLocal, Error,
+                          "returned reference refers to a local object that "
+                          "ends when the function returns");
+        context.emitter().Emit(loc_id, ReturnRefOfLocal);
+        return {.expr_id = SemIR::ErrorInst::InstId};
+      }
+      return {.expr_id = expr_id};
     }
     case CARBON_KIND(SemIR::ValueForm value_form): {
       expr_id = Convert(

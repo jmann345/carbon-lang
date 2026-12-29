@@ -133,7 +133,7 @@ REPRODUCERS = [
         {
             "p.carbon": "choice Opt { Some(n: i32), None }\n"
             "\n"
-            "fn F(o: Opt) -> i32 {\n"
+            "fn F(ref o: const Opt) -> i32 {\n"
             "  match (o) {\n"
             "    case .None => { return -1; }\n"
             "    case .Some(n: i32) if (n < 0) => { return 10; }\n"
@@ -141,7 +141,10 @@ REPRODUCERS = [
             "  }\n"
             "}\n"
             "\n"
-            "fn Run() -> i32 { return F(Opt.Some(-2)); }\n",
+            "fn Run() -> i32 {\n"
+            "  var o: Opt = Opt.Some(-2);\n"
+            "  return F(ref o);\n"
+            "}\n",
         },
         COMPILE,
         "error: missing `return` at end of function with declared return type",

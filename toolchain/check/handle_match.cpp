@@ -229,6 +229,9 @@ auto HandleParseNode(Context& context, Parse::MatchStatementStartId node_id)
           SemIR::ExprCategory::Value &&
       context.types().GetValueRepr(type_id).IsCopyOfObjectRepr(context.sem_ir(),
                                                                type_id);
+  match.scrutinee_is_value =
+      SemIR::GetExprCategory(context.sem_ir(), scrutinee_id) ==
+      SemIR::ExprCategory::Value;
   return true;
 }
 
@@ -1080,6 +1083,8 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   auto else_block_id = AddDominatedBlockAndBranch(context, node_id);
   context.match_statement_stack().back().last_case_body_id =
       can_enter_if_exhaustive ? then_block_id : SemIR::InstBlockId::None;
+  context.match_statement_stack().back().last_case_is_irrefutable =
+      test->is_irrefutable;
 
   // Start emitting the arm's body block.
   context.inst_block_stack().Pop();
@@ -1168,7 +1173,7 @@ static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
   match.last_case_body_id = SemIR::InstBlockId::None;
   if (!match.has_scrutinee_copy &&
       (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
-    match.may_invalidate_coverage = true;
+    MarkCoverageMaybeInvalidated(match);
   }
   auto body_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
   auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
@@ -1677,11 +1682,19 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
       !match_context.has_fallthrough_arm &&
       match_context.last_case_body_id.has_value() &&
       context.inst_block_stack().is_current_block_reachable()) {
-    // The last unguarded case must match. Keep the test and send its empty
-    // failure block to the same entry. The test dominates both edges and
-    // all bindings, including payload extraction, start in that entry.
-    AddInst<SemIR::Branch>(context, node_id,
-                           {.target_id = match_context.last_case_body_id});
+    if (match_context.may_invalidate_coverage_erroneously &&
+        !match_context.last_case_is_irrefutable) {
+      // Only an erroneous write to the value scrutinee's object can make the
+      // last test fail. Its payload may then belong to another alternative,
+      // so stop the program rather than enter the last arm.
+      AddInst<SemIR::Trap>(context, node_id, {});
+    } else {
+      // The last unguarded case must match. Keep the test and send its empty
+      // failure block to the same entry. The test dominates both edges and
+      // all bindings, including payload extraction, start in that entry.
+      AddInst<SemIR::Branch>(context, node_id,
+                             {.target_id = match_context.last_case_body_id});
+    }
     context.inst_block_stack().Pop();
     context.inst_block_stack().PushUnreachable();
   }

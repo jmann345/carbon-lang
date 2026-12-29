@@ -275,14 +275,15 @@ error: missing `return` at end of function with declared return type
 
 This fork accepts a `match` with one unguarded case per choice alternative,
 binding any payloads and returning from every case. It needs no `default` or
-trailing `return`. A guard after an earlier case can still trigger this
+trailing `return`. When the matched value is a reference, such as a `var` or a
+`ref` parameter, a guard after an earlier case can still trigger this
 diagnostic. To reproduce it, run the following in an empty directory.
 
 ```shell
 cat >p.carbon <<'EOF'
 choice Opt { Some(n: i32), None }
 
-fn F(o: Opt) -> i32 {
+fn F(ref o: const Opt) -> i32 {
   match (o) {
     case .None => { return -1; }
     case .Some(n: i32) if (n < 0) => { return 10; }
@@ -290,21 +291,25 @@ fn F(o: Opt) -> i32 {
   }
 }
 
-fn Run() -> i32 { return F(Opt.Some(-2)); }
+fn Run() -> i32 {
+  var o: Opt = Opt.Some(-2);
+  return F(ref o);
+}
 EOF
 carbon compile --output=p.o p.carbon
 ```
 
 The two unguarded cases
 [cover every value](/docs/design/pattern_matching.md#refutability-overlap-usefulness-and-exhaustiveness)
-even if the guard is false. In general, a guard can change the value being
-matched after an earlier case has ruled out one alternative. The checker keeps a
-path to the end of `F` even here, where `n < 0` only reads `n`. A payload
-pattern like `.Some(0)` can trigger the same diagnostic without a guard.
+even if the guard is false. But a guard can write to a referenced object
+through another alias after an earlier case has ruled out one alternative, so
+the checker keeps a path to the end of `F` even here, where `n < 0` only reads
+`n`. A payload pattern like `.Some(0)` can trigger the same diagnostic without a
+guard. With `o: Opt`, passed by value, `F` needs no trailing `return`.
 
-For this example, combine the `.Some` cases into one unguarded case and put
-`if (n < 0) { return 10; }` before `return n;` in its body. You can also assign
-a variable in the arms and return it once, as
+For this example, take `o` by value, or combine the `.Some` cases into one
+unguarded case and put `if (n < 0) { return 10; }` before `return n;` in its
+body. You can also assign a variable in the arms and return it once, as
 [Choice types and match](tutorial.md#choice-types-and-match) does.
 
 ### The compiler rejects a fork feature

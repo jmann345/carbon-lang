@@ -4,13 +4,19 @@
 
 #include "toolchain/check/type.h"
 
+#include <algorithm>
+
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/pattern_match.h"
 #include "toolchain/check/type_completion.h"
+#include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/type_info.h"
@@ -512,16 +518,70 @@ auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool {
   return repr && context.struct_type_fields().Get(repr->fields_id).size() == 1;
 }
 
+auto GetChoicePayloadLayout(Context& context, SemIR::StructTypeFieldsId fields_id)
+    -> SemIR::CustomLayoutId {
+  auto fields = context.struct_type_fields().Get(fields_id);
+  // The tuples overlap at offset zero. A dependent region also has a
+  // zero alignment, distinct from concrete zero-sized storage.
+  llvm::SmallVector<SemIR::ObjectSize> layout(
+      SemIR::CustomLayoutId::FirstFieldIndex + fields.size(),
+      SemIR::ObjectSize::Zero());
+  auto size = SemIR::ObjectSize::Zero();
+  auto align = SemIR::ObjectSize::Bytes(1);
+  for (auto field : fields) {
+    auto type_id = context.types().GetTypeIdForTypeInstId(field.type_inst_id);
+    if (type_id.is_symbolic()) {
+      return context.custom_layouts().AddCanonical(layout);
+    }
+    auto tuple = context.types().GetCompleteTypeInfo(type_id).object_layout;
+    CARBON_CHECK(tuple.has_value(), "Dependent layout for concrete field {0}",
+                 context.types().GetAsInst(type_id));
+    size = std::max(size, tuple.size);
+    align = std::max(align, tuple.alignment);
+  }
+  layout[SemIR::CustomLayoutId::SizeIndex] = size.AlignedTo(align);
+  layout[SemIR::CustomLayoutId::AlignIndex] = align;
+  return context.custom_layouts().AddCanonical(layout);
+}
+
+auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
+                            SemIR::ConstantId witness_id) -> bool {
+  auto class_id = context.insts().GetAs<SemIR::ClassDecl>(decl_id).class_id;
+  const auto& choice = context.classes().Get(class_id);
+  auto loc_id = SemIR::LocId(choice.complete_type_witness_id);
+  auto witness = context.constant_values().GetInstAs<
+      SemIR::CompleteTypeWitness>(witness_id);
+  auto repr_id = context.types().GetTypeIdForTypeInstId(
+      witness.object_repr_type_inst_id);
+  for (const auto& alt : choice.choice_alternatives) {
+    if (alt.payload_field_index < 0) {
+      continue;
+    }
+    auto payload =
+        GetChoicePayloadInfoForRepr(context, repr_id, alt.payload_field_index);
+    CARBON_CHECK(payload, "Missing field in a concrete choice representation");
+    auto tuple = context.types().GetAs<SemIR::TupleType>(
+        payload->payload_tuple_type_id);
+    for (auto type_id : context.types().GetBlockAsTypeIds(
+             context.inst_blocks().Get(tuple.type_elements_id))) {
+      if (!IsInSliceChoicePayloadType(context, type_id)) {
+        CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
+                          "choice alternative payload type {0} is not "
+                          "trivially copyable and destructible in this specific",
+                          InstIdAsType);
+        context.emitter().Emit(loc_id, ChoicePayloadNotTrivialInSpecific,
+                               context.types().GetTypeInstId(type_id));
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool {
-  // A tuple or struct of admitted types is trivially copyable and destructible
-  // too, so the walk expands aggregates into their element types and checks
-  // each leaf. The zero-sized empty tuple `()` has no leaves; it is what
-  // `Try`'s unit break type (`Core.ControlFlow(T, ())`) and
-  // `Core.Result((), E)` spell. This is the one predicate all three sites of
-  // the choice payload rule consult — the definition path (handle_choice.cpp)
-  // and the per-specific evaluation hook's pre-filter and post-completion
-  // checks (eval_inst.cpp) — so no site special-cases it.
+  // Tuples and structs are admitted when all of their leaves are. The
+  // empty tuple used by ControlFlow(T, ()) and Result((), E) has no leaves.
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto leaf_type_id = worklist.pop_back_val();

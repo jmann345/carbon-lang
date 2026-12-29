@@ -143,7 +143,7 @@ class Fat {
   var b: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+33]]:1
+// CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+19]]:1
 // CHECK:STDERR: ->     │ choice MyResult(T: type, E: type) {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Fat` is not trivially copyable and
@@ -160,20 +160,6 @@ class Fat {
 // CHECK:STDERR:        │   Widened(Fat);
 // CHECK:STDERR:        ·   ───┬───
 // CHECK:STDERR:        ·      ╰──┤ in monomorphization of `Widened(Fat)` here [ResolvingSpecificHere]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_sf6_rejected_instantiation.carbon:[[@LINE+14]]:1
-// CHECK:STDERR: ->     │ choice MyResult(T: type, E: type) {
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Fat` is not trivially copyable and
-// CHECK:STDERR:        ·    ┃        destructible in this specific
-// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   var unused mr: MyResult(T, i32) = MyResult(T, i32).Failure(0);
-// CHECK:STDERR:        ·                                     ┬───────────────────────
-// CHECK:STDERR:        ·                                     ╰──┤ in monomorphization of `Failure(i32)`
-// CHECK:STDERR:        ·                                        │ here
-// CHECK:STDERR:        ·                                        │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 choice MyResult(T: type, E: type) {

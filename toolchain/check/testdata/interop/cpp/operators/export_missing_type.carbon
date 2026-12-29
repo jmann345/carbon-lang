@@ -67,13 +67,14 @@ import library "x";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_without_the_type_of_the_result.carbon:[[@LINE+31]]:39
+// CHECK:STDERR:        ╭─┤ fail_without_the_type_of_the_result.carbon:[[@LINE+58]]:39
 // CHECK:STDERR: ->     │ inline void F(const Carbon::X& x) { x + true; }
 // CHECK:STDERR:        ·                                     ━ ┳ ━━━━
-// CHECK:STDERR:        ·                                       ┗━━┫ error: invalid operands to binary
-// CHECK:STDERR:        ·                                          ┃        expression ('const Carbon::X'
-// CHECK:STDERR:        ·                                          ┃        (aka 'const Carbon::Main::X')
-// CHECK:STDERR:        ·                                          ┃        and 'bool')
+// CHECK:STDERR:        ·                                       ┗━━┫ error: overload resolution selected
+// CHECK:STDERR:        ·                                          ┃        deleted operator '+': C++
+// CHECK:STDERR:        ·                                          ┃        can't call this operator of a
+// CHECK:STDERR:        ·                                          ┃        Carbon impl, because this file
+// CHECK:STDERR:        ·                                          ┃        doesn't declare `Num`
 // CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ x.carbon
@@ -85,6 +86,32 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                  │ Carbon::Main::X' for 1st
 // CHECK:STDERR:        ·                                                  │ argument
 // CHECK:STDERR:        ·                                                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl X as Core.AddWith(Cpp.Num) where .Result = i32 {
+// CHECK:STDERR:        ·                                                     ┬
+// CHECK:STDERR:        ·                                                     ╰──┤ candidate function not
+// CHECK:STDERR:        ·                                                        │ viable: no known
+// CHECK:STDERR:        ·                                                        │ conversion from 'bool'
+// CHECK:STDERR:        ·                                                        │ to 'const
+// CHECK:STDERR:        ·                                                        │ undeclared_type' for
+// CHECK:STDERR:        ·                                                        │ 1st argument
+// CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl X as Core.AddWith(Cpp.Fn) where .Result = i32 {
+// CHECK:STDERR:        ·                                                    ┬
+// CHECK:STDERR:        ·                                                    ╰──┤ candidate function not
+// CHECK:STDERR:        ·                                                       │ viable: no known
+// CHECK:STDERR:        ·                                                       │ conversion from 'bool'
+// CHECK:STDERR:        ·                                                       │ to 'int (*)(int)' for
+// CHECK:STDERR:        ·                                                       │ 1st argument
+// CHECK:STDERR:        ·                                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl X as Core.AddWith(bool) where .Result = Cpp.Num {
+// CHECK:STDERR:        ·                                                      ┬
+// CHECK:STDERR:        ·                                                      ╰──┤ candidate function has
+// CHECK:STDERR:        ·                                                         │ been explicitly
+// CHECK:STDERR:        ·                                                         │ deleted
+// CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╷ ╭── imported from: fail_impl_for_class_with_cpp_base.carbon [InImport]

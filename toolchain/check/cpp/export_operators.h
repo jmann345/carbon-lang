@@ -20,17 +20,20 @@ namespace clang {
 class CXXRecordDecl;
 class FunctionDecl;
 class NamedDecl;
+class Type;
 }  // namespace clang
 
 namespace Carbon::Check {
 
 // The operators that a file has exported to C++.
 struct ExportedOperators {
+  // An impl of this file, or one of another file that is not imported.
+  using ImplInFile = std::pair<SemIR::ImportIRId, SemIR::ImplId>;
+  using Key = std::pair<ImplInFile, clang::OverloadedOperatorKind>;
+
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
-  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
-      clang::FunctionDecl*>
-      functions;
+  Map<Key, clang::FunctionDecl*> functions;
 
   // The functions that are only declared.
   struct Undefined {
@@ -40,15 +43,24 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
+  // The deleted functions of the operators that C++ can't call, by the type of
+  // the operand, if any.
+  Map<std::pair<Key, const clang::Type*>, clang::FunctionDecl*>
+      deleted_functions;
+  // The class that these have for one that this file's C++ code can't have.
+  clang::CXXRecordDecl* placeholder_class = nullptr;
+
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {
     // How many impls the file knew.
     int num_impls = -1;
-    // The impls that C++ didn't see, but can see without a new impl, with the
-    // file that they are in. One of this file was not complete, or an operand
-    // or the result had no C++ type. One of another file is not imported,
-    // because it has a type that this file can't have yet.
-    llvm::SmallVector<std::pair<SemIR::ImportIRId, SemIR::ImplId>> unseen;
+    // The impls that C++ couldn't call, but can call without a new impl: they
+    // were not complete, or an operand or the result had no C++ type, or they
+    // are not imported, because this file's C++ code didn't declare a type that
+    // they have. Each has the parameter types of its deleted function, if any.
+    llvm::SmallVector<
+        std::pair<ImplInFile, std::optional<ExportedOperatorOperands>>>
+        uncallable;
   };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>
@@ -56,9 +68,12 @@ struct ExportedOperators {
 };
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
-// that are complete by now, so this has to be asked again after others follow.
-// Returns `nullopt` if nothing can have changed since the last time.
+// as C++ member operator methods on `record_decl`. If C++ can't call an
+// operator, but has the types of the operands, it gets a deleted function. So
+// it is an error to choose this operator, and C++ doesn't choose another one
+// that Carbon wouldn't. Returns the functions of all `impl`s that are declared
+// by now, so this has to be asked again after others follow. Returns `nullopt`
+// if nothing can have changed since the last time.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)

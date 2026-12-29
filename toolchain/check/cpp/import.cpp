@@ -203,8 +203,10 @@ class CorrespondingDeclFinder {
 
   // Returns the type that corresponds to `type`, or a null type if a
   // declaration that it names was not found, or if it is not known how to
-  // translate it.
-  auto FindType(clang::QualType type) -> clang::QualType;
+  // translate it. If `placeholder` is given, it is found for each class that is
+  // missing.
+  auto FindType(clang::QualType type, clang::CXXRecordDecl* placeholder)
+      -> clang::QualType;
 
  private:
   using DeclMap = llvm::SmallDenseMap<clang::Decl*, clang::Decl*>;
@@ -352,7 +354,8 @@ auto CorrespondingDeclFinder::Find(clang::Decl* decl) -> clang::Decl* {
              : nullptr;
 }
 
-auto CorrespondingDeclFinder::FindType(clang::QualType type)
+auto CorrespondingDeclFinder::FindType(clang::QualType type,
+                                       clang::CXXRecordDecl* placeholder)
     -> clang::QualType {
   auto& source =
       file_->cpp_file()->cpp_domain()->clang_instance().getASTContext();
@@ -368,6 +371,8 @@ auto CorrespondingDeclFinder::FindType(clang::QualType type)
     for (auto* missing : importer.missing()) {
       if (auto* decl = Find(missing)) {
         found.insert({missing, decl});
+      } else if (placeholder && isa<clang::CXXRecordDecl>(missing)) {
+        found.insert({missing, placeholder});
       }
     }
     if (found.size() == num_found) {
@@ -648,30 +653,45 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type,
+                              clang::CXXRecordDecl* placeholder)
+    -> std::optional<clang::QualType> {
+  if (!context.cpp_context()) {
+    return clang::QualType();
+  }
+  if (context.sem_ir().cpp_file()->cpp_domain() ==
+      file.cpp_file()->cpp_domain()) {
+    return type;
+  }
+  if (!CanTranslateType(
+          file.cpp_file()->cpp_domain()->clang_instance().getASTContext(),
+          type)) {
+    return std::nullopt;
+  }
+  return CorrespondingDeclFinder(context, file).FindType(type, placeholder);
+}
+
 auto ImportCppFunctionPointerTypeFromFile(
     Context& context, SemIR::LocId loc_id, const SemIR::File& file,
     SemIR::ClangFunctionPointerTypeId clang_type_id) -> SemIR::ConstantId {
   if (!CheckForCppContextForIndirectImport(context, loc_id)) {
     return SemIR::ErrorInst::ConstantId;
   }
-  clang::QualType type(
+  clang::QualType file_type(
       file.clang_function_pointer_types().Get(clang_type_id).clang_type,
       /*Quals=*/0);
-  if (context.sem_ir().cpp_file()->cpp_domain() !=
-      file.cpp_file()->cpp_domain()) {
-    auto corresponding = CorrespondingDeclFinder(context, file).FindType(type);
-    if (corresponding.isNull()) {
-      context.TODO(loc_id,
-                   llvm::formatv(
-                       "Unsupported: Importing C++ function pointer type `{0}` "
-                       "indirectly",
-                       type.getAsString()));
-      return SemIR::ErrorInst::ConstantId;
-    }
-    type = corresponding;
+  auto type = FindCorrespondingCppType(context, file, file_type);
+  if (!type || type->isNull()) {
+    context.TODO(
+        loc_id,
+        llvm::formatv("Unsupported: Importing C++ function pointer type `{0}` "
+                      "indirectly",
+                      file_type.getAsString()));
+    return SemIR::ErrorInst::ConstantId;
   }
   return context.constant_values().Get(
-      ImportCppType(context, loc_id, type).inst_id);
+      ImportCppType(context, loc_id, *type).inst_id);
 }
 
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

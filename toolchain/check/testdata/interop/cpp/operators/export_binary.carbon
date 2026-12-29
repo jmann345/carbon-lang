@@ -1453,11 +1453,20 @@ impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = Meters {
 inline Cpp '''
 inline int AddPointerInCpp(Num* p) {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_same_signature_none_exported.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_same_signature_none_exported.carbon:[[@LINE+17]]:13
+  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
+  // CHECK:STDERR:        ·                                                              ┬
+  // CHECK:STDERR:        ·                                                              ╰──┤ candidate
+  // CHECK:STDERR:        ·                                                                 │ function has
+  // CHECK:STDERR:        ·                                                                 │ been
+  // CHECK:STDERR:        ·                                                                 │ explicitly
+  // CHECK:STDERR:        ·                                                                 │ deleted
+  // CHECK:STDERR:        ·                                                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return (a + p).value;
   // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Num *')
+  // CHECK:STDERR:        ·             ┗━━┫ error: overload resolution selected deleted operator '+': C++
+  // CHECK:STDERR:        ·                ┃        can't call this operator of a Carbon impl
   // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -1608,6 +1617,168 @@ fn UseGeneric(a: Meters, o: Cpp.Other) -> i32 {
 
 impl Meters as Core.AddWith(Cpp.Num) where .Result = i32 {
   fn Op(self, n: Cpp.Num) -> i32 { return self.value + n.v; }
+}
+
+// --- fail_result_without_cpp_type.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(bool) where .Result = (i32, i32) {
+  fn Op(self, unused b: bool) -> (i32, i32) { return (self.value, 0); }
+}
+
+inline Cpp '''
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(CanAdd<Carbon::Meters, int>);
+static_assert(!CanAdd<Carbon::Meters, bool>);
+
+inline int AddInt(const Carbon::Meters& a) { return a + 1; }
+// C++ can't return a tuple. It must not convert `true` to `int` instead.
+// CHECK:STDERR:        ╭─┤ fail_result_without_cpp_type.carbon:[[@LINE+29]]:56
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(i32) where .Result = i32 {
+// CHECK:STDERR:        ·                                                      ┬
+// CHECK:STDERR:        ·                                                      ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(bool) where .Result = (i32, i32) {
+// CHECK:STDERR:        ·                                                              ┬
+// CHECK:STDERR:        ·                                                              ╰──┤ candidate
+// CHECK:STDERR:        ·                                                                 │ function has
+// CHECK:STDERR:        ·                                                                 │ been
+// CHECK:STDERR:        ·                                                                 │ explicitly
+// CHECK:STDERR:        ·                                                                 │ deleted
+// CHECK:STDERR:        ·                                                                 │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int AddBool(const Carbon::Meters& a) { return a + true; }
+// CHECK:STDERR:        ·                                                      ━ ┳ ━━━━
+// CHECK:STDERR:        ·                                                        ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                           ┃        resolution
+// CHECK:STDERR:        ·                                                           ┃        selected
+// CHECK:STDERR:        ·                                                           ┃        deleted
+// CHECK:STDERR:        ·                                                           ┃        operator '+':
+// CHECK:STDERR:        ·                                                           ┃        C++ can't
+// CHECK:STDERR:        ·                                                           ┃        call this
+// CHECK:STDERR:        ·                                                           ┃        operator of a
+// CHECK:STDERR:        ·                                                           ┃        Carbon impl
+// CHECK:STDERR:        ·                                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int AddBool(const Carbon::Meters& a) { return a + true; }
+''';
+
+// --- result_type_declared_later.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(bool) where .Result = str {
+  fn Op(unused self, unused b: bool) -> str { return "abc"; }
+}
+
+inline Cpp '''
+template <class T, class U, int>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(CanAdd<Carbon::Meters, int, 1>);
+static_assert(!CanAdd<Carbon::Meters, bool, 1>);
+''';
+
+inline Cpp '''
+namespace std {
+struct string_view { const char* data; unsigned long size; };
+}
+static_assert(CanAdd<Carbon::Meters, bool, 2>);
+inline unsigned long F(const Carbon::Meters& a) { return (a + true).size; }
+''';
+
+// --- fail_impl_defined_later.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(f64) where .Result = i32;
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_impl_defined_later.carbon:[[@LINE+26]]:55
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(i32) where .Result = i32 {
+// CHECK:STDERR:        ·                                                      ┬
+// CHECK:STDERR:        ·                                                      ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(f64) where .Result = i32;
+// CHECK:STDERR:        ·                                                     ┬
+// CHECK:STDERR:        ·                                                     ╰──┤ candidate function has
+// CHECK:STDERR:        ·                                                        │ been explicitly deleted
+// CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int Before(const Carbon::Meters& a) { return a + 1.5; }
+// CHECK:STDERR:        ·                                                     ━ ┳ ━━━
+// CHECK:STDERR:        ·                                                       ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                          ┃        resolution
+// CHECK:STDERR:        ·                                                          ┃        selected
+// CHECK:STDERR:        ·                                                          ┃        deleted
+// CHECK:STDERR:        ·                                                          ┃        operator '+':
+// CHECK:STDERR:        ·                                                          ┃        C++ can't call
+// CHECK:STDERR:        ·                                                          ┃        this operator
+// CHECK:STDERR:        ·                                                          ┃        of a Carbon
+// CHECK:STDERR:        ·                                                          ┃        impl
+// CHECK:STDERR:        ·                                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int Before(const Carbon::Meters& a) { return a + 1.5; }
+''';
+
+impl Meters as Core.AddWith(f64) where .Result = i32 {
+  fn Op(self, unused n: f64) -> i32 { return self.value; }
+}
+
+inline Cpp '''
+inline int After(const Carbon::Meters& a) { return a + 1.5; }
+''';
+
+// --- carbon_calls_what_cpp_cannot.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Num { int v; operator int() const; };
+''';
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(Cpp.Num) where .Result = (i32, i32) {
+  fn Op(self, n: Cpp.Num) -> (i32, i32) { return (self.value, n.v); }
+}
+
+// Carbon asks C++ first, which would convert `n` to `int` without this `impl`.
+fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
+  return a + n;
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use

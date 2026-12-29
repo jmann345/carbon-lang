@@ -503,7 +503,7 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: when Clang looks up one of the ten binary operator names
     (`+` to `>>`, interfaces `AddWith` to `RightShiftWith`) in an exported
-    non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
+    non-generic Carbon class, C++ sees the `Op` of every non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
     `toolchain/check/cpp/export_operators.cpp`, PR 157). Clang asks again at
@@ -512,14 +512,20 @@ deliberations are archived in git history at commit `cb7821735`.
     needs its result. A concept keeps its first answer for the same arguments.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand or result with no C++ type is not seen, with no
-    diagnostic, and neither is one with a C++ type that the C++ code of the
-    asking file doesn't declare. Such an impl never makes another operator an
-    error. Of impls whose members would have the same canonical unqualified
+    generic, or with an operand with no C++ type is not seen, with no
+    diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared, or has none.
+    keeps the one that it used before the others were declared.
+-   Where C++ has the types of the operands, but can't call the operator that
+    Carbon would choose, that is an error at this use and at no other. C++ gets
+    a deleted function with these operands, so it doesn't silently convert them
+    for another impl. This is so for an impl with a result that has no C++ type,
+    for one that is only declared so far, and if no single one of several impls
+    with the same C++ signature is to be used. A concept or a `requires` that
+    asks for such an operator is false, with no message. Carbon's own lookups
+    ignore the deleted functions and find the impl.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

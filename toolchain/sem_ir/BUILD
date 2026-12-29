@@ -474,6 +474,7 @@ cc_library(
     srcs = ["mangler.cpp"],
     hdrs = ["mangler.h"],
     deps = [
+        ":clang_decl",
         ":entry_point",
         ":file",
         ":inst_namer",

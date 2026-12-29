@@ -1238,13 +1238,13 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CConcrete.Main() #0 !dbg !213 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   br label %while.cond
-// CHECK:STDOUT:
-// CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
 // CHECK:STDOUT:   %.loc23_21.1.temp = alloca [1 x i8], align 1, !dbg !215
 // CHECK:STDOUT:   %.loc23_26.1.temp = alloca i1, align 1, !dbg !215
 // CHECK:STDOUT:   %.loc24_20.1.temp = alloca [1 x i8], align 1, !dbg !216
 // CHECK:STDOUT:   %.loc24_25.1.temp = alloca i1, align 1, !dbg !216
+// CHECK:STDOUT:   br label %while.cond
+// CHECK:STDOUT:
+// CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_21.1.temp), !dbg !215
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.loc23_21.1.temp), !dbg !215
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_26.1.temp), !dbg !215
@@ -1393,13 +1393,13 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CTemplate.Main.fc8b3e0dc71c345e(ptr %a) #0 !dbg !237 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   br label %while.cond
-// CHECK:STDOUT:
-// CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
 // CHECK:STDOUT:   %.1260e6.2.temp = alloca [1 x i8], align 1, !dbg !241
 // CHECK:STDOUT:   %.eed0ba.2.temp = alloca i1, align 1, !dbg !241
 // CHECK:STDOUT:   %.1260e6.1.temp = alloca [1 x i8], align 1, !dbg !242
 // CHECK:STDOUT:   %.eed0ba.1.temp = alloca i1, align 1, !dbg !242
+// CHECK:STDOUT:   br label %while.cond
+// CHECK:STDOUT:
+// CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.1260e6.2.temp), !dbg !241
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.1260e6.2.temp), !dbg !241
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.eed0ba.2.temp), !dbg !241

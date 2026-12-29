@@ -33,6 +33,7 @@
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
@@ -56,6 +57,7 @@
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/class.h"
+#include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/generic.h"
@@ -64,6 +66,7 @@
 #include "toolchain/sem_ir/overload_set.h"
 #include "toolchain/sem_ir/read_only_ast_source.h"
 #include "toolchain/sem_ir/typed_insts.h"
+#include "toolchain/sem_ir/vtable.h"
 
 namespace Carbon::Check {
 
@@ -709,7 +712,17 @@ auto CarbonExternalASTSource::ExportDeclsForName(
     lookup_const_id = context_->constant_values().Get(clang_decl->inst_id);
   }
   // LocId::None seems fine here because we shouldn't produce any diagnostics
-  // here - completeness should've been checked by clang before this point.
+  // here - completeness should've been checked by clang before this point. The
+  // exception is a class that is only declared, which Clang can look into for
+  // `noexcept(delete p)`.
+  if (isa<clang::CXXRecordDecl>(decl_context) &&
+      !TryToCompleteType(
+          *context_,
+          context_->types().GetTypeIdForTypeConstantId(lookup_const_id),
+          SemIR::LocId::None)) {
+    ForgetNegativeLookup(primary_context, decl_name);
+    return false;
+  }
   if (!AppendLookupScopesForConstant(
           *context_, SemIR::LocId::None, lookup_const_id,
           SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
@@ -866,12 +879,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
-        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
-                          "use of incomplete Carbon type {0}", SemIR::TypeId);
-        return context_->emitter().Build(GetCurrentCppLocId(),
-                                         IncompleteTypeInCppUse, class_type_id);
-      })) {
+  if (!TryToCompleteType(*context_, class_type_id, GetCurrentCppLocId())) {
     return;
   }
   // A specific that failed to monomorphize was diagnosed while completing it.
@@ -1634,21 +1642,10 @@ auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
   ParseInjectedTokens(*cpp_context);
 }
 
-// Defines the destructors that C++ sees in Carbon classes. All C++ classes that
-// the C++ code completes are complete now.
-//
-// `CompleteType` only declares them. It can run in the middle of anything that
-// asks about a class: while a class around it is incomplete, in an unevaluated
-// operand, or during the Carbon impl lookup that the definition needs too. The
-// definition asks for the destructors of the fields, which can ask about the
-// class or about a class around it.
-//
-// For a generic class, this is the implicit virtual destructor. The vtable
-// refers to it, and lowering uses that vtable without a C++ use of the
-// destructor that would define it. Whether lowering will need the vtable is not
-// known here, so this also defines the destructor of a class that C++ only
-// refers to, as for a class that is not generic. See
-// `interop/cpp_virtual_dtor_generic_incomplete` in the conformance suite.
+// Check the exception specifications of generic specializations and define
+// the destructors that Carbon exports to C++. Completing a class can happen
+// while a class around it is incomplete or while looking up the very impl
+// the definition needs. Wait until C++ has finished those classes.
 static auto DefinePendingDestructors(Context& context) -> void {
   auto& pending = context.cpp_context()->pending_destructors();
   auto& sema = context.clang_sema();
@@ -1663,12 +1660,79 @@ static auto DefinePendingDestructors(Context& context) -> void {
     // at the end of a C++ class around it, and otherwise only after checking,
     // when an error no longer stops lowering.
     sema.CheckDelayedMemberExceptionSpecs();
-    // A use in C++ can have defined it.
-    if (!dtor->isDeleted() && !dtor->doesThisDeclarationHaveABody()) {
-      sema.DefineImplicitDestructor(dtor->getParent()->getLocation(), dtor);
-    }
   }
   pending.clear();
+}
+
+// A Carbon initializer can use a C++ vtable without any C++ expression
+// that would define its implicit virtual destructor. A base conversion by
+// reference needs the class layout but neither the table nor the body.
+static auto MarkVtableDestructorsUsed(Context& context) -> void {
+  if (context.vtables().size() == 0) {
+    return;
+  }
+
+  // Revisit constants on each pass. Resolving a specific can make an
+  // imported vtable pointer local without adding a new constant.
+  llvm::SmallVector<SemIR::ClassType> required;
+  for (auto inst_id : context.constants().array_ref()) {
+    auto ptr = context.insts().TryGetAs<SemIR::VtablePtr>(inst_id);
+    if (!ptr || !ptr->specific_id.has_value() ||
+        !context.constant_values().Get(inst_id).is_concrete()) {
+      continue;
+    }
+    // Match the use of a specific in Lower::EmitAsConstant for VtablePtr.
+    if (context.specifics()
+            .Get(ptr->specific_id)
+            .definition_block_is_imported) {
+      continue;
+    }
+    const auto& table = context.vtables().Get(ptr->vtable_id);
+    if (table.carbon_native_vtable) {
+      continue;
+    }
+    const auto& class_info = context.classes().Get(table.class_id);
+    if (class_info.parent_scope_id.has_value() &&
+        context.name_scopes().Get(class_info.parent_scope_id).is_cpp_scope()) {
+      continue;
+    }
+    required.push_back({.type_id = SemIR::TypeType::TypeId,
+                        .class_id = table.class_id,
+                        .specific_id = ptr->specific_id});
+  }
+
+  // A factory can be the only use of the table. Exporting and completing
+  // its specialization can add constants, so do both outside the loop above.
+  for (auto class_type : required) {
+    auto* record = llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
+        ExportClassToCpp(context, class_type));
+    if (!record || &record->getASTContext() != &context.ast_context() ||
+        record->isInvalidDecl() || record->isBeingDefined()) {
+      continue;
+    }
+    auto* definition = record->getDefinition();
+    if (!definition) {
+      context.clang_sema().RequireCompleteType(
+          record->getLocation(),
+          context.ast_context().getCanonicalTagType(record),
+          clang::diag::err_incomplete_member_access);
+      continue;
+    }
+    // Exporting a template argument can itself complete this class. Run
+    // the delayed exception checks on the next pass before using the body.
+    if (!context.cpp_context()->pending_destructors().empty()) {
+      continue;
+    }
+
+    // Other virtual functions have their own thunks, or an error if we
+    // could not build one.
+    auto* dtor = definition->getDestructor();
+    if (dtor && dtor->isImplicit() && dtor->isVirtual() && !dtor->isDeleted() &&
+        !dtor->isInvalidDecl() && !dtor->doesThisDeclarationHaveABody()) {
+      context.clang_sema().MarkFunctionReferenced(definition->getLocation(),
+                                                  dtor);
+    }
+  }
 }
 
 auto FinalizeCppAstFragment(Context& context) -> void {
@@ -1688,6 +1752,7 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   auto& cpp_context = *context.cpp_context();
   do {
     DefinePendingDestructors(context);
+    MarkVtableDestructorsUsed(context);
     // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);

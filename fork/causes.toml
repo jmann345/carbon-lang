@@ -23,7 +23,9 @@ programs = [
     "interop/cpp_adapter_with_own_copy.carbon",
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
+    "interop/cpp_copies_choice_from_factory.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
+    "interop/cpp_copies_generic_choice_field.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
@@ -95,6 +97,8 @@ programs = [
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
     "interop/cpp_call_in_imported_generic/main.carbon",
+    "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
+    "interop/cpp_ctor_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
@@ -216,14 +220,20 @@ programs = [
 ]
 
 [assignment]
-what = "Assignment does not destroy the old value, or builds the new one over it, for some types"
+what = "Direct replacement can skip the old destruction, overwrite a live value or replace a derived object's virtual table"
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
-needs = []
+needs = ["choices-own-payloads"]
 programs = [
+    "interop/choice_checked_clear.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
+    "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
+    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
+    "types/assign_through_adapter.carbon",
+    "types/assign_through_base.carbon",
     "types/class_assign_destroys_old_value.carbon",
 ]
 
@@ -237,6 +247,17 @@ programs = [
     "generics/impl_for_class_with_constraint_across_libraries/main.carbon",
     "generics/impl_for_facet_of_library/main.carbon",
     "interop/cpp_private_variable_two_libraries/main.carbon",
+]
+
+[cpp-classes-without-linkage]
+what = "A C++ class whose name has a part without external linkage has no identity in a symbol: Clang's name for it repeats, or has a number that depends on the order of use"
+where = "sem_ir/clang_decl.cpp HasExternalCppName; sem_ir/file.cpp AppendCppMangledTypeName; sem_ir/mangler.cpp MangleInverseQualifiedNameScope"
+needs = []
+programs = [
+    "interop/cpp_file_local_classes_with_impls/main.carbon",
+    "interop/cpp_lambdas_of_variable_template_with_impls/main.carbon",
+    "interop/cpp_shared_unnamed_classes_with_impls/main.carbon",
+    "interop/cpp_unnamed_variable_types_with_impls.carbon",
 ]
 
 [cpp-aliases]
@@ -282,17 +303,31 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and any class in a generic choice are rejected"
-where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
+what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and an ordinary class in a generic choice are rejected. A generic choice can also accept an adapter but skip its copy and destruction"
+where = "check/handle_choice.cpp BuildAlternativeConstructor, check/eval_inst.cpp EvalConstantInst for CustomLayoutType, check/type.cpp IsInSliceChoicePayloadType and check/custom_witness.cpp GetOwnedPayloadTypes"
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
+    "interop/choice_owns_cpp_string.carbon",
+    "types/choice_checked_adapter.carbon",
+    "types/choice_checked_change_arm.carbon",
+    "types/choice_checked_class_copy.carbon",
+    "types/choice_fixed_adapter.carbon",
+    "types/choice_fixed_class_alternative.carbon",
     "types/choice_generic_class_payload.carbon",
+    "types/choice_mixed_parts.carbon",
+    "types/choice_nested_fixed_outer.carbon",
+    "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",
+    "types/choice_tuple_unbounded.carbon",
+    "types/choice_unconstrained_adapter.carbon",
+    "types/choice_within_generic.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
-programs = []
+programs = [
+    "generics/val_result_through_witness_lifetime.carbon",
+]

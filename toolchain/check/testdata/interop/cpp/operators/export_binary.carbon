@@ -1501,7 +1501,7 @@ fn G[T: Core.AddWith(Cpp.Other)](x: T, o: Cpp.Other)
 
 // The `AddWith(Cpp.Num)` export takes `o` through `Num`'s converting
 // constructor, but the later `AddWith(Cpp.Other)` impl takes it as it is, so
-// that one is used here and in `G`.
+// that one is used here and in `G`, and both give an `i32`.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let o: Cpp.Other = Cpp.MakeOther(2);

@@ -117,13 +117,12 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
 // and an impl file are different files.
 static auto IsClassOfFile(const SemIR::File& file,
                           const SemIR::Class& class_info) -> bool {
-  return llvm::any_of(
-      llvm::ArrayRef(
-          {class_info.first_owning_decl_id, class_info.definition_id}),
-      [&](SemIR::InstId decl_id) {
-        return decl_id.has_value() && !TryGetCppImport(file, decl_id) &&
-               SemIR::GetCanonicalFileAndInstId(&file, decl_id).first == &file;
-      });
+  auto is_in_file = [&](SemIR::InstId decl_id) {
+    return decl_id.has_value() && !TryGetCppImport(file, decl_id) &&
+           SemIR::GetCanonicalFileAndInstId(&file, decl_id).first == &file;
+  };
+  return is_in_file(class_info.first_owning_decl_id) ||
+         is_in_file(class_info.definition_id);
 }
 
 // Returns the class that an impl is for, if C++ can have its operators.
@@ -239,8 +238,7 @@ enum class OperatorScope : uint8_t {
   // this class.
   SelfClass,
   // The impl is in the file of the class of another operand. C++ has a friend
-  // of
-  // this class, which argument-dependent lookup finds for such an operand.
+  // of this class, which argument-dependent lookup finds for such an operand.
   OperandClass,
   // The impl is allowed because an operand is a C++ class. As in Carbon, only
   // the file that has the impl finds it.
@@ -475,10 +473,9 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id, OperatorScope scope)
         GetOperatorScope(file, impl, self_class_id) != scope) {
       continue;
     }
-    bool is_for_class = false;
-    if (scope == OperatorScope::SelfClass) {
-      is_for_class = is_same_class(self_class_id);
-    } else {
+    bool is_for_class =
+        scope == OperatorScope::SelfClass && is_same_class(self_class_id);
+    if (scope == OperatorScope::OperandClass) {
       VisitOperandClassesOfFile(file, impl, [&](SemIR::ClassId operand_id) {
         is_for_class |= is_same_class(operand_id);
       });

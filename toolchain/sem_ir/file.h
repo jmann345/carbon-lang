@@ -254,8 +254,8 @@ class File : public Printable<File> {
   auto AppendCppMangledTypeName(ClassId class_id, llvm::raw_ostream& out) const
       -> bool;
 
-  // Appends the Clang mangled type name of a C++ function pointer type. The
-  // type has no other name that tells it from another one.
+  // Appends the Clang mangled type name of a C++ function pointer type. Types
+  // that differ only in an attribute such as `noreturn` have the same name.
   auto AppendCppMangledTypeName(ClangFunctionPointerTypeId type_id,
                                 llvm::raw_ostream& out) const -> void;
 

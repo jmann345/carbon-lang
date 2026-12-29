@@ -614,7 +614,9 @@ struct Worklist {
       AddInvalid();
       return;
     }
-    // Clang's name of the type identifies it, as for the classes below.
+    // Use Clang's name of the type, as for the classes below.
+    // TODO: Tell types apart that differ only in an attribute that isn't in the
+    // name, such as `noreturn` or `regcall`.
     llvm::SmallString<128> cpp_mangled_name;
     llvm::raw_svector_ostream os(cpp_mangled_name);
     sem_ir->AppendCppMangledTypeName(type_id, os);

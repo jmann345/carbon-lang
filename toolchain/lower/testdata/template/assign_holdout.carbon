@@ -608,7 +608,7 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.6a7.a, i32 1), !dbg !146
 // CHECK:STDOUT:   %.3e8.b = getelementptr inbounds nuw i8, ptr %.1a7.assign.temp, i64 4, !dbg !147
 // CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.3e8.b, i32 2), !dbg !148
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7a0.p, ptr align 4 %.1a7.assign.temp, i64 8, i1 false), !dbg !145
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.7a0.p, ptr align 4 %.1a7.assign.temp, i64 8, i1 false), !dbg !145
 // CHECK:STDOUT:   ret void, !dbg !149
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -622,7 +622,7 @@ fn Use(ref a: HolderA, ref b: HolderB) {
 // CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.29c.a, i32 1), !dbg !155
 // CHECK:STDOUT:   %.434.b = getelementptr inbounds nuw i8, ptr %.261.assign.temp, i64 4, !dbg !156
 // CHECK:STDOUT:   call void @_CMake.Part.Main(ptr %.434.b, i32 2), !dbg !157
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.af0.p, ptr align 4 %.261.assign.temp, i64 8, i1 false), !dbg !154
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.af0.p, ptr align 4 %.261.assign.temp, i64 8, i1 false), !dbg !154
 // CHECK:STDOUT:   ret void, !dbg !158
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

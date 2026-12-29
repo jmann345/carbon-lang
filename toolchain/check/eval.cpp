@@ -30,6 +30,7 @@
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/type.h"
@@ -3488,6 +3489,39 @@ static auto MakeSpecificValueAnError(EvalContext& eval_context,
   }
 }
 
+// Lookup alone can be a probe. A concrete call still using the unresolved
+// witness after member evaluation requires the implementation.
+static auto DiagnoseMissingImplForCall(EvalContext& eval_context,
+                                       SemIR::InstId source_inst_id,
+                                       SemIR::SpecificImplFunction call)
+    -> bool {
+  auto& context = eval_context.context();
+  auto member =
+      context.insts().TryGetAs<SemIR::ImplWitnessAccess>(call.callee_id);
+  if (!member) {
+    return false;
+  }
+  auto query =
+      context.insts().TryGetAs<SemIR::LookupImplWitness>(member->witness_id);
+  if (!query) {
+    return false;
+  }
+  // A rejected layout has already diagnosed its payload. In particular,
+  // don't report both destruction methods when its cleanup is evaluated.
+  if (auto cls =
+          context.insts().TryGetAs<SemIR::ClassType>(query->query_self_inst_id);
+      cls && HasRejectedChoiceLayout(context, cls->specific_id)) {
+    return true;
+  }
+  auto interface =
+      context.specific_interfaces().Get(query->query_specific_interface_id);
+  DiagnoseMissingImplInMemberAccess(
+      context, eval_context.GetDiagnosticLoc(source_inst_id),
+      GetInterfaceType(context, interface.interface_id, interface.specific_id),
+      query->query_self_inst_id);
+  return true;
+}
+
 // Evaluates an instruction of a known type in an evaluation context. The
 // default behavior of this function depends on the constant kind of the
 // instruction:
@@ -3623,11 +3657,19 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
     } else if constexpr (InstT::Kind.constant_needs_inst_id() !=
                          SemIR::InstConstantNeedsInstIdKind::No) {
       CARBON_CHECK(source_inst_id.has_value());
-      return ConvertEvalResultToConstantId(
-          eval_context.context(),
+      ConstantEvalResult result =
           EvalConstantInst(eval_context.context(), eval_context.import_ir_id(),
-                           source_inst_id, inst.As<InstT>()),
-          phase);
+                           source_inst_id, inst.As<InstT>());
+      if constexpr (std::same_as<InstT, SemIR::SpecificImplFunction>) {
+        if (phase == Phase::Concrete && result.is_new() &&
+            result.new_inst().Is<SemIR::SpecificImplFunction>() &&
+            DiagnoseMissingImplForCall(eval_context, source_inst_id,
+                                       result.new_inst().As<InstT>())) {
+          return SemIR::ErrorInst::ConstantId;
+        }
+      }
+      return ConvertEvalResultToConstantId(eval_context.context(), result,
+                                           phase);
     } else {
       return ConvertEvalResultToConstantId(
           eval_context.context(),

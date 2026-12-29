@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
+#include <optional>
 #include <utility>
 
 #include "clang/Basic/OperatorKinds.h"
@@ -18,15 +19,19 @@
 
 namespace clang {
 class CXXRecordDecl;
+class EnumDecl;
 class FunctionDecl;
 class NamedDecl;
+class Type;
 }  // namespace clang
 
 namespace Carbon::Check {
 
 // The operators that a file has exported to C++.
 struct ExportedOperators {
-  using Key = std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>;
+  // An impl of this file, or one of another file that is not imported.
+  using ImplInFile = std::pair<SemIR::ImportIRId, SemIR::ImplId>;
+  using Key = std::pair<ImplInFile, clang::OverloadedOperatorKind>;
 
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
@@ -40,40 +45,45 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // An impl that C++ didn't see, but can see without a new impl, with the file
-  // that it is in. One of this file was not complete, or an operand or the
-  // result had no C++ type. One of another file is not imported, because it has
-  // a type that this file can't have yet.
-  using UnseenImpl = std::pair<SemIR::ImportIRId, SemIR::ImplId>;
+  // The deleted functions of the operators that C++ can't call, by the type of
+  // the operand, if any.
+  Map<std::pair<Key, const clang::Type*>, clang::FunctionDecl*>
+      deleted_functions;
+  // What these have for a type that this file's C++ code can't have.
+  clang::CXXRecordDecl* placeholder_class = nullptr;
+  clang::EnumDecl* placeholder_enum = nullptr;
+
+  // An impl that C++ couldn't call, but can call without a new impl: it was not
+  // complete, or an operand or the result had no C++ type, or this file's C++
+  // code didn't declare one that it needs. It has the operands of the deleted
+  // function, if any.
+  using Uncallable =
+      std::pair<ImplInFile, std::optional<ExportedOperatorOperands>>;
 
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {
     // How many impls the file knew.
     int num_impls = -1;
-    llvm::SmallVector<UnseenImpl> unseen;
+    llvm::SmallVector<Uncallable> uncallable;
   };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>
       answers;
 
   // The impls that were imported from other files.
-  Set<std::pair<SemIR::ImportIRId, SemIR::ImplId>> imported_impls;
-};
-
-// What `ExportOperatorsToCpp` returns.
-struct ExportedOperatorDecls {
-  llvm::SmallVector<clang::NamedDecl*> visible;
-  // Those that were visible earlier, and that others replace now.
-  llvm::SmallVector<clang::NamedDecl*> hidden;
+  Set<ImplInFile> imported_impls;
 };
 
 // Exports Carbon operator `impl`s corresponding to `op_kind` on the class that
-// `record_decl` is exported from as its member operators. Returns those of all
-// `impl`s that are complete by now, so this has to be asked again after others
-// follow. Returns nothing if that can't have changed since the last time.
+// `record_decl` is exported from as its member operators. If C++ can't call an
+// operator, but has the types of the operands, it gets a deleted function. So
+// it is an error to choose this operator, and C++ doesn't choose another one
+// that Carbon wouldn't. Returns the functions of all `impl`s that are declared
+// by now, so this has to be asked again after others follow. Returns `nullopt`
+// if nothing can have changed since the last time.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
-    -> ExportedOperatorDecls;
+    -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

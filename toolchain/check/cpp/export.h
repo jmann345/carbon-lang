@@ -249,6 +249,9 @@ struct ExportedOperatorOperands {
   llvm::SmallVector<clang::QualType, 1> cpp_types;
   // Whether the Carbon type of an operand is `const`.
   bool has_const;
+
+  auto operator==(const ExportedOperatorOperands& other) const
+      -> bool = default;
 };
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one

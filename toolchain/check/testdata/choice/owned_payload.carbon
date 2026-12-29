@@ -27,7 +27,7 @@ fn Copy(p: Holder*) {
 }
 //@dump-sem-ir-end
 
-// --- fail_todo_generic_choice.carbon
+// --- generic_choice.carbon
 library "[[@TEST_NAME]]";
 
 class Resource {
@@ -35,17 +35,10 @@ class Resource {
   impl as Core.Copy { fn Op(self) -> Self { return {.n = self.n}; } }
 }
 
-// The class is rejected although it doesn't depend on `T`.
-// CHECK:STDERR:        ╭─┤ fail_todo_generic_choice.carbon:[[@LINE+9]]:32
-// CHECK:STDERR: ->     │ choice Generic(T: type) { Class(r: Resource), Value(t: T) }
-// CHECK:STDERR:        ·                                ━━━━━━┳━━━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `generic choice alternative payload that is not trivially copyable and destructible`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
+// The fixed class has a copy operation. The other arm holds an integer.
 choice Generic(T: type) { Class(r: Resource), Value(t: T) }
+
+fn Make(r: Resource) -> Generic(i32) { return Generic(i32).Class(r); }
 
 // --- fail_todo_use_in_cpp.carbon
 library "[[@TEST_NAME]]";

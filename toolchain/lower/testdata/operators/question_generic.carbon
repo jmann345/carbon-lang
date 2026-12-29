@@ -14,20 +14,20 @@
 // criterion as revised; risk R-1's falsifiers): a generic `?` body checked
 // under §2.2's symbolic-choice destroy answer, monomorphized at concrete
 // arguments. The specific's CFG must carry the concrete discriminant test,
-// payload access, `FromBreak` call and early `ret`, and a destroy call of
-// the temporary on BOTH exclusive paths: a generic body always makes it, and
-// for these arguments it reaches only empty definitions. The concrete
-// baseline (lower/testdata/operators/question.carbon `_CBasic.Main`) makes no
-// destroy call, because its types are trivially destructible. Falsification
-// is a destroy call that does work, or a USER `Destroy` impl invoked on the
-// propagation path. `adapter_payload.carbon` is the S1 admitted-exception
-// probe: a payload adapter carrying a user `Core.Destroy` impl — the concrete
-// re-derivation answers `NonTrivial` for the choice (which is why §2.2's
-// symbolic answer is `NonTrivial`-deferred, never `Trivial`), and the
-// choice's synthesized destroy op stays a placeholder no-op that runs no
-// member destructor, so the user impl is never invoked on the propagation
-// path. The adapter's OWN destroy witness is its declared impl, not a
-// synthesized one: no `_COp…core.Destroy.Core` definition for `Tag` is emitted.
+// payload access, `FromBreak` call and early `ret`. Both paths must also
+// destroy the temporary `Core.ControlFlow` returned by `Branch`.
+//
+// In `generic.carbon` the carrier holds an `i32` in either alternative.
+// The generic body emits a destroy call on both paths, and the concrete
+// definition of `SelfDestruct` returns immediately. The nongeneric
+// baseline (lower/testdata/operators/question.carbon `_CBasic.Main`)
+// needs no destroy call for these trivially destructible types.
+//
+// In `adapter_payload.carbon` the carrier can own a `Tag` with a user
+// destructor. Its generated destroy operation must inspect the active
+// alternative. `Continue` owns a `Tag` and calls the user destructor.
+// `Break` owns an `i32` and propagates the error without calling the
+// destructor of the inactive `Tag` payload.
 
 // --- generic.carbon
 library "[[@TEST_NAME]]";
@@ -105,24 +105,28 @@ impl forall [T: type, E: type] MyResult(T, E) as Core.Try
   fn FromBreak(e: E) -> Self { return MyResult(T, E).Failure(e); }
 }
 
-// The S1 admitted-exception shape: an SF-6-admissible payload adapter (over
-// `i32`) that carries a USER `Core.Destroy` impl. The payload allowlist does
-// not query destroy witnesses, so this passes SF-6; the concrete destroy
-// re-derivation of `MyResult(Tag, i32)` finds the user witness for `Tag`
-// (through impl lookup, custom_witness.cpp `GetDestroyFormatForOneType`)
-// and answers `NonTrivial`.
-// While member destruction in destroy-op synthesis is a placeholder, the
-// lowered destroy calls on the propagation path (on `MyResult`/`ControlFlow`
-// temporaries, never on a `Tag` object) remain calls to EMPTY no-op bodies
-// that never invoke `Tag.as.Destroy.impl.Op` — §2.2's revisit note carries
-// the future obligation.
+// Both `MyResult(Tag, i32)` and `Core.ControlFlow(Tag, i32)` need a copy
+// of the adapter to own a payload constructed from a borrowed value.
+// `Tag` has the representation of `i32` and supplies its own copy.
+// Its user destructor makes the choice nontrivially destructible.
+//
+// The call to `PropagateOnly` below instantiates the same generic body as
+// the scalar case. On success, `Branch` constructs a `Continue` carrying
+// its own copy of the input payload. The cleanup of the carrier must
+// destroy that copy. On failure the `Break` payload is an integer, and
+// the early return still cleans up the carrier without invoking the
+// destructor for `Tag`.
 class Tag {
   adapt i32;
 }
 
-// The upstream user-impl shape (lower/testdata/var/destroy_control_flow.carbon
-// `impl as Core.DestroyImpl { fn Op(self); }`), with a defined no-op body so the
-// golden can prove it is never called on the propagation path.
+impl Tag as Core.Copy {
+  fn Op(self) -> Self = "primitive_copy";
+}
+
+// The user destructor has an empty body. Follow the call through the
+// generated subobject destroy operation and the `DestroyImpl` thunk to
+// see which branch invokes it.
 impl Tag as Core.DestroyImpl {
   // CHECK:STDERR:        ╭─┤ adapter_payload.carbon:[[@LINE+6]]:9
   // CHECK:STDERR: ->     │   fn Op(self) {}
@@ -147,10 +151,6 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: source_filename = "generic.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
-// CHECK:STDOUT:
-// CHECK:STDOUT: @ControlFlow.val.43d.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
-// CHECK:STDOUT: @ControlFlow.val.d96.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @MyResult.val.8a4.loc3_35.7 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall.Main(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, ptr %r) #0 !dbg !11 {
@@ -246,11 +246,10 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !73
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !73
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !73
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !74
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.43d.anon, i64 8, i1 false), !dbg !73
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !73
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !74
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !74
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !74
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !73
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !73
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -259,11 +258,10 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !78
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !78
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !78
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !78
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.d96.anon, i64 8, i1 false), !dbg !78
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !78
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !78
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !78
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !78
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !78
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !78
 // CHECK:STDOUT:   ret void, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -273,21 +271,16 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !82
 // CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !82
 // CHECK:STDOUT:   %.loc3_35.5.Failure = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !82
-// CHECK:STDOUT:   %.loc6_1.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !82
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.8a4.loc3_35.7, i64 8, i1 false), !dbg !82
-// CHECK:STDOUT:   store { i32 } %.loc6_1.1.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !82
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Failure, i64 0, !dbg !82
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !82
+// CHECK:STDOUT:   %.loc6_1.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !82
+// CHECK:STDOUT:   store { i32 } %.loc6_1.2.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !82
+// CHECK:STDOUT:   store i8 1, ptr %.loc3_35.1.discriminant, align 1, !dbg !82
 // CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.0f3e15a21cc8e963", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.1254a680b8a9ab43, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -339,14 +332,14 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: !68 = !DILocation(line: 32, column: 1, scope: !63)
 // CHECK:STDOUT: !69 = !{!64}
 // CHECK:STDOUT: !70 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !70, line: 19, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
+// CHECK:STDOUT: !71 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !70, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
 // CHECK:STDOUT: !72 = !DILocalVariable(arg: 1, scope: !71, type: !7)
-// CHECK:STDOUT: !73 = !DILocation(line: 19, column: 1, scope: !71)
-// CHECK:STDOUT: !74 = !DILocation(line: 20, column: 21, scope: !71)
+// CHECK:STDOUT: !73 = !DILocation(line: 20, column: 1, scope: !71)
+// CHECK:STDOUT: !74 = !DILocation(line: 21, column: 21, scope: !71)
 // CHECK:STDOUT: !75 = !{!72}
-// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !70, line: 19, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !79)
+// CHECK:STDOUT: !76 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.0f3e15a21cc8e963", scope: null, file: !70, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !79)
 // CHECK:STDOUT: !77 = !DILocalVariable(arg: 1, scope: !76, type: !7)
-// CHECK:STDOUT: !78 = !DILocation(line: 19, column: 1, scope: !76)
+// CHECK:STDOUT: !78 = !DILocation(line: 20, column: 1, scope: !76)
 // CHECK:STDOUT: !79 = !{!77}
 // CHECK:STDOUT: !80 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.MyResult.Main.0f3e15a21cc8e963", scope: null, file: !4, line: 3, type: !27, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !83)
 // CHECK:STDOUT: !81 = !DILocalVariable(arg: 1, scope: !80, type: !7)
@@ -359,10 +352,6 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @ControlFlow.val.3a3.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
-// CHECK:STDOUT: @ControlFlow.val.29f.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @MyResult.val.0c4.loc3_35.7 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_COp.Tag.Main:DestroyImpl.Core"(i32 %self) #0 !dbg !88 {
 // CHECK:STDOUT: entry:
@@ -372,8 +361,8 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp:thunk:DestroyImpl.dd2c1c1f807fa2b2.Core:Tag.Main:DestroyImpl.Core"(ptr %self) #1 !dbg !93 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc52 = load i32, ptr %self, align 4, !dbg !96
-// CHECK:STDOUT:   call void @"_COp.Tag.Main:DestroyImpl.Core"(i32 %.loc52), !dbg !96
+// CHECK:STDOUT:   %.loc56 = load i32, ptr %self, align 4, !dbg !96
+// CHECK:STDOUT:   call void @"_COp.Tag.Main:DestroyImpl.Core"(i32 %.loc56), !dbg !96
 // CHECK:STDOUT:   ret void, !dbg !96
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -401,46 +390,63 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.38a6005d7bad3f34:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !115 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc56_35.1.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !117
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e9aa76f9b185c069(ptr %.loc56_35.1.payload), !dbg !117
-// CHECK:STDOUT:   %.loc56_35.4.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !117
+// CHECK:STDOUT:   %.loc60_35.1.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !117
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.e9aa76f9b185c069(ptr %.loc60_35.1.payload), !dbg !117
+// CHECK:STDOUT:   %.loc60_35.4.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !117
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.3f0194f025c285c4:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !119 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc60_35.3.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !121
+// CHECK:STDOUT:   %.loc60_35.4 = load i8, ptr %.loc60_35.3.discriminant, align 1, !dbg !121
+// CHECK:STDOUT:   %.loc60_35.41 = trunc i8 %.loc60_35.4 to i1, !dbg !121
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc60_35.41, !dbg !121
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc60_35.1, label %.loc60_35.2, !dbg !121
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc60_35.1:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc60_35.7.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !121
+// CHECK:STDOUT:   %.loc60_35.8.Continue = getelementptr inbounds nuw i8, ptr %.loc60_35.7.payload, i64 0, !dbg !121
+// CHECK:STDOUT:   %tuple.elem0.loc60_35.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc60_35.8.Continue, i64 0, !dbg !121
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.75b1608355491b35(ptr %tuple.elem0.loc60_35.1.tuple.elem), !dbg !121
+// CHECK:STDOUT:   ret void, !dbg !121
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc60_35.2:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc60_35.11.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !121
+// CHECK:STDOUT:   %.loc60_35.12.Break = getelementptr inbounds nuw i8, ptr %.loc60_35.11.payload, i64 0, !dbg !121
+// CHECK:STDOUT:   %tuple.elem0.loc60_35.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc60_35.12.Break, i64 0, !dbg !121
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CPropagateOnly.Main.fe3109f43cd37cc5(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, ptr %r) #0 !dbg !123 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc56_35.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !128
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc56_35.1.temp), !dbg !128
-// CHECK:STDOUT:   call void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84"(ptr %.loc56_35.1.temp, ptr %r), !dbg !128
-// CHECK:STDOUT:   %.loc56_35.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc56_35.1.temp, i64 0, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.6 = load i8, ptr %.loc56_35.5.discriminant, align 1, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.61 = trunc i8 %.loc56_35.6 to i1, !dbg !128
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 true, %.loc56_35.61, !dbg !128
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc56_35.1, label %.loc56_35.2, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !128
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc60_35.1.temp), !dbg !128
+// CHECK:STDOUT:   call void @"_CBranch.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84"(ptr %.loc60_35.1.temp, ptr %r), !dbg !128
+// CHECK:STDOUT:   %.loc60_35.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc60_35.1.temp, i64 0, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.6 = load i8, ptr %.loc60_35.5.discriminant, align 1, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.61 = trunc i8 %.loc60_35.6 to i1, !dbg !128
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 true, %.loc60_35.61, !dbg !128
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc60_35.1, label %.loc60_35.2, !dbg !128
 // CHECK:STDOUT:
-// CHECK:STDOUT: .loc56_35.1:                                      ; preds = %entry
-// CHECK:STDOUT:   %.loc56_35.9.payload = getelementptr inbounds nuw i8, ptr %.loc56_35.1.temp, i64 4, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.10.Break = getelementptr inbounds nuw i8, ptr %.loc56_35.9.payload, i64 0, !dbg !128
-// CHECK:STDOUT:   %tuple.elem0.loc56_35.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc56_35.10.Break, i64 0, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.11 = load i32, ptr %tuple.elem0.loc56_35.1.tuple.elem, align 4, !dbg !128
-// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84"(ptr %return, i32 %.loc56_35.11), !dbg !128
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c99deaaaa4195379(ptr %.loc56_35.1.temp), !dbg !128
+// CHECK:STDOUT: .loc60_35.1:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc60_35.9.payload = getelementptr inbounds nuw i8, ptr %.loc60_35.1.temp, i64 4, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.10.Break = getelementptr inbounds nuw i8, ptr %.loc60_35.9.payload, i64 0, !dbg !128
+// CHECK:STDOUT:   %tuple.elem0.loc60_35.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc60_35.10.Break, i64 0, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.11 = load i32, ptr %tuple.elem0.loc60_35.1.tuple.elem, align 4, !dbg !128
+// CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84"(ptr %return, i32 %.loc60_35.11), !dbg !128
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c99deaaaa4195379(ptr %.loc60_35.1.temp), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !128
 // CHECK:STDOUT:
-// CHECK:STDOUT: .loc56_35.2:                                      ; preds = %entry
-// CHECK:STDOUT:   %.loc56_35.15.payload = getelementptr inbounds nuw i8, ptr %.loc56_35.1.temp, i64 4, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.16.Continue = getelementptr inbounds nuw i8, ptr %.loc56_35.15.payload, i64 0, !dbg !128
-// CHECK:STDOUT:   %tuple.elem0.loc56_35.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc56_35.16.Continue, i64 0, !dbg !128
-// CHECK:STDOUT:   %.loc56_35.17 = load i32, ptr %tuple.elem0.loc56_35.2.tuple.elem, align 4, !dbg !128
+// CHECK:STDOUT: .loc60_35.2:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc60_35.15.payload = getelementptr inbounds nuw i8, ptr %.loc60_35.1.temp, i64 4, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.16.Continue = getelementptr inbounds nuw i8, ptr %.loc60_35.15.payload, i64 0, !dbg !128
+// CHECK:STDOUT:   %tuple.elem0.loc60_35.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc60_35.16.Continue, i64 0, !dbg !128
+// CHECK:STDOUT:   %.loc60_35.17 = load i32, ptr %tuple.elem0.loc60_35.2.tuple.elem, align 4, !dbg !128
 // CHECK:STDOUT:   call void @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84"(ptr %return, i32 0), !dbg !131
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c99deaaaa4195379(ptr %.loc56_35.1.temp), !dbg !128
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c99deaaaa4195379(ptr %.loc60_35.1.temp), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !132
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -513,11 +519,10 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !184
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !184
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !184
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !185
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.3a3.anon, i64 8, i1 false), !dbg !184
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !184
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !185
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !185
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !185
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !184
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !184
 // CHECK:STDOUT:   ret void, !dbg !184
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -526,11 +531,10 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !189
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !189
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !189
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !189
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.29f.anon, i64 8, i1 false), !dbg !189
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !189
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !189
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !189
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !189
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Break, align 4, !dbg !189
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !189
 // CHECK:STDOUT:   ret void, !dbg !189
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -540,21 +544,17 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT:   %.loc3_35.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !193
 // CHECK:STDOUT:   %.loc3_35.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !193
 // CHECK:STDOUT:   %.loc3_35.5.Failure = getelementptr inbounds nuw i8, ptr %.loc3_35.4.payload, i64 0, !dbg !193
-// CHECK:STDOUT:   %.loc6_1.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !193
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @MyResult.val.0c4.loc3_35.7, i64 8, i1 false), !dbg !193
-// CHECK:STDOUT:   store { i32 } %.loc6_1.1.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !193
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_35.5.Failure, i64 0, !dbg !193
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !193
+// CHECK:STDOUT:   %.loc6_1.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !193
+// CHECK:STDOUT:   store { i32 } %.loc6_1.2.tuple.init, ptr %.loc3_35.5.Failure, align 4, !dbg !193
+// CHECK:STDOUT:   store i8 1, ptr %.loc3_35.1.discriminant, align 1, !dbg !193
 // CHECK:STDOUT:   ret void, !dbg !193
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.75b1608355491b35, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @"_CFromBreak.MyResult.4c1ee9441c3f523b.Main:Try.Core.d6a5cdd154589f84", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c99deaaaa4195379, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
@@ -579,40 +579,40 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: !85 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !84, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !86 = !{null, !7}
 // CHECK:STDOUT: !87 = !DISubroutineType(types: !86)
-// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Tag.Main:DestroyImpl.Core", scope: null, file: !84, line: 52, type: !87, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !92)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Tag.Main:DestroyImpl.Core", scope: null, file: !84, line: 56, type: !87, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !92)
 // CHECK:STDOUT: !89 = !DILocalVariable(arg: 1, scope: !88, type: !7)
-// CHECK:STDOUT: !91 = !DILocation(line: 52, column: 3, scope: !88)
+// CHECK:STDOUT: !91 = !DILocation(line: 56, column: 3, scope: !88)
 // CHECK:STDOUT: !92 = !{!89}
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:DestroyImpl.dd2c1c1f807fa2b2.Core:Tag.Main:DestroyImpl.Core", scope: null, file: !84, line: 52, type: !87, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !97)
+// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:DestroyImpl.dd2c1c1f807fa2b2.Core:Tag.Main:DestroyImpl.Core", scope: null, file: !84, line: 56, type: !87, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !97)
 // CHECK:STDOUT: !94 = !DILocalVariable(arg: 1, scope: !93, type: !7)
-// CHECK:STDOUT: !96 = !DILocation(line: 52, column: 3, scope: !93)
+// CHECK:STDOUT: !96 = !DILocation(line: 56, column: 3, scope: !93)
 // CHECK:STDOUT: !97 = !{!94}
-// CHECK:STDOUT: !98 = distinct !DISubprogram(name: "CallAdapter", linkageName: "_CCallAdapter.Main", scope: null, file: !84, line: 60, type: !10, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !106)
+// CHECK:STDOUT: !98 = distinct !DISubprogram(name: "CallAdapter", linkageName: "_CCallAdapter.Main", scope: null, file: !84, line: 64, type: !10, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !106)
 // CHECK:STDOUT: !99 = !DILocalVariable(arg: 1, scope: !98, type: !8)
-// CHECK:STDOUT: !104 = !DILocation(line: 61, column: 10, scope: !98)
-// CHECK:STDOUT: !105 = !DILocation(line: 61, column: 3, scope: !98)
+// CHECK:STDOUT: !104 = !DILocation(line: 65, column: 10, scope: !98)
+// CHECK:STDOUT: !105 = !DILocation(line: 65, column: 3, scope: !98)
 // CHECK:STDOUT: !106 = !{!99}
-// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0fbd086e97a8a622:core.SubobjectDestroy.Core", scope: null, file: !84, line: 56, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !110)
+// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0fbd086e97a8a622:core.SubobjectDestroy.Core", scope: null, file: !84, line: 60, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !110)
 // CHECK:STDOUT: !108 = !DILocalVariable(arg: 1, scope: !107, type: !8)
-// CHECK:STDOUT: !109 = !DILocation(line: 56, column: 34, scope: !107)
+// CHECK:STDOUT: !109 = !DILocation(line: 60, column: 34, scope: !107)
 // CHECK:STDOUT: !110 = !{!108}
-// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Op", linkageName: "_COp.9b2af1c212eda544:core.SubobjectDestroy.Core", scope: null, file: !84, line: 56, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !114)
+// CHECK:STDOUT: !111 = distinct !DISubprogram(name: "Op", linkageName: "_COp.9b2af1c212eda544:core.SubobjectDestroy.Core", scope: null, file: !84, line: 60, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !114)
 // CHECK:STDOUT: !112 = !DILocalVariable(arg: 1, scope: !111, type: !8)
-// CHECK:STDOUT: !113 = !DILocation(line: 56, column: 34, scope: !111)
+// CHECK:STDOUT: !113 = !DILocation(line: 60, column: 34, scope: !111)
 // CHECK:STDOUT: !114 = !{!112}
-// CHECK:STDOUT: !115 = distinct !DISubprogram(name: "Op", linkageName: "_COp.38a6005d7bad3f34:core.SubobjectDestroy.Core", scope: null, file: !84, line: 56, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !118)
+// CHECK:STDOUT: !115 = distinct !DISubprogram(name: "Op", linkageName: "_COp.38a6005d7bad3f34:core.SubobjectDestroy.Core", scope: null, file: !84, line: 60, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !118)
 // CHECK:STDOUT: !116 = !DILocalVariable(arg: 1, scope: !115, type: !8)
-// CHECK:STDOUT: !117 = !DILocation(line: 56, column: 34, scope: !115)
+// CHECK:STDOUT: !117 = !DILocation(line: 60, column: 34, scope: !115)
 // CHECK:STDOUT: !118 = !{!116}
-// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3f0194f025c285c4:core.SubobjectDestroy.Core", scope: null, file: !84, line: 56, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !122)
+// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3f0194f025c285c4:core.SubobjectDestroy.Core", scope: null, file: !84, line: 60, type: !29, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !122)
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 1, scope: !119, type: !8)
-// CHECK:STDOUT: !121 = !DILocation(line: 56, column: 34, scope: !119)
+// CHECK:STDOUT: !121 = !DILocation(line: 60, column: 34, scope: !119)
 // CHECK:STDOUT: !122 = !{!120}
-// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "PropagateOnly", linkageName: "_CPropagateOnly.Main.fe3109f43cd37cc5", scope: null, file: !84, line: 55, type: !10, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !133)
+// CHECK:STDOUT: !123 = distinct !DISubprogram(name: "PropagateOnly", linkageName: "_CPropagateOnly.Main.fe3109f43cd37cc5", scope: null, file: !84, line: 59, type: !10, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !133)
 // CHECK:STDOUT: !124 = !DILocalVariable(arg: 1, scope: !123, type: !8)
-// CHECK:STDOUT: !128 = !DILocation(line: 56, column: 34, scope: !123)
-// CHECK:STDOUT: !131 = !DILocation(line: 57, column: 10, scope: !123)
-// CHECK:STDOUT: !132 = !DILocation(line: 57, column: 3, scope: !123)
+// CHECK:STDOUT: !128 = !DILocation(line: 60, column: 34, scope: !123)
+// CHECK:STDOUT: !131 = !DILocation(line: 61, column: 10, scope: !123)
+// CHECK:STDOUT: !132 = !DILocation(line: 61, column: 3, scope: !123)
 // CHECK:STDOUT: !133 = !{!124}
 // CHECK:STDOUT: !134 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.75b1608355491b35", scope: null, file: !62, line: 32, type: !87, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !140)
 // CHECK:STDOUT: !135 = !DILocalVariable(arg: 1, scope: !134, type: !7)
@@ -644,14 +644,14 @@ fn CallAdapter(r: MyResult(Tag, i32)) -> MyResult(Tag, i32) {
 // CHECK:STDOUT: !179 = !DILocation(line: 34, column: 5, scope: !175)
 // CHECK:STDOUT: !180 = !DILocation(line: 32, column: 1, scope: !175)
 // CHECK:STDOUT: !181 = !{!176}
-// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.d6a5cdd154589f84", scope: null, file: !70, line: 19, type: !27, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !186)
+// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.d6a5cdd154589f84", scope: null, file: !70, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !186)
 // CHECK:STDOUT: !183 = !DILocalVariable(arg: 1, scope: !182, type: !7)
-// CHECK:STDOUT: !184 = !DILocation(line: 19, column: 1, scope: !182)
-// CHECK:STDOUT: !185 = !DILocation(line: 20, column: 21, scope: !182)
+// CHECK:STDOUT: !184 = !DILocation(line: 20, column: 1, scope: !182)
+// CHECK:STDOUT: !185 = !DILocation(line: 21, column: 21, scope: !182)
 // CHECK:STDOUT: !186 = !{!183}
-// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.d6a5cdd154589f84", scope: null, file: !70, line: 19, type: !27, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !190)
+// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.d6a5cdd154589f84", scope: null, file: !70, line: 20, type: !27, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !190)
 // CHECK:STDOUT: !188 = !DILocalVariable(arg: 1, scope: !187, type: !7)
-// CHECK:STDOUT: !189 = !DILocation(line: 19, column: 1, scope: !187)
+// CHECK:STDOUT: !189 = !DILocation(line: 20, column: 1, scope: !187)
 // CHECK:STDOUT: !190 = !{!188}
 // CHECK:STDOUT: !191 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.MyResult.Main.d6a5cdd154589f84", scope: null, file: !84, line: 3, type: !27, spFlags: DISPFlagDefinition, unit: !85, retainedNodes: !194)
 // CHECK:STDOUT: !192 = !DILocalVariable(arg: 1, scope: !191, type: !7)

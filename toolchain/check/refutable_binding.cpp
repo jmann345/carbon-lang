@@ -392,10 +392,16 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
 
   RefutableBindingTest test = {.cond_id = SemIR::InstId::None,
                                .alternative = alternative};
-  if (resolution_failed) {
-    // The root alternative pattern did not resolve (diagnosed above): the
-    // condition is an error, no lane is classified, and the bind pass has
-    // nothing sound to bind.
+  if (resolution_failed || pattern_id == SemIR::ErrorInst::InstId) {
+    // A failed pattern has no bind pass, but its names are already in scope.
+    // Bind them to an error without projecting the missing payload. The error
+    // can be in an imported file, leaving this file's SemIR to be verified.
+    for (auto id : context.inst_blocks().Get(pattern_block_id)) {
+      if (context.insts().Is<SemIR::ValueBindingPattern>(id) ||
+          context.insts().Is<SemIR::RefBindingPattern>(id)) {
+        MatchCaseBindPatternMatch(context, id, SemIR::ErrorInst::InstId);
+      }
+    }
     test.cond_id = SemIR::ErrorInst::InstId;
     return test;
   }
@@ -463,8 +469,7 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
       // which aborts checking.
       return std::nullopt;
     }
-  } else if (pattern_id == SemIR::ErrorInst::InstId ||
-             context.insts().Is<SemIR::ExprPattern>(pattern_id) ||
+  } else if (context.insts().Is<SemIR::ExprPattern>(pattern_id) ||
              test.is_tuple_arm || test.is_struct_arm ||
              test.is_irrefutable_var_arm) {
     test.cond_id =

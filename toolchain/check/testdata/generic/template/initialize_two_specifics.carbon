@@ -638,7 +638,6 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: %i32} [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Holder: type = class_type @Holder [concrete]
@@ -812,13 +811,9 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.3(%self.param: ref %struct_type.a.b) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.3(%self.param: ref %Item) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.4(%self.param: ref %Item) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.5(%self.param: ref %struct_type.item.n.ace) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.6(%self.param: ref %Holder) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.4(%self.param: ref %Holder) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Call(constants.%T.d9fe7a.1) {
 // CHECK:STDOUT:   %T.patt.loc25_19.2 => constants.%T.patt.f66dc0.1
@@ -882,11 +877,9 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: %i32} [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Holder: type = class_type @Holder [concrete]
-// CHECK:STDOUT:   %struct_type.n.item.last.ccd: type = struct_type {.n: %i32, .item: %Item, .last: %Item} [concrete]
 // CHECK:STDOUT:   %Take.type: type = fn_type @Take [concrete]
 // CHECK:STDOUT:   %Take: %Take.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
@@ -1051,13 +1044,9 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.3(%self.param: ref %struct_type.a.b) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.3(%self.param: ref %Item) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.4(%self.param: ref %Item) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.5(%self.param: ref %struct_type.n.item.last.ccd) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.6(%self.param: ref %Holder) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.4(%self.param: ref %Holder) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Convert(constants.%T.d9fe7a.1) {
 // CHECK:STDOUT:   %T.patt.loc26_22.2 => constants.%T.patt.f66dc0.1

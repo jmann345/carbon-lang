@@ -334,7 +334,10 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
       context, loc_id, array_type.element_type_inst_id);
 }
 
-// Determines the destroy format for a struct type.
+static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId base_type_id) -> bool;
+
+// Determines the destroy format for a struct or the fields of a class.
 //
 // Returns:
 //   -   `std::nullopt`, if a toolchain error occurs (e.g. failed to look up
@@ -347,12 +350,23 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
 static auto GetStructDestroyFormat(
     Context& context, SemIR::LocId loc_id,
     llvm::ArrayRef<SemIR::StructTypeField> fields,
-    DestroyFormatWitnessContext& witness_context)
+    DestroyFormatWitnessContext& witness_context,
+    SemIR::TypeId abstract_base_type_id = SemIR::TypeId::None)
     -> std::optional<DestroyFormat> {
   auto result = DestroyFormat::Trivial;
   for (const auto& subobject : fields) {
+    auto type_inst_id = subobject.type_inst_id;
+    // Mirror DestroyBaseAsPartial for an abstract Carbon base.
+    if (abstract_base_type_id.has_value() &&
+        subobject.name_id == SemIR::NameId::Base) {
+      type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
+          context, abstract_base_type_id, SemIR::TypeQualifiers::Partial));
+      if (BaseHasOwnDestroyImpl(context, loc_id, abstract_base_type_id)) {
+        result = std::max(result, DestroyFormat::NonTrivial);
+      }
+    }
     auto destroy_format = witness_context.GetDestroyFormatForOneType(
-        context, loc_id, subobject.type_inst_id);
+        context, loc_id, type_inst_id);
     if (!destroy_format) {
       return std::nullopt;
     }
@@ -431,8 +445,16 @@ static auto GetAbstractBaseType(Context& context,
   return base_type_id;
 }
 
-static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                  SemIR::TypeId base_type_id) -> bool;
+// Choices and adapters are handled separately. A vptr, when present,
+// precedes the base and declared fields and has no destructor.
+static auto ClassFieldsForDestruction(
+    llvm::ArrayRef<SemIR::StructTypeField> fields)
+    -> llvm::ArrayRef<SemIR::StructTypeField> {
+  if (!fields.empty() && fields.front().name_id == SemIR::NameId::Vptr) {
+    return fields.drop_front();
+  }
+  return fields;
+}
 
 // Concrete operations inspect every part. For a symbolic choice we can
 // already ask about destruction of parts with a checked copy. The remaining
@@ -552,36 +574,15 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   auto object_repr_id =
       class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
 
-  // An abstract base doesn't implement `Core.SubobjectDestroy`: its subobject
-  // is destroyed as `partial Base`, after the base's own `Core.DestroyImpl`
-  // runs (docs/design/values.md, "Core.SubobjectDestroy").
-  if (auto base_type_id =
-          GetAbstractBaseType(context, class_info, class_type.specific_id);
-      base_type_id.has_value()) {
-    auto result = DestroyFormat::Trivial;
-    for (const auto& field : context.struct_type_fields().Get(
-             context.types()
-                 .GetAs<SemIR::StructType>(object_repr_id)
-                 .fields_id)) {
-      auto field_type_inst_id = field.type_inst_id;
-      if (field.name_id == SemIR::NameId::Base) {
-        field_type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
-            context, base_type_id, SemIR::TypeQualifiers::Partial));
-        if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
-          result = std::max(result, DestroyFormat::NonTrivial);
-        }
-      }
-      auto destroy_format = witness_context.GetDestroyFormatForOneType(
-          context, loc_id, field_type_inst_id);
-      if (!destroy_format) {
-        return std::nullopt;
-      }
-      if (*destroy_format == DestroyFormat::NoDestroy) {
-        return DestroyFormat::NoDestroy;
-      }
-      result = std::max(result, *destroy_format);
-    }
-    return result;
+  // The storage struct has no operation of its own. Check the fields
+  // that DestroyStructFields will actually destroy, including the base.
+  if (auto repr = context.types().TryGetAs<SemIR::StructType>(object_repr_id)) {
+    return GetStructDestroyFormat(
+        context, loc_id,
+        ClassFieldsForDestruction(
+            context.struct_type_fields().Get(repr->fields_id)),
+        witness_context,
+        GetAbstractBaseType(context, class_info, class_type.specific_id));
   }
 
   return witness_context.GetDestroyFormatForOneType(
@@ -1695,15 +1696,8 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
 
         DestroyStructFields(
             context, loc_id, callee_self_param_id,
-            class_info
-                .GetStructTypeFields(context.sem_ir(), class_type.specific_id)
-                .drop_while([](SemIR::StructTypeField struct_field) {
-                  // The vptr and a choice's discriminant aren't named members,
-                  // and are trivially destructible.
-                  return struct_field.name_id == SemIR::NameId::Vptr ||
-                         struct_field.name_id ==
-                             SemIR::NameId::ChoiceDiscriminant;
-                }),
+            ClassFieldsForDestruction(class_info.GetStructTypeFields(
+                context.sem_ir(), class_type.specific_id)),
             GetAbstractBaseType(context, class_info, class_type.specific_id));
         return;
       }

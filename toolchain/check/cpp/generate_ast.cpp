@@ -1683,7 +1683,8 @@ auto FinalizeCppAstFragment(Context& context) -> void {
     // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);
-  } while (!cpp_context.pending_destructors().empty());
+  } while (DefineUsedOperators(context) ||
+           !cpp_context.pending_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();

@@ -12,6 +12,7 @@
 #include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/cpp/export.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -30,6 +31,14 @@ struct ExportedOperators {
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
   Map<Key, clang::FunctionDecl*> functions;
+
+  // The functions that are only declared.
+  struct Undefined {
+    SemIR::LocId loc_id;
+    ExportedOperator op;
+    clang::FunctionDecl* function_decl;
+  };
+  llvm::SmallVector<Undefined> undefined;
 
   // How many impls the file knew when C++ last asked for an operator of a
   // class, if nothing else can change the answer.
@@ -55,6 +64,11 @@ struct ExportedOperatorDecls {
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> ExportedOperatorDecls;
+
+// Defines the exported operators that are used by now, and returns whether
+// there are any. An operator that nothing uses stays undefined, so what its
+// definition needs can't make the use of another one an error.
+auto DefineUsedOperators(Context& context) -> bool;
 
 }  // namespace Carbon::Check
 

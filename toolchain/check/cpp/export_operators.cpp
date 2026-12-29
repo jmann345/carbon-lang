@@ -4,6 +4,7 @@
 
 #include "toolchain/check/cpp/export_operators.h"
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -12,7 +13,6 @@
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
-#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/import_ref.h"
@@ -476,6 +476,11 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       auto* function_decl =
           ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
       state.functions.Insert(key, function_decl);
+      if (function_decl) {
+        state.undefined.push_back({.loc_id = candidate.loc_id,
+                                   .op = candidate.op,
+                                   .function_decl = function_decl});
+      }
     }
     if (auto lookup = state.functions.Lookup(key); lookup && lookup.value()) {
       (is_visible ? result.visible : result.hidden).push_back(lookup.value());
@@ -485,6 +490,23 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     state.num_impls_seen.Update(question, num_impls);
   }
   return result;
+}
+
+auto DefineUsedOperators(Context& context) -> bool {
+  auto& undefined = context.cpp_context()->exported_operators().undefined;
+  auto used_begin =
+      std::stable_partition(undefined.begin(), undefined.end(),
+                            [](const ExportedOperators::Undefined& item) {
+                              return !item.function_decl->isUsed();
+                            });
+  llvm::SmallVector<ExportedOperators::Undefined> used(used_begin,
+                                                       undefined.end());
+  undefined.erase(used_begin, undefined.end());
+  for (const auto& item : used) {
+    DefineExportedOperatorFunction(context, item.loc_id, item.op,
+                                   item.function_decl);
+  }
+  return !used.empty();
 }
 
 }  // namespace Carbon::Check

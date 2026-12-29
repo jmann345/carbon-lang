@@ -133,6 +133,10 @@ struct EntityWithParamsBase {
   // Parse tree node for the return specifier, if present. `None` otherwise.
   Parse::NodeId return_specifier_node_id;
 
+  // The function whose body declares this entity. Such an entity has no parent
+  // scope. `None` if the entity is imported.
+  FunctionId enclosing_function_id = FunctionId::None;
+
   // The following members are set at the `{` of the definition.
 
   // The definition of the entity. This will be a <entity>Decl.

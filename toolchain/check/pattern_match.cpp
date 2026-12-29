@@ -580,6 +580,13 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
   }
   auto object_repr_id =
       class_info.GetObjectRepr(context.sem_ir(), class_type->specific_id);
+  return GetChoicePayloadInfoForRepr(context, object_repr_id,
+                                     payload_field_index);
+}
+
+auto GetChoicePayloadInfoForRepr(Context& context, SemIR::TypeId object_repr_id,
+                                 int32_t payload_field_index)
+    -> std::optional<ChoicePayloadInfo> {
   auto struct_type =
       context.types().TryGetAsIfValid<SemIR::StructType>(object_repr_id);
   if (!struct_type) {

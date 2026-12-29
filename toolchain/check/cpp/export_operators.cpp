@@ -248,8 +248,14 @@ class OperatorFinder {
   auto FindMembers(SemIR::ClassId class_id, clang::CXXRecordDecl* record_decl)
       -> llvm::SmallVector<Candidate>;
 
-  // Whether the answers can only change with a new impl.
-  auto is_final() const -> bool { return is_final_; }
+  // Returns whether C++ can see one of these impls now.
+  auto CanSeeAny(llvm::ArrayRef<ExportedOperators::UnseenImpl> impls,
+                 clang::CXXRecordDecl* record_decl) -> bool;
+
+  // Returns the impls that can change the answers without a new impl.
+  auto unseen() && -> llvm::SmallVector<ExportedOperators::UnseenImpl> {
+    return std::move(unseen_);
+  }
 
  private:
   struct FoundImpl {
@@ -271,7 +277,7 @@ class OperatorFinder {
 
   Context* context_;
   clang::OverloadedOperatorKind op_kind_;
-  bool is_final_ = true;
+  llvm::SmallVector<ExportedOperators::UnseenImpl> unseen_;
 };
 }  // namespace
 
@@ -307,7 +313,7 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
     }
     if (MissingCppTypeFinder(*context_, file).IsNeededForOperator(impl)) {
       // The C++ code of this file can still declare it.
-      is_final_ = false;
+      unseen_.push_back(key);
       continue;
     }
     ImportId(*context_, ir_id, impl_id);
@@ -327,7 +333,7 @@ auto OperatorFinder::FindImpls() -> llvm::SmallVector<FoundImpl> {
       continue;
     }
     if (!impl.is_complete()) {
-      is_final_ = false;
+      unseen_.push_back({SemIR::ImportIRId::Local, impl_id});
       continue;
     }
     found.push_back({.impl_id = impl_id, .self_class_id = self_class_id});
@@ -375,7 +381,7 @@ auto OperatorFinder::MakeCandidate(const FoundImpl& found,
   // C++ does not see an impl whose operand or result type has no C++ type.
   auto operands = MapOperatorOperandsToCpp(*context_, loc_id, op);
   if (!operands) {
-    is_final_ = false;
+    unseen_.push_back({SemIR::ImportIRId::Local, found.impl_id});
     return std::nullopt;
   }
   return Candidate{.impl_id = found.impl_id,
@@ -407,6 +413,25 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
     }
   }
   return candidates;
+}
+
+auto OperatorFinder::CanSeeAny(
+    llvm::ArrayRef<ExportedOperators::UnseenImpl> impls,
+    clang::CXXRecordDecl* record_decl) -> bool {
+  return llvm::any_of(impls, [&](ExportedOperators::UnseenImpl unseen) {
+    auto [ir_id, impl_id] = unseen;
+    if (ir_id != SemIR::ImportIRId::Local) {
+      const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
+      return !MissingCppTypeFinder(*context_, file)
+                  .IsNeededForOperator(file.impls().Get(impl_id));
+    }
+    const auto& impl = context_->impls().Get(impl_id);
+    return impl.is_complete() && MakeCandidate({.impl_id = impl_id,
+                                                .self_class_id = GetSelfClassId(
+                                                    context_->sem_ir(), impl)},
+                                               record_decl)
+                                     .has_value();
+  });
 }
 
 // C++ can't have two operators with the same signature. Returns the one of
@@ -441,9 +466,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       question(record_decl, op_kind);
   // The import of an impl can add others, so count them before.
   auto num_impls = static_cast<int>(context.impls().size());
-  if (auto num_impls_seen = state.num_impls_seen.Lookup(question);
-      num_impls_seen && num_impls_seen.value() == num_impls) {
-    return result;
+  if (auto last = state.answers.Lookup(question);
+      last && last.value().num_impls == num_impls) {
+    auto unseen = last.value().unseen;
+    if (!OperatorFinder(context, op_kind).CanSeeAny(unseen, record_decl)) {
+      return result;
+    }
   }
 
   auto class_info = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
@@ -486,9 +514,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       (is_visible ? result.visible : result.hidden).push_back(lookup.value());
     }
   }
-  if (finder.is_final()) {
-    state.num_impls_seen.Update(question, num_impls);
-  }
+  state.answers.Update(
+      question, {.num_impls = num_impls, .unseen = std::move(finder).unseen()});
   return result;
 }
 

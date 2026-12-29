@@ -273,8 +273,9 @@ static auto HasDeclaredReturnType(Context& context,
 }
 
 // A reference is returned as an address. A caller that sees only the
-// interface expects a new object instead, even when the types agree. Use
-// the thunk's return statement to initialize it, including any user copy.
+// interface expects a new object or a value instead, even when the types agree.
+// Use the thunk's return statement to initialize the object, including any user
+// copy, or to read the value from the referenced object.
 static auto NeedsReferenceResultThunk(Context& context,
                                       const SemIR::Function& callee,
                                       const SemIR::Function& signature,
@@ -294,7 +295,8 @@ static auto NeedsReferenceResultThunk(Context& context,
   auto form_id =
       signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
   // Keep the existing exception for calls that can run during compilation.
-  return form_id.has_value() && context.insts().Is<SemIR::InitForm>(form_id) &&
+  return form_id.has_value() &&
+         context.insts().IsOneOf<SemIR::InitForm, SemIR::ValueForm>(form_id) &&
          !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
          !IsEvaluatedDuringCompilation(context.sem_ir(), signature);
 }
@@ -324,7 +326,9 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
   if (form_id.has_value() && context.insts().Is<SemIR::ValueForm>(form_id)) {
     // TODO: The type can differ here too. But a converted result is a new
     // object, which ends with the call of the thunk, so the thunk can't return
-    // it as a value. The caller would have to convert it.
+    // it as a value. A direct call converts it in the caller
+    // (`CallerConvertsThunkValueResult`); a call through the witness still
+    // gets the thunk's conversion.
     return false;
   }
   if (!callee.return_type_inst_id.has_value() &&
@@ -341,6 +345,29 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
   return !CheckFunctionReturnTypeMatches(context, callee, signature,
                                          thunk_info.specific_id,
                                          /*diagnose=*/false);
+}
+
+auto CallerConvertsThunkValueResult(Context& context,
+                                    const SemIR::ThunkInfo& thunk_info)
+    -> bool {
+  LoadImportRef(context, thunk_info.callee_id);
+  auto thunk_callee = SemIR::GetCallee(context.sem_ir(), thunk_info.callee_id);
+  const auto* callee_function =
+      std::get_if<SemIR::CalleeFunction>(&thunk_callee);
+  if (!callee_function) {
+    return false;
+  }
+  const auto& callee = context.functions().Get(callee_function->function_id);
+  const auto& signature = context.functions().Get(thunk_info.signature_id);
+  if (IsEvaluatedDuringCompilation(context.sem_ir(), callee) ||
+      IsEvaluatedDuringCompilation(context.sem_ir(), signature)) {
+    // As in `ThunkConvertsResult`, a call that can be constant keeps the
+    // callee's type: the conversion may only run at runtime.
+    return false;
+  }
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), thunk_info.specific_id);
+  return form_id.has_value() && context.insts().Is<SemIR::ValueForm>(form_id);
 }
 
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,

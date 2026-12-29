@@ -40,11 +40,21 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // How many impls the file knew when C++ last asked for an operator of a
-  // class, if nothing else can change the answer.
+  // An impl that C++ didn't see, but can see without a new impl, with the file
+  // that it is in. One of this file was not complete, or an operand or the
+  // result had no C++ type. One of another file is not imported, because it has
+  // a type that this file can't have yet.
+  using UnseenImpl = std::pair<SemIR::ImportIRId, SemIR::ImplId>;
+
+  // What the last answer depends on, when C++ asked for an operator of a class.
+  struct Answer {
+    // How many impls the file knew.
+    int num_impls = -1;
+    llvm::SmallVector<UnseenImpl> unseen;
+  };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
-      int>
-      num_impls_seen;
+      Answer>
+      answers;
 
   // The impls that were imported from other files.
   Set<std::pair<SemIR::ImportIRId, SemIR::ImplId>> imported_impls;

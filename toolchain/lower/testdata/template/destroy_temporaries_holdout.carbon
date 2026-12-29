@@ -133,11 +133,11 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CConcrete.Main(i1 %b) #0 !dbg !11 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc25_31.1.temp = alloca [1 x i8], align 1, !dbg !16
+// CHECK:STDOUT:   %.loc26_14.1.temp = alloca i1, align 1, !dbg !19
 // CHECK:STDOUT:   br label %while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
-// CHECK:STDOUT:   %.loc25_31.1.temp = alloca [1 x i8], align 1, !dbg !16
-// CHECK:STDOUT:   %.loc26_14.1.temp = alloca i1, align 1, !dbg !19
 // CHECK:STDOUT:   br i1 %b, label %while.body, label %while.done, !dbg !14
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.body:                                       ; preds = %while.cond
@@ -280,11 +280,11 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CTemplate.Main.fc8b3e0dc71c345e(ptr %a, i1 %b) #0 !dbg !46 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !53
+// CHECK:STDOUT:   %.eed.temp = alloca i1, align 1, !dbg !56
 // CHECK:STDOUT:   br label %while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else
-// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !53
-// CHECK:STDOUT:   %.eed.temp = alloca i1, align 1, !dbg !56
 // CHECK:STDOUT:   br i1 %b, label %while.body, label %while.done, !dbg !51
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.body:                                       ; preds = %while.cond
@@ -433,11 +433,11 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CConcrete.Main(i1 %b) #0 !dbg !85 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc26_31.1.temp = alloca [1 x i8], align 1, !dbg !90
+// CHECK:STDOUT:   %.loc27_14.1.temp = alloca i1, align 1, !dbg !93
 // CHECK:STDOUT:   br label %while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else, %if.then
-// CHECK:STDOUT:   %.loc26_31.1.temp = alloca [1 x i8], align 1, !dbg !90
-// CHECK:STDOUT:   %.loc27_14.1.temp = alloca i1, align 1, !dbg !93
 // CHECK:STDOUT:   br i1 %b, label %while.body, label %while.done, !dbg !88
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.body:                                       ; preds = %while.cond
@@ -625,11 +625,11 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CTemplate.Main.fc8b3e0dc71c345e(ptr %a, i1 %b) #0 !dbg !120 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !127
+// CHECK:STDOUT:   %.eed.temp = alloca i1, align 1, !dbg !130
 // CHECK:STDOUT:   br label %while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.cond:                                       ; preds = %entry, %if.else, %if.then
-// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !127
-// CHECK:STDOUT:   %.eed.temp = alloca i1, align 1, !dbg !130
 // CHECK:STDOUT:   br i1 %b, label %while.body, label %while.done, !dbg !125
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.body:                                       ; preds = %while.cond

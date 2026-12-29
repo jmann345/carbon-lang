@@ -20,8 +20,7 @@ PINS = {
     "ini.c": "817eb7cc6c7854dc0e619c6a9c79ec27e46256aeeba1e279f0b7f647d8ca9aba",
     "ini.h": "db3995229183d50d42cb675bf048f04525aed857fe3e4e39a54a1d7dd2f0f2e9",
     "LICENSE.txt": (
-        "9ae3b39e83e9158e44b67733baa3bb2d"
-        "84e80efdcfb14a5820210a42c7abdf7f"
+        "9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f"
     ),
 }
 

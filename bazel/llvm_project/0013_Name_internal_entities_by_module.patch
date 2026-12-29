@@ -1,4 +1,4 @@
-From bb457ae0621b1575d38563bcb317760da0d8614d Mon Sep 17 00:00:00 2001
+From d09564c65a51968c7094d56534bac571809a46d4 Mon Sep 17 00:00:00 2001
 From: Carbon Fork <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 13:28:57 -0800
 Subject: [PATCH] [clang] Name internal entities by module on request
@@ -8,7 +8,9 @@ the owning module into the name of each entity that isn't externally visible, as
 an ABI tag or in the name of an unnamed namespace. Class members with
 `[[clang::internal_linkage]]` are left out. A client that generates code for
 several translation units from one AST into one LLVM module needs this: each of
-them can have an internal entity with the same name.
+them can have an internal entity with the same name. The name of an unnamed
+namespace comes from its first declaration, so the client has to start a new
+unnamed namespace for each translation unit.
 
 Such an entity must also not get the symbol of another one through an `asm`
 label, so `CodeGenModule` diagnoses that. Implicit labels are exempt: a client

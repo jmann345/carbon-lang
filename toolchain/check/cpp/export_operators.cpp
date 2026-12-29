@@ -156,10 +156,9 @@ static auto VisitAssociatedCarbonClasses(
     const SemIR::File& file, clang::QualType type,
     llvm::function_ref<auto(clang::CXXRecordDecl*, SemIR::ClassId)->void> visit)
     -> void {
-  while (type->isAnyPointerType() || type->isReferenceType() ||
-         type->isArrayType()) {
-    type = type->isArrayType() ? type->castAsArrayTypeUnsafe()->getElementType()
-                               : type->getPointeeType();
+  type = type.getNonReferenceType();
+  while (type->isAnyPointerType() || type->isArrayType()) {
+    type = clang::QualType(type->getPointeeOrArrayElementType(), /*Quals=*/0);
   }
   auto* record_decl = type->getAsCXXRecordDecl();
   if (!record_decl) {

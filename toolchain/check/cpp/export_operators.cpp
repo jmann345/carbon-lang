@@ -123,12 +123,26 @@ static auto FindClassImpls(
   return impl_ids;
 }
 
+// Returns the canonical type of the C++ parameter for an operand, without
+// `const`, or a null type if there is no C++ type.
+static auto MapOperandTypeToCpp(Context& context, SemIR::TypeId type_id)
+    -> clang::QualType {
+  auto& ast_context = context.ast_context();
+  auto cpp_type = MapToCppType(context, type_id, /*diagnose=*/false);
+  if (!cpp_type.isNull() &&
+      (cpp_type->isRecordType() || cpp_type->isArrayType())) {
+    cpp_type =
+        ast_context.getLValueReferenceType(ast_context.getConstType(cpp_type));
+  }
+  return cpp_type.isNull() ? cpp_type
+                           : cpp_type.getCanonicalType().getUnqualifiedType();
+}
+
 // Returns the operands that the interface of an operator impl names, or
 // `nullopt` if one has no C++ type. The signature of the operator, which C++
 // needs to call it, can have other types that C++ doesn't have.
 static auto MapInterfaceOperandsToCpp(Context& context, const SemIR::Impl& impl)
     -> std::optional<ExportedOperatorOperands> {
-  auto& ast_context = context.ast_context();
   ExportedOperatorOperands operands = {.cpp_types = {}, .has_const = false};
   auto specific_id = impl.interface.specific_id;
   if (!specific_id.has_value()) {
@@ -137,16 +151,11 @@ static auto MapInterfaceOperandsToCpp(Context& context, const SemIR::Impl& impl)
   for (auto arg_id : context.inst_blocks().Get(
            context.specifics().Get(specific_id).args_id)) {
     auto type_id = context.types().GetTypeIdForTypeInstId(arg_id);
-    auto cpp_type = MapToCppType(context, type_id, /*diagnose=*/false);
+    auto cpp_type = MapOperandTypeToCpp(context, type_id);
     if (cpp_type.isNull()) {
       return std::nullopt;
     }
-    if (cpp_type->isRecordType() || cpp_type->isArrayType()) {
-      cpp_type = ast_context.getLValueReferenceType(
-          ast_context.getConstType(cpp_type));
-    }
-    operands.cpp_types.push_back(
-        cpp_type.getCanonicalType().getUnqualifiedType());
+    operands.cpp_types.push_back(cpp_type);
     operands.has_const |= context.types().Is<SemIR::ConstType>(type_id);
   }
   return operands;

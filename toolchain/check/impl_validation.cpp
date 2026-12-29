@@ -139,7 +139,7 @@ static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
   // The first name that is declared in the api file of this impl file, if any.
   auto api_decl_id = SemIR::InstId::None;
   bool visited_all = VisitNamesInTypeStructure(
-      context,
+      context.sem_ir(),
       context.constant_values().GetInstId(
           context.constant_values().Get(impl.self_id)),
       impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {

@@ -8,14 +8,17 @@
 #include <utility>
 
 #include "clang/AST/DeclCXX.h"
+#include "common/set.h"
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/export.h"
+#include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_structure.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -70,23 +73,136 @@ static auto TryGetImplMemberFunction(Context& context, const SemIR::Impl& impl,
   return fn_type;
 }
 
+// Returns whether an impl of another file is for the class `class_info` of this
+// file.
+static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
+                           const SemIR::Impl& impl,
+                           const SemIR::Class& class_info) -> bool {
+  auto self_const_id = GetCanonicalFacet(
+      impl_file, impl_file.constant_values().Get(impl.self_id));
+  auto self_type =
+      impl_file.constant_values().TryGetInstAs<SemIR::ClassType>(self_const_id);
+  if (!self_type) {
+    return false;
+  }
+  auto decl_id =
+      impl_file.classes().Get(self_type->class_id).first_owning_decl_id;
+  return decl_id.has_value() &&
+         SemIR::GetCanonicalFileAndInstId(&impl_file, decl_id) ==
+             SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
+                                              class_info.first_owning_decl_id);
+}
+
+namespace {
+// Looks for a type that C++ declares in another file, and that this file's C++
+// code doesn't declare. Importing it from there is an error.
+class MissingCppTypeFinder {
+ public:
+  explicit MissingCppTypeFinder(Context& context, const SemIR::File& file)
+      : context_(&context), file_(&file) {}
+
+  // Returns whether the import of an operator impl of `file_` needs one. These
+  // are the types that the signature of the operator names.
+  auto IsNeededForOperator(const SemIR::Impl& impl) -> bool {
+    VisitType(impl, impl.self_id);
+    // The type of the result is an associated constant.
+    if (auto witness = file_->insts().TryGetAs<SemIR::ImplWitness>(
+            file_->constant_values().GetConstantInstId(impl.witness_id))) {
+      auto table = file_->insts().GetAs<SemIR::ImplWitnessTable>(
+          file_->constant_values().GetConstantInstId(
+              witness->witness_table_id));
+      for (auto entry_id : file_->inst_blocks().Get(table.elements_id)) {
+        if (file_->types().Is<SemIR::FacetType>(
+                file_->insts().Get(entry_id).type_id())) {
+          VisitType(impl, entry_id);
+        }
+      }
+    }
+    // The import of a class brings along its definition and an enclosing class.
+    while (!is_missing_ && !class_ids_.empty()) {
+      const auto& class_info = file_->classes().Get(class_ids_.pop_back_val());
+      if (class_info.is_complete()) {
+        auto witness = file_->insts().GetAs<SemIR::CompleteTypeWitness>(
+            file_->constant_values().GetConstantInstId(
+                class_info.complete_type_witness_id));
+        VisitType(impl, witness.object_repr_type_inst_id);
+      }
+      if (class_info.parent_scope_id.has_value()) {
+        VisitClassDecl(
+            file_->name_scopes().Get(class_info.parent_scope_id).inst_id());
+      }
+    }
+    return is_missing_;
+  }
+
+ private:
+  auto VisitType(const SemIR::Impl& impl, SemIR::InstId type_inst_id) -> void {
+    // What this doesn't look into, the import has to decide.
+    VisitNamesInTypeStructure(
+        *file_, file_->constant_values().GetConstantInstId(type_inst_id),
+        impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {
+          if (entity) {
+            VisitEntity(*entity);
+          } else {
+            // TODO: Support C++ function pointer types of another file.
+            is_missing_ = true;
+          }
+        });
+  }
+
+  auto VisitEntity(const SemIR::EntityWithParamsBase& entity) -> void {
+    auto [file, decl_id] =
+        SemIR::GetCanonicalFileAndInstId(file_, entity.first_decl_id());
+    if (auto source_id = file->insts().GetImportSource(decl_id);
+        source_id.has_value() &&
+        file->import_ir_insts().Get(source_id).ir_id() ==
+            SemIR::ImportIRId::Cpp) {
+      const auto* clang_decl = file->clang_decls().Lookup(decl_id);
+      is_missing_ |=
+          !clang_decl ||
+          !HasCorrespondingClangDecl(
+              *context_, *file, file->clang_decls().LookupId(clang_decl->key));
+      return;
+    }
+    VisitClassDecl(entity.first_decl_id());
+  }
+
+  auto VisitClassDecl(SemIR::InstId decl_id) -> void {
+    if (auto class_decl = file_->insts().TryGetAs<SemIR::ClassDecl>(decl_id);
+        class_decl &&
+        seen_class_ids_.Insert(class_decl->class_id).is_inserted()) {
+      class_ids_.push_back(class_decl->class_id);
+    }
+  }
+
+  Context* context_;
+  const SemIR::File* file_;
+  bool is_missing_ = false;
+  llvm::SmallVector<SemIR::ClassId> class_ids_;
+  Set<SemIR::ClassId> seen_class_ids_;
+};
+}  // namespace
+
 // Returns the impls that are for this class alone and that `is_wanted` accepts
 // with the file they are in. Only the impls in this IR or in the class's own IR
 // are found, so the result does not depend on which other impls happen to be
 // imported. Those in the class's own IR are imported here, so they are found
-// however the class reached this IR.
+// however the class reached this IR, except for one that has a type which this
+// file can't have.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
         is_wanted) -> llvm::SmallVector<SemIR::ImplId> {
-  auto class_ir =
-      GetClassDefiningIR(context, context.classes().Get(class_type.class_id));
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto class_ir = GetClassDefiningIR(context, class_info);
   if (class_ir.has_value() && class_ir != SemIR::ImportIRId::Local &&
       class_ir != SemIR::ImportIRId::Cpp) {
     const auto& import_ir = *context.import_irs().Get(class_ir).sem_ir;
     for (auto [impl_id, impl] : import_ir.impls().enumerate()) {
       if (impl.interface.interface_id.has_value() &&
-          is_wanted(import_ir, impl)) {
+          is_wanted(import_ir, impl) &&
+          IsImplForClass(context, import_ir, impl, class_info) &&
+          !MissingCppTypeFinder(context, import_ir).IsNeededForOperator(impl)) {
         ImportId(context, class_ir, impl_id);
       }
     }

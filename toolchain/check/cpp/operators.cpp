@@ -831,12 +831,10 @@ static auto IsCarbonExport(Context& context,
 // Returns whether an operator `impl` is for an operand of the type `type_id`.
 static auto IsImplForOperand(Context& context, SemIR::ImplId impl_id,
                              SemIR::TypeId type_id) -> bool {
-  auto args_id = context.specifics().GetArgsOrEmpty(
-      context.impls().Get(impl_id).interface.specific_id);
-  return llvm::any_of(
-      context.inst_blocks().Get(args_id), [&](SemIR::InstId arg_id) {
-        return context.types().GetTypeIdForTypeInstId(arg_id) == type_id;
-      });
+  auto args = context.inst_blocks().Get(context.specifics().GetArgsOrEmpty(
+      context.impls().Get(impl_id).interface.specific_id));
+  return !args.empty() &&
+         context.types().GetTypeIdForTypeInstId(args.front()) == type_id;
 }
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
@@ -855,27 +853,23 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
 
-  auto get_uncallable_impl = [&](const clang::OverloadCandidate& candidate) {
-    return candidate.Function
-               ? GetImplOfDeletedOperator(context, candidate.Function)
-               : SemIR::ImplId::None;
-  };
   clang::OverloadCandidateSet::iterator best_viable_fn;
   auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
   if (result == clang::OverloadingResult::OR_Deleted &&
       !best_viable_fn->RewriteKind) {
     // Only C++ can't call the operator. Carbon finds its impl itself.
-    if (auto impl_id = get_uncallable_impl(*best_viable_fn);
-        impl_id.has_value() &&
+    auto impl_id = GetImplOfDeletedOperator(context, best_viable_fn->Function);
+    if (impl_id.has_value() &&
         IsImplForOperand(context, impl_id, last_arg_type_id)) {
       return SemIR::InstId::None;
     }
   }
-  // Without that, Carbon looks for an operator as if C++ didn't have those that
-  // it can't call. These templates are among the candidates by now.
+  // Otherwise, Carbon ignores the operators that C++ can't call. Templates are
+  // among the candidates by now.
   bool has_uncallable = false;
   for (auto& candidate : candidate_set) {
-    if (candidate.Viable && get_uncallable_impl(candidate).has_value()) {
+    if (candidate.Viable &&
+        GetImplOfDeletedOperator(context, candidate.Function).has_value()) {
       candidate.Viable = false;
       has_uncallable = true;
     }
@@ -978,7 +972,8 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                        << (message ? message->getString() : llvm::StringRef())),
           sema, clang::OCD_AllCandidates, arg_exprs, spelling, loc,
           [&](clang::OverloadCandidate& candidate) {
-            return !get_uncallable_impl(candidate).has_value();
+            return !GetImplOfDeletedOperator(context, candidate.Function)
+                        .has_value();
           });
       return SemIR::ErrorInst::InstId;
   }

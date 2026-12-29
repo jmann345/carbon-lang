@@ -75,7 +75,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
 // Returns the `impl` whose operator C++ can't call if `function_decl` is the
-// deleted function for it, and otherwise `None`.
+// deleted function for it. Otherwise, or if it is null, returns `None`.
 auto GetImplOfDeletedOperator(Context& context,
                               const clang::FunctionDecl* function_decl)
     -> SemIR::ImplId;

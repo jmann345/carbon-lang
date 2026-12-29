@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
+#include <optional>
 #include <utility>
 
 #include "clang/Basic/OperatorKinds.h"
@@ -29,15 +30,22 @@ struct ExportedOperators {
   Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
       clang::FunctionDecl*>
       functions;
+
+  // How many impls the file knew when C++ last asked for an operator of a
+  // class. This is -1 if the answer can change without a new impl.
+  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
+      int>
+      num_impls_seen;
 };
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
 // as C++ member operator methods on `record_decl`. Returns those of all `impl`s
 // that are complete by now, so this has to be asked again after others follow.
+// Returns `nullopt` if nothing can have changed since the last time.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*>;
+    -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
 }  // namespace Carbon::Check
 

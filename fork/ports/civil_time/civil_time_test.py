@@ -77,6 +77,35 @@ def compare(programs, case, data, status=0, expected=None, prefix=()):
 
 def examples(programs, prefix=()):
     compare(programs, "epoch", EPOCH, expected=ANSWER, prefix=prefix)
+    # Last second before an epoch displaced by five Gregorian cycles.
+    end = (
+        b"-31-12-31T23:59:59 Wednesday 365 -31-12-24 -30-01-07 "
+        b"-30 -2000 1 -30-01 -24000 1 -30-01-01 -730485 1 "
+        b"-30-01-01T00 -17531640 1 -30-01-01T00:00 -1051898400 1 "
+        b"-30-01-01T00:00:00 -63113904000 1\n"
+    )
+    compare(
+        programs,
+        "opposite carries, two records without LF",
+        b"-30 1 1 -1 60 -1 1 2\t-31 12 31 23 60 -1 1 2",
+        expected=end * 2,
+        prefix=prefix,
+    )
+    # The first four alignments discard a minute. The last two retain it.
+    minute = (
+        b"1970-01-01T00:01:00 Thursday 1 1969-12-26 1970-01-02 "
+        b"1970 0 -1 1970-01 0 -1 1970-01-01 0 -1 1970-01-01T00 0 -1 "
+        b"1970-01-01T00:01 1 0 1970-01-01T00:01:00 60 0\n"
+    )
+    for tail, status in ((b"", 0), (b"x", 2)):
+        compare(
+            programs,
+            f"final weekday suffix {tail!r}",
+            b"1970 1 1 0 -1 120 0 4" + tail,
+            status=status,
+            expected=minute,
+            prefix=prefix,
+        )
     rows = [
         line
         for line in (ROOT / "civil_inputs.txt").read_bytes().splitlines()

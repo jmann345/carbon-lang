@@ -22,24 +22,38 @@ fn F(c: C) ->? form(val C) {
 }
 //@dump-sem-ir-end
 
-// --- todo_fail_dangling_local.carbon
+// --- fail_dangling_local.carbon
 library "[[@TEST_NAME]]";
 
 class C { var a: i32; }
 
-// TODO: Reject returning a dangling reference to a local variable.
 fn F() ->? form(val C) {
   var c: C = {.a = 1};
+  // CHECK:STDERR:        ╭─┤ fail_dangling_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return c;
 }
 
-// --- todo_fail_dangling_temporary.carbon
+// --- fail_dangling_temporary.carbon
 library "[[@TEST_NAME]]";
 
 class C { var a: i32; }
 
-// TODO: Reject returning a dangling reference to a temporary.
 fn F() ->? form(val C) {
+  // CHECK:STDERR:        ╭─┤ fail_dangling_temporary.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return {.a = 1};
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return {.a = 1};
 }
 

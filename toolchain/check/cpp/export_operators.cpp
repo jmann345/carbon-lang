@@ -154,8 +154,8 @@ class MissingCppTypeFinder {
     return IsMissing();
   }
 
-  // What is missing.
-  auto missing_name() const -> llvm::StringRef { return missing_name_; }
+  // What is missing. This is empty for a class that has no name.
+  auto missing_name() const -> llvm::StringRef { return *missing_name_; }
 
  private:
   // Returns the value of an instruction, if it is an `InstT`.
@@ -171,7 +171,7 @@ class MissingCppTypeFinder {
   // Visits the classes that were found. The import of a class brings along its
   // definition, the types of its parameters, and an enclosing class.
   auto IsMissing() -> bool {
-    while (missing_name_.empty() && !class_ids_.empty()) {
+    while (!missing_name_ && !class_ids_.empty()) {
       const auto& class_info = file_->classes().Get(class_ids_.pop_back_val());
       auto witness = TryGetConstant<SemIR::CompleteTypeWitness>(
           class_info.complete_type_witness_id);
@@ -211,7 +211,7 @@ class MissingCppTypeFinder {
             file_->name_scopes().Get(class_info.parent_scope_id).inst_id());
       }
     }
-    return !missing_name_.empty();
+    return missing_name_.has_value();
   }
 
   auto VisitTypesOf(SemIR::InstBlockId block_id) -> void {
@@ -269,7 +269,7 @@ class MissingCppTypeFinder {
   Context* context_;
   const SemIR::File* file_;
   const SemIR::Impl* impl_;
-  std::string missing_name_;
+  std::optional<std::string> missing_name_;
   llvm::SmallVector<SemIR::ClassId> class_ids_;
   Set<SemIR::ClassId> seen_class_ids_;
 };

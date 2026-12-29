@@ -511,90 +511,10 @@ static auto BuildAlternativeConstructor(
         {.type_id = alt.payload_tuple_type_id,
          .base_id = payload_ref_id,
          .index = SemIR::ElementIndex(alt.metadata.payload_field_index)});
-<<<<<<< HEAD
-    if (alt.metadata.unchecked_parts.all()) {
-      // An unconstrained payload cannot initialize through `Convert`: the
-      // value-to-initializer step is a `Core.Copy` interface copy, and an
-      // unconstrained binding has no impl at the definition — the rejection
-      // generic/fail_generic_copy.carbon pins for `return x`. Instead, the
-      // whole object initializes by a two-step base-then-update protocol:
-      //
-      // 1. Base cover: the payload field is covered in the `ClassInit` with
-      //    an `UninitializedValue`, like a zero-payload alternative. Every
-      //    `ClassInit` element is then constant, so the `ClassInit` folds to
-      //    a constant object value, and its lowering is a single whole-object
-      //    copy from a per-specific constant global — the discriminant bytes
-      //    plus ZERO (defined) payload bytes: the covering-copy contract
-      //    requires defined filler, since the update step only partially
-      //    overwrites the copied region (lower/constant.cpp,
-      //    `EmitAsConstant(UninitializedValue)`).
-      // 2. Update: the parameters are stored raw into the payload tuple. The
-      //    specific must admit raw initialization of every part. For a
-      //    trivial type a byte copy of each parameter is a store of its value
-      //    representation for a scalar, or, for a choice without payloads,
-      //    whose value representation is a pointer and whose initializer is in
-      //    place, a copy of the bytes it points to
-      //    (`FunctionContext::InitializeStorage` copies a value parameter into
-      //    in-place storage).
-      //
-      // The steps are sequenced by the `UpdateInit` built below — the
-      // protocol `ConvertPartialInitializerToNonPartial` uses to store a vptr
-      // over a folded `ClassInit`. `UpdateInit` never constant-folds, and its
-      // lowering re-emits its folded base's covering copy at the
-      // `UpdateInit`'s own position, before the update step. Returning the
-      // bare `ClassInit` instead would surface the fold at the `ReturnExpr`,
-      // whose lowering re-emits the covering copy after the element stores —
-      // clobbering the payload with the constant's zero filler bytes.
-      //
-      // The update step must lower correctly under BOTH initializing
-      // representations a specific's payload tuple can resolve to, so it has
-      // two cooperating parts, and every instruction the `UpdateInit` or the
-      // `TupleInit` references is one whose lowering produces a value (a
-      // parameter, or the `TupleInit` itself):
-      //
-      // - The `TupleInit` over the parameter VALUES, targeting the field, is
-      //   the `UpdateInit`'s update operand and precedes it in the block. For
-      //   an in-place-representation specific (multi-element payloads, and a
-      //   single element that is itself in place, such as a choice without
-      //   payloads) it lowers to nothing; for a by-copy-representation
-      //   specific (a single scalar element) the `UpdateInit`'s
-      //   own lowering copies the tuple value into the field immediately
-      //   after the covering copy.
-      // - The per-element `InPlaceInit` raw stores are spliced in AFTER the
-      //   `UpdateInit`, so in the in-place regime the element stores land
-      //   after the covering copy. In the by-copy regime they re-store the
-      //   same bytes the `UpdateInit` copied, which is idempotent.
-      llvm::SmallVector<SemIR::InstId> arg_ids;
-      for (int i = ranges.explicit_begin().index;
-           i < ranges.explicit_end().index; ++i) {
-        arg_ids.push_back(call_params[i]);
-      }
-      payload_update_init_id = AddInst(
-          context, binding.node_id,
-          SemIR::TupleInit{.type_id = alt.payload_tuple_type_id,
-                           .elements_id = context.inst_blocks().Add(arg_ids),
-                           .dest_id = field_ref_id});
-      for (auto [i, param_type_id] : llvm::enumerate(alt.param_type_ids)) {
-        auto elem_ref_id = payload_update_block.AddInst(
-            binding.node_id, SemIR::TupleAccess{.type_id = param_type_id,
-                                                .tuple_id = field_ref_id,
-                                                .index = SemIR::ElementIndex(
-                                                    static_cast<int>(i))});
-        payload_update_block.AddInst(
-            binding.node_id, SemIR::InPlaceInit{.type_id = param_type_id,
-                                                .src_id = arg_ids[i],
-                                                .dest_id = elem_ref_id});
-      }
-      cover_payload_field(payload_ref_id);
-    } else if (alt.metadata.unchecked_parts.any()) {
-      // A mixed tuple has at least two parts, so it initializes in place.
-      // Each part initializes its slot once, with no covering write.
-=======
     if (alt.metadata.unchecked_parts.any() &&
         !alt.metadata.unchecked_parts.all()) {
       // A mixed tuple has at least two parts and initializes in place.
       // Interleave checked and deferred copies in declaration order.
->>>>>>> origin/trunk
       llvm::SmallVector<SemIR::InstId> elements;
       for (auto [i, type_id] : llvm::enumerate(alt.param_type_ids)) {
         auto dest_id =

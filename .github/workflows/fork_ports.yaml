@@ -2,7 +2,7 @@
 # Exceptions. See /LICENSE for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# Compares each port in fork/ports with the C++ library that it is a port of.
+# Compare each Carbon port with its original C or C++ library.
 # The conformance suite holds expected output; this builds and runs the original
 # library too, at a pinned commit. It is not part of the merge gate.
 
@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  earcut:
-    name: 'Earcut against Mapbox v2.2.4'
+  compare:
+    name: 'Compare Carbon ports with the original libraries'
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.draft == false
@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Checkout the original library
+      - name: Check out Mapbox Earcut v2.2.4
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: mapbox/earcut.hpp
@@ -64,7 +64,24 @@ jobs:
           test -x "$CARBON"
           echo "CARBON=$CARBON" >> "$GITHUB_ENV"
 
-      - name: Compare
+      - name: Check out Abseil 20260107.1
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: abseil/abseil-cpp
+          ref: 255c84dadd029fd8ad25c5efb5933e47beaa00c7
+          path: original/abseil
+          sparse-checkout: |
+            absl/base
+            absl/time/internal/cctz
+          persist-credentials: false
+
+      - name: Compare civil time with CCTZ
+        run: |
+          uv run --no-project --python 3.12 \
+            python -B fork/ports/civil_time/civil_time_test.py \
+            --carbon "$CARBON" --abseil original/abseil
+
+      - name: Compare Earcut
         run: |
           uv run --no-project --python 3.12 \
             python -B fork/ports/earcut/earcut_test.py \

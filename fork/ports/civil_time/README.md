@@ -20,15 +20,12 @@ Both drivers limit the first seven fields to ±1,000,000 to keep differences
 within `i64`. The weekday must be between 0 and 6. Invalid records end the
 run with status 2.
 
-From this directory, use Python 3.10 or later and the checkout linked above.
+Build and run the original CCTZ source only in CI. The advisory
+`Fork ports` workflow runs on non-draft pull requests to trunk that change
+`fork/ports` or the workflow. It can also run manually. Check the
+`Compare civil time with CCTZ` step separately from the merge gate.
 
-```sh
-python3 -B civil_time_test.py --carbon /path/to/carbon \
-  --abseil /path/to/abseil-cpp
-```
-
-The driver checks the source hashes, builds in a temporary directory
-and compares output and status in all three optimization modes. It covers
-the examples, invalid inputs and every day from 1800 through 2199. With
-Valgrind on PATH, add `--memcheck` to repeat the examples and invalid inputs
-under Memcheck. The driver needs no network access.
+The [driver](civil_time_test.py) checks [eight hashes](civil.sha256)
+before compiling. It compares output and exit status in the default,
+none and speed modes on examples, invalid inputs and every day from
+1800 through 2199. The workflow omits the optional Memcheck run.

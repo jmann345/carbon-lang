@@ -19,6 +19,69 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
+# Compile the reference driver only in the checkout with the pinned CCTZ
+# headers and source. The compiler's own build has no such dependency.
+REFERENCE = r"""
+// Run the original CCTZ implementation independently of the port.
+#include <cstdint>
+#include <iostream>
+
+#include "absl/time/internal/cctz/include/cctz/civil_time.h"
+
+#if ABSL_LTS_RELEASE_VERSION != 20260107 || ABSL_LTS_RELEASE_PATCH_LEVEL != 1
+#error "Use the local 20260107.1 reference"
+#endif
+
+namespace civil = absl::time_internal::cctz;
+
+template <typename Unit>
+auto Emit(civil::civil_second start, std::int64_t step) -> bool {
+  const Unit aligned(start);
+  const Unit shifted = aligned + step;
+  if (shifted - aligned != step || shifted - step != aligned) {
+    return false;
+  }
+  const int order = (shifted > start) - (shifted < start);
+  std::cout << ' ' << shifted << ' ' << (shifted - Unit(1970)) << ' ' << order;
+  return true;
+}
+
+auto main() -> int {
+  while (true) {
+    std::cin >> std::ws;
+    if (std::cin.eof() && !std::cin.bad()) {
+      return std::cout.flush() ? 0 : 3;
+    }
+    std::int64_t input[8];
+    for (auto& field : input) {
+      if (!(std::cin >> field) || field < -1000000 || field > 1000000) {
+        return 2;
+      }
+    }
+    const auto& [year, month, day, hour, minute, second, step, target] = input;
+    if (target < 0 || target > 6) {
+      return 2;
+    }
+    const auto wd = static_cast<civil::weekday>(target);
+    const civil::civil_second start(year, month, day, hour, minute, second);
+    const civil::civil_day date(start);
+    std::cout << start << ' ' << civil::get_weekday(start) << ' '
+              << civil::get_yearday(start) << ' '
+              << civil::prev_weekday(date, wd) << ' '
+              << civil::next_weekday(date, wd);
+    if (!Emit<civil::civil_year>(start, step) ||
+        !Emit<civil::civil_month>(start, step) ||
+        !Emit<civil::civil_day>(start, step) ||
+        !Emit<civil::civil_hour>(start, step) ||
+        !Emit<civil::civil_minute>(start, step) ||
+        !Emit<civil::civil_second>(start, step)) {
+      return 3;
+    }
+    std::cout << '\n';
+  }
+}
+"""
+
 # January 1, 1970 was Thursday. The neighboring Thursdays are a week
 # away, and midnight is aligned with every unit's epoch.
 EPOCH = b"1970 1 1 0 0 0 0 3\n"
@@ -146,6 +209,8 @@ def build(carbon, abseil, directory):
     def run(*args):
         subprocess.run([carbon, *args], cwd=ROOT, check=True, timeout=180)
 
+    reference = directory / "civil_reference.cpp"
+    reference.write_bytes(REFERENCE.encode("ascii"))
     original = directory / "original"
     run(
         "clang",
@@ -154,7 +219,7 @@ def build(carbon, abseil, directory):
         "-std=c++17",
         "-O2",
         f"-I{abseil}",
-        "civil_reference.cpp",
+        reference,
         abseil / "absl/time/internal/cctz/src/civil_time_detail.cc",
         "-o",
         original,

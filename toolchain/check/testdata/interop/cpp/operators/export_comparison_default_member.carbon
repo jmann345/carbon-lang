@@ -35,7 +35,7 @@ inline int CompareInCpp(int a, int b) {
   // CHECK:STDERR:        ·                                    ┬
   // CHECK:STDERR:        ·                                    ╰──┤ candidate function [with T0 =
   // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters, T1 =
-  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters] has been
+  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters, Ts = <>] has been
   // CHECK:STDERR:        ·                                       │ explicitly deleted
   // CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆

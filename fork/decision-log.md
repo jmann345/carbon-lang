@@ -527,11 +527,15 @@ deliberations are archived in git history at commit `cb7821735`.
     function is a template in the namespace of the class. So it hides nothing,
     and any other operator that is as good for these types wins. A concept or a
     `requires` that asks for such an operator is false, with no message. If
-    Carbon's own C++ lookup finds the function, Carbon calls the impl.
+    Carbon's own C++ lookup finds the function, Carbon calls the impl if it is
+    for exactly these Carbon types, and otherwise ignores the function.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
-    function, because it would have to be a member.
+    function, because it would have to be a member. A C++ operator template with
+    the parameters `T&&, U&&` doesn't win for `const` operands: C++ takes
+    `const T&` for the more special one, so the use is ambiguous. The same is so
+    for a template with a pack.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

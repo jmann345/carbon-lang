@@ -1376,7 +1376,8 @@ static auto GetVptrFieldIndex(llvm::ArrayRef<SemIR::StructTypeField> fields)
 
 // Builds a member access expression naming the vptr field of the given class
 // object. This is analogous to what `PerformMemberAccess` for `NameId::Vptr`
-// would return if the vptr could be found by name lookup.
+// would return if the vptr could be found by name lookup. Returns `None` if the
+// class is or extends a C++ class with a vptr in each of several base classes.
 static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
@@ -1420,8 +1421,9 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
     }
 
     // Otherwise, step through to the base class and try again.
-    CARBON_CHECK(class_info.base_id.has_value(),
-                 "Could not find vptr for dynamic class");
+    if (!class_info.base_id.has_value()) {
+      return SemIR::InstId::None;
+    }
     auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id);
     class_type_id = context.types().GetTypeIdForTypeInstId(
         repr_fields[base_decl.index.index].type_inst_id);
@@ -1478,6 +1480,18 @@ static auto ConvertPartialInitializerToNonPartial(
     storage_id = target.storage_id;
   }
   auto dest_id = PerformVptrAccess(context, loc_id, storage_id);
+  if (!dest_id.has_value()) {
+    if (context.name_scopes()
+            .Get(context.classes().Get(vtable_class_type.class_id).scope_id)
+            .is_cpp_scope()) {
+      // The constructor of the C++ class has set each vptr.
+      return result_id;
+    }
+    context.TODO(loc_id,
+                 "initializing an object of a class that extends a C++ class "
+                 "with several polymorphic base classes");
+    return SemIR::ErrorInst::InstId;
+  }
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
       context, loc_id,
       {.type_id = context.insts().Get(dest_id).type_id(),

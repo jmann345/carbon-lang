@@ -598,6 +598,11 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
         // this value -- that is, it has an empty value representation.
         continue;
       }
+      if (!llvm_var->hasLocalLinkage() &&
+          !context().RecordDefinition(llvm_var, &sem_ir(),
+                                      SemIR::LocId(inst_id))) {
+        continue;
+      }
       auto* init = cast<llvm::Constant>(GetConstant(value_const_id, inst_id));
       CARBON_CHECK(init->getType() == llvm_var->getValueType(),
                    "Constant initializer type mismatch for {0}", *binding);
@@ -1396,6 +1401,11 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
       mangled_name =
           ("let.anon" + inst_namer_->GetUnscopedNameFor(binding_inst_id)).str();
     }
+  } else if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+    // Another file has a binding of this name. LLVM would rename a second one,
+    // which would hide a duplicate definition.
+    global_bindings_.Insert(binding_inst_id, existing);
+    return existing;
   }
 
   auto* global_var = new llvm::GlobalVariable(

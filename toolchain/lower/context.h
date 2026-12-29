@@ -241,7 +241,7 @@ class Context {
   // Whether to use the string form of the fingerprint for mangling.
   bool mangle_string_fingerprint_;
 
-  // The function that initializes the file's global variables, if any.
+  // The functions that initialize the global variables of each file.
   llvm::SmallVector<llvm::Function*> global_inits_;
   bool cpp_finalized_ = false;
   // The file and the location of each strong definition.

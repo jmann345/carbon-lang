@@ -242,6 +242,11 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   if (!global_var) {
     return;
   }
+  if (!global_var->hasLocalLinkage() &&
+      !file_context.context().RecordDefinition(global_var, &context.sem_ir(),
+                                               SemIR::LocId(inst_id))) {
+    return;
+  }
 
   // The address of a global variable, or of an object that `__global_init`
   // creates, is a constant unless it depends on the thread or on a DLL. The

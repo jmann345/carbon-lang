@@ -58,7 +58,7 @@ fn Reset(ref c: Counter) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_5.1.assign.temp), !dbg !33
 // CHECK:STDOUT:   %.loc28_14.3.n = getelementptr inbounds nuw i8, ptr %.loc28_5.1.assign.temp, i64 0, !dbg !34
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc28_5.1.assign.temp, ptr align 4 @Counter.val.loc28_5.2, i64 4, i1 false), !dbg !33
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c, ptr align 4 %.loc28_5.1.assign.temp, i64 4, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c, ptr align 4 %.loc28_5.1.assign.temp, i64 4, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

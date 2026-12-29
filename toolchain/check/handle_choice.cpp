@@ -2,14 +2,14 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <algorithm>
-#include <array>
+#include <utility>
 
 #include "common/map.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/decl_name_stack.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
@@ -200,8 +200,8 @@ struct ChoiceInfo {
 
 // Per-alternative info for a function-like (parameterized) alternative.
 struct ChoiceAlternativeFunctionInfo {
-  // The index of the alternative within the choice declaration.
-  int alternative_index;
+  // The constructor and the choice must agree on how this tuple is built.
+  SemIR::ChoiceAlternative metadata;
   // Whether the alternative was rejected with a diagnostic. An error scope
   // entry has already been added for it, so later references diagnose sanely
   // rather than reporting a phantom missing member.
@@ -210,9 +210,6 @@ struct ChoiceAlternativeFunctionInfo {
   llvm::SmallVector<SemIR::TypeId> param_type_ids;
   // The payload tuple type, or `None` for a zero-payload `Alt()` alternative.
   SemIR::TypeId payload_tuple_type_id = SemIR::TypeId::None;
-  // The index of this alternative's field within the payload region, or -1 for
-  // a zero-payload alternative.
-  int payload_field_index = -1;
 };
 }  // namespace
 
@@ -354,8 +351,10 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId storage_id,
                                      SemIR::InstId value_id) -> SemIR::InstId {
   // Parity with `InitializeExisting`'s approximate dominance check: the
-  // storage must be created no later than the value initializing it.
+  // storage must dominate the initializer. Value parameters already
+  // exist on entry, and their copy initializer is built below.
   CARBON_CHECK(value_id == SemIR::ErrorInst::InstId ||
+                   context.insts().Is<SemIR::ValueParam>(value_id) ||
                    context.insts().GetRawIndex(storage_id) <=
                        context.insts().GetRawIndex(value_id),
                "Storage might not dominate initializer");
@@ -367,18 +366,20 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                   .storage_access_block = &target_block});
 }
 
-// Returns whether the type has the `impl`s that a `choice` uses for its
-// payload. After this, another `impl` that they would select is an error.
-static auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId type_id) -> bool {
-  return llvm::all_of(
-      std::array{CoreIdentifier::Copy, CoreIdentifier::DestroyImpl,
-                 CoreIdentifier::SubobjectDestroy},
-      [&](CoreIdentifier name) {
-        auto witnesses_id =
-            LookupCoreImplWitness(context, loc_id, name, type_id);
-        return witnesses_id.has_value() && !witnesses_id.has_error_value();
-      });
+// The generated function borrows its parameters. Initializing a part from
+// that value needs Copy in the definition, even if building the body of an
+// unconstrained template could defer the lookup. No parameter is destroyed
+// here. Destruction and relocation are separate checks on the specific.
+static auto LookupSymbolicPayloadCopy(Context& context, SemIR::LocId loc_id,
+                                      SemIR::TypeId type_id)
+    -> SemIR::InstBlockIdOrError {
+  if (context.constant_values().GetDependence(context.types().GetConstantId(
+          type_id)) == SemIR::ConstantDependence::Template ||
+      !TryLookupNameInCore(context, loc_id, CoreIdentifier::Copy).has_value()) {
+    // The prelude can define an unconstrained choice before importing Copy.
+    return SemIR::InstBlockId::None;
+  }
+  return LookupCoreImplWitness(context, loc_id, CoreIdentifier::Copy, type_id);
 }
 
 // Builds the constructor function for a function-like alternative, and adds it
@@ -392,7 +393,7 @@ static auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
 // alternative's payload tuple field of the overlapping `.payload` region, at
 // offset zero (docs/design/unions.md, "Relationship to choice types").
 static auto BuildAlternativeConstructor(
-    Context& context, const ChoiceInfo& choice_info, int alternative_index,
+    Context& context, const ChoiceInfo& choice_info,
     const ChoiceAlternativeFunctionInfo& alt,
     const Context::ChoiceDeferredBinding& binding) -> void {
   // The constructor is compiler-generated, so there is no function
@@ -448,7 +449,7 @@ static auto BuildAlternativeConstructor(
     // an in-place initializer of the discriminant type; an empty-tuple
     // discriminant then initializes in place without requiring a `Copy` impl.
     auto disc_literal_id = MakeDiscriminantLiteral(
-        context, choice_info, binding.node_id, alternative_index);
+        context, choice_info, binding.node_id, alt.metadata.index);
     element_init_ids.push_back(InitializeElementInPlace(
         context, loc_id, disc_ref_id, disc_literal_id));
   }
@@ -470,14 +471,14 @@ static auto BuildAlternativeConstructor(
   // Store the parameters into this alternative's payload tuple field, at
   // offset zero of the payload region.
   //
-  // For a symbolic payload, the per-element store instructions are built in
+  // For a raw payload, the per-element store instructions are built in
   // this pending block and spliced into the body after the `UpdateInit` built
   // below, so that they lower after the covering base initialization the
   // `UpdateInit` re-emits. `payload_update_init_id` holds the update step's
   // initializer (the payload `TupleInit`) when the alternative needs one.
   PendingBlock payload_update_block(&context);
   SemIR::InstId payload_update_init_id = SemIR::InstId::None;
-  if (alt.payload_field_index >= 0) {
+  if (alt.metadata.payload_field_index >= 0) {
     auto payload_ref_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
         {.type_id = choice_info.payload_type_id,
@@ -487,11 +488,9 @@ static auto BuildAlternativeConstructor(
         context, loc_id,
         {.type_id = alt.payload_tuple_type_id,
          .base_id = payload_ref_id,
-         .index = SemIR::ElementIndex(alt.payload_field_index)});
-    if (context.types()
-            .GetConstantId(alt.payload_tuple_type_id)
-            .is_symbolic()) {
-      // A symbolic payload tuple cannot initialize through `Convert`: the
+         .index = SemIR::ElementIndex(alt.metadata.payload_field_index)});
+    if (alt.metadata.unchecked_parts.all()) {
+      // An unconstrained payload cannot initialize through `Convert`: the
       // value-to-initializer step is a `Core.Copy` interface copy, and an
       // unconstrained binding has no impl at the definition — the rejection
       // generic/fail_generic_copy.carbon pins for `return x`. Instead, the
@@ -507,10 +506,8 @@ static auto BuildAlternativeConstructor(
       //    overwrites the copied region (lower/constant.cpp,
       //    `EmitAsConstant(UninitializedValue)`).
       // 2. Update: the parameters are stored raw into the payload tuple. The
-      //    choice payload rule guarantees every admissible specific's element
-      //    types are trivially copyable (enforced per specific at
-      //    monomorphization, `EvalConstantInst` for `CustomLayoutType`), so a
-      //    byte copy of each parameter IS the copy: a store of its value
+      //    specific must admit raw initialization of every part. For a
+      //    trivial type a byte copy of each parameter is a store of its value
       //    representation for a scalar, or, for a choice without payloads,
       //    whose value representation is a pointer and whose initializer is in
       //    place, a copy of the bytes it points to
@@ -567,7 +564,35 @@ static auto BuildAlternativeConstructor(
                                                 .dest_id = elem_ref_id});
       }
       cover_payload_field(payload_ref_id);
+    } else if (alt.metadata.unchecked_parts.any()) {
+      // A mixed tuple has at least two parts, so it initializes in place.
+      // Each part initializes its slot once, with no covering write.
+      llvm::SmallVector<SemIR::InstId> elements;
+      for (auto [i, type_id] : llvm::enumerate(alt.param_type_ids)) {
+        auto dest_id =
+            AddInst<SemIR::TupleAccess>(context, binding.node_id,
+                                        {.type_id = type_id,
+                                         .tuple_id = field_ref_id,
+                                         .index = SemIR::ElementIndex(i)});
+        auto arg_id = call_params[ranges.explicit_begin().index + i];
+        if (alt.metadata.unchecked_parts[i]) {
+          elements.push_back(AddInst<SemIR::InPlaceInit>(
+              context, loc_id,
+              {.type_id = type_id, .src_id = arg_id, .dest_id = dest_id}));
+        } else {
+          elements.push_back(
+              InitializeElementInPlace(context, loc_id, dest_id, arg_id));
+        }
+      }
+      element_init_ids.push_back(AddInst(
+          context, binding.node_id,
+          SemIR::TupleInit{.type_id = alt.payload_tuple_type_id,
+                           .elements_id = context.inst_blocks().Add(elements),
+                           .dest_id = field_ref_id}));
     } else {
+      // The literal exposes each borrowed part to normal initialization.
+      // Convert uses its Copy once, directly into the selected tuple. The
+      // anonymous tuple has no copy operation of its own.
       llvm::SmallVector<SemIR::InstId> args;
       for (int i = ranges.explicit_begin().index;
            i < ranges.explicit_end().index; ++i) {
@@ -597,7 +622,7 @@ static auto BuildAlternativeConstructor(
        .dest_id = return_slot_id});
   auto return_expr_id = class_init_id;
   if (payload_update_init_id.has_value()) {
-    // A symbolic payload: sequence the parameter stores after the folded
+    // A raw payload: sequence the parameter stores after the folded
     // base. The `UpdateInit`'s lowering re-emits the base's covering copy at
     // this position, and the pending update stores are spliced in after it.
     return_expr_id =
@@ -695,11 +720,6 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
   // (docs/design/unions.md, "Relationship to choice types").
   llvm::SmallVector<ChoiceAlternativeFunctionInfo> function_alternatives;
   llvm::SmallVector<SemIR::StructTypeField> payload_fields;
-  auto payload_size = SemIR::ObjectSize::Zero();
-  auto payload_align = SemIR::ObjectSize::Bytes(1);
-  // Whether any payload tuple type is symbolic, making the region's layout
-  // dependent on the choice's generic arguments.
-  bool payload_is_symbolic = false;
   for (auto [i, deferred_binding] :
        llvm::enumerate(context.choice_deferred_bindings())) {
     if (is_duplicate_alternative[i]) {
@@ -710,8 +730,10 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       // A constant alternative; nothing to validate.
       continue;
     }
-    ChoiceAlternativeFunctionInfo info = {.alternative_index =
-                                              static_cast<int>(i)};
+    ChoiceAlternativeFunctionInfo info = {
+        .metadata = {.name_id = name_component.name_id,
+                     .index = static_cast<int32_t>(i),
+                     .has_parameters = true}};
 
     // Keep a rejected alternative's name diagnosable: enter an error binding
     // so a later reference reports against a diagnostic already produced, not
@@ -728,8 +750,9 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       add_error_binding();
     };
 
-    for (auto pattern_id :
-         context.inst_blocks().Get(name_component.param_patterns_id)) {
+    auto patterns = context.inst_blocks().Get(name_component.param_patterns_id);
+    info.metadata.unchecked_parts.resize(patterns.size());
+    for (auto [part, pattern_id] : llvm::enumerate(patterns)) {
       auto pattern_type_id = context.insts().Get(pattern_id).type_id();
       if (pattern_type_id == SemIR::ErrorInst::TypeId) {
         // The parameter's pattern was already diagnosed.
@@ -767,21 +790,14 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         break;
       }
       if (context.types().GetConstantId(param_type_id).is_symbolic()) {
-        // A symbolic payload type in a generic choice: the layout and the
-        // choice payload rule are resolved per specific at
-        // monomorphization (`EvalConstantInst` for `CustomLayoutType`,
-        // eval_inst.cpp).
-        info.param_type_ids.push_back(param_type_id);
-        continue;
-      }
-      if (is_generic_choice) {
-        // TODO: Allow other types, once the constructors of a generic choice
-        // don't store the payload as bytes.
-        if (!IsInSliceChoicePayloadType(context, param_type_id)) {
-          reject(
-              "generic choice alternative payload that is not trivially "
-              "copyable and destructible");
+        auto copy_id = LookupSymbolicPayloadCopy(
+            context, name_component.params_loc_id, param_type_id);
+        if (copy_id.has_error_value()) {
+          add_error_binding();
           break;
+        }
+        if (!copy_id.has_value()) {
+          info.metadata.unchecked_parts.set(part);
         }
       } else if (!CanCopyAndDestroy(context, name_component.params_loc_id,
                                     param_type_id)) {
@@ -799,6 +815,14 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
             "choice alternative payload that can't be moved by copying its "
             "bytes");
         break;
+      } else if (is_generic_choice &&
+                 FindNontrivialUncheckedPart(
+                     context, name_component.params_loc_id, param_type_id)
+                     .has_value()) {
+        reject(
+            "generic choice containing a choice that needs to copy or destroy "
+            "a payload stored as bytes");
+        break;
       }
       info.param_type_ids.push_back(param_type_id);
     }
@@ -810,24 +834,11 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       }
       info.payload_tuple_type_id = GetTupleType(context, type_inst_ids);
       CompleteTypeOrCheckFail(context, info.payload_tuple_type_id);
-      info.payload_field_index = payload_fields.size();
+      info.metadata.payload_field_index =
+          static_cast<int32_t>(payload_fields.size());
       payload_fields.push_back({.name_id = name_component.name_id,
                                 .type_inst_id = context.types().GetTypeInstId(
                                     info.payload_tuple_type_id)});
-      if (context.types()
-              .GetConstantId(info.payload_tuple_type_id)
-              .is_symbolic()) {
-        // A symbolic payload tuple completes with a dependent (no-value)
-        // layout; the fold below would read zeros. The whole region's layout
-        // is dependent instead (see the sentinel emission below).
-        payload_is_symbolic = true;
-      } else {
-        auto layout = context.types()
-                          .GetCompleteTypeInfo(info.payload_tuple_type_id)
-                          .object_layout;
-        payload_size = std::max(payload_size, layout.size);
-        payload_align = std::max(payload_align, layout.alignment);
-      }
     }
     function_alternatives.push_back(std::move(info));
   }
@@ -843,32 +854,14 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
     // tuple at offset zero, sized/aligned by the max-of-fields rule.
     // Payload-free choices don't get here, keeping their representation
     // bit-identical to before.
-    llvm::SmallVector<SemIR::ObjectSize> layout;
-    if (payload_is_symbolic) {
-      // The sizes are unknowable at the definition: emit the dependent-layout
-      // sentinel — a zero alignment word, the `ObjectLayout::has_value()`
-      // encoding — bypassing the `AlignedTo` fold, which requires a power-of-2
-      // alignment. Monomorphization rebuilds the block from the substituted
-      // field types (`EvalConstantInst` for `CustomLayoutType`, eval_inst.cpp).
-      layout.append(
-          SemIR::CustomLayoutId::FirstFieldIndex + payload_fields.size(),
-          SemIR::ObjectSize::Zero());
-    } else {
-      static_assert(SemIR::CustomLayoutId::SizeIndex == 0);
-      layout.push_back(payload_size.AlignedTo(payload_align));
-      static_assert(SemIR::CustomLayoutId::AlignIndex == 1);
-      layout.push_back(payload_align);
-      static_assert(SemIR::CustomLayoutId::FirstFieldIndex == 2);
-      layout.append(payload_fields.size(), SemIR::ObjectSize::Zero());
-    }
-
+    auto payload_fields_id =
+        context.struct_type_fields().AddCanonical(payload_fields);
     auto payload_type_inst_id = AddTypeInst(
         context, node_id,
         SemIR::CustomLayoutType{
             .type_id = SemIR::TypeType::TypeId,
-            .fields_id =
-                context.struct_type_fields().AddCanonical(payload_fields),
-            .layout_id = context.custom_layouts().AddCanonical(layout)});
+            .fields_id = payload_fields_id,
+            .layout_id = GetChoicePayloadLayout(context, payload_fields_id)});
     payload_type_id =
         context.types().GetTypeIdForTypeInstId(payload_type_inst_id);
     struct_type_fields.push_back({
@@ -929,17 +922,12 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       continue;
     }
     CARBON_CHECK(next_function_alternative != function_alternatives.end() &&
-                 next_function_alternative->alternative_index ==
+                 next_function_alternative->metadata.index ==
                      static_cast<int>(i));
     if (!next_function_alternative->error) {
-      BuildAlternativeConstructor(context, choice_info, i,
+      BuildAlternativeConstructor(context, choice_info,
                                   *next_function_alternative, deferred_binding);
-      choice_alternatives.push_back(
-          {.name_id = deferred_binding.name_component.name_id,
-           .index = static_cast<int32_t>(i),
-           .payload_field_index = static_cast<int32_t>(
-               next_function_alternative->payload_field_index),
-           .has_parameters = true});
+      choice_alternatives.push_back(next_function_alternative->metadata);
     }
     ++next_function_alternative;
   }

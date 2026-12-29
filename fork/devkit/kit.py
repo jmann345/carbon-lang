@@ -25,6 +25,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
+# An object that another build in the same cache made from the same files, with
+# a kit of the same build inputs, isn't compiled again. So agents that work side
+# by side save time if they share a cache.
+#
 # `test` and `update` don't link `carbon`. So after a change or a merge, run
 # `build` again and use the path that it prints then. It is another one if there
 # is a newer kit, and the earlier path can lead to the old compiler for good.
@@ -364,6 +368,39 @@ class Workspace:
                 return error
         return f"{step['source']} changed during the build: try again"
 
+    def reuse(self, steps: list[Step], wanted: dict[str, str]) -> None:
+        """Take the objects that another build of this cache has already.
+
+        A newer kit gives a checkout a new workspace, and checkouts can differ
+        in a few files only. A signature doesn't cover the headers of LLVM, so
+        the kits have to come from the same patches and settings.
+        """
+        reused = 0
+        for state in sorted(CACHE.glob("work/*/built.json")):
+            other = state.parent / "exec"
+            try:
+                # Into the kit of the other build.
+                graph = (other / "external").resolve().parents[1] / "graph.json"
+                inputs = json.loads(graph.read_text("utf-8"))["inputs"]
+            except FileNotFoundError:
+                continue
+            if state == self.state or inputs != self.graph["inputs"]:
+                continue
+            built = json.loads(state.read_text("utf-8"))
+            for step in steps:
+                name = step["out"]
+                if name in self.built or built.get(name) != wanted[name]:
+                    continue
+                out = self.exec / name
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.unlink(missing_ok=True)
+                # Nothing writes into an object: `run` makes a new file.
+                out.hardlink_to(other / name)
+                self.built[name] = wanted[name]
+                reused += 1
+        if reused:
+            print(f"Objects from other builds: {reused}", file=sys.stderr)
+
     def build(self, goal: str) -> None:
         """Bring a binary up to date with the checkout."""
         steps = self.steps()
@@ -378,6 +415,9 @@ class Workspace:
         for step in stale:
             self.built.pop(step["out"], None)
         self.save()
+        self.reuse(stale, wanted)
+        self.save()
+        stale = [s for s in stale if s["out"] not in self.built]
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
             jobs = {
                 pool.submit(self.compile, s, wanted[s["out"]]): s for s in stale

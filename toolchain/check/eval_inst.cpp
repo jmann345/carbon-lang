@@ -4,7 +4,6 @@
 
 #include "toolchain/check/eval_inst.h"
 
-#include <algorithm>
 #include <variant>
 
 #include "llvm/ADT/STLExtras.h"
@@ -292,99 +291,13 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
     }
   }
 
-  // All field types are concrete: enforce the choice payload rule on the
-  // substituted element types (deferred from the definition for symbolic
-  // payloads), complete each alternative's payload tuple, and rebuild the
-  // layout with real max-of-fields numbers. Every payload tuple sits at offset
-  // zero of the region.
+  // A region can be shared by different choices. Compute its layout here
+  // and check payloads when evaluating the owning choice's witness.
   auto loc_id = LocIdFromSourceInst(context, import_ir_id, source_inst_id);
   const auto& source_ir = *context.import_irs().Get(import_ir_id).sem_ir;
-  auto diagnose_not_trivial = [&](SemIR::TypeId element_type_id) {
-    CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
-                      "choice alternative payload type {0} is not "
-                      "trivially copyable and destructible in this "
-                      "specific",
-                      InstIdAsType);
-    context.emitter().Emit(loc_id, ChoicePayloadNotTrivialInSpecific,
-                           context.types().GetTypeInstId(element_type_id));
-  };
-  auto payload_size = SemIR::ObjectSize::Zero();
-  auto payload_align = SemIR::ObjectSize::Bytes(1);
   for (auto [i, field] : llvm::enumerate(fields)) {
     auto tuple_type_id =
         context.types().GetTypeIdForTypeInstId(field.type_inst_id);
-    auto tuple_type = context.types().GetAs<SemIR::TupleType>(tuple_type_id);
-    llvm::ArrayRef<SemIR::InstId> element_inst_ids =
-        context.inst_blocks().Get(tuple_type.type_elements_id);
-    auto element_type_ids = context.types().GetBlockAsTypeIds(element_inst_ids);
-
-    // Structural pre-filter for the choice payload rule, run BEFORE completing
-    // the tuple: completing an aggregate that the rule disallows can recurse
-    // into this specific's own in-progress resolution — mutual by-value generic
-    // recursion, e.g. `choice P(T: type) { A(x: G(T)) }` with
-    // `class G(T: type) { var p: P(T); }`, where completing `G(i32)` completes
-    // its field `P(i32)`, whose published-but-unfinished definition region then
-    // reads a not-yet-evaluated entry and dies on the forward-reference CHECK
-    // (`GetConstantInSpecific`). The kind classification needs no completeness
-    // except through an adapter's foundation walk, so the kinds classifiable
-    // incompletely — a defined non-adapter class, and every non-class kind —
-    // are rejected here with the real diagnostic; adapters and not-yet-defined
-    // classes fall through to the completion below, which resolves the
-    // foundation walk (or diagnoses incompleteness) ahead of the
-    // post-completion check. A tuple or struct element is expanded into its
-    // element types here, so that each leaf gets the same classification and
-    // no aggregate reaches an adapter's foundation walk before completion.
-    llvm::SmallVector<std::pair<SemIR::TypeId, SemIR::TypeId>> worklist;
-    for (auto element_type_id : llvm::reverse(element_type_ids)) {
-      worklist.push_back({element_type_id, element_type_id});
-    }
-    while (!worklist.empty()) {
-      auto [element_type_id, leaf_type_id] = worklist.pop_back_val();
-      auto unqual_type_id = context.types().GetUnqualifiedType(leaf_type_id);
-      if (auto tuple_type =
-              context.types().TryGetAs<SemIR::TupleType>(unqual_type_id)) {
-        for (auto inner_id : llvm::reverse(
-                 context.inst_blocks().Get(tuple_type->type_elements_id))) {
-          worklist.push_back(
-              {element_type_id,
-               context.types().GetTypeIdForTypeInstId(inner_id)});
-        }
-        continue;
-      }
-      if (auto struct_type =
-              context.types().TryGetAs<SemIR::StructType>(unqual_type_id)) {
-        for (const auto& inner : llvm::reverse(
-                 context.struct_type_fields().Get(struct_type->fields_id))) {
-          worklist.push_back(
-              {element_type_id,
-               context.types().GetTypeIdForTypeInstId(inner.type_inst_id)});
-        }
-        continue;
-      }
-      if (auto class_type =
-              context.types().TryGetAs<SemIR::ClassType>(unqual_type_id)) {
-        const auto& class_info = context.classes().Get(class_type->class_id);
-        if (!class_info.is_complete() || class_info.adapt_id.has_value()) {
-          continue;
-        }
-        // A payload-free choice is admitted, and completing it reaches no
-        // other type.
-        if (IsPayloadFreeChoice(context, unqual_type_id)) {
-          continue;
-        }
-        // A defined non-adapter class is never a scalar.
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-      // Tuples and structs were expanded above, so this leaf is a non-class,
-      // non-aggregate kind, which never enters the adapter walk: the full
-      // check is completeness-independent here.
-      if (!IsInSliceChoicePayloadType(context, leaf_type_id)) {
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-    }
-
     // Complete the substituted payload tuple. An incomplete one is diagnosed
     // the way the `RequireCompleteType` hook does, naming the definition-time
     // (symbolic) payload tuple type and its substituted evaluation.
@@ -400,43 +313,9 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
         })) {
       return ConstantEvalResult::Error;
     }
-
-    // Post-completion check of the choice payload rule: adapters classify
-    // through their foundation walk only once completion has resolved it.
-    for (auto element_type_id : element_type_ids) {
-      if (!IsInSliceChoicePayloadType(context, element_type_id)) {
-        diagnose_not_trivial(element_type_id);
-        return ConstantEvalResult::Error;
-      }
-    }
-    auto tuple_layout =
-        context.types().GetCompleteTypeInfo(tuple_type_id).object_layout;
-    // A completed-but-dependent layout must not fold into max-of-fields as
-    // zero: the definition path guards this (handle_choice.cpp) and the
-    // recompute must too. Reaching here with an invalid layout means a
-    // concrete-phase element type completed dependently.
-    CARBON_CHECK(tuple_layout.has_value(),
-                 "Dependent payload tuple layout in concrete specific: {0}",
-                 context.types().GetAsInst(tuple_type_id));
-    payload_size = std::max(payload_size, tuple_layout.size);
-    payload_align = std::max(payload_align, tuple_layout.alignment);
   }
-
-  llvm::SmallVector<SemIR::ObjectSize> new_layout;
-  static_assert(SemIR::CustomLayoutId::SizeIndex == 0);
-  new_layout.push_back(payload_size.AlignedTo(payload_align));
-  static_assert(SemIR::CustomLayoutId::AlignIndex == 1);
-  new_layout.push_back(payload_align);
-  static_assert(SemIR::CustomLayoutId::FirstFieldIndex == 2);
-  new_layout.append(fields.size(), SemIR::ObjectSize::Zero());
-  // The layout block is canonical so that the recomputed constant converges
-  // with a structurally identical one arriving through import: the constant
-  // store deduplicates by the raw block ids, and the import resolver
-  // canonicalizes both blocks (`TryResolveTypedInst` for `CustomLayoutType`).
-  return ConstantEvalResult::NewSamePhase(SemIR::CustomLayoutType{
-      .type_id = inst.type_id,
-      .fields_id = inst.fields_id,
-      .layout_id = context.custom_layouts().AddCanonical(new_layout)});
+  inst.layout_id = GetChoicePayloadLayout(context, inst.fields_id);
+  return ConstantEvalResult::NewSamePhase(inst);
 }
 
 auto EvalConstantInst(Context& /*context*/, SemIR::Deref /*inst*/)

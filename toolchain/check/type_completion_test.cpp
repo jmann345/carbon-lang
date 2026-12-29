@@ -59,6 +59,9 @@ TEST(TypeCompletion, ChoiceAlternativeMovement) {
   };
   auto narrow = singleton(leaf);
 
+  auto layout = [&](SemIR::TypeId id) {
+    return file.types().GetCompleteTypeInfo(id).object_layout;
+  };
   auto repr = [&](SemIR::TypeId first, SemIR::TypeId second,
                   SemIR::NameId name = SemIR::NameId::ChoicePayload) {
     auto fields = file.struct_type_fields().AddCanonical(
@@ -79,14 +82,15 @@ TEST(TypeCompletion, ChoiceAlternativeMovement) {
          {.name_id = name, .type_inst_id = region_id}});
     auto object = GetStructType(context, object_fields);
     CompleteTypeOrCheckFail(context, object);
+    auto region_type = file.types().GetTypeIdForTypeInstId(region_id);
+    EXPECT_EQ(layout(region_type).has_nontrivial_move,
+              layout(first).has_nontrivial_move ||
+                  layout(second).has_nontrivial_move);
     return object;
   };
 
   auto ordinary = repr(wide, wide);
   auto mixed = repr(wide, narrow);
-  auto layout = [&](SemIR::TypeId id) {
-    return file.types().GetCompleteTypeInfo(id).object_layout;
-  };
   EXPECT_EQ(layout(mixed).size, layout(ordinary).size);
   EXPECT_EQ(layout(mixed).alignment, layout(ordinary).alignment);
   ASSERT_TRUE(layout(narrow).has_nontrivial_move);
@@ -96,9 +100,9 @@ TEST(TypeCompletion, ChoiceAlternativeMovement) {
   EXPECT_FALSE(SemIR::IsAssignedThroughTemporary(file, mixed));
   EXPECT_TRUE(layout(repr(narrow, wide)).has_nontrivial_move);
 
-  // The same region under an ordinary field name is just storage.
+  // The region carries its restriction under any field name.
   auto name = SemIR::NameId::ForIdentifier(file.identifiers().Add("payload"));
-  EXPECT_FALSE(layout(repr(wide, narrow, name)).has_nontrivial_move);
+  EXPECT_TRUE(layout(repr(wide, narrow, name)).has_nontrivial_move);
 
   // A nested arm embeds the inner object. A pointer merely names it.
   auto nested = repr(wide, singleton(mixed));

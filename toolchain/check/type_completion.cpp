@@ -702,20 +702,6 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     auto field_type_id =
         context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
     auto field_info = GetNestedInfo(field_type_id);
-    if (field.name_id == SemIR::NameId::ChoicePayload &&
-        field_info.object_layout.has_value()) {
-      // The value representation has the same field name but a pointer
-      // in place of the overlapping payload tuples.
-      if (auto region = context_->types().TryGetAs<SemIR::CustomLayoutType>(
-              field_type_id)) {
-        for (auto arm : context_->struct_type_fields().Get(region->fields_id)) {
-          auto tuple_id =
-              context_->types().GetTypeIdForTypeInstId(arm.type_inst_id);
-          field_info.object_layout.has_nontrivial_move |=
-              GetNestedInfo(tuple_id).object_layout.has_nontrivial_move;
-        }
-      }
-    }
     if (fields.size() == 1 &&
         field_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
       // The struct is passed and initialized as its only field is, and only a
@@ -1006,11 +992,21 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     -> SemIR::CompleteTypeInfo {
   // TODO: Should we support other value representations for custom layout
   // types?
-  const auto& layout = context_->custom_layouts().Get(inst.layout_id);
-  return {.value_repr = MakePointerValueRepr(type_id),
-          .object_layout = {
-              .size = layout[SemIR::CustomLayoutId::SizeIndex],
-              .alignment = layout[SemIR::CustomLayoutId::AlignIndex]}};
+  const auto& custom = context_->custom_layouts().Get(inst.layout_id);
+  SemIR::ObjectLayout layout = {
+      .size = custom[SemIR::CustomLayoutId::SizeIndex],
+      .alignment = custom[SemIR::CustomLayoutId::AlignIndex]};
+  if (layout.has_value()) {
+    // Overlapping fields have explicit offsets. Any of them may be live,
+    // so each contributes its movement restriction to the region.
+    for (auto field : context_->struct_type_fields().Get(inst.fields_id)) {
+      auto field_type_id =
+          context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
+      layout.has_nontrivial_move |=
+          GetNestedInfo(field_type_id).object_layout.has_nontrivial_move;
+    }
+  }
+  return {.value_repr = MakePointerValueRepr(type_id), .object_layout = layout};
 }
 
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,

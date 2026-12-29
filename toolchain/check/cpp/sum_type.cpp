@@ -9,6 +9,7 @@
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/DeclTemplate.h"
 #include "clang/Sema/Sema.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
@@ -65,8 +66,10 @@ static auto MapAlternative(Context& context, SemIR::LocId loc_id,
     return GetTupleType(context, {});
   }
   auto type_expr = ImportCppType(context, loc_id, type);
-  if (!type_expr.inst_id.has_value() ||
-      type_expr.type_id == SemIR::ErrorInst::TypeId) {
+  if (type_expr.type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::TypeId;
+  }
+  if (!type_expr.inst_id.has_value()) {
     return SemIR::TypeId::None;
   }
   if (!TryToCompleteType(context, type_expr.type_id, loc_id) ||
@@ -106,8 +109,18 @@ static auto FormCarbonSumType(Context& context, SemIR::LocId loc_id,
       .type_id;
 }
 
-auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
-    -> CppSumType {
+// The Carbon side has already been classified as a Core.CppCompat
+// choice or Core.Optional(T). Only the latter needs a bridge.
+struct SumTypeConversion {
+  SemIR::TypeId carbon_type_id;
+  SemIR::TypeId optional_payload_id;
+  bool diagnose;
+  bool via_bridge = false;
+};
+
+static auto GetCppSumTypeFor(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id,
+                             SumTypeConversion* conversion) -> CppSumType {
   type_id = context.types().GetUnqualifiedType(type_id);
   const auto* record_decl = GetCppClassDecl(context, type_id);
   if (!record_decl) {
@@ -156,6 +169,10 @@ auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
       return result;
     }
     auto alternative_type_id = MapAlternative(context, loc_id, alternative);
+    if (alternative_type_id == SemIR::ErrorInst::TypeId) {
+      result.reason = CppSumType::AlreadyDiagnosed;
+      return result;
+    }
     if (!alternative_type_id.has_value()) {
       result.reason = CppSumType::AlternativeNotAdmitted;
       result.bad_alternative = index;
@@ -164,9 +181,47 @@ auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
     }
     arg_ids.push_back(context.types().GetTypeInstId(alternative_type_id));
   }
-  auto carbon_type_id = FormCarbonSumType(
-      context, loc_id,
-      GetCarbonSumTypeName(result.is_optional, num_alternatives), arg_ids);
+  auto name = GetCarbonSumTypeName(result.is_optional, num_alternatives);
+  if (conversion && conversion->optional_payload_id.has_value()) {
+    conversion->via_bridge =
+        result.is_optional && arg_ids.size() == 1 &&
+        context.types().GetTypeIdForTypeInstId(arg_ids.front()) ==
+            conversion->optional_payload_id;
+    if (!conversion->via_bridge && !conversion->diagnose) {
+      return result;
+    }
+  } else if (conversion && !conversion->diagnose) {
+    // A discarded probe must not commit lookups for a different choice.
+    auto cls =
+        context.types().GetAs<SemIR::ClassType>(conversion->carbon_type_id);
+    auto args = context.inst_blocks().Get(
+        context.specifics().Get(cls.specific_id).args_id);
+    if (context.names().GetAsStringIfIdentifier(
+            context.classes().Get(cls.class_id).name_id) != name ||
+        !llvm::equal(arg_ids, args, [&](SemIR::InstId a, SemIR::InstId b) {
+          return context.constant_values().Get(a) ==
+                 context.constant_values().Get(b);
+        })) {
+      return result;
+    }
+  }
+  // Check all representations before looking up operations. A scalar
+  // adapter can lack a Copy even when its underlying type has one.
+  for (auto [index, arg_id] : llvm::enumerate(arg_ids)) {
+    auto type_id = context.types().GetTypeIdForTypeInstId(arg_id);
+    auto status = CheckChoicePayloadOperations(context, loc_id, type_id);
+    if (status == ChoicePayloadStatus::Error) {
+      result.reason = CppSumType::AlreadyDiagnosed;
+      return result;
+    }
+    if (status != ChoicePayloadStatus::Admitted) {
+      result.reason = CppSumType::AlternativeNotAdmitted;
+      result.bad_alternative = index;
+      result.bad_alternative_type = mapping.alternative_types[index];
+      return result;
+    }
+  }
+  auto carbon_type_id = FormCarbonSumType(context, loc_id, name, arg_ids);
   if (carbon_type_id == SemIR::ErrorInst::TypeId) {
     result.reason = CppSumType::AlreadyDiagnosed;
     return result;
@@ -181,6 +236,11 @@ auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
   result.status = CppSumType::Mapped;
   result.carbon_type_id = carbon_type_id;
   return result;
+}
+
+auto GetCppSumType(Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id)
+    -> CppSumType {
+  return GetCppSumTypeFor(context, loc_id, type_id, nullptr);
 }
 
 // The C++ spelling of a type in a diagnostic, without the tag keyword
@@ -728,7 +788,7 @@ struct CoreOptionalView {
   enum Status : uint8_t {
     // The type is not a `Core.Optional` specific.
     NotCoreOptional,
-    // `view_type_id` is the bridge type.
+    // The payload has a representation that could use a bridge.
     Mapped,
     // Its payload type is symbolic: the bridge's payload check would happen
     // only at monomorphization, so it is not formed.
@@ -738,7 +798,6 @@ struct CoreOptionalView {
   };
   Status status = NotCoreOptional;
   SemIR::TypeId payload_type_id = SemIR::TypeId::None;
-  SemIR::TypeId view_type_id = SemIR::TypeId::None;
 };
 
 // Returns whether `type_id` is a `Core.Optional(T)` specific, and sets
@@ -796,25 +855,6 @@ static auto ClassifyCoreOptional(Context& context, SemIR::LocId loc_id,
   return view;
 }
 
-// Classifies `type_id`; forms the bridge type only when it is `Mapped`. Emits
-// no diagnostic.
-static auto GetCoreOptionalView(Context& context, SemIR::LocId loc_id,
-                                SemIR::TypeId type_id) -> CoreOptionalView {
-  auto view = ClassifyCoreOptional(context, loc_id, type_id);
-  if (view.status != CoreOptionalView::Mapped) {
-    return view;
-  }
-  // The payload is admitted, so forming `StdOptional(T)` cannot fail the scalar
-  // choice-payload rule's per-specific check.
-  view.view_type_id = FormCarbonSumType(
-      context, loc_id, GetCarbonSumTypeName(/*is_optional=*/true, 1),
-      {context.types().GetTypeInstId(view.payload_type_id)});
-  if (view.view_type_id == SemIR::ErrorInst::TypeId) {
-    view.status = CoreOptionalView::PayloadNotAdmitted;
-  }
-  return view;
-}
-
 static auto IsTemplateDependent(Context& context, SemIR::TypeId type_id)
     -> bool {
   return context.constant_values().GetDependence(context.types().GetConstantId(
@@ -854,19 +894,20 @@ static auto DiagnoseCppSumTypeReverseMismatch(Context& context,
                          GetCppTypeSpelling(context, target_type_id));
 }
 
-// Converts a value of a C++ class or Carbon type to the C++ class target
-// `target_type_id`, given the Carbon sum type `sum_type_id` the value converts
-// to first (itself, or the bridge type of a `Core.Optional`).
+// When the source is Core.Optional, convert through the bridge inferred
+// from the C++ target only if the two payload types agree.
 static auto ConvertToCppSumClass(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId value_id,
                                  SemIR::TypeId value_type_id,
-                                 SemIR::TypeId sum_type_id,
+                                 SemIR::TypeId optional_payload_id,
                                  SemIR::TypeId target_type_id, bool diagnose)
     -> SemIR::InstId {
-  auto sum_type = GetCppSumType(context, loc_id, target_type_id);
+  SumTypeConversion conversion = {value_type_id, optional_payload_id, diagnose};
+  auto sum_type =
+      GetCppSumTypeFor(context, loc_id, target_type_id, &conversion);
   if (sum_type.status != CppSumType::Mapped ||
-      sum_type.carbon_type_id != sum_type_id) {
-    if (diagnose) {
+      (sum_type.carbon_type_id != value_type_id && !conversion.via_bridge)) {
+    if (diagnose && sum_type.reason != CppSumType::AlreadyDiagnosed) {
       DiagnoseCppSumTypeReverseMismatch(context, loc_id, value_type_id,
                                         target_type_id);
     }
@@ -878,9 +919,10 @@ static auto ConvertToCppSumClass(Context& context, SemIR::LocId loc_id,
   if (!CanBuildBranches(context, loc_id, value_id)) {
     return SemIR::ErrorInst::InstId;
   }
-  if (value_type_id != sum_type_id) {
+  if (conversion.via_bridge) {
     // A `Core.Optional(T)`: through the prelude's impl to its bridge type.
-    value_id = ConvertToValueOfType(context, loc_id, value_id, sum_type_id);
+    value_id = ConvertToValueOfType(context, loc_id, value_id,
+                                    sum_type.carbon_type_id);
     if (value_id == SemIR::ErrorInst::InstId) {
       return value_id;
     }
@@ -917,7 +959,10 @@ auto TryConvertCppSumType(Context& context, SemIR::LocId loc_id,
         target_optional.status != CoreOptionalView::Mapped) {
       return SemIR::InstId::None;
     }
-    auto sum_type = GetCppSumType(context, loc_id, value_type_id);
+    SumTypeConversion conversion = {target_type_id,
+                                    target_optional.payload_type_id, diagnose};
+    auto sum_type =
+        GetCppSumTypeFor(context, loc_id, value_type_id, &conversion);
     if (sum_type.status == CppSumType::NotSumType) {
       return SemIR::InstId::None;
     }
@@ -927,12 +972,7 @@ auto TryConvertCppSumType(Context& context, SemIR::LocId loc_id,
       }
       return SemIR::ErrorInst::InstId;
     }
-    bool to_core_optional = false;
-    if (!target_is_sum_type && sum_type.is_optional) {
-      auto view = GetCoreOptionalView(context, loc_id, target_type_id);
-      to_core_optional = view.view_type_id == sum_type.carbon_type_id;
-    }
-    if (sum_type.carbon_type_id != target_type_id && !to_core_optional) {
+    if (sum_type.carbon_type_id != target_type_id && !conversion.via_bridge) {
       if (diagnose) {
         DiagnoseCppSumTypeMismatch(context, loc_id, sum_type, target_type_id);
       }
@@ -945,7 +985,7 @@ auto TryConvertCppSumType(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     auto sum_id = ConvertCppSumToCarbon(context, loc_id, value_id, sum_type);
-    if (!to_core_optional || sum_id == SemIR::ErrorInst::InstId) {
+    if (!conversion.via_bridge || sum_id == SemIR::ErrorInst::InstId) {
       return sum_id;
     }
     // Through the prelude's bridge,
@@ -961,14 +1001,14 @@ auto TryConvertCppSumType(Context& context, SemIR::LocId loc_id,
   }
   if (ClassifyCarbonSumType(context, value_type_id) != 0) {
     return ConvertToCppSumClass(context, loc_id, value_id, value_type_id,
-                                value_type_id, target_type_id, diagnose);
+                                SemIR::TypeId::None, target_type_id, diagnose);
   }
   auto value_optional = ClassifyCoreOptional(context, loc_id, value_type_id);
   if (value_optional.status == CoreOptionalView::Mapped &&
       !context.types().Is<SemIR::PointerType>(value_optional.payload_type_id)) {
-    auto view = GetCoreOptionalView(context, loc_id, value_type_id);
     return ConvertToCppSumClass(context, loc_id, value_id, value_type_id,
-                                view.view_type_id, target_type_id, diagnose);
+                                value_optional.payload_type_id, target_type_id,
+                                diagnose);
   }
   return SemIR::InstId::None;
 }

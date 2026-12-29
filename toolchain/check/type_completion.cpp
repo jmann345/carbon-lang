@@ -564,6 +564,11 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
           incomplete_ = inst.specific_id;
           return false;
         }
+        // Don't turn a diagnosed payload error into a successful completion
+        // with an error representation. Its objects would require cleanup.
+        if (HasRejectedChoiceLayout(*context_, inst.specific_id)) {
+          return false;
+        }
         // A failed completeness requirement can leave the same field in
         // the representation. Stop when following that field would revisit
         // an ancestor. Other errors can leave a usable representation.

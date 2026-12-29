@@ -245,21 +245,33 @@ auto GetChoicePayloadLayout(Context& context,
                             SemIR::StructTypeFieldsId fields_id)
     -> SemIR::CustomLayoutId;
 
+// Whether this specific names a choice with an already rejected layout.
+// Does not initiate completion or treat a pending witness as an error.
+auto HasRejectedChoiceLayout(Context& context, SemIR::SpecificId specific_id)
+    -> bool;
+
 // Checks a generic choice's payload operations on its concrete candidate
 // completion witness, before further uses of the specific can observe it.
 auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
                             SemIR::ConstantId witness_id) -> bool;
 
-// Returns whether the type has the `impl`s that a `choice` uses for its
-// payload. After this, another `impl` that they would select is an error.
-auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
-                       SemIR::TypeId type_id) -> bool;
+// Check the concrete payload type, including any operations on an adapter.
+// After this lookup, a later impl cannot change the selected operations.
+enum class ChoicePayloadStatus {
+  Admitted,
+  NoCopyOrDestroy,
+  NonTrivialMove,
+  Error
+};
+auto CheckChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId type_id) -> ChoicePayloadStatus;
 
-// The legacy representation check for alternatives constructed by raw stores.
-// Requires a complete, concrete type.
-//
-// TODO: A user-declared adapter over a scalar with its own `Core.Copy` or
-// `Core.DestroyImpl` also passes this check, but raw stores run neither.
+// As above, with a diagnostic when a required operation is unavailable.
+auto RequireChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                    SemIR::TypeId type_id) -> bool;
+
+// Whether a completed concrete type has one of the representations currently
+// supported for a deferred choice payload. This does not perform impl lookup.
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool;
 

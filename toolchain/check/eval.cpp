@@ -4149,6 +4149,30 @@ class SpecificEvalCleanupScope {
 };
 }  // namespace
 
+// Match the slot read by Class::GetObjectRepr. The witness instruction can
+// itself be a loaded import reference, distinct from the eval-block entry.
+static auto GetChoiceWitnessIndex(Context& context, SemIR::GenericId generic_id)
+    -> SemIR::GenericInstIndex {
+  auto decl = context.insts().TryGetAsIfValid<SemIR::ClassDecl>(
+      context.generics().Get(generic_id).decl_id);
+  if (!decl) {
+    return SemIR::GenericInstIndex::None;
+  }
+  const auto& choice = context.classes().Get(decl->class_id);
+  if (!choice.is_choice || !choice.is_complete()) {
+    return SemIR::GenericInstIndex::None;
+  }
+  auto id =
+      context.constant_values().GetAttached(choice.complete_type_witness_id);
+  if (!id.is_symbolic()) {
+    return SemIR::GenericInstIndex::None;
+  }
+  const auto& value = context.constant_values().GetSymbolicConstant(id);
+  CARBON_CHECK(value.generic_id == generic_id &&
+               value.index.region() == SemIR::GenericInstIndex::Definition);
+  return value.index;
+}
+
 auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
                              SemIR::SpecificId specific_id,
                              SemIR::GenericInstIndex::Region region) -> void {
@@ -4226,6 +4250,10 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // so nothing should be added to any generic we're in the middle of checking.
   auto num_tracked_insts = context.generic_region_stack().num_tracked_insts();
 
+  auto choice_witness = region == SemIR::GenericInstIndex::Definition
+                            ? GetChoiceWitnessIndex(context, generic_id)
+                            : SemIR::GenericInstIndex::None;
+
   for (auto [i, inst_id, result_id] :
        llvm::enumerate(eval_block, value_block)) {
     auto const_id = TryEvalInstInContext(eval_context, inst_id,
@@ -4244,6 +4272,12 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
         MakeSpecificValueAnError(eval_context, alias->value_id);
         const_id = SemIR::ErrorInst::ConstantId;
       }
+    }
+    // Check the choice's own witness before publishing it to this specific.
+    if (choice_witness == SemIR::GenericInstIndex(region, i) &&
+        const_id.is_concrete() && const_id != SemIR::ErrorInst::ConstantId &&
+        !ValidateChoicePayloads(context, generic.decl_id, const_id)) {
+      const_id = SemIR::ErrorInst::ConstantId;
     }
     if (const_id == SemIR::ErrorInst::ConstantId) {
       specific.SetHasError(region);

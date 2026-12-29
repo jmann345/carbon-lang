@@ -299,6 +299,12 @@ auto GetChoicePayloadInfo(Context& context, SemIR::TypeId type_id,
                           int32_t payload_field_index)
     -> std::optional<ChoicePayloadInfo>;
 
+// As above, given the representation directly. This also works before the
+// complete-type witness of a specific has been published.
+auto GetChoicePayloadInfoForRepr(Context& context, SemIR::TypeId object_repr_id,
+                                 int32_t payload_field_index)
+    -> std::optional<ChoicePayloadInfo>;
+
 // Emits the comparison of `scrutinee_id`'s discriminant field against the
 // discriminant value `alternative_index`, and returns the boolean condition.
 // The discriminant is read as field 0 of the choice's

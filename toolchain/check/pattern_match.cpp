@@ -1011,8 +1011,11 @@ auto BuildMatchCaseUsefulnessKey(
       }
       if (auto int_value = context.insts().TryGetAs<SemIR::IntValue>(
               context.constant_values().GetInstId(pattern_const_id))) {
-        // Comparing a constant against an arbitrary type can run user code.
-        match.may_invalidate_coverage = true;
+        // Comparing a constant against an arbitrary type can run user code,
+        // which can write to the scrutinee's object unless it is a value.
+        if (!match.scrutinee_is_value) {
+          match.may_invalidate_coverage = true;
+        }
         key.push_back(
             {.kind = Node::Kind::IntConst, .int_id = int_value->int_id});
         continue;
@@ -1031,7 +1034,7 @@ auto BuildMatchCaseUsefulnessKey(
         bool stable =
             is_bool_position && context.types().Is<SemIR::BoolType>(
                                     context.insts().Get(result_id).type_id());
-        if (stable && !match.has_scrutinee_copy) {
+        if (stable && !match.scrutinee_is_value) {
           stable = context.insts().Is<SemIR::BoolLiteral>(result_id) &&
                    region.block_ids.size() == 1;
           if (stable) {

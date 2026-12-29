@@ -93,13 +93,13 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT:   %.loc28_19.4 = load i8, ptr %.loc28_19.3.discriminant, align 1, !dbg !30
 // CHECK:STDOUT:   %.loc28_19.43 = trunc i8 %.loc28_19.4 to i1, !dbg !30
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc28 = icmp eq i1 true, %.loc28_19.43, !dbg !30
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc28, label %match.case.then.loc28, label %match.done, !dbg !30
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc28, label %match.case.then.loc28, label %match.case.else.loc28, !dbg !30
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc28:                            ; preds = %match.case.else.loc27
+// CHECK:STDOUT: match.case.then.loc28:                            ; preds = %match.case.else.loc28, %match.case.else.loc27
 // CHECK:STDOUT:   ret i32 -1, !dbg !31
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.done:                                       ; preds = %match.case.else.loc27
-// CHECK:STDOUT:   ret i32 -2, !dbg !33
+// CHECK:STDOUT: match.case.else.loc28:                            ; preds = %match.case.else.loc27
+// CHECK:STDOUT:   br label %match.case.then.loc28, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -122,7 +122,7 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: !15 = !DILocation(line: 19, column: 1, scope: !13)
 // CHECK:STDOUT: !16 = !DILocation(line: 20, column: 22, scope: !13)
 // CHECK:STDOUT: !17 = !{!14}
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Consume", linkageName: "_CConsume.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !34)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "Consume", linkageName: "_CConsume.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !33)
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !8)
 // CHECK:STDOUT: !24 = !DILocation(line: 26, column: 5, scope: !18)
 // CHECK:STDOUT: !25 = !DILocation(line: 26, column: 28, scope: !18)
@@ -130,6 +130,6 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT: !29 = !DILocation(line: 27, column: 36, scope: !18)
 // CHECK:STDOUT: !30 = !DILocation(line: 28, column: 5, scope: !18)
 // CHECK:STDOUT: !31 = !DILocation(line: 28, column: 24, scope: !18)
-// CHECK:STDOUT: !33 = !DILocation(line: 30, column: 3, scope: !18)
-// CHECK:STDOUT: !34 = !{!19}
+// CHECK:STDOUT: !32 = !DILocation(line: 25, column: 3, scope: !18)
+// CHECK:STDOUT: !33 = !{!19}
 // CHECK:STDOUT:

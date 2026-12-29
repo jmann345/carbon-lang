@@ -221,14 +221,13 @@ auto HandleParseNode(Context& context, Parse::MatchStatementStartId node_id)
   // Start tracking what this statement's arms cover; `MatchStatement` reads
   // the accumulated coverage for exhaustiveness.
   auto& match = context.match_statement_stack().emplace_back();
-  // A reference can observe writes through another alias, even if const.
-  // A value can also refer to storage if its representation is a pointer.
-  auto type_id = context.insts().Get(scrutinee_id).type_id();
-  match.has_scrutinee_copy =
+  // A reference can observe writes through another alias, even if const. A
+  // value can't: even when its representation points to the object it was read
+  // from, a write to that object ends the value's lifetime and makes any later
+  // use of it erroneous (docs/design/values.md, "Value expressions").
+  match.scrutinee_is_value =
       SemIR::GetExprCategory(context.sem_ir(), scrutinee_id) ==
-          SemIR::ExprCategory::Value &&
-      context.types().GetValueRepr(type_id).IsCopyOfObjectRepr(context.sem_ir(),
-                                                               type_id);
+      SemIR::ExprCategory::Value;
   return true;
 }
 
@@ -1166,7 +1165,7 @@ static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::InstBlockId else_block_id) -> void {
   auto& match = context.match_statement_stack().back();
   match.last_case_body_id = SemIR::InstBlockId::None;
-  if (!match.has_scrutinee_copy &&
+  if (!match.scrutinee_is_value &&
       (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
     match.may_invalidate_coverage = true;
   }

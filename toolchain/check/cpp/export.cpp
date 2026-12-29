@@ -717,7 +717,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   return decl_context;
 }
 
-// Exports the scope that `entity` is declared in. Returns nullptr if that fails.
+// Exports the scope that `entity` is declared in. Returns nullptr if that
+// fails.
 static auto ExportParentScopeToCpp(
     Context& context, SemIR::LocId loc_id,
     const SemIR::EntityWithParamsBase& entity,
@@ -777,9 +778,8 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
-  auto* decl_context =
-      ExportParentScopeToCpp(context, loc_id, class_info,
-                             SemIR::SpecificId::None, diagnose);
+  auto* decl_context = ExportParentScopeToCpp(
+      context, loc_id, class_info, SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
   }
@@ -890,9 +890,8 @@ auto ExportParameterizedClassToCpp(
   // Map the parent scope into the C++ AST.
   const auto& class_info = context.classes().Get(param_class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
-  auto* decl_context =
-      ExportParentScopeToCpp(context, loc_id, class_info,
-                             SemIR::SpecificId::None, diagnose);
+  auto* decl_context = ExportParentScopeToCpp(
+      context, loc_id, class_info, SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
   }
@@ -3032,7 +3031,8 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
     const auto& name = file->entity_names().Get(binding_id);
     if (file->name_scopes().GetPrivateLibrary(name.name_id,
                                               name.parent_scope_id)) {
-      AddFingerprintAbiTag(context, var_decl, "private", m.MangleDeclFingerprint(pattern_id));
+      AddFingerprintAbiTag(context, var_decl, "private",
+                           m.MangleDeclFingerprint(pattern_id));
     }
   }
 
@@ -3187,7 +3187,7 @@ static auto TryGetInterfaceConcept(Context& context,
   auto* concept_decl = CreateConcept(context, decl_id, decl_context, identifier,
                                      params, constraint);
   AddAbiTagIfNeeded(context, context.interfaces().Get(interface_id),
-                     concept_decl);
+                    concept_decl);
   return concept_decl;
 }
 
@@ -3333,7 +3333,7 @@ static auto TryGetConstraintConcept(Context& context,
     auto* concept_decl = CreateConcept(context, decl_id, decl_context,
                                        identifier, params, constraint_expr);
     AddAbiTagIfNeeded(context, context.named_constraints().Get(constraint_id),
-                       concept_decl);
+                      concept_decl);
   }
   return LookupConcept(
       context, context.named_constraints().Get(root_id).first_decl_id());

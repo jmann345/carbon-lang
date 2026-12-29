@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ can copy the wrapper without running its copy or the operations on its choice field
+// KNOWN-FAIL: COMPILE-FAIL C++ export of a choice with a nontrivial payload is unsupported
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   103

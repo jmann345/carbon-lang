@@ -1439,8 +1439,8 @@ inline int AddPointerInCpp(Num* p) {
   // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
   // CHECK:STDERR:        ·                                                              ┬
   // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Num *] has been
-  // CHECK:STDERR:        · │ explicitly deleted
+  // CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Num *, Ts = <>] has
+  // CHECK:STDERR:        · │ been explicitly deleted
   // CHECK:STDERR:        · │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return (a + p).value;
@@ -1632,8 +1632,8 @@ inline int AddInt(const Carbon::Meters& a) { return a + 1; }
 // CHECK:STDERR:        │ impl Meters as Core.AddWith(bool) where .Result = (i32, i32) {
 // CHECK:STDERR:        ·                                                              ┬
 // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
-// CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = bool] has been
-// CHECK:STDERR:        · │ explicitly deleted
+// CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = bool, Ts = <>] has
+// CHECK:STDERR:        · │ been explicitly deleted
 // CHECK:STDERR:        · │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int AddBool(const Carbon::Meters& a) { return a + true; }
@@ -1700,8 +1700,8 @@ inline Cpp '''
 // CHECK:STDERR:        │ impl Meters as Core.AddWith(Feet) where .Result = (i32, i32) {
 // CHECK:STDERR:        ·                                                              ┬
 // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
-// CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Carbon::Main::Feet]
-// CHECK:STDERR:        · │ has been explicitly deleted
+// CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Carbon::Main::Feet,
+// CHECK:STDERR:        · │ Ts = <>] has been explicitly deleted
 // CHECK:STDERR:        · │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int F(const Carbon::Meters& a, const Carbon::Feet& b) { return a + b; }
@@ -1761,7 +1761,7 @@ impl Meters as Core.AddWith(i32) where .Result = i32 {
 impl Meters as Core.AddWith(f64) where .Result = i32;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_impl_defined_later.carbon:[[@LINE+29]]:55
+// CHECK:STDERR:        ╭─┤ fail_impl_defined_later.carbon:[[@LINE+30]]:55
 // CHECK:STDERR:        │ impl Meters as Core.AddWith(i32) where .Result = i32 {
 // CHECK:STDERR:        ·                                                      ┬
 // CHECK:STDERR:        ·                                                      ╰──┤ candidate function
@@ -1772,8 +1772,9 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                     ╰──┤ candidate function
 // CHECK:STDERR:        ·                                                        │ [with T0 =
 // CHECK:STDERR:        ·                                                        │ Carbon::Main::Meters,
-// CHECK:STDERR:        ·                                                        │ T1 = double] has been
-// CHECK:STDERR:        ·                                                        │ explicitly deleted
+// CHECK:STDERR:        ·                                                        │ T1 = double, Ts = <>]
+// CHECK:STDERR:        ·                                                        │ has been explicitly
+// CHECK:STDERR:        ·                                                        │ deleted
 // CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ inline int Before(const Carbon::Meters& a) { return a + 1.5; }

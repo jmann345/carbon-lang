@@ -893,6 +893,8 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
           return SemIR::InstId::None;
         }
         candidate.Viable = false;
+        // Any reason that has no message of its own will do.
+        candidate.FailureKind = clang::ovl_non_default_multiversion_function;
         has_uncallable = true;
       }
     }

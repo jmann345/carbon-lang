@@ -170,6 +170,24 @@ auto LookupClassFieldByStructField(const File& sem_ir,
   return std::nullopt;
 }
 
+auto IsInFunction(const File& sem_ir, NameScopeId parent_scope_id) -> bool {
+  const auto& name_scopes = sem_ir.name_scopes();
+  while (parent_scope_id.has_value()) {
+    if (name_scopes.IsPackage(parent_scope_id)) {
+      return false;
+    }
+    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
+  }
+  // A function has no name scope.
+  return true;
+}
+
+auto DefiningFileOwnsVtable(const File& sem_ir, const Class& class_info)
+    -> bool {
+  return !class_info.generic_id.has_value() &&
+         !IsInFunction(sem_ir, class_info.parent_scope_id);
+}
+
 }  // namespace Carbon::SemIR
 
 namespace Carbon {

@@ -108,7 +108,8 @@ and a known-failure program for what stays wrong.
     Carbon's own `CHECK`s are in both. So a crash by an assertion of Clang or
     LLVM is no known failure: the program passes in CI. It can give wrong
     metadata or code silently there, so look at what it gives without the
-    assertion, and pin the repair with a golden test.
+    assertion, and pin the repair with a golden test. The result of a local run
+    says "by an assertion that the toolchain of the gate does not have".
 -   **`CONFORMANCE-BULLET` strings must match `fork/gap-analysis.md` exactly.**
     Verify with `python3 -B fork/conformance/runner.py --self-test` before every
     commit touching conformance programs or the gap table.

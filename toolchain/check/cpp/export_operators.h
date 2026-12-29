@@ -11,7 +11,6 @@
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
-#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -45,10 +44,12 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The operators that C++ can't call, and have a deleted function.
-  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
-      deleted_functions;
-  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+  // The templates for operands of exactly the types of an impl, and their
+  // impls.
+  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
+      clang::FunctionTemplateDecl*>
+      templates;
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_templates;
 
   // The deleted members for the impls in the files of their classes that have a
   // type which this file's C++ code doesn't declare, by the type of the

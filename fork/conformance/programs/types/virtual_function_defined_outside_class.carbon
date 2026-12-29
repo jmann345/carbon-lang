@@ -8,8 +8,8 @@
 //   5
 //   6
 //
-// Function modifiers must match between the forward declaration and the
-// definition (docs/design/declaring_entities.md, "Modifier keywords").
+// The definitions have the modifiers of the declarations
+// (docs/design/declaring_entities.md, "Modifier keywords").
 
 import Core library "io";
 

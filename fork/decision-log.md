@@ -1440,3 +1440,21 @@ literals.
     not yet implemented. No syntax for a move expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
+
+### F-082: A definition can leave out `virtual` or `override` (2026-12-29)
+
+-   Two accepted texts disagree about a function that is declared `virtual`,
+    `abstract` or `override` in its class and defined outside of it. Proposal
+    [#3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)
+    and
+    [declaring_entities.md](/docs/design/declaring_entities.md#modifier-keywords)
+    say that these modifiers must match between the two. An example in proposal
+    [#3763](/proposals/p003763-matching-redeclarations.md#declaration-modifiers)
+    defines a `virtual` function without the keyword and calls that valid.
+    Upstream's compiler and its test `class/method/virtual.carbon` accept that
+    too.
+-   Decision: a redeclaration can leave the keyword out. If it has one, it has to
+    be the one of the first declaration: `override fn Shape.Get` for a `virtual
+    fn Get`, or `virtual fn Shape.Get` for a function without a keyword, is an
+    error, which no text allows.
+-   Prune when upstream checks it.

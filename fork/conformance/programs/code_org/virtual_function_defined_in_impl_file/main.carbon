@@ -14,8 +14,9 @@
 //   700
 //   8
 //
-// The definitions of virtual functions are outside their classes and repeat
-// `virtual` or `override`, in the same file and in the implementation file.
+// The definitions of virtual functions are outside their classes, in the same
+// file and in the implementation file. They repeat `virtual` or `override`, or
+// leave it out.
 
 import Core library "io";
 import library "shapes";
@@ -30,7 +31,7 @@ class SmallBox {
   extend base: Box(i32);
   override fn Area(self) -> i32;
 }
-override fn SmallBox.Area(self) -> i32 { return self.base.size + 1; }
+fn SmallBox.Area(self) -> i32 { return self.base.size + 1; }
 
 fn Print(shape: Shapes.Shape*) {
   Core.Print(shape->Area());

@@ -68,122 +68,99 @@ base class Base {
   virtual fn G(self) -> i32;
 }
 
-// --- fail_api.impl.carbon
+// --- api.impl.carbon
 
 impl library "api";
 
 virtual fn Base.F(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        ╭─┤ fail_api.impl.carbon:[[@LINE+13]]:1
-// CHECK:STDERR: ->     │ fn Base.G(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because new function is not `virtual`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ api.carbon
-// CHECK:STDERR:        │   virtual fn G(self) -> i32;
-// CHECK:STDERR:        ·   ─────────────┬────────────
-// CHECK:STDERR:        ·                ╰──┤ previously declared as `virtual`
-// CHECK:STDERR:        ·                   │ [FunctionRedeclVirtualModifierPrevious]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Base.G(unused self) -> i32 { return 1; }
+
+// --- without_modifier.carbon
+
+library "[[@TEST_NAME]]";
+
+// A redeclaration can leave the modifier out.
+base class Base {
+  virtual fn F(self) -> i32;
+  virtual fn InClass(self) -> i32;
+  fn InClass(unused self) -> i32 { return 1; }
+}
+fn Base.F(unused self) -> i32 { return 1; }
+
+class Derived {
+  extend base: Base;
+  override fn F(self) -> i32;
+}
+fn Derived.F(unused self) -> i32 { return 1; }
 
 // --- fail_modifier_differs.carbon
 
 library "[[@TEST_NAME]]";
 
 base class Base {
-  virtual fn Missing(self) -> i32;
   fn Added(self) -> i32;
   virtual fn Changed(self) -> i32;
-  virtual fn InClass(self) -> i32;
+  fn InClass(self) -> i32;
   // CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR:        │   virtual fn InClass(self) -> i32;
-  // CHECK:STDERR:        ·   ────────────────┬───────────────
-  // CHECK:STDERR:        ·                   ╰──┤ previously declared as `virtual`
-  // CHECK:STDERR:        ·                      │ [FunctionRedeclVirtualModifierPrevious]
+  // CHECK:STDERR:        │   fn InClass(self) -> i32;
+  // CHECK:STDERR:        ·   ────────────┬───────────
+  // CHECK:STDERR:        ·               ╰──┤ previously declared without a modifier
+  // CHECK:STDERR:        ·                  │ [FunctionRedeclVirtualModifierPrevious]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   fn InClass(unused self) -> i32 { return 1; }
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: function redeclaration differs because new function is not
-  // CHECK:STDERR:        ·      ┃        `virtual`
+  // CHECK:STDERR: ->     │   virtual fn InClass(unused self) -> i32 { return 1; }
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: function redeclared as `virtual`, but its previous declaration is
+  // CHECK:STDERR:        ·      ┃        not
   // CHECK:STDERR:        ·      ┃        [FunctionRedeclVirtualModifierDiffers]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  fn InClass(unused self) -> i32 { return 1; }
+  virtual fn InClass(unused self) -> i32 { return 1; }
 }
-// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+12]]:1
-// CHECK:STDERR:        │   virtual fn Missing(self) -> i32;
-// CHECK:STDERR:        ·   ────────────────┬───────────────
-// CHECK:STDERR:        ·                   ╰──┤ previously declared as `virtual`
-// CHECK:STDERR:        ·                      │ [FunctionRedeclVirtualModifierPrevious]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Base.Missing(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because new function is not `virtual`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-fn Base.Missing(unused self) -> i32 { return 1; }
-
-// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+13]]:1
 // CHECK:STDERR:        │   fn Added(self) -> i32;
 // CHECK:STDERR:        ·   ───────────┬──────────
-// CHECK:STDERR:        ·              ╰──┤ previously not declared as `virtual`
+// CHECK:STDERR:        ·              ╰──┤ previously declared without a modifier
 // CHECK:STDERR:        ·                 │ [FunctionRedeclVirtualModifierPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ virtual fn Base.Added(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·     ┗━━┫ error: function redeclaration differs because new function is `virtual`
-// CHECK:STDERR:        ·        ┃        [FunctionRedeclVirtualModifierDiffers]
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclared as `virtual`, but its previous declaration is
+// CHECK:STDERR:        ·    ┃        not
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 virtual fn Base.Added(unused self) -> i32 { return 1; }
 
-// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+13]]:1
 // CHECK:STDERR:        │   virtual fn Changed(self) -> i32;
 // CHECK:STDERR:        ·   ────────────────┬───────────────
 // CHECK:STDERR:        ·                   ╰──┤ previously declared as `virtual`
 // CHECK:STDERR:        ·                      │ [FunctionRedeclVirtualModifierPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ override fn Base.Changed(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·    ┗━━┫ error: function redeclaration differs because new function is `override`
-// CHECK:STDERR:        ·       ┃        [FunctionRedeclVirtualModifierDiffers]
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclared as `override`, but its previous declaration is
+// CHECK:STDERR:        ·    ┃        not
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 override fn Base.Changed(unused self) -> i32 { return 1; }
 
 base class Derived {
   extend base: Base;
-  override fn Missing(self) -> i32;
   override fn Changed(self) -> i32;
 }
 // CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+13]]:1
-// CHECK:STDERR:        │   override fn Missing(self) -> i32;
-// CHECK:STDERR:        ·   ────────────────┬────────────────
-// CHECK:STDERR:        ·                   ╰──┤ previously declared as `override`
-// CHECK:STDERR:        ·                      │ [FunctionRedeclVirtualModifierPrevious]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Derived.Missing(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: function redeclaration differs because new function is not
-// CHECK:STDERR:        ·    ┃        `override`
-// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-fn Derived.Missing(unused self) -> i32 { return 1; }
-
-// CHECK:STDERR:        ╭─┤ fail_modifier_differs.carbon:[[@LINE+12]]:1
 // CHECK:STDERR:        │   override fn Changed(self) -> i32;
 // CHECK:STDERR:        ·   ────────────────┬────────────────
 // CHECK:STDERR:        ·                   ╰──┤ previously declared as `override`
 // CHECK:STDERR:        ·                      │ [FunctionRedeclVirtualModifierPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ virtual fn Derived.Changed(unused self) -> i32 { return 1; }
-// CHECK:STDERR:        · ━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·     ┗━━┫ error: function redeclaration differs because new function is `virtual`
-// CHECK:STDERR:        ·        ┃        [FunctionRedeclVirtualModifierDiffers]
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: function redeclared as `virtual`, but its previous declaration is
+// CHECK:STDERR:        ·    ┃        not
+// CHECK:STDERR:        ·    ┃        [FunctionRedeclVirtualModifierDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 virtual fn Derived.Changed(unused self) -> i32 { return 1; }

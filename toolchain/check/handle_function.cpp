@@ -865,14 +865,16 @@ static auto RequestVtableIfVirtual(
   context.vtable_stack().AddInstId(decl_id);
 }
 
-// Diagnoses if a redeclaration doesn't repeat the `virtual`, `abstract` or
-// `override` modifier of the previous declaration.
+// Diagnoses if a redeclaration has a `virtual`, `abstract` or `override`
+// modifier that isn't the one of the previous declaration. A redeclaration can
+// leave the modifier out.
 static auto CheckVirtualModifierMatches(
     Context& context, Parse::AnyFunctionDeclId node_id, bool is_definition,
     SemIR::Function::VirtualModifier new_modifier,
     const SemIR::Function& prev_function) -> void {
   auto prev_modifier = prev_function.virtual_modifier;
-  if (new_modifier == prev_modifier) {
+  if (new_modifier == SemIR::Function::VirtualModifier::None ||
+      new_modifier == prev_modifier) {
     return;
   }
   if (is_definition &&
@@ -892,25 +894,22 @@ static auto CheckVirtualModifierMatches(
         return 3;
     }
   };
-  auto prev_index = modifier_index(prev_modifier);
-  auto new_index = modifier_index(new_modifier);
-  CARBON_DIAGNOSTIC(FunctionRedeclVirtualModifierDiffers, Error,
-                    "function redeclaration differs because new function is "
-                    "{0:=-1:not `virtual`|=-2:not `abstract`|=-3:not `override`"
-                    "|=1:`virtual`|=2:`abstract`|=3:`override`}",
-                    Diagnostics::IntAsSelect);
-  CARBON_DIAGNOSTIC_LABEL(
-      FunctionRedeclVirtualModifierPrevious,
-      "previously {0:<0:not |:}declared as "
-      "{0:=-1:`virtual`|=-2:`abstract`|=-3:`override`|=1:`virtual`|"
-      "=2:`abstract`|=3:`override`}",
+  CARBON_DIAGNOSTIC(
+      FunctionRedeclVirtualModifierDiffers, Error,
+      "function redeclared as {0:=1:`virtual`|=2:`abstract`|=3:`override`}, "
+      "but its previous declaration is not",
       Diagnostics::IntAsSelect);
+  CARBON_DIAGNOSTIC_LABEL(FunctionRedeclVirtualModifierPrevious,
+                          "previously declared "
+                          "{0:=0:without a modifier|=1:as `virtual`|"
+                          "=2:as `abstract`|=3:as `override`}",
+                          Diagnostics::IntAsSelect);
   context.emitter()
       .Build(node_id, FunctionRedeclVirtualModifierDiffers,
-             new_index ? new_index : -prev_index)
+             modifier_index(new_modifier))
       .Attach(prev_function.first_decl_id(),
               FunctionRedeclVirtualModifierPrevious,
-              prev_index ? prev_index : -new_index)
+              modifier_index(prev_modifier))
       .Emit();
 }
 

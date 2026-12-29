@@ -196,7 +196,7 @@ fn Template[template T: type](unused ref a: T, b: bool) -> bool {
   // CHECK:STDERR:        ·                ━━━━━━┳━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
+  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   return Template(ref c, b);
@@ -210,7 +210,7 @@ fn Template[template T: type](unused ref a: T, b: bool) -> bool {
   // CHECK:STDERR:        ·           ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
+  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   return Template(ref c, b);

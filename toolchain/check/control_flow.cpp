@@ -382,6 +382,15 @@ static auto IsValuePassedByCopy(Context& context, SemIR::TypeId type_id)
          value_repr.kind == SemIR::ValueRepr::None;
 }
 
+// Returns whether a value of `type_id` can depend on a temporary of the
+// expression that produced it. One that is passed by copy still does if its
+// class has a destructor: the temporary owns what the copied bytes stand for.
+static auto CanDependOnTemporary(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> bool {
+  return !IsValuePassedByCopy(context, type_id) ||
+         NeedsDestruction(context, loc_id, type_id);
+}
+
 auto PerformAction(Context& context, SemIR::SpecificId specific_id,
                    SemIR::LocId loc_id, SemIR::DestroyTemporariesAction action)
     -> SemIR::InstId {
@@ -414,12 +423,12 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
         context.sem_ir(), specific_id, action.value_type_inst_id);
     auto type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
     if (type_id != SemIR::ErrorInst::TypeId &&
-        !IsValuePassedByCopy(context, type_id)) {
+        CanDependOnTemporary(context, loc_id, type_id)) {
       // As for concrete code (`EndConditionalExprOperand`). The temporaries
       // are not destroyed.
       context.TODO(loc_id,
                    "destroying temporaries of a conditionally evaluated "
-                   "operand whose value is not passed by copy");
+                   "operand whose value can depend on them");
       return unit_value();
     }
   }
@@ -489,12 +498,12 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
       });
     }
   }
-  // The operand's value must not refer into the temporaries that are
-  // destroyed at the end of the operand.
+  // The operand's value must not depend on the temporaries that are destroyed
+  // at the end of the operand.
   auto value_type_inst_id = SemIR::TypeInstId::None;
   if (!cleanups.empty() && value_id != SemIR::ErrorInst::InstId) {
     auto value_type_id = context.insts().Get(value_id).type_id();
-    if (!IsValuePassedByCopy(context, value_type_id)) {
+    if (CanDependOnTemporary(context, SemIR::LocId(node_id), value_type_id)) {
       if (!llvm::all_of(cleanups, [&](OrderedCleanup cleanup) {
             return IsActionCleanup(context, cleanup.id);
           })) {
@@ -503,7 +512,7 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
         return context.TODO(
             node_id,
             "destroying temporaries of a conditionally evaluated operand "
-            "whose value is not passed by copy");
+            "whose value can depend on them");
       }
       // The temporaries of delayed actions alone: whether the value is a copy
       // is decided again in the specific, where a template-dependent type is

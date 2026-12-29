@@ -356,38 +356,6 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
                                                .init_id = init_id});
 }
 
-// Returns whether an object of type `type_id` that is held by value needs a
-// destructor call. Its bytes alone don't say so: a class that adapts `i32` is
-// passed by copy and can still have a destructor. The kinds that never have one
-// are left out first, so that a file without a prelude can use them.
-static auto NeedsDestruction(Context& context, SemIR::LocId loc_id,
-                             SemIR::TypeId type_id) -> bool {
-  auto type_inst =
-      context.types().GetAsInst(context.types().GetUnqualifiedType(type_id));
-  if (!type_inst.IsOneOf<SemIR::ClassType, SemIR::TupleType, SemIR::StructType,
-                         SemIR::ArrayType>()) {
-    return false;
-  }
-  if (auto class_type = type_inst.TryAs<SemIR::ClassType>()) {
-    // Numbers are classes too, and most of the values that are passed by copy.
-    // Don't look up and import an interface for each file that uses one.
-    if (SemIR::NumericTypeLiteralInfo::GetClassKind(context.sem_ir(),
-                                                    *class_type) !=
-        SemIR::NumericTypeLiteralInfo::None) {
-      return false;
-    }
-  }
-  if (auto tuple = type_inst.TryAs<SemIR::TupleType>();
-      tuple && context.inst_blocks().Get(tuple->type_elements_id).empty()) {
-    return false;
-  }
-  // Without the prelude's interface, there is no `impl` to call either.
-  return TryLookupNameInCore(context, loc_id,
-                             CoreIdentifier::TrivialDestroyImpl)
-             .has_value() &&
-         !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
-}
-
 // Discards the initializer `init_id`. If `init_id` intrinsically writes to
 // memory or its object has a destructor, this materializes a temporary for it
 // and starts its lifetime.

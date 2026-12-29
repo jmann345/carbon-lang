@@ -388,12 +388,23 @@ auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
   auto vtable_id =
       context.constant_values().GetInstAs<SemIR::VtableDecl>(constant).vtable_id;
   const auto& vtable = context.vtables().Get(vtable_id);
-  for (auto block_id :
-       {vtable.virtual_functions_id, vtable.carbon_introducers_id}) {
-    for (auto fn_id : context.inst_blocks().GetOrEmpty(block_id)) {
-      if (fn_id.has_value()) {
-        LoadImportRef(context, fn_id);
-      }
+  for (auto& fn_id :
+       context.inst_blocks().GetMutable(vtable.virtual_functions_id)) {
+    if (!fn_id.has_value()) {
+      continue;
+    }
+    LoadImportRef(context, fn_id);
+    // As in `BuildClassDefinition`, a foreign method that failed to import was
+    // already diagnosed. Leave its slot empty to preserve later indices.
+    if (!vtable.carbon_native_vtable &&
+        context.constant_values().Get(fn_id) == SemIR::ErrorInst::ConstantId) {
+      fn_id = SemIR::InstId::None;
+    }
+  }
+  for (auto fn_id :
+       context.inst_blocks().GetOrEmpty(vtable.carbon_introducers_id)) {
+    if (fn_id.has_value()) {
+      LoadImportRef(context, fn_id);
     }
   }
   return vtable_id;

@@ -527,11 +527,15 @@ deliberations are archived in git history at commit `cb7821735`.
     function is a template in the namespace of the class. So it hides nothing,
     and any other operator that is as good for these types wins. A concept or a
     `requires` that asks for such an operator is false, with no message. If
-    Carbon's own C++ lookup finds the function, Carbon calls the impl.
+    Carbon's own C++ lookup finds the function, Carbon calls the impl if it is
+    for exactly these Carbon types, and otherwise ignores the function.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
-    function, because it would have to be a member.
+    function, because it would have to be a member. A C++ operator template with
+    the parameters `T&&, U&&` doesn't win for `const` operands: C++ takes
+    `const T&` for the more special one, so the use is ambiguous. The same is so
+    for a template with a pack.
 -   A file's C++ code may not declare a type that an impl in the file of the
     class needs, such as its result. C++ then finds the same operators as in a
     file that declares it, but it is an error to use this one. If the type of
@@ -1496,3 +1500,21 @@ literals.
     not yet implemented. No syntax for a move expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
+
+### F-082: A definition can leave out `virtual` or `override` (2026-12-29)
+
+-   Two accepted texts disagree about a function that is declared `virtual`,
+    `abstract` or `override` in its class and defined outside of it. Proposal
+    [#3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)
+    and
+    [declaring_entities.md](/docs/design/declaring_entities.md#modifier-keywords)
+    say that these modifiers must match between the two. An example in proposal
+    [#3763](/proposals/p003763-matching-redeclarations.md#declaration-modifiers)
+    defines a `virtual` function without the keyword and calls that valid.
+    Upstream's compiler and its test `class/method/virtual.carbon` accept that
+    too.
+-   Decision: a redeclaration can leave the keyword out. If it has one, it has
+    to be the one of the first declaration: `override fn Shape.Get` for a
+    `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
+    keyword, is an error, which no text allows.
+-   Prune when upstream checks it.

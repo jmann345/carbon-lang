@@ -111,7 +111,7 @@ library "[[@TEST_NAME]]";
 // `Branch` forms the `Core.ControlFlow(str, ())` specific, whose `str`
 // payload fails SF-6 (toolchain/check/type.cpp `IsInSliceChoicePayloadType`).
 fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
-  // CHECK:STDERR:        ╭─┤ fail_class_element.carbon:[[@LINE+43]]:34
+  // CHECK:STDERR:        ╭─┤ fail_class_element.carbon:[[@LINE+15]]:34
   // CHECK:STDERR: ->     │   return Core.Optional(str).Some(s?);
   // CHECK:STDERR:        ·                                  ┳━
   // CHECK:STDERR:        ·                                  ┗━━┫ error: cannot convert type
@@ -124,34 +124,6 @@ fn Element(s: Core.Optional(str)) -> Core.Optional(str) {
   // CHECK:STDERR:        ·    ──────┬─────
   // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
   // CHECK:STDERR:        ·             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/try.carbon:19:1
-  // CHECK:STDERR: ->     │ choice ControlFlow(C: type, B: type) {
-  // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `str` is not trivially copyable and
-  // CHECK:STDERR:        ·    ┃        destructible in this specific
-  // CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
-  // CHECK:STDERR:        │       return ControlFlow(T, ()).Continue(self.Get());
-  // CHECK:STDERR:        ·              ─────────────┬─────────────
-  // CHECK:STDERR:        ·                           ╰──┤ in monomorphization of `Core.Continue(())` here
-  // CHECK:STDERR:        ·                              │ [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ {{.*}}/prelude/try.carbon:19:1
-  // CHECK:STDERR: ->     │ choice ControlFlow(C: type, B: type) {
-  // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `str` is not trivially copyable and
-  // CHECK:STDERR:        ·    ┃        destructible in this specific
-  // CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/types/optional.carbon
-  // CHECK:STDERR:        │     return ControlFlow(T, ()).Break(());
-  // CHECK:STDERR:        ·            ────────────┬───────────
-  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `Core.Break(())` here
-  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return Core.Optional(str).Some(s?);

@@ -1573,8 +1573,7 @@ static auto ImplementsCoreTry(Context& context, SemIR::LocId loc_id,
 // choice-payload predicate (`IsInSliceChoicePayloadType`, type.cpp — int,
 // float, bool, pointer after the adapter walk, and `()`), evaluated BEFORE the
 // specific is formed. The type is completed first (without diagnosing) so an
-// adapter's foundation walk resolves, mirroring the eval_inst.cpp pre-filter; a
-// type that cannot be completed is not classifiable as a scalar.
+// adapter's foundation walk resolves.
 static auto IsCatchingSuccessTypeAdmitted(Context& context, SemIR::LocId loc_id,
                                           SemIR::TypeId success_type_id)
     -> bool {
@@ -1638,13 +1637,9 @@ static auto PerformCppCatchingThunkCall(
   }
 
   // Form `Core.Result(S, Cpp.Exception)` the way `MakeOptionalType` forms
-  // `Core.Optional(T)`, and complete it here. The predicate above IS the
-  // specific's own choice-payload admission rule
-  // (`ChoicePayloadNotTrivialInSpecific`, eval_inst.cpp, tests
-  // `IsInSliceChoicePayloadType` too), so the specific cannot fail to complete;
-  // a drift between the two would be a toolchain invariant violation, checked
-  // loudly rather than diagnosed (a rejected specific completes with an
-  // error-valued layout, so `GetObjectRepr` is tested as well).
+  // `Core.Optional(T)`, and complete it here. `ValidateChoicePayloads` uses
+  // the same predicate as the check above, so the specific should complete
+  // with a valid representation.
   auto exception_type = ExprAsType(
       context, loc_id,
       LookupNameInCore(context, loc_id,

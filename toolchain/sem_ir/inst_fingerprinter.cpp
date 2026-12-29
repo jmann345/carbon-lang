@@ -609,9 +609,16 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto Add(ClangFunctionPointerTypeId /*type_id*/) -> void {
-    // TODO: Add fingerprinting for `ClangFunctionPointerTypeId`.
-    // See also: https://github.com/carbon-language/carbon-lang/issues/6728
+  auto Add(ClangFunctionPointerTypeId type_id) -> void {
+    if (!type_id.has_value()) {
+      AddInvalid();
+      return;
+    }
+    // Clang's name of the type identifies it, as for the classes below.
+    llvm::SmallString<128> cpp_mangled_name;
+    llvm::raw_svector_ostream os(cpp_mangled_name);
+    sem_ir->AppendCppMangledTypeName(type_id, os);
+    AddString(cpp_mangled_name);
   }
 
   auto Add(ClassId class_id) -> void {
@@ -636,13 +643,14 @@ struct Worklist {
   }
 
   auto Add(VtableId vtable_id) -> void {
+    // The class identifies its vtable. Another file may not have loaded the
+    // virtual functions.
     const auto& vtable = sem_ir->vtables().Get(vtable_id);
     if (vtable.class_id.has_value()) {
       Add(vtable.class_id);
     } else {
       AddInvalid();
     }
-    Add(vtable.virtual_functions_id);
   }
 
   auto Add(InterfaceId interface_id) -> void {

@@ -216,6 +216,14 @@ this rule. They leave first initialization available.
     an existing field. If neither byte transfer nor construction from an
     xvalue is available, the enclosing class loses direct replacement.
     It can implement `AssignWith` to update its existing field instead.
+-   A `Core.Optional(T)` can hold a value that can be copied from a
+    borrowed source but cannot be moved. For example, a C++ class can
+    accept a const reference for a copy and delete its move constructor.
+    If its bytes cannot move it either, `slot = Core.Optional(T).Some(x)`
+    loses direct replacement even when `slot` holds `None`. The Optional
+    itself is already live. Initialize a new Optional instead, for example
+    `var next: Core.Optional(T) = Core.Optional(T).Some(x);`. This constructs
+    the copy in its final storage.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

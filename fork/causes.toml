@@ -27,6 +27,7 @@ programs = [
     "interop/cpp_copies_class_with_own_copy.carbon",
     "interop/cpp_copies_generic_choice_field.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
+    "interop/cpp_destroys_enum_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
     "interop/cpp_gets_class_with_own_copy.carbon",
@@ -36,13 +37,14 @@ programs = [
 ]
 
 [cpp-trivial-destructor]
-what = "An imported trivial constexpr destructor becomes an eval function. A thunk hides its no-op builtin from Core.TrivialDestroy."
-where = "check/cpp/import.cpp ImportFunctionDecl, check/thunk.cpp BuildThunk, check/custom_witness.cpp GetDestroyFormatForOneType"
+what = "A thunk hides a trivial defaulted C++ destructor declared noexcept(false) from Core.TrivialDestroy when exceptions are enabled"
+where = "check/cpp/import.cpp ImportFunctionDecl, check/cpp/thunk.cpp IsCppThunkFenceRequired, check/custom_witness.cpp GetDestroyFormatForOneType"
 needs = []
 programs = [
     "interop/cpp_trivial_destroy_defaulted.carbon",
     "interop/cpp_trivial_destroy_indirect/main.carbon",
     "interop/cpp_trivial_destroy_lookup.carbon",
+    "interop/cpp_trivial_throwing_spec.carbon",
 ]
 
 [cpp-enum-destruction]
@@ -181,6 +183,8 @@ programs = [
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
+    "interop/cpp_discard_enum_result.carbon",
+    "types/choice_fresh_unbounded.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
@@ -275,12 +279,14 @@ programs = [
 
 [private-storage-destruction]
 what = "The destruction proof asks for a user destructor on the compiler's storage struct or tuple even when the program declares only separate fields"
-where = "check/custom_witness.cpp GetClassDestroyFormat, GetStructDestroyFormat and AppendChoiceParts"
+where = "check/custom_witness.cpp IsTriviallyCopyable, AreTrivialChoiceParts, GetClassDestroyFormat and AppendChoiceParts"
 needs = []
 programs = [
     "generics/destroy_hidden_struct.carbon",
     "generics/destroy_no_impl_probe.carbon",
+    "types/choice_copy_extended_view.carbon",
     "types/choice_reentry_hidden_tuple.carbon",
+    "types/choice_slice_representation.carbon",
 ]
 
 [names-across-files]
@@ -388,5 +394,9 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_enum_destroy_in_client/main.carbon",
+    "interop/cpp_virtual_takes_unfinished_class.carbon",
+    "types/override_with_struct_pattern.carbon",
+    "types/partial_temporary_early_return.carbon",
     "types/virtual_function_defined_outside_class.carbon",
 ]

@@ -1,0 +1,124 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/return/fail_val_form_local.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/return/fail_val_form_local.carbon
+
+// A `-> val` result of a class is a pointer to the object, so it can't refer to
+// an object that ends when the function returns (proposal #5434, "`bound`
+// parameters").
+
+// --- todo_fail_var_param.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// TODO: Reject this too. A `var` parameter's storage ends when the function
+// returns, but by now it looks the same as a `ref` parameter's.
+
+fn F(var c: C) -> val C {
+  return c;
+}
+
+// --- fail_member_of_local.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+class D { var c: C; }
+
+fn F() -> val C {
+  var d: D = {.c = {.a = 1}};
+  // CHECK:STDERR:        ╭─┤ fail_member_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return d.c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return d.c;
+}
+
+// --- fail_member_of_temporary.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+class D { var c: C; }
+
+fn MakeD() -> D { return {.c = {.a = 1}}; }
+
+fn F() -> val C {
+  // CHECK:STDERR:        ╭─┤ fail_member_of_temporary.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return MakeD().c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return MakeD().c;
+}
+
+// --- todo_fail_let_alias.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// TODO: Reject this. The value binding `v` refers to the local `c`.
+fn F() -> val C {
+  var c: C = {.a = 1};
+  let v: C = c;
+  return v;
+}
+
+// --- todo_fail_if_local.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// TODO: Reject this. Both arms refer to the local `c`.
+fn F(b: bool) -> val C {
+  var c: C = {.a = 1};
+  return if b then c else c;
+}
+
+// --- todo_fail_symbolic_type.carbon
+library "[[@TEST_NAME]]";
+
+class Box(T: type) { var n: i32; }
+
+// TODO: Reject this. Whether the value of `Box(T)` is a pointer isn't known
+// until the specific, so it isn't checked.
+fn G[T: type](unused p: T*) -> val Box(T) {
+  var b: Box(T) = {.n = 7};
+  return b;
+}
+
+// --- outlives_call.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+class D { var c: C; }
+
+var g: C = {.a = 1};
+
+fn Global() -> val C { return g; }
+fn Deref(p: C*) -> val C { return *p; }
+fn Param(c: C) -> val C { return c; }
+fn RefParam(ref d: D) -> val C { return d.c; }
+
+// --- copied_value.carbon
+library "[[@TEST_NAME]]";
+
+// The value representation of `i32` is a copy, which doesn't refer to the
+// local.
+fn F() -> val i32 {
+  var n: i32 = 1;
+  return n;
+}

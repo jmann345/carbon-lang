@@ -174,7 +174,6 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %MakeD.type: type = fn_type @MakeD [concrete]
 // CHECK:STDOUT:   %MakeD: %MakeD.type = struct_value () [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %AssignWith.type.ec6: type = facet_type <@AssignWith, @AssignWith(%D)> [concrete]
 // CHECK:STDOUT:   %AssignWith.impl_witness.a6c: <witness> = impl_witness imports.%AssignWith.impl_witness_table.781 [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.847: %AssignWith.type.ec6 = facet_value %C, (%AssignWith.impl_witness.a6c) [concrete]
@@ -204,9 +203,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_13.1(%self.param: ref %empty_struct_type) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_13.2(%self.param: ref %D) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_generic.carbon = $nested_generic
 // CHECK:STDOUT:

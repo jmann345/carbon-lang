@@ -535,6 +535,29 @@ static auto ExportClassSpecificToCpp(
       class_type.specific_id);
 }
 
+// Lets Clang add members to `decl_context` if it is a class, which has to have
+// a definition for that. This doesn't complete the class: Carbon can still be
+// in the middle of its definition, and C++ can have no type for one of its
+// fields. Clang asks for the rest of the definition when it needs a complete
+// class.
+static auto StartClassDefinition(clang::DeclContext* decl_context) -> void {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->hasDefinition()) {
+    record_decl->startDefinition();
+  }
+}
+
+// Completes `decl_context` if it is a class that Carbon has completed. An
+// exported function or variable needs that, because the virtual functions are
+// declared together with the class, in the order of its vtable.
+static auto CompleteClassScope(Context& context,
+                               clang::DeclContext* decl_context) -> void {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isCompleteDefinition()) {
+    context.ast_context().getExternalSource()->CompleteType(record_decl);
+  }
+}
+
 // Returns whether an imported scope is that of the current package. A library
 // that the file only imports through others has a scope of its own for it. A
 // namespace can have the same name as the package.
@@ -592,20 +615,7 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
-    // The scope is added to `decl_context`, and Clang can only add something to
-    // a class that has a definition. An existing class can lack one.
-    if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
-        record_decl && !record_decl->hasDefinition()) {
-      context.ast_context().getExternalSource()->CompleteType(record_decl);
-    }
-
-    // Completing the enclosing class can have exported this scope, for a field.
-    if (auto* existing_decl_context =
-            GetClangDeclContextForScope(context, name_scope_id)) {
-      decl_context = existing_decl_context;
-      continue;
-    }
-
+    StartClassDefinition(decl_context);
     auto& name_scope = context.name_scopes().Get(name_scope_id);
     bool cache_scope_decl_context = true;
 
@@ -689,15 +699,7 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isBeingDefined()) {
-    // We can't use a class as a name scope until it's complete, so we need to
-    // ensure it's complete here.
-    context.clang_sema().RequireCompleteType(
-        GetCppLocation(context, loc_id),
-        context.ast_context().getCanonicalTagType(record_decl),
-        clang::diag::err_incomplete_member_access);
-  }
+  StartClassDefinition(decl_context);
   return decl_context;
 }
 
@@ -739,12 +741,6 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                            SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
-  }
-  // That completes an enclosing class, which can have a field of this type, and
-  // so have exported it.
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
-    return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
@@ -1351,6 +1347,7 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   if (!decl_context) {
     return std::nullopt;
   }
+  CompleteClassScope(context, decl_context);
 
   bool export_as_constructor = false;
   const auto& parent_scope = context.name_scopes().Get(callee.parent_scope_id);
@@ -2949,6 +2946,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   if (!decl_context) {
     return nullptr;
   }
+  CompleteClassScope(context, decl_context);
 
   // Map the type.
   auto cpp_type = MapToCppType(context, var_storage.type_id);

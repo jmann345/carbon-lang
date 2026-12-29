@@ -33,6 +33,8 @@
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/ScopeExit.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
@@ -245,6 +247,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   static char id;
 
   Check::Context* context_;
+
+  // The classes that `CompleteType` is working on.
+  llvm::SmallPtrSet<const clang::CXXRecordDecl*, 4> classes_in_completion_;
 };
 
 char CarbonExternalASTSource::id;
@@ -575,6 +580,18 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
+  // To look into a class whose definition has started, Clang doesn't ask for
+  // the rest, and declares no implicit members. If only the export of a member
+  // started the definition, do both here, before Clang goes on to the base
+  // classes.
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && record_decl->isBeingDefined()) {
+    CompleteType(record_decl);
+    if (record_decl->isCompleteDefinition() && !decl_name.isIdentifier()) {
+      context_->clang_sema().ForceDeclarationOfImplicitMembers(record_decl);
+    }
+  }
+
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,
       .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
@@ -888,9 +905,19 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     return;
   }
 
+  // Clang can ask again for a class that it is completing here.
+  if (class_decl->isCompleteDefinition() ||
+      !classes_in_completion_.insert(class_decl).second) {
+    return;
+  }
+  auto in_completion =
+      llvm::scope_exit([&] { classes_in_completion_.erase(class_decl); });
+
   auto& class_info = context_->classes().Get(class_type.class_id);
-  class_decl->startDefinition();
-  CARBON_CHECK(class_decl->hasDefinition());
+  // The export of a member can have started the definition.
+  if (!class_decl->hasDefinition()) {
+    class_decl->startDefinition();
+  }
 
   // If the Carbon class is final, mark the C++ class as also being `final`.
   // Abstract classes are handled when generating the destructor declaration.

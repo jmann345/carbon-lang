@@ -57,8 +57,8 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     -> std::optional<SemIR::ClangDeclKey>;
 
 // Returns the type that this file's C++ code has for `type` in that of `file`.
-// This is a null type if a declaration for it is missing, and `nullopt` if it is
-// not known how to translate it.
+// This is a null type if a declaration for it is missing, and `nullopt` if it
+// is not known how to translate it.
 auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
                               clang::QualType type)
     -> std::optional<clang::QualType>;

@@ -830,6 +830,12 @@ implementations are exported as C++ member operators
 and inheritance across the boundary is described in
 [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members).
 
+A Carbon class that is only declared, such as one that a library defines in an
+implementation file, is an incomplete class in C++. C++ code can pass pointers
+and references to it, and what needs the definition is an error. As with a C++
+class, `delete` of such a pointer only gives a warning and doesn't run the
+destructor.
+
 ## Bi-directional type mapping: primitives and core types
 
 ### Integers

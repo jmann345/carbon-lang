@@ -17,7 +17,6 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/operators.h"
-#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
@@ -420,8 +419,8 @@ class OperatorFinder {
   // argument-dependent lookup looks for no class with an operand of this type.
   auto MakeFriend(Candidate& candidate) -> void;
 
-  // Returns the C++ class that a Carbon class is exported as, or null if it has
-  // another type in C++, such as `char`.
+  // Returns the C++ class that a Carbon class was exported as, or null if C++
+  // doesn't know the class yet, or if it has another type there, such as `char`.
   auto GetExportedClass(SemIR::ClassId class_id) -> clang::CXXRecordDecl*;
 
   Context* context_;
@@ -600,15 +599,10 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
 
 auto OperatorFinder::GetExportedClass(SemIR::ClassId class_id)
     -> clang::CXXRecordDecl* {
-  auto type =
-      MapToCppType(*context_, context_->classes().Get(class_id).self_type_id,
-                   /*diagnose=*/false);
-  auto* record_decl = type.isNull() ? nullptr : type->getAsCXXRecordDecl();
-  if (!record_decl) {
-    return nullptr;
-  }
-  auto owned = SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
-  return owned && owned->second.class_id == class_id ? record_decl : nullptr;
+  const auto* clang_decl = context_->clang_decls().Lookup(
+      context_->classes().Get(class_id).first_decl_id());
+  return clang_decl ? dyn_cast<clang::CXXRecordDecl>(clang_decl->decl())
+                    : nullptr;
 }
 
 auto OperatorFinder::FindNonMembers(clang::NamespaceDecl* namespace_decl)

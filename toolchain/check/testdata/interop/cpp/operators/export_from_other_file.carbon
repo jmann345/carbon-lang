@@ -116,5 +116,12 @@ import Cpp;
 // No operand is an `Own`, so C++ doesn't look for the friends of `Own`.
 inline Cpp '''
 struct ToOwn { operator Carbon::Own() const; };
+// CHECK:STDERR:        ╭─┤ fail_conversion_in_third_file.carbon:[[@LINE+7]]:33
+// CHECK:STDERR: ->     │ inline void F(Carbon::X& x) { x += ToOwn(); }
+// CHECK:STDERR:        ·                               ━ ┳  ━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: no viable overloaded '+='
+// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void F(Carbon::X& x) { x += ToOwn(); }
 ''';

@@ -23,6 +23,7 @@ programs = [
     "interop/cpp_adapter_with_own_copy.carbon",
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
+    "interop/cpp_copies_choice_from_factory.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",

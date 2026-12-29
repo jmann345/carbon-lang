@@ -11,8 +11,8 @@
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
-#include "toolchain/check/pattern.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/typed_insts.h"
 
 namespace clang {
 class ConceptDecl;
@@ -225,109 +225,39 @@ auto DefineExportedDestructor(Context& context,
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage) -> clang::VarDecl*;
 
-// A Carbon function and how to export it to C++ as a function that is not a
-// template.
-struct FunctionInfo {
-  struct Param {
-    // Construct a `Param`. The `type_id` will be set to the parameter pattern's
-    // expected scrutinee type (in `specific_id`, if it is not `None`).
-    Param(Context& context, SemIR::InstId param_pattern_inst_id,
-          SemIR::SpecificId specific_id,
-          SemIR::ConstantId default_value_const_id);
+// The function that an `impl` has for a C++ operator.
+struct ExportedOperator {
+  clang::OverloadedOperatorKind kind;
+  SemIR::FunctionType fn_type;
 
-    // The parameter's pattern type.
-    SemIR::InstId pattern_inst_id;
+  // The member of the `Core` interface, and the scope of the `impl`. The
+  // generated functions get their names from these, because the function can be
+  // from elsewhere: other `impl`s or other members can have an alias for it.
+  SemIR::NameId member_name_id;
+  SemIR::NameScopeId impl_scope_id;
 
-    // Type of the parameter's scrutinee.
-    SemIR::TypeId type_id;
-
-    // Kind of the parameter pattern.
-    ParamPatternKind kind;
-
-    // ConstantId for a default value for the pattern, if specified, or `None`
-    // if the parameter pattern has no default value.
-    SemIR::ConstantId default_value_const_id;
-  };
-
-  explicit FunctionInfo(Context& context, SemIR::FunctionId function_id,
-                        SemIR::SpecificId specific_id,
-                        SemIR::SpecificId scope_specific_id,
-                        const SemIR::Function& function,
-                        clang::DeclContext* decl_context,
-                        bool export_as_constructor);
-
-  // Get the `StorageClass` to use for `CXXMethodDecl`s.
-  auto GetStorageClass() const -> clang::StorageClass {
-    if (self_param) {
-      return clang::SC_None;
-    } else {
-      return clang::SC_Static;
-    }
-  }
-
-  // Get the `self` param type, or `None` if the function does not have
-  // a `self` param.
-  auto GetSelfTypeId() const -> SemIR::TypeId {
-    if (self_param) {
-      return self_param->type_id;
-    }
-    return SemIR::TypeId::None;
-  }
-
-  // Get the identifier that names this function. Only functions declared in
-  // Carbon are exported, and a Carbon declaration always names its function
-  // with an identifier.
-  auto GetIdentifier(Context& context) const -> clang::IdentifierInfo*;
-
-  // Get the clang::DeclarationName of this function's C++ counterpart.
-  auto GetCppName(Context& context) const -> clang::DeclarationName;
-
-  SemIR::FunctionId function_id;
-  SemIR::SpecificId specific_id;
-  SemIR::SpecificId scope_specific_id;
-  const SemIR::Function& function;
-
-  // Parent scope in the C++ AST where a C++ thunk for this function can
-  // be created. If the function is a method or constructor, this will be a
-  // `CXXRecordDecl`.
-  clang::DeclContext* decl_context;
-
-  // For each of the function's explicit parameters, the expected scrutinee type
-  // and whether the parameter is a reference.
-  llvm::SmallVector<Param> explicit_params;
-
-  // Return type of the function.
-  SemIR::TypeId return_type_id;
-
-  // For methods, the type of `self` and whether it is a reference. If
-  // the function does not have a `self` parameter, this is `nullopt`.
-  std::optional<Param> self_param;
-
-  // Whether this function should be exported as a C++ constructor.
-  bool export_as_constructor;
-
-  // If non-`OO_None`, export this function as the corresponding C++ member
-  // operator method.
-  clang::OverloadedOperatorKind operator_kind = clang::OO_None;
-
-  // The name and parent scope of the generated Carbon thunk, which its mangled
-  // name is built from. These are the function's own by default.
-  SemIR::NameId thunk_name_id;
-  SemIR::NameScopeId thunk_parent_scope_id;
+  // The C++ class that has the operator as a member.
+  clang::CXXRecordDecl* record_decl;
 };
 
-// Converts the type of a parameter of an exported operator to the parameter
-// type that should be exposed to C++ callers. A class value operand is passed
-// as `const T&`, so that it need not be copyable and is not copied.
-auto MapToCppOperatorParamType(Context& context, SemIR::LocId loc_id,
-                               const FunctionInfo::Param& param,
-                               bool diagnose = true) -> clang::QualType;
+// The operands of an exported operator without `self`.
+struct ExportedOperatorOperands {
+  // The canonical unqualified types of the C++ parameters.
+  llvm::SmallVector<clang::QualType, 1> cpp_types;
+  // Whether the Carbon type of an operand is `const`.
+  bool has_const;
+};
 
-// Creates a `clang::FunctionDecl` that calls the Carbon function in `target`.
-//
+// Returns the operands of an exported operator, or `nullopt` if the type of one
+// or that of the result has no C++ type.
+auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
+                              const ExportedOperator& op)
+    -> std::optional<ExportedOperatorOperands>;
+
+// Creates the C++ function of an operator, which calls the Carbon function.
 // Returns nullptr if an error occurs.
-auto ExportNonGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
-                                   const FunctionInfo& target)
+auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
+                                 const ExportedOperator& op)
     -> clang::FunctionDecl*;
 
 }  // namespace Carbon::Check

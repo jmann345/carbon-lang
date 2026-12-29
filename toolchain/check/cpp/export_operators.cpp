@@ -12,7 +12,6 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/operators.h"
-#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
@@ -159,9 +158,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
 
   struct Candidate {
     SemIR::LocId loc_id;
-    FunctionInfo target;
-    llvm::SmallVector<clang::QualType, 1> cpp_param_types;
-    bool has_const_operand;
+    ExportedOperator op;
+    ExportedOperatorOperands operands;
   };
   llvm::SmallVector<Candidate> candidates;
   for (auto impl_id : FindClassImpls(context, class_type, is_operator_impl)) {
@@ -197,58 +195,42 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       continue;
     }
 
-    const auto& callee_fn = context.functions().Get(fn_type->function_id);
-    if (!callee_fn.self_param_id.has_value()) {
+    if (!context.functions()
+             .Get(fn_type->function_id)
+             .self_param_id.has_value()) {
       continue;
     }
 
-    FunctionInfo target(context, fn_type->function_id, SemIR::SpecificId::None,
-                        /*scope_specific_id=*/fn_type->specific_id, callee_fn,
-                        record_decl, /*export_as_constructor=*/false);
-    target.operator_kind = op_kind;
+    ExportedOperator op = {.kind = op_kind,
+                           .fn_type = *fn_type,
+                           .member_name_id = names_it->op_name_id,
+                           .impl_scope_id = impl.scope_id,
+                           .record_decl = record_decl};
     // C++ does not see an impl whose operand or result type has no C++ type.
-    if ((target.return_type_id.has_value() &&
-         MapToCppType(context, target.return_type_id).isNull()) ||
-        llvm::any_of(target.explicit_params, [&](const auto& param) {
-          return MapToCppType(context, param.type_id).isNull();
-        })) {
+    auto operands = MapOperatorOperandsToCpp(context, loc_id, op);
+    if (!operands) {
       continue;
-    }
-    // Name the thunk as the member of this impl. The callee can be a function
-    // from elsewhere that the impl has an alias for, and other impls or other
-    // members can have an alias for the same function.
-    target.thunk_name_id = names_it->op_name_id;
-    target.thunk_parent_scope_id = impl.scope_id;
-
-    llvm::SmallVector<clang::QualType, 1> cpp_param_types;
-    bool has_const_operand = false;
-    for (const auto& param : target.explicit_params) {
-      cpp_param_types.push_back(
-          MapToCppOperatorParamType(context, loc_id, param)
-              .getCanonicalType()
-              .getUnqualifiedType());
-      has_const_operand |= context.types().Is<SemIR::ConstType>(param.type_id);
     }
     candidates.push_back(
-        {loc_id, target, std::move(cpp_param_types), has_const_operand});
+        {.loc_id = loc_id, .op = op, .operands = std::move(*operands)});
   }
 
   // When impls' members would have the same C++ signature, C++ sees only the
   // one with no `const` operand, or none of them if there is not exactly one.
   for (const auto& candidate : candidates) {
     auto same = [&](const Candidate& other) {
-      return other.cpp_param_types == candidate.cpp_param_types;
+      return other.operands.cpp_types == candidate.operands.cpp_types;
     };
     auto same_non_const = [&](const Candidate& other) {
-      return same(other) && !other.has_const_operand;
+      return same(other) && !other.operands.has_const;
     };
     if (llvm::count_if(candidates, same) > 1 &&
-        (candidate.has_const_operand ||
+        (candidate.operands.has_const ||
          llvm::count_if(candidates, same_non_const) != 1)) {
       continue;
     }
-    if (auto* method_decl = ExportNonGenericFunctionToCpp(
-            context, candidate.loc_id, candidate.target)) {
+    if (auto* method_decl = ExportOperatorFunctionToCpp(
+            context, candidate.loc_id, candidate.op)) {
       exported.push_back(method_decl);
     }
   }

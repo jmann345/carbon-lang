@@ -265,8 +265,6 @@ class Class(T: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22(%self.param: ref %empty_struct_type) = "no_op";
-// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc15_14.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc15_14.1 => constants.%T.d9f

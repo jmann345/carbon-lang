@@ -110,7 +110,6 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Part.Make.type: type = fn_type @Part.Make [concrete]
 // CHECK:STDOUT:   %Part.Make: %Part.Make.type = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %HolderA: type = class_type @HolderA [concrete]
 // CHECK:STDOUT:   %struct_type.a.b.86b: type = struct_type {.a: %Part, .b: %Part} [concrete]
@@ -313,11 +312,9 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.3(%self.param: ref %struct_type.n) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.3(%self.param: ref %Part) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.4(%self.param: ref %Part) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.5(%self.param: ref %struct_type.a.b.86b) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.4(%self.param: ref %struct_type.a.b.86b) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetP(constants.%T.d9fe7a.2) {
 // CHECK:STDOUT:   %T.patt.loc15_19.2 => constants.%T.patt.f66dc0.2

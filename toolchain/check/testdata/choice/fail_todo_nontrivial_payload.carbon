@@ -74,27 +74,13 @@ class Boxy {
 choice Q(T: type) { A(x: {.a: (T, i32)}), N }
 
 fn F() {
-  var ok: Q((i32, bool)) = Q((i32, bool)).N;
-  // CHECK:STDERR:        ╭─┤ fail_generic_aggregate_of_class_payload.carbon:[[@LINE+26]]:3
-  // CHECK:STDERR: ->     │   var bad: Q(Boxy) = Q(Boxy).N;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Q(Boxy)` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_generic_aggregate_of_class_payload.carbon:[[@LINE-15]]:7
+  // CHECK:STDERR:        ╭─┤ fail_generic_aggregate_of_class_payload.carbon:[[@LINE+6]]:7
   // CHECK:STDERR: ->     │   var ok: Q((i32, bool)) = Q((i32, bool)).N;
   // CHECK:STDERR:        ·       ━━━━━━━━━┳━━━━━━━━
   // CHECK:STDERR:        ·                ┗━━┫ warning: binding `ok` unused [UnusedBinding]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
+  var ok: Q((i32, bool)) = Q((i32, bool)).N;
   // CHECK:STDERR:        ╭─┤ fail_generic_aggregate_of_class_payload.carbon:[[@LINE+6]]:7
   // CHECK:STDERR: ->     │   var bad: Q(Boxy) = Q(Boxy).N;
   // CHECK:STDERR:        ·       ━━━━━━┳━━━━━

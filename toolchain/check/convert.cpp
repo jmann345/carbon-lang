@@ -1331,14 +1331,14 @@ static auto CreateVtablePtrRef(Context& context, SemIR::LocId loc_id,
   auto vtable_id = context.insts()
                        .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
                        .vtable_id;
-  // A vtable laid out by C++ is lowered from the class's C++ declaration. A
-  // Carbon class imported from another library has none in this file until it
-  // is exported here.
-  const auto& vtable_class_info =
-      context.classes().Get(vtable_class_type.class_id);
+  // A vtable laid out by C++ is lowered from the class's C++ declaration, which
+  // has to be complete for that. A Carbon class imported from another library
+  // can have none in this file, or one that C++ needed only for a pointer or
+  // for a member of the class.
   if (!context.vtables().Get(vtable_id).carbon_native_vtable &&
-      !vtable_class_info.generic_id.has_value() &&
-      !context.clang_decls().Lookup(vtable_class_info.first_decl_id())) {
+      !context.classes()
+           .Get(vtable_class_type.class_id)
+           .generic_id.has_value()) {
     ExportAndCompleteClassToCpp(context, vtable_class_type);
   }
   return AddInst<SemIR::VtablePtr>(
@@ -1376,7 +1376,9 @@ static auto GetVptrFieldIndex(llvm::ArrayRef<SemIR::StructTypeField> fields)
 
 // Builds a member access expression naming the vptr field of the given class
 // object. This is analogous to what `PerformMemberAccess` for `NameId::Vptr`
-// would return if the vptr could be found by name lookup.
+// would return if the vptr could be found by name lookup. Returns `None` if the
+// class is or extends a C++ class that has its vptrs only in several base
+// classes, or in a virtual one.
 static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
@@ -1420,8 +1422,9 @@ static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
     }
 
     // Otherwise, step through to the base class and try again.
-    CARBON_CHECK(class_info.base_id.has_value(),
-                 "Could not find vptr for dynamic class");
+    if (!class_info.base_id.has_value()) {
+      return SemIR::InstId::None;
+    }
     auto base_decl = context.insts().GetAs<SemIR::BaseDecl>(class_info.base_id);
     class_type_id = context.types().GetTypeIdForTypeInstId(
         repr_fields[base_decl.index.index].type_inst_id);
@@ -1478,6 +1481,18 @@ static auto ConvertPartialInitializerToNonPartial(
     storage_id = target.storage_id;
   }
   auto dest_id = PerformVptrAccess(context, loc_id, storage_id);
+  if (!dest_id.has_value()) {
+    if (context.name_scopes()
+            .Get(context.classes().Get(vtable_class_type.class_id).scope_id)
+            .is_cpp_scope()) {
+      // The constructor of the C++ class has set each vptr.
+      return result_id;
+    }
+    context.TODO(loc_id,
+                 "initializing an object of a class that extends a C++ class "
+                 "with several polymorphic base classes or a virtual one");
+    return SemIR::ErrorInst::InstId;
+  }
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(
       context, loc_id,
       {.type_id = context.insts().Get(dest_id).type_id(),

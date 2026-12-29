@@ -39,7 +39,6 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT: @Tag.val.8c2 = internal constant { i1 } { i1 true }
 // CHECK:STDOUT: @Box.val.e80 = internal constant { i1, [1 x i8] } { i1 true, [1 x i8] zeroinitializer }
 // CHECK:STDOUT: @Tag.val.254.A.ref = internal constant { i1 } zeroinitializer
-// CHECK:STDOUT: @Box.val.c49.loc17_21.7 = internal constant { i1, [1 x i8] } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWrap.Main(ptr sret({ i1, [1 x i8] }) %return, ptr %t) #0 !dbg !10 {
@@ -61,9 +60,9 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT:   %.loc17_21.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !32
 // CHECK:STDOUT:   %.loc17_21.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 1, !dbg !32
 // CHECK:STDOUT:   %.loc17_21.5.Full = getelementptr inbounds nuw i8, ptr %.loc17_21.4.payload, i64 0, !dbg !32
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @Box.val.c49.loc17_21.7, i64 2, i1 false), !dbg !32
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc17_21.5.Full, i64 0, !dbg !33
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %tuple.elem0.tuple.elem, ptr align 1 %_, i64 1, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %tuple.elem0.tuple.elem, ptr align 1 %_, i64 1, i1 false), !dbg !32
+// CHECK:STDOUT:   store i8 0, ptr %.loc17_21.1.discriminant, align 1, !dbg !32
 // CHECK:STDOUT:   ret void, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -92,7 +91,7 @@ fn Unwrap(b: Box(Tag)) -> Tag {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

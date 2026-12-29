@@ -42,6 +42,7 @@ allow that its destructor runs or does not run, and that it is assigned to.
     finished while the whole is not is destroyed on its own if the whole is
     never completed. Nothing else is destroyed of an object whose initialization
     did not complete or did not run on this path.
+
 2.  **Objects that end with the same scope are destroyed in the reverse order in
     which their initialization completed.** The order in which the compiler
     gives them storage does not matter. An argument, an element of a literal or
@@ -54,6 +55,7 @@ allow that its destructor runs or does not run, and that it is assigned to.
     destroyed after the temporaries of its own initializer, although it was
     completed last. The parts of a completed object are destroyed in the reverse
     order of their declaration, whatever the order of their initialization.
+
 3.  **A temporary lives until the end of its statement:** the `;` of an
     expression statement, the `)` of an `if` or `while` condition, the end of a
     `return` after its result is complete. In a `for`, those of the range live
@@ -64,6 +66,7 @@ allow that its destructor runs or does not run, and that it is assigned to.
     `match`, `if (let` or `while (let`, and one in a guard that succeeds. One
     that is made in code that runs only on some paths is destroyed only if that
     code ran.
+
 4.  **In the 0.1 toolchain, some temporaries end earlier.** These are limits and
     not the goal.
     -   An arm of an `if` expression and the right side of `and` and `or` have a
@@ -77,10 +80,12 @@ allow that its destructor runs or does not run, and that it is assigned to.
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.
+
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`
     instead.
+
 6.  **An initializing expression initializes a `var` parameter, a by-value
     parameter of C++ or a returned object directly, without a copy.** Any other
     argument for these is copied, and that is an error if its type has no copy.
@@ -89,8 +94,26 @@ allow that its destructor runs or does not run, and that it is assigned to.
     its class. On Linux that is the caller, but the function itself for a class
     with `[[clang::trivial_abi]]`, as `std::unique_ptr` is in this toolchain
     (Clang's `isParamDestroyedInCallee()`).
+
 7.  **A `choice` owns the payload of its current alternative.** Destroying or
     copying it does that to this payload and to no other.
+
+    To complete a concrete `choice` type, the compiler requires `Core.Copy`
+    and `Core.Destroy` for every parameter of every alternative. A generic
+    declaration can defer this check until the parameter types are known.
+    For example, given `choice Opt(T: type) { Some(value: T), None }`, even
+    `Opt(A).None` is an error if `A` has no copy. A custom copy of `Opt(A)`
+    cannot supply the copy of a borrowed `A` that `Some` needs.
+
+    C++ interop checks the same requirements before forming a `choice` for
+    a call that catches exceptions or for a C++ sum type. Exporting a
+    `choice` to C++ as bytes additionally requires every payload type to be
+    trivially copyable and trivially destructible.
+
+    The 0.1 toolchain also requires that each payload can move by copying
+    its bytes. This is a temporary restriction on which types it accepts.
+    The [move design](moves.md) requires proof of a move when replacing a
+    live object. Constructing a payload in its final storage needs no move.
 
 Something that the toolchain cannot do yet is an error at compile time. It is
 never a leak, a second destruction or a copy of the bytes.

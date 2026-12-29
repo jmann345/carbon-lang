@@ -218,15 +218,19 @@ programs = [
 ]
 
 [assignment]
-what = "Assignment does not destroy the old value, or builds the new one over it, for some types"
+what = "Direct replacement can skip the old destruction, overwrite a live value or replace a derived object's virtual table"
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
-needs = []
+needs = ["choices-own-payloads"]
 programs = [
     "interop/choice_checked_clear.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
+    "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
+    "types/assign_through_adapter.carbon",
+    "types/assign_through_base.carbon",
     "types/class_assign_destroys_old_value.carbon",
 ]
 

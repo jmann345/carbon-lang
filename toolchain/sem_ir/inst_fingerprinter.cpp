@@ -10,8 +10,10 @@
 #include <variant>
 
 #include "common/concepts.h"
+#include "common/map.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
+#include "common/set.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
@@ -25,6 +27,7 @@
 #include "toolchain/sem_ir/cpp_overload_set.h"
 #include "toolchain/sem_ir/dump.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
@@ -32,6 +35,86 @@
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
+
+// The entities that are declared in the body of a function. They have no parent
+// scope that would tell where they are.
+class LocalEntities {
+ public:
+  struct Location {
+    // The function whose body has the first declaration of the entity.
+    FunctionId function_id;
+    // The number of entities of the same name before it in that function.
+    int index;
+  };
+
+  // Returns where the entity is that `decl_id` declares first. `file` is the
+  // file with this declaration. Returns `nullopt` if no body of a function has
+  // it, which is so in unreachable code too, and in a function that is still
+  // being checked.
+  // TODO: So a fingerprint that is taken while the function is checked, such as
+  // one for a symbol that C++ uses, differs from the one in lowering.
+  auto Find(const File& file, InstId decl_id) -> std::optional<Location> {
+    if (indexed_files_.Insert(file.check_ir_id()).is_inserted()) {
+      for (auto [function_id, _] : file.functions().enumerate()) {
+        // An entity in the initializer of a global is not in a function.
+        if (function_id != file.global_ctor_id()) {
+          IndexFunction(file, function_id);
+        }
+      }
+    }
+    if (auto result = locations_.Lookup(decl_id)) {
+      return result.value();
+    }
+    return std::nullopt;
+  }
+
+ private:
+  // Returns the entity that `inst` declares, or null if it is none that a
+  // function body can declare.
+  static auto GetDeclaredEntity(const File& file, Inst inst)
+      -> const EntityWithParamsBase* {
+    CARBON_KIND_SWITCH(inst) {
+      case CARBON_KIND(ClassDecl decl): {
+        return &file.classes().Get(decl.class_id);
+      }
+      case CARBON_KIND(FunctionDecl decl): {
+        return &file.functions().Get(decl.function_id);
+      }
+      case CARBON_KIND(InterfaceDecl decl): {
+        return &file.interfaces().Get(decl.interface_id);
+      }
+      case CARBON_KIND(NamedConstraintDecl decl): {
+        return &file.named_constraints().Get(decl.named_constraint_id);
+      }
+      default: {
+        return nullptr;
+      }
+    }
+  }
+
+  auto IndexFunction(const File& file, FunctionId function_id) -> void {
+    Map<NameId, int> name_counts;
+    for (auto block_id : file.functions().Get(function_id).body_block_ids) {
+      for (auto inst_id : file.inst_blocks().Get(block_id)) {
+        const auto* entity = GetDeclaredEntity(file, file.insts().Get(inst_id));
+        // A function without a name has another identity: see `AddLocalEntity`.
+        if (!entity || !entity->name_id.has_value() ||
+            entity->parent_scope_id.has_value() ||
+            entity->first_decl_id() != inst_id) {
+          continue;
+        }
+        auto& count = name_counts.Insert(entity->name_id, 0).value();
+        locations_.Insert(inst_id,
+                          Location{.function_id = function_id, .index = count});
+        ++count;
+      }
+    }
+  }
+
+  Set<CheckIRId> indexed_files_;
+  // By the first declaration. The `InstId`s of different files are different.
+  Map<InstId, Location> locations_;
+};
 
 // A fingerprint store that computes a hash via a Merkle tree.
 class HashFingerprintStore {
@@ -94,6 +177,8 @@ class HashFingerprintStore {
                      value.getRawData() + value.getNumWords());
   }
 
+  auto local_entities() -> LocalEntities& { return local_entities_; }
+
  private:
   using FingerprintStore =
       FixedSizeValueStore<InstId, uint64_t, Tag<CheckIRId>>;
@@ -101,6 +186,7 @@ class HashFingerprintStore {
       FixedSizeValueStore<CheckIRId, FingerprintStore>;
   FilesFingerprintStores fingerprints_;
   llvm::SmallVector<llvm::stable_hash> contents_;
+  LocalEntities local_entities_;
 };
 
 // A fingerprint store that produces a string representation of the entity being
@@ -190,6 +276,8 @@ class StringFingerprintStore {
         SaveString(llvm::toString(value, 10, /*isSigned=*/true)));
   }
 
+  auto local_entities() -> LocalEntities& { return local_entities_; }
+
  private:
   auto SaveString(std::string str) -> llvm::StringRef {
     auto& entry = allocated_strings_.emplace_back(
@@ -204,6 +292,7 @@ class StringFingerprintStore {
   FilesFingerprintStores fingerprints_;
   llvm::SmallVector<llvm::StringRef> contents_;
   llvm::SmallVector<std::unique_ptr<std::string>> allocated_strings_;
+  LocalEntities local_entities_;
 };
 
 namespace {
@@ -414,8 +503,6 @@ struct Worklist {
 
   auto AddEntityParent(NameId name_id, NameScopeId parent_scope_id,
                        InstId decl_id = InstId::None) -> void {
-    // TODO: If the parent has no associated name scope, such as for a
-    // function-local entity, we should still identify it uniquely somehow.
     Add(parent_scope_id);
     if (!sem_ir->name_scopes().InstIs<Namespace>(parent_scope_id)) {
       // If the scope is private, its declaration has the library.
@@ -427,6 +514,53 @@ struct Worklist {
     }
   }
 
+  // Adds what identifies an entity that has no parent scope, because it is
+  // declared in a function or is a function without a name. This has to be the
+  // file that has the first declaration of the entity.
+  auto AddLocalEntity(const EntityWithParamsBase& entity) -> void {
+    auto decl_id = entity.first_decl_id();
+    if (sem_ir->insts().GetImportSource(decl_id).has_value()) {
+      // This is a C++ class in a function. `Add(ClassId)` adds its Clang
+      // mangled name, which identifies it.
+      return;
+    }
+    if (sem_ir->import_irs().Get(ImportIRId::ApiForImpl).sem_ir) {
+      // Only this implementation file can use the entity, and another one can
+      // have a function with the same name, which is private without saying so.
+      // An implementation file has no name but that of the file, and two files
+      // of a library can have the same one if they are compiled from different
+      // directories. So add the ID of the declaration too. It depends on the
+      // order of the files in the command, but nothing outside of this file
+      // depends on it.
+      AddPackage(NameScopeId::Package);
+      AddLibrary(sem_ir);
+      AddString("<impl file>");
+      AddString(sem_ir->filename());
+      AddInteger(decl_id.index);
+    }
+    // The function that declares the entity identifies it together with its
+    // name. A function without a name doesn't rely on that, because not every
+    // function has a fingerprint of its own: see the TODOs in this file.
+    if (entity.name_id.has_value()) {
+      if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
+        const auto& function = sem_ir->functions().Get(location->function_id);
+        Add(function.first_decl_id());
+        // The members of an `overload fn` set have the same name.
+        AddInteger(function.overload_index);
+        AddInteger(location->index);
+        return;
+      }
+      // The block that has the declaration is not a part of a function's body.
+      // That is so in unreachable code, in the operand of `typeof` and in a
+      // pack expansion.
+    }
+    // Add the number of the declaration in the file.
+    // TODO: Find a more stable way to assign fingerprints to these.
+    AddPackage(NameScopeId::Package);
+    AddLibrary(sem_ir);
+    AddInteger(sem_ir->insts().GetRawIndex(decl_id));
+  }
+
   auto AddEntity(const EntityWithParamsBase& entity) -> void {
     // The file that declares the entity knows its scope and whether it is
     // private. An importing file can have no scope for it, or another
@@ -436,24 +570,16 @@ struct Worklist {
     const auto& declared = original ? *original->entity : entity;
     llvm::SaveAndRestore in_file(sem_ir, original ? original->file : sem_ir);
     Add(declared.name_id);
+    if (!declared.parent_scope_id.has_value()) {
+      AddLocalEntity(declared);
+      return;
+    }
     AddEntityParent(declared.name_id, declared.parent_scope_id,
                     declared.first_owning_decl_id);
   }
 
   auto Add(FunctionId function_id) -> void {
-    const auto& function = sem_ir->functions().Get(function_id);
-    if (!function.name_id.has_value()) {
-      auto [canonical_ir, canonical_decl_id] =
-          GetCanonicalFileAndInstId(sem_ir, function.first_decl_id());
-      llvm::SaveAndRestore in_file(sem_ir, canonical_ir);
-      AddPackage(NameScopeId::Package);
-      AddLibrary(canonical_ir);
-      // TODO: Find a more stable way to assign fingerprints to unnamed
-      // functions.
-      AddInteger(canonical_decl_id.index);
-      return;
-    }
-    AddEntity(function);
+    AddEntity(sem_ir->functions().Get(function_id));
   }
 
   auto Add(CppOverloadSetId cpp_overload_set_id) -> void {
@@ -467,6 +593,11 @@ struct Worklist {
     const OverloadSet& overload_set =
         sem_ir->overload_sets().Get(overload_set_id);
     Add(overload_set.name_id);
+    if (!overload_set.parent_scope_id.has_value()) {
+      // This is declared in a function. Its first member identifies it.
+      Add(overload_set.member_decl_ids.front());
+      return;
+    }
     Add(overload_set.parent_scope_id);
   }
 
@@ -573,7 +704,10 @@ struct Worklist {
         file->impls().Get(file->insts().GetAs<ImplDecl>(decl_id).impl_id);
     Add(sem_ir->constant_values().Get(impl.self_id));
     Add(sem_ir->constant_values().Get(impl.constraint_id));
-    Add(impl.parent_scope_id);
+    if (impl.parent_scope_id.has_value()) {
+      // An impl in a function has none. Its type and constraint identify it.
+      Add(impl.parent_scope_id);
+    }
   }
 
   auto Add(DeclInstBlockId /*block_id*/) -> void {

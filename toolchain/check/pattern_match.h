@@ -172,6 +172,13 @@ auto IsIrrefutableMatchCasePattern(Context& context, SemIR::InstId pattern_id)
 auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
     -> std::optional<SemIR::BoolValue>;
 
+// Records that a failed guard or an expression pattern may change the
+// scrutinee between tests. For a reference, static coverage then no longer
+// decides control flow. For a value, only an erroneous program can see the
+// change, so coverage still does, but the last test is kept.
+auto MarkCoverageMaybeInvalidated(Context::MatchStatementContext& match)
+    -> void;
+
 // Builds the usefulness key for a checked `match` `case` pattern: the pattern
 // lowered, in preorder over the scrutinee's shape, to the value domain
 // usefulness comparisons run over — `Wildcard` for irrefutable subtrees (per

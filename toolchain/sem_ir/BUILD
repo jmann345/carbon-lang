@@ -267,6 +267,7 @@ cc_library(
         ":file",
         ":typed_insts",
         "//common:concepts",
+        "//common:map",
         "//common:ostream",
         "//common:raw_string_ostream",
         "//common:set",

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL when a rewrite makes `T.Result` another facet `U`, what `U` implements is not found for `T.Result`, so the default `+=` is not available
 // EXPECT-EXIT: 9
 //
 // With `.Result = U`, `T.Result` is `U`, so it implements what `U` does

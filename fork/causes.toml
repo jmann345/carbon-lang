@@ -218,7 +218,7 @@ programs = [
 [assignment]
 what = "Direct replacement can skip the old destruction, overwrite a live value or replace a derived object's virtual table"
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
-needs = ["choices-own-payloads", "temporary-cleanup"]
+needs = ["choices-own-payloads"]
 programs = [
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",

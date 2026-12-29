@@ -27,14 +27,14 @@ class D {
 
 fn Call(p: B*) -> i32 { return p->Id(); }
 
-fn Replace[T: Core.Copy & Core.Destroy](p: T*, src: T) { *p = src; }
+fn Set(p: B*, src: B) { *p = src; }
 
 fn Run() -> i32 {
   var d: D = {.base = {.n = 1}};
   var b: B = {.n = 7};
   Core.Print(Call(&d));
   let p: B* = &d;
-  Replace(p, b);
+  Set(p, b);
   Core.Print(d.n);
   Core.Print(Call(&d));
   return 0;

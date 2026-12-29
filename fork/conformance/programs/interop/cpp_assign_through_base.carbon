@@ -13,7 +13,9 @@
 //
 // Both fields are complete native objects, including the one with a
 // virtual base. The pointer from Up instead names part of a derived object.
-// C++ assignment and direct replacement must both preserve that identity.
+// The adapter also refers to that base. If replacement cannot preserve
+// dispatch through the user-provided constructor, it must be diagnosed.
+// A successful replacement must leave the receiver a Derived.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -42,7 +44,9 @@ inline void Assign(Poly* p, const Poly& v) { *p = v; }
 class PlainField { var p: Cpp.Poly; }
 class FieldWithBase { var p: Cpp.WithBase; }
 
-fn Replace[T: Core.Copy & Core.Destroy](p: T*, src: T) { *p = src; }
+class A { adapt Cpp.Poly; }
+
+fn Set(p: Cpp.Poly*) { (*p as A) = Cpp.Poly.Poly(7) as A; }
 
 fn Run() -> i32 {
   var h: PlainField = {.p = Cpp.Poly.Poly(1)};
@@ -56,7 +60,7 @@ fn Run() -> i32 {
   var d: Cpp.Derived = Cpp.Derived.Derived(1);
   Cpp.Assign(Cpp.Up(&d), Cpp.Poly.Poly(6));
   Core.Print(Cpp.CallId(Cpp.Up(&d)));
-  Replace(Cpp.Up(&d).Get(), Cpp.Poly.Poly(7));
+  Set(Cpp.Up(&d).Get());
   Core.Print(Cpp.CallId(Cpp.Up(&d)));
   return 0;
 }

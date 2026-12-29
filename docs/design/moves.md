@@ -35,8 +35,10 @@ object, the result must be as if the following happened in order.
     object is alive. This includes any conversion or copy. If control leaves
     the statement early, release the completed temporaries and parts as
     usual. The assignment has not destroyed the old object.
-2.  Destroy the old object once, then move the entire completed temporary
-    into its place. No recoverable exit can leave a hole between these steps.
+2.  Destroy the old object once. When replacing a base, use static
+    destruction of just that base part. Dynamic destruction would also end
+    the enclosing object's lifetime. Move the completed temporary into
+    place. No recoverable exit can leave a hole between these steps.
 3.  The move consumes the temporary. Its value now lives in the destination.
     Only the destination has the obligation to destroy that value. Other
     temporaries end at their normal boundaries.

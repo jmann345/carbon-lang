@@ -48,9 +48,11 @@ struct ExportedOperators {
     // How many impls the file knew.
     int num_impls = -1;
     // The impls that C++ couldn't call, but can call without a new impl: they
-    // were not complete, or an operand or the result had no C++ type. The flag
-    // is whether C++ had a deleted function for the impl.
-    llvm::SmallVector<std::pair<SemIR::ImplId, bool>> uncallable;
+    // were not complete, or an operand or the result had no C++ type. Each has
+    // the operands of its deleted function, if any.
+    llvm::SmallVector<
+        std::pair<SemIR::ImplId, std::optional<ExportedOperatorOperands>>>
+        uncallable;
   };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>

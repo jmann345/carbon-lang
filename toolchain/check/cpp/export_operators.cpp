@@ -278,7 +278,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       [&](SemIR::ImplId impl_id) -> std::optional<Candidate> {
     const auto& impl = context.impls().Get(impl_id);
     auto operands = MapInterfaceOperandsToCpp(context, impl);
-    answer.uncallable.push_back({impl_id, operands.has_value()});
+    answer.uncallable.push_back({impl_id, operands});
     if (!operands) {
       return std::nullopt;
     }
@@ -346,9 +346,10 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   if (auto last = state.answers.Lookup(question);
       last && last.value().num_impls == num_impls) {
     auto uncallable = last.value().uncallable;
-    if (llvm::none_of(uncallable, [&](std::pair<SemIR::ImplId, bool> last) {
+    if (llvm::none_of(uncallable, [&](const auto& last) {
           auto candidate = make_candidate(last.first);
-          return candidate ? candidate->op || !last.second : last.second;
+          return candidate ? candidate->op || last.second != candidate->operands
+                           : last.second.has_value();
         })) {
       return std::nullopt;
     }

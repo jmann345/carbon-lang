@@ -156,6 +156,14 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
                                           inst_id);
   };
 
+  // The constant value of a pattern has no location, and its elements have none
+  // either. Those of the pattern as declared have one.
+  auto declared_id = pattern_id;
+  if (auto declared_var =
+          context.insts().TryGetAs<SemIR::VarParamPattern>(declared_id)) {
+    declared_id = declared_var->subpattern_id;
+  }
+
   auto pattern_const_id = SemIR::GetConstantValueInSpecific(
       context.sem_ir(), specific_id, pattern_id);
   pattern_id = context.constant_values().GetInstId(pattern_const_id);
@@ -173,13 +181,16 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   auto clone_aggregate = [&](auto aggregate) -> SemIR::InstId {
     aggregate.type_id = get_type(pattern_id);
     aggregate.elements_id =
-        ClonePatternBlock(context, specific_id, aggregate.elements_id);
+        ClonePatternBlock(context, specific_id,
+                          GetAggregatePatternElements(context, declared_id));
     if (aggregate.type_id == SemIR::ErrorInst::TypeId ||
         llvm::is_contained(context.inst_blocks().Get(aggregate.elements_id),
                            SemIR::ErrorInst::InstId)) {
       return SemIR::ErrorInst::InstId;
     }
-    return RebuildPatternInst(context, pattern_id, aggregate);
+    return AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
+                                context.sem_ir(), SemIR::LocId(declared_id),
+                                SemIR::Inst(aggregate)));
   };
 
   // Finally, a binding pattern, a tuple or struct pattern, or a return slot
@@ -187,8 +198,8 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   auto new_pattern_id = SemIR::InstId::None;
   if (auto binding = pattern.TryAs<SemIR::AnyBindingPattern>()) {
     auto type_id = get_type(pattern_id);
-    new_pattern_id = CloneBindingPattern(context, pattern_id, *binding, type_id,
-                                         specific_id);
+    new_pattern_id = CloneBindingPattern(context, declared_id, *binding,
+                                         type_id, specific_id);
   } else if (auto tuple = pattern.TryAs<SemIR::TuplePattern>()) {
     new_pattern_id = clone_aggregate(*tuple);
   } else if (auto struct_pattern = pattern.TryAs<SemIR::StructPattern>()) {

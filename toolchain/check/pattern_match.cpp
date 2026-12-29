@@ -234,11 +234,13 @@ class MatchContext {
 
   // Adds the elements of the pattern `entry`, whose scrutinee is not known
   // because of an error that was diagnosed. In a declaration they are still
-  // visited, so that each `var` pattern among them takes its storage.
+  // visited, so that each `var` pattern among them takes its storage, and in a
+  // call, so that it has an argument for each parameter.
   auto AddWorkAfterError(State state,
                          llvm::ArrayRef<SemIR::InstId> subpattern_ids,
                          WorkItem entry) -> void {
-    if (!std::holds_alternative<LocalState*>(state)) {
+    if (!std::holds_alternative<LocalState*>(state) &&
+        !std::holds_alternative<CallerState*>(state)) {
       return;
     }
     for (auto subpattern_id : llvm::reverse(subpattern_ids)) {

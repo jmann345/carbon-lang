@@ -50,7 +50,7 @@ choice Out { W(i: In) }
 library "[[@TEST_NAME]]";
 
 choice In { V(x: i32) }
-// CHECK:STDERR:        ╭─┤ fail_generic_choice_with_payload.carbon:[[@LINE+28]]:1
+// CHECK:STDERR:        ╭─┤ fail_generic_choice_with_payload.carbon:[[@LINE+15]]:1
 // CHECK:STDERR: ->     │ choice Box(T: type) { Full(v: T), Nothing }
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `In` is not trivially copyable and
@@ -63,19 +63,6 @@ choice In { V(x: i32) }
 // CHECK:STDERR:        ·                     │  │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ·                     ╰────┤ in completion of type `Box(In)` here
 // CHECK:STDERR:        ·                          │ [InTypeCompletion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_generic_choice_with_payload.carbon:[[@LINE+13]]:1
-// CHECK:STDERR: ->     │ choice Box(T: type) { Full(v: T), Nothing }
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `In` is not trivially copyable and
-// CHECK:STDERR:        ·    ┃        destructible in this specific
-// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │   return Box(In).Full(i);
-// CHECK:STDERR:        ·          ──────┬─────
-// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `Full(In)` here
-// CHECK:STDERR:        ·                   │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 choice Box(T: type) { Full(v: T), Nothing }

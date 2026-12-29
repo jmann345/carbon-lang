@@ -23,7 +23,9 @@ programs = [
     "interop/cpp_adapter_with_own_copy.carbon",
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
+    "interop/cpp_copies_choice_from_factory.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
+    "interop/cpp_copies_generic_choice_field.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
@@ -247,6 +249,17 @@ programs = [
     "interop/cpp_private_variable_two_libraries/main.carbon",
 ]
 
+[cpp-classes-without-linkage]
+what = "A C++ class whose name has a part without external linkage has no identity in a symbol: Clang's name for it repeats, or has a number that depends on the order of use"
+where = "sem_ir/clang_decl.cpp HasExternalCppName; sem_ir/file.cpp AppendCppMangledTypeName; sem_ir/mangler.cpp MangleInverseQualifiedNameScope"
+needs = []
+programs = [
+    "interop/cpp_file_local_classes_with_impls/main.carbon",
+    "interop/cpp_lambdas_of_variable_template_with_impls/main.carbon",
+    "interop/cpp_shared_unnamed_classes_with_impls/main.carbon",
+    "interop/cpp_unnamed_variable_types_with_impls.carbon",
+]
+
 [cpp-aliases]
 what = "An alias has no C++ declaration of its own"
 where = "check/cpp/generate_ast.cpp MapInstIdToClangDeclOrType, IsKnownMissingInCpp"
@@ -303,7 +316,10 @@ programs = [
     "types/choice_fixed_class_alternative.carbon",
     "types/choice_generic_class_payload.carbon",
     "types/choice_mixed_parts.carbon",
+    "types/choice_nested_fixed_outer.carbon",
+    "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",
+    "types/choice_tuple_unbounded.carbon",
     "types/choice_unconstrained_adapter.carbon",
     "types/choice_within_generic.carbon",
 ]

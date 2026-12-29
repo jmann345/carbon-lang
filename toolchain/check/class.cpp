@@ -787,12 +787,12 @@ static auto CheckCompleteUnionType(
   auto fields_id =
       AddStructTypeFields(context, struct_type_fields, field_decls);
 
-  // TODO: A union with its own parameters or inside a generic scope has a
-  // layout that depends on its arguments; the only symbolic-layout recompute
-  // today is the choice payload hook (`EvalConstantInst` for
-  // `CustomLayoutType`), which asserts tuple fields and the choice payload
-  // allowlist. Concrete unions only in 0.1 (docs/design/unions.md, "Declaring a
-  // union").
+  // TODO: A union with its own parameters or inside a generic scope can
+  // have dependent fields. The checks below require concrete layouts and
+  // decide at the definition whether each field has trivial operations.
+  // Supporting generic unions also requires checking those properties for
+  // each specific, separately from computing its layout (docs/design/unions.md,
+  // "Declaring a union").
   if (class_info.generic_id.has_value()) {
     context.TODO(class_info.definition_id, "generic union");
     return SemIR::ErrorInst::InstId;

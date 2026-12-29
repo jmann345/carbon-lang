@@ -506,8 +506,9 @@ deliberations are archived in git history at commit `cb7821735`.
     non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
-    `toolchain/check/cpp/export.cpp`, PR 157). The set is fixed at the first
-    non-empty answer, from C++ or Carbon, a unary use of the name included.
+    `toolchain/check/cpp/export_operators.cpp`, PR 157). The set is fixed at the
+    first non-empty answer, from C++ or Carbon, a unary use of the name
+    included.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
     declared later, generic, or with an operand or result with no C++ type is

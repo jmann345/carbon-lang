@@ -109,8 +109,8 @@ auto GetParamPatternKind(Context& context, SemIR::InstId param_inst_id)
 auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
     -> std::optional<ParamPatternKind>;
 
-// Returns the pattern that a default value belongs to, or `pattern_id` itself if
-// it has none.
+// Returns the pattern that a default value belongs to, or `pattern_id` itself
+// if it has none.
 auto LookThroughDefaultValue(Context& context, SemIR::InstId pattern_id)
     -> SemIR::InstId;
 

@@ -276,10 +276,11 @@ auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
   return std::nullopt;
 }
 
-// Finds `pattern_id` as an `InstT`. A pattern isn't constant if it has a default
-// value that is converted at run time, its constant value is the error if a part
-// of it has one, and that has no location. So this looks at the pattern as
-// declared first. An imported pattern is found by its constant value.
+// Finds `pattern_id` as an `InstT`. A pattern isn't constant if it has a
+// default value that is converted at run time, its constant value is the error
+// if a part of it has one, and that has no location. So this looks at the
+// pattern as declared first. An imported pattern is found by its constant
+// value.
 template <typename InstT>
 static auto TryGetPatternAs(Context& context, SemIR::InstId pattern_id)
     -> std::optional<InstT> {

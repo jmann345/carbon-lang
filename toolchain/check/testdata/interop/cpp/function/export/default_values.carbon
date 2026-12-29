@@ -110,4 +110,3 @@ void G() { Carbon::F(1, 5, 2); }
 // CHECK:STDERR:
 void WithoutDefault() { Carbon::F(1, 5); }
 ''';
-

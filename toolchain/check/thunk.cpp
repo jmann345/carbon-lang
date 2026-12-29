@@ -273,8 +273,9 @@ static auto HasDeclaredReturnType(Context& context,
 }
 
 // A reference is returned as an address. A caller that sees only the
-// interface expects a new object instead, even when the types agree. Use
-// the thunk's return statement to initialize it, including any user copy.
+// interface expects a new object or a value instead, even when the types agree.
+// Use the thunk's return statement to initialize the object, including any user
+// copy, or to read the value from the referenced object.
 static auto NeedsReferenceResultThunk(Context& context,
                                       const SemIR::Function& callee,
                                       const SemIR::Function& signature,
@@ -294,7 +295,8 @@ static auto NeedsReferenceResultThunk(Context& context,
   auto form_id =
       signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
   // Keep the existing exception for calls that can run during compilation.
-  return form_id.has_value() && context.insts().Is<SemIR::InitForm>(form_id) &&
+  return form_id.has_value() &&
+         context.insts().IsOneOf<SemIR::InitForm, SemIR::ValueForm>(form_id) &&
          !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
          !IsEvaluatedDuringCompilation(context.sem_ir(), signature);
 }

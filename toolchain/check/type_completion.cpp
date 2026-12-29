@@ -702,6 +702,20 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     auto field_type_id =
         context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
     auto field_info = GetNestedInfo(field_type_id);
+    if (field.name_id == SemIR::NameId::ChoicePayload &&
+        field_info.object_layout.has_value()) {
+      // The value representation has the same field name but a pointer
+      // in place of the overlapping payload tuples.
+      if (auto region = context_->types().TryGetAs<SemIR::CustomLayoutType>(
+              field_type_id)) {
+        for (auto arm : context_->struct_type_fields().Get(region->fields_id)) {
+          auto tuple_id =
+              context_->types().GetTypeIdForTypeInstId(arm.type_inst_id);
+          field_info.object_layout.has_nontrivial_move |=
+              GetNestedInfo(tuple_id).object_layout.has_nontrivial_move;
+        }
+      }
+    }
     if (fields.size() == 1 &&
         field_info.value_repr.kind == SemIR::ValueRepr::Dependent) {
       // The struct is passed and initialized as its only field is, and only a

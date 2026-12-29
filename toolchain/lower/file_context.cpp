@@ -1207,7 +1207,14 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   if (entry_block->hasNPredecessorsOrMore(1)) {
     auto* new_entry_block = llvm::BasicBlock::Create(
         llvm_context(), "entry", llvm_function, entry_block);
-    llvm::UncondBrInst::Create(entry_block, new_entry_block);
+    auto* branch = llvm::UncondBrInst::Create(entry_block, new_entry_block);
+    // The old entry block is the start of a loop. An `alloca` that stays there
+    // would take new stack space in each iteration.
+    for (auto& inst : llvm::make_early_inc_range(*entry_block)) {
+      if (isa<llvm::AllocaInst>(inst)) {
+        inst.moveBefore(branch->getIterator());
+      }
+    }
   }
 
   // Emit fingerprint accumulated inside the function context.

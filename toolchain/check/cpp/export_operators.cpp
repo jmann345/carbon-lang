@@ -10,6 +10,7 @@
 #include "clang/AST/DeclCXX.h"
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/import_ref.h"
@@ -157,6 +158,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   };
 
   struct Candidate {
+    SemIR::ImplId impl_id;
     SemIR::LocId loc_id;
     ExportedOperator op;
     ExportedOperatorOperands operands;
@@ -211,27 +213,57 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (!operands) {
       continue;
     }
-    candidates.push_back(
-        {.loc_id = loc_id, .op = op, .operands = std::move(*operands)});
+    candidates.push_back({.impl_id = impl_id,
+                          .loc_id = loc_id,
+                          .op = op,
+                          .operands = std::move(*operands)});
   }
 
-  // When impls' members would have the same C++ signature, C++ sees only the
-  // one with no `const` operand, or none of them if there is not exactly one.
-  for (const auto& candidate : candidates) {
-    auto same = [&](const Candidate& other) {
-      return other.operands.cpp_types == candidate.operands.cpp_types;
-    };
-    auto same_non_const = [&](const Candidate& other) {
-      return same(other) && !other.operands.has_const;
-    };
-    if (llvm::count_if(candidates, same) > 1 &&
-        (candidate.operands.has_const ||
-         llvm::count_if(candidates, same_non_const) != 1)) {
+  auto& functions = context.cpp_context()->exported_operators().functions;
+  auto is_exported = [&](const Candidate* candidate) {
+    return functions.Contains(std::pair(candidate->impl_id, op_kind));
+  };
+  // C++ can't have two members with the same signature. Of these, it has the
+  // one that has no `const` operand. If there is not exactly one, it keeps what
+  // it has, which can be none.
+  auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
+    if (same.size() == 1) {
+      return same.front();
+    }
+    const Candidate* kept = nullptr;
+    llvm::SmallVector<const Candidate*> non_const;
+    for (const auto* candidate : same) {
+      if (!candidate->operands.has_const) {
+        non_const.push_back(candidate);
+      }
+      if (is_exported(candidate) && (!kept || kept->operands.has_const)) {
+        kept = candidate;
+      }
+    }
+    return non_const.size() == 1 ? non_const.front() : kept;
+  };
+  for (auto& candidate : candidates) {
+    llvm::SmallVector<const Candidate*> same;
+    for (const auto& other : candidates) {
+      if (other.operands.cpp_types == candidate.operands.cpp_types) {
+        same.push_back(&other);
+      }
+    }
+    if (choose(same) != &candidate) {
       continue;
     }
-    if (auto* method_decl = ExportOperatorFunctionToCpp(
-            context, candidate.loc_id, candidate.op)) {
-      exported.push_back(method_decl);
+    clang::FunctionDecl* function_decl = nullptr;
+    std::pair key(candidate.impl_id, op_kind);
+    if (auto lookup = functions.Lookup(key)) {
+      function_decl = lookup.value();
+    } else {
+      candidate.op.is_replacement = llvm::any_of(same, is_exported);
+      function_decl =
+          ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
+      functions.Insert(key, function_decl);
+    }
+    if (function_decl) {
+      exported.push_back(function_decl);
     }
   }
   return exported;

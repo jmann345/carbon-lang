@@ -293,7 +293,7 @@ fn Run() -> i32 {
   return Cpp.AddInCpp();
 }
 
-// --- fail_late_impl.carbon
+// --- late_impl.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -316,7 +316,7 @@ inline int AddMeters() {
 }
 ''';
 
-// `operator+` was exported above, so an impl declared after that is not.
+// C++ also sees an impl that is declared after `operator+` was used.
 impl Meters as Core.AddWith(i32) where .Result = Meters {
   fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
 }
@@ -324,21 +324,6 @@ impl Meters as Core.AddWith(i32) where .Result = Meters {
 inline Cpp '''
 inline int AddInt() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_late_impl.carbon:[[@LINE+15]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Meters) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'int' to 'const
-  // CHECK:STDERR:        · │ Carbon::Main::Meters' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a + 12).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + 12).value;
 }
 ''';
@@ -380,6 +365,76 @@ inline int AddMeters() {
 fn Run() -> i32 {
   return Cpp.AddMeters();
 }
+
+// --- late_impl_with_same_signature.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = i32 {
+  fn Op(self, unused n: const Cpp.Num) -> i32 { return 1; }
+}
+
+inline Cpp '''
+inline int First(const Carbon::Meters& a) { return a + Num{1}; }
+''';
+
+// In C++ this would be the same member function as the one above. C++ has the
+// one with no `const` operand from here on.
+impl Meters as Core.AddWith(Cpp.Num) where .Result = i64 {
+  fn Op(self, unused n: Cpp.Num) -> i64 { return 2; }
+}
+
+inline Cpp '''
+inline long Second(const Carbon::Meters& a) {
+  static_assert(__is_same(decltype(a + Num{1}), long));
+  return a + Num{1};
+}
+''';
+
+// --- late_impl_with_same_signature_keeps_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = i32 {
+  fn Op(self, unused p: Cpp.Num*) -> i32 { return 1; }
+}
+
+inline Cpp '''
+inline int First(const Carbon::Meters& a, Num* p) { return a + p; }
+''';
+
+// Nothing says which of the two C++ should have, and it has the first one
+// already.
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = i64 {
+  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> i64 { return 2; }
+}
+
+inline Cpp '''
+inline int Second(const Carbon::Meters& a, Num* p) {
+  static_assert(__is_same(decltype(a + p), int));
+  return a + p;
+}
+''';
 
 // --- fail_generic_class.carbon
 library "[[@TEST_NAME]]";
@@ -608,7 +663,7 @@ fn Run() -> i32 {
   return Cpp.AddMeters();
 }
 
-// --- fail_carbon_lookup_fixes_set.carbon
+// --- late_impl_after_carbon_lookup.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -627,7 +682,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// Carbon's lookup of `a + n` exports `operator+` and fixes C++'s set.
+// Carbon's lookup of `a + n` exports `operator+`.
 fn AddInCarbon() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
@@ -641,30 +696,10 @@ impl Meters as Core.AddWith(i32) where .Result = Meters {
   fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
 }
 
-// So the impl declared above is not seen by C++.
+// C++ sees the impl declared above too.
 inline Cpp '''
 inline int AddInt() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_carbon_lookup_fixes_set.carbon:[[@LINE+20]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                             ┬
-  // CHECK:STDERR:        ·                                                             ╰──┤ candidate
-  // CHECK:STDERR:        ·                                                                │ function not
-  // CHECK:STDERR:        ·                                                                │ viable: no
-  // CHECK:STDERR:        ·                                                                │ known
-  // CHECK:STDERR:        ·                                                                │ conversion from
-  // CHECK:STDERR:        ·                                                                │ 'int' to 'const
-  // CHECK:STDERR:        ·                                                                │ Num' for 1st
-  // CHECK:STDERR:        ·                                                                │ argument
-  // CHECK:STDERR:        ·                                                                │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a + 12).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + 12).value;
 }
 ''';
@@ -673,7 +708,7 @@ fn Run() -> i32 {
   return AddInCarbon() + Cpp.AddInt();
 }
 
-// --- fail_fixed_set_hides_nested_check.carbon
+// --- late_impl_in_nested_check.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -705,21 +740,11 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// C++'s set for `operator+` was fixed above without the `AddWith(Cpp.Num)`
-// impl, so the template's check of `a + n` fails, and Carbon has no `MulWith`
-// impl to use.
+// C++ used `operator+` before the `AddWith(Cpp.Num)` impl was declared. The
+// template's check of `a + n` finds that impl.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
-  // CHECK:STDERR:        ╭─┤ fail_fixed_set_hides_nested_check.carbon:[[@LINE+9]]:19
-  // CHECK:STDERR: ->     │   let p: Meters = a * n;
-  // CHECK:STDERR:        ·                   ┳━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·                      ┃        `Core.MulWith(Cpp.Num)` in type `Meters` that does
-  // CHECK:STDERR:        ·                      ┃        not implement that interface
-  // CHECK:STDERR:        ·                      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let p: Meters = a * n;
   return p.value + Cpp.AddInt();
 }
@@ -948,7 +973,7 @@ fn Run() -> i32 {
   return p.value;
 }
 
-// --- fail_unary_use_fixes_set.carbon
+// --- late_impl_after_unary_use.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -963,7 +988,7 @@ impl Meters as Core.BitAndWith(i32) where .Result = Meters {
 }
 
 // C++ `&a` looks up `operator&` in the class too, which exports the
-// `BitAndWith(i32)` impl and fixes the set.
+// `BitAndWith(i32)` impl.
 inline Cpp '''
 inline int TakeAddress() {
   Carbon::Meters a = Carbon::Meters::Make(30);
@@ -981,21 +1006,6 @@ impl Meters as Core.BitAndWith(Meters) where .Result = Meters {
 inline Cpp '''
 inline int BitAnd() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_unary_use_fixes_set.carbon:[[@LINE+15]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.BitAndWith(i32) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'Carbon::Meters' (aka
-  // CHECK:STDERR:        · │ 'Carbon::Main::Meters') to 'int' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a & a).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Meters')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a & a).value;
 }
 ''';
@@ -1470,7 +1480,7 @@ fn Run() -> i32 {
   return p.value;
 }
 
-// --- late_impl_loses_to_converted_export.carbon
+// --- late_impl_beats_converted_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -1495,7 +1505,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// This Carbon `a + n` fixes the set to the `AddWith(Cpp.Num)` export.
+// This Carbon `a + n` exports the `AddWith(Cpp.Num)` impl.
 fn F(a: Meters, n: Cpp.Num) -> Meters { return a + n; }
 
 impl Meters as Core.AddWith(Cpp.Other) where .Result = i32 {
@@ -1507,18 +1517,17 @@ fn G[T: Core.AddWith(Cpp.Other)](x: T, o: Cpp.Other)
   return x + o;
 }
 
-// The `AddWith(Cpp.Other)` impl came after the set was fixed, so the
-// `AddWith(Cpp.Num)` export wins through `Num`'s converting constructor and
-// `a + o` is a `Meters`. Impl lookup for `G(a, o)` finds the export too. A
-// documented limitation.
+// The `AddWith(Cpp.Num)` export takes `o` through `Num`'s converting
+// constructor, but the later `AddWith(Cpp.Other)` impl takes it as it is, so
+// that one is used here and in `G`.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let o: Cpp.Other = Cpp.MakeOther(2);
   //@dump-sem-ir-begin
-  let p: Meters = a + o;
-  let q: Meters = G(a, o);
+  let p: i32 = a + o;
+  let q: i32 = G(a, o);
   //@dump-sem-ir-end
-  return p.value + q.value + F(a, Cpp.MakeNum(1)).value;
+  return p + q + F(a, Cpp.MakeNum(1)).value;
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use

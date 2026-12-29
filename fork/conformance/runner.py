@@ -732,9 +732,10 @@ def assertion_note(err):
     """Return a note for the detail if an assertion of LLVM or Clang failed.
 
     The gate runs this suite with a toolchain without these assertions, so the
-    program can pass there, or fail in another way.
+    program can pass there, or fail in another way. An `llvm_unreachable` prints
+    its message only with them, too.
     """
-    if b"Assertion `" not in err:
+    if b"Assertion `" not in err and b"UNREACHABLE executed" not in err:
         return ""
     return " by an assertion that the toolchain of the gate does not have"
 
@@ -1415,7 +1416,8 @@ def _write_stub_toolchain(stub_dir, stdout=b"42\n"):
     the LAST input (failing instead if that input's text contains
     STUB-COMPILE-FAIL, or STUB-ASSERTION, which prints a failed assertion);
     `link` and the C++ driver write a runnable fake binary
-    that prints stdout (failing if the output name contains `linkfail`); the
+    that prints stdout (failing if the output name contains `linkfail`, or
+    `unreachable`, which prints LLVM's message for that); the
     fake binary also records itself as kind "run". Returns
     (stub_path, log_path).
     """
@@ -1468,6 +1470,9 @@ def main():
         out.write_text("stub object: %s\\n" % target.name, encoding="utf-8")
         return 0
     if sub in ("link", "build"):
+        if "unreachable" in out.name:
+            sys.stderr.write("UNREACHABLE executed at stub.cpp:1!\\n")
+            return 1
         if "linkfail" in out.name or "buildfail" in out.name:
             sys.stderr.write("stub: link failure requested\\n")
             return 1
@@ -1582,6 +1587,8 @@ def execution_self_check():
             "known/assertion.carbon": header
             + "// KNOWN-FAIL: COMPILE-FAIL the defect\n"
             + "// STUB-ASSERTION\nfn Run() {}\n",
+            "known/unreachable.carbon": header
+            + "// KNOWN-FAIL: LINK-FAIL the defect\nfn Run() {}\n",
             "known/output.carbon": header
             + "// KNOWN-FAIL: OUTPUT-MISMATCH the defect\n"
             + "// EXPECT-STDOUT:\n//   41\nfn Run() {}\n",
@@ -1614,6 +1621,11 @@ def execution_self_check():
                     ),
                     "known/assertion.carbon": (
                         "COMPILE-FAIL: compile exited with 1 by an assertion "
+                        "that the toolchain of the gate does not have; "
+                        "known: the defect"
+                    ),
+                    "known/unreachable.carbon": (
+                        "LINK-FAIL: link exited with 1 by an assertion "
                         "that the toolchain of the gate does not have; "
                         "known: the defect"
                     ),

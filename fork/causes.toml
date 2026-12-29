@@ -405,7 +405,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "code_org/impl_of_class_behind_library/main.carbon",
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
@@ -419,6 +418,7 @@ programs = [
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
+    "types/base_class_declared_first.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_completed_in_checked_generic.carbon",
     "types/partial_object_destroyed.carbon",

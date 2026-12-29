@@ -71,13 +71,13 @@ fn Replace[T: Core.Copy & Core.Move](ref dst: T, src: T) { dst = src; }
 result. `Destroy` alone says nothing about transferring it. A function which
 only reads or destroys objects needs no move constraint.
 
-For a destination such as `Box(T)`, derive its operation from its stored
-parts or require a proof for `Box(T)` itself. A pointer to `T` is independent
-of the movement of `T`. A pair of `T` needs transfer of both elements.
-A [checked generic](generics/goals.md#checked-generics-will-be-checked-when-defined)
+For a destination such as `Box(T)`, derive its operation from its stored parts
+or require a proof for `Box(T)` itself. A pointer to `T` is independent of the
+movement of `T`. A pair of `T` needs transfer of both elements. A
+[checked generic](generics/goals.md#checked-generics-will-be-checked-when-defined)
 must work for every type the constraints admit. Instantiation supplies the
-implementation of an established operation. It never repeats assignment
-lookup with new candidates. A template may defer that lookup.
+implementation of an established operation. It never repeats assignment lookup
+with new candidates. A template may defer that lookup.
 
 ## How to transfer an object
 

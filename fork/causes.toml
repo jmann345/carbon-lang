@@ -24,6 +24,7 @@ programs = [
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
+    "interop/cpp_copies_generic_choice_field.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
@@ -289,13 +290,12 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice must be able to copy its parts and move them by copying their bytes. A generic alternative without a checked copy can reject an ordinary class or silently skip an adapter's copy and destruction. C++ cannot copy a wrapper around an owning choice"
+what = "A choice must be able to copy its parts and move them by copying their bytes. A generic alternative without a checked copy can reject an ordinary class or silently skip an adapter's copy and destruction"
 where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindUnsafeRawChoicePart and HasOnlyTrivialPayloads"
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
-    "interop/cpp_copies_generic_choice_field.carbon",
     "types/choice_nested_fixed_outer.carbon",
     "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",

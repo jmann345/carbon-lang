@@ -491,7 +491,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.750: type = fn_type @MyResult.Success, @MyResult(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.38d: %MyResult.Success.type.750 = struct_value () [symbolic]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -544,7 +543,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Open: %Open.type = struct_value () [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.145: type = custom_layout_type {size=4, align=4, .Success@0: %tuple.type.294, .Failure@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.6bc: type = struct_type {.discriminant: %u1, .payload: %.145} [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -608,10 +606,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %ControlFlow.dfc: type = class_type @ControlFlow, @ControlFlow(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.Branch.09a, @MyResult.as.Try.impl.Branch(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
 // CHECK:STDOUT:   %.864: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.b7e, %Try.facet.534 [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak.9be, @MyResult.as.Try.impl.FromBreak(%i32, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
 // CHECK:STDOUT:   %Copy.facet.35a: %Copy.type = facet_value %i32, (%Copy.impl_witness.2b9) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.0a9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.35a) [concrete]
 // CHECK:STDOUT:   %.14c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.0a9, %Copy.facet.35a [concrete]
@@ -646,6 +642,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %InArm.type: type = fn_type @InArm [concrete]
 // CHECK:STDOUT:   %InArm: %InArm.type = struct_value () [concrete]
 // CHECK:STDOUT:   %v.patt.20f: %pattern_type.d94 = value_binding_pattern v [concrete]
+// CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
 // CHECK:STDOUT:   %.d4d: %pattern_type.6e0 = tuple_pattern (%v.patt.20f) [concrete]
 // CHECK:STDOUT:   %w.patt: %pattern_type.d94 = ref_binding_pattern w [concrete]
 // CHECK:STDOUT:   %w.var_patt: %pattern_type.d94 = var_pattern %w.patt [concrete]
@@ -941,23 +938,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.4(%self.param: ref %.fbf) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.5(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23.6(%self.param: ref %ControlFlow.dfc) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.1(%self.param: ref %.145) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.2(%self.param: ref %struct_type.discriminant.payload.6bc) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22.3(%self.param: ref %MyResult.0b0) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22(%self.param: ref %MyResult.0b0) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Statement(%n.param: %i32) -> out %return.param: %MyResult.0b0 {
 // CHECK:STDOUT: !entry:
@@ -1693,7 +1676,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.750: type = fn_type @MyResult.Success, @MyResult(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.38d: %MyResult.Success.type.750 = struct_value () [symbolic]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.f67: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.4c8(%To.586) [symbolic]
@@ -1762,7 +1744,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %ControlFlow.dfc: type = class_type @ControlFlow, @ControlFlow(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn.ab1: <specific function> = specific_function %MyResult.as.Try.impl.Branch.09a, @MyResult.as.Try.impl.Branch(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
 // CHECK:STDOUT:   %Try.facet.bef: %Try.type = facet_value %MyResult.98d, (%Try.impl_witness.c5a) [concrete]
 // CHECK:STDOUT:   %Try.WithSelf.Branch.type.f3b: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.bef) [concrete]
 // CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.810: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.bef) [concrete]
@@ -1784,7 +1765,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %ControlFlow.4c2: type = class_type @ControlFlow, @ControlFlow(%i64, %i32) [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn.3d3: <specific function> = specific_function %MyResult.as.Try.impl.Branch.8f6, @MyResult.as.Try.impl.Branch(%i64, %i32) [concrete]
 // CHECK:STDOUT:   %.54e: type = custom_layout_type {size=8, align=8, .Continue@0: %tuple.type.27c, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.1d8: type = struct_type {.discriminant: %u1, .payload: %.54e} [concrete]
 // CHECK:STDOUT:   %Copy.facet.46e: %Copy.type = facet_value %i64, (%Copy.impl_witness.705) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.751: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.46e) [concrete]
 // CHECK:STDOUT:   %.85d: type = fn_type_with_self_type %Copy.WithSelf.Op.type.751, %Copy.facet.46e [concrete]
@@ -2022,25 +2002,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.4(%self.param: ref %.fbf) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.5(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39_17.6(%self.param: ref %ControlFlow.dfc) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.1(%self.param: ref %tuple.type.27c) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.2(%self.param: ref %.54e) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.3(%self.param: ref %struct_type.discriminant.payload.1d8) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40_17.4(%self.param: ref %ControlFlow.4c2) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40(%self.param: ref %ControlFlow.4c2) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- repeat.carbon = $repeat
 // CHECK:STDOUT:
@@ -2064,7 +2028,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.type: type = facet_type <@Try> [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %Try.impl_witness.d6b: <witness> = impl_witness @Inner.as.Try.impl.%Try.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ControlFlow.dfc: type = class_type @ControlFlow, @ControlFlow(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %Inner.as.Try.impl.Branch.type: type = fn_type @Inner.as.Try.impl.Branch [concrete]
@@ -2074,7 +2037,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.WithSelf.Branch.type.895: type = fn_type @Try.WithSelf.Branch, @Try.WithSelf(%Try.facet.85f) [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -2091,7 +2053,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.9c4: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.54d) [concrete]
 // CHECK:STDOUT:   %tuple.type.c08: type = tuple_type (%Inner) [concrete]
 // CHECK:STDOUT:   %.17c: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.c08, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.81f: type = struct_type {.discriminant: %u1, .payload: %.17c} [concrete]
 // CHECK:STDOUT:   %.689: type = fn_type_with_self_type %Copy.WithSelf.Op.type.e97, %Copy.facet.ab9 [concrete]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.d6c = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.3db: %pattern_type.d6c = wrapper_binding_pattern x, %x.param_patt [concrete]
@@ -2269,25 +2230,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   return %Outer.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17(%self.param: ref %ControlFlow.9df) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.3(%self.param: ref %tuple.type.c08) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.4(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.5(%self.param: ref %.17c) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.6(%self.param: ref %struct_type.discriminant.payload.81f) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17.7(%self.param: ref %ControlFlow.9df) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.1(%self.param: ref %.fbf) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.2(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18.3(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
@@ -3203,7 +3148,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %MyResult.Success.type.750: type = fn_type @MyResult.Success, @MyResult(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.38d: %MyResult.Success.type.750 = struct_value () [symbolic]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.f67: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.1, @Core.IntLiteral.as.ImplicitAs.impl.4c8(%To.586) [symbolic]
@@ -3250,8 +3194,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Inner: %Inner.type = struct_value () [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %tuple.type.bb7: type = tuple_type (%ErrA) [concrete]
-// CHECK:STDOUT:   %.f8d: type = custom_layout_type {size=4, align=4, .Success@0: %tuple.type.294, .Failure@0: %tuple.type.bb7} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.5f4: type = struct_type {.discriminant: %u1, .payload: %.f8d} [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -3276,7 +3218,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %ControlFlow.0ce: type = class_type @ControlFlow, @ControlFlow(%i32, %ErrA) [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.Branch.a5e, @MyResult.as.Try.impl.Branch(%i32, %ErrA) [concrete]
 // CHECK:STDOUT:   %.3a6: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.bb7} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.630: type = struct_type {.discriminant: %u1, .payload: %.3a6} [concrete]
 // CHECK:STDOUT:   %Try.facet.593: %Try.type = facet_value %MyResult.a91, (%Try.impl_witness.014) [concrete]
 // CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.012: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.593) [concrete]
 // CHECK:STDOUT:   %.ef3: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.012, %Try.facet.593 [concrete]
@@ -3415,25 +3356,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   return %MyResult.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24(%self.param: ref %ControlFlow.0ce) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.4(%self.param: ref %tuple.type.bb7) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.5(%self.param: ref %.3a6) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.6(%self.param: ref %struct_type.discriminant.payload.630) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24.7(%self.param: ref %ControlFlow.0ce) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_23.1(%self.param: ref %.f8d) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_23.2(%self.param: ref %struct_type.discriminant.payload.5f4) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_23.3(%self.param: ref %MyResult.762) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_23(%self.param: ref %MyResult.762) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- return_choice_binding.carbon = $return_choice_binding
 // CHECK:STDOUT:
@@ -3555,7 +3480,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.type: type = facet_type <@Try> [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
-// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %Try.impl_witness: <witness> = impl_witness @MyResult.as.Try.impl.%Try.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ControlFlow.dfc: type = class_type @ControlFlow, @ControlFlow(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.type: type = fn_type @MyResult.as.Try.impl.Branch [concrete]
@@ -3567,7 +3491,6 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Try.WithSelf.FromBreak.type.239: type = fn_type @Try.WithSelf.FromBreak, @Try.WithSelf(%Try.facet.305) [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.fbf: type = custom_layout_type {size=4, align=4, .Continue@0: %tuple.type.294, .Break@0: %tuple.type.294} [concrete]
-// CHECK:STDOUT:   %struct_type.discriminant.payload.e33: type = struct_type {.discriminant: %u1, .payload: %.fbf} [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %c.param_patt: %pattern_type.831 = value_param_pattern [concrete]
@@ -3602,10 +3525,10 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.c9f: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.310, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.6e8: <bound method> = bound_method %int_1.5c2, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
 // CHECK:STDOUT:   %.6b9: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.239, %Try.facet.305 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.11: type = fn_type @SubobjectDestroy.WithSelf.Op.loc31_41.3 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.11: %SubobjectDestroy.WithSelf.Op.type.2cb159.11 = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d60edf.11: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.11), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %MyResult, (%DestroyImpl.impl_witness.2f1, %custom_witness.d60edf.11) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.6: type = fn_type @SubobjectDestroy.WithSelf.Op.loc31_41.3 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.6: %SubobjectDestroy.WithSelf.Op.type.2cb159.6 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.6: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.6), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %MyResult, (%DestroyImpl.impl_witness.2f1, %custom_witness.d60edf.6) [concrete]
 // CHECK:STDOUT:   %AddWith.type.4f7: type = facet_type <@AddWith, @AddWith(Core.IntLiteral)> [concrete]
 // CHECK:STDOUT:   %U.51d: %ImplicitAs.type.7163d0.1 = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.029bbd.1: type = fn_type @Int.as.AddWith.impl.Op.2, @Int.as.AddWith.impl.3bc(%N, %U.51d) [symbolic]
@@ -3738,9 +3661,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %impl.elem3.loc31_42: %.6b9 = impl_witness_access constants.%Try.impl_witness, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak]
 // CHECK:STDOUT:   %.loc30_33.1: ref %MyResult = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc31_42: init %MyResult to %.loc30_33.1 = call %impl.elem3.loc31_42(%.loc31_42.11)
-// CHECK:STDOUT:   %Destroy.facet.loc31_41.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_41.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_41.4: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc31_41.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_41.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_41.5: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc31_41.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc31_41.2)
@@ -3751,9 +3674,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc31_42.14: ref %tuple.type.294 = class_element_access %.loc31_42.13, element0
 // CHECK:STDOUT:   %tuple.elem0.loc31_42.2: ref %i32 = tuple_access %.loc31_42.14, element0
 // CHECK:STDOUT:   %.loc31_42.15: %i32 = acquire_value %tuple.elem0.loc31_42.2
-// CHECK:STDOUT:   %Destroy.facet.loc31_41.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_41.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_41.6: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.3 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc31_41.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_41.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_41.7: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc31_41.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc31_41.2)
@@ -3821,9 +3744,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %impl.elem3.loc31_69: %.6b9 = impl_witness_access constants.%Try.impl_witness, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak]
 // CHECK:STDOUT:   %.loc30_33.2: ref %MyResult = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call.loc31_69: init %MyResult to %.loc30_33.2 = call %impl.elem3.loc31_69(%.loc31_69.11)
-// CHECK:STDOUT:   %Destroy.facet.loc31_68.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_68.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_68.4: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc31_68.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_68.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_68.5: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc31_68.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc31_68.2)
@@ -3834,9 +3757,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.loc31_69.14: ref %tuple.type.294 = class_element_access %.loc31_69.13, element0
 // CHECK:STDOUT:   %tuple.elem0.loc31_69.2: ref %i32 = tuple_access %.loc31_69.14, element0
 // CHECK:STDOUT:   %.loc31_69.15: %i32 = acquire_value %tuple.elem0.loc31_69.2
-// CHECK:STDOUT:   %Destroy.facet.loc31_68.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_68.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_68.6: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.3 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc31_68.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc31_68.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc31_68.7: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc31_68.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc31_68.2)
@@ -3857,17 +3780,7 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   return %MyResult.Make.call.loc32 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.1(%self.param: ref %u1.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.2(%self.param: ref %u1) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.3(%self.param: ref %tuple.type.294) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.4(%self.param: ref %.fbf) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.5(%self.param: ref %struct_type.discriminant.payload.e33) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42.6(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_41.1(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
@@ -3923,9 +3836,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %impl.elem3: %.6b9 = impl_witness_access constants.%Try.impl_witness, element3 [concrete = constants.%MyResult.as.Try.impl.FromBreak]
 // CHECK:STDOUT:   %.loc35_39.1: ref %MyResult = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.call: init %MyResult to %.loc35_39.1 = call %impl.elem3(%.loc36_39.11)
-// CHECK:STDOUT:   %Destroy.facet.loc36_38.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc36_38.1: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc36_38.4: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc36_38.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc36_38.2: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc36_38.5: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc36_38.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc36_38.2)
@@ -3956,9 +3869,9 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call: init bool = call %bound_method.loc36_41.3(%.loc36_39.15, %.loc36_43.2)
 // CHECK:STDOUT:   %.loc36_19.1: bool = value_of_initializer %Int.as.OrderedWith.impl.Greater.call
 // CHECK:STDOUT:   %.loc36_19.2: bool = converted %Int.as.OrderedWith.impl.Greater.call, %.loc36_19.1
-// CHECK:STDOUT:   %Destroy.facet.loc36_38.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc36_38.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc36_38.6: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.3 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc36_38.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.11) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc36_38.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.6) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc36_38.7: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call.loc36_38.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc36_38.2)

@@ -515,26 +515,26 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
     return DestroyFormat::NoDestroy;
   }
 
-  // Payload requirements are enforced when the choice is defined and its
-  // dependent layout is resolved. Destruction can be conditional.
-  if (class_info.is_choice && query_is_symbolic) {
-    // The constructor may have a checked copy of T without a destruction
-    // constraint. Query the parts in this use's specific, just as for the
-    // fields of a class. The compiler's private tuple has no operation of
-    // its own. Never infer triviality from this symbolic query.
-    llvm::SmallVector<SemIR::TypeId> checked;
-    if (!AppendChoiceParts(context, class_type, ChoiceParts::Checked,
-                           checked)) {
+  if (class_info.is_choice) {
+    // The payload parameters are subobjects. Their storage tuple has no
+    // destructor of its own. A symbolic query checks only the parts with a
+    // checked copy and cannot establish triviality.
+    auto selection =
+        query_is_symbolic ? ChoiceParts::Checked : ChoiceParts::All;
+    llvm::SmallVector<SemIR::TypeId> parts;
+    if (!AppendChoiceParts(context, class_type, selection, parts)) {
       return DestroyFormat::NoDestroy;
     }
-    for (auto part : checked) {
+    auto result = DestroyFormat::Trivial;
+    for (auto part : parts) {
       auto format = witness_context.GetDestroyFormatForOneType(
           context, loc_id, context.types().GetTypeInstId(part));
       if (!format || *format == DestroyFormat::NoDestroy) {
         return format;
       }
+      result = std::max(result, *format);
     }
-    return DestroyFormat::NonTrivial;
+    return query_is_symbolic ? DestroyFormat::NonTrivial : result;
   }
 
   auto adapted_type_id =

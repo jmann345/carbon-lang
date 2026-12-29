@@ -136,10 +136,9 @@ class MissingCppTypeFinder {
     // The result type is an associated constant. The operator itself can have
     // other types than these, but it is only imported if something calls it.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
-      auto table = file_->insts().GetAs<SemIR::ImplWitnessTable>(
-          file_->constant_values().GetConstantInstId(
-              witness->witness_table_id));
-      for (auto entry_id : file_->inst_blocks().Get(table.elements_id)) {
+      auto table =
+          TryGetConstant<SemIR::ImplWitnessTable>(witness->witness_table_id);
+      for (auto entry_id : file_->inst_blocks().Get(table->elements_id)) {
         if (file_->types().Is<SemIR::FacetType>(
                 file_->insts().Get(entry_id).type_id())) {
           VisitType(entry_id);
@@ -155,7 +154,7 @@ class MissingCppTypeFinder {
     return IsMissing();
   }
 
-  // Returns the name of what is missing.
+  // What is missing.
   auto missing_name() const -> llvm::StringRef { return missing_name_; }
 
  private:
@@ -181,7 +180,6 @@ class MissingCppTypeFinder {
           (class_info.adapt_id.has_value() && !adapt_decl)) {
         // The class has an error in `file_`.
         missing_name_ = file_->names().GetFormatted(class_info.name_id);
-        break;
       }
       if (witness) {
         VisitType(witness->object_repr_type_inst_id);
@@ -195,8 +193,11 @@ class MissingCppTypeFinder {
              file_->inst_blocks().Get(file_->vtables()
                                           .Get(vtable_decl->vtable_id)
                                           .virtual_functions_id)) {
-          if (auto fn_decl = TryGetConstant<SemIR::FunctionDecl>(entry_id)) {
-            const auto& function = file_->functions().Get(fn_decl->function_id);
+          if (auto fn_value = TryGetConstant<SemIR::StructValue>(entry_id)) {
+            const auto& function = file_->functions().Get(
+                file_->types()
+                    .GetAs<SemIR::FunctionType>(fn_value->type_id)
+                    .function_id);
             VisitTypesOf(function.call_param_patterns_id);
             VisitType(function.return_type_inst_id);
           }
@@ -391,24 +392,24 @@ static auto GetPlaceholderClass(Context& context) -> clang::CXXRecordDecl* {
       any_type, llvm::APInt(64, 64), /*SizeExpr=*/nullptr,
       clang::ArraySizeModifier::Normal, /*IndexTypeQuals=*/0);
   auto* field_decl = clang::FieldDecl::Create(
-      ast_context, placeholder, loc, loc, &ast_context.Idents.get("list"),
-      list_type, ast_context.getTrivialTypeSourceInfo(list_type, loc),
-      /*BW=*/nullptr, /*Mutable=*/false, clang::ICIS_NoInit);
+      ast_context, placeholder, loc, loc, /*Id=*/nullptr, list_type,
+      ast_context.getTrivialTypeSourceInfo(list_type, loc), /*BW=*/nullptr,
+      /*Mutable=*/false, clang::ICIS_NoInit);
   field_decl->setAccess(clang::AS_public);
   placeholder->addDecl(field_decl);
   placeholder->completeDefinition();
   return placeholder;
 }
 
-// Returns the type that the deleted function of an operator has for an operand
-// type of `file` that this file's C++ code can't have. For a pointer, a null
-// pointer constant converts to it.
+// Returns the type that a deleted operator has for an operand type of `file`
+// that this file's C++ code can't have.
 static auto MapMissingOperandTypeToCpp(Context& context,
                                        const SemIR::File& file,
                                        SemIR::InstId type_inst_id)
     -> clang::QualType {
   auto& ast_context = context.ast_context();
   auto* record_decl = GetPlaceholderClass(context);
+  clang::QualType type = ast_context.getCanonicalTagType(record_decl);
   auto get_value = [&](SemIR::InstId inst_id) {
     return file.insts().Get(file.constant_values().GetConstantInstId(inst_id));
   };
@@ -416,24 +417,23 @@ static auto MapMissingOperandTypeToCpp(Context& context,
   if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
     inst = get_value(const_type->inner_id);
   }
-  clang::QualType type = ast_context.getCanonicalTagType(record_decl);
+
+  bool is_pointer = inst.Is<SemIR::PointerType>();
   if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
+    is_pointer = true;
     if (auto cpp_type = FindCorrespondingCppType(
             context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
             record_decl);
         cpp_type && !cpp_type->isNull()) {
       return cpp_type->getCanonicalType();
     }
-    return ast_context.getPointerType(type);
+  } else if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+    is_pointer = SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
+                 SemIR::RecognizedTypeInfo::Optional;
   }
-  auto class_type = inst.TryAs<SemIR::ClassType>();
-  if (inst.Is<SemIR::PointerType>() ||
-      (class_type &&
-       SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
-           SemIR::RecognizedTypeInfo::Optional)) {
-    return ast_context.getPointerType(type);
-  }
-  return ast_context.getLValueReferenceType(ast_context.getConstType(type));
+  return is_pointer ? ast_context.getPointerType(type)
+                    : ast_context.getLValueReferenceType(
+                          ast_context.getConstType(type));
 }
 
 // Returns the operands that the interface of an operator impl in `file` names,
@@ -472,9 +472,8 @@ static auto MapInterfaceOperandsToCpp(Context& context, SemIR::ImportIRId ir_id,
   return operands;
 }
 
-// Returns a new member operator of `record_decl` that C++ can't call. If that
-// is because this file's C++ code has no declaration for a type, this is
-// `missing_name`.
+// Returns a new member operator of `record_decl` that C++ can't call, because
+// this file's C++ code doesn't declare `missing_name` if that is not empty.
 static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
                                   clang::CXXRecordDecl* record_decl,
                                   clang::OverloadedOperatorKind op_kind,
@@ -508,13 +507,12 @@ static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
   }
   method_decl->setParams(params);
   method_decl->setAccess(clang::AS_public);
-  std::string message = "C++ can't call this operator of a Carbon impl";
-  if (!missing_name.empty()) {
-    message += llvm::formatv(", because this file doesn't declare `{0}`",
-                             missing_name);
-  }
+  auto message = llvm::formatv(
+      "C++ can't call this operator of a Carbon impl{0}{1}",
+      missing_name.empty() ? "" : ", because this file doesn't declare ",
+      missing_name);
   method_decl->setDeletedAsWritten(
-      true, ast_context.getPredefinedStringLiteralFromCache(message));
+      true, ast_context.getPredefinedStringLiteralFromCache(message.str()));
   record_decl->addHiddenDecl(method_decl);
   return method_decl;
 }

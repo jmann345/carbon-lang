@@ -433,15 +433,9 @@ static auto ChooseOperator(
 }
 
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> ExportedOperatorDecls {
   ExportedOperatorDecls result;
-  // TODO: Support generic classes.
-  if (class_type.specific_id.has_value() ||
-      context.classes().Get(class_type.class_id).generic_id.has_value()) {
-    return result;
-  }
   auto& state = context.cpp_context()->exported_operators();
   std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>
       question(record_decl, op_kind);
@@ -452,8 +446,17 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return result;
   }
 
+  auto class_info = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
+  // TODO: Support generic classes.
+  if (!class_info || class_info->second.specific_id.has_value() ||
+      context.classes()
+          .Get(class_info->second.class_id)
+          .generic_id.has_value()) {
+    return result;
+  }
   OperatorFinder finder(context, op_kind);
-  auto candidates = finder.FindMembers(class_type.class_id, record_decl);
+  auto candidates =
+      finder.FindMembers(class_info->second.class_id, record_decl);
   auto is_exported = [&](const Candidate& candidate) {
     return state.functions.Contains(std::pair(candidate.impl_id, op_kind));
   };

@@ -48,12 +48,11 @@ struct ExportedOperatorDecls {
   llvm::SmallVector<clang::NamedDecl*> hidden;
 };
 
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
-// that are complete by now, so this has to be asked again after others follow.
-// Returns nothing if that can't have changed since the last time.
+// Exports Carbon operator `impl`s corresponding to `op_kind` on the class that
+// `record_decl` is exported from as its member operators. Returns those of all
+// `impl`s that are complete by now, so this has to be asked again after others
+// follow. Returns nothing if that can't have changed since the last time.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> ExportedOperatorDecls;
 

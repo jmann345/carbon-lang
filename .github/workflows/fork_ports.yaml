@@ -75,7 +75,6 @@ jobs:
             absl/base
             absl/time/internal/cctz
           persist-credentials: false
-
       - name: Compare civil time with CCTZ
         run: |
           uv run --no-project --python 3.12 \

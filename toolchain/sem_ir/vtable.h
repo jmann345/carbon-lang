@@ -18,6 +18,11 @@ struct VtableFields {
   // A block containing all the virtual functions in this class and
   // non-overriden functions in base classes, forming the complete vtable for
   // the class.
+  //
+  // In a file that imports the vtable, the entries of this block and of
+  // `carbon_introducers_id` can be import references that aren't loaded. Check
+  // reads them after `LoadClassVtable`, and lowering in the file that defines
+  // the class.
   InstBlockId virtual_functions_id;
 
   // Optional parallel block for overridden virtuals on native tables.

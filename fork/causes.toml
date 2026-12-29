@@ -135,6 +135,7 @@ programs = [
     "interop/cpp_method_int_argument_before_write.carbon",
     "interop/cpp_named_int_before_write.carbon",
     "interop/cpp_operator_int_before_write.carbon",
+    "interop/cpp_optional_argument_before_write.carbon",
     "types/array_element_before_write.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
     "types/conversion_order_in_reordered_literal.carbon",

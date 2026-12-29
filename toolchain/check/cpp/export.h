@@ -229,6 +229,15 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> llvm::SmallVector<clang::NamedDecl*>;
 
+// Exports the impls of an operator that C++ has as functions which are no
+// members, because they are not in the file of the class that they are for.
+// `decl_context` is a namespace that has exported classes, or the namespace for
+// the operators of this file.
+auto ExportNonMemberOperatorsToCpp(Context& context,
+                                   clang::DeclContext* decl_context,
+                                   clang::OverloadedOperatorKind op_kind)
+    -> llvm::SmallVector<clang::NamedDecl*>;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_

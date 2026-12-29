@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the compiler recurses without end if a C++ template asks, for a field of a class, whether a pointer to this class converts to another type
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

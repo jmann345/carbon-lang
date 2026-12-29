@@ -123,7 +123,8 @@ auto AddBindingEntityName(Context& context, SemIR::NameId name_id,
       .name_id = name_id,
       .parent_scope_id = context.scope_stack().PeekNameScopeId(),
       .is_unused = is_unused || name_id == SemIR::NameId::Underscore};
-  if (phase != BindingPhase::Runtime) {
+  // A checked let has its own entity but no generic argument position.
+  if (phase == BindingPhase::Template || phase == BindingPhase::Symbolic) {
     entity_name.bind_index_value =
         context.scope_stack().AddCompileTimeBinding().index;
     entity_name.is_template = phase == BindingPhase::Template;
@@ -139,9 +140,21 @@ auto AddBindingForPattern(Context& context, SemIR::LocId name_loc,
     -> SemIR::InstId {
   SemIR::InstKind bind_name_kind;
   switch (pattern.kind) {
-    case SemIR::SymbolicBindingPattern::Kind:
+    case SemIR::SymbolicBindingPattern::Kind: {
+      const auto& name = context.entity_names().Get(pattern.entity_name_id);
+      if (!name.bind_index().has_value()) {
+        // Match the initializer before computing a checked let's constant.
+        // The placeholder gives name lookup a stable ID in the meantime.
+        CARBON_CHECK(!value_id.has_value());
+        return AddPlaceholderInstInNoBlock(
+            context, name_loc,
+            SemIR::SymbolicBinding{.type_id = binding_type_id,
+                                   .entity_name_id = pattern.entity_name_id,
+                                   .value_id = SemIR::InstId::None});
+      }
       bind_name_kind = SemIR::SymbolicBinding::Kind;
       break;
+    }
     case SemIR::RefBindingPattern::Kind:
     case SemIR::ValueBindingPattern::Kind:
     case SemIR::WrapperBindingPattern::Kind:

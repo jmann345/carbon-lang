@@ -301,8 +301,13 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
     return;
   }
 
+  // A failed deduction already diagnosed the type. Still register the
+  // variable so a following `return var;` can find it.
+  bool failed_deduction = function.has_deduced_return_type() &&
+                          return_type_id == SemIR::ErrorInst::TypeId;
+
   // The declared type of the var must match the return type of the function.
-  if (return_type_id != type_id) {
+  if (!failed_deduction && return_type_id != type_id) {
     CARBON_DIAGNOSTIC(ReturnedVarWrongType, Error,
                       "type {0} of `returned var` does not match "
                       "return type of enclosing function",
@@ -314,7 +319,7 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
   }
 
   auto form_inst_id = function.GetDeclaredReturnForm(context.sem_ir());
-  if (!context.insts().Is<SemIR::InitForm>(form_inst_id)) {
+  if (!failed_deduction && !context.insts().Is<SemIR::InitForm>(form_inst_id)) {
     CARBON_DIAGNOSTIC(ReturnedVarNotInit, Error,
                       "`returned var` declaration in function with "
                       "non-initializing return form");

@@ -737,7 +737,7 @@ auto InstNamer::PushEntity(FunctionId function_id, ScopeId scope_id,
   }
 
   // Push blocks in reverse order.
-  PushGeneric(scope_id, fn.generic_id);
+  PushGeneric(scope_id, fn.GetBodyGenericId(*sem_ir_));
   for (auto block_id : llvm::reverse(fn.body_block_ids)) {
     PushBlockId(scope_id, block_id);
   }

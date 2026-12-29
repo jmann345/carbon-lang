@@ -116,8 +116,8 @@ inline void AddWithBrokenImpl() {
   // CHECK:STDERR:        │ impl Meters as Core.AddAssignWith(i32) {}
   // CHECK:STDERR:        ·                                        ┬
   // CHECK:STDERR:        ·                                        ╰──┤ candidate function [with T0 =
-  // CHECK:STDERR:        ·                                           │ Carbon::Main::Meters, T1 = int, Ts =
-  // CHECK:STDERR:        ·                                           │ <>] has been explicitly deleted
+  // CHECK:STDERR:        ·                                           │ Carbon::Main::Meters, Ts = <int>]
+  // CHECK:STDERR:        ·                                           │ has been explicitly deleted
   // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   m += 2;

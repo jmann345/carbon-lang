@@ -419,14 +419,9 @@ class OperatorFinder {
   // argument-dependent lookup looks for no class with an operand of this type.
   auto MakeFriend(Candidate& candidate) -> void;
 
-  // Returns the C++ class that a Carbon class was exported as, or null if C++
-  // doesn't know the class yet, or if it has another type there, such as
-  // `char`.
-  auto GetExportedClass(SemIR::ClassId class_id) -> clang::CXXRecordDecl*;
-
-  // Returns whether C++ knows the class that an impl is for and each class that
-  // the type of an operand names. Without that, C++ has no such operands. To
-  // export a class only to look for its operators can be an error.
+  // Returns whether C++ knows each class that an impl names. Without that, it
+  // has no such operands. To export a class only to look for its operators can
+  // be an error.
   auto AreOperandsInCpp(const FoundImpl& found) -> bool;
 
   Context* context_;
@@ -603,24 +598,20 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
   return candidates;
 }
 
-auto OperatorFinder::GetExportedClass(SemIR::ClassId class_id)
-    -> clang::CXXRecordDecl* {
-  const auto* clang_decl = context_->clang_decls().Lookup(
-      context_->classes().Get(class_id).first_decl_id());
-  return clang_decl ? dyn_cast<clang::CXXRecordDecl>(clang_decl->decl())
-                    : nullptr;
-}
-
 auto OperatorFinder::AreOperandsInCpp(const FoundImpl& found) -> bool {
-  bool all_known = GetExportedClass(found.self_class_id) != nullptr;
+  const auto& impl = context_->impls().Get(found.impl_id);
+  bool all_known = true;
   VisitNamesInTypeStructure(
-      context_->sem_ir(), SemIR::InstId::None,
-      context_->impls().Get(found.impl_id).interface,
-      [&](const SemIR::EntityWithParamsBase* entity) {
+      context_->sem_ir(),
+      context_->constant_values().GetConstantInstId(impl.self_id),
+      impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {
+        // A class of `Core` can have another type in C++, such as `int`.
         if (entity &&
-            context_->insts().Is<SemIR::ClassDecl>(entity->first_decl_id())) {
-          all_known &= context_->clang_decls().Lookup(
-                           entity->first_decl_id()) != nullptr;
+            !context_->clang_decls().Lookup(entity->first_decl_id()) &&
+            SemIR::GetCanonicalFileAndInstId(&context_->sem_ir(),
+                                             entity->first_decl_id())
+                    .first->package_id() != PackageNameId::Core) {
+          all_known = false;
         }
       });
   return all_known;

@@ -247,7 +247,7 @@ fn Run() -> i32 {
   return Complement(d);
 }
 
-// --- fail_negate_after_minus_export.carbon
+// --- negate_after_minus_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -277,14 +277,6 @@ impl Meters as Core.Negate where .Result = Meters {
 inline Cpp '''
 inline int NegateInCpp() {
   Carbon::Meters m = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_negate_after_minus_export.carbon:[[@LINE+8]]:11
-  // CHECK:STDERR: ->     │   return (-m).value;
-  // CHECK:STDERR:        ·           ╻╺
-  // CHECK:STDERR:        ·           ┗━━┫ error: invalid argument type 'Carbon::Meters' (aka
-  // CHECK:STDERR:        ·              ┃        'Carbon::Main::Meters') to unary expression
-  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (-m).value;
 }
 ''';
@@ -293,7 +285,7 @@ fn Run() -> i32 {
   return Cpp.SubInCpp() + Cpp.NegateInCpp();
 }
 
-// --- fail_minus_after_negate_export.carbon
+// --- minus_after_negate_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -323,22 +315,6 @@ impl Meters as Core.SubWith(i32) where .Result = Meters {
 inline Cpp '''
 inline int SubInCpp() {
   Carbon::Meters m = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_minus_after_negate_export.carbon:[[@LINE+16]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.Negate where .Result = Meters {
-  // CHECK:STDERR:        ·                                                   ┬
-  // CHECK:STDERR:        ·                                                   ╰──┤ candidate function not
-  // CHECK:STDERR:        ·                                                      │ viable: requires 0
-  // CHECK:STDERR:        ·                                                      │ arguments, but 2 were
-  // CHECK:STDERR:        ·                                                      │ provided
-  // CHECK:STDERR:        ·                                                      │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (m - 2).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (m - 2).value;
 }
 ''';
@@ -471,11 +447,11 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:   %struct_type.value: type = struct_type {.value: %i32} [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Negate.type: type = facet_type <@Negate> [concrete]
-// CHECK:STDOUT:   %.Self.frozen: %Negate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.fc4: %Negate.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.as_type.e63: type = facet_access_type %.Self.frozen.fc4 [symbolic_self]
 // CHECK:STDOUT:   %Negate.assoc_type: type = assoc_entity_type @Negate [concrete]
-// CHECK:STDOUT:   %assoc0.422: %Negate.assoc_type = assoc_entity element0, imports.%Core.Result [concrete]
-// CHECK:STDOUT:   %rewrite.elem0.bc9: type = rewrite_target %.Self.frozen, @Negate, element0 [symbolic_self]
+// CHECK:STDOUT:   %assoc0.422: %Negate.assoc_type = assoc_entity element0, imports.%Core.Result.39d [concrete]
+// CHECK:STDOUT:   %rewrite.elem0.bc9: type = rewrite_target %.Self.frozen.fc4, @Negate, element0 [symbolic_self]
 // CHECK:STDOUT:   %.Self.ee3: %Negate.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.27b: type = rewrite_target %.Self.ee3, @Negate, element0 [symbolic_self]
 // CHECK:STDOUT:   %Negate_where.type.c26: type = facet_type <@Negate where %rewrite.elem0.27b = %Meters> [concrete]
@@ -517,11 +493,11 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.Negate: type = import_ref Core//prelude/operators/arithmetic, Negate, loaded [concrete = constants.%Negate.type]
 // CHECK:STDOUT:   %Core.import_ref.adc: %Negate.assoc_type = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.422]
-// CHECK:STDOUT:   %Core.Result: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result]
+// CHECK:STDOUT:   %Core.Result.39d: type = import_ref Core//prelude/operators/arithmetic, Result, loaded [concrete = %Result]
 // CHECK:STDOUT:   %Result: type = assoc_const_decl @Result [concrete] {}
-// CHECK:STDOUT:   %Core.import_ref.770 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.770450.1 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.477: @Int.as.Negate.impl.%Int.as.Negate.impl.Op.type (%Int.as.Negate.impl.Op.type.0f7) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Negate.impl.%Int.as.Negate.impl.Op (constants.%Int.as.Negate.impl.Op.faa)]
-// CHECK:STDOUT:   %Negate.impl_witness_table.2e7 = impl_witness_table (%Core.import_ref.770, %Core.import_ref.477), @Int.as.Negate.impl [concrete]
+// CHECK:STDOUT:   %Negate.impl_witness_table.2e7 = impl_witness_table (%Core.import_ref.770450.1, %Core.import_ref.477), @Int.as.Negate.impl [concrete]
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
@@ -533,13 +509,13 @@ inline void UnaryWithoutImpl() {
 // CHECK:STDOUT:     %Meters.ref.loc11_6: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Negate.ref: type = name_ref Negate, imports.%Core.Negate [concrete = constants.%Negate.type]
-// CHECK:STDOUT:     %.Self.frozen: %Negate.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
+// CHECK:STDOUT:     %.Self.frozen: %Negate.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.fc4]
 // CHECK:STDOUT:     %base_facet_type = requirement_base_facet_type %Negate.ref [concrete]
-// CHECK:STDOUT:     %.Self.ref: %Negate.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen]
-// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %.loc11_34: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
+// CHECK:STDOUT:     %.Self.ref: %Negate.type = name_ref .Self, %.Self.frozen [symbolic_self = constants.%.Self.frozen.fc4]
+// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type.e63]
+// CHECK:STDOUT:     %.loc11_34: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.e63]
 // CHECK:STDOUT:     %Result.ref: %Negate.assoc_type = name_ref Result, imports.%Core.import_ref.adc [concrete = constants.%assoc0.422]
-// CHECK:STDOUT:     %rewrite.elem0.loc11_34.1: type = rewrite_target constants.%.Self.frozen, @Negate, element0 [symbolic_self = constants.%rewrite.elem0.bc9]
+// CHECK:STDOUT:     %rewrite.elem0.loc11_34.1: type = rewrite_target constants.%.Self.frozen.fc4, @Negate, element0 [symbolic_self = constants.%rewrite.elem0.bc9]
 // CHECK:STDOUT:     %Meters.ref.loc11_44: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
 // CHECK:STDOUT:     %rewrite.loc11_42.1 = requirement_rewrite %rewrite.elem0.loc11_34.1, %Meters.ref.loc11_44 [concrete]
 // CHECK:STDOUT:     %rewrite.elem0.loc11_34.2: type = rewrite_target constants.%.Self.ee3, @Negate, element0 [symbolic_self = constants.%rewrite.elem0.27b]

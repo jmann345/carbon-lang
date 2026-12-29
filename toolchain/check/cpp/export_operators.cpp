@@ -509,11 +509,14 @@ auto OperatorFinder::FindImpls() -> llvm::SmallVector<FoundImpl> {
         &context_->sem_ir(), impl.latest_decl_id());
     const auto& file_impl = file->impls().Get(
         file->insts().GetAs<SemIR::ImplDecl>(decl_id).impl_id);
-    found.push_back({.impl_id = impl_id,
-                     .self_class_id = self_class_id,
-                     .scope = GetOperatorScope(
-                         *file, file_impl, GetSelfClassId(*file, file_impl)),
-                     .is_local = file == &context_->sem_ir()});
+    auto file_class_id = GetSelfClassId(*file, file_impl);
+    if (file_class_id.has_value()) {
+      found.push_back(
+          {.impl_id = impl_id,
+           .self_class_id = self_class_id,
+           .scope = GetOperatorScope(*file, file_impl, file_class_id),
+           .is_local = file == &context_->sem_ir()});
+    }
   }
   return found;
 }

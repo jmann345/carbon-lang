@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes when a lambda or a function of a block is passed to C++
 // EXPECT-EXIT: 17
 //
 // C++ calls a lambda and a function that is declared inside a function, as it

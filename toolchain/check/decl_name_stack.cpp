@@ -49,9 +49,16 @@ auto DeclNameStack::NameContext::prev_inst_id() const -> SemIR::InstId {
 }
 
 auto DeclNameStack::MakeEmptyNameContext() -> NameContext {
-  return NameContext{
-      .initial_scope_index = context_->scope_stack().PeekIndex(),
-      .parent_scope_id = context_->scope_stack().PeekNameScopeId()};
+  auto& scope_stack = context_->scope_stack();
+  NameContext result = {.initial_scope_index = scope_stack.PeekIndex(),
+                        .parent_scope_id = scope_stack.PeekNameScopeId()};
+  if (!result.parent_scope_id.has_value() && scope_stack.IsInFunctionScope()) {
+    result.enclosing_function_id =
+        context_->insts()
+            .GetAs<SemIR::FunctionDecl>(scope_stack.GetReturnScopeDeclId())
+            .function_id;
+  }
+  return result;
 }
 
 auto DeclNameStack::MakeUnqualifiedName(SemIR::LocId loc_id,

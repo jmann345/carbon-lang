@@ -884,7 +884,9 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     for (auto& candidate : candidate_set) {
       auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
       if (candidate.Viable && impl_id.has_value()) {
-        if (IsImplForOperands(context, impl_id, arg_type_ids)) {
+        // If the function lost against another one, C++ decides as without it.
+        if (candidate.Best &&
+            IsImplForOperands(context, impl_id, arg_type_ids)) {
           return SemIR::InstId::None;
         }
         candidate.Viable = false;

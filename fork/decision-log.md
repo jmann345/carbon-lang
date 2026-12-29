@@ -526,9 +526,11 @@ deliberations are archived in git history at commit `cb7821735`.
     comes from a `default fn`, and some with the same C++ signature. The
     function is a template in the namespace of the class. So it hides nothing,
     and any other operator that is as good for these types wins. A concept or a
-    `requires` that asks for such an operator is false, with no message. If
-    Carbon's own C++ lookup finds the function, Carbon calls the impl if it is
-    for exactly these Carbon types, and otherwise ignores the function.
+    `requires` that asks for such an operator is false, with no message.
+-   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
+    is for exactly these Carbon types, and otherwise ignores the function. That
+    is also so if the function is ambiguous with another template that is only a
+    pack. In C++, this is an error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such

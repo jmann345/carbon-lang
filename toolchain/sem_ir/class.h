@@ -179,6 +179,8 @@ struct Class : public EntityWithParamsBase,
   // at the definition for diagnostics.
   auto MergeDefinition(const Class& definition) -> void {
     EntityWithParamsBase::MergeBaseDefinition(definition);
+    // Only the definition can have the modifier `base` or `abstract`.
+    inheritance_kind = definition.inheritance_kind;
     scope_id = definition.scope_id;
     body_block_id = definition.body_block_id;
     adapt_id = definition.adapt_id;

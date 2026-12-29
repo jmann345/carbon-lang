@@ -11,9 +11,10 @@
 //   40
 //   105
 //   106
+//   7
 //
 // The constructor of a C++ class sets each vtable pointer of the object, also if
-// two base classes have one. A conversion to the `partial` type of the class and
+// two base classes have one, or only a virtual one. A conversion to the `partial` type of the class and
 // back changes none of them. For a Carbon class that extends a C++ class, the
 // conversion from `partial` sets the pointer to the vtable of the Carbon class
 // (docs/design/classes.md, "Partial class type").
@@ -36,6 +37,9 @@ struct Both : First, Second {
   explicit Both(int n) : First(n) {}
   int GetTen() const override { return n * 10; }
 };
+struct Virtual : virtual First {
+  explicit Virtual(int n) : First(n) {}
+};
 inline int CallFirst(const First& first) { return first.Get(); }
 inline int CallSecond(const Second& second) { return second.GetTen(); }
 ''';
@@ -49,6 +53,7 @@ base class OnFirst {
 }
 
 fn MakeBoth(n: i32) -> partial Cpp.Both { return Cpp.Both.Both(n); }
+fn MakeVirtual(n: i32) -> partial Cpp.Virtual { return Cpp.Virtual.Virtual(n); }
 fn MakeAdapter(n: i32) -> partial Adapter {
   return Cpp.Both.Both(n) as (partial Adapter);
 }
@@ -66,5 +71,7 @@ fn Run() -> i32 {
   Core.Print(Cpp.CallFirst(e));
   var f: (OnFirst, i32) = (OnFirst.Make(6), 0);
   Core.Print(Cpp.CallFirst(f.0));
+  var g: Cpp.Virtual = MakeVirtual(7);
+  Core.Print(Cpp.CallFirst(g));
   return 0;
 }

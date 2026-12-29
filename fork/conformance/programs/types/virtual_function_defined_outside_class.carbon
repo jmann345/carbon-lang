@@ -3,14 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `CHECK` if a virtual function is defined outside its class with the keyword `virtual` or `override`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5
 //   6
 //
-// Function modifiers must match between the forward declaration and the
-// definition (docs/design/declaring_entities.md, "Modifier keywords").
+// The definitions have the modifiers of the declarations
+// (docs/design/declaring_entities.md, "Modifier keywords").
 
 import Core library "io";
 

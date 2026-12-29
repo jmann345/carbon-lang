@@ -59,8 +59,8 @@ inline int AddInCpp() {
   // CHECK:STDERR:        │   final impl Meters as Core.AddWith(Meters) where .Result = Meters {
   // CHECK:STDERR:        ·                                                                    ┬
   // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Carbon::Main::Meters]
-  // CHECK:STDERR:        · │ has been explicitly deleted
+  // CHECK:STDERR:        · │ candidate function [with T0 = Carbon::Main::Meters, T1 = Carbon::Main::Meters,
+  // CHECK:STDERR:        · │ Ts = <>] has been explicitly deleted
   // CHECK:STDERR:        · │ [CppInteropParseNote]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

@@ -1390,9 +1390,12 @@ literals.
 ### F-081: Moving a completed value on assignment (2026-12-29)
 
 -   The [move design](/docs/design/moves.md) gives direct replacement a
-    compiler-provided constraint on the destination type. It entails
-    destruction and transfers an entire temporary. A checked generic must
-    establish the constraint in its definition.
+    compiler-provided constraint, `Core.Movable`, on the destination type.
+    It entails destruction. A checked generic must establish the constraint
+    in its definition.
+-   A field needs a complete object's transfer. A base must preserve the
+    enclosing object's dynamic type. A pointer that could designate either
+    needs an operation valid for both.
 -   This is a design decision. The toolchain still has
     [known assignment failures](/fork/causes.toml), and the constraint is
     not yet implemented. No syntax for a move expression is added.

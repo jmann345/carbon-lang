@@ -12,8 +12,10 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 -   [Replacement](#replacement)
 -   [What the definition must establish](#what-the-definition-must-establish)
+-   [A complete object and a base](#a-complete-object-and-a-base)
 -   [How to transfer an object](#how-to-transfer-an-object)
 -   [Storage that may be empty](#storage-that-may-be-empty)
+-   [Changes to existing programs](#changes-to-existing-programs)
 
 <!-- tocstop -->
 
@@ -21,7 +23,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The proposed constraint `Core.Move` is not available yet.
+part of it. The proposed constraint `Core.Movable` is not available yet.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -53,18 +55,19 @@ before writing either one.
 
 ## What the definition must establish
 
-`Core.Move` is a compiler-provided constraint. It entails `Core.Destroy` and
-guarantees transfer of one whole, exclusively owned temporary into any
-permitted destination of the type. There is no method a program can call or
-implement. A field can be the destination. The source of this operation is
-always the complete replacement, never a field taken from a live owner.
+`Core.Movable` is the compiler-provided constraint for this operation. The
+name comes from [the generics design](generics/overview.md). It entails
+`Core.Destroy`. There is no method a program can call or implement. The
+source is one whole, exclusively owned temporary. The destination can be
+any live object that a `ref T` or `T*` can designate. This does not permit
+extracting a single field from a live owner.
 
-A checked definition must prove `Core.Move` for the **destination type**
+A checked definition must prove `Core.Movable` for the **destination type**
 where it selects direct replacement. Check the initializer separately.
 The proposed signature for replacing an object from a borrowed value is
 
 ```carbon
-fn Replace[T: Core.Copy & Core.Move](ref dst: T, src: T) { dst = src; }
+fn Replace[T: Core.Copy & Core.Movable](ref dst: T, src: T) { dst = src; }
 ```
 
 `Copy` makes the temporary. A fresh initializer needs no such copy of its
@@ -79,24 +82,66 @@ must work for every type the constraints admit. Instantiation supplies the
 implementation of an established operation. It never repeats assignment lookup
 with new candidates. A template may defer that lookup.
 
-## How to transfer an object
+## A complete object and a base
 
-Decide how each concrete type moves once. Every use of the type must agree.
+Replacing a base changes its value and preserves the dynamic type of the
+enclosing object. For example, let `D` extend `B` and override `Id`. After
+assigning a `B` through a pointer to the base of a `D`, a call through that
+pointer still reaches `D.Id`. The fields introduced by `D` keep their values.
+See [subtyping](classes.md#with-inheritance-and-subtyping) and
+[assignment with inheritance](classes.md#assignment-with-inheritance).
+
+For each type, determine how to transfer it in each of two roles. An
+operation may be available in one role alone.
+
+-   **Complete object.** A local variable, a member field, an array element
+    and a choice payload own their whole object, including any virtual
+    bases. For this purpose a field is complete even when its enclosing
+    object provides the storage. Its alignment and usable extent still
+    depend on the layout of that storage.
+-   **Base subobject.** A base contributes only its own part of the value.
+    The most-derived object controls dispatch for the entire inheritance
+    chain. The base does not own its enclosing object's virtual bases,
+    extra fields or any storage they reuse.
+
+Derive the operation for a whole Carbon object from each stored part
+**in its role**. A class with a field of native type `V` needs the complete
+operation for `V`. It can have that operation even if `V` has virtual bases
+and cannot be replaced through an arbitrary `V*`. An abstract base can
+participate in a derived object's transfer without a way to make a
+standalone temporary of the abstract type.
+
+For an unrestricted destination, `T: Core.Movable` requires a transfer
+that works for every possible role. A final class needs only the complete
+operation. A pointer to an extensible class or a non-final native class
+can also designate a base. If the two operations differ, the compiler must
+have a way to choose the correct one at the use, or one operation that is
+safe in both roles. Having two constructors and no way to choose between
+them is insufficient. A checked function taking a `T*` cannot assume that
+every caller will pass the address of a local variable.
+
+## How to transfer an object
 
 -   Transfer the object representation when doing so transfers the whole
     value and ends the source lifetime without further work. A user-defined
     copy, a trivial destructor or a register-passing convention alone cannot
     establish this property. Respect the data extent and alignment of the
-    destination. Padding of a base can contain another live field.
+    destination. Padding of a base or an overlapping member can contain
+    another live field. A transfer of base data skips the virtual table
+    pointer. Never copy dispatch state from the temporary over that of
+    the enclosing object.
 -   Otherwise move the owned parts of a Carbon object in declaration order,
     starting with its base. Include the adapted object of an adapter. Move
     array elements in index order. An array of known length zero needs no
     element operation. Zero size alone says nothing about cleanup. Moving a
     Carbon object invokes neither its `Copy` nor its own `DestroyImpl` on the
-    consumed source. Carbon code cannot assume a stable address across a move.
+    consumed source. When building a complete object, establish dispatch
+    for its most-derived type, including the base parts. A polymorphic
+    member has its own most-derived type. Carbon code cannot assume a
+    stable address across a move.
 -   For a `choice`, establish transfer for every alternative and execute it
     only for the active payload. A tag-only alternative owns no payload.
--   For a native C++ object that requires construction, use C++ overload
+-   For a complete native C++ object that needs construction, use C++ overload
     resolution to initialize the destination from the owned source as an
     xvalue. This can select a copy constructor. The native source still
     requires destruction. After constructing the replacement, destroy
@@ -104,14 +149,19 @@ Decide how each concrete type moves once. Every use of the type must agree.
     Never also destroy their consumed Carbon parents. An exception that
     crosses into Carbon follows the
     [terminating boundary](error_handling.md#the-fenced-boundary-terminate-semantics).
+-   For a native base use only a subobject operation that respects the
+    enclosing layout. Destruction and construction must agree on who owns
+    each virtual base. A complete object's operation handles each virtual
+    base once. A base operation must leave them to that owner. Preserve
+    all dispatch pointers of the enclosing object, including those in
+    secondary bases. Native calls during construction and destruction
+    must also observe the dispatch required by C++. Restoring one pointer
+    after such a call cannot correct dispatch already observed.
 
-A deleted, inaccessible or ambiguous required operation prevents the proof.
-So does a native operation that would corrupt an enclosing object. For
-example, a complete-object constructor can write the tail padding of a
-base or initialize virtual bases belonging to a more derived class.
-A `T*` alone cannot identify the enclosing object. If the toolchain cannot
-implement a safe operation yet, diagnose the unsupported use. Never fall
-back to copying the bytes of an owner.
+A deleted, inaccessible or ambiguous required operation prevents the proof
+for that role. If the toolchain cannot implement a safe operation yet,
+diagnose the unsupported use. Never fall back to copying the bytes of an
+owner.
 
 ## Storage that may be empty
 
@@ -123,7 +173,7 @@ replacement. Keep the rules for an [unformed object](README.md#unformed-state).
 
 An arbitrary `MaybeUnformed(T)` carries no information about the presence
 of a `T`. A type containing that slot can move only if the bytes move a
-`T`. Even a proof of `T: Core.Move` does not suffice. Calling a constructor
+`T`. Even a proof of `T: Core.Movable` does not suffice. Calling a constructor
 on the slot could read an object that was never initialized.
 
 [Optional](optional.md) must carry that information in its storage before
@@ -132,3 +182,26 @@ payload and `None` moves none. Replacing `Some(x)` with `None` destroys `x`
 once. Repeating the assignment destroys no payload. Preserve the existing
 [null pointer representation](/proposals/p006357-c-interop-mapping-pointer-types.md)
 of `Core.Optional(T*)`.
+
+## Changes to existing programs
+
+Some assignments work today only because the initializer writes directly
+over the old object. The following restrictions apply when implementing
+this rule. They leave first initialization available.
+
+-   A checked definition that uses direct replacement needs the proof above.
+    A bound of `Copy & Destroy` alone is insufficient. An arbitrary base
+    destination can prevent that proof even when a field of the same type
+    can move as part of its enclosing object.
+-   Consider a field whose native class has a constructor from an integer,
+    a deleted copy constructor and no move constructor. Being able to
+    construct the field from the integer does not guarantee transfer of
+    an existing field. If neither byte transfer nor construction from an
+    xvalue is available, the enclosing class loses direct replacement.
+    It can implement `AssignWith` to update its existing field instead.
+-   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
+    direct replacement when the bytes cannot transfer a `T`. For example,
+    a C++ object may contain a pointer to its own field that its constructor
+    must establish. The compiler cannot infer what a user's flag means.
+    Use a `choice` with an active payload or define an assignment operation
+    that understands the flag and the lifetime of the stored object.

@@ -108,9 +108,10 @@ out a copy when the result is the same.
 ## How an object moves
 
 For the [move in an assignment](moves.md), the compiler transfers the whole
-new value into place. It determines how to do so from the stored parts.
-A checked generic needs proof for the destination type in its definition.
-A program cannot implement a move.
+new value into place. A field moves as a complete object. A base preserves
+the dynamic type of its enclosing object. A checked generic needs proof
+of `Core.Movable` for the destination type in its definition. A program
+cannot implement a move.
 
 ## Not decided yet
 

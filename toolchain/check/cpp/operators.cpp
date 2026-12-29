@@ -16,6 +16,7 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/overload_resolution.h"
@@ -818,10 +819,8 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 // name.
 static auto IsCarbonExport(Context& context,
                            const clang::FunctionDecl* function) -> bool {
-  if (const auto* namespace_decl =
-          function ? dyn_cast<clang::NamespaceDecl>(function->getDeclContext())
-                   : nullptr) {
-    return namespace_decl->getIdentifierNamespace() == 0;
+  if (function && IsSemanticNamespace(function->getDeclContext())) {
+    return true;
   }
   const auto* record_decl =
       function ? dyn_cast<clang::CXXRecordDecl>(function->getDeclContext())

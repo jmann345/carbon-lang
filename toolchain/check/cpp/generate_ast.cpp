@@ -466,14 +466,6 @@ auto CarbonExternalASTSource::BuildCarbonNamespace() -> void {
       {.key = carbon_key, .inst_id = SemIR::Namespace::PackageInstId});
 }
 
-// Returns whether `decl_context` is a namespace that `CreateSemanticNamespace`
-// created. C++ code can't name it or declare anything in it.
-static auto IsSemanticNamespace(const clang::DeclContext* decl_context)
-    -> bool {
-  const auto* namespace_decl = dyn_cast<clang::NamespaceDecl>(decl_context);
-  return namespace_decl && namespace_decl->getIdentifierNamespace() == 0;
-}
-
 // Removes the empty entry that Clang added for `decl_name` before asking this
 // source, so that Clang asks again on the next lookup of that name.
 static auto ForgetNegativeLookup(clang::DeclContext* primary_context,

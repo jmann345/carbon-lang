@@ -32,6 +32,10 @@ auto CreateSemanticNamespace(Context& context,
                              clang::IdentifierInfo* identifier)
     -> clang::NamespaceDecl*;
 
+// Returns whether `decl_context` is such a namespace. C++ code can't name it or
+// declare anything in it.
+auto IsSemanticNamespace(const clang::DeclContext* decl_context) -> bool;
+
 // Exports a Carbon namespace into C++ as a semantic sub-namespace of
 // `parent_context` (used as the parent `DeclContext` of exported Carbon
 // entities), or returns the existing namespace if already exported in this C++

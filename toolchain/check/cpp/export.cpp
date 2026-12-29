@@ -168,6 +168,11 @@ auto CreateSemanticNamespace(Context& context,
   return namespace_decl;
 }
 
+auto IsSemanticNamespace(const clang::DeclContext* decl_context) -> bool {
+  return isa<clang::NamespaceDecl>(decl_context) &&
+         cast<clang::Decl>(decl_context)->getIdentifierNamespace() == 0;
+}
+
 auto ExportNamespaceToCpp(Context& context, clang::DeclContext* parent_context,
                           clang::IdentifierInfo* identifier)
     -> clang::NamespaceDecl* {

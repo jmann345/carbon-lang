@@ -1309,10 +1309,18 @@ auto EvalConstantInst(Context& context, SemIR::UnaryOperatorNot inst)
   return ConstantEvalResult::NotConstant;
 }
 
-auto EvalConstantInst(Context& /*context*/, SemIR::UpdateInit /*inst*/)
+auto EvalConstantInst(Context& context, SemIR::UpdateInit inst)
     -> ConstantEvalResult {
   // TODO: Support folding together a ClassInit with an update that sets the
-  // vptr.
+  // vptr. For now, the object of an adapter stays a constant without the vptr of
+  // the object that it holds.
+  if (context.types()
+          .GetAdaptedType(context.types().GetUnqualifiedType(inst.type_id))
+          .has_value()) {
+    return EvalConstantInst(
+        context, SemIR::AsCompatible{.type_id = inst.type_id,
+                                     .source_id = inst.base_init_id});
+  }
   return ConstantEvalResult::TODO;
 }
 

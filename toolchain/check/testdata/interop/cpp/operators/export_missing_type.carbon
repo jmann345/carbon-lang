@@ -14,6 +14,7 @@
 // --- num.h
 
 struct Num { int n; };
+inline Num MakeNum() { return {1}; }
 using Fn = int (*)(int);
 
 // --- x.carbon
@@ -29,22 +30,22 @@ class Outer {
 }
 
 impl X as Core.AddWith(X) where .Result = i32 {
-  fn Op(self, unused other: X) -> i32 { return self.v; }
+  fn Op(unused self, unused other: X) -> i32 { return 1; }
 }
 impl X as Core.AddWith(Cpp.Num) where .Result = i32 {
-  fn Op(self, unused other: Cpp.Num) -> i32 { return self.v; }
+  fn Op(unused self, unused other: Cpp.Num) -> i32 { return 1; }
 }
 impl X as Core.AddWith(Cpp.Fn) where .Result = i32 {
-  fn Op(self, unused other: Cpp.Fn) -> i32 { return self.v; }
+  fn Op(unused self, unused other: Cpp.Fn) -> i32 { return 1; }
 }
 impl X as Core.AddWith(HasNum) where .Result = i32 {
-  fn Op(self, unused other: HasNum) -> i32 { return self.v; }
+  fn Op(unused self, unused other: HasNum) -> i32 { return 1; }
 }
 impl X as Core.AddWith(Outer.Inner) where .Result = i32 {
-  fn Op(self, unused other: Outer.Inner) -> i32 { return self.v; }
+  fn Op(unused self, unused other: Outer.Inner) -> i32 { return 1; }
 }
 impl X as Core.AddWith(bool) where .Result = Cpp.Num {
-  fn Op(self, unused other: bool) -> Cpp.Num { return {.n = 1}; }
+  fn Op(unused self, unused other: bool) -> Cpp.Num { return Cpp.MakeNum(); }
 }
 
 // --- without_the_types.carbon
@@ -66,6 +67,26 @@ import library "x";
 import Cpp;
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_without_the_type_of_the_result.carbon:[[@LINE+20]]:39
+// CHECK:STDERR: ->     │ inline void F(const Carbon::X& x) { x + true; }
+// CHECK:STDERR:        ·                                     ━ ┳ ━━━━
+// CHECK:STDERR:        ·                                       ┗━━┫ error: invalid operands to binary
+// CHECK:STDERR:        ·                                          ┃        expression ('const Carbon::X'
+// CHECK:STDERR:        ·                                          ┃        (aka 'const Carbon::Main::X')
+// CHECK:STDERR:        ·                                          ┃        and 'bool')
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ x.carbon
+// CHECK:STDERR:        │ impl X as Core.AddWith(X) where .Result = i32 {
+// CHECK:STDERR:        ·                                               ┬
+// CHECK:STDERR:        ·                                               ╰──┤ candidate function not
+// CHECK:STDERR:        ·                                                  │ viable: no known conversion
+// CHECK:STDERR:        ·                                                  │ from 'bool' to 'const
+// CHECK:STDERR:        ·                                                  │ Carbon::Main::X' for 1st
+// CHECK:STDERR:        ·                                                  │ argument
+// CHECK:STDERR:        ·                                                  │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void F(const Carbon::X& x) { x + true; }
 ''';
 

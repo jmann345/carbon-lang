@@ -93,8 +93,8 @@ static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
                                               class_info.first_owning_decl_id);
 }
 
-// If C++ declares the entity that `decl_id` declares in `file`, returns the file
-// that imported it from C++, and the declaration there.
+// If C++ declares the entity that `decl_id` declares in `file`, returns the
+// file that imported it from C++, and the declaration there.
 static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
     -> std::optional<std::pair<const SemIR::File*, SemIR::InstId>> {
   auto [cpp_file, cpp_decl_id] =
@@ -206,11 +206,13 @@ class MissingCppTypeFinder {
 // are found, so the result does not depend on which other impls happen to be
 // imported. Those in the class's own IR are imported here, so they are found
 // however the class reached this IR, except for one that has a type which this
-// file can't have.
+// file can't have. C++ code can still declare that type, so `is_final_answer`
+// is false then.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
-        is_wanted) -> llvm::SmallVector<SemIR::ImplId> {
+        is_wanted,
+    bool& is_final_answer) -> llvm::SmallVector<SemIR::ImplId> {
   const auto& class_info = context.classes().Get(class_type.class_id);
   auto class_ir = GetClassDefiningIR(context, class_info);
   if (class_ir.has_value() && class_ir != SemIR::ImportIRId::Local &&
@@ -219,9 +221,13 @@ static auto FindClassImpls(
     for (auto [impl_id, impl] : import_ir.impls().enumerate()) {
       if (impl.interface.interface_id.has_value() &&
           is_wanted(import_ir, impl) &&
-          IsImplForClass(context, import_ir, impl, class_info) &&
-          !MissingCppTypeFinder(context, import_ir).IsNeededForOperator(impl)) {
-        ImportId(context, class_ir, impl_id);
+          IsImplForClass(context, import_ir, impl, class_info)) {
+        if (MissingCppTypeFinder(context, import_ir)
+                .IsNeededForOperator(impl)) {
+          is_final_answer = false;
+        } else {
+          ImportId(context, class_ir, impl_id);
+        }
       }
     }
   }
@@ -308,7 +314,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   };
   llvm::SmallVector<Candidate> candidates;
   bool is_final_answer = true;
-  auto impl_ids = FindClassImpls(context, class_type, is_operator_impl);
+  auto impl_ids =
+      FindClassImpls(context, class_type, is_operator_impl, is_final_answer);
   int num_impls_seen = static_cast<int>(context.impls().size());
   for (auto impl_id : impl_ids) {
     const auto& impl = context.impls().Get(impl_id);

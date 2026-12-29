@@ -33,8 +33,9 @@ fn Find(present: bool, input: str) -> Lookup {
 fn Get(present: bool, input: str, default_value: String) -> String {
   match (Find(present, input)) {
     case .Found(value: String) => { return value; }
-    case .Missing => { return default_value; }
+    case .Missing => {}
   }
+  return default_value;
 }
 
 fn Read(present: bool, input: str, fallback: str) -> String {

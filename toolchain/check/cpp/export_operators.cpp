@@ -229,6 +229,7 @@ class MissingCppTypeFinder {
 // The operator of an impl, as C++ can have it.
 struct Candidate {
   SemIR::ImplId impl_id;
+  SemIR::ClassId self_class_id;
   SemIR::LocId loc_id;
   ExportedOperator op;
   ExportedOperatorOperands operands;
@@ -251,13 +252,21 @@ class OperatorFinder {
   auto is_final() const -> bool { return is_final_; }
 
  private:
+  struct FoundImpl {
+    SemIR::ImplId impl_id;
+    SemIR::ClassId self_class_id;
+  };
+
   // Imports the impls for a class that the file of the class has. They are
   // found then however the class reached this file, except for one that has a
   // type which this file can't have.
   auto ImportImpls(SemIR::ClassId class_id) -> void;
 
+  // Returns the complete impls that this file knows.
+  auto FindImpls() -> llvm::SmallVector<FoundImpl>;
+
   // Returns the operator that an impl has, or `nullopt` if C++ can't have it.
-  auto MakeCandidate(SemIR::ImplId impl_id, clang::CXXRecordDecl* record_decl)
+  auto MakeCandidate(const FoundImpl& found, clang::CXXRecordDecl* record_decl)
       -> std::optional<Candidate>;
 
   Context* context_;
@@ -306,10 +315,30 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
   }
 }
 
-auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
+auto OperatorFinder::FindImpls() -> llvm::SmallVector<FoundImpl> {
+  llvm::SmallVector<FoundImpl> found;
+  for (auto [impl_id, impl] : context_->impls().enumerate()) {
+    if (!FindOperatorMember(context_->sem_ir(), impl, op_kind_) ||
+        impl.witness_id == SemIR::ErrorInst::InstId) {
+      continue;
+    }
+    auto self_class_id = GetSelfClassId(context_->sem_ir(), impl);
+    if (!self_class_id.has_value()) {
+      continue;
+    }
+    if (!impl.is_complete()) {
+      is_final_ = false;
+      continue;
+    }
+    found.push_back({.impl_id = impl_id, .self_class_id = self_class_id});
+  }
+  return found;
+}
+
+auto OperatorFinder::MakeCandidate(const FoundImpl& found,
                                    clang::CXXRecordDecl* record_decl)
     -> std::optional<Candidate> {
-  const auto& impl = context_->impls().Get(impl_id);
+  const auto& impl = context_->impls().Get(found.impl_id);
   const auto& interface =
       context_->interfaces().Get(impl.interface.interface_id);
   auto member = FindOperatorMember(context_->sem_ir(), impl, op_kind_);
@@ -349,7 +378,8 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
     is_final_ = false;
     return std::nullopt;
   }
-  return Candidate{.impl_id = impl_id,
+  return Candidate{.impl_id = found.impl_id,
+                   .self_class_id = found.self_class_id,
                    .loc_id = loc_id,
                    .op = op,
                    .operands = std::move(*operands)};
@@ -362,28 +392,17 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
   auto class_ir =
       GetClassDefiningIR(*context_, context_->classes().Get(class_id));
 
-  llvm::SmallVector<SemIR::ImplId> impl_ids;
-  for (auto [impl_id, impl] : context_->impls().enumerate()) {
-    if (!FindOperatorMember(context_->sem_ir(), impl, op_kind_) ||
-        impl.witness_id == SemIR::ErrorInst::InstId ||
-        GetSelfClassId(context_->sem_ir(), impl) != class_id) {
-      continue;
-    }
-    auto ir_id =
-        GetCanonicalImportIRInst(*context_, impl.latest_decl_id()).ir_id();
-    if (ir_id != SemIR::ImportIRId::Local && ir_id != class_ir) {
-      continue;
-    }
-    if (!impl.is_complete()) {
-      is_final_ = false;
-      continue;
-    }
-    impl_ids.push_back(impl_id);
-  }
-
   llvm::SmallVector<Candidate> candidates;
-  for (auto impl_id : impl_ids) {
-    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
+  for (const auto& found : FindImpls()) {
+    auto ir_id =
+        GetCanonicalImportIRInst(
+            *context_, context_->impls().Get(found.impl_id).latest_decl_id())
+            .ir_id();
+    if (found.self_class_id != class_id ||
+        (ir_id != SemIR::ImportIRId::Local && ir_id != class_ir)) {
+      continue;
+    }
+    if (auto candidate = MakeCandidate(found, record_decl)) {
       candidates.push_back(std::move(*candidate));
     }
   }
@@ -441,7 +460,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   for (auto& candidate : candidates) {
     llvm::SmallVector<const Candidate*> same;
     for (const auto& other : candidates) {
-      if (other.operands.cpp_types == candidate.operands.cpp_types) {
+      if (other.self_class_id == candidate.self_class_id &&
+          other.operands.cpp_types == candidate.operands.cpp_types) {
         same.push_back(&other);
       }
     }

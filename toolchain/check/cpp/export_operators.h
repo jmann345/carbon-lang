@@ -25,11 +25,11 @@ namespace Carbon::Check {
 
 // The operators that a file has exported to C++.
 struct ExportedOperators {
+  using Key = std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>;
+
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
-  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
-      clang::FunctionDecl*>
-      functions;
+  Map<Key, clang::FunctionDecl*> functions;
 
   // How many impls the file knew when C++ last asked for an operator of a
   // class, if nothing else can change the answer.

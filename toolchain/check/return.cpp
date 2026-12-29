@@ -157,9 +157,10 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   }
 }
 
-// Diagnoses a `-> val` return whose value is a pointer to a local variable or
-// a temporary, which would dangle once the function returns. Values of types
-// that are passed by copy don't refer to the object.
+// Diagnoses a `-> val` return of a type whose value representation is a
+// pointer, where the value is acquired directly from a local variable or a
+// temporary, so it would dangle once the function returns. Other shapes, such
+// as a `let` binding of such a value, aren't checked yet.
 static auto DiagnoseDanglingValueReturn(Context& context, SemIR::LocId loc_id,
                                         SemIR::InstId value_id) -> bool {
   auto acquire = context.insts().TryGetAs<SemIR::AcquireValue>(value_id);

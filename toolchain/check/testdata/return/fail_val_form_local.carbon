@@ -65,6 +65,30 @@ fn F() -> val C {
   return MakeD().c;
 }
 
+// --- todo_fail_let_alias.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// TODO: Reject this. The value binding `v` refers to the local `c`.
+fn F() -> val C {
+  var c: C = {.a = 1};
+  let v: C = c;
+  return v;
+}
+
+// --- todo_fail_symbolic_type.carbon
+library "[[@TEST_NAME]]";
+
+class Box(T: type) { var n: i32; }
+
+// TODO: Reject this. Whether the value of `Box(T)` is a pointer isn't known
+// until the specific, so it isn't checked.
+fn G[T: type](unused p: T*) -> val Box(T) {
+  var b: Box(T) = {.n = 7};
+  return b;
+}
+
 // --- outlives_call.carbon
 library "[[@TEST_NAME]]";
 
@@ -81,7 +105,8 @@ fn RefParam(ref d: D) -> val C { return d.c; }
 // --- copied_value.carbon
 library "[[@TEST_NAME]]";
 
-// A value of `i32` is a copy, which doesn't refer to the local.
+// The value representation of `i32` is a copy, which doesn't refer to the
+// local.
 fn F() -> val i32 {
   var n: i32 = 1;
   return n;

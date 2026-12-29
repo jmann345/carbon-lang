@@ -532,10 +532,11 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
-    function, because it would have to be a member. A C++ operator template with
-    the parameters `T&&, U&&` doesn't win for `const` operands: C++ takes
-    `const T&` for the more special one, so the use is ambiguous. The same is so
-    for a template with a pack.
+    function, because it would have to be a member. A C++ operator template
+    with a parameter pack doesn't always win: C++ takes it for as special as the
+    function if its parameters are only a pack, or if both have a first
+    parameter and a pack, as for `+=`. Then the use is ambiguous. One with a
+    `volatile` parameter or operand can lose.
 -   A file's C++ code may not declare a type that an impl in the file of the
     class needs, such as its result. C++ then finds the same operators as in a
     file that declares it, but it is an error to use this one. If the type of

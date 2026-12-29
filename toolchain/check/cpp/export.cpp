@@ -69,36 +69,40 @@ static auto GetClangDeclContextForScope(Context& context,
   return cast<clang::DeclContext>(decl);
 }
 
-// Add the same fingerprint that ends the private Carbon symbol to the C++
-// name used as part of a template argument.
-static auto AddPrivateAbiTag(Context& context, clang::NamedDecl* clang_decl,
-                             const std::string& fingerprint) -> void {
-  // A tag is an identifier, so it can't start with a digit.
-  std::string tag_name = "private" + fingerprint;
+// Adds the fingerprint that ends the Carbon symbol of an entity to the C++ name
+// used as part of a template argument. `kind` says why the name of the entity
+// doesn't identify it. A tag is an identifier, so it can't start with a digit.
+static auto AddFingerprintAbiTag(Context& context, clang::NamedDecl* clang_decl,
+                                 llvm::StringRef kind,
+                                 llvm::StringRef fingerprint) -> void {
+  std::string tag_name = llvm::formatv("{0}{1}", kind, fingerprint);
   llvm::StringRef tag = tag_name;
   clang_decl->addAttr(clang::AbiTagAttr::CreateImplicit(context.ast_context(),
                                                         &tag, /*TagsSize=*/1));
 }
 
 // Adds an ABI tag to `clang_decl`, which declares `entity` in C++, if `entity`
-// is private to its library. Clang mangles the name of `clang_decl` into the
-// names of C++ templates and functions that use it, and another library can
-// have an entity of the same name.
-static auto AddAbiTagIfPrivate(Context& context,
-                               const SemIR::EntityWithParamsBase& entity,
-                               clang::NamedDecl* clang_decl) -> void {
-  if (clang_decl->getDeclContext()->isRecord() ||
-      !context.name_scopes().GetPrivateLibrary(entity.name_id,
-                                               entity.parent_scope_id,
-                                               entity.first_owning_decl_id)) {
+// is private to its library or declared in a function. Clang mangles the name
+// of `clang_decl` into the names of C++ templates and functions that use it,
+// and another library or function can have an entity of the same name.
+static auto AddAbiTagIfNeeded(Context& context,
+                              const SemIR::EntityWithParamsBase& entity,
+                              clang::NamedDecl* clang_decl) -> void {
+  if (clang_decl->getDeclContext()->isRecord()) {
     // The name of a member contains the class, which has the tag.
+    return;
+  }
+  bool is_local = !entity.parent_scope_id.has_value();
+  if (!is_local && !context.name_scopes().GetPrivateLibrary(
+                       entity.name_id, entity.parent_scope_id,
+                       entity.first_owning_decl_id)) {
     return;
   }
   // TODO: Making the mangler is expensive, we should cache and reuse it.
   SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
                          context.mangle_string_fingerprint());
-  AddPrivateAbiTag(context, clang_decl,
-                   mangler.MangleDeclFingerprint(entity.first_decl_id()));
+  AddFingerprintAbiTag(context, clang_decl, is_local ? "local" : "private",
+                       mangler.MangleDeclFingerprint(entity.first_decl_id()));
 }
 
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
@@ -140,7 +144,7 @@ static auto ExportClassToCppInDeclContext(Context& context,
     record_decl->setAccess(clang::AS_public);
   }
 
-  AddAbiTagIfPrivate(context, class_info, record_decl);
+  AddAbiTagIfNeeded(context, class_info, record_decl);
 
   decl_context->addHiddenDecl(record_decl);
   record_decl->setHasExternalLexicalStorage();
@@ -433,6 +437,11 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
+  // As a template template argument, the template is mangled without the class,
+  // so it needs the same tag.
+  if (const auto* tag = record_decl->getAttr<clang::AbiTagAttr>()) {
+    class_template_decl->addAttr(tag->clone(context.ast_context()));
+  }
   if (isa<clang::CXXRecordDecl>(decl_context)) {
     SetCppClassMemberAccess(
         context.name_scopes().Get(class_info.parent_scope_id),
@@ -570,6 +579,19 @@ static auto IsCurrentPackage(Context& context,
                  .second == SemIR::Namespace::PackageInstId;
 }
 
+// Returns the C++ namespace of the package that declares `decl_id`. What the
+// body of a function declares has no parent scope, and is exported to there.
+static auto ExportPackageOfDeclToCpp(Context& context, SemIR::InstId decl_id)
+    -> clang::NamespaceDecl* {
+  const auto* file =
+      SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), decl_id).first;
+  auto name = file->names().GetIRBaseName(
+      file->name_scopes().Get(SemIR::NameScopeId::Package).name_id());
+  return ExportNamespaceToCpp(
+      context, context.cpp_context()->domain().carbon_namespace(),
+      &context.ast_context().Idents.get(name));
+}
+
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
                           SemIR::NameScopeId name_scope_id,
                           SemIR::SpecificId scope_specific_id, bool diagnose)
@@ -604,11 +626,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       break;
     }
     name_scope_id = name_scope.parent_scope_id();
-
-    // TODO: What should happen if there's an intervening function scope?
-    CARBON_CHECK(
-        name_scope_id.has_value(),
-        "Reached the top level without finding a scope mapped into C++");
+    if (!name_scope_id.has_value()) {
+      decl_context = ExportPackageOfDeclToCpp(context, name_scope.inst_id());
+      break;
+    }
   }
 
   // Create the name scopes in order, starting from the outermost one.
@@ -703,6 +724,34 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   return decl_context;
 }
 
+// Exports the scope that `entity` is declared in. Returns nullptr if that
+// fails.
+static auto ExportParentScopeToCpp(
+    Context& context, SemIR::LocId loc_id,
+    const SemIR::EntityWithParamsBase& entity,
+    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
+    bool diagnose = true) -> clang::DeclContext* {
+  if (entity.parent_scope_id.has_value()) {
+    return ExportNameScopeToCpp(context, loc_id, entity.parent_scope_id,
+                                scope_specific_id, diagnose);
+  }
+
+  // The file that declares the entity knows which function it is in.
+  auto original = context.name_scopes().GetImportedDecl(entity.first_decl_id());
+  const auto& declared = original ? *original->entity : entity;
+  const auto& file = original ? *original->file : context.sem_ir();
+  if (declared.enclosing_function_id.has_value() &&
+      file.functions()
+          .Get(declared.enclosing_function_id)
+          .generic_id.has_value()) {
+    if (diagnose) {
+      context.TODO(loc_id, "interop with declaration in generic function");
+    }
+    return nullptr;
+  }
+  return ExportPackageOfDeclToCpp(context, entity.first_decl_id());
+}
+
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                       bool diagnose) -> clang::TagDecl* {
   // An export is kept, so an error in it is diagnosed even if the caller traps
@@ -736,9 +785,8 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
-  auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id,
-                           SemIR::SpecificId::None, diagnose);
+  auto* decl_context = ExportParentScopeToCpp(
+      context, loc_id, class_info, SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
   }
@@ -843,9 +891,8 @@ auto ExportParameterizedClassToCpp(
   // Map the parent scope into the C++ AST.
   const auto& class_info = context.classes().Get(param_class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
-  auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id,
-                           SemIR::SpecificId::None, diagnose);
+  auto* decl_context = ExportParentScopeToCpp(
+      context, loc_id, class_info, SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
   }
@@ -1255,8 +1302,12 @@ struct FunctionInfo {
 
   // Get the identifier that names this function. Only functions declared in
   // Carbon are exported, and a Carbon declaration always names its function
-  // with an identifier.
+  // with an identifier. A lambda has no name, and gets one that no C++ code can
+  // use.
   auto GetIdentifier(Context& context) const -> clang::IdentifierInfo* {
+    if (!function.name_id.has_value()) {
+      return &context.ast_context().Idents.get("<lambda>");
+    }
     auto* identifier_info = GetClangIdentifierInfo(context, function.name_id);
     CARBON_CHECK(identifier_info, "non-identifier function name {0}",
                  function.name_id);
@@ -1342,17 +1393,16 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   const SemIR::Function& callee = context.functions().Get(callee_function_id);
 
   // Map the parent scope into the C++ AST.
-  auto* decl_context = ExportNameScopeToCpp(
-      context, loc_id, callee.parent_scope_id, scope_specific_id);
+  auto* decl_context =
+      ExportParentScopeToCpp(context, loc_id, callee, scope_specific_id);
   if (!decl_context) {
     return std::nullopt;
   }
   CompleteClassScope(context, decl_context);
 
   bool export_as_constructor = false;
-  const auto& parent_scope = context.name_scopes().Get(callee.parent_scope_id);
-  if (auto class_decl =
-          context.insts().TryGetAs<SemIR::ClassDecl>(parent_scope.inst_id())) {
+  if (auto class_decl = context.name_scopes().TryGetInstAs<SemIR::ClassDecl>(
+          callee.parent_scope_id)) {
     auto& class_info = context.classes().Get(class_decl->class_id);
     if (class_info.name_id == callee.name_id) {
       // If the function's name matches the name of the enclosing class,
@@ -2022,7 +2072,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       clang::AlwaysInlineAttr::CreateImplicit(ast_context));
   thunk_function_decl->addAttr(
       clang::InternalLinkageAttr::CreateImplicit(ast_context));
-  AddAbiTagIfPrivate(context, target.function, thunk_function_decl);
+  AddAbiTagIfNeeded(context, target.function, thunk_function_decl);
   if (target.is_replacement) {
     // Give it a symbol of its own.
     llvm::StringRef tag = "replacement";
@@ -2479,8 +2529,16 @@ auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
 auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                  const ExportedOperator& op)
     -> clang::FunctionDecl* {
-  return ExportNonGenericFunctionToCpp(context, loc_id,
-                                       MakeOperatorFunctionInfo(context, op));
+  return ExportNonGenericFunctionDeclToCpp(
+      context, loc_id, MakeOperatorFunctionInfo(context, op));
+}
+
+auto DefineExportedOperatorFunction(Context& context, SemIR::LocId loc_id,
+                                    const ExportedOperator& op,
+                                    clang::FunctionDecl* function_decl)
+    -> void {
+  BuildCppToCarbonThunk(context, loc_id, MakeOperatorFunctionInfo(context, op),
+                        function_decl);
 }
 
 auto ExportFunctionSpecializationToCpp(
@@ -2590,7 +2648,7 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  AddAbiTagIfPrivate(context, callee.function, function_decl);
+  AddAbiTagIfNeeded(context, callee.function, function_decl);
 
   auto* template_decl = clang::FunctionTemplateDecl::Create(
       context.ast_context(), callee.decl_context, clang_loc,
@@ -2996,7 +3054,8 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
     const auto& name = file->entity_names().Get(binding_id);
     if (file->name_scopes().GetPrivateLibrary(name.name_id,
                                               name.parent_scope_id)) {
-      AddPrivateAbiTag(context, var_decl, m.MangleDeclFingerprint(pattern_id));
+      AddFingerprintAbiTag(context, var_decl, "private",
+                           m.MangleDeclFingerprint(pattern_id));
     }
   }
 
@@ -3138,8 +3197,8 @@ static auto TryGetInterfaceConcept(Context& context,
   if (interface.generic_id.has_value() || !identifier) {
     return nullptr;
   }
-  auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
-                                            interface.parent_scope_id);
+  auto* decl_context =
+      ExportParentScopeToCpp(context, SemIR::LocId(decl_id), interface);
   if (!decl_context || !decl_context->isFileContext()) {
     return nullptr;
   }
@@ -3150,8 +3209,8 @@ static auto TryGetInterfaceConcept(Context& context,
                               GetConceptParamType(context, params), clang_loc);
   auto* concept_decl = CreateConcept(context, decl_id, decl_context, identifier,
                                      params, constraint);
-  AddAbiTagIfPrivate(context, context.interfaces().Get(interface_id),
-                     concept_decl);
+  AddAbiTagIfNeeded(context, context.interfaces().Get(interface_id),
+                    concept_decl);
   return concept_decl;
 }
 
@@ -3277,8 +3336,8 @@ static auto TryGetConstraintConcept(Context& context,
         return nullptr;
       }
     }
-    auto* decl_context = ExportNameScopeToCpp(context, SemIR::LocId(decl_id),
-                                              constraint.parent_scope_id);
+    auto* decl_context =
+        ExportParentScopeToCpp(context, SemIR::LocId(decl_id), constraint);
     if (!decl_context || !decl_context->isFileContext()) {
       return nullptr;
     }
@@ -3296,8 +3355,8 @@ static auto TryGetConstraintConcept(Context& context,
     }
     auto* concept_decl = CreateConcept(context, decl_id, decl_context,
                                        identifier, params, constraint_expr);
-    AddAbiTagIfPrivate(context, context.named_constraints().Get(constraint_id),
-                       concept_decl);
+    AddAbiTagIfNeeded(context, context.named_constraints().Get(constraint_id),
+                      concept_decl);
   }
   return LookupConcept(
       context, context.named_constraints().Get(root_id).first_decl_id());

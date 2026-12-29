@@ -130,9 +130,11 @@ programs = [
     "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",
+    "interop/cpp_operator_with_missing_type/main.carbon",
     "interop/cpp_optional_class_across_libraries/main.carbon",
     "interop/cpp_override_across_libraries/main.carbon",
     "interop/cpp_static_global_in_imported_generic/main.carbon",
+    "interop/cpp_struct_field_across_libraries/main.carbon",
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
@@ -319,8 +321,8 @@ needs = []
 programs = [
     "interop/cpp_alias_of_carbon_constant.carbon",
     "interop/cpp_alias_renamed_cpp_function.carbon",
-    "interop/cpp_export_alias_hides_base_member.carbon",
     "interop/cpp_alias_static_cpp_method.carbon",
+    "interop/cpp_export_alias_hides_base_member.carbon",
     "interop/cpp_using_renamed_cpp_function.carbon",
 ]
 
@@ -391,13 +393,19 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
+    "code_org/impl_of_class_behind_library/main.carbon",
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_calls_generic_with_cpp_operator.carbon",
+    "interop/cpp_class_function_callback.carbon",
+    "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
+    "interop/cpp_operator_with_uncompletable_operand.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_struct_pattern.carbon",
+    "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",
     "types/virtual_function_defined_outside_class.carbon",
 ]

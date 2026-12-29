@@ -4,6 +4,7 @@
 
 #include "toolchain/check/cpp/export_operators.h"
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -70,6 +71,39 @@ static auto TryGetImplMemberFunction(Context& context, const SemIR::Impl& impl,
   return fn_type;
 }
 
+// Returns the file that `class_info` of `file` comes from, and the class in it.
+// An import can refer to any declaration of the class, so its declarations are
+// not compared.
+static auto GetCanonicalClass(const SemIR::File& file,
+                              const SemIR::Class& class_info)
+    -> std::pair<const SemIR::File*, SemIR::ClassId> {
+  auto decl_id = class_info.latest_decl_id();
+  if (!decl_id.has_value()) {
+    return {&file, SemIR::ClassId::None};
+  }
+  auto [class_file, inst_id] = SemIR::GetCanonicalFileAndInstId(&file, decl_id);
+  auto class_decl = class_file->insts().TryGetAs<SemIR::ClassDecl>(inst_id);
+  return {class_file, class_decl ? class_decl->class_id : SemIR::ClassId::None};
+}
+
+// Returns whether an impl of another file is for the class `class_info` of this
+// file, and not generic.
+static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
+                           const SemIR::Impl& impl,
+                           const SemIR::Class& class_info) -> bool {
+  auto self_const_id = GetCanonicalFacet(
+      impl_file, impl_file.constant_values().Get(impl.self_id));
+  auto self_type =
+      impl_file.constant_values().TryGetInstAs<SemIR::ClassType>(self_const_id);
+  if (!self_type || impl.generic_id.has_value()) {
+    return false;
+  }
+  auto impl_class = GetCanonicalClass(
+      impl_file, impl_file.classes().Get(self_type->class_id));
+  return impl_class.second.has_value() &&
+         impl_class == GetCanonicalClass(context.sem_ir(), class_info);
+}
+
 // Returns the impls that are for this class alone and that `is_wanted` accepts
 // with the file they are in. Only the impls in this IR or in the class's own IR
 // are found, so the result does not depend on which other impls happen to be
@@ -79,14 +113,15 @@ static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
         is_wanted) -> llvm::SmallVector<SemIR::ImplId> {
-  auto class_ir =
-      GetClassDefiningIR(context, context.classes().Get(class_type.class_id));
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto class_ir = GetClassDefiningIR(context, class_info);
   if (class_ir.has_value() && class_ir != SemIR::ImportIRId::Local &&
       class_ir != SemIR::ImportIRId::Cpp) {
     const auto& import_ir = *context.import_irs().Get(class_ir).sem_ir;
     for (auto [impl_id, impl] : import_ir.impls().enumerate()) {
       if (impl.interface.interface_id.has_value() &&
-          is_wanted(import_ir, impl)) {
+          is_wanted(import_ir, impl) &&
+          IsImplForClass(context, import_ir, impl, class_info)) {
         ImportId(context, class_ir, impl_id);
       }
     }
@@ -288,6 +323,11 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       function_decl =
           ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
       state.functions.Insert(key, function_decl);
+      if (function_decl) {
+        state.undefined.push_back({.loc_id = candidate.loc_id,
+                                   .op = candidate.op,
+                                   .function_decl = function_decl});
+      }
     }
     if (function_decl) {
       exported.push_back(function_decl);
@@ -295,6 +335,23 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   }
   state.answers.Update(question, std::move(answer));
   return exported;
+}
+
+auto DefineUsedOperators(Context& context) -> bool {
+  auto& undefined = context.cpp_context()->exported_operators().undefined;
+  auto* used_begin =
+      std::stable_partition(undefined.begin(), undefined.end(),
+                            [](const ExportedOperators::Undefined& item) {
+                              return !item.function_decl->isUsed();
+                            });
+  llvm::SmallVector<ExportedOperators::Undefined> used(used_begin,
+                                                       undefined.end());
+  undefined.erase(used_begin, undefined.end());
+  for (const auto& item : used) {
+    DefineExportedOperatorFunction(context, item.loc_id, item.op,
+                                   item.function_decl);
+  }
+  return !used.empty();
 }
 
 }  // namespace Carbon::Check

@@ -1783,7 +1783,8 @@ auto FinalizeCppAstFragment(Context& context) -> void {
     // This can instantiate templates, which complete more classes.
     cpp_context.sema().ActOnEndOfTranslationUnitFragment(
         clang::TUFragmentKind::Normal);
-  } while (!cpp_context.pending_destructors().empty());
+  } while (DefineUsedOperators(context) ||
+           !cpp_context.pending_destructors().empty());
   FlushDiagnosticConsumer(
       *context.cpp_context()->sema().getDiagnostics().getClient());
   context.emitter().Flush();
@@ -1798,6 +1799,12 @@ auto DisconnectCppAst(Context& context) -> void {
   // the fragment is null.
   if (!context.cpp_context()) {
     return;
+  }
+
+  // The checks after `FinalizeCppAstFragment` can use an operator for the first
+  // time.
+  if (DefineUsedOperators(context)) {
+    FinalizeCppAstFragment(context);
   }
 
   // Leave the module we entered to encapsulate the contents of this Carbon

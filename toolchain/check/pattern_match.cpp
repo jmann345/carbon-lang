@@ -2883,11 +2883,12 @@ auto CalleeReturnPatternMatch(Context& context, SemIR::LocId loc_id,
 }
 
 auto ThunkPatternMatch(Context& context, SemIR::LocId loc_id,
+                       SemIR::SpecificId specific_id,
                        llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                        llvm::ArrayRef<SemIR::InstId> outer_call_args)
     -> ThunkPatternMatchResults {
   ThunkState state = {.outer_call_args = outer_call_args};
-  MatchContext match(context, loc_id);
+  MatchContext match(context, loc_id, specific_id);
 
   llvm::SmallVector<SemIR::InstId> inner_args;
   inner_args.reserve(outer_call_args.size());

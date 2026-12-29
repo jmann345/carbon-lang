@@ -409,14 +409,15 @@ auto CallerConvertsThunkValueResult(Context& context,
 
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
+                      SemIR::SpecificId specific_id,
                       llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                       llvm::ArrayRef<SemIR::InstId> call_arg_ids,
                       SemIR::InstId callee_id,
                       SemIR::TypeId override_self_type_id) -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
-  auto [args_vec, ignored_call_args] =
-      ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
+  auto [args_vec, ignored_call_args] = ThunkPatternMatch(
+      context, loc_id, specific_id, param_pattern_ids, call_arg_ids);
   if (auto specific_fn =
           context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
     // The callee's generic parameters are not deduced, so pass the specific's
@@ -531,8 +532,9 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
          .specific_id = callee_specific_id});
   }
 
-  return PerformThunkCall(context, loc_id, function_id, param_pattern_ids,
-                          call_arg_ids, callee_id, override_self_type_id);
+  return PerformThunkCall(context, loc_id, function_id, SemIR::SpecificId::None,
+                          param_pattern_ids, call_arg_ids, callee_id,
+                          override_self_type_id);
 }
 
 static auto StartThunkFunctionDefinition(Context& context,

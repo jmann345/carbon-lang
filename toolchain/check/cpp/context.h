@@ -30,6 +30,8 @@ class Sema;
 
 namespace Carbon::Check {
 
+struct ExportedOperators;
+
 // Context for C++ code during check.
 //
 // This stores state for a Clang AST and Sema, as well as any additional
@@ -90,6 +92,10 @@ class CppContext {
     return concept_helpers_;
   }
 
+  auto exported_operators() -> ExportedOperators& {
+    return *exported_operators_;
+  }
+
   auto pending_destructors() -> llvm::SmallVector<clang::CXXDestructorDecl*>& {
     return pending_destructors_;
   }
@@ -136,6 +142,9 @@ class CppContext {
   // The helpers of exported C++20 concepts (export.cpp), keyed by helper.
   llvm::DenseMap<const clang::FunctionTemplateDecl*, ConceptHelper>
       concept_helpers_;
+
+  // What export_operators.cpp has exported.
+  std::unique_ptr<ExportedOperators> exported_operators_;
 
   // Destructors of Carbon classes, to be defined once the C++ code is complete
   // (generate_ast.cpp).

@@ -33,6 +33,8 @@
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/ScopeExit.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/raw_ostream.h"
@@ -191,6 +193,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                           clang::DeclarationName decl_name,
                           LookupResult& result) -> bool;
 
+  // Exports the operators `decl_name` that the impls in Carbon have by now for
+  // an exported class. Returns false if there are none.
+  auto ExportOperatorsForName(clang::CXXRecordDecl* record_decl,
+                              clang::DeclarationName decl_name) -> bool;
+
   // Returns the declarations of a name that `decl_context` has in Carbon for
   // something that C++ cannot have. They hide the name in the base classes and
   // the enclosing scopes from every kind of C++ name lookup, as a supported
@@ -240,6 +247,9 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
   static char id;
 
   Check::Context* context_;
+
+  // The classes that `CompleteType` is working on.
+  llvm::SmallPtrSet<const clang::CXXRecordDecl*, 4> classes_in_completion_;
 };
 
 char CarbonExternalASTSource::id;
@@ -570,6 +580,18 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
+  // To look into a class whose definition has started, Clang doesn't ask for
+  // the rest, and declares no implicit members. If only the export of a member
+  // started the definition, do both here, before Clang goes on to the base
+  // classes.
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && record_decl->isBeingDefined()) {
+    CompleteType(record_decl);
+    if (record_decl->isCompleteDefinition() && !decl_name.isIdentifier()) {
+      context_->clang_sema().ForceDeclarationOfImplicitMembers(record_decl);
+    }
+  }
+
   LookupResult result{
       .specific_id = SemIR::SpecificId::None,
       .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
@@ -600,12 +622,65 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   return true;
 }
 
+auto CarbonExternalASTSource::ExportOperatorsForName(
+    clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
+    -> bool {
+  auto* primary_context = record_decl->getPrimaryContext();
+  auto class_info =
+      SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
+  if (!class_info) {
+    SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+    return false;
+  }
+  // An export can look for the same operator, and finds what there is so far.
+  SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+  auto op_decls =
+      ExportOperatorsToCpp(*context_, record_decl, class_info->second,
+                           decl_name.getCXXOverloadedOperator());
+
+  // Only change what is different. Clang can be in the middle of a list that an
+  // earlier lookup gave it.
+  if (auto* lookup_map = primary_context->getLookupPtr();
+      lookup_map && op_decls) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      auto& decl_list = it->second;
+      for (auto* decl : llvm::to_vector(decl_list.getLookupResult())) {
+        if (llvm::is_contained(*op_decls, decl)) {
+          llvm::erase(*op_decls, decl);
+        } else {
+          decl_list.remove(decl);
+        }
+      }
+    }
+  }
+  if (op_decls && !op_decls->empty()) {
+    SetExternalVisibleDeclsForName(primary_context, decl_name, *op_decls);
+  }
+
+  // More impls can be declared until the end of the file, so Clang has to ask
+  // again on the next lookup.
+  ForgetNegativeLookup(primary_context, decl_name);
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      it->second.setHasExternalDecls();
+      return true;
+    }
+  }
+  return false;
+}
+
 auto CarbonExternalASTSource::ExportDeclsForName(
     clang::DeclContext* decl_context, clang::DeclarationName decl_name,
     LookupResult& result) -> bool {
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
+  }
+
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl &&
+      !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    return ExportOperatorsForName(record_decl, decl_name);
   }
 
   auto* primary_context = decl_context->getPrimaryContext();
@@ -693,29 +768,10 @@ auto CarbonExternalASTSource::ExportDeclsForName(
       break;
     }
     case clang::DeclarationName::CXXOperatorName: {
-      // Outside a class, such as in a namespace, operators keep the negative
-      // result.
-      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      auto op_kind = decl_name.getCXXOverloadedOperator();
-      if (!record_decl || GetCoreOperatorMembers(op_kind).empty()) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
-          context_->types().GetTypeIdForTypeConstantId(lookup_const_id));
-      if (!class_type) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto op_decls =
-          ExportOperatorsToCpp(*context_, record_decl, *class_type, op_kind);
-      if (op_decls.empty()) {
-        // An impl declared later can still be exported.
-        ForgetNegativeLookup(primary_context, decl_name);
-        return false;
-      }
-      SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
-      return true;
+      // An operator that Carbon doesn't export, or one outside a class, such as
+      // in a namespace, keeps the negative result.
+      SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+      return false;
     }
     default:
       SetNoExternalVisibleDeclsForName(primary_context, decl_name);
@@ -849,9 +905,19 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     return;
   }
 
+  // Clang can ask again for a class that it is completing here.
+  if (class_decl->isCompleteDefinition() ||
+      !classes_in_completion_.insert(class_decl).second) {
+    return;
+  }
+  auto in_completion =
+      llvm::scope_exit([&] { classes_in_completion_.erase(class_decl); });
+
   auto& class_info = context_->classes().Get(class_type.class_id);
-  class_decl->startDefinition();
-  CARBON_CHECK(class_decl->hasDefinition());
+  // The export of a member can have started the definition.
+  if (!class_decl->hasDefinition()) {
+    class_decl->startDefinition();
+  }
 
   // If the Carbon class is final, mark the C++ class as also being `final`.
   // Abstract classes are handled when generating the destructor declaration.

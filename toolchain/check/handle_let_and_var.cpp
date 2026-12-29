@@ -195,9 +195,8 @@ auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
         // Handle static class fields the same as NameBindingDecls.
         pattern_id = add_local_var();
       } else {
-        // For non-static class fields, a `FieldDecl` was created in
-        // `AddBindingPattern`. Use that as the `pattern_id` so that
-        // it's available when handling initializers.
+        // Use the `FieldDecl` created by `AddParsedBinding` as the
+        // `pattern_id` so it's available when handling the initializer.
         pattern_id = context.field_decls_stack().PeekArray().back();
       }
       break;

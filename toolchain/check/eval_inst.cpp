@@ -1185,6 +1185,12 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
       // structural requirements wait for a concrete argument: the caller's
       // specific for that argument requires its definition.
       !SpecificDefersStructuralChecks(context, inst.specific_id)) {
+    // A generated choice constructor can be selected before the call's
+    // return pattern is checked. Its owner already diagnosed the payload.
+    if (HasRejectedChoiceLayout(context,
+                                callee_function.enclosing_specific_id)) {
+      return ConstantEvalResult::Error;
+    }
     // This is not an associated function. Those will be required to be defined
     // as part of checking that the impl is complete.
     context.definitions_required_by_use().push_back(

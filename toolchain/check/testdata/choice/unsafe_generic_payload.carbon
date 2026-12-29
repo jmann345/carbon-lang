@@ -42,7 +42,7 @@ import library "inner";
 // CHECK:STDERR:        ·                             ━━━━━━━━┳━━━━━━━━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `generic choice containing a choice that needs to copy or destroy a payload stored as bytes`
+// CHECK:STDERR:        · ┃        `generic choice containing a choice with a non-trivial deferred payload`
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

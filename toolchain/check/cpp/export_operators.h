@@ -53,10 +53,10 @@ struct ExportedOperators {
   // The deleted members for the impls in the file of a class that have a type
   // which this file's C++ code doesn't declare, by the type of the operand, if
   // any.
-  Map<std::tuple<const clang::CXXRecordDecl*, SemIR::ImplId,
-                 clang::OverloadedOperatorKind, const clang::Type*>,
-      clang::FunctionDecl*>
-      deleted_members;
+  using MemberKey =
+      std::tuple<const clang::CXXRecordDecl*, SemIR::ImplId,
+                 clang::OverloadedOperatorKind, const clang::Type*>;
+  Map<MemberKey, clang::FunctionDecl*> deleted_members;
   // What these have for a type that C++ can't have here.
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;

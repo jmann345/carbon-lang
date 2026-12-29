@@ -603,7 +603,7 @@ static auto GetDeletedMember(Context& context,
     -> clang::FunctionDecl* {
   const auto& param_types = operands.cpp_types;
   // The type of the parameter changes when this file declares a missing type.
-  std::tuple key(
+  ExportedOperators::MemberKey key(
       record_decl, missing.impl_id, op_kind,
       param_types.empty() ? nullptr : param_types.front().getTypePtr());
   auto& state = context.cpp_context()->exported_operators();

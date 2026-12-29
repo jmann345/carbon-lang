@@ -1386,3 +1386,15 @@ literals.
     where it can.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.
+
+### F-080: Moving a completed value on assignment (2026-12-29)
+
+-   The [move design](/docs/design/moves.md) gives direct replacement a
+    compiler-provided constraint on the destination type. It entails
+    destruction and transfers an entire temporary. A checked generic must
+    establish the constraint in its definition.
+-   This is a design decision. The toolchain still has
+    [known assignment failures](/fork/causes.toml), and the constraint is
+    not yet implemented. No syntax for a move expression is added.
+-   Replace this decision when upstream specifies the transfer in default
+    replacement and the requirements on checked definitions.

@@ -4,6 +4,7 @@
 
 #include "toolchain/check/cpp/export_operators.h"
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -14,7 +15,6 @@
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
-#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/operators.h"
 #include "toolchain/check/import_ref.h"
@@ -420,8 +420,14 @@ class OperatorFinder {
   auto MakeFriend(Candidate& candidate) -> void;
 
   // Returns the C++ class that a Carbon class was exported as, or null if C++
-  // doesn't know the class yet, or if it has another type there, such as `char`.
+  // doesn't know the class yet, or if it has another type there, such as
+  // `char`.
   auto GetExportedClass(SemIR::ClassId class_id) -> clang::CXXRecordDecl*;
+
+  // Returns whether C++ knows the class that an impl is for and each class that
+  // the type of an operand names. Without that, C++ has no such operands. To
+  // export a class only to look for its operators can be an error.
+  auto AreOperandsInCpp(const FoundImpl& found) -> bool;
 
   Context* context_;
   clang::OverloadedOperatorKind op_kind_;
@@ -605,6 +611,21 @@ auto OperatorFinder::GetExportedClass(SemIR::ClassId class_id)
                     : nullptr;
 }
 
+auto OperatorFinder::AreOperandsInCpp(const FoundImpl& found) -> bool {
+  bool all_known = GetExportedClass(found.self_class_id) != nullptr;
+  VisitNamesInTypeStructure(
+      context_->sem_ir(), SemIR::InstId::None,
+      context_->impls().Get(found.impl_id).interface,
+      [&](const SemIR::EntityWithParamsBase* entity) {
+        if (entity &&
+            context_->insts().Is<SemIR::ClassDecl>(entity->first_decl_id())) {
+          all_known &= context_->clang_decls().Lookup(
+                           entity->first_decl_id()) != nullptr;
+        }
+      });
+  return all_known;
+}
+
 auto OperatorFinder::FindNonMembers(clang::NamespaceDecl* namespace_decl)
     -> llvm::SmallVector<Candidate> {
   ImportFriends();
@@ -612,7 +633,7 @@ auto OperatorFinder::FindNonMembers(clang::NamespaceDecl* namespace_decl)
   llvm::SmallVector<Candidate> candidates;
   for (const auto& found : FindImpls()) {
     if (found.is_local || found.scope != OperatorScope::OperandClass ||
-        !GetExportedClass(found.self_class_id)) {
+        !AreOperandsInCpp(found)) {
       continue;
     }
     auto candidate = MakeCandidate(found, namespace_decl);
@@ -708,6 +729,11 @@ auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
       auto* function_decl =
           ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
       state.functions.Insert(key, function_decl);
+      if (function_decl) {
+        state.undefined.push_back({.loc_id = candidate.loc_id,
+                                   .op = candidate.op,
+                                   .function_decl = function_decl});
+      }
     }
     if (auto lookup = state.functions.Lookup(key); lookup && lookup.value()) {
       (is_visible ? result.visible : result.hidden).push_back(lookup.value());
@@ -717,6 +743,23 @@ auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
     state.num_known.Update(question, num_known);
   }
   return result;
+}
+
+auto DefineUsedOperators(Context& context) -> bool {
+  auto& undefined = context.cpp_context()->exported_operators().undefined;
+  auto used_begin =
+      std::stable_partition(undefined.begin(), undefined.end(),
+                            [](const ExportedOperators::Undefined& item) {
+                              return !item.function_decl->isUsed();
+                            });
+  llvm::SmallVector<ExportedOperators::Undefined> used(used_begin,
+                                                       undefined.end());
+  undefined.erase(used_begin, undefined.end());
+  for (const auto& item : used) {
+    DefineExportedOperatorFunction(context, item.loc_id, item.op,
+                                   item.function_decl);
+  }
+  return !used.empty();
 }
 
 }  // namespace Carbon::Check

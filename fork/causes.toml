@@ -24,6 +24,7 @@ programs = [
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
+    "interop/cpp_copies_generic_choice_field.carbon",
     "interop/cpp_destroys_adapter_field.carbon",
     "interop/cpp_destroys_generic_base.carbon",
     "interop/cpp_destroys_generic_field.carbon",
@@ -295,7 +296,6 @@ needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
-    "interop/cpp_copies_generic_choice_field.carbon",
     "types/choice_checked_adapter.carbon",
     "types/choice_checked_change_arm.carbon",
     "types/choice_checked_class_copy.carbon",

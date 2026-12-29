@@ -43,6 +43,7 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/diagnostics/stream_consumer.h"
+#include "toolchain/driver/import_order.h"
 #include "toolchain/lex/lex.h"
 #include "toolchain/lower/lower.h"
 #include "toolchain/lower/options.h"
@@ -764,10 +765,15 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
   bool lower_failed = false;
   llvm::SmallVector<const SemIR::File*> shared_files;
   if (options_->single_module()) {
+    llvm::SmallVector<const SemIR::File*> lowered_files;
     for (const auto& unit : units_) {
       if (unit->is_lowered()) {
-        shared_files.push_back(&unit->sem_ir());
+        lowered_files.push_back(&unit->sem_ir());
       }
+    }
+    // The module keeps this order for the initialization of global variables.
+    for (int i : GetImportOrder(lowered_files)) {
+      shared_files.push_back(lowered_files[i]);
     }
   }
   bool lowered_shared = false;

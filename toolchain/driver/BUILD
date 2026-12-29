@@ -190,6 +190,7 @@ cc_library(
         ":codegen_options",
         ":compile_options",
         ":driver_env",
+        ":import_order",
         ":runtimes_cache",
         "//common:error",
         "//common:ostream",

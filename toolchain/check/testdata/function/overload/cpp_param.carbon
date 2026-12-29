@@ -130,14 +130,6 @@ class B {
   fn Fail(self) -> Core.Result(i32, i32);
 }
 base class C {
-  // CHECK:STDERR:        ╭─┤ fail_export.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   virtual fn Fail(self) -> Core.Result(i32, i64);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: exporting `Core.Result(i32, i64)` to C++ requires
-  // CHECK:STDERR:        ·      ┃        `#include <carbon/expected.h>` in the C++ code
-  // CHECK:STDERR:        ·      ┃        [CppExportResultNeedsExpectedHeader]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   virtual fn Fail(self) -> Core.Result(i32, i64);
   class Inner {}
 }
@@ -182,6 +174,8 @@ overload fn K(x: i32);
 
 // Trying a member is the first to need an export of these classes to C++. The
 // export is kept, so an error in it is reported, once, and the call is an error.
+// `H(c)` needs only `C.Inner`, so the error in the class around it is not
+// reported, and the call is valid.
 fn Use(a: A, b: B, c: C.Inner, i: i32) {
   F(a, 300);
   F(a, 300);

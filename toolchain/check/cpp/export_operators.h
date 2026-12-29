@@ -19,6 +19,7 @@
 namespace clang {
 class CXXRecordDecl;
 class FunctionDecl;
+class FunctionTemplateDecl;
 class NamedDecl;
 }  // namespace clang
 
@@ -40,8 +41,10 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The deleted functions of the operators that C++ can't call.
-  Map<Key, clang::FunctionDecl*> deleted_functions;
+  // The deleted functions of the operators that C++ can't call, by the number
+  // of the classes that they exclude.
+  Map<std::pair<Key, size_t>, clang::FunctionTemplateDecl*> deleted_functions;
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
 
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {
@@ -70,6 +73,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
+
+// Returns the `impl` whose operator C++ can't call if `function_decl` is the
+// deleted function for it, and otherwise `None`.
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

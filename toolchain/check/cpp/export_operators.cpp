@@ -10,7 +10,11 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/DeclTemplate.h"
 #include "clang/AST/ExprCXX.h"
+#include "clang/AST/TypeLoc.h"
+#include "clang/Sema/Lookup.h"
+#include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
@@ -182,14 +186,141 @@ static auto MapInterfaceOperandsToCpp(Context& context, const SemIR::Impl& impl)
   return operands;
 }
 
-// Returns a new member operator of `record_decl` that C++ can't call.
-static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
-                                  clang::CXXRecordDecl* record_decl,
-                                  clang::OverloadedOperatorKind op_kind,
-                                  llvm::ArrayRef<clang::QualType> param_types)
-    -> clang::FunctionDecl* {
+// Returns whether an operand of the C++ type `type` is an object of a Carbon
+// class, or an array of them.
+static auto IsCarbonClassOrArray(Context& context, clang::QualType type)
+    -> bool {
+  const auto* record_decl = type.getNonReferenceType()
+                                ->getBaseElementTypeUnsafe()
+                                ->getAsCXXRecordDecl();
+  return record_decl &&
+         SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
+}
+
+// Returns whether `type` is a class that is derived from `base_type`. This
+// doesn't complete a Carbon class in C++.
+static auto IsDerivedFrom(Context& context, clang::QualType type,
+                          clang::QualType base_type) -> bool {
+  while (const auto* record_decl =
+             type.isNull() ? nullptr : type->getAsCXXRecordDecl()) {
+    auto owned = SemIR::GetAsCarbonOwnedClass(context.sem_ir(), record_decl);
+    if (!owned) {
+      const auto* base_decl = base_type->getAsCXXRecordDecl();
+      return base_decl && record_decl->hasDefinition() &&
+             record_decl->isDerivedFrom(base_decl);
+    }
+    auto base_type_id =
+        context.classes()
+            .Get(owned->second.class_id)
+            .GetBaseType(context.sem_ir(), owned->second.specific_id);
+    if (!base_type_id.has_value()) {
+      return false;
+    }
+    type = MapToCppType(context, base_type_id, /*diagnose=*/false);
+    if (!type.isNull() &&
+        context.ast_context().hasSameUnqualifiedType(type, base_type)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Returns those of the classes `other_types` that are derived from the class of
+// the operand type `type`, if C++ has a deleted operator for that. An object of
+// such a class is an operand of the other operator.
+static auto FindDerivedOperandTypes(Context& context, clang::QualType type,
+                                    llvm::ArrayRef<clang::QualType> other_types)
+    -> llvm::SmallVector<clang::QualType> {
+  llvm::SmallVector<clang::QualType> derived_types;
+  if (IsCarbonClassOrArray(context, type)) {
+    for (auto other_type : other_types) {
+      if (IsDerivedFrom(context, other_type.getNonReferenceType(),
+                        type.getNonReferenceType())) {
+        derived_types.push_back(other_type.getNonReferenceType());
+      }
+    }
+  }
+  return derived_types;
+}
+
+// Returns the condition that the template parameter `param_type` is the operand
+// type `type` or a class that is derived from it, but not from one of
+// `derived_types`.
+static auto BuildOperandCondition(Context& context, clang::SourceLocation loc,
+                                  clang::QualType param_type,
+                                  clang::QualType type,
+                                  llvm::ArrayRef<clang::QualType> derived_types)
+    -> clang::Expr* {
+  auto& ast_context = context.ast_context();
+  auto build_trait = [&](clang::QualType operand_type) -> clang::Expr* {
+    return clang::TypeTraitExpr::Create(
+        ast_context, ast_context.BoolTy, loc,
+        operand_type->isRecordType() ? clang::TypeTrait::BTT_IsBaseOf
+                                     : clang::TypeTrait::BTT_IsSame,
+        {ast_context.getTrivialTypeSourceInfo(operand_type, loc),
+         ast_context.getTrivialTypeSourceInfo(param_type, loc)},
+        loc, /*Value=*/false);
+  };
+  auto* condition = build_trait(type);
+  for (auto derived_type : derived_types) {
+    auto* is_not_derived = clang::UnaryOperator::Create(
+        ast_context, build_trait(derived_type), clang::UO_LNot,
+        ast_context.BoolTy, clang::VK_PRValue, clang::OK_Ordinary, loc,
+        /*CanOverflow=*/false, clang::FPOptionsOverride());
+    condition = clang::BinaryOperator::Create(
+        ast_context, condition, is_not_derived, clang::BO_LAnd,
+        ast_context.BoolTy, clang::VK_PRValue, clang::OK_Ordinary, loc,
+        clang::FPOptionsOverride());
+  }
+  return condition;
+}
+
+// Returns a new member operator of `record_decl` that C++ can't call:
+//
+//   template <typename T = void>
+//   auto operator+(Operand) const -> void = delete;
+//
+// It is a template so that C++ prefers each other operator that is as good for
+// the operands. C++ completes the class of a parameter for an operand of any
+// type, which can be an error for a Carbon class. So for such a class, or an
+// array of it, the template is
+//
+//   template <typename T> requires __is_base_of(Operand, T)
+//   auto operator+(const T&) const -> void = delete;
+//
+// This excludes an object of one of `derived_types`.
+static auto CreateDeletedOperator(
+    Context& context, SemIR::LocId loc_id, clang::CXXRecordDecl* record_decl,
+    clang::OverloadedOperatorKind op_kind,
+    llvm::SmallVector<clang::QualType, 1> param_types,
+    llvm::ArrayRef<clang::QualType> derived_types)
+    -> clang::FunctionTemplateDecl* {
   auto& ast_context = context.ast_context();
   auto clang_loc = GetCppLocation(context, loc_id);
+  auto name = ast_context.DeclarationNames.getCXXOperatorName(op_kind);
+
+  auto* type_param = clang::TemplateTypeParmDecl::Create(
+      ast_context, record_decl, clang_loc, clang_loc, /*D=*/0, /*P=*/0,
+      &ast_context.Idents.get("T"), /*Typename=*/true, /*ParameterPack=*/false);
+  clang::Expr* condition = nullptr;
+  if (!param_types.empty() &&
+      IsCarbonClassOrArray(context, param_types.front())) {
+    auto param_type = ast_context.getTypeDeclType(type_param);
+    condition =
+        BuildOperandCondition(context, clang_loc, param_type,
+                              ast_context.getUnqualifiedArrayType(
+                                  param_types.front().getNonReferenceType()),
+                              derived_types);
+    param_types.front() = ast_context.getLValueReferenceType(
+        ast_context.getConstType(param_type));
+  } else {
+    auto void_type = ast_context.VoidTy;
+    type_param->setDefaultArgument(
+        ast_context,
+        clang::TemplateArgumentLoc(
+            clang::TemplateArgument(void_type),
+            ast_context.getTrivialTypeSourceInfo(void_type, clang_loc)));
+  }
 
   // The interfaces of these operators have `ref self`, and the others `self`.
   clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
@@ -201,25 +332,58 @@ static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
   }
   auto type = ast_context.getFunctionType(ast_context.VoidTy, param_types,
                                           ext_proto_info);
+  auto* type_info = ast_context.getTrivialTypeSourceInfo(type, clang_loc);
   auto* method_decl = clang::CXXMethodDecl::Create(
-      ast_context, record_decl, clang_loc,
-      {ast_context.DeclarationNames.getCXXOperatorName(op_kind), clang_loc},
-      type, ast_context.getTrivialTypeSourceInfo(type, clang_loc),
+      ast_context, record_decl, clang_loc, {name, clang_loc}, type, type_info,
       clang::SC_None, /*UsesFPIntrin=*/false, /*isInline=*/true,
       clang::ConstexprSpecKind::Unspecified, clang_loc);
   llvm::SmallVector<clang::ParmVarDecl*> params;
-  for (auto param_type : param_types) {
+  auto type_loc = type_info->getTypeLoc().castAs<clang::FunctionProtoTypeLoc>();
+  for (auto [i, param_type] : llvm::enumerate(param_types)) {
     params.push_back(clang::ParmVarDecl::Create(
         ast_context, method_decl, clang_loc, clang_loc, /*Id=*/nullptr,
-        param_type, /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr));
+        param_type, ast_context.getTrivialTypeSourceInfo(param_type, clang_loc),
+        clang::SC_None, /*DefArg=*/nullptr));
+    // An instantiation takes the parameters from here.
+    type_loc.setParam(i, params.back());
   }
   method_decl->setParams(params);
-  method_decl->setAccess(clang::AS_public);
   method_decl->setDeletedAsWritten(
       true, ast_context.getPredefinedStringLiteralFromCache(
                 "C++ can't call this operator of a Carbon impl"));
-  record_decl->addHiddenDecl(method_decl);
-  return method_decl;
+
+  clang::NamedDecl* template_param = type_param;
+  auto* template_decl = clang::FunctionTemplateDecl::Create(
+      ast_context, record_decl, clang_loc, name,
+      clang::TemplateParameterList::Create(ast_context, clang_loc, clang_loc,
+                                           {template_param}, clang_loc,
+                                           condition),
+      method_decl);
+  method_decl->setDescribedFunctionTemplate(template_decl);
+  method_decl->setAccess(clang::AS_public);
+  template_decl->setAccess(clang::AS_public);
+  record_decl->addHiddenDecl(template_decl);
+  return template_decl;
+}
+
+// Adds the operators `op_kind` of the base classes of `record_decl` to `decls`,
+// as if the class had none.
+static auto AppendBaseClassOperators(
+    Context& context, clang::CXXRecordDecl* record_decl,
+    clang::OverloadedOperatorKind op_kind,
+    llvm::SmallVector<clang::NamedDecl*>& decls) -> void {
+  auto& sema = context.clang_sema();
+  for (const auto& base : record_decl->bases()) {
+    clang::LookupResult lookup(
+        sema,
+        context.ast_context().DeclarationNames.getCXXOperatorName(op_kind),
+        clang::SourceLocation(), clang::Sema::LookupOrdinaryName);
+    lookup.suppressDiagnostics();
+    if (sema.LookupQualifiedName(lookup,
+                                 base.getType()->getAsCXXRecordDecl())) {
+      llvm::append_range(decls, lookup);
+    }
+  }
 }
 
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
@@ -370,29 +534,37 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
   };
   // C++ can't have two members with the same signature. Of these, it has the
-  // one that has no `const` operand. If there is not exactly one, it keeps the
-  // one that it has, if any.
+  // one that has no `const` operand. If there is not exactly one, it has the
+  // only one that it can call. Else it keeps the one that it has, if any.
   auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
-    if (same.size() == 1) {
-      return same.front();
-    }
     const Candidate* kept = nullptr;
     llvm::SmallVector<const Candidate*> non_const;
+    llvm::SmallVector<const Candidate*> callable;
     for (const auto* candidate : same) {
       if (!candidate->operands.has_const) {
         non_const.push_back(candidate);
+      }
+      if (candidate->op) {
+        callable.push_back(candidate);
       }
       if (is_exported(candidate) && (!kept || kept->operands.has_const)) {
         kept = candidate;
       }
     }
-    return non_const.size() == 1 ? non_const.front() : kept;
+    if (non_const.size() == 1) {
+      return non_const.front();
+    }
+    return callable.size() == 1 ? callable.front() : kept;
   };
+  bool has_callable = false;
   for (auto& candidate : candidates) {
     llvm::SmallVector<const Candidate*> same;
+    llvm::SmallVector<clang::QualType> other_types;
     for (const auto& other : candidates) {
       if (other.operands.cpp_types == candidate.operands.cpp_types) {
         same.push_back(&other);
+      } else {
+        llvm::append_range(other_types, other.operands.cpp_types);
       }
     }
     // Without one, C++ can't tell which of them Carbon would call, so none can
@@ -401,18 +573,31 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (&candidate != (chosen ? chosen : same.front())) {
       continue;
     }
-    clang::FunctionDecl* function_decl = nullptr;
     std::pair key(candidate.impl_id, op_kind);
     if (!chosen || !candidate.op) {
-      function_decl = state.deleted_functions
-                          .Insert(key,
-                                  [&] {
-                                    return CreateDeletedOperator(
-                                        context, candidate.loc_id, record_decl,
-                                        op_kind, candidate.operands.cpp_types);
-                                  })
-                          .value();
-    } else if (auto lookup = state.functions.Lookup(key)) {
+      const auto& cpp_types = candidate.operands.cpp_types;
+      llvm::SmallVector<clang::QualType> derived_types;
+      if (!cpp_types.empty()) {
+        derived_types =
+            FindDerivedOperandTypes(context, cpp_types.front(), other_types);
+      }
+      // Other impls can only add to these types.
+      exported.push_back(state.deleted_functions
+                             .Insert(std::pair(key, derived_types.size()),
+                                     [&] {
+                                       auto* decl = CreateDeletedOperator(
+                                           context, candidate.loc_id,
+                                           record_decl, op_kind, cpp_types,
+                                           derived_types);
+                                       state.impls_of_deleted_functions.Insert(
+                                           decl, candidate.impl_id);
+                                       return decl;
+                                     })
+                             .value());
+      continue;
+    }
+    clang::FunctionDecl* function_decl = nullptr;
+    if (auto lookup = state.functions.Lookup(key)) {
       function_decl = lookup.value();
     } else {
       candidate.op->is_replacement = llvm::any_of(same, is_exported);
@@ -427,10 +612,38 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     }
     if (function_decl) {
       exported.push_back(function_decl);
+      has_callable = true;
+    }
+  }
+  // A member hides those of a base class. One that C++ can't call must not do
+  // so, and it must not be ambiguous with a member of another base class of a
+  // derived class.
+  if (!exported.empty() && !has_callable) {
+    if (class_info.inheritance_kind == SemIR::Class::Final) {
+      AppendBaseClassOperators(context, record_decl, op_kind, exported);
+      // They can change without a change here.
+      answer.num_impls = -1;
+    } else {
+      // TODO: C++ can still convert the operands for an operator of a C++ base
+      // class, or for one that is no member.
+      exported.clear();
     }
   }
   state.answers.Update(question, std::move(answer));
   return exported;
+}
+
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId {
+  auto* template_decl = function_decl->getPrimaryTemplate();
+  if (!template_decl) {
+    template_decl = function_decl->getDescribedFunctionTemplate();
+  }
+  auto lookup = context.cpp_context()
+                    ->exported_operators()
+                    .impls_of_deleted_functions.Lookup(template_decl);
+  return lookup ? lookup.value() : SemIR::ImplId::None;
 }
 
 auto DefineUsedOperators(Context& context) -> bool {

@@ -121,16 +121,16 @@ and cannot be replaced through an arbitrary `V*`. An abstract base can
 participate in a derived object's transfer without a way to make a
 standalone temporary of the abstract type.
 
-For an unrestricted destination, `T: Core.Movable` requires a transfer
-that works for every possible role. An adapter has the roles of its
-adapted type, through every layer. Even a final adapter of an extensible
-class can refer to a base. A final class that is not an adapter needs only
-the complete operation. A pointer to an extensible class or a non-final
-native class can also designate a base. If the two operations differ,
-the compiler must have a way to choose the correct one at the use, or one
-operation that is safe in both roles. Having two constructors and no way to
-choose between them is insufficient. A checked function taking a `T*` cannot assume that
-every caller will pass the address of a local variable.
+For an unrestricted destination, `T: Core.Movable` requires a transfer that
+works for every possible role. An adapter has the roles of its adapted type,
+through every layer. Even a final adapter of an extensible class can refer to a
+base. A final class that is not an adapter needs only the complete operation. A
+pointer to an extensible class or a non-final native class can also designate a
+base. If the two operations differ, the compiler must have a way to choose the
+correct one at the use, or one operation that is safe in both roles. Having two
+constructors and no way to choose between them is insufficient. A checked
+function taking a `T*` cannot assume that every caller will pass the address of
+a local variable.
 
 ## How to transfer an object
 

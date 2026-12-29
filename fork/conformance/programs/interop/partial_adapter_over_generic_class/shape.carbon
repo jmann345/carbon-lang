@@ -28,3 +28,24 @@ eval fn MakeConstant(n: i32) -> partial Adapter {
 let constant: Adapter = MakeConstant(5);
 
 fn Read(a: Adapter) -> i32 { return (a as Shape(i32)).Get(); }
+
+fn MakeShape(n: i32) -> Shape(i32) { return {.n = n}; }
+fn ReadShape(p: Shape(i32)*) -> i32 { return p->Get(); }
+
+// The vtable of a class in a function is also emitted in each file that uses it.
+eval fn LocalType() -> type {
+  base class Local { extend base: Shape(i32); }
+  return Local;
+}
+alias Local = LocalType();
+
+base class LocalAdapter {
+  adapt Local;
+  fn Make(n: i32) -> partial Self {
+    return ({.base = {.n = n}} as Local) as (partial Self);
+  }
+}
+
+class OnLocalAdapter { extend base: LocalAdapter; }
+
+fn ReadLocal(a: LocalAdapter) -> i32 { return (a as Local).Get(); }

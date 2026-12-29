@@ -4,5 +4,5 @@
 
 library "lib";
 
-class Adapter;
-fn Go(n: i32) -> i32;
+class ImplAdapter;
+fn UseInImplFile(n: i32) -> i32;

@@ -1479,11 +1479,14 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     return SemIR::TypeId::None;
   }
 
-  // TODO: Support a specific. Each file that refers to its vtable lowers the
-  // virtual functions, and can't lower a call to a C++ function that only the
-  // syntax tree of another file has.
+  // The store must not make this file define the vtable: it would lower virtual
+  // functions, and can't lower a call to a C++ function that only the syntax
+  // tree of another file has.
+  // TODO: Support a class that is generic or in a function.
   if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-      class_type && class_type->specific_id.has_value()) {
+      class_type &&
+      !SemIR::DefiningFileOwnsVtable(
+          context.sem_ir(), context.classes().Get(class_type->class_id))) {
     return SemIR::TypeId::None;
   }
 

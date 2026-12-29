@@ -6,14 +6,15 @@ impl library "lib";
 
 import library "shape";
 
-class Adapter { adapt Shape(i32); }
-base class Outer { adapt Adapter; }
+// Only this file knows what the class adapts.
+class ImplAdapter { adapt Shape(i32); }
+base class Outer { adapt ImplAdapter; }
 
 fn MakeOuter(n: i32) -> partial Outer {
-  return (MakeShape(n) as Adapter) as (partial Outer);
+  return (MakeShape(n) as ImplAdapter) as (partial Outer);
 }
 
-fn Go(n: i32) -> i32 {
+fn UseInImplFile(n: i32) -> i32 {
   var outer: Outer = MakeOuter(n);
-  return ReadShape(&((outer as Adapter) as Shape(i32)));
+  return ReadShape(&((outer as ImplAdapter) as Shape(i32)));
 }

@@ -224,6 +224,7 @@ programs = [
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
+    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
@@ -287,18 +288,28 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and any class in a generic choice are rejected"
-where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
+what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and an ordinary class in a generic choice are rejected. A generic choice can also accept an adapter but skip its copy and destruction"
+where = "check/handle_choice.cpp BuildAlternativeConstructor, check/eval_inst.cpp EvalConstantInst for CustomLayoutType, check/type.cpp IsInSliceChoicePayloadType and check/custom_witness.cpp GetOwnedPayloadTypes"
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
+    "types/choice_checked_adapter.carbon",
+    "types/choice_checked_change_arm.carbon",
+    "types/choice_checked_class_copy.carbon",
+    "types/choice_fixed_adapter.carbon",
+    "types/choice_fixed_class_alternative.carbon",
     "types/choice_generic_class_payload.carbon",
+    "types/choice_mixed_parts.carbon",
     "types/choice_payload_class.carbon",
+    "types/choice_unconstrained_adapter.carbon",
+    "types/choice_within_generic.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
-programs = []
+programs = [
+    "generics/val_result_through_witness_lifetime.carbon",
+]

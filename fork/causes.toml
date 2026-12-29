@@ -220,8 +220,6 @@ what = "A C++ class whose name has a part without external linkage has no identi
 where = "sem_ir/clang_decl.cpp HasExternalCppName; sem_ir/file.cpp AppendCppMangledTypeName; sem_ir/mangler.cpp MangleInverseQualifiedNameScope"
 needs = []
 programs = [
-    "interop/cpp_classes_of_constrained_method_with_impls.carbon",
-    "interop/cpp_classes_of_function_template_with_impls.carbon",
     "interop/cpp_file_local_classes_with_impls/main.carbon",
     "interop/cpp_lambdas_of_variable_template_with_impls/main.carbon",
     "interop/cpp_shared_unnamed_classes_with_impls/main.carbon",

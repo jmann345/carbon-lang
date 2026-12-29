@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL two C++ classes have one name in Carbon, and the compiler crashes on the second function of that name, if a template argument is an array, a pointer to a member, a template, a `_BitInt` or a variable
+// KNOWN-FAIL: COMPILE-FAIL two C++ classes have one name in Carbon, and the compiler crashes on the second function of that name, if a template argument is an array, a vector, an `_Atomic` type, a pointer to a member, a template, a `_BitInt`, a floating-point value or a variable
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

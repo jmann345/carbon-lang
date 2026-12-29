@@ -39,6 +39,7 @@ namespace Carbon::SemIR {
 // Two classes of one function can have the same name in Clang: a class, and an
 // unnamed one whose typedef name is that of the first. So use the name only in
 // addition to the name in Carbon, which is empty for the second.
+// TODO: That doesn't tell apart two specializations for these classes.
 auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool;
 
 // Information about how to form the Carbon function signature from the Clang

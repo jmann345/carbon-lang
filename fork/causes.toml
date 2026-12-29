@@ -264,6 +264,7 @@ what = "Naming a nested item in C++ forces its enclosing class to be complete"
 where = "check/cpp/export.cpp ExportNameScopeToCpp; check/type_completion.cpp AddNestedIncompleteTypes"
 needs = []
 programs = [
+    "interop/cpp_base_of_nested_class.carbon",
     "interop/cpp_export_member_class_by_value.carbon",
     "interop/cpp_field_of_own_function_pointer.carbon",
     "interop/cpp_template_of_own_member_class.carbon",
@@ -308,14 +309,14 @@ programs = [
     "types/choice_within_generic.carbon",
 ]
 
-[cpp-scope-of-class]
-what = "The C++ declaration of a class needs the C++ declaration of the scope around it: a function has none, and that of a class that is still being defined asks Clang for its definition, which asks Carbon again"
-where = "check/cpp/export.cpp ExportNameScopeToCpp, ExportClassToCpp; check/cpp/import.cpp ImportClassDefinitionForClangDecl"
+[cpp-scope-of-function]
+what = "The C++ declaration of a class or function needs that of the scope around it, and a function has none"
+where = "check/cpp/export.cpp ExportNameScopeToCpp"
 needs = []
 programs = [
     "interop/cpp_base_of_class_in_function.carbon",
-    "interop/cpp_base_of_nested_class.carbon",
-    "interop/cpp_template_of_class_in_function.carbon",
+    "interop/cpp_class_in_function.carbon",
+    "interop/cpp_local_function_callback.carbon",
 ]
 
 [carbon-vtable-in-cpp]
@@ -333,7 +334,7 @@ programs = [
 [isolated]
 programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
-    "generics/eval_fn_of_generic_class_at_file_scope.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "types/virtual_function_defined_outside_class.carbon",
 ]

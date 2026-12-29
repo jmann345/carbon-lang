@@ -131,6 +131,7 @@ programs = [
     "interop/cpp_optional_class_across_libraries/main.carbon",
     "interop/cpp_override_across_libraries/main.carbon",
     "interop/cpp_static_global_in_imported_generic/main.carbon",
+    "interop/cpp_struct_field_across_libraries/main.carbon",
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
@@ -391,5 +392,6 @@ programs = [
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_struct_pattern.carbon",
+    "types/partial_object_destroyed.carbon",
     "types/virtual_function_defined_outside_class.carbon",
 ]

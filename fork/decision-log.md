@@ -516,8 +516,9 @@ deliberations are archived in git history at commit `cb7821735`.
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
-    top-level `const` operand is exported. If there is not exactly one, C++ has
-    the only one that it can call, or keeps the one that it used before.
+    top-level `const` operand is exported. If there is not exactly one, C++
+    keeps the one that it used before the others were declared. One that C++
+    can't call doesn't count here.
 -   Where C++ would choose the operator of such an impl, but can't call it, that
     is an error at this use and at no other. C++ gets a deleted function, so it
     doesn't silently convert the operands for another impl. This is so for a

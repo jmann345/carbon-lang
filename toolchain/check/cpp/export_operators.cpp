@@ -492,47 +492,47 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
   };
   // C++ can't have two members with the same signature. Of these, it has the
-  // one that has no `const` operand. If there is not exactly one, it has the
-  // only one that it can call. Else it keeps the one that it has, if any.
+  // one that has no `const` operand. If there is not exactly one, it keeps what
+  // it has, which can be none.
   auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
+    if (same.size() == 1) {
+      return same.front();
+    }
     const Candidate* kept = nullptr;
     llvm::SmallVector<const Candidate*> non_const;
-    llvm::SmallVector<const Candidate*> callable;
     for (const auto* candidate : same) {
       if (!candidate->operands.has_const) {
         non_const.push_back(candidate);
-      }
-      if (candidate->op) {
-        callable.push_back(candidate);
       }
       if (is_exported(candidate) && (!kept || kept->operands.has_const)) {
         kept = candidate;
       }
     }
-    if (non_const.size() == 1) {
-      return non_const.front();
-    }
-    return callable.size() == 1 ? callable.front() : kept;
+    return non_const.size() == 1 ? non_const.front() : kept;
   };
   bool has_callable = false;
   for (auto& candidate : candidates) {
+    const Candidate* first = nullptr;
     llvm::SmallVector<const Candidate*> same;
     llvm::SmallVector<clang::QualType> other_types;
     for (const auto& other : candidates) {
-      if (other.operands.cpp_types == candidate.operands.cpp_types) {
-        same.push_back(&other);
-      } else {
+      if (other.operands.cpp_types != candidate.operands.cpp_types) {
         llvm::append_range(other_types, other.operands.cpp_types);
+        continue;
+      }
+      first = first ? first : &other;
+      if (other.op) {
+        same.push_back(&other);
       }
     }
-    // Without one, C++ can't tell which of them Carbon would call, so none can
-    // be called.
+    // Without one, C++ can call none of them, or can't tell which of them
+    // Carbon would call.
     const auto* chosen = choose(same);
-    if (&candidate != (chosen ? chosen : same.front())) {
+    if (&candidate != (chosen ? chosen : first)) {
       continue;
     }
     std::pair key(candidate.impl_id, op_kind);
-    if (!chosen || !candidate.op) {
+    if (!chosen) {
       const auto& cpp_types = candidate.operands.cpp_types;
       llvm::SmallVector<clang::QualType> derived_types;
       if (!cpp_types.empty()) {

@@ -1331,14 +1331,14 @@ static auto CreateVtablePtrRef(Context& context, SemIR::LocId loc_id,
   auto vtable_id = context.insts()
                        .GetAs<SemIR::VtableDecl>(canonical_vtable_decl_id)
                        .vtable_id;
-  // A vtable laid out by C++ is lowered from the class's C++ declaration. A
-  // Carbon class imported from another library has none in this file until it
-  // is exported here.
-  const auto& vtable_class_info =
-      context.classes().Get(vtable_class_type.class_id);
+  // A vtable laid out by C++ is lowered from the class's C++ declaration, which
+  // has to be complete for that. A Carbon class imported from another library
+  // can have none in this file, or one that C++ needed only for a pointer or
+  // for a member of the class.
   if (!context.vtables().Get(vtable_id).carbon_native_vtable &&
-      !vtable_class_info.generic_id.has_value() &&
-      !context.clang_decls().Lookup(vtable_class_info.first_decl_id())) {
+      !context.classes()
+           .Get(vtable_class_type.class_id)
+           .generic_id.has_value()) {
     ExportAndCompleteClassToCpp(context, vtable_class_type);
   }
   return AddInst<SemIR::VtablePtr>(

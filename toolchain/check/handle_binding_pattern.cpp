@@ -6,6 +6,7 @@
 
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
+#include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
@@ -318,6 +319,48 @@ static auto IsCheckedLetInteger(Context& context, SemIR::TypeId type_id)
               context.types().GetAdaptedType(type_id)));
 }
 
+// Only a binding from the source pattern can declare a field. Checking
+// its type can synthesize function parameters while the field's pattern
+// is still on the stack. Those parameters use AddBindingPattern directly.
+static auto AddParsedBinding(Context& context, SemIR::LocId name_loc,
+                             SemIR::ExprRegionId type_region_id,
+                             SemIR::TypeId expected_type_id,
+                             SemIR::AnyBindingPattern pattern)
+    -> BindingPatternInfo {
+  if (!InNonStaticFieldDecl(context)) {
+    return AddBindingPattern(context, name_loc, type_region_id,
+                             expected_type_id, pattern);
+  }
+
+  auto class_decl =
+      context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>();
+  auto name_id = context.entity_names().Get(pattern.entity_name_id).name_id;
+  auto& class_info = context.classes().Get(class_decl->class_id);
+  auto field_type_id = GetUnboundElementType(
+      context, context.types().GetTypeInstId(class_info.self_type_id),
+      context.types().GetTypeInstId(expected_type_id));
+
+  if (name_id == SemIR::NameId::Underscore) {
+    CARBON_DIAGNOSTIC(FieldNamedUnderscore, Error,
+                      "expected identifier in field declaration");
+    context.emitter().Emit(name_loc, FieldNamedUnderscore);
+  }
+
+  auto field_id = context.fields().Add({.index = SemIR::ElementIndex::None,
+                                        .name_id = name_id,
+                                        .initializer_id = SemIR::InstId::None});
+  auto field_decl_id =
+      AddInst<SemIR::FieldDecl>(context, name_loc,
+                                {
+                                    .type_id = field_type_id,
+                                    .field_id = field_id,
+                                    .type_region_id = type_region_id,
+                                });
+  context.field_decls_stack().AppendToTop(field_decl_id);
+
+  return {.pattern_id = field_decl_id, .bind_id = field_decl_id};
+}
+
 // TODO: make this function shorter by factoring pieces out.
 static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
                                     Parse::NodeKind node_kind,
@@ -566,7 +609,7 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         phase = is_template ? BindingPhase::Template : BindingPhase::Symbolic;
       }
     }
-    auto binding = AddBindingPattern(
+    auto binding = AddParsedBinding(
         context, node_id, type_expr_region_id, type_expr.type_component_id,
         {.kind = kind,
          .type_id = GetPatternType(context, type_expr.type_component_id),

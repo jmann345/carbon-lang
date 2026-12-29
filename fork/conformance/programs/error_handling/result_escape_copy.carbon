@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
-// KNOWN-FAIL: OUTPUT-MISMATCH a Result and its control flow skip the copy and destruction of an error that the caller still owns
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   104

@@ -247,7 +247,7 @@ fn Run() -> i32 {
   return Complement(d);
 }
 
-// --- fail_negate_after_minus_export.carbon
+// --- negate_after_minus_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -268,8 +268,8 @@ inline int SubInCpp() {
 }
 ''';
 
-// `operator-` was exported above with only the `SubWith` impl, so a `Negate`
-// impl declared after that is not exported.
+// `operator-` was exported above with only the `SubWith` impl. C++ also sees a
+// `Negate` impl that is declared after that.
 impl Meters as Core.Negate where .Result = Meters {
   fn Op(self) -> Meters { return {.value = -self.value}; }
 }
@@ -277,14 +277,6 @@ impl Meters as Core.Negate where .Result = Meters {
 inline Cpp '''
 inline int NegateInCpp() {
   Carbon::Meters m = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_negate_after_minus_export.carbon:[[@LINE+8]]:11
-  // CHECK:STDERR: ->     │   return (-m).value;
-  // CHECK:STDERR:        ·           ╻╺
-  // CHECK:STDERR:        ·           ┗━━┫ error: invalid argument type 'Carbon::Meters' (aka
-  // CHECK:STDERR:        ·              ┃        'Carbon::Main::Meters') to unary expression
-  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (-m).value;
 }
 ''';
@@ -293,7 +285,7 @@ fn Run() -> i32 {
   return Cpp.SubInCpp() + Cpp.NegateInCpp();
 }
 
-// --- fail_minus_after_negate_export.carbon
+// --- minus_after_negate_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -314,8 +306,8 @@ inline int NegateInCpp() {
 }
 ''';
 
-// `operator-` was exported above with only the `Negate` impl, so a `SubWith`
-// impl declared after that is not exported.
+// `operator-` was exported above with only the `Negate` impl. C++ also sees a
+// `SubWith` impl that is declared after that.
 impl Meters as Core.SubWith(i32) where .Result = Meters {
   fn Op(self, n: i32) -> Meters { return {.value = self.value - n}; }
 }
@@ -323,22 +315,6 @@ impl Meters as Core.SubWith(i32) where .Result = Meters {
 inline Cpp '''
 inline int SubInCpp() {
   Carbon::Meters m = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_minus_after_negate_export.carbon:[[@LINE+16]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.Negate where .Result = Meters {
-  // CHECK:STDERR:        ·                                                   ┬
-  // CHECK:STDERR:        ·                                                   ╰──┤ candidate function not
-  // CHECK:STDERR:        ·                                                      │ viable: requires 0
-  // CHECK:STDERR:        ·                                                      │ arguments, but 2 were
-  // CHECK:STDERR:        ·                                                      │ provided
-  // CHECK:STDERR:        ·                                                      │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (m - 2).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (m - 2).value;
 }
 ''';

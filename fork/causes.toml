@@ -35,6 +35,26 @@ programs = [
     "interop/cpp_virtual_dtor_generic_impl.carbon",
 ]
 
+[cpp-trivial-destructor]
+what = "An imported trivial constexpr destructor becomes an eval function. A thunk hides its no-op builtin from Core.TrivialDestroy."
+where = "check/cpp/import.cpp ImportFunctionDecl, check/thunk.cpp BuildThunk, check/custom_witness.cpp GetDestroyFormatForOneType"
+needs = []
+programs = [
+    "interop/cpp_trivial_destroy_defaulted.carbon",
+    "interop/cpp_trivial_destroy_indirect/main.carbon",
+    "interop/cpp_trivial_destroy_lookup.carbon",
+]
+
+[cpp-enum-destruction]
+what = "C++ enums have no subobjects to destroy, but the native lookup marks the whole enum trivial even when Carbon supplies a destructor"
+where = "check/cpp/impl_lookup.cpp LookupCppImpl, check/custom_witness.cpp MakeTrivialDestroyWitness and check/operator.cpp BuildSelfDestructCall"
+needs = []
+programs = [
+    "interop/cpp_enum_choice_clear.carbon",
+    "interop/cpp_enum_destroy.carbon",
+    "interop/cpp_enum_destroy_in_api/main.carbon",
+]
+
 [cpp-by-value]
 what = "An object passed to C++ by value is copied and both objects are destroyed, unless an allowlist admits the call"
 where = "check/cpp/overload_resolution.cpp SupportsPreparedCall, GetPreparedSlot, GetPreparedSignature"
@@ -102,6 +122,9 @@ programs = [
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_imported_copy_bound_field/main.carbon",
+    "interop/cpp_imported_copy_constraint/main.carbon",
+    "interop/cpp_imported_destroy_constraint/main.carbon",
     "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",
@@ -158,6 +181,7 @@ programs = [
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
+    "types/choice_fresh_unbounded.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
@@ -237,6 +261,27 @@ programs = [
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
     "types/class_assign_destroys_old_value.carbon",
+    "types/clear_owning_choice.carbon",
+]
+
+[recursive-destroy-proof]
+what = "Proving Core.Destroy can enter the default DestroyImpl before checking the fields, so a pointer back to the enclosing class trips the termination rule"
+where = "core/prelude/destroy.carbon Destroy, check/impl_lookup.cpp LookupImplWitness, check/custom_witness.cpp GetClassDestroyFormat"
+needs = []
+programs = [
+    "generics/destroy_link_wrapper.carbon",
+    "generics/destroy_self_pointer.carbon",
+    "types/choice_checked_pointer_reentry.carbon",
+]
+
+[private-storage-destruction]
+what = "The destruction proof asks for a user destructor on the compiler's storage struct or tuple even when the program declares only separate fields"
+where = "check/custom_witness.cpp GetClassDestroyFormat, GetStructDestroyFormat and AppendChoiceParts"
+needs = []
+programs = [
+    "generics/destroy_hidden_struct.carbon",
+    "generics/destroy_no_impl_probe.carbon",
+    "types/choice_reentry_hidden_tuple.carbon",
 ]
 
 [names-across-files]
@@ -306,19 +351,15 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice must be able to copy its parts and move them by copying their bytes. A generic alternative without a checked copy can reject an ordinary class or silently skip an adapter's copy and destruction"
+what = "A choice must be able to copy its parts and move them by copying their bytes. A deferred copy can still reject an ordinary class or a nested choice"
 where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindNontrivialUncheckedPart and HasOnlyTrivialPayloads"
 needs = []
 programs = [
-    "error_handling/result_escape_copy.carbon",
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
-    "types/choice_keep_unbounded/main.carbon",
     "types/choice_nested_fixed_outer.carbon",
     "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",
-    "types/choice_tuple_unbounded.carbon",
-    "types/choice_unconstrained_adapter.carbon",
 ]
 
 [cpp-scope-of-function]
@@ -348,5 +389,7 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_virtual_takes_unfinished_class.carbon",
+    "types/override_with_struct_pattern.carbon",
     "types/virtual_function_defined_outside_class.carbon",
 ]

@@ -506,16 +506,18 @@ deliberations are archived in git history at commit `cb7821735`.
     non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
-    `toolchain/check/cpp/export_operators.cpp`, PR 157). The set is fixed at the
-    first non-empty answer, from C++ or Carbon, a unary use of the name
-    included.
+    `toolchain/check/cpp/export_operators.cpp`, PR 157). Clang asks again at
+    each lookup, so C++ sees every impl above the code, as with functions. A
+    template is instantiated at the end of the file, or at the first use that
+    needs its result. A concept keeps its first answer for the same arguments.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    declared later, generic, or with an operand or result with no C++ type is
-    not seen, with no diagnostic. Of impls whose members would have the same
-    canonical unqualified C++ parameter types (`Cpp.T` and `const Cpp.T`,
-    `Cpp.Num*` and `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the
-    one with no top-level `const` operand is exported, or none.
+    generic, or with an operand or result with no C++ type is not seen, with no
+    diagnostic. Of impls whose members would have the same canonical unqualified
+    C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
+    `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
+    top-level `const` operand is exported. If there is not exactly one, C++
+    keeps the one that it used before the others were declared, or has none.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -526,8 +528,20 @@ deliberations are archived in git history at commit `cb7821735`.
     alone, a hidden impl) sends Carbon to its own lookup, which may find another
     impl or none where `trunk` reached a C++ template; an export reached
     through a conversion beats a Carbon impl that C++ cannot see, so a new impl
-    or an earlier use can change which impl a Carbon expression or impl lookup
-    calls; impls reach a derived class only beside a C++ operand.
+    can change which impl a Carbon expression or impl lookup calls; impls reach
+    a derived class only beside a C++ operand.
+-   As a later overload in C++, a later impl can change what the same code means
+    below it: it can be the better match, as in `x + 1.5` with an impl for `i32`
+    and then one for `f64`, or make the use ambiguous.
+-   A generic impl loses to a later impl that takes the operand through a C++
+    conversion, because C++ only sees the second. If a Carbon expression above
+    the later impl uses the generic one, that is an error, as for each impl that
+    comes after a use which it matches: the same lookup has another result at
+    the end of the file.
+-   Limit: Carbon's impl lookup keeps a C++ operator that it found. If a
+    constraint `T: Core.AddWith(U)` found one above a later impl that is the
+    better match, Carbon still uses it below, and C++ uses the later one
+    (`interop/cpp_operator_late_impl_after_constraint.carbon`).
 -   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.
 
@@ -614,8 +628,7 @@ deliberations are archived in git history at commit `cb7821735`.
     (`OperatorMembers` in `toolchain/check/cpp/operators.cpp`, PR 170). C++
     names unary and binary minus alike, so one lookup of `operator-` exports
     both the `Negate` and the `SubWith` impls, and C++ picks by the number of
-    operands. The set is fixed at the first non-empty answer for the name, as
-    in F-035: an impl of either interface declared after that is not exported.
+    operands.
 -   The export is the impl's own signature. `Negate` and `BitComplement` take
     `self`, so they are `const` members returning `Result`. `Inc` and `Dec`
     take `ref self`, so they are a prefix `operator++()` and `operator--()`:
@@ -1412,6 +1425,12 @@ literals.
     slot gets first initialization. An untagged slot cannot authorize
     moving a possibly absent object by calling a constructor. Use an
     explicit active alternative for optional storage.
+-   Support construction at the final address even for immovable payloads.
+    Implement the proof and operation for replacement before switching
+    [Optional](/docs/design/optional.md) to private choice storage. Begin
+    enforcing the proof for types with an untagged slot, including today's
+    Optional, only with that switch. An empty Optional is a live object.
+    Keep the nullable pointer ABI.
 -   This is a design decision. The toolchain still has
     [known assignment failures](/fork/causes.toml), and the constraint is
     not yet implemented. No syntax for a move expression is added.

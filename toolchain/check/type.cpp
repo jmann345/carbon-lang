@@ -5,7 +5,6 @@
 #include "toolchain/check/type.h"
 
 #include <algorithm>
-#include <array>
 
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
@@ -21,6 +20,7 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -548,16 +548,67 @@ auto GetChoicePayloadLayout(Context& context,
   return context.custom_layouts().AddCanonical(layout);
 }
 
-auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
-                       SemIR::TypeId type_id) -> bool {
-  return llvm::all_of(
-      std::array{CoreIdentifier::Copy, CoreIdentifier::DestroyImpl,
-                 CoreIdentifier::SubobjectDestroy},
-      [&](CoreIdentifier name) {
-        auto witnesses_id =
-            LookupCoreImplWitness(context, loc_id, name, type_id);
-        return witnesses_id.has_value() && !witnesses_id.has_error_value();
-      });
+auto CheckChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId type_id)
+    -> ChoicePayloadStatus {
+  if (type_id == SemIR::ErrorInst::TypeId) {
+    return ChoicePayloadStatus::Error;
+  }
+  for (auto name : {CoreIdentifier::Copy, CoreIdentifier::DestroyImpl,
+                    CoreIdentifier::SubobjectDestroy}) {
+    auto witnesses = LookupCoreImplWitness(context, loc_id, name, type_id);
+    if (witnesses.has_error_value()) {
+      return ChoicePayloadStatus::Error;
+    }
+    if (!witnesses.has_value()) {
+      return ChoicePayloadStatus::NoCopyOrDestroy;
+    }
+  }
+  if (context.types()
+          .GetCompleteTypeInfo(type_id)
+          .object_layout.has_nontrivial_move) {
+    return ChoicePayloadStatus::NonTrivialMove;
+  }
+  return ChoicePayloadStatus::Admitted;
+}
+
+auto RequireChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                    SemIR::TypeId type_id) -> bool {
+  auto status = CheckChoicePayloadOperations(context, loc_id, type_id);
+  if (status != ChoicePayloadStatus::Admitted &&
+      status != ChoicePayloadStatus::Error) {
+    CARBON_DIAGNOSTIC(ChoicePayloadNotSupportedInSpecific, Error,
+                      "choice alternative payload type {0} must be "
+                      "copyable, destructible and movable by copying "
+                      "its bytes in this specific",
+                      InstIdAsType);
+    context.emitter().Emit(loc_id, ChoicePayloadNotSupportedInSpecific,
+                           context.types().GetTypeInstId(type_id));
+  }
+  return status == ChoicePayloadStatus::Admitted;
+}
+
+auto HasRejectedChoiceLayout(Context& context, SemIR::SpecificId specific_id)
+    -> bool {
+  if (!context.specifics().HasError(specific_id)) {
+    return false;
+  }
+  const auto& specific = context.specifics().Get(specific_id);
+  if (!specific.definition_block_id.has_value()) {
+    return false;
+  }
+  auto decl = context.insts().TryGetAsIfValid<SemIR::ClassDecl>(
+      context.generics().Get(specific.generic_id).decl_id);
+  if (!decl) {
+    return false;
+  }
+  const auto& choice = context.classes().Get(decl->class_id);
+  // The value block is visible during evaluation. An earlier error can
+  // precede the witness, whose pending value is not an object representation.
+  return choice.is_choice && choice.is_complete() &&
+         SemIR::GetConstantValueInSpecific(context.sem_ir(), specific_id,
+                                           choice.complete_type_witness_id) ==
+             SemIR::ErrorInst::ConstantId;
 }
 
 auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
@@ -581,8 +632,8 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
     return false;
   };
 
-  // Compatibility applies to the entire specific, even when the part that
-  // needs the new constructor comes after an unbounded sibling.
+  // Retain the representation limits for deferred parameters, including
+  // those in a nested choice. All admitted parts use the same operations.
   bool all_in_slice = true;
   llvm::SmallVector<SemIR::TypeId> unchecked_parts;
   for (const auto& alt : choice.choice_alternatives) {
@@ -600,12 +651,10 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
       auto type_id = context.types().GetTypeIdForTypeInstId(part_id);
       bool in_slice = IsInSliceChoicePayloadType(context, type_id);
       if (alt.unchecked_parts[i]) {
-        // Keep the old limit for a part without checked construction.
         if (!in_slice) {
           return reject_unchecked(type_id);
         }
         unchecked_parts.push_back(type_id);
-        continue;
       }
       if (!in_slice) {
         all_in_slice = false;
@@ -614,17 +663,7 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
           return reject_unchecked(nested);
         }
       }
-      if (!CanCopyAndDestroy(context, loc_id, type_id) ||
-          context.types()
-              .GetCompleteTypeInfo(type_id)
-              .object_layout.has_nontrivial_move) {
-        CARBON_DIAGNOSTIC(ChoicePayloadNotSupportedInSpecific, Error,
-                          "choice alternative payload type {0} must be "
-                          "copyable, destructible and movable by copying "
-                          "its bytes in this specific",
-                          InstIdAsType);
-        context.emitter().Emit(loc_id, ChoicePayloadNotSupportedInSpecific,
-                               context.types().GetTypeInstId(type_id));
+      if (!RequireChoicePayloadOperations(context, loc_id, type_id)) {
         return false;
       }
     }
@@ -641,8 +680,7 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
 
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool {
-  // A tuple or struct of admitted types is trivially copyable and destructible
-  // too, so the walk expands aggregates into their element types and checks
+  // The representation check expands tuples and structs and checks
   // each leaf. The zero-sized empty tuple `()` has no leaves; it is what
   // `Try`'s unit break type (`Core.ControlFlow(T, ())`) and
   // `Core.Result((), E)` spell.

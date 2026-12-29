@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: COMPILE-FAIL the compiler recurses without end if a class in a class extends a C++ class with virtual functions
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

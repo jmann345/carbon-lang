@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL the compiler recurses without end if a field is initialized with a C++ function pointer to a function of its own class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   5

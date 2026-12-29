@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL C++ cannot use an object of a member class if a field of the enclosing class has no C++ type
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

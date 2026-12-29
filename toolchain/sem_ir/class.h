@@ -55,9 +55,9 @@ struct ChoiceAlternative : public Printable<ChoiceAlternative> {
   // (proposal p2188's parens-iff-parameter-list rule).
   bool has_parameters = false;
 
-  // Set for a parameter whose constructor uses a raw store instead of a
-  // checked Copy. Validate this choice when the parameter types are known.
-  llvm::SmallBitVector raw_parts = {};
+  // Set for a parameter whose type has no proof of Copy in the choice
+  // definition. Its requirements are checked in the concrete specific.
+  llvm::SmallBitVector unchecked_parts = {};
 };
 
 // Class-specific fields.

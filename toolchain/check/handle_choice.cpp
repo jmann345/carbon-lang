@@ -489,7 +489,7 @@ static auto BuildAlternativeConstructor(
         {.type_id = alt.payload_tuple_type_id,
          .base_id = payload_ref_id,
          .index = SemIR::ElementIndex(alt.metadata.payload_field_index)});
-    if (alt.metadata.raw_parts.all()) {
+    if (alt.metadata.unchecked_parts.all()) {
       // An unconstrained payload cannot initialize through `Convert`: the
       // value-to-initializer step is a `Core.Copy` interface copy, and an
       // unconstrained binding has no impl at the definition — the rejection
@@ -564,7 +564,7 @@ static auto BuildAlternativeConstructor(
                                                 .dest_id = elem_ref_id});
       }
       cover_payload_field(payload_ref_id);
-    } else if (alt.metadata.raw_parts.any()) {
+    } else if (alt.metadata.unchecked_parts.any()) {
       // A mixed tuple has at least two parts, so it initializes in place.
       // Each part initializes its slot once, with no covering write.
       llvm::SmallVector<SemIR::InstId> elements;
@@ -575,7 +575,7 @@ static auto BuildAlternativeConstructor(
                                          .tuple_id = field_ref_id,
                                          .index = SemIR::ElementIndex(i)});
         auto arg_id = call_params[ranges.explicit_begin().index + i];
-        if (alt.metadata.raw_parts[i]) {
+        if (alt.metadata.unchecked_parts[i]) {
           elements.push_back(AddInst<SemIR::InPlaceInit>(
               context, loc_id,
               {.type_id = type_id, .src_id = arg_id, .dest_id = dest_id}));
@@ -751,7 +751,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
     };
 
     auto patterns = context.inst_blocks().Get(name_component.param_patterns_id);
-    info.metadata.raw_parts.resize(patterns.size());
+    info.metadata.unchecked_parts.resize(patterns.size());
     for (auto [part, pattern_id] : llvm::enumerate(patterns)) {
       auto pattern_type_id = context.insts().Get(pattern_id).type_id();
       if (pattern_type_id == SemIR::ErrorInst::TypeId) {
@@ -797,7 +797,7 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
           break;
         }
         if (!copy_id.has_value()) {
-          info.metadata.raw_parts.set(part);
+          info.metadata.unchecked_parts.set(part);
         }
       } else if (!CanCopyAndDestroy(context, name_component.params_loc_id,
                                     param_type_id)) {
@@ -816,8 +816,8 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
             "bytes");
         break;
       } else if (is_generic_choice &&
-                 FindUnsafeRawChoicePart(context, name_component.params_loc_id,
-                                         param_type_id)
+                 FindNontrivialUncheckedPart(
+                     context, name_component.params_loc_id, param_type_id)
                      .has_value()) {
         reject(
             "generic choice containing a choice that needs to copy or destroy "

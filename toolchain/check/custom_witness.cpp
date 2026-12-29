@@ -435,15 +435,16 @@ static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
                                   SemIR::TypeId base_type_id) -> bool;
 
 // A checked part is initialized through Copy and can need destruction.
-static auto HasOwnedPayload(const SemIR::ChoiceAlternative& alternative)
+static auto HasCheckedPayload(const SemIR::ChoiceAlternative& alternative)
     -> bool {
-  return alternative.payload_field_index >= 0 && !alternative.raw_parts.all();
+  return alternative.payload_field_index >= 0 &&
+         !alternative.unchecked_parts.all();
 }
 
 // C++ can copy the whole object. Carbon operations visit the parts that
 // the constructor initializes with a checked copy. A new use of a nested
 // choice also needs proof that the other parts are safe to store as bytes.
-enum class ChoiceParts { All, Owned, Raw };
+enum class ChoiceParts { All, Checked, Unchecked };
 
 // Inspect the declared parameters. The compiler-generated tuple that holds
 // them has no copy or destruction operation of its own. If a representation
@@ -457,8 +458,10 @@ static auto AppendChoiceParts(Context& context, SemIR::ClassType class_type,
   for (const auto& alternative :
        context.classes().Get(class_type.class_id).choice_alternatives) {
     if (alternative.payload_field_index < 0 ||
-        (selection == ChoiceParts::Owned && !HasOwnedPayload(alternative)) ||
-        (selection == ChoiceParts::Raw && alternative.raw_parts.none())) {
+        (selection == ChoiceParts::Checked &&
+         !HasCheckedPayload(alternative)) ||
+        (selection == ChoiceParts::Unchecked &&
+         alternative.unchecked_parts.none())) {
       continue;
     }
     auto info =
@@ -469,10 +472,10 @@ static auto AppendChoiceParts(Context& context, SemIR::ClassType class_type,
     auto tuple =
         context.types().GetAs<SemIR::TupleType>(info->payload_tuple_type_id);
     auto parts = context.inst_blocks().Get(tuple.type_elements_id);
-    CARBON_CHECK(parts.size() == alternative.raw_parts.size());
+    CARBON_CHECK(parts.size() == alternative.unchecked_parts.size());
     for (auto [i, part_id] : llvm::enumerate(parts)) {
-      auto kind =
-          alternative.raw_parts[i] ? ChoiceParts::Raw : ChoiceParts::Owned;
+      auto kind = alternative.unchecked_parts[i] ? ChoiceParts::Unchecked
+                                                 : ChoiceParts::Checked;
       if (selection == ChoiceParts::All || selection == kind) {
         type_ids.push_back(context.types().GetTypeIdForTypeInstId(part_id));
       }
@@ -526,11 +529,12 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
     // constraint. Query the parts in this use's specific, just as for the
     // fields of a class. The compiler's private tuple has no operation of
     // its own. Never infer triviality from this symbolic query.
-    llvm::SmallVector<SemIR::TypeId> owned;
-    if (!AppendChoiceParts(context, class_type, ChoiceParts::Owned, owned)) {
+    llvm::SmallVector<SemIR::TypeId> checked;
+    if (!AppendChoiceParts(context, class_type, ChoiceParts::Checked,
+                           checked)) {
       return DestroyFormat::NoDestroy;
     }
-    for (auto part : owned) {
+    for (auto part : checked) {
       auto format = witness_context.GetDestroyFormatForOneType(
           context, loc_id, context.types().GetTypeInstId(part));
       if (!format || *format == DestroyFormat::NoDestroy) {
@@ -1426,15 +1430,15 @@ auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
          AreTrivialChoiceParts(context, loc_id, parts);
 }
 
-static auto HasOnlyTrivialOwnedPayloads(Context& context, SemIR::LocId loc_id,
-                                        SemIR::ClassType class_type) -> bool {
+static auto HasOnlyTrivialCheckedPayloads(Context& context, SemIR::LocId loc_id,
+                                          SemIR::ClassType class_type) -> bool {
   llvm::SmallVector<SemIR::TypeId> parts;
-  return AppendChoiceParts(context, class_type, ChoiceParts::Owned, parts) &&
+  return AppendChoiceParts(context, class_type, ChoiceParts::Checked, parts) &&
          AreTrivialChoiceParts(context, loc_id, parts);
 }
 
-auto CanStoreRawChoicePart(Context& context, SemIR::LocId loc_id,
-                           SemIR::TypeId type_id) -> bool {
+auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                            SemIR::TypeId type_id) -> bool {
   // A type can have no user copy operation and still lack Copy altogether.
   return CanCopyAndDestroy(context, loc_id, type_id) &&
          !context.types()
@@ -1443,8 +1447,8 @@ auto CanStoreRawChoicePart(Context& context, SemIR::LocId loc_id,
          AreTrivialChoiceParts(context, loc_id, {type_id});
 }
 
-auto FindUnsafeRawChoicePart(Context& context, SemIR::LocId loc_id,
-                             SemIR::TypeId type_id) -> SemIR::TypeId {
+auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> SemIR::TypeId {
   // A nested choice may have a Copy witness that relies on unchecked
   // payload stores. Follow stored subobjects, not generic arguments.
   Set<SemIR::TypeInstId, 16> seen;
@@ -1466,13 +1470,14 @@ auto FindUnsafeRawChoicePart(Context& context, SemIR::LocId loc_id,
         return id;
       }
       if (context.classes().Get(cls->class_id).is_choice) {
-        llvm::SmallVector<SemIR::TypeId> raw_parts;
-        if (!AppendChoiceParts(context, *cls, ChoiceParts::Raw, raw_parts)) {
+        llvm::SmallVector<SemIR::TypeId> unchecked_parts;
+        if (!AppendChoiceParts(context, *cls, ChoiceParts::Unchecked,
+                               unchecked_parts)) {
           return id;
         }
-        for (auto raw : raw_parts) {
-          if (!CanStoreRawChoicePart(context, loc_id, raw)) {
-            return raw;
+        for (auto part : unchecked_parts) {
+          if (!IsTrivialUncheckedPart(context, loc_id, part)) {
+            return part;
           }
         }
       }
@@ -1636,7 +1641,7 @@ static auto EmitChoicePayloadPartAccesses(
 static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId self_id,
                                  SemIR::ClassType class_type) -> void {
-  if (HasOnlyTrivialOwnedPayloads(context, loc_id, class_type)) {
+  if (HasOnlyTrivialCheckedPayloads(context, loc_id, class_type)) {
     return;
   }
   const auto& last =
@@ -1644,11 +1649,11 @@ static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
   auto last_index = last.index;
   EmitChoiceArms(context, loc_id, self_id, class_type,
                  [&](const SemIR::ChoiceAlternative& alternative) {
-                   if (HasOwnedPayload(alternative)) {
+                   if (HasCheckedPayload(alternative)) {
                      auto part_ids = EmitChoicePayloadPartAccesses(
                          context, loc_id, self_id, alternative);
                      for (size_t i = part_ids.size(); i != 0; --i) {
-                       if (alternative.raw_parts[i - 1]) {
+                       if (alternative.unchecked_parts[i - 1]) {
                          continue;
                        }
                        auto call_id =
@@ -2315,7 +2320,7 @@ static auto LookupChoiceCopyWitness(
     // GetChoicePayloadInfo needs the definition block for this specific.
     // Keep the lookup layout-independent for raw and payload-free choices.
     if (class_type.specific_id.has_value() &&
-        llvm::any_of(class_info.choice_alternatives, HasOwnedPayload)) {
+        llvm::any_of(class_info.choice_alternatives, HasCheckedPayload)) {
       auto type_id =
           GetClassType(context, class_type.class_id, class_type.specific_id);
       if (!TryToCompleteType(context, type_id, loc_id)) {
@@ -2325,7 +2330,7 @@ static auto LookupChoiceCopyWitness(
         return SemIR::ErrorInst::InstId;
       }
     }
-    if (!HasOnlyTrivialOwnedPayloads(context, loc_id, class_type)) {
+    if (!HasOnlyTrivialCheckedPayloads(context, loc_id, class_type)) {
       auto op_id = MakeCopyOpFunction(
           context, loc_id,
           GetFacetAccessType(context, context.constant_values().GetInstId(

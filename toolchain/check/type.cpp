@@ -571,7 +571,7 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
   auto repr_id =
       context.types().GetTypeIdForTypeInstId(witness.object_repr_type_inst_id);
 
-  auto reject_raw = [&](SemIR::TypeId type_id) -> bool {
+  auto reject_unchecked = [&](SemIR::TypeId type_id) -> bool {
     CARBON_DIAGNOSTIC(ChoicePayloadNotTrivialInSpecific, Error,
                       "choice alternative payload type {0} is not "
                       "trivially copyable and destructible in this specific",
@@ -584,7 +584,7 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
   // Compatibility applies to the entire specific, even when the part that
   // needs the new constructor comes after an unbounded sibling.
   bool all_in_slice = true;
-  llvm::SmallVector<SemIR::TypeId> raw_parts;
+  llvm::SmallVector<SemIR::TypeId> unchecked_parts;
   for (const auto& alt : choice.choice_alternatives) {
     if (alt.payload_field_index < 0) {
       continue;
@@ -595,23 +595,23 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
     auto tuple =
         context.types().GetAs<SemIR::TupleType>(payload->payload_tuple_type_id);
     auto parts = context.inst_blocks().Get(tuple.type_elements_id);
-    CARBON_CHECK(parts.size() == alt.raw_parts.size());
+    CARBON_CHECK(parts.size() == alt.unchecked_parts.size());
     for (auto [i, part_id] : llvm::enumerate(parts)) {
       auto type_id = context.types().GetTypeIdForTypeInstId(part_id);
       bool in_slice = IsInSliceChoicePayloadType(context, type_id);
-      if (alt.raw_parts[i]) {
+      if (alt.unchecked_parts[i]) {
         // Keep the old limit for a part without checked construction.
         if (!in_slice) {
-          return reject_raw(type_id);
+          return reject_unchecked(type_id);
         }
-        raw_parts.push_back(type_id);
+        unchecked_parts.push_back(type_id);
         continue;
       }
       if (!in_slice) {
         all_in_slice = false;
-        auto raw = FindUnsafeRawChoicePart(context, loc_id, type_id);
-        if (raw.has_value()) {
-          return reject_raw(raw);
+        auto nested = FindNontrivialUncheckedPart(context, loc_id, type_id);
+        if (nested.has_value()) {
+          return reject_unchecked(nested);
         }
       }
       if (!CanCopyAndDestroy(context, loc_id, type_id) ||
@@ -630,9 +630,9 @@ auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
     }
   }
   if (!all_in_slice) {
-    for (auto type_id : raw_parts) {
-      if (!CanStoreRawChoicePart(context, loc_id, type_id)) {
-        return reject_raw(type_id);
+    for (auto type_id : unchecked_parts) {
+      if (!IsTrivialUncheckedPart(context, loc_id, type_id)) {
+        return reject_unchecked(type_id);
       }
     }
   }

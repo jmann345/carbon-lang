@@ -126,13 +126,13 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
 
 // Whether the selected operations of this concrete, complete parameter type
 // permit storing its value representation and omitting destruction.
-auto CanStoreRawChoicePart(Context& context, SemIR::LocId loc_id,
-                           SemIR::TypeId type_id) -> bool;
+auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                            SemIR::TypeId type_id) -> bool;
 
 // Returns the first unsupported raw parameter in any choice stored by
 // this complete concrete type, or None if all such stores are safe.
-auto FindUnsafeRawChoicePart(Context& context, SemIR::LocId loc_id,
-                             SemIR::TypeId type_id) -> SemIR::TypeId;
+auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> SemIR::TypeId;
 
 // Returns whether `IsTriviallyCopyable` is true for each part of each payload
 // of a `choice`, and no type in it has an `impl` that the TODO above names.

@@ -292,7 +292,7 @@ programs = [
 
 [choices-own-payloads]
 what = "A choice must be able to copy its parts and move them by copying their bytes. A generic alternative without a checked copy can reject an ordinary class or silently skip an adapter's copy and destruction"
-where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindUnsafeRawChoicePart and HasOnlyTrivialPayloads"
+where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindNontrivialUncheckedPart and HasOnlyTrivialPayloads"
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",

@@ -77,6 +77,17 @@ fn F() -> val C {
   return v;
 }
 
+// --- todo_fail_if_local.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// TODO: Reject this. Both arms refer to the local `c`.
+fn F(b: bool) -> val C {
+  var c: C = {.a = 1};
+  return if b then c else c;
+}
+
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
 

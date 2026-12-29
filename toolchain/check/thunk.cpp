@@ -653,6 +653,15 @@ static auto DiagnoseNonReferenceForReferenceResult(
       context.insts().Is<SemIR::RefForm>(callee_form_id)) {
     return false;
   }
+  // An earlier error, such as an unsupported deduced return type, is already
+  // diagnosed.
+  if (callee.GetDeclaredReturnType(context.sem_ir()) ==
+          SemIR::ErrorInst::TypeId ||
+      signature.GetDeclaredReturnType(context.sem_ir(),
+                                      signature_specific_id) ==
+          SemIR::ErrorInst::TypeId) {
+    return false;
+  }
   CARBON_DIAGNOSTIC(ImplReturnsNonReference, Error,
                     "implementation must return a reference, as the interface "
                     "declares");

@@ -737,6 +737,26 @@ fn Use(ref a: Box(()), ref b: Box({})) {
   b.(Get({}).Read)();
 }
 
+// --- fail_todo_deduced_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// A deduced return type is not supported for an impl member yet. That is the
+// only error: the impl does return a reference.
+interface Make { fn Get(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Make {
+  // CHECK:STDERR:        ╭─┤ fail_todo_deduced_reference_result.carbon:[[@LINE+8]]:20
+  // CHECK:STDERR: ->     │   fn Get(ref self) -> ref auto { return self.n; }
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                       ┃        `deduced return type for `impl` member`
+  // CHECK:STDERR:        ·                       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(ref self) -> ref auto { return self.n; }
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

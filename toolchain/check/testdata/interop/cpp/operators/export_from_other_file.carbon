@@ -156,6 +156,35 @@ import library "own";
 import Cpp;
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_third_file_without_a_type.carbon:[[@LINE+29]]:56
+// CHECK:STDERR: ->     │ void F(const Carbon::X& x, const Carbon::Own& own) { x - own; }
+// CHECK:STDERR:        ·                                                      ━ ┳ ━━━
+// CHECK:STDERR:        ·                                                        ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                           ┃        resolution
+// CHECK:STDERR:        ·                                                           ┃        selected
+// CHECK:STDERR:        ·                                                           ┃        deleted
+// CHECK:STDERR:        ·                                                           ┃        operator '-':
+// CHECK:STDERR:        ·                                                           ┃        C++ can't
+// CHECK:STDERR:        ·                                                           ┃        call this
+// CHECK:STDERR:        ·                                                           ┃        operator of a
+// CHECK:STDERR:        ·                                                           ┃        Carbon impl,
+// CHECK:STDERR:        ·                                                           ┃        because this
+// CHECK:STDERR:        ·                                                           ┃        file doesn't
+// CHECK:STDERR:        ·                                                           ┃        declare `Num`
+// CHECK:STDERR:        ·                                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ own.carbon
+// CHECK:STDERR:        │ impl X as Core.SubWith(Own) where .Result = Cpp.Num {
+// CHECK:STDERR:        ·                                                     ┬
+// CHECK:STDERR:        ·                                                     ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                        │ [with T0 =
+// CHECK:STDERR:        ·                                                        │ Carbon::Main::X, T1 =
+// CHECK:STDERR:        ·                                                        │ Carbon::Main::Own, Ts =
+// CHECK:STDERR:        ·                                                        │ <>] has been explicitly
+// CHECK:STDERR:        ·                                                        │ deleted
+// CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 void F(const Carbon::X& x, const Carbon::Own& own) { x - own; }
 ''';
 
@@ -167,5 +196,31 @@ import library "own";
 import Cpp library "header.h";
 
 inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_third_file_uncallable.carbon:[[@LINE+26]]:56
+// CHECK:STDERR: ->     │ void F(const Carbon::X& x, const Carbon::Own& own) { x * own; }
+// CHECK:STDERR:        ·                                                      ━ ┳ ━━━
+// CHECK:STDERR:        ·                                                        ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                           ┃        resolution
+// CHECK:STDERR:        ·                                                           ┃        selected
+// CHECK:STDERR:        ·                                                           ┃        deleted
+// CHECK:STDERR:        ·                                                           ┃        operator '*':
+// CHECK:STDERR:        ·                                                           ┃        C++ can't
+// CHECK:STDERR:        ·                                                           ┃        call this
+// CHECK:STDERR:        ·                                                           ┃        operator of a
+// CHECK:STDERR:        ·                                                           ┃        Carbon impl
+// CHECK:STDERR:        ·                                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ own.carbon
+// CHECK:STDERR:        │ impl X as Core.MulWith(Own) where .Result = (i32, i32) {
+// CHECK:STDERR:        ·                                                        ┬
+// CHECK:STDERR:        ·                                                        ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                           │ [with T0 =
+// CHECK:STDERR:        ·                                                           │ Carbon::Main::X, T1
+// CHECK:STDERR:        ·                                                           │ = Carbon::Main::Own,
+// CHECK:STDERR:        ·                                                           │ Ts = <>] has been
+// CHECK:STDERR:        ·                                                           │ explicitly deleted
+// CHECK:STDERR:        ·                                                           │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 void F(const Carbon::X& x, const Carbon::Own& own) { x * own; }
 ''';

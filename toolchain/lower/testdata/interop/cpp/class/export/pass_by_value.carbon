@@ -239,14 +239,6 @@ void Call() {
 // CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.333853f278b06aca:core.SubobjectDestroy.Core"(ptr %self) #0 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.name)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
@@ -277,14 +269,6 @@ void Call() {
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main7GenericI6StringEC2EOS3_(ptr noundef nonnull align 8 dereferenceable(8) %agg.tmp, ptr noundef nonnull align 8 dereferenceable(8) %0)
 // CHECK:STDOUT:   call void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE(ptr nofreeobj noundef align 8 dereferenceable(8) %agg.tmp)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main7GenericI6StringED2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %agg.tmp) #0
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.3c53708b8b98f225:core.SubobjectDestroy.Core"(ptr %self) #0 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1.t = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -480,7 +464,7 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 6, 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ab0bb2dcefe56ca3, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ab0bb2dcefe56ca3, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -680,14 +664,6 @@ void Call() {
 // CHECK:STDOUT: declare void @_ZN6StringD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.333853f278b06aca:core.SubobjectDestroy.Core"(ptr %self) #6 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_13.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.loc7_13.1.name)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #6 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_13.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
@@ -704,7 +680,6 @@ void Call() {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main5NamedD2Ev, { 2, 0, 1 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6StringD1Ev, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ab0bb2dcefe56ca3, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

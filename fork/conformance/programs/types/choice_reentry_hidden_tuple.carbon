@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL a destructor on the private payload tuple prevents trivial destruction of a choice of a pointer
 // EXPECT-EXIT: 42
 // EXPECT-STDOUT:
 //   42

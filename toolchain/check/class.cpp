@@ -385,9 +385,18 @@ auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
       constant == SemIR::ErrorInst::ConstantId) {
     return SemIR::VtableId::None;
   }
-  return context.constant_values()
-      .GetInstAs<SemIR::VtableDecl>(constant)
-      .vtable_id;
+  auto vtable_id =
+      context.constant_values().GetInstAs<SemIR::VtableDecl>(constant).vtable_id;
+  const auto& vtable = context.vtables().Get(vtable_id);
+  for (auto block_id :
+       {vtable.virtual_functions_id, vtable.carbon_introducers_id}) {
+    for (auto fn_id : context.inst_blocks().GetOrEmpty(block_id)) {
+      if (fn_id.has_value()) {
+        LoadImportRef(context, fn_id);
+      }
+    }
+  }
+  return vtable_id;
 }
 
 // A symbolic specific must belong to the derived class's generic so it can

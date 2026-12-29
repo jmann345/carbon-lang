@@ -1395,35 +1395,16 @@ auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
   return context().GetLocForDI(abs_node_ref);
 }
 
-// Returns whether an entity with the given parent scope is in a function,
-// directly or as a member of another entity.
-static auto IsInFunction(const SemIR::File& sem_ir,
-                         SemIR::NameScopeId parent_scope_id) -> bool {
-  const auto& name_scopes = sem_ir.name_scopes();
-  while (parent_scope_id.has_value()) {
-    if (name_scopes.IsPackage(parent_scope_id)) {
-      return false;
-    }
-    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
-  }
-  // A function has no name scope.
-  return true;
-}
-
 auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
     -> llvm::GlobalValue::LinkageTypes {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
-  if (IsInFunction(sem_ir(), class_info.parent_scope_id)) {
-    // Each file that uses the vtable has its own, so nothing depends on whether
-    // the name of the class is unique.
-    return llvm::GlobalValue::InternalLinkage;
+  if (!SemIR::HasVtableInEachFile(sem_ir(), class_info)) {
+    return llvm::GlobalValue::ExternalLinkage;
   }
-  if (class_info.generic_id.has_value()) {
-    // Like the functions of a specific, its vtable is emitted in each file that
-    // uses it.
-    return llvm::GlobalValue::LinkOnceODRLinkage;
-  }
-  return llvm::GlobalValue::ExternalLinkage;
+  // Without internal linkage, the name of the class would have to be unique.
+  return SemIR::IsInFunction(sem_ir(), class_info.parent_scope_id)
+             ? llvm::GlobalValue::InternalLinkage
+             : llvm::GlobalValue::LinkOnceODRLinkage;
 }
 
 auto FileContext::GetVtable(SemIR::VtableId vtable_id,

@@ -16,7 +16,7 @@
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace clang {
-class CXXRecordDecl;
+class DeclContext;
 class FunctionDecl;
 class NamedDecl;
 }  // namespace clang
@@ -25,17 +25,17 @@ namespace Carbon::Check {
 
 // The operators that a file has exported to C++.
 struct ExportedOperators {
+  using Key = std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>;
+
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
-  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
-      clang::FunctionDecl*>
-      functions;
+  Map<Key, clang::FunctionDecl*> functions;
 
-  // How many impls the file knew when C++ last asked for an operator of a
-  // class, if nothing else can change the answer.
-  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
-      int>
-      num_impls_seen;
+  // How many impls and how many exported classes the file knew when C++ last
+  // asked for an operator in a context, if nothing else can change the answer.
+  Map<std::pair<const clang::DeclContext*, clang::OverloadedOperatorKind>,
+      std::pair<int, int>>
+      num_known;
 
   // The impls that were imported from other files.
   Set<std::pair<SemIR::ImportIRId, SemIR::ImplId>> imported_impls;
@@ -48,12 +48,17 @@ struct ExportedOperatorDecls {
   llvm::SmallVector<clang::NamedDecl*> hidden;
 };
 
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
-// that are complete by now, so this has to be asked again after others follow.
-// Returns nothing if that can't have changed since the last time.
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
+// Exports the operators `op_kind` of Carbon `impl`s that C++ finds in
+// `decl_context`. For an exported Carbon class, these are its members: the
+// operators of the `impl`s for this class that are in the file of the class or
+// in this file. For the namespace of an exported class, they are the friends of
+// the classes in it: the operators of the `impl`s in the file of such a class
+// that are for another class.
+//
+// Returns those of all `impl`s that are complete by now, so this has to be
+// asked again after others follow. Returns nothing if that can't have changed
+// since the last time.
+auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
                           clang::OverloadedOperatorKind op_kind)
     -> ExportedOperatorDecls;
 

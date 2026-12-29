@@ -163,6 +163,8 @@ auto CreateSemanticNamespace(Context& context,
   // be found by any kind of lookup.
   namespace_decl->clearIdentifierNamespace();
   parent_context->addHiddenDecl(namespace_decl);
+  // The exception are the operators of the classes in it.
+  namespace_decl->setHasExternalVisibleStorage();
   return namespace_decl;
 }
 
@@ -1305,9 +1307,11 @@ struct FunctionInfo {
   // Whether this function should be exported as a C++ constructor.
   bool export_as_constructor;
 
-  // If non-`OO_None`, export this function as the corresponding C++ member
-  // operator method.
+  // If non-`OO_None`, export this function as the corresponding C++ operator:
+  // as a member, or if `self_is_param`, as a function with `self` as its first
+  // parameter.
   clang::OverloadedOperatorKind operator_kind = clang::OO_None;
+  bool self_is_param = false;
 
   // Whether there is another C++ function with this name and signature, which
   // C++ doesn't find anymore.
@@ -1742,7 +1746,20 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
                                               bool diagnose)
     -> const clang::FunctionProtoType* {
   llvm::SmallVector<clang::QualType> thunk_param_types;
-  thunk_param_types.reserve(target.explicit_params.size());
+  thunk_param_types.reserve(target.explicit_params.size() +
+                            target.self_is_param);
+  if (target.self_is_param) {
+    // Like the object of a member, this is never copied.
+    auto cpp_type = MapToCppType(context, target.self_param->type_id, diagnose);
+    if (cpp_type.isNull()) {
+      return nullptr;
+    }
+    if (target.self_param->kind != ParamPatternKind::Ref) {
+      cpp_type = context.ast_context().getConstType(cpp_type);
+    }
+    thunk_param_types.push_back(
+        context.ast_context().getLValueReferenceType(cpp_type));
+  }
   for (auto param : target.explicit_params) {
     auto cpp_type =
         target.operator_kind == clang::OO_None
@@ -1799,7 +1816,7 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
   }
 
   auto ext_proto_info = clang::FunctionProtoType::ExtProtoInfo();
-  if (target.self_param) {
+  if (target.self_param && !target.self_is_param) {
     if (target.self_param->kind == ParamPatternKind::Ref) {
       ext_proto_info.RefQualifier = clang::RQ_LValue;
     } else {
@@ -1994,7 +2011,9 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
 
   llvm::SmallVector<clang::ParmVarDecl*> param_var_decls;
   for (auto [i, type] : llvm::enumerate(thunk_function_type->param_types())) {
-    const auto& param = target.explicit_params[i];
+    const auto& param = target.self_is_param && i == 0
+                            ? *target.self_param
+                            : target.explicit_params[i - target.self_is_param];
     clang::ParmVarDecl* thunk_param = clang::ParmVarDecl::Create(
         ast_context, thunk_function_decl, /*StartLoc=*/clang_loc,
         /*IdLoc=*/clang_loc, /*Id=*/nullptr, type,
@@ -2127,7 +2146,7 @@ static auto BuildCppToCarbonThunkBody(Context& context,
 
   llvm::SmallVector<clang::Expr*> call_args;
   // For methods, pass the `this` pointer as the first argument to the callee.
-  if (target.self_param) {
+  if (target.self_param && !target.self_is_param) {
     clang::Expr* this_arg =
         GetThisArg(sema, clang_loc, cast<clang::CXXMethodDecl>(function_decl));
     if (!target.export_as_constructor &&
@@ -2276,11 +2295,12 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
   // Only optimize ordinary explicit inputs. The object parameter and return
   // storage stay indirect, as do the arguments of a delegating constructor.
   if (!target.export_as_constructor) {
-    CARBON_CHECK(cpp_thunk.getNumParams() == target.explicit_params.size());
+    auto cpp_params = cpp_thunk.parameters().drop_front(target.self_is_param);
+    CARBON_CHECK(cpp_params.size() == target.explicit_params.size());
     for (auto [i, param] : llvm::enumerate(target.explicit_params)) {
       if (param.kind == ParamPatternKind::Value &&
           IsSimpleCppValueAbiType(context.ast_context(),
-                                  cpp_thunk.getParamDecl(i)->getType())) {
+                                  cpp_params[i]->getType())) {
         thunk_param_kinds[i] = ParamPatternKind::Value;
       }
     }
@@ -2448,8 +2468,9 @@ static auto MakeOperatorFunctionInfo(Context& context,
   FunctionInfo target(context, op.fn_type.function_id, SemIR::SpecificId::None,
                       /*scope_specific_id=*/op.fn_type.specific_id,
                       context.functions().Get(op.fn_type.function_id),
-                      op.record_decl, /*export_as_constructor=*/false);
+                      op.decl_context, /*export_as_constructor=*/false);
   target.operator_kind = op.kind;
+  target.self_is_param = !op.decl_context->isRecord();
   target.is_replacement = op.is_replacement;
   target.thunk_name_id = op.member_name_id;
   target.thunk_parent_scope_id = op.impl_scope_id;
@@ -2482,8 +2503,17 @@ auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
 auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                  const ExportedOperator& op)
     -> clang::FunctionDecl* {
-  return ExportNonGenericFunctionToCpp(context, loc_id,
-                                       MakeOperatorFunctionInfo(context, op));
+  auto* function_decl = ExportNonGenericFunctionToCpp(
+      context, loc_id, MakeOperatorFunctionInfo(context, op));
+  if (!function_decl || op.decl_context->isRecord()) {
+    return function_decl;
+  }
+  function_decl->setNonMemberOperator();
+  if (op.friend_class) {
+    function_decl->setLexicalDeclContext(op.friend_class);
+    function_decl->setObjectOfFriendDecl();
+  }
+  return function_decl;
 }
 
 auto ExportFunctionSpecializationToCpp(

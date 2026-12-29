@@ -195,7 +195,7 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
 
   // Exports the operators `decl_name` that the impls in Carbon have by now for
   // an exported class. Returns false if there are none.
-  auto ExportOperatorsForName(clang::DeclContext* decl_context,
+  auto ExportOperatorsForName(clang::CXXRecordDecl* record_decl,
                               clang::DeclarationName decl_name) -> bool;
 
   // Returns the declarations of a name that `decl_context` has in Carbon for
@@ -623,12 +623,12 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 }
 
 auto CarbonExternalASTSource::ExportOperatorsForName(
-    clang::DeclContext* decl_context, clang::DeclarationName decl_name)
+    clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
     -> bool {
-  auto* primary_context = decl_context->getPrimaryContext();
+  auto* primary_context = record_decl->getPrimaryContext();
   // An export can look for the same operator, and finds what there is so far.
   SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-  auto op_decls = ExportOperatorsToCpp(*context_, decl_context,
+  auto op_decls = ExportOperatorsToCpp(*context_, record_decl,
                                        decl_name.getCXXOverloadedOperator());
 
   // Only change what is different. Clang can be in the middle of a list that an

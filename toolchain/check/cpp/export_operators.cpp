@@ -169,38 +169,21 @@ static auto GetSelfClassId(const SemIR::File& file, const SemIR::Impl& impl)
   return self_type->class_id;
 }
 
-// Calls `visit` with each C++ class that argument-dependent lookup associates
-// with the type of an operand and that Carbon exported.
-static auto VisitAssociatedCarbonClasses(
-    const SemIR::File& file, clang::QualType type,
-    llvm::function_ref<auto(clang::CXXRecordDecl*, SemIR::ClassId)->void> visit)
-    -> void {
-  llvm::SmallVector<clang::TemplateArgument> args = {
-      clang::TemplateArgument(type)};
-  while (!args.empty()) {
-    auto arg = args.pop_back_val();
-    if (arg.getKind() == clang::TemplateArgument::Pack) {
-      llvm::append_range(args, arg.pack_elements());
-    }
-    if (arg.getKind() != clang::TemplateArgument::Type) {
-      continue;
-    }
-    type = arg.getAsType().getNonReferenceType();
-    while (type->isAnyPointerType() || type->isArrayType()) {
-      type = clang::QualType(type->getPointeeOrArrayElementType(), /*Quals=*/0);
-    }
-    auto* record_decl = type->getAsCXXRecordDecl();
-    if (!record_decl) {
-      continue;
-    }
-    if (auto owned = SemIR::GetAsCarbonOwnedClass(file, record_decl)) {
-      visit(record_decl, owned->second.class_id);
-    }
-    if (auto* specialization =
-            dyn_cast<clang::ClassTemplateSpecializationDecl>(record_decl)) {
-      llvm::append_range(args, specialization->getTemplateArgs().asArray());
-    }
+// Returns the C++ class that argument-dependent lookup associates with an
+// operand of the type `type`, if Carbon exported it.
+//
+// TODO: The classes in the arguments of a C++ template are associated, too.
+static auto GetAssociatedCarbonClass(const SemIR::File& file,
+                                     clang::QualType type)
+    -> clang::CXXRecordDecl* {
+  type = type.getNonReferenceType();
+  while (type->isAnyPointerType() || type->isArrayType()) {
+    type = clang::QualType(type->getPointeeOrArrayElementType(), /*Quals=*/0);
   }
+  auto* record_decl = type->getAsCXXRecordDecl();
+  return record_decl && SemIR::GetAsCarbonOwnedClass(file, record_decl)
+             ? record_decl
+             : nullptr;
 }
 
 // Calls `visit` with each class of `file` that the type of an operand of an
@@ -212,29 +195,12 @@ static auto VisitOperandClassesOfFile(
       file, SemIR::InstId::None, impl.interface,
       [&](const SemIR::EntityWithParamsBase* entity,
           SemIR::ClangFunctionPointerTypeId /*type_id*/) {
-        if (!entity) {
-          return;
-        }
-        auto visit_class = [&](SemIR::ClassId class_id) {
-          if (IsClassOfFile(file, file.classes().Get(class_id))) {
-            visit(class_id);
-          }
-        };
-        if (auto class_decl = file.insts().TryGetAs<SemIR::ClassDecl>(
-                entity->first_decl_id())) {
-          visit_class(class_decl->class_id);
-        }
-        // A specialization of a C++ template has its arguments only there.
-        if (const auto* clang_decl =
-                file.clang_decls().Lookup(entity->first_decl_id())) {
-          if (const auto* record_decl =
-                  dyn_cast<clang::CXXRecordDecl>(clang_decl->decl())) {
-            VisitAssociatedCarbonClasses(
-                file,
-                record_decl->getASTContext().getCanonicalTagType(record_decl),
-                [&](clang::CXXRecordDecl* /*record_decl*/,
-                    SemIR::ClassId class_id) { visit_class(class_id); });
-          }
+        auto class_decl = entity ? file.insts().TryGetAs<SemIR::ClassDecl>(
+                                       entity->first_decl_id())
+                                 : std::nullopt;
+        if (class_decl &&
+            IsClassOfFile(file, file.classes().Get(class_decl->class_id))) {
+          visit(class_decl->class_id);
         }
       });
 }
@@ -729,84 +695,64 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
-// Returns the operator `op` of an impl with a missing type as a function that
-// C++ can't call. It has the same operands as in a file that declares the type.
-// So C++ finds the same operators in both files, and it is an error to use this
+// Returns the operator `op` of an impl with a missing type as a member that C++
+// can't call. It has the same operands as in a file that declares the type. So
+// C++ finds the same operators in both files, and it is an error to use this
 // one here.
-static auto GetDeletedFunction(Context& context,
-                               const ImplWithMissingType& missing,
-                               const ExportedOperator& op,
-                               const ExportedOperatorOperands& operands)
+static auto GetDeletedMember(Context& context,
+                             const ImplWithMissingType& missing,
+                             const ExportedOperator& op,
+                             const ExportedOperatorOperands& operands)
     -> clang::FunctionDecl* {
-  auto param_types = operands.cpp_types;
   // The type of the parameter changes when this file declares a missing type.
-  ExportedOperators::DeletedKey key(
+  const auto& param_types = operands.cpp_types;
+  ExportedOperators::MemberKey key(
       missing.ir_id, missing.impl_id, op.kind,
       param_types.empty() ? nullptr : param_types.front().getTypePtr());
   auto& state = context.cpp_context()->exported_operators();
-  auto& function_decl =
-      state.deleted_for_missing_types.Insert(key, nullptr).value();
-  if (function_decl) {
-    return function_decl;
+  auto& method_decl = state.deleted_members.Insert(key, nullptr).value();
+  if (method_decl) {
+    return method_decl;
   }
 
   auto& ast_context = context.ast_context();
-  auto* record_decl = dyn_cast<clang::CXXRecordDecl>(op.decl_context);
+  auto* record_decl = cast<clang::CXXRecordDecl>(op.decl_context);
   const auto& file = *context.import_irs().Get(missing.ir_id).sem_ir;
   auto loc = GetCppLocation(
       context,
       SemIR::LocId(context.import_ir_insts().Add(SemIR::ImportIRInst(
           missing.ir_id, file.impls().Get(missing.impl_id).latest_decl_id()))));
   clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
-  if (!record_decl) {
-    auto self_type = MapToCppType(
-        context, context.classes().Get(missing.self_class_id).self_type_id);
-    param_types.insert(
-        param_types.begin(),
-        ast_context.getLValueReferenceType(
-            IsRefSelfOperator(op.kind) ? self_type
-                                       : ast_context.getConstType(self_type)));
-  } else if (IsRefSelfOperator(op.kind)) {
+  if (IsRefSelfOperator(op.kind)) {
     ext_proto_info.RefQualifier = clang::RQ_LValue;
   } else {
     ext_proto_info.TypeQuals.addConst();
   }
   auto type = ast_context.getFunctionType(ast_context.VoidTy, param_types,
                                           ext_proto_info);
-  auto* type_info = ast_context.getTrivialTypeSourceInfo(type, loc);
-  auto name = ast_context.DeclarationNames.getCXXOperatorName(op.kind);
-  if (record_decl) {
-    function_decl = clang::CXXMethodDecl::Create(
-        ast_context, record_decl, loc, {name, loc}, type, type_info,
-        clang::SC_None, /*UsesFPIntrin=*/false, /*isInline=*/true,
-        clang::ConstexprSpecKind::Unspecified, loc);
-    function_decl->setAccess(clang::AS_public);
-  } else {
-    function_decl = clang::FunctionDecl::Create(
-        ast_context, op.decl_context, loc, loc, name, type, type_info,
-        clang::SC_None, /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true);
-    function_decl->setNonMemberOperator();
-    function_decl->setLexicalDeclContext(op.friend_class);
-    function_decl->setObjectOfFriendDecl();
-  }
+  method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, loc,
+      {ast_context.DeclarationNames.getCXXOperatorName(op.kind), loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, loc);
   llvm::SmallVector<clang::ParmVarDecl*> params;
   for (auto param_type : param_types) {
     params.push_back(clang::ParmVarDecl::Create(
-        ast_context, function_decl, loc, loc, /*Id=*/nullptr, param_type,
+        ast_context, method_decl, loc, loc, /*Id=*/nullptr, param_type,
         /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr));
   }
-  function_decl->setParams(params);
+  method_decl->setParams(params);
+  method_decl->setAccess(clang::AS_public);
   std::string message = "C++ can't call this operator of a Carbon impl";
   if (!missing.missing_name.empty()) {
     message +=
         ", because this file doesn't declare `" + missing.missing_name + "`";
   }
-  function_decl->setDeletedAsWritten(
+  method_decl->setDeletedAsWritten(
       true, ast_context.getPredefinedStringLiteralFromCache(message));
-  if (record_decl) {
-    record_decl->addHiddenDecl(function_decl);
-  }
-  return function_decl;
+  record_decl->addHiddenDecl(method_decl);
+  return method_decl;
 }
 
 namespace {
@@ -879,15 +825,11 @@ class OperatorFinder {
   auto MakeMissingCandidates(clang::DeclContext* decl_context)
       -> llvm::SmallVector<Candidate>;
 
-  // Makes the operator `candidate` a friend of the class of its operand, unless
-  // argument-dependent lookup looks for no class with an operand of this type.
-  auto MakeFriend(Candidate& candidate) -> void;
 
-  // Returns whether C++ knows each class that an impl of `file` names. Without
-  // that, it has no such operands. To export a class only to look for its
-  // operators can be an error.
-  auto AreOperandsInCpp(const SemIR::File& file, const SemIR::Impl& impl)
-      -> bool;
+  // Returns whether C++ knows each class that an impl names. Without that, it
+  // has no such operands. To export a class only to look for its operators can
+  // be an error.
+  auto AreOperandsInCpp(const SemIR::Impl& impl) -> bool;
 
   Context* context_;
   clang::OverloadedOperatorKind op_kind_;
@@ -1003,36 +945,19 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
   return candidates;
 }
 
-auto OperatorFinder::MakeFriend(Candidate& candidate) -> void {
-  VisitAssociatedCarbonClasses(
-      context_->sem_ir(), candidate.operands.cpp_types.front(),
-      [&](clang::CXXRecordDecl* record_decl, SemIR::ClassId /*class_id*/) {
-        if (!candidate.op.friend_class) {
-          candidate.op.friend_class = record_decl;
-          candidate.op.decl_context =
-              record_decl->getEnclosingNamespaceContext();
-        }
-      });
-}
-
-auto OperatorFinder::AreOperandsInCpp(const SemIR::File& file,
-                                      const SemIR::Impl& impl) -> bool {
+auto OperatorFinder::AreOperandsInCpp(const SemIR::Impl& impl) -> bool {
+  const auto& file = context_->sem_ir();
   bool all_known = true;
   VisitNamesInTypeStructure(
       file, file.constant_values().GetConstantInstId(impl.self_id),
       impl.interface,
       [&](const SemIR::EntityWithParamsBase* entity,
           SemIR::ClangFunctionPointerTypeId /*type_id*/) {
-        auto class_decl = entity ? file.insts().TryGetAs<SemIR::ClassDecl>(
-                                       entity->first_decl_id())
-                                 : std::nullopt;
         // A class of `Core` can have another type in C++, such as `int`.
-        if (class_decl && !TryGetCppImport(file, entity->first_decl_id()) &&
+        all_known &=
+            !entity || context_->clang_decls().Lookup(entity->first_decl_id()) ||
             SemIR::GetCanonicalFileAndInstId(&file, entity->first_decl_id())
-                    .first->package_id() != PackageNameId::Core) {
-          all_known &=
-              FindClassInCpp(*context_, file, class_decl->class_id).has_value();
-        }
+                    .first->package_id() == PackageNameId::Core;
       });
   return all_known;
 }
@@ -1042,27 +967,29 @@ auto OperatorFinder::FindNonMembers(clang::NamespaceDecl* namespace_decl)
   for (auto class_id : GetClassesInCpp(*context_)) {
     ImportImpls(class_id, OperatorScope::OperandClass);
   }
-  llvm::erase_if(missing_, [&](const ImplWithMissingType& item) {
-    const auto& file = *context_->import_irs().Get(item.ir_id).sem_ir;
-    return !AreOperandsInCpp(file, file.impls().Get(item.impl_id));
-  });
-  auto candidates = MakeMissingCandidates(namespace_decl);
+  // TODO: Also have a deleted friend for each impl in `missing_`. Without that,
+  // C++ can convert the operands for another operator.
+  llvm::SmallVector<Candidate> candidates;
   for (auto impl_id : FindImpls([&](SemIR::ClassId /*class_id*/, bool is_local,
                                     OperatorScope scope) {
          return !is_local && scope == OperatorScope::OperandClass;
        })) {
-    if (AreOperandsInCpp(context_->sem_ir(), context_->impls().Get(impl_id))) {
-      if (auto candidate = MakeCandidate(impl_id, namespace_decl)) {
-        candidates.push_back(std::move(*candidate));
-      }
+    if (!AreOperandsInCpp(context_->impls().Get(impl_id))) {
+      continue;
+    }
+    auto candidate = MakeCandidate(impl_id, namespace_decl);
+    if (!candidate) {
+      continue;
+    }
+    auto* friend_class = GetAssociatedCarbonClass(
+        context_->sem_ir(), candidate->operands.cpp_types.front());
+    if (friend_class &&
+        friend_class->getEnclosingNamespaceContext()->getPrimaryContext() ==
+            namespace_decl->getPrimaryContext()) {
+      candidate->op.friend_class = friend_class;
+      candidates.push_back(std::move(*candidate));
     }
   }
-  llvm::erase_if(candidates, [&](Candidate& candidate) {
-    MakeFriend(candidate);
-    return !candidate.op.friend_class ||
-           candidate.op.decl_context->getPrimaryContext() !=
-               namespace_decl->getPrimaryContext();
-  });
   return candidates;
 }
 
@@ -1154,8 +1081,8 @@ static auto ChooseOperator(
 static auto GetOrExportOperator(Context& context, const Candidate& candidate,
                                 bool is_replacement) -> clang::FunctionDecl* {
   if (candidate.missing) {
-    return GetDeletedFunction(context, *candidate.missing, candidate.op,
-                              candidate.operands);
+    return GetDeletedMember(context, *candidate.missing, candidate.op,
+                            candidate.operands);
   }
   auto& state = context.cpp_context()->exported_operators();
   std::pair key(candidate.impl_id, candidate.op.kind);

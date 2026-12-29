@@ -278,6 +278,15 @@ programs = [
     "types/choice_checked_pointer_reentry.carbon",
 ]
 
+[private-names-in-impl-files]
+what = "Private entities with one name in two impl files of a library have one symbol: the link fails, or the linker keeps one function for both"
+where = "sem_ir/mangler.cpp, sem_ir/inst_fingerprinter.cpp"
+needs = []
+programs = [
+    "code_org/private_classes_in_two_impl_files/main.carbon",
+    "code_org/private_generic_classes_in_two_impl_files/main.carbon",
+]
+
 [private-storage-destruction]
 what = "The destruction proof asks for a user destructor on the compiler's storage struct or tuple even when the program declares only separate fields"
 where = "check/custom_witness.cpp IsTriviallyCopyable, AreTrivialChoiceParts, GetClassDestroyFormat and AppendChoiceParts"

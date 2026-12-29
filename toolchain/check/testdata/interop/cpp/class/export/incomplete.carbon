@@ -69,6 +69,19 @@ int Take(void* p);
 int CallTake(Carbon::Derived* p) { return Take(p); }
 ''';
 
+// --- c_style_cast.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class Base {}
+class Derived;
+
+// As in C++, this reinterprets the pointer, because the base class is not known.
+inline Cpp '''
+Carbon::Base* Cast(Carbon::Derived* p) { return (Carbon::Base*)p; }
+''';
+
 // --- noexcept_delete.carbon
 library "[[@TEST_NAME]]";
 
@@ -87,6 +100,7 @@ class X {}
 
 // The class is complete here, so this is no warning.
 inline Cpp '''
+#pragma clang diagnostic warning "-Wdelete-incomplete"
 void Destroy(Carbon::X* p) { delete p; }
 ''';
 

@@ -832,9 +832,14 @@ and inheritance across the boundary is described in
 
 A Carbon class that is only declared, such as one that a library defines in an
 implementation file, is an incomplete class in C++. C++ code can pass pointers
-and references to it, and what needs the definition is an error. As with a C++
-class, `delete` of such a pointer only gives a warning and doesn't run the
-destructor.
+and references to it, and most of what needs the definition is an error. Two
+things are not, as with a C++ class that is only declared:
+
+-   `delete` of such a pointer only gives a warning. The destructor may not run,
+    and C++ calls this undefined if the class has one.
+-   A C-style cast of such a pointer to a base class reinterprets it, without a
+    warning, because the base class isn't known. The result is wrong if the base
+    class isn't at the start of the object. `static_cast` is an error.
 
 ## Bi-directional type mapping: primitives and core types
 

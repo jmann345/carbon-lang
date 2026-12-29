@@ -295,6 +295,7 @@ needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
+    "interop/cpp_copies_generic_choice_field.carbon",
     "types/choice_checked_adapter.carbon",
     "types/choice_checked_change_arm.carbon",
     "types/choice_checked_class_copy.carbon",
@@ -302,7 +303,10 @@ programs = [
     "types/choice_fixed_class_alternative.carbon",
     "types/choice_generic_class_payload.carbon",
     "types/choice_mixed_parts.carbon",
+    "types/choice_nested_fixed_outer.carbon",
+    "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",
+    "types/choice_tuple_unbounded.carbon",
     "types/choice_unconstrained_adapter.carbon",
     "types/choice_within_generic.carbon",
 ]

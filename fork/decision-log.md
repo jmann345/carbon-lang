@@ -961,6 +961,35 @@ deliberations are archived in git history at commit `cb7821735`.
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
 
+### F-053: The vtable pointer of an adapter's object that converts from `partial` (2026-12-29)
+
+-   Shipping default: the conversion of an initializer from `partial A` to `A`,
+    for an adapter `A`, stores the pointer to the vtable of the class at the end
+    of the chain of adapters that starts at `A` (`GetAdaptedClassWithVptr` in
+    `toolchain/check/convert.cpp`). The object of a base class that is an adapter
+    gets this pointer when the field `base` is initialized, also in a `partial`
+    object: no derived class stores one there.
+-   `docs/design/classes.md` has the conversion in "Partial class type" and says
+    in "Adapters" that the virtual functions are a part of the representation
+    that an adapter shares. It does not name this case. If an adapter in the
+    chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
+    no complete object, and nothing is stored.
+-   Not done yet. The object then has the pointer that it had before, which is
+    right if it was complete once and null if not:
+    -   a class that extends a C++ class. Clang emits its vtable, for which the
+        file that lowers the store needs the C++ declaration
+        (`interop/partial_adapter_over_cpp_base`);
+    -   a checked generic in which only a specific tells at which class the chain
+        ends (`types/partial_completed_in_checked_generic`). That needs a store
+        in each specific;
+    -   a constant, if the class inherits its pointer
+        (`types/constant_object_of_derived_adapter_dispatches`) or if only a
+        specific has the object, as for a call of an `eval fn` with a symbolic
+        argument. With the pointer, a virtual call would get the constant for
+        the object of the base class, which is not a part of the constant for
+        the whole object.
+-   Prune when upstream completes such objects: adopt its rule.
+
 ### F-066: An exported override keeps the access of the base signature (2026-12-27)
 
 -   Carbon looks up the base signature, even for a `private override fn`. Until

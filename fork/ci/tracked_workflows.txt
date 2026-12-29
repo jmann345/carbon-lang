@@ -4,7 +4,7 @@
 #
 # Tracked .github/workflows/*.yaml inventory.
 # Any upstream sync adding a new workflow fails lint until listed here AND
-# disabled via `gh workflow disable` after merge (only fork_ci.yaml stays on).
+# disabled via `gh workflow disable` after merge (only fork_ci.yaml and fork_ports.yaml stay on).
 
 .github/workflows/auto_label_prs.yaml
 .github/workflows/benchmarks.yaml
@@ -13,6 +13,7 @@
 .github/workflows/dependabot_pr_description.yaml
 .github/workflows/discord_wiki.yaml
 .github/workflows/fork_ci.yaml
+.github/workflows/fork_ports.yaml
 .github/workflows/gh_pages_ci.yaml
 .github/workflows/gh_pages_deploy.yaml
 .github/workflows/nightly_release.yaml

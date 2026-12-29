@@ -1044,19 +1044,22 @@ fn Test() -> i32 {
 }
 ```
 
-The toolchain can also report a missing `return` when nothing changes the
-scrutinee and every arm returns (W-155). For example, given
+When the scrutinee is a value, such as a parameter passed by value, a guard
+or a payload comparison after an earlier arm can change what later arms test
+only in an erroneous program: a write to the object the value was read from
+makes any later use of the value erroneous
+([values](values.md#value-expressions)). So given
 `choice Opt { Some(n: i32), None }`, the unguarded cases `.None` and
-`.Some(n: i32)` cover every value. When matching a parameter of type `Opt`
-passed by value, the toolchain still requires a trailing `return` in each of
-these cases.
+`.Some(n: i32)` cover every value, and a function that returns from every arm
+needs no trailing `return`, even with a guarded `.Some(n: i32) if (n < 0)` or
+a `.Some(0)` arm among them (W-155). The toolchain keeps the last arm's test.
+If an erroneous write makes it fail, the program stops (a trap) instead of
+binding the payload of an alternative that is no longer there.
 
--   A guarded arm `.Some(n: i32) if (n < 0)` comes between `.None` and
-    `.Some(n: i32)`. Even a guard that only reads a `bool` parameter can
-    trigger the diagnostic after an earlier arm.
--   An arm with an integer literal in the payload, `.Some(0)`, comes before
-    `.Some(n: i32)` and `.None`. The payload has type `i32`, and none of
-    the arms has a guard.
+When the scrutinee is a reference, such as a `var` or a `ref` parameter, a
+guard can write to it through another alias, as in the example above. The
+toolchain then still requires a trailing `return` when a guard, or a payload
+comparison that runs user code, comes after an earlier arm.
 
 An alternative pattern nested in a tuple pattern is read as an expression:
 

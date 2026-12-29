@@ -119,24 +119,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !50 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !50 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !54
-// CHECK:STDOUT:   ret void, !dbg !54
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !56 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !60
-// CHECK:STDOUT:   ret void, !dbg !60
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !62 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %UpdateInCpp__carbon_thunk.call = call i32 @_Z11UpdateInCppi.carbon_thunk._(i32 1), !dbg !65
-// CHECK:STDOUT:   ret i32 %UpdateInCpp__carbon_thunk.call, !dbg !66
+// CHECK:STDOUT:   %UpdateInCpp__carbon_thunk.call = call i32 @_Z11UpdateInCppi.carbon_thunk._(i32 1), !dbg !53
+// CHECK:STDOUT:   ret i32 %UpdateInCpp__carbon_thunk.call, !dbg !54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -181,6 +167,20 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: unreachable:                                      ; preds = %catch
 // CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !55 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !59
+// CHECK:STDOUT:   ret void, !dbg !59
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !61 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !65
+// CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
@@ -314,19 +314,19 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 2, scope: !45, type: !7)
 // CHECK:STDOUT: !48 = !DILocation(line: 7, column: 3, scope: !45)
 // CHECK:STDOUT: !49 = !{!46, !47}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !55)
-// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !7)
-// CHECK:STDOUT: !52 = !DILocalVariable(arg: 2, scope: !50, type: !6)
-// CHECK:STDOUT: !54 = !DILocation(line: 11, column: 3, scope: !50)
-// CHECK:STDOUT: !55 = !{!51, !52}
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 14, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !61)
-// CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !7)
-// CHECK:STDOUT: !58 = !DILocalVariable(arg: 2, scope: !56, type: !6)
-// CHECK:STDOUT: !60 = !DILocation(line: 15, column: 3, scope: !56)
-// CHECK:STDOUT: !61 = !{!57, !58}
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 27, type: !15, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !65 = !DILocation(line: 27, column: 26, scope: !62)
-// CHECK:STDOUT: !66 = !DILocation(line: 27, column: 19, scope: !62)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 27, type: !15, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !53 = !DILocation(line: 27, column: 26, scope: !50)
+// CHECK:STDOUT: !54 = !DILocation(line: 27, column: 19, scope: !50)
+// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !60)
+// CHECK:STDOUT: !56 = !DILocalVariable(arg: 1, scope: !55, type: !7)
+// CHECK:STDOUT: !57 = !DILocalVariable(arg: 2, scope: !55, type: !6)
+// CHECK:STDOUT: !59 = !DILocation(line: 11, column: 3, scope: !55)
+// CHECK:STDOUT: !60 = !{!56, !57}
+// CHECK:STDOUT: !61 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:LeftShiftAssignWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 14, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !66)
+// CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !7)
+// CHECK:STDOUT: !63 = !DILocalVariable(arg: 2, scope: !61, type: !6)
+// CHECK:STDOUT: !65 = !DILocation(line: 15, column: 3, scope: !61)
+// CHECK:STDOUT: !66 = !{!62, !63}
 // CHECK:STDOUT: !67 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !68 = !{!"omnipotent char", !67, i64 0}
 // CHECK:STDOUT: !69 = !{!"int", !68, i64 0}
@@ -447,13 +447,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !118 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !122
-// CHECK:STDOUT:   ret void, !dbg !122
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZNR6Carbon4Main6MeterspLEi.carbon_thunk.r_(ptr noundef nonnull align 4 dereferenceable(4) %this, i32 noundef %0) #2 personality ptr @__gxx_personality_v0 {
 // CHECK:STDOUT: entry:
@@ -502,10 +495,17 @@ fn Run() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main"(ptr %self, i32 %other) #3 !dbg !124 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main"(ptr %self, i32 %other) #3 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.3.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !128
-// CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterspLEi.carbon_thunk.r_(ptr %.3.base, i32 %other), !dbg !128
+// CHECK:STDOUT:   %.3.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !122
+// CHECK:STDOUT:   call void @_ZNR6Carbon4Main6MeterspLEi.carbon_thunk.r_(ptr %.3.base, i32 %other), !dbg !122
+// CHECK:STDOUT:   ret void, !dbg !122
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_) #1 !dbg !124 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @"_COp.Meters.Main:AddAssignWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !128
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -659,15 +659,15 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !115 = !DILocation(line: 25, column: 3, scope: !107)
 // CHECK:STDOUT: !116 = !DILocation(line: 26, column: 10, scope: !107)
 // CHECK:STDOUT: !117 = !DILocation(line: 26, column: 3, scope: !107)
-// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !123)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !123)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !7)
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 2, scope: !118, type: !6)
-// CHECK:STDOUT: !122 = !DILocation(line: 11, column: 3, scope: !118)
+// CHECK:STDOUT: !122 = !DILocation(line: 10, column: 40, scope: !118)
 // CHECK:STDOUT: !123 = !{!119, !120}
-// CHECK:STDOUT: !124 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.4cdcd5e945dd6e97.Core:Meters.Main", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !129)
+// CHECK:STDOUT: !124 = distinct !DISubprogram(name: "Op", linkageName: "_COp:cpp_thunk.Meters.Main:AddAssignWith.55456748a8a2eb70.Core", scope: null, file: !82, line: 10, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !129)
 // CHECK:STDOUT: !125 = !DILocalVariable(arg: 1, scope: !124, type: !7)
 // CHECK:STDOUT: !126 = !DILocalVariable(arg: 2, scope: !124, type: !6)
-// CHECK:STDOUT: !128 = !DILocation(line: 10, column: 40, scope: !124)
+// CHECK:STDOUT: !128 = !DILocation(line: 11, column: 3, scope: !124)
 // CHECK:STDOUT: !129 = !{!125, !126}
 // CHECK:STDOUT: !130 = distinct !DISubprogram(name: "Accumulate", linkageName: "_CAccumulate.Main.51a489f7795da564", scope: null, file: !82, line: 19, type: !11, spFlags: DISPFlagDefinition, unit: !83, retainedNodes: !138)
 // CHECK:STDOUT: !131 = !DILocalVariable(arg: 1, scope: !130, type: !7)

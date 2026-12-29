@@ -2529,8 +2529,16 @@ auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
 auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                  const ExportedOperator& op)
     -> clang::FunctionDecl* {
-  return ExportNonGenericFunctionToCpp(context, loc_id,
-                                       MakeOperatorFunctionInfo(context, op));
+  return ExportNonGenericFunctionDeclToCpp(
+      context, loc_id, MakeOperatorFunctionInfo(context, op));
+}
+
+auto DefineExportedOperatorFunction(Context& context, SemIR::LocId loc_id,
+                                    const ExportedOperator& op,
+                                    clang::FunctionDecl* function_decl)
+    -> void {
+  BuildCppToCarbonThunk(context, loc_id, MakeOperatorFunctionInfo(context, op),
+                        function_decl);
 }
 
 auto ExportFunctionSpecializationToCpp(

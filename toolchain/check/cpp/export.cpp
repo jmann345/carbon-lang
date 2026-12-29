@@ -547,10 +547,11 @@ static auto IsCurrentPackage(Context& context,
                  .second == SemIR::Namespace::PackageInstId;
 }
 
-// Lets Clang add members to `decl_context` if it is a class, which has to have a
-// definition for that. This doesn't complete the class: Carbon can still be in
-// the middle of its definition, and C++ can have no type for one of its fields.
-// Clang asks for the rest of the definition when it needs a complete class.
+// Lets Clang add members to `decl_context` if it is a class, which has to have
+// a definition for that. This doesn't complete the class: Carbon can still be
+// in the middle of its definition, and C++ can have no type for one of its
+// fields. Clang asks for the rest of the definition when it needs a complete
+// class.
 static auto StartClassDefinition(clang::DeclContext* decl_context) -> void {
   if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
       record_decl && !record_decl->hasDefinition()) {

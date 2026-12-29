@@ -575,8 +575,8 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // TODO: Fix clang to pass in a mutable DeclContext.
   auto* decl_context = const_cast<clang::DeclContext*>(const_decl_context);
 
-  // To look into a class whose definition has started, Clang doesn't ask for the
-  // rest, and declares no implicit members. If only the export of a member
+  // To look into a class whose definition has started, Clang doesn't ask for
+  // the rest, and declares no implicit members. If only the export of a member
   // started the definition, do both here, before Clang goes on to the base
   // classes.
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);

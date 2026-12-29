@@ -534,8 +534,8 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
     }
     case CARBON_KIND(SemIR::ClassType inst): {
       auto& class_info = context_->classes().Get(inst.class_id);
-      // If the class was imported from C++, ask Clang to try to complete it. For
-      // one that is exported to C++, Clang would ask Carbon.
+      // If the class was imported from C++, ask Clang to try to complete it.
+      // For one that is exported to C++, Clang would ask Carbon.
       if (!class_info.is_complete() && class_info.scope_id.has_value()) {
         auto& scope = context_->name_scopes().Get(class_info.scope_id);
         if (scope.is_cpp_scope()) {

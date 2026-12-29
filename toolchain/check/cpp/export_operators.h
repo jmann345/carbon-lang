@@ -5,11 +5,11 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
-#include <optional>
 #include <utility>
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
+#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
@@ -32,20 +32,30 @@ struct ExportedOperators {
       functions;
 
   // How many impls the file knew when C++ last asked for an operator of a
-  // class. This is -1 if the answer can change without a new impl.
+  // class, if nothing else can change the answer.
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       int>
       num_impls_seen;
+
+  // The impls that were imported from other files.
+  Set<std::pair<SemIR::ImportIRId, SemIR::ImplId>> imported_impls;
+};
+
+// What `ExportOperatorsToCpp` returns.
+struct ExportedOperatorDecls {
+  llvm::SmallVector<clang::NamedDecl*> visible;
+  // Those that were visible earlier, and that others replace now.
+  llvm::SmallVector<clang::NamedDecl*> hidden;
 };
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
 // as C++ member operator methods on `record_decl`. Returns those of all `impl`s
 // that are complete by now, so this has to be asked again after others follow.
-// Returns `nullopt` if nothing can have changed since the last time.
+// Returns nothing if that can't have changed since the last time.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
-    -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
+    -> ExportedOperatorDecls;
 
 }  // namespace Carbon::Check
 

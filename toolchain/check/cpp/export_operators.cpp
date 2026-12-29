@@ -73,24 +73,27 @@ static auto TryGetImplMemberFunction(Context& context, const SemIR::Impl& impl,
   return fn_type;
 }
 
-// Returns whether an impl of another file is for the class `class_info` of this
-// file.
-static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
-                           const SemIR::Impl& impl,
-                           const SemIR::Class& class_info) -> bool {
-  auto self_const_id = GetCanonicalFacet(
-      impl_file, impl_file.constant_values().Get(impl.self_id));
-  auto self_type =
-      impl_file.constant_values().TryGetInstAs<SemIR::ClassType>(self_const_id);
-  if (!self_type) {
-    return false;
+// Returns whether an impl is for a `Core` interface that the C++ operator
+// `op_kind` implements. If so, C++ can have its function as the operator.
+static auto FindOperatorMember(const SemIR::File& file, const SemIR::Impl& impl,
+                               clang::OverloadedOperatorKind op_kind)
+    -> std::optional<CoreOperatorMember> {
+  if (!impl.interface.interface_id.has_value()) {
+    return std::nullopt;
   }
-  auto decl_id =
-      impl_file.classes().Get(self_type->class_id).first_owning_decl_id;
-  return decl_id.has_value() &&
-         SemIR::GetCanonicalFileAndInstId(&impl_file, decl_id) ==
-             SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
-                                              class_info.first_owning_decl_id);
+  const auto& interface = file.interfaces().Get(impl.interface.interface_id);
+  if (!file.name_scopes().IsCorePackage(interface.parent_scope_id)) {
+    return std::nullopt;
+  }
+  auto name = file.names().GetAsStringIfIdentifier(interface.name_id);
+  // `-` is both unary `Core.Negate` and binary `Core.SubWith`; C++ overload
+  // resolution picks between their exports by the number of operands.
+  for (auto member : GetCoreOperatorMembers(op_kind)) {
+    if (name == member.interface_name.name()) {
+      return member;
+    }
+  }
+  return std::nullopt;
 }
 
 // If C++ declares the entity that `decl_id` declares in `file`, returns the
@@ -106,6 +109,29 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
     return std::nullopt;
   }
   return std::pair(cpp_file, cpp_decl_id);
+}
+
+// Returns the class that an impl is for, if C++ can have its operators.
+static auto GetSelfClassId(const SemIR::File& file, const SemIR::Impl& impl)
+    -> SemIR::ClassId {
+  // TODO: Export generic impls, and those for a specific of a generic class.
+  if (impl.generic_id.has_value()) {
+    return SemIR::ClassId::None;
+  }
+  auto self_type = file.constant_values().TryGetInstAs<SemIR::ClassType>(
+      GetCanonicalFacet(file, file.constant_values().Get(impl.self_id)));
+  if (!self_type || self_type->specific_id.has_value()) {
+    return SemIR::ClassId::None;
+  }
+  const auto& class_info = file.classes().Get(self_type->class_id);
+  // TODO: Export an impl for a C++ class or a number to the file of the other
+  // operand's class, as in `1 + x`.
+  if (class_info.generic_id.has_value() ||
+      !class_info.first_owning_decl_id.has_value() ||
+      TryGetCppImport(file, class_info.first_owning_decl_id)) {
+    return SemIR::ClassId::None;
+  }
+  return self_type->class_id;
 }
 
 namespace {
@@ -199,202 +225,218 @@ class MissingCppTypeFinder {
   llvm::SmallVector<SemIR::ClassId> class_ids_;
   Set<SemIR::ClassId> seen_class_ids_;
 };
+
+// The operator of an impl, as C++ can have it.
+struct Candidate {
+  SemIR::ImplId impl_id;
+  SemIR::LocId loc_id;
+  ExportedOperator op;
+  ExportedOperatorOperands operands;
+};
+
+// Finds the operators `op_kind` that C++ has.
+class OperatorFinder {
+ public:
+  explicit OperatorFinder(Context& context,
+                          clang::OverloadedOperatorKind op_kind)
+      : context_(&context), op_kind_(op_kind) {}
+
+  // Returns the operators that are members of an exported class: those of the
+  // impls in this file and in the file of the class. So the result does not
+  // depend on which other impls happen to be imported.
+  auto FindMembers(SemIR::ClassId class_id, clang::CXXRecordDecl* record_decl)
+      -> llvm::SmallVector<Candidate>;
+
+  // Whether the answers can only change with a new impl.
+  auto is_final() const -> bool { return is_final_; }
+
+ private:
+  // Imports the impls for a class that the file of the class has. They are
+  // found then however the class reached this file, except for one that has a
+  // type which this file can't have.
+  auto ImportImpls(SemIR::ClassId class_id) -> void;
+
+  // Returns the operator that an impl has, or `nullopt` if C++ can't have it.
+  auto MakeCandidate(SemIR::ImplId impl_id, clang::CXXRecordDecl* record_decl)
+      -> std::optional<Candidate>;
+
+  Context* context_;
+  clang::OverloadedOperatorKind op_kind_;
+  bool is_final_ = true;
+};
 }  // namespace
 
-// Returns the impls that are for this class alone and that `is_wanted` accepts
-// with the file they are in. Only the impls in this IR or in the class's own IR
-// are found, so the result does not depend on which other impls happen to be
-// imported. Those in the class's own IR are imported here, so they are found
-// however the class reached this IR, except for one that has a type which this
-// file can't have. C++ code can still declare that type, so `is_final_answer`
-// is false then.
-static auto FindClassImpls(
-    Context& context, SemIR::ClassType class_type,
-    llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
-        is_wanted,
-    bool& is_final_answer) -> llvm::SmallVector<SemIR::ImplId> {
-  const auto& class_info = context.classes().Get(class_type.class_id);
-  auto class_ir = GetClassDefiningIR(context, class_info);
-  if (class_ir.has_value() && class_ir != SemIR::ImportIRId::Local &&
-      class_ir != SemIR::ImportIRId::Cpp) {
-    const auto& import_ir = *context.import_irs().Get(class_ir).sem_ir;
-    for (auto [impl_id, impl] : import_ir.impls().enumerate()) {
-      if (impl.interface.interface_id.has_value() &&
-          is_wanted(import_ir, impl) &&
-          IsImplForClass(context, import_ir, impl, class_info)) {
-        if (MissingCppTypeFinder(context, import_ir)
-                .IsNeededForOperator(impl)) {
-          is_final_answer = false;
-        } else {
-          ImportId(context, class_ir, impl_id);
-        }
-      }
+auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
+  auto ir_id = GetClassDefiningIR(*context_, context_->classes().Get(class_id));
+  // The impls of the API file of this file are always imported.
+  if (!ir_id.has_value() || ir_id == SemIR::ImportIRId::Local ||
+      ir_id == SemIR::ImportIRId::ApiForImpl ||
+      ir_id == SemIR::ImportIRId::Cpp) {
+    return;
+  }
+  const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
+  auto decl = SemIR::GetCanonicalFileAndInstId(
+      &context_->sem_ir(),
+      context_->classes().Get(class_id).first_owning_decl_id);
+  auto is_same_class = [&](SemIR::ClassId file_class_id) {
+    return SemIR::GetCanonicalFileAndInstId(
+               &file, file.classes().Get(file_class_id).first_owning_decl_id) ==
+           decl;
+  };
+
+  auto& imported = context_->cpp_context()->exported_operators().imported_impls;
+  for (auto [impl_id, impl] : file.impls().enumerate()) {
+    std::pair key(ir_id, impl_id);
+    if (imported.Contains(key) || !FindOperatorMember(file, impl, op_kind_) ||
+        SemIR::GetCanonicalFileAndInstId(&file, impl.latest_decl_id()).first !=
+            &file) {
+      continue;
     }
+    auto self_class_id = GetSelfClassId(file, impl);
+    if (!self_class_id.has_value() || !is_same_class(self_class_id)) {
+      continue;
+    }
+    if (MissingCppTypeFinder(*context_, file).IsNeededForOperator(impl)) {
+      // The C++ code of this file can still declare it.
+      is_final_ = false;
+      continue;
+    }
+    ImportId(*context_, ir_id, impl_id);
+    imported.Insert(key);
+  }
+}
+
+auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
+                                   clang::CXXRecordDecl* record_decl)
+    -> std::optional<Candidate> {
+  const auto& impl = context_->impls().Get(impl_id);
+  const auto& interface =
+      context_->interfaces().Get(impl.interface.interface_id);
+  auto member = FindOperatorMember(context_->sem_ir(), impl, op_kind_);
+  CARBON_CHECK(member);
+  auto op_name_id = context_->core_identifiers().AddNameId(member->op_name);
+
+  // Find the member in the impl's witness table. An imported impl's scope has
+  // no members, so name lookup cannot find it there.
+  SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
+                                                     : impl.latest_decl_id());
+  auto op_lookup = LookupNameInExactScope(
+      *context_, loc_id, op_name_id, interface.scope_with_self_id,
+      context_->name_scopes().Get(interface.scope_with_self_id));
+  auto assoc_entity = op_lookup.is_found()
+                          ? context_->insts().TryGetAs<SemIR::AssociatedEntity>(
+                                context_->constant_values().GetConstantInstId(
+                                    op_lookup.target_inst_id()))
+                          : std::nullopt;
+  if (!assoc_entity) {
+    return std::nullopt;
+  }
+  auto fn_type = TryGetImplMemberFunction(*context_, impl, assoc_entity->index);
+  if (!fn_type || !context_->functions()
+                       .Get(fn_type->function_id)
+                       .self_param_id.has_value()) {
+    return std::nullopt;
   }
 
-  auto class_type_id =
-      GetClassType(context, class_type.class_id, class_type.specific_id);
-  auto class_const_id =
-      GetCanonicalFacet(context.sem_ir(), class_type_id.AsConstantId());
+  ExportedOperator op = {.kind = op_kind_,
+                         .fn_type = *fn_type,
+                         .member_name_id = op_name_id,
+                         .impl_scope_id = impl.scope_id,
+                         .record_decl = record_decl};
+  // C++ does not see an impl whose operand or result type has no C++ type.
+  auto operands = MapOperatorOperandsToCpp(*context_, loc_id, op);
+  if (!operands) {
+    is_final_ = false;
+    return std::nullopt;
+  }
+  return Candidate{.impl_id = impl_id,
+                   .loc_id = loc_id,
+                   .op = op,
+                   .operands = std::move(*operands)};
+}
+
+auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
+                                 clang::CXXRecordDecl* record_decl)
+    -> llvm::SmallVector<Candidate> {
+  ImportImpls(class_id);
+  auto class_ir =
+      GetClassDefiningIR(*context_, context_->classes().Get(class_id));
+
   llvm::SmallVector<SemIR::ImplId> impl_ids;
-  for (auto [impl_id, impl] : context.impls().enumerate()) {
-    if (impl.generic_id.has_value() ||
-        !impl.interface.interface_id.has_value() ||
+  for (auto [impl_id, impl] : context_->impls().enumerate()) {
+    if (!FindOperatorMember(context_->sem_ir(), impl, op_kind_) ||
         impl.witness_id == SemIR::ErrorInst::InstId ||
-        !is_wanted(context.sem_ir(), impl)) {
+        GetSelfClassId(context_->sem_ir(), impl) != class_id) {
       continue;
     }
-    auto impl_ir =
-        GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
-    if (impl_ir != SemIR::ImportIRId::Local && impl_ir != class_ir) {
+    auto ir_id =
+        GetCanonicalImportIRInst(*context_, impl.latest_decl_id()).ir_id();
+    if (ir_id != SemIR::ImportIRId::Local && ir_id != class_ir) {
       continue;
     }
-    if (GetCanonicalFacet(context.sem_ir(),
-                          context.constant_values().Get(impl.self_id)) ==
-        class_const_id) {
-      impl_ids.push_back(impl_id);
+    if (!impl.is_complete()) {
+      is_final_ = false;
+      continue;
+    }
+    impl_ids.push_back(impl_id);
+  }
+
+  llvm::SmallVector<Candidate> candidates;
+  for (auto impl_id : impl_ids) {
+    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
+      candidates.push_back(std::move(*candidate));
     }
   }
-  return impl_ids;
+  return candidates;
+}
+
+// C++ can't have two operators with the same signature. Returns the one of
+// these that it has: the one with no `const` operand. If there is not exactly
+// one, C++ keeps what it has, which can be none.
+static auto ChooseOperator(
+    llvm::ArrayRef<const Candidate*> same,
+    llvm::function_ref<auto(const Candidate&)->bool> is_exported)
+    -> const Candidate* {
+  if (same.size() == 1) {
+    return same.front();
+  }
+  const Candidate* kept = nullptr;
+  llvm::SmallVector<const Candidate*> non_const;
+  for (const auto* candidate : same) {
+    if (!candidate->operands.has_const) {
+      non_const.push_back(candidate);
+    }
+    if (is_exported(*candidate) && (!kept || kept->operands.has_const)) {
+      kept = candidate;
+    }
+  }
+  return non_const.size() == 1 ? non_const.front() : kept;
 }
 
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
-    -> std::optional<llvm::SmallVector<clang::NamedDecl*>> {
+    -> ExportedOperatorDecls {
+  ExportedOperatorDecls result;
+  // TODO: Support generic classes.
+  if (class_type.specific_id.has_value() ||
+      context.classes().Get(class_type.class_id).generic_id.has_value()) {
+    return result;
+  }
   auto& state = context.cpp_context()->exported_operators();
   std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>
       question(record_decl, op_kind);
+  // The import of an impl can add others, so count them before.
+  auto num_impls = static_cast<int>(context.impls().size());
   if (auto num_impls_seen = state.num_impls_seen.Lookup(question);
-      num_impls_seen &&
-      num_impls_seen.value() == static_cast<int>(context.impls().size())) {
-    return std::nullopt;
+      num_impls_seen && num_impls_seen.value() == num_impls) {
+    return result;
   }
 
-  llvm::SmallVector<clang::NamedDecl*> exported;
-  // `-` is both unary `Core.Negate` and binary `Core.SubWith`; C++ overload
-  // resolution picks between their exports by the number of operands.
-  struct MemberNames {
-    CoreOperatorMember member;
-    SemIR::NameId interface_name_id;
-    SemIR::NameId op_name_id;
-  };
-  llvm::SmallVector<MemberNames, 2> members;
-  for (auto member : GetCoreOperatorMembers(op_kind)) {
-    members.push_back(
-        {.member = member,
-         .interface_name_id =
-             context.core_identifiers().AddNameId(member.interface_name),
-         .op_name_id = context.core_identifiers().AddNameId(member.op_name)});
-  }
-  CARBON_CHECK(!members.empty(), "Not an exported operator: {0}",
-               static_cast<int>(op_kind));
-
-  const auto& class_info = context.classes().Get(class_type.class_id);
-  if (class_info.generic_id.has_value() || class_type.specific_id.has_value()) {
-    // Only concrete non-generic classes are supported here.
-    return exported;
-  }
-
-  auto is_operator_impl = [&](const SemIR::File& file,
-                              const SemIR::Impl& impl) {
-    const auto& interface = file.interfaces().Get(impl.interface.interface_id);
-    return file.name_scopes().IsCorePackage(interface.parent_scope_id) &&
-           llvm::any_of(members, [&](const MemberNames& names) {
-             return file.names().GetAsStringIfIdentifier(interface.name_id) ==
-                    names.member.interface_name.name();
-           });
-  };
-
-  struct Candidate {
-    SemIR::ImplId impl_id;
-    SemIR::LocId loc_id;
-    ExportedOperator op;
-    ExportedOperatorOperands operands;
-  };
-  llvm::SmallVector<Candidate> candidates;
-  bool is_final_answer = true;
-  auto impl_ids =
-      FindClassImpls(context, class_type, is_operator_impl, is_final_answer);
-  int num_impls_seen = static_cast<int>(context.impls().size());
-  for (auto impl_id : impl_ids) {
-    const auto& impl = context.impls().Get(impl_id);
-    if (!impl.is_complete()) {
-      is_final_answer = false;
-      continue;
-    }
-    const auto& interface =
-        context.interfaces().Get(impl.interface.interface_id);
-    const auto* names_it =
-        llvm::find_if(members, [&](const MemberNames& names) {
-          return names.interface_name_id == interface.name_id;
-        });
-    CARBON_CHECK(names_it != members.end());
-
-    // Find the member in the impl's witness table. An imported impl's scope has
-    // no members, so name lookup cannot find it there.
-    SemIR::LocId loc_id(impl.definition_id.has_value() ? impl.definition_id
-                                                       : impl.latest_decl_id());
-    auto op_lookup = LookupNameInExactScope(
-        context, loc_id, names_it->op_name_id, interface.scope_with_self_id,
-        context.name_scopes().Get(interface.scope_with_self_id));
-    auto assoc_entity = op_lookup.is_found()
-                            ? context.insts().TryGetAs<SemIR::AssociatedEntity>(
-                                  context.constant_values().GetConstantInstId(
-                                      op_lookup.target_inst_id()))
-                            : std::nullopt;
-    if (!assoc_entity) {
-      continue;
-    }
-    auto fn_type = TryGetImplMemberFunction(context, impl, assoc_entity->index);
-    if (!fn_type) {
-      continue;
-    }
-
-    if (!context.functions()
-             .Get(fn_type->function_id)
-             .self_param_id.has_value()) {
-      continue;
-    }
-
-    ExportedOperator op = {.kind = op_kind,
-                           .fn_type = *fn_type,
-                           .member_name_id = names_it->op_name_id,
-                           .impl_scope_id = impl.scope_id,
-                           .record_decl = record_decl};
-    // C++ does not see an impl whose operand or result type has no C++ type.
-    auto operands = MapOperatorOperandsToCpp(context, loc_id, op);
-    if (!operands) {
-      is_final_answer = false;
-      continue;
-    }
-    candidates.push_back({.impl_id = impl_id,
-                          .loc_id = loc_id,
-                          .op = op,
-                          .operands = std::move(*operands)});
-  }
-
-  auto is_exported = [&](const Candidate* candidate) {
-    return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
-  };
-  // C++ can't have two members with the same signature. Of these, it has the
-  // one that has no `const` operand. If there is not exactly one, it keeps what
-  // it has, which can be none.
-  auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
-    if (same.size() == 1) {
-      return same.front();
-    }
-    const Candidate* kept = nullptr;
-    llvm::SmallVector<const Candidate*> non_const;
-    for (const auto* candidate : same) {
-      if (!candidate->operands.has_const) {
-        non_const.push_back(candidate);
-      }
-      if (is_exported(candidate) && (!kept || kept->operands.has_const)) {
-        kept = candidate;
-      }
-    }
-    return non_const.size() == 1 ? non_const.front() : kept;
+  OperatorFinder finder(context, op_kind);
+  auto candidates = finder.FindMembers(class_type.class_id, record_decl);
+  auto is_exported = [&](const Candidate& candidate) {
+    return state.functions.Contains(std::pair(candidate.impl_id, op_kind));
   };
   for (auto& candidate : candidates) {
     llvm::SmallVector<const Candidate*> same;
@@ -403,25 +445,23 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         same.push_back(&other);
       }
     }
-    if (choose(same) != &candidate) {
-      continue;
-    }
-    clang::FunctionDecl* function_decl = nullptr;
     std::pair key(candidate.impl_id, op_kind);
-    if (auto lookup = state.functions.Lookup(key)) {
-      function_decl = lookup.value();
-    } else {
-      candidate.op.is_replacement = llvm::any_of(same, is_exported);
-      function_decl =
+    bool is_visible = ChooseOperator(same, is_exported) == &candidate;
+    if (is_visible && !is_exported(candidate)) {
+      candidate.op.is_replacement = llvm::any_of(
+          same, [&](const Candidate* other) { return is_exported(*other); });
+      auto* function_decl =
           ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
       state.functions.Insert(key, function_decl);
     }
-    if (function_decl) {
-      exported.push_back(function_decl);
+    if (auto lookup = state.functions.Lookup(key); lookup && lookup.value()) {
+      (is_visible ? result.visible : result.hidden).push_back(lookup.value());
     }
   }
-  state.num_impls_seen.Update(question, is_final_answer ? num_impls_seen : -1);
-  return exported;
+  if (finder.is_final()) {
+    state.num_impls_seen.Update(question, num_impls);
+  }
+  return result;
 }
 
 }  // namespace Carbon::Check

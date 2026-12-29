@@ -423,6 +423,58 @@ class KitTest(unittest.TestCase):
         self.build()
         self.assertNotEqual(self.exec, first)
 
+    def next_kit(self) -> None:
+        """Go on with a newer kit of the same content, as CI packs them."""
+        self.kit = shutil.copytree(self.kit, self.kit.with_name("2"))
+
+    def test_objects_are_reused_with_a_newer_kit(self) -> None:
+        self.edit("toolchain/base/a.h", "// changed\n")
+        self.edit("toolchain/base/b.cpp", "// changed\n")
+        self.assertEqual(self.build(), (["a.cpp", "b.cpp"], ""))
+        first = self.exec
+        self.next_kit()
+        self.edit("toolchain/base/b.cpp", "// changed again\n")
+        said = "Objects from other builds: 1"
+        self.assertEqual(self.build(), (["b.cpp"], said))
+        self.assertNotEqual(self.exec, first)
+        self.assertNotIn("kit toolchain/base/a.cpp", self.binary)
+        self.assertIn("// changed again", self.binary)
+        self.assertEqual(self.build(), ([], ""))
+        # A later change leaves the other build's object as it was.
+        kept = (first / BASE / "a.pic.o").read_text("utf-8")
+        self.edit("toolchain/base/a.cpp", "// changed too\n")
+        self.assertEqual(self.build(), (["a.cpp"], ""))
+        self.assertEqual((first / BASE / "a.pic.o").read_text("utf-8"), kept)
+
+    def test_objects_of_a_different_build_are_not_reused(self) -> None:
+        self.edit("toolchain/base/a.h", "// changed\n")
+        self.assertEqual(self.build()[0], ["a.cpp"])
+        self.next_kit()
+        # For example another patch of LLVM, whose headers no signature covers.
+        graph = json.loads((self.kit / "graph.json").read_text("utf-8"))
+        graph["inputs"]["MODULE.bazel"] = "other"
+        write(self.kit / "graph.json", json.dumps(graph))
+        compiled, said = self.build()
+        self.assertEqual(compiled, ["a.cpp"])
+        self.assertNotIn("other builds", said)
+
+    def test_objects_of_a_stopped_build_are_not_reused(self) -> None:
+        self.edit("toolchain/base/a.h", "// changed\n")
+        self.stop_after("a.pic.o")
+        first = kit.Workspace(self.repo, self.kit)
+        write(first.exec / BASE / "a.pic.o", "half")
+        self.next_kit()
+        self.assertEqual(self.build(), (["a.cpp"], ""))
+        self.assertNotIn("half", self.binary)
+
+    def test_a_build_without_its_kit_is_ignored(self) -> None:
+        self.edit("toolchain/base/a.h", "// changed\n")
+        self.build()
+        old = self.kit
+        self.next_kit()
+        shutil.rmtree(old)
+        self.assertEqual(self.build(), (["a.cpp"], ""))
+
     def other_checkout(self) -> Path:
         """Build the first checkout, go on with a copy of it, and return the
         first one's workspace."""

@@ -9,7 +9,6 @@
 //   4
 //   5
 //   6
-//   70
 //
 // This file completes objects of adapters of another library. The adapted
 // classes have virtual functions with types that it can't import, and it doesn't
@@ -29,7 +28,5 @@ fn Run() -> i32 {
   Core.Print((on.base as Shape).Get());
   var n: i32 = 0;
   Core.Print(GetInGeneric(&n, 6));
-  var table: TableAdapter(i32) = TableAdapter(i32).Make(7);
-  Core.Print((table as Table(i32)).Get());
   return 0;
 }

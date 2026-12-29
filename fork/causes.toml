@@ -137,7 +137,7 @@ programs = [
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
-    "interop/partial_adapter_over_generic_class_completed.carbon",
+    "types/partial_adapter_of_generic_class_completed.carbon",
 ]
 
 [one-cpp-ast]

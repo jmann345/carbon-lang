@@ -8,15 +8,12 @@
 //   6
 //   8
 //   5
-//   7
 //
-// Each object of the first two was complete before it became `partial`, so it has
-// its vtable pointer. Nothing calls a virtual function of the others. This file
-// can't emit any of the vtables: a function in them calls a C++ function that only
-// another file has.
+// Each object was complete before it became `partial`, or nothing calls a virtual
+// function of it. This file can't emit the vtable: a function in it calls a C++
+// function that only another file has.
 
 import Core library "io";
-import library "indirect";
 import library "shape";
 
 fn Run() {
@@ -25,7 +22,4 @@ fn Run() {
   var on_adapter: OnAdapter = {.base = Adapter.Make(4)};
   Core.Print(Read(on_adapter.base));
   Core.Print((constant as Shape(i32)).n);
-
-  var indirect: IndirectAdapter = IndirectAdapter.Make(7);
-  Core.Print(indirect.GetN());
 }

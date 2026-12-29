@@ -27,22 +27,6 @@ base class Adapter {
   }
 }
 
-base class Table(T: type) {
-  extend base: Shape;
-  override fn Get(self) -> i32 { return self.base.n * 10; }
-}
-
-fn MakeTable(generic T: type, n: i32) -> partial Table(T) {
-  return {.base = {.n = n}};
-}
-
-base class TableAdapter(T: type) {
-  adapt Table(T);
-  fn Make(n: i32) -> partial Self {
-    return MakeTable(T, n) as (partial Self);
-  }
-}
-
 // Each file that calls this lowers it.
 fn GetInGeneric[T: type](unused p: T*, n: i32) -> i32 {
   var adapter: Adapter = Adapter.Make(n);

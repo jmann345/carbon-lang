@@ -1454,36 +1454,12 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
                                      .update_init_id = vptr_init_id});
 }
 
-// Returns whether `file`, or a file that it imports directly or not, has C++
-// code.
-static auto HasCppCode(const SemIR::File& file) -> bool {
-  llvm::SmallVector<const SemIR::File*> files = {&file};
-  Set<const SemIR::File*> visited;
-  while (!files.empty()) {
-    const auto* next = files.pop_back_val();
-    if (!visited.Insert(next).is_inserted()) {
-      continue;
-    }
-    if (next->cpp_file()) {
-      return true;
-    }
-    for (const auto& import_ir : next->import_irs().values()) {
-      if (import_ir.sem_ir) {
-        files.push_back(import_ir.sem_ir);
-      }
-    }
-  }
-  return false;
-}
-
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
 // this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
 static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     -> SemIR::TypeId {
   auto adapted_type_id = SemIR::TypeId::None;
-  // The file that names the arguments of `type_id`, if it is a specific.
-  const auto* naming_file = &context.sem_ir();
   while (true) {
     auto next_type_id = context.types().GetAdaptedType(type_id);
     if (!next_type_id.has_value()) {
@@ -1496,24 +1472,18 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
       // The adapted object stays partial, or doesn't have to exist.
       return SemIR::TypeId::None;
     }
-    auto adapter = context.types().GetAs<SemIR::ClassType>(type_id);
-    if (!adapter.specific_id.has_value()) {
-      naming_file =
-          SemIR::GetCanonicalFileAndInstId(
-              &context.sem_ir(),
-              context.classes().Get(adapter.class_id).first_owning_decl_id)
-              .first;
-    }
     adapted_type_id = type_id = unqual_type_id;
   }
 
-  // Each file that refers to the vtable of a specific emits it, and lowers the
-  // virtual functions. They can call a C++ function that only another file has,
-  // if the file that names the arguments of the specific can use that file.
-  // TODO: Support such a specific. See `cpp-ast-per-file` in fork/causes.toml.
+  if (!adapted_type_id.has_value()) {
+    return SemIR::TypeId::None;
+  }
+
+  // TODO: Support a specific. Each file that refers to its vtable lowers the
+  // virtual functions, and can't lower a call to a C++ function that only the
+  // syntax tree of another file has.
   if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-      class_type && class_type->specific_id.has_value() &&
-      HasCppCode(*naming_file)) {
+      class_type && class_type->specific_id.has_value()) {
     return SemIR::TypeId::None;
   }
 

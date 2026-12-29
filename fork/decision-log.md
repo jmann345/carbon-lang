@@ -996,9 +996,8 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
-    -   a specific of a generic class, if the file that names its arguments, or
-        a file that it imports, has C++ code
-        (`interop/partial_adapter_over_generic_class_completed`). Each file that
+    -   a specific of a generic class
+        (`types/partial_adapter_of_generic_class_completed`). Each file that
         refers to the vtable of a specific lowers its functions, which can call
         C++ functions that only another file has;
     -   a checked generic in which only a specific tells at which class the

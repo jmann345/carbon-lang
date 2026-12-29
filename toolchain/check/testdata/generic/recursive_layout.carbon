@@ -41,7 +41,7 @@ fn Need(unused node: Node(Bind)) {}
 // --- fail_through_choice.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_through_choice.carbon:[[@LINE+48]]:25
+// CHECK:STDERR:        ╭─┤ fail_through_choice.carbon:[[@LINE+50]]:25
 // CHECK:STDERR: ->     │ choice P(T: type) { Node(item: T), End }
 // CHECK:STDERR:        ·                         ━━┳━━━━━━
 // CHECK:STDERR:        ·                           ┗━━┫ error: `T` evaluates to incomplete type `G(Bind)`
@@ -66,20 +66,22 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ·                          │ [InTypeCompletion]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_through_choice.carbon:[[@LINE+23]]:1
+// CHECK:STDERR:        ╭─┤ fail_through_choice.carbon:[[@LINE+25]]:1
 // CHECK:STDERR: ->     │ choice P(T: type) { Node(item: T), End }
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `G(Bind)` is not trivially copyable
-// CHECK:STDERR:        ·    ┃        and destructible in this specific
-// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                     ┗━━┫ error: `(T,)` evaluates to incomplete type `(G(Bind),)`
+// CHECK:STDERR:        ·                        ┃        [IncompleteTypeInMonomorphization]
 // CHECK:STDERR:        │ class G(template B: type) { var back: P(B.Item); }
-// CHECK:STDERR:        ·                                       ┬────────
-// CHECK:STDERR:        ·                                       ╰──┤ in monomorphization of `P(G(Bind))`
-// CHECK:STDERR:        ·                                       │  │ here
-// CHECK:STDERR:        ·                                       │  │ [ResolvingSpecificHere]
-// CHECK:STDERR:        ·                                       ╰────┤ in completion of type `P(G(Bind))`
-// CHECK:STDERR:        ·                                            │ here
-// CHECK:STDERR:        ·                                            │ [InTypeCompletion]
+// CHECK:STDERR:        ·       ┬                               ┬────────
+// CHECK:STDERR:        ·       ╰──────────────────────────────────┤ object layout of `G(Bind)` is still
+// CHECK:STDERR:        ·                                       │  │ being computed
+// CHECK:STDERR:        ·                                       │  │ [SpecificLayoutInProgress]
+// CHECK:STDERR:        ·                                       ╰────┤ in monomorphization of `P(G(Bind))`
+// CHECK:STDERR:        ·                                       │    │ here
+// CHECK:STDERR:        ·                                       │    │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                                       ╰──────┤ in completion of type
+// CHECK:STDERR:        ·                                              │ `P(G(Bind))` here
+// CHECK:STDERR:        ·                                              │ [InTypeCompletion]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ fn Need(unused g: G(Bind)) {}
 // CHECK:STDERR:        ·                ─────┬────

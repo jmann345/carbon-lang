@@ -1661,11 +1661,12 @@ static auto ConvertStructToStructOrClass(
     }
 
     // When initializing the `.base` field of a class, the destination type is
-    // `partial Base`, not `Base`.
+    // `partial Base`, not `Base`. A struct can have a field of that name too,
+    // which holds a complete object.
     // TODO: Skip this if the source field is an initializing expression of the
     // non-partial type in order to produce smaller IR.
     auto dest_field_type_inst_id = dest_field.type_inst_id;
-    if (dest_field.name_id == SemIR::NameId::Base) {
+    if (ToClass && dest_field.name_id == SemIR::NameId::Base) {
       auto partial_type_id = GetQualifiedType(
           context,
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),

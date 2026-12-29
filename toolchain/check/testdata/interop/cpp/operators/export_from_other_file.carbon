@@ -103,6 +103,7 @@ static_assert(!CanAdd<XDerived, Own>);
 static_assert(!CanAdd<X, ToOwn>);
 static_assert(!CanAdd<X, const Own*>);
 static_assert(!CanAddAssign<const X, Own>);
+static_assert(!CanAddAssign<volatile X, Own>);
 static_assert(!CanCompare<Own, X>);
 ''';
 

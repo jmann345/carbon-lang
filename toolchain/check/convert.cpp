@@ -1455,13 +1455,12 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
 
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
-// this vptr, and `None` otherwise, or if `class_type_id` is no adapter.
-static auto GetAdaptedClassWithVptr(Context& context,
-                                    SemIR::TypeId class_type_id)
+// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
+static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     -> SemIR::TypeId {
   auto adapted_type_id = SemIR::TypeId::None;
   while (true) {
-    auto next_type_id = context.types().GetAdaptedType(class_type_id);
+    auto next_type_id = context.types().GetAdaptedType(type_id);
     if (!next_type_id.has_value()) {
       break;
     }
@@ -1472,14 +1471,14 @@ static auto GetAdaptedClassWithVptr(Context& context,
       // The adapted object stays partial, or doesn't have to exist.
       return SemIR::TypeId::None;
     }
-    adapted_type_id = class_type_id = unqual_type_id;
+    adapted_type_id = type_id = unqual_type_id;
   }
 
   // TODO: Support a class that is or extends a C++ class. Only Clang can emit
   // its vtable, and only in a file that has the C++ declaration.
   bool has_vptr = false;
-  while (class_type_id.has_value()) {
-    auto class_type = context.types().TryGetAs<SemIR::ClassType>(class_type_id);
+  while (type_id.has_value()) {
+    auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
     if (!class_type) {
       return SemIR::TypeId::None;
     }
@@ -1488,38 +1487,37 @@ static auto GetAdaptedClassWithVptr(Context& context,
       return SemIR::TypeId::None;
     }
     has_vptr |= class_info.vtable_decl_id.has_value();
-    class_type_id =
-        class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
+    type_id = class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
   }
   return has_vptr ? adapted_type_id : SemIR::TypeId::None;
 }
 
-// Returns whether the initializer of an adapter is a constant, whatever the
-// arguments of the template around it are. Such an object doesn't get the vptr of
-// the object that it holds.
-//
-// TODO: Set the vptr in a constant, too.
-static auto IsConstantAdapterInit(Context& context, SemIR::InstId init_id)
-    -> bool {
-  auto const_id = context.constant_values().Get(init_id);
-  return const_id.is_constant() &&
-         context.constant_values().GetDependence(const_id) !=
-             SemIR::ConstantDependence::Template;
-}
-
-// Stores the vptr of the class `adapted_type_id`, which
-// `GetAdaptedClassWithVptr` returned, in the object of the adapter at
-// `storage_id` that `init_id` initializes. Returns an initializer of type
-// `type_id` for the object.
-static auto InitAdaptedVptr(Context& context, SemIR::LocId loc_id,
-                            SemIR::TypeId type_id, SemIR::InstId init_id,
-                            SemIR::TypeId adapted_type_id,
-                            SemIR::InstId storage_id) -> SemIR::InstId {
+// Completes the object of type `type_id` that `init_id` initializes, if the type
+// is an adapter: stores the vptr of the object that it holds. `get_storage`
+// returns the object of the adapter. Returns `init_id` if nothing is stored.
+static auto InitAdaptedVptr(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
+    SemIR::InstId init_id,
+    llvm::function_ref<auto()->SemIR::InstId> get_storage) -> SemIR::InstId {
+  // TODO: A constant stays one, without the vptr. If the initializer depends on
+  // a template, only an instantiation tells whether it is a constant.
+  if (auto const_id = context.constant_values().Get(init_id);
+      const_id.is_constant() &&
+      context.constant_values().GetDependence(const_id) !=
+          SemIR::ConstantDependence::Template) {
+    return init_id;
+  }
+  auto adapted_type_id = GetAdaptedClassWithVptr(
+      context, context.types().GetUnqualifiedType(type_id));
+  if (!adapted_type_id.has_value()) {
+    return init_id;
+  }
+  auto object_id = AddInst<SemIR::AsCompatible>(
+      context, loc_id,
+      {.type_id = adapted_type_id, .source_id = get_storage()});
   auto vptr_id = CreateVtablePtrRef(
       context, loc_id,
       context.types().GetAs<SemIR::ClassType>(adapted_type_id));
-  auto object_id = AddInst<SemIR::AsCompatible>(
-      context, loc_id, {.type_id = adapted_type_id, .source_id = storage_id});
   return AddVptrInit(context, loc_id, type_id, init_id, vptr_id,
                      PerformVptrAccess(context, loc_id, object_id));
 }
@@ -1555,20 +1553,15 @@ static auto ConvertPartialInitializerToNonPartial(
 
   auto vptr_id = CreateVtablePtrRef(context, loc_id, vtable_class_type);
   if (!vptr_id.has_value()) {
-    // No vtable pointer in this class. An adapter can hold an object that needs
-    // one.
-    auto adapted_type_id = GetAdaptedClassWithVptr(
-        context, context.types().GetUnqualifiedType(result_type_id));
-    if (!adapted_type_id.has_value() ||
-        IsConstantAdapterInit(context, result_id)) {
-      return result_id;
-    }
-    if (!storage_id.has_value()) {
+    // No vtable pointer in this class. If it is an adapter, the object that it
+    // holds can need one.
+    return InitAdaptedVptr(context, loc_id, result_type_id, result_id, [&] {
+      if (storage_id.has_value()) {
+        return storage_id;
+      }
       target.storage_access_block->InsertHere();
-      storage_id = target.storage_id;
-    }
-    return InitAdaptedVptr(context, loc_id, result_type_id, result_id,
-                           adapted_type_id, storage_id);
+      return target.storage_id;
+    });
   }
 
   CARBON_CHECK(
@@ -1832,22 +1825,18 @@ static auto ConvertStructToStructOrClass(
     if (dest_field_type_inst_id != dest_field.type_inst_id) {
       auto base_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      // A derived class doesn't store to the object of an adapter, so if the
-      // base class is one, this object is complete already.
-      if (auto adapted_type_id = GetAdaptedClassWithVptr(context, base_type_id);
-          adapted_type_id.has_value() &&
-          !IsConstantAdapterInit(context, init_id)) {
-        target.storage_access_block->InsertHere();
-        auto storage_id = MakeElementAccessInst<TargetAccessInstT>(
-            context, value_loc_id, target.storage_id, base_type_id, context,
-            dest_field_index);
-        init_id = InitAdaptedVptr(context, value_loc_id, base_type_id, init_id,
-                                  adapted_type_id, storage_id);
-      } else {
-        init_id = AddInst<SemIR::AsCompatible>(
-            context, value_loc_id,
-            {.type_id = base_type_id, .source_id = init_id});
-      }
+      // No derived class stores to the object of an adapter, so if the base
+      // class is one, its object is complete already.
+      init_id = InitAdaptedVptr(
+          context, value_loc_id, base_type_id, init_id, [&] {
+            target.storage_access_block->InsertHere();
+            return MakeElementAccessInst<TargetAccessInstT>(
+                context, value_loc_id, target.storage_id, base_type_id, context,
+                dest_field_index);
+          });
+      init_id = AddInst<SemIR::AsCompatible>(
+          context, value_loc_id,
+          {.type_id = base_type_id, .source_id = init_id});
     }
 
     new_block.Set(dest_field_index, init_id);

@@ -196,6 +196,7 @@ what = "Assignment does not destroy the old value, or builds the new one over it
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
 needs = []
 programs = [
+    "interop/choice_checked_clear.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
@@ -263,6 +264,7 @@ where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsI
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
+    "interop/choice_owns_cpp_string.carbon",
     "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
 ]

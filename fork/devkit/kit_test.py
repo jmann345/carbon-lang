@@ -467,6 +467,23 @@ class KitTest(unittest.TestCase):
         self.assertEqual(self.build(), (["a.cpp"], ""))
         self.assertNotIn("half", self.binary)
 
+    def test_stop_while_objects_are_taken(self) -> None:
+        self.edit("toolchain/base/b.cpp", "// abandoned\n")
+        self.build()
+        self.next_kit()
+        link = Path.hardlink_to
+
+        def stop(path: Path, target: Path) -> None:
+            link(path, target)
+            raise KeyboardInterrupt
+
+        with mock.patch.object(Path, "hardlink_to", stop):
+            with self.assertRaises(KeyboardInterrupt):
+                self.build()
+        self.edit("toolchain/base/b.cpp", "// b\n")
+        self.assertEqual(self.build(), (["b.cpp"], ""))
+        self.assertNotIn("abandoned", self.binary)
+
     def test_a_build_without_its_kit_is_ignored(self) -> None:
         self.edit("toolchain/base/a.h", "// changed\n")
         self.build()

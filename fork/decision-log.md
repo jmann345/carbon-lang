@@ -1425,6 +1425,10 @@ literals.
     slot gets first initialization. An untagged slot cannot authorize
     moving a possibly absent object by calling a constructor. Use an
     explicit active alternative for optional storage.
+-   Before switching [Optional](/docs/design/optional.md) to private choice
+    storage, support construction at the final address even for immovable
+    payloads and enforce safe replacement through checked callers. An
+    empty Optional is a live object. Keep the nullable pointer ABI.
 -   This is a design decision. The toolchain still has
     [known assignment failures](/fork/causes.toml), and the constraint is
     not yet implemented. No syntax for a move expression is added.

@@ -228,6 +228,22 @@ implementation of `Core.Optional(T*)` that it has the same ABI as a C++ pointer,
 including that the "none" state is represented with a C++ null pointer
 representation."
 
+The fork plans to replace the default pair with a private `choice`. One
+alternative is empty and the other holds a `T`. The tag identifies the live
+payload to the compiler. A flag beside an arbitrary
+[possibly empty slot](moves.md#storage-that-may-be-empty) gives the compiler
+no such information. The public class, its bounds and the nullable pointer
+representation stay the same. Libraries and clients that embed the default
+storage must be rebuilt together when its layout changes.
+
+Before the switch, the compiler must support both construction at the final
+address and [safe replacement](moves.md#replacement) through checked code.
+For example, a C++ class may allow a copy from a const reference and delete
+its move constructor. `Some`, `Get` and copying a present Optional must still
+work. Each makes one copy directly in the storage it initializes. To move a
+choice the compiler needs a transfer operation for every alternative. It
+executes only the operation for the active one.
+
 `OptionalStorage` is private (its declaration says "TODO: Decide how to expose
 this in the public API"), so user code cannot name it. A type outside the
 prelude can therefore be the payload of a `Core.Optional` only through one of
@@ -426,11 +442,18 @@ which is the safety design's TY4 ("null is never a hole", F-013).
 sub-object exists only when it holds one, so under Strict Carbon assigning an
 `Optional` through a shared path is an invalidating operation.
 
-Assignment `o = p;` does not destroy the old value of any class with a
-`Destroy`; that is not specific to `Core.Optional`, and is filed by the strings
-workstream (W-160: assignment does not destroy the overwritten value). A class
-destroys its fields, an Optional field included, also when it declares its own
-`Destroy`, which runs first.
+An empty Optional is a live object. [Direct replacement](moves.md#replacement)
+finishes the right operand while the old object is live. An early exit
+leaves the old object intact. On success, destroy the old object once and
+consume the temporary. Replacing `Some(x)` with `None` destroys the stored
+copy of `x`. Clearing the same Optional again destroys no payload. A selected
+`AssignWith` operation controls its own update. A containing class destroys
+its Optional fields after its own destructor runs.
+
+The fork still has [assignment failures](/fork/causes.toml) (W-160).
+Under the [move design](moves.md) a checked function that directly replaces
+an Optional must prove that the destination type is movable. Constructing,
+reading, copying or destroying one needs no such proof.
 
 ## Propagation and iteration
 

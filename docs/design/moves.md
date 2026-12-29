@@ -75,8 +75,18 @@ result. `Destroy` alone says nothing about transferring it. A function which
 only reads or destroys objects needs no move constraint.
 
 For a destination such as `Box(T)`, derive its operation from its stored parts
-or require a proof for `Box(T)` itself. A pointer to `T` is independent of the
-movement of `T`. A pair of `T` needs transfer of both elements. A
+or require a proof for `Box(T)` itself. For example, with a member `v: T`,
+the following definition needs to replace the whole box. It can accept
+a polymorphic member that can move as a complete object even when we cannot
+replace an arbitrary base of that type.
+
+```carbon
+fn Put[T: (Core.Copy & Core.Destroy) where Box(.Self) impls Core.Movable](
+    ref b: Box(T), v: T) { b = {.v = v}; }
+```
+
+A pointer to `T` is independent of the movement of `T`. A pair of `T`
+needs transfer of both elements. A
 [checked generic](generics/goals.md#checked-generics-will-be-checked-when-defined)
 must work for every type the constraints admit. Instantiation supplies the
 implementation of an established operation. It never repeats assignment lookup
@@ -112,12 +122,14 @@ participate in a derived object's transfer without a way to make a
 standalone temporary of the abstract type.
 
 For an unrestricted destination, `T: Core.Movable` requires a transfer
-that works for every possible role. A final class needs only the complete
-operation. A pointer to an extensible class or a non-final native class
-can also designate a base. If the two operations differ, the compiler must
-have a way to choose the correct one at the use, or one operation that is
-safe in both roles. Having two constructors and no way to choose between
-them is insufficient. A checked function taking a `T*` cannot assume that
+that works for every possible role. An adapter has the roles of its
+adapted type, through every layer. Even a final adapter of an extensible
+class can refer to a base. A final class that is not an adapter needs only
+the complete operation. A pointer to an extensible class or a non-final
+native class can also designate a base. If the two operations differ,
+the compiler must have a way to choose the correct one at the use, or one
+operation that is safe in both roles. Having two constructors and no way to
+choose between them is insufficient. A checked function taking a `T*` cannot assume that
 every caller will pass the address of a local variable.
 
 ## How to transfer an object
@@ -152,11 +164,14 @@ every caller will pass the address of a local variable.
 -   For a native base use only a subobject operation that respects the
     enclosing layout. Destruction and construction must agree on who owns
     each virtual base. A complete object's operation handles each virtual
-    base once. A base operation must leave them to that owner. Preserve
-    all dispatch pointers of the enclosing object, including those in
-    secondary bases. Native calls during construction and destruction
-    must also observe the dispatch required by C++. Restoring one pointer
-    after such a call cannot correct dispatch already observed.
+    base once. A base operation must leave them to that owner. When
+    constructing a new complete object, build its bases with the dispatch
+    required by their constructors, then establish the dispatch of the
+    complete object. When replacing a base of a live object, preserve all
+    dispatch pointers of the enclosing object, including those in secondary
+    bases. Native calls during construction and destruction must also
+    observe the dispatch required by C++. Restoring one pointer after such
+    a call cannot correct dispatch already observed.
 
 A deleted, inaccessible or ambiguous required operation prevents the proof
 for that role. If the toolchain cannot implement a safe operation yet,

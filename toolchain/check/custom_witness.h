@@ -112,7 +112,7 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
 // `Core.Copy` impls that package `Core` declares.
 //
 // TODO: This doesn't look at a `Core.DestroyImpl` or `Core.Copy` impl for a
-// tuple, struct or array type itself, or for a C++ class. So the answer is
+// built-in type, aggregate itself, or C++ class. So the answer is
 // wrong for a type that has one, or a part of which has one. These types are
 // added to `unchecked`.
 auto IsTriviallyCopyable(
@@ -124,10 +124,19 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError;
 
+// Whether the selected operations of this concrete, complete parameter type
+// permit storing its value representation and omitting destruction.
+auto CanStoreRawChoicePart(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id) -> bool;
+
+// Returns the first unsupported raw parameter in any choice stored by
+// this complete concrete type, or None if all such stores are safe.
+auto FindUnsafeRawChoicePart(Context& context, SemIR::LocId loc_id,
+                             SemIR::TypeId type_id) -> SemIR::TypeId;
+
 // Returns whether `IsTriviallyCopyable` is true for each part of each payload
-// of a `choice`, and no type in it has an `impl` that the TODO above names. Any
-// other choice copies and destroys the payload of its current alternative
-// (docs/design/ownership.md, rule 7).
+// of a `choice`, and no type in it has an `impl` that the TODO above names.
+// Also checks an unconstrained generic's raw payloads before export to C++.
 auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type) -> bool;
 

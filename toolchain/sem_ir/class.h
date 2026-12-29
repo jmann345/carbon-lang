@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "common/map.h"
+#include "llvm/ADT/SmallBitVector.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
@@ -53,6 +54,10 @@ struct ChoiceAlternative : public Printable<ChoiceAlternative> {
   // one. Alternative patterns take parentheses exactly when this is true
   // (proposal p2188's parens-iff-parameter-list rule).
   bool has_parameters = false;
+
+  // Set for a parameter whose constructor uses a raw store instead of a
+  // checked Copy. Validate this choice when the parameter types are known.
+  llvm::SmallBitVector raw_parts = {};
 };
 
 // Class-specific fields.

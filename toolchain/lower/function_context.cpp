@@ -711,7 +711,7 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
-                                 llvm::Value* dest) -> void {
+                                 llvm::Value* dest, bool is_volatile) -> void {
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
@@ -724,7 +724,8 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   // type we actually need to copy and which are padding.
   builder().CreateMemCpy(
       dest, align, source, align,
-      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding);
+      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding,
+      is_volatile);
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,

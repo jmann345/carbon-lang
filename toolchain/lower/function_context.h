@@ -334,8 +334,8 @@ class FunctionContext {
 
   // Emits an object representation copy for type `type` from `source` to
   // `dest`, which must be pointers to `type` objects.
-  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
-      -> void;
+  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest,
+                  bool is_volatile = false) -> void;
 
   // Emits a value copy for type `type` from `source_id` to `dest_id`.
   // `source_id` must produce a value representation for `type`, and

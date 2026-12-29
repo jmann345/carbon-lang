@@ -894,6 +894,65 @@ static auto IsCppDestructor(const SemIR::File& sem_ir,
          llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
 }
 
+// A pointer to a C++ object can also point into a larger object. Calling
+// the complete-object constructor there can overwrite a derived member
+// that reuses the base's tail padding. If Clang permits a byte copy for
+// the selected constructor, omit that padding even when the destination
+// is a complete object. We can't distinguish the two from the pointer.
+static auto TryEmitPaddedCppCopy(FunctionContext& context,
+                                 const SemIR::File& callee_file,
+                                 const SemIR::Function& function,
+                                 llvm::ArrayRef<SemIR::InstId> arg_ids)
+    -> bool {
+  auto thunk_id = function.cpp_thunk_id();
+  if (!thunk_id.has_value() || arg_ids.size() != 2) {
+    return false;
+  }
+  auto target_id = callee_file.thunks().Get(thunk_id).callee_id;
+  const auto* decl = callee_file.clang_decls().Lookup(target_id);
+  if (!decl || !decl->is_imported) {
+    return false;
+  }
+  const auto* ctor = llvm::dyn_cast<clang::CXXConstructorDecl>(decl->key.decl);
+  unsigned quals = 0;
+  if (!ctor || ctor->getNumParams() != 1 ||
+      !ctor->isCopyConstructor(quals) || quals != clang::Qualifiers::Const ||
+      !ctor->isTrivial() ||
+      !ctor->isMemcpyEquivalentSpecialMember(ctor->getASTContext())) {
+    return false;
+  }
+  const auto* record = ctor->getParent();
+  if (record->isUnion() || record->isDynamicClass()) {
+    return false;
+  }
+
+  // PerformCppThunkCall passes the const source address first and the
+  // output address last. MarkInPlaceInit already names the result slot.
+  auto output =
+      context.sem_ir().insts().TryGetAs<SemIR::AddrOf>(arg_ids.back());
+  if (!output) {
+    return false;
+  }
+  auto type = context.GetTypeIdOfInst(output->lvalue_id);
+  const auto& layout =
+      type.file->types().GetCompleteTypeInfo(type.type_id).object_layout;
+  if (!layout.has_nontrivial_move || layout.tail_padding.bytes() == 0) {
+    return false;
+  }
+
+  // An aggregate transfer of a volatile member must itself be volatile.
+  // Clang tracks the members of each base separately.
+  bool is_volatile =
+      record->hasVolatileMember() ||
+      !record->forallBases([](const clang::CXXRecordDecl* base) {
+        return !base->hasVolatileMember();
+      });
+  context.AddIntToCurrentFingerprint(is_volatile);
+  context.CopyObject(type, context.GetValue(arg_ids.front()),
+                     context.GetValue(arg_ids.back()), is_volatile);
+  return true;
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
                               const SemIR::File& function_file,
@@ -1029,6 +1088,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.AddCallToCurrentFingerprint(callee_file->check_ir_id(),
                                       callee_function.function_id,
                                       callee_function.resolved_specific_id);
+
+  if (TryEmitPaddedCppCopy(context, *callee_file, function, arg_ids)) {
+    return;
+  }
 
   // Get the function info for the callee. If the callee has incomplete types,
   // fall back to using the information from the call instruction.

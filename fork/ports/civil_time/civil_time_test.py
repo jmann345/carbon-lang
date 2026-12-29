@@ -98,6 +98,8 @@ def cycle():
     first = date(1800, 1, 1)
     days = (date(2200, 1, 1) - first).days
     steps = (-days, -1, 0, 1, days)
+    # A loop at function entry can allocate stack storage on every iteration.
+    # Check the cycle in one process once the compiler fixes this.
     for start in range(0, days, 4096):
         rows = []
         for i in range(start, min(start + 4096, days)):

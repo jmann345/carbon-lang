@@ -286,9 +286,10 @@ definition in `template constraint`"); a `fn` in a plain, non-`template`
 directly, under `var` or under a default value, is a semantics TODO too ("tuple
 pattern parameter in `template constraint`") and is not collected (W-234). Since
 fill round 15, so is one with an expression pattern parameter, directly, under
-`var` or under a default value ("expression pattern parameter in `template
-constraint`"): an expression pattern in a parameter list is a semantics TODO of
-its own, and the comparison has no case for two of them (W-238).
+`var`, under a default value or inside a struct pattern ("expression pattern
+parameter in `template constraint`"): an expression pattern in a parameter list
+is a semantics TODO of its own, and the comparison has no case for two of them
+(W-238).
 
 > **F-010l — parameterized member requirements: DEFERRED (SC-1, D-SC-2, as
 > recommended).** Whether a requirement declaration may itself be a `template`

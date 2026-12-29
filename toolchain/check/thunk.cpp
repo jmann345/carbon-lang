@@ -768,12 +768,8 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
     };
     add_patterns(impl.param_patterns_id);
     while (!worklist.empty()) {
-      auto pattern_id = worklist.pop_back_val();
-      if (auto default_value =
-              context.insts().TryGetAs<SemIR::DefaultValuePattern>(
-                  context.constant_values().GetConstantInstId(pattern_id))) {
-        pattern_id = default_value->subpattern_id;
-      }
+      auto pattern_id =
+          LookThroughDefaultValue(context, worklist.pop_back_val());
       add_patterns(GetAggregatePatternElements(context, pattern_id));
       if (GetFullParamPatternKind(context, pattern_id) ==
           ParamPatternKind::Var) {

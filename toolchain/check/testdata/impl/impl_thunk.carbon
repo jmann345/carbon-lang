@@ -744,7 +744,7 @@ library "[[@TEST_NAME]]";
 
 interface Make { fn Get(var (p: ()*, q: ()*)) -> {.a: ()}; }
 impl () as Make {
-  // CHECK:STDERR:        ╭─┤ fail_var_aggregate_pattern_reference_result.carbon:[[@LINE+26]]:10
+  // CHECK:STDERR:        ╭─┤ fail_var_aggregate_pattern_reference_result.carbon:[[@LINE+14]]:10
   // CHECK:STDERR:        │ interface Make { fn Get(var (p: ()*, q: ()*)) -> {.a: ()}; }
   // CHECK:STDERR:        ·                  ┬────────────────────────────────────────
   // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
@@ -758,18 +758,6 @@ impl () as Make {
   // CHECK:STDERR:        ·             ┃        [ImplThunkVarParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: ->     ╭─┤ fail_var_parameter_with_default_reference_result.carbon
-  // CHECK:STDERR:        · ┗━━┫ error: cannot adapt an implementation with a `var` parameter to the
-  // CHECK:STDERR:        ·    ┃        interface signature
-  // CHECK:STDERR:        ·    ┃        [ImplThunkVarParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ interface Make { fn Get(p: ()) -> {.a: ()}; }
-  // CHECK:STDERR:        ·                  ┬─────────────────────────
-  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
-  // CHECK:STDERR:        ·                     │ the `var` parameter
-  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn Get(var (p: ()*, q: ()*)) -> ref {.a: ()};
 }
 
@@ -779,6 +767,20 @@ library "[[@TEST_NAME]]";
 
 interface Make { fn Get(p: ()) -> {.a: ()}; }
 impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_with_default_reference_result.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ interface Make { fn Get(p: ()) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬─────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(var p: () = ()) -> ref {.a: ()};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·             ┃        the interface signature
+  // CHECK:STDERR:        ·             ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Get(var p: () = ()) -> ref {.a: ()};
 }
 

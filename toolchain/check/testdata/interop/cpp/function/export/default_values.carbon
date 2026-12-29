@@ -50,3 +50,64 @@ void CallF() {
   Carbon::F();
 }
 ''';
+
+// --- fail_todo_aggregate_param.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Text { Text(int n); };
+''';
+
+// Each element of the tuple is a parameter in C++, so the parameters don't
+// correspond to the patterns, and no default value is exported. The default
+// value of the tuple is converted at run time, so its pattern isn't constant.
+// TODO: Pass the elements on to the Carbon function as a tuple.
+// CHECK:STDERR:        ╭─┤ fail_todo_aggregate_param.carbon:[[@LINE+26]]:7
+// CHECK:STDERR: ->     │ fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+// CHECK:STDERR:        ·       ━━━┳━━
+// CHECK:STDERR:        ·          ┗━━┫ warning: binding `a` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_aggregate_param.carbon:[[@LINE+20]]:15
+// CHECK:STDERR: ->     │ fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+// CHECK:STDERR:        ·               ━━━━━┳━━━━━
+// CHECK:STDERR:        ·                    ┗━━┫ warning: binding `b` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_aggregate_param.carbon:[[@LINE+14]]:38
+// CHECK:STDERR: ->     │ fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+// CHECK:STDERR:        ·                                      ━━━┳━━
+// CHECK:STDERR:        ·                                         ┗━━┫ warning: binding `c` unused
+// CHECK:STDERR:        ·                                            ┃          [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_aggregate_param.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                 ┗━━┫ error: 3 arguments passed to function expecting 2 arguments
+// CHECK:STDERR:        ·                    ┃        [CallArgCountMismatch]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+
+inline Cpp '''
+void G() { Carbon::F(1, 5, 2); }
+// CHECK:STDERR:        ╭─┤ fail_todo_aggregate_param.carbon:[[@LINE+13]]:39
+// CHECK:STDERR:        │ fn F((a: i32, b: Cpp.Text) = (1, 5), c: i32 = 2) {}
+// CHECK:STDERR:        ·                                                  ┬
+// CHECK:STDERR:        ·                                                  ╰──┤ 'F' declared here
+// CHECK:STDERR:        ·                                                     │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ void WithoutDefault() { Carbon::F(1, 5); }
+// CHECK:STDERR:        ·                         ━━━━━━━━━     ┳
+// CHECK:STDERR:        ·                                       ┗━━┫ error: too few arguments to function
+// CHECK:STDERR:        ·                                          ┃        call, expected 3, have 2
+// CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void WithoutDefault() { Carbon::F(1, 5); }
+''';
+

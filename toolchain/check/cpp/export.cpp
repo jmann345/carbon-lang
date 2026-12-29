@@ -547,6 +547,17 @@ static auto IsCurrentPackage(Context& context,
                  .second == SemIR::Namespace::PackageInstId;
 }
 
+// Lets Clang add members to `decl_context` if it is a class, which has to have a
+// definition for that. This doesn't complete the class: Carbon can still be in
+// the middle of its definition, and C++ can have no type for one of its fields.
+// Clang asks for the rest of the definition when it needs a complete class.
+static auto StartClassDefinition(clang::DeclContext* decl_context) -> void {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->hasDefinition()) {
+    record_decl->startDefinition();
+  }
+}
+
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
                           SemIR::NameScopeId name_scope_id,
                           SemIR::SpecificId scope_specific_id, bool diagnose)
@@ -592,20 +603,7 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (!name_scope_ids_to_create.empty()) {
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
-    // The scope is added to `decl_context`, and Clang can only add something to
-    // a class that has a definition. An existing class can lack one.
-    if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
-        record_decl && !record_decl->hasDefinition()) {
-      context.ast_context().getExternalSource()->CompleteType(record_decl);
-    }
-
-    // Completing the enclosing class can have exported this scope, for a field.
-    if (auto* existing_decl_context =
-            GetClangDeclContextForScope(context, name_scope_id)) {
-      decl_context = existing_decl_context;
-      continue;
-    }
-
+    StartClassDefinition(decl_context);
     auto& name_scope = context.name_scopes().Get(name_scope_id);
     bool cache_scope_decl_context = true;
 
@@ -689,14 +687,22 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isBeingDefined()) {
-    // We can't use a class as a name scope until it's complete, so we need to
-    // ensure it's complete here.
-    context.clang_sema().RequireCompleteType(
-        GetCppLocation(context, loc_id),
-        context.ast_context().getCanonicalTagType(record_decl),
-        clang::diag::err_incomplete_member_access);
+  StartClassDefinition(decl_context);
+  return decl_context;
+}
+
+// Exports the scope of a function or variable. A class is completed if Carbon
+// has completed it, because that declares its virtual functions.
+static auto ExportScopeOfValueToCpp(
+    Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
+    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None)
+    -> clang::DeclContext* {
+  auto* decl_context =
+      ExportNameScopeToCpp(context, loc_id, name_scope_id, scope_specific_id);
+  if (auto* record_decl =
+          llvm::dyn_cast_or_null<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isCompleteDefinition()) {
+    context.ast_context().getExternalSource()->CompleteType(record_decl);
   }
   return decl_context;
 }
@@ -739,12 +745,6 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                            SemIR::SpecificId::None, diagnose);
   if (!decl_context) {
     return nullptr;
-  }
-  // That completes an enclosing class, which can have a field of this type, and
-  // so have exported it.
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
-    return cast<clang::TagDecl>(clang_decl->decl());
   }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
@@ -1342,7 +1342,7 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   const SemIR::Function& callee = context.functions().Get(callee_function_id);
 
   // Map the parent scope into the C++ AST.
-  auto* decl_context = ExportNameScopeToCpp(
+  auto* decl_context = ExportScopeOfValueToCpp(
       context, loc_id, callee.parent_scope_id, scope_specific_id);
   if (!decl_context) {
     return std::nullopt;
@@ -2933,7 +2933,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // Map the parent scope into the C++ AST.
   SemIR::LocId loc_id(inst_id);
   auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, entity_name.parent_scope_id);
+      ExportScopeOfValueToCpp(context, loc_id, entity_name.parent_scope_id);
   if (!decl_context) {
     return nullptr;
   }

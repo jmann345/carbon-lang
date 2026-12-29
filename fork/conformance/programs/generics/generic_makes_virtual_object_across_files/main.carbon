@@ -11,8 +11,8 @@
 //   8
 //
 // Generic functions of a library make objects of classes with virtual functions
-// from their parameter. This file doesn't use the classes for anything else, so
-// their vtables are what it imports first.
+// from their parameter. This file doesn't use the classes for anything else. So it
+// imports the vtable of a class that introduces its pointer before the class.
 
 import Core library "io";
 import library "lib";

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: COMPILE-FAIL the checker reports a missing return for a read-only guard after an earlier arm on a choice value
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   -1

@@ -60,14 +60,14 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Local.type.ed3: type = fn_type @Local, @Test(%T) [symbolic]
-// CHECK:STDOUT:   %Local.cee: %Local.type.ed3 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Local.specific_fn.4f2: <specific function> = specific_function %Local.cee, @Local(%T) [symbolic]
+// CHECK:STDOUT:   %Local.type.71f: type = fn_type @Local, @Test(%T) [symbolic]
+// CHECK:STDOUT:   %Local.153: %Local.type.71f = struct_value () [symbolic]
+// CHECK:STDOUT:   %Local.specific_fn.945: <specific function> = specific_function %Local.153, @Local(%T) [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %Local.type.b3e: type = fn_type @Local, @Test(%i32) [concrete]
-// CHECK:STDOUT:   %Local.e92: %Local.type.b3e = struct_value () [concrete]
-// CHECK:STDOUT:   %Local.specific_fn.e3e: <specific function> = specific_function %Local.e92, @Local(%i32) [concrete]
+// CHECK:STDOUT:   %Local.type.2b5: type = fn_type @Local, @Test(%i32) [concrete]
+// CHECK:STDOUT:   %Local.300: %Local.type.2b5 = struct_value () [concrete]
+// CHECK:STDOUT:   %Local.specific_fn.45b: <specific function> = specific_function %Local.300, @Local(%i32) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -87,15 +87,15 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %T.loc4_25.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Local.type: type = fn_type @Local, @Test(%T.loc4_25.1) [symbolic = %Local.type (constants.%Local.type.ed3)]
-// CHECK:STDOUT:   %Local: @Test.%Local.type (%Local.type.ed3) = struct_value () [symbolic = %Local (constants.%Local.cee)]
-// CHECK:STDOUT:   %Local.specific_fn.loc7_3.2: <specific function> = specific_function %Local, @Local(%T.loc4_25.1) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.4f2)]
+// CHECK:STDOUT:   %Local.type: type = fn_type @Local, @Test(%T.loc4_25.1) [symbolic = %Local.type (constants.%Local.type.71f)]
+// CHECK:STDOUT:   %Local: @Test.%Local.type (%Local.type.71f) = struct_value () [symbolic = %Local (constants.%Local.153)]
+// CHECK:STDOUT:   %Local.specific_fn.loc7_3.2: <specific function> = specific_function %Local, @Local(%T.loc4_25.1) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.945)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %Local.decl: @Test.%Local.type (%Local.type.ed3) = fn_decl @Local [symbolic = @Test.%Local (constants.%Local.cee)] {} {}
-// CHECK:STDOUT:     %Local.ref: @Test.%Local.type (%Local.type.ed3) = name_ref Local, %Local.decl [symbolic = %Local (constants.%Local.cee)]
-// CHECK:STDOUT:     %Local.specific_fn.loc7_3.1: <specific function> = specific_function %Local.ref, @Local(constants.%T) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.4f2)]
+// CHECK:STDOUT:     %Local.decl: @Test.%Local.type (%Local.type.71f) = fn_decl @Local [symbolic = @Test.%Local (constants.%Local.153)] {} {}
+// CHECK:STDOUT:     %Local.ref: @Test.%Local.type (%Local.type.71f) = name_ref Local, %Local.decl [symbolic = %Local (constants.%Local.153)]
+// CHECK:STDOUT:     %Local.specific_fn.loc7_3.1: <specific function> = specific_function %Local.ref, @Local(constants.%T) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.945)]
 // CHECK:STDOUT:     %Local.call: init %empty_tuple.type = call %Local.specific_fn.loc7_3.1()
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -124,9 +124,9 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %T.loc4_25.1 => constants.%i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Local.type => constants.%Local.type.b3e
-// CHECK:STDOUT:   %Local => constants.%Local.e92
-// CHECK:STDOUT:   %Local.specific_fn.loc7_3.2 => constants.%Local.specific_fn.e3e
+// CHECK:STDOUT:   %Local.type => constants.%Local.type.2b5
+// CHECK:STDOUT:   %Local => constants.%Local.300
+// CHECK:STDOUT:   %Local.specific_fn.loc7_3.2 => constants.%Local.specific_fn.45b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Local(constants.%i32) {
@@ -185,8 +185,8 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %pattern_type.940805.4: type = pattern_type %.237907.4 [template]
 // CHECK:STDOUT:   %return.param_patt.bcf038.2: %pattern_type.940805.4 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.690db9.2: %pattern_type.940805.4 = return_slot_pattern %return.param_patt.bcf038.2, %.237907.4 [template]
-// CHECK:STDOUT:   %Local.type.408: type = fn_type @Local, @EnclosingTemplate(%T.d9fe7a.1) [template]
-// CHECK:STDOUT:   %Local.be9: %Local.type.408 = struct_value () [template]
+// CHECK:STDOUT:   %Local.type.3f7: type = fn_type @Local, @EnclosingTemplate(%T.d9fe7a.1) [template]
+// CHECK:STDOUT:   %Local.80e: %Local.type.3f7 = struct_value () [template]
 // CHECK:STDOUT:   %require_complete.b43ae1.1: <witness> = require_complete_type %.237907.1 [template]
 // CHECK:STDOUT:   %require_complete.b43ae1.2: <witness> = require_complete_type %.237907.2 [template]
 // CHECK:STDOUT:   %.4a7: %.237907.2 = splice_inst @Local.%.loc14_13.3 [template]
@@ -205,8 +205,8 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Local.type.9c3: type = fn_type @Local, @EnclosingTemplate(%S) [concrete]
-// CHECK:STDOUT:   %Local.688: %Local.type.9c3 = struct_value () [concrete]
+// CHECK:STDOUT:   %Local.type.186: type = fn_type @Local, @EnclosingTemplate(%S) [concrete]
+// CHECK:STDOUT:   %Local.a9a: %Local.type.186 = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.name_ref.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %Make.ref.d5bbc0.2: %S.Make.type = name_ref Make, @S.%S.Make.decl [concrete = %S.Make]
 // CHECK:STDOUT:   }
@@ -223,30 +223,30 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %_.param_patt.230: %pattern_type.a55 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %_.patt.e4c: %pattern_type.a55 = wrapper_binding_pattern _, %_.param_patt.230 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.fdfa6b.1: %i32 = splice_block %.1cd946.2 {
-// CHECK:STDOUT:       %.34ffb2.2: %S = specific_inst @Local.%a.ref.loc13_28, @Local(%S)
+// CHECK:STDOUT:     %.1c5e95.1: %i32 = splice_block %.af7602.2 {
+// CHECK:STDOUT:       %.185e7a.2: %S = specific_inst @Local.%a.ref.loc13_28, @Local(%S)
 // CHECK:STDOUT:       %n.ref.23e2f2.2: %S.elem = name_ref n, @S.%field_decl [concrete = @S.%field_decl]
-// CHECK:STDOUT:       %.992ff7.2: ref %i32 = class_element_access %.34ffb2.2, element0
-// CHECK:STDOUT:       %.1cd946.2: %i32 = acquire_value %.992ff7.2
+// CHECK:STDOUT:       %.fcbc6a.2: ref %i32 = class_element_access %.185e7a.2, element0
+// CHECK:STDOUT:       %.af7602.2: %i32 = acquire_value %.fcbc6a.2
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %y.param_patt.665: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %y.patt.e18: %pattern_type.d94 = wrapper_binding_pattern y, %y.param_patt.665 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.fdfa6b.2: %i32 = splice_block %.1cd946.1 {
-// CHECK:STDOUT:       %.34ffb2.1: %S = specific_inst @Local.%a.ref.loc13_44, @Local(%S)
+// CHECK:STDOUT:     %.1c5e95.2: %i32 = splice_block %.af7602.1 {
+// CHECK:STDOUT:       %.185e7a.1: %S = specific_inst @Local.%a.ref.loc13_44, @Local(%S)
 // CHECK:STDOUT:       %n.ref.23e2f2.1: %S.elem = name_ref n, @S.%field_decl [concrete = @S.%field_decl]
-// CHECK:STDOUT:       %.992ff7.1: ref %i32 = class_element_access %.34ffb2.1, element0
-// CHECK:STDOUT:       %.1cd946.1: %i32 = acquire_value %.992ff7.1
+// CHECK:STDOUT:       %.fcbc6a.1: ref %i32 = class_element_access %.185e7a.1, element0
+// CHECK:STDOUT:       %.af7602.1: %i32 = acquire_value %.fcbc6a.1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.b71: init %i32 = splice_block %Local.call {
+// CHECK:STDOUT:     %.6c9: init %i32 = splice_block %Local.call {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.bab: init %i32 = splice_block %.b71 {}
+// CHECK:STDOUT:     %.82c: init %i32 = splice_block %.6c9 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
@@ -263,13 +263,13 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.97f: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %.eca: %i32 = specific_inst @Local.%y.ref, @Local(%S)
+// CHECK:STDOUT:     %.fd4: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %.376: %i32 = specific_inst @Local.%y.ref, @Local(%S)
 // CHECK:STDOUT:       %impl.elem0.d40: %.14c = impl_witness_access %Copy.impl_witness.2b9, element0 [concrete = %Int.as.Copy.impl.Op.429]
-// CHECK:STDOUT:       %bound_method.9f3: <bound method> = bound_method %.eca, %impl.elem0.d40
+// CHECK:STDOUT:       %bound_method.66f: <bound method> = bound_method %.376, %impl.elem0.d40
 // CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.d40, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.647: <bound method> = bound_method %.eca, %specific_fn
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.647(%.eca)
+// CHECK:STDOUT:       %bound_method.dba: <bound method> = bound_method %.376, %specific_fn
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.dba(%.376)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
@@ -287,14 +287,14 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Local.type: type = fn_type @Local, @EnclosingTemplate(%T.loc8_32.1) [template = %Local.type (constants.%Local.type.408)]
-// CHECK:STDOUT:   %Local: @EnclosingTemplate.%Local.type (%Local.type.408) = struct_value () [template = %Local (constants.%Local.be9)]
+// CHECK:STDOUT:   %Local.type: type = fn_type @Local, @EnclosingTemplate(%T.loc8_32.1) [template = %Local.type (constants.%Local.type.3f7)]
+// CHECK:STDOUT:   %Local: @EnclosingTemplate.%Local.type (%Local.type.3f7) = struct_value () [template = %Local (constants.%Local.80e)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %Local.decl: @EnclosingTemplate.%Local.type (%Local.type.408) = fn_decl @Local [template = @EnclosingTemplate.%Local (constants.%Local.be9)] {
+// CHECK:STDOUT:     %Local.decl: @EnclosingTemplate.%Local.type (%Local.type.3f7) = fn_decl @Local [template = @EnclosingTemplate.%Local (constants.%Local.80e)] {
 // CHECK:STDOUT:       %_.param_patt.loc13_13.1: @Local.%pattern_type.loc13_13 (%pattern_type.e6836e.2) = value_param_pattern [template = %_.param_patt.loc13_13.2 (constants.%_.param_patt.79b)]
 // CHECK:STDOUT:       %_.patt.loc13_13.1: @Local.%pattern_type.loc13_13 (%pattern_type.e6836e.2) = wrapper_binding_pattern _, %_.param_patt.loc13_13.1 [template = %_.patt.loc13_13.2 (constants.%_.patt.2a8)]
 // CHECK:STDOUT:       %y.param_patt.loc13_19.1: @Local.%pattern_type.loc13_19 (%pattern_type.940805.1) = value_param_pattern [template = %y.param_patt.loc13_19.2 (constants.%y.param_patt.8246e7.1)]
@@ -408,8 +408,8 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %.loc9_21.6 => <not constant>
 // CHECK:STDOUT:   %.loc9_21.7 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc9_21.8 => <not constant>
-// CHECK:STDOUT:   %Local.type => constants.%Local.type.9c3
-// CHECK:STDOUT:   %Local => constants.%Local.688
+// CHECK:STDOUT:   %Local.type => constants.%Local.type.186
+// CHECK:STDOUT:   %Local => constants.%Local.a9a
 // CHECK:STDOUT:   %Make.loc17 => constants.%inst.name_ref.426619.2
 // CHECK:STDOUT:   %.loc17_17.3 => constants.%S.Make.type
 // CHECK:STDOUT:   %.loc17_17.4 => constants.%S.Make

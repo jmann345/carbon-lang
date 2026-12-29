@@ -553,11 +553,25 @@ class Context {
     // A failed guard or expression pattern may change the scrutinee
     // between tests, making static coverage insufficient for control flow.
     bool may_invalidate_coverage = false;
+    // The scrutinee is a value. A write to the object it was read from ends
+    // the value's lifetime and makes a later test of it erroneous
+    // (docs/design/values.md, "Value expressions"), so a failed guard or
+    // expression pattern can change what a later test reads only in an
+    // erroneous program.
+    bool scrutinee_is_value = false;
+    // A failed guard or expression pattern may change a value scrutinee's
+    // object between tests in an erroneous program. Static coverage still
+    // decides control flow, but the last test is kept and its failure edge
+    // stops the program instead of entering the last arm.
+    bool may_invalidate_coverage_erroneously = false;
     // A real path reaches the end of at least one arm.
     bool has_fallthrough_arm = false;
     // Entry before binding the last case's pattern, if static coverage can
     // justify entering it unconditionally.
     SemIR::InstBlockId last_case_body_id = SemIR::InstBlockId::None;
+    // Whether the last case's pattern is irrefutable, so that its test can't
+    // fail and its bindings read whatever the scrutinee holds.
+    bool last_case_is_irrefutable = false;
   };
   auto match_statement_stack() -> llvm::SmallVector<MatchStatementContext>& {
     return match_statement_stack_;

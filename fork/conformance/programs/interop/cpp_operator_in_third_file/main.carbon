@@ -13,6 +13,7 @@
 //   1011
 //   42
 //   4
+//   311
 //
 // This is neither the file of X nor that of Own, whose file has the operators.
 
@@ -27,7 +28,7 @@ using Carbon::X;
 
 inline int Add(const X& x, const Own& own) { return x + own; }
 
-inline int AddPointer(X x, Own own) { return (x + &own).n; }
+inline int AddPointer(X x, Own own) { return x + &own; }
 
 inline int AddAssign(X x, const Own& own) {
   x += own;
@@ -68,6 +69,13 @@ inline int Concepts() {
 }
 ''';
 
+// C++ asked for the `+` of X above, and didn't know Late then.
+inline Cpp '''c++
+inline int AddLate(const X& x, const Carbon::Late& late) {
+  return (x + late).n;
+}
+''';
+
 fn Run() -> i32 {
   let x: X = {.v = 10};
   let own: Own = {.n = 1};
@@ -78,5 +86,6 @@ fn Run() -> i32 {
   Core.Print(Cpp.AddConverted(x));
   Core.Print(Cpp.Subtract(x, own));
   Core.Print(Cpp.Concepts());
+  Core.Print(Cpp.AddLate(x, {.n = 1}));
   return 0;
 }

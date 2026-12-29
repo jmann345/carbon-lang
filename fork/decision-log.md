@@ -552,7 +552,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Limits of that: only the file of the impl finds the operator for an object
     of a class derived from `X` or `Own`
     (`interop/cpp_operator_in_third_file_derived`), and only that file finds
-    `[]` (`interop/cpp_subscript_in_third_file`).
+    `[]` (`interop/cpp_subscript_in_third_file`). For an operator with
+    `ref self`, a use is ambiguous if C++ can also convert the other operand for
+    another operator (`interop/cpp_operator_in_third_file_ambiguous`).
 -   The approved design (pull request 513) had a friend of `Own` there, which
     also takes such an object, and a member template for `[]`. A friend is as
     good as an operator that C++ code has for `X` and `Own`, or for a class

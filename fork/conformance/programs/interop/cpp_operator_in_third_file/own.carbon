@@ -10,12 +10,19 @@ class Own {
   var n: i32;
 }
 
+class Late {
+  var n: i32;
+}
+
 // The orphan rule allows these in the file of Own.
 impl X as Core.AddWith(Own) where .Result = i32 {
   fn Op(self, other: Own) -> i32 { return 100 + self.v + other.n; }
 }
-impl X as Core.AddWith(Own*) where .Result = Own {
-  fn Op(self, other: Own*) -> Own { return {.n = 200 + self.v + other->n}; }
+impl X as Core.AddWith(Own*) where .Result = i32 {
+  fn Op(self, other: Own*) -> i32 { return 200 + self.v + other->n; }
+}
+impl X as Core.AddWith(Late) where .Result = Own {
+  fn Op(self, other: Late) -> Own { return {.n = 300 + self.v + other.n}; }
 }
 impl X as Core.AddAssignWith(Own) {
   fn Op(ref self, other: Own) { self.v = self.v + other.n; }

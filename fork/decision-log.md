@@ -517,26 +517,26 @@ deliberations are archived in git history at commit `cb7821735`.
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared. One that C++
-    can't call doesn't count here.
--   Where C++ would choose the operator of such an impl, but can't call it, that
-    is an error at this use and at no other. C++ gets a deleted function, so it
-    doesn't silently convert the operands for another impl. This is so for a
-    result that has no C++ type, for an impl that is only declared so far, and
-    for several impls with the same C++ signature. A concept or a `requires`
-    that asks for such an operator is false, with no message. The function is a
-    template, so any other operator that is as good wins, and it hides none of a
-    base class. Carbon's own lookups ignore it, unless its impl is for exactly
-    these types. Then Carbon calls this impl.
--   This is also so in a file whose C++ code doesn't declare a type that the
-    impl needs. There, C++ finds the same operators as in a file that declares
-    it, and can't call this one. If the type of the operand is missing itself,
-    the function has a placeholder. Only what can have any type converts to it:
-    a list in braces, or a null pointer constant if the operand is a pointer.
--   Limits: C++ can still use another operator instead of a member from
-    a `default fn` (`x != true` before C++20), instead of one for a Carbon class
-    if the operand is in braces or converts to it, and for a class that is not
-    final if C++ can call none of its operators of this kind.
+    keeps the one that it used before the others were declared, or can't call
+    any.
+-   If the operands have exactly the types of an impl that C++ can't call, that
+    is an error in C++. C++ gets a deleted function for these types alone, so it
+    doesn't convert an operand for another impl. C++ can't call an impl with a
+    result that has no C++ type, one that is only declared so far, a member that
+    comes from a `default fn`, and some with the same C++ signature. The
+    function is a template in the namespace of the class. So it hides nothing,
+    and any other operator that is as good for these types wins. A concept or a
+    `requires` that asks for such an operator is false, with no message. If
+    Carbon's own C++ lookup finds the function, Carbon calls the impl.
+-   Limits of that: for other operands, C++ doesn't know the impl. It can still
+    convert them for another operator where this impl would be the better one
+    (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
+    function, because it would have to be a member.
+-   A file's C++ code may not declare a type that an impl in the file of the
+    class needs. C++ then finds the same operators as in a file that declares
+    it, but it is an error to use this one. If the type of the operand is
+    missing, the operator has a placeholder instead. Only a list in braces, or a
+    null pointer constant if the operand is a pointer, converts to it.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

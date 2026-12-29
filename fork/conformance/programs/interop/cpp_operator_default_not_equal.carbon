@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — exporting Carbon operator overloads into C++
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ doesn't see a member that comes from a `default fn`, and calls the one for `i32`
+// KNOWN-FAIL: COMPILE-FAIL C++ can't call a member that comes from a `default fn`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

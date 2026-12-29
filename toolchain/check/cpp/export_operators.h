@@ -11,6 +11,7 @@
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
+#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -30,13 +31,11 @@ namespace Carbon::Check {
 
 // The operators that a file has exported to C++.
 struct ExportedOperators {
-  // An impl of this file, or one of another file that is not imported.
-  using ImplInFile = std::pair<SemIR::ImportIRId, SemIR::ImplId>;
-  using Key = std::pair<ImplInFile, clang::OverloadedOperatorKind>;
-
   // The C++ function of each operator that an impl has. It is null if there was
   // an error.
-  Map<Key, clang::FunctionDecl*> functions;
+  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
+      clang::FunctionDecl*>
+      functions;
 
   // The functions that are only declared.
   struct Undefined {
@@ -46,12 +45,19 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The deleted functions of the operators that C++ can't call, by the number
-  // of the classes that they exclude, and by the type of the operand, if any.
-  Map<std::tuple<Key, size_t, const clang::Type*>, clang::NamedDecl*>
+  // The operators that C++ can't call, and have a deleted function.
+  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
       deleted_functions;
-  Map<clang::NamedDecl*, SemIR::ImplId> impls_of_deleted_functions;
-  // What these have for a type that this file's C++ code can't have.
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+
+  // The deleted members for the impls in the file of a class that have a type
+  // which this file's C++ code doesn't declare, by the type of the operand, if
+  // any.
+  Map<std::tuple<const clang::CXXRecordDecl*, SemIR::ImplId,
+                 clang::OverloadedOperatorKind, const clang::Type*>,
+      clang::FunctionDecl*>
+      deleted_members;
+  // What these have for a type that C++ can't have here.
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;
 
@@ -59,13 +65,9 @@ struct ExportedOperators {
   struct Answer {
     // How many impls the file knew.
     int num_impls = -1;
-    // The impls that C++ couldn't call, but can call without a new impl: they
-    // were not complete, or an operand or the result had no C++ type, or this
-    // file's C++ code didn't declare one that they need. Each has the operands
-    // of its deleted function, if any.
-    llvm::SmallVector<
-        std::pair<ImplInFile, std::optional<ExportedOperatorOperands>>>
-        uncallable;
+    // The impls that C++ didn't see, but can see without a new impl: they were
+    // not complete, or an operand or the result had no C++ type.
+    llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
   };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>
@@ -73,12 +75,14 @@ struct ExportedOperators {
 };
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. If C++ can't call an
-// operator, but has the types of the operands, it gets a deleted function. So
-// it is an error to choose this operator, and C++ doesn't choose another one
-// that Carbon wouldn't. Returns the functions of all `impl`s that are declared
-// by now, so this has to be asked again after others follow. Returns `nullopt`
-// if nothing can have changed since the last time.
+// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
+// that are complete by now, so this has to be asked again after others follow.
+// Returns `nullopt` if nothing can have changed since the last time.
+//
+// If C++ can't call an operator, but has the types of the operands, it gets a
+// deleted function that is only for operands of exactly these types. So it is
+// an error to use this operator, and C++ doesn't convert an operand for another
+// one.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)

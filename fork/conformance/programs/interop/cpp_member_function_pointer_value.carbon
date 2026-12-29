@@ -4,6 +4,7 @@
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
 // KNOWN-FAIL: RUN-FAIL a C++ member function pointer that Carbon gets and passes on has another value, and a call through it crashes
+// COMPILE-ARGS: --optimize=none
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   13

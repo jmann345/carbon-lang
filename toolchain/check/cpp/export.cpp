@@ -437,9 +437,11 @@ static auto ExportParameterizedClassToCppInDeclContext(
       context.ast_context(), decl_context,
       /*L=*/clang_loc, record_decl->getDeclName(), template_param_list,
       record_decl);
-  // The class has the tag already. As a template template argument, the
-  // template is mangled without it.
-  AddAbiTagIfNeeded(context, class_info, class_template_decl);
+  // As a template template argument, the template is mangled without the class,
+  // so it needs the same tag.
+  if (const auto* tag = record_decl->getAttr<clang::AbiTagAttr>()) {
+    class_template_decl->addAttr(tag->clone(context.ast_context()));
+  }
   if (isa<clang::CXXRecordDecl>(decl_context)) {
     SetCppClassMemberAccess(
         context.name_scopes().Get(class_info.parent_scope_id),

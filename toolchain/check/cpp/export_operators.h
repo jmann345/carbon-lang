@@ -55,9 +55,9 @@ struct ExportedOperators {
     // How many impls the file knew.
     int num_impls = -1;
     // The impls that C++ couldn't call, but can call without a new impl: they
-    // were not complete, or an operand or the result had no C++ type, or they
-    // are not imported, because this file's C++ code didn't declare a type that
-    // they have. Each has the parameter types of its deleted function, if any.
+    // were not complete, or an operand or the result had no C++ type, or this
+    // file's C++ code didn't declare one that they need. Each has the operands
+    // of its deleted function, if any.
     llvm::SmallVector<
         std::pair<ImplInFile, std::optional<ExportedOperatorOperands>>>
         uncallable;

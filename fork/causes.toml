@@ -290,7 +290,7 @@ programs = [
 
 [choices-own-payloads]
 what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and an ordinary class in a generic choice are rejected. A generic choice can also accept an adapter but skip its copy and destruction"
-where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsInSliceChoicePayloadType"
+where = "check/handle_choice.cpp BuildAlternativeConstructor, check/eval_inst.cpp EvalConstantInst for CustomLayoutType, check/type.cpp IsInSliceChoicePayloadType and check/custom_witness.cpp GetOwnedPayloadTypes"
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",

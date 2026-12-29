@@ -44,8 +44,12 @@ allow that its destructor runs or does not run, and that it is assigned to.
     did not complete or did not run on this path.
 2.  **Objects that end with the same scope are destroyed in the reverse order in
     which their initialization completed.** The order in which the compiler
-    gives them storage does not matter. There is one exception: a local `var` is
-    destroyed after the temporaries of its own initializer, although it was
+    gives them storage does not matter. An argument, an element of a literal or
+    an operand is evaluated and converted before the next one is evaluated
+    ([evaluation order](pattern_matching.md#evaluation-order)), so everything
+    that it made is destroyed after everything that the next one made. There is
+    one exception: a local `var` is destroyed after the temporaries of its own
+    initializer, although it was
     completed last. The parts of a completed object are destroyed in the reverse
     order of their declaration, whatever the order of their initialization.
 3.  **A temporary lives until the end of its statement:** the `;` of an

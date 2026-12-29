@@ -147,8 +147,8 @@ programs = [
 
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
-where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"
-needs = []
+where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
+needs = ["operand-conversions"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",

@@ -1921,6 +1921,16 @@ auto DisconnectCppAst(Context& context) -> void {
   // actually included, and then crash because it picked an invalid location!
   // There is always at least one token in a file with a `Cpp` import, so this
   // location adjustment is safe.
+  // The next file has a namespace of its own for its operators.
+  auto* tu_decl = context.ast_context().getTranslationUnitDecl();
+  for (auto* directive : tu_decl->using_directives()) {
+    if (directive->getNominatedNamespace() ==
+        context.cpp_context()->operator_namespace()) {
+      tu_decl->removeDecl(directive);
+      break;
+    }
+  }
+
   LeaveModule(*context.cpp_context(),
               GetCppLocation(context, end_loc_id).getLocWithOffset(-1));
   // Leaving the module can issue diagnostics while parsing its last token.

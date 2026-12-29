@@ -398,6 +398,7 @@ programs = [
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
+    "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_object_destroyed.carbon",

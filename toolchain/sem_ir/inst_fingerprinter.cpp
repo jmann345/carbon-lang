@@ -572,9 +572,18 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto Add(ClangFunctionPointerTypeId /*type_id*/) -> void {
-    // TODO: Add fingerprinting for `ClangFunctionPointerTypeId`.
-    // See also: https://github.com/carbon-language/carbon-lang/issues/6728
+  auto Add(ClangFunctionPointerTypeId type_id) -> void {
+    if (!type_id.has_value()) {
+      AddInvalid();
+      return;
+    }
+    // Use Clang's name of the type, as for the classes below.
+    // TODO: Tell types apart that differ only in an attribute that isn't in the
+    // name, such as `noreturn` or `regcall`.
+    llvm::SmallString<128> cpp_mangled_name;
+    llvm::raw_svector_ostream os(cpp_mangled_name);
+    sem_ir->AppendCppMangledTypeName(type_id, os);
+    AddString(cpp_mangled_name);
   }
 
   auto Add(ClassId class_id) -> void {

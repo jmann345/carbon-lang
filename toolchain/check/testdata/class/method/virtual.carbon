@@ -249,7 +249,7 @@ class Derived {
   //@dump-sem-ir-end
 }
 
-fn Derived.F(unused self) -> T2 {
+override fn Derived.F(unused self) -> T2 {
   return {};
 }
 

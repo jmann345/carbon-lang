@@ -836,6 +836,13 @@ static auto RequestVtableIfVirtual(
   }
 
   auto& class_info = context.classes().Get(class_decl->class_id);
+  if (class_info.is_complete()) {
+    // The function is declared outside the class, which is only valid if it
+    // redeclares a member. The vtable is built from the declarations in the
+    // class.
+    return;
+  }
+
   if (virtual_modifier == SemIR::Function::VirtualModifier::Override &&
       !class_info.base_id.has_value()) {
     CARBON_DIAGNOSTIC(OverrideWithoutBase, Error,
@@ -856,6 +863,55 @@ static auto RequestVtableIfVirtual(
   // function that's impl or virtual.
   class_info.is_dynamic = true;
   context.vtable_stack().AddInstId(decl_id);
+}
+
+// Diagnoses if a redeclaration doesn't repeat the `virtual`, `abstract` or
+// `override` modifier of the previous declaration.
+static auto CheckVirtualModifierMatches(
+    Context& context, Parse::AnyFunctionDeclId node_id, bool is_definition,
+    SemIR::Function::VirtualModifier new_modifier,
+    const SemIR::Function& prev_function) -> void {
+  auto prev_modifier = prev_function.virtual_modifier;
+  if (new_modifier == prev_modifier) {
+    return;
+  }
+  if (is_definition &&
+      prev_modifier == SemIR::Function::VirtualModifier::Abstract) {
+    // An `abstract` function has no definition, which is diagnosed.
+    return;
+  }
+  auto modifier_index = [](SemIR::Function::VirtualModifier modifier) {
+    switch (modifier) {
+      case SemIR::Function::VirtualModifier::None:
+        return 0;
+      case SemIR::Function::VirtualModifier::Virtual:
+        return 1;
+      case SemIR::Function::VirtualModifier::Abstract:
+        return 2;
+      case SemIR::Function::VirtualModifier::Override:
+        return 3;
+    }
+  };
+  auto prev_index = modifier_index(prev_modifier);
+  auto new_index = modifier_index(new_modifier);
+  CARBON_DIAGNOSTIC(FunctionRedeclVirtualModifierDiffers, Error,
+                    "function redeclaration differs because new function is "
+                    "{0:=-1:not `virtual`|=-2:not `abstract`|=-3:not `override`"
+                    "|=1:`virtual`|=2:`abstract`|=3:`override`}",
+                    Diagnostics::IntAsSelect);
+  CARBON_DIAGNOSTIC_LABEL(
+      FunctionRedeclVirtualModifierPrevious,
+      "previously {0:<0:not |:}declared as "
+      "{0:=-1:`virtual`|=-2:`abstract`|=-3:`override`|=1:`virtual`|"
+      "=2:`abstract`|=3:`override`}",
+      Diagnostics::IntAsSelect);
+  context.emitter()
+      .Build(node_id, FunctionRedeclVirtualModifierDiffers,
+             new_index ? new_index : -prev_index)
+      .Attach(prev_function.first_decl_id(),
+              FunctionRedeclVirtualModifierPrevious,
+              prev_index ? prev_index : -new_index)
+      .Emit();
 }
 
 // Diagnoses if a deduced return type is not permitted for the given function
@@ -1055,6 +1111,7 @@ static auto BuildFunctionDecl(Context& context,
       context.name_scopes().GetInstIfValid(name_context.parent_scope_id);
   auto introducer =
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Fn>();
+  auto written_virtual_modifier = GetVirtualModifier(introducer.modifier_set);
   DiagnoseModifiers(context, node_id, introducer, is_definition,
                     name_context.parent_scope_id, parent_scope_inst_id,
                     parent_scope_inst, self_param_id, has_misplaced_self);
@@ -1139,15 +1196,21 @@ static auto BuildFunctionDecl(Context& context,
           .Get(function_info.overload_set_id)
           .member_decl_ids.push_back(decl_id);
     }
+    RequestVtableIfVirtual(context, node_id, function_info.virtual_modifier,
+                           parent_scope_inst, decl_id,
+                           function_info.generic_id);
   } else {
+    // A modifier that isn't allowed here was diagnosed and removed.
+    if (virtual_modifier == written_virtual_modifier) {
+      CheckVirtualModifierMatches(
+          context, node_id, is_definition, virtual_modifier,
+          context.functions().Get(function_decl.function_id));
+    }
     auto prev_decl_generic_id =
         context.functions().Get(function_decl.function_id).generic_id;
     FinishGenericRedecl(context, prev_decl_generic_id);
     // TODO: Validate that the redeclaration doesn't set an access modifier.
   }
-
-  RequestVtableIfVirtual(context, node_id, function_info.virtual_modifier,
-                         parent_scope_inst, decl_id, function_info.generic_id);
 
   // Write the function ID into the FunctionDecl.
   ReplaceInstBeforeConstantUse(context, decl_id, function_decl);

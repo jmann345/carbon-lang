@@ -664,7 +664,8 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs,
-                              SemIR::TypeId last_arg_type_id) -> SemIR::InstId;
+                              llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
+    -> SemIR::InstId;
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
@@ -726,6 +727,7 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
   // they live on the stack rather than in the `ASTContext`.
   std::optional<clang::OpaqueValueExpr> operand_exprs[2];
   llvm::SmallVector<clang::Expr*, 2> arg_exprs;
+  llvm::SmallVector<SemIR::TypeId, 2> arg_type_ids;
   for (auto [operand, operand_expr] : llvm::zip(operands, operand_exprs)) {
     auto cpp_type = MapToCppType(context, operand.type_id);
     if (cpp_type.isNull()) {
@@ -748,9 +750,9 @@ auto LookupCppOperatorForOperands(Context& context, SemIR::LocId loc_id,
     }
     arg_exprs.push_back(
         &operand_expr.emplace(clang::SourceLocation(), cpp_type, value_kind));
+    arg_type_ids.push_back(operand.type_id);
   }
-  return FindClangOperator(context, loc_id, *op_kind, arg_exprs,
-                           operands.back().type_id);
+  return FindClangOperator(context, loc_id, *op_kind, arg_exprs, arg_type_ids);
 }
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
@@ -796,8 +798,10 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   }
 
   // Make sure all operands are complete before lookup.
+  llvm::SmallVector<SemIR::TypeId, 2> arg_type_ids;
   for (SemIR::InstId arg_id : arg_ids) {
     SemIR::TypeId arg_type_id = context.insts().Get(arg_id).type_id();
+    arg_type_ids.push_back(arg_type_id);
     if (!RequireCompleteType(context, arg_type_id, loc_id,
                              DiagnoseIncompleteOperandTypeInCppOperatorLookup{
                                  .context = context,
@@ -813,7 +817,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   }
 
   return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs,
-                           context.insts().Get(arg_ids.back()).type_id());
+                           arg_type_ids);
 }
 
 // Returns whether `function` is a member of a Carbon class, which here is a
@@ -828,19 +832,27 @@ static auto IsCarbonExport(Context& context,
              .has_value();
 }
 
-// Returns whether an operator `impl` is for an operand of the type `type_id`.
-static auto IsImplForOperand(Context& context, SemIR::ImplId impl_id,
-                             SemIR::TypeId type_id) -> bool {
-  auto args = context.inst_blocks().Get(context.specifics().GetArgsOrEmpty(
-      context.impls().Get(impl_id).interface.specific_id));
-  return !args.empty() &&
-         context.types().GetTypeIdForTypeInstId(args.front()) == type_id;
+// Returns whether an operator `impl` is for operands of exactly these types.
+static auto IsImplForOperands(Context& context, SemIR::ImplId impl_id,
+                              llvm::ArrayRef<SemIR::TypeId> type_ids) -> bool {
+  const auto& impl = context.impls().Get(impl_id);
+  llvm::SmallVector<SemIR::InstId> impl_type_ids = {impl.self_id};
+  llvm::append_range(
+      impl_type_ids,
+      context.inst_blocks().Get(
+          context.specifics().GetArgsOrEmpty(impl.interface.specific_id)));
+  return llvm::equal(impl_type_ids, type_ids,
+                     [&](SemIR::InstId inst_id, SemIR::TypeId type_id) {
+                       return context.types().GetTypeIdForTypeInstId(inst_id) ==
+                              type_id;
+                     });
 }
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs,
-                              SemIR::TypeId last_arg_type_id) -> SemIR::InstId {
+                              llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
+    -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
       op_kind, loc, /*AllowRewritten=*/true);
@@ -855,29 +867,25 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
   auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
-  if (result == clang::OverloadingResult::OR_Deleted &&
-      !best_viable_fn->RewriteKind) {
-    // Only C++ can't call the operator. Carbon finds its impl itself.
-    auto impl_id = GetImplOfDeletedOperator(context, best_viable_fn->Function);
-    if (impl_id.has_value() &&
-        IsImplForOperand(context, impl_id, last_arg_type_id)) {
-      return SemIR::InstId::None;
+  if (result == clang::OverloadingResult::OR_Deleted ||
+      result == clang::OverloadingResult::OR_Ambiguous) {
+    // Only C++ can't call the operator of a Carbon impl. If the impl is for
+    // these operands, Carbon finds it itself. Otherwise, ignore the function.
+    bool has_uncallable = false;
+    for (auto& candidate : candidate_set) {
+      auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
+      if (candidate.Viable && impl_id.has_value()) {
+        if (IsImplForOperands(context, impl_id, arg_type_ids)) {
+          return SemIR::InstId::None;
+        }
+        candidate.Viable = false;
+        has_uncallable = true;
+      }
+    }
+    if (has_uncallable) {
+      result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
     }
   }
-  // Otherwise, Carbon ignores the operators that C++ can't call. Templates are
-  // among the candidates by now.
-  bool has_uncallable = false;
-  for (auto& candidate : candidate_set) {
-    if (candidate.Viable &&
-        GetImplOfDeletedOperator(context, candidate.Function).has_value()) {
-      candidate.Viable = false;
-      has_uncallable = true;
-    }
-  }
-  if (has_uncallable) {
-    result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
-  }
-
   switch (result) {
     case clang::OverloadingResult::OR_Success: {
       if (!best_viable_fn->Function) {
@@ -970,11 +978,7 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               best_viable_fn->Function->getOverloadedOperator())
                        << (message != nullptr)
                        << (message ? message->getString() : llvm::StringRef())),
-          sema, clang::OCD_AllCandidates, arg_exprs, spelling, loc,
-          [&](clang::OverloadCandidate& candidate) {
-            return !GetImplOfDeletedOperator(context, candidate.Function)
-                        .has_value();
-          });
+          sema, clang::OCD_AllCandidates, arg_exprs, spelling, loc);
       return SemIR::ErrorInst::InstId;
   }
 }

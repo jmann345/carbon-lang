@@ -226,6 +226,7 @@ programs = [
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
+    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
@@ -311,4 +312,6 @@ programs = [
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
-programs = []
+programs = [
+    "generics/val_result_through_witness_lifetime.carbon",
+]

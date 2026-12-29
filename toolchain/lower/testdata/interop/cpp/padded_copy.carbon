@@ -80,7 +80,7 @@ fn Use(p: Cpp.Plain*, q: Cpp.Plain*, d: Cpp.Device*, e: Cpp.Device*,
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.046aa63d5256d8b6.Core:Plain.Cpp"(ptr sret([8 x i8]) %return, ptr %self) #2 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 %self, i64 5, i1 false)
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 %self, i64 5, i1 false)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -100,7 +100,7 @@ fn Use(p: Cpp.Plain*, q: Cpp.Plain*, d: Cpp.Device*, e: Cpp.Device*,
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.7cf1ff970bff25ce.Core:Device.Cpp"(ptr sret([8 x i8]) %return, ptr %self) #2 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 %self, i64 5, i1 true)
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 %self, i64 5, i1 true)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

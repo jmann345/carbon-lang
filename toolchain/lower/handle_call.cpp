@@ -15,6 +15,7 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
+#include "llvm/Support/Alignment.h"
 #include "llvm/Support/Casting.h"
 #include "toolchain/lower/aggregate.h"
 #include "toolchain/lower/function_context.h"
@@ -945,9 +946,12 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
                      !record->forallBases([](const clang::CXXRecordDecl* base) {
                        return !base->hasVolatileMember();
                      });
-  context.AddIntToCurrentFingerprint(is_volatile);
+
+  // A packed base or member can have less alignment than its complete
+  // type. Either pointer can designate such a subobject.
   context.CopyObject(type, context.GetValue(arg_ids.front()),
-                     context.GetValue(arg_ids.back()), is_volatile);
+                     context.GetValue(arg_ids.back()), llvm::Align(1),
+                     is_volatile);
   return true;
 }
 

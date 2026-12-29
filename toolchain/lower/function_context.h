@@ -334,8 +334,15 @@ class FunctionContext {
 
   // Emits an object representation copy for type `type` from `source` to
   // `dest`, which must be pointers to `type` objects.
+  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
+      -> void {
+    CopyObject(type, source, dest, GetAlignment(type), /*is_volatile=*/false);
+  }
+
+  // As above, with the alignment known for both pointers and the
+  // access requirements of the subobjects being copied.
   auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest,
-                  bool is_volatile = false) -> void;
+                  llvm::Align align, bool is_volatile) -> void;
 
   // Emits a value copy for type `type` from `source_id` to `dest_id`.
   // `source_id` must produce a value representation for `type`, and

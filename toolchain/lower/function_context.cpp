@@ -711,10 +711,12 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
-                                 llvm::Value* dest, bool is_volatile) -> void {
+                                 llvm::Value* dest, llvm::Align align,
+                                 bool is_volatile) -> void {
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
-  auto align = GetAlignment(type);
+  AddIntToCurrentFingerprint(align.value());
+  AddIntToCurrentFingerprint(is_volatile);
   auto tail_padding = type.file->types()
                           .GetCompleteTypeInfo(type.type_id)
                           .object_layout.tail_padding.bytes();

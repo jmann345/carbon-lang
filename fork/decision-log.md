@@ -1248,13 +1248,20 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Upstream at `428a0800c` reports ``semantics TODO: `interface modifier` ``
     for `default let`. Its test fail_todo_assoc_const_default.carbon is
     renamed assoc_const_default.carbon here, since it now checks cleanly.
--   Not covered, because the defaults are filled in at the definition: a
-    use of the constant through an impl that is declared but not yet
-    defined, and a `where` clause of the impl that names a constant left to
+-   An impl declaration with a `where` clause fills its witness table at the
+    declaration, defaults included, so the clause can name a constant left to
     its default (`impl A as I where .U = .T*`, conformance
-    generics/interface_default_let_in_where, a known failure). Both report
-    "accessing member from impl before it has a defined value"; the design
-    has the first declaration fix the values.
+    generics/interface_default_let_in_where). The rewrites are applied in their
+    usual order, and an entry that one of them reads before it has a value,
+    through a default or an `eval fn` on `.Self`, is filled at that read from
+    its own rewrite or default. So the order of the rewrites' ids no longer
+    matters, and an entry that reads itself, through other entries, reports
+    "accessing member from impl before it has a defined value".
+-   Not covered: a use of a defaulted constant through an impl that is declared
+    without a `where` clause and not yet defined (assoc_const_default_use.carbon
+    split `fail_todo_use_before_impl_definition`), whose table is filled only at
+    the definition. It reports "accessing member from impl before it has a
+    defined value"; the design has the first declaration fix the values.
 -   Prune when upstream implements `default let`: adopt its rules.
 
 ### F-074: `...and` and `...or` as a statement expansion over a `bool` variable (2026-12-28)

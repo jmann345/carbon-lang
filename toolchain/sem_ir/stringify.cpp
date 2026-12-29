@@ -16,6 +16,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
+#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/inst_kind.h"
@@ -1373,9 +1374,40 @@ class Stringifier {
     auto witness_inst_id =
         sem_ir_->constant_values().GetConstantInstId(inst.witness_id);
 
+    // The impl of a concrete witness, as in a type named `A.(I.T)` through an
+    // impl that a lookup found.
+    const Impl* witness_impl = nullptr;
+    auto witness_specific_id = SpecificId::None;
+    if (auto impl_witness =
+            sem_ir_->insts().TryGetAs<ImplWitness>(witness_inst_id)) {
+      auto table = sem_ir_->insts().GetAs<ImplWitnessTable>(
+          impl_witness->witness_table_id);
+      if (!table.impl_id.has_value()) {
+        step_stack_->Push("<witness ", witness_inst_id, ">.(TODO: element ",
+                          inst.index, ")");
+        return;
+      }
+      witness_impl = &sem_ir_->impls().Get(table.impl_id);
+      witness_specific_id = impl_witness->specific_id;
+    }
+
     auto specific_interface = SemIR::SpecificInterface::None;
-    if (auto self_witness =
-            sem_ir_->insts().TryGetAs<ImplSelfWitness>(witness_inst_id)) {
+    if (witness_impl) {
+      // A generic impl's interface is named with the arguments of the
+      // witness's specific.
+      specific_interface = witness_impl->interface;
+      if (auto facet_type = sem_ir_->insts().TryGetAs<FacetType>(
+              sem_ir_->constant_values().GetInstId(
+                  GetConstantValueInSpecific(*sem_ir_, witness_specific_id,
+                                             witness_impl->constraint_id)))) {
+        const auto& declared = sem_ir_->declared_facet_types().Get(
+            facet_type->declared_facet_type_id);
+        if (declared.extend_constraints.size() == 1) {
+          specific_interface = declared.extend_constraints.front();
+        }
+      }
+    } else if (auto self_witness = sem_ir_->insts().TryGetAs<ImplSelfWitness>(
+                   witness_inst_id)) {
       specific_interface = sem_ir_->specific_interfaces().Get(
           self_witness->specific_interface_id);
     } else if (auto id_witness = sem_ir_->insts().TryGetAs<IdentifiedWitness>(
@@ -1410,8 +1442,13 @@ class Stringifier {
       step_stack_->Push(".(");
     }
 
-    if (auto self_witness =
-            sem_ir_->insts().TryGetAs<ImplSelfWitness>(witness_inst_id)) {
+    if (witness_impl) {
+      // A generic impl's `Self` is named as the witness's specific has it.
+      step_stack_->PushInstId(
+          sem_ir_->constant_values().GetInstId(GetConstantValueInSpecific(
+              *sem_ir_, witness_specific_id, witness_impl->self_id)));
+    } else if (auto self_witness = sem_ir_->insts().TryGetAs<ImplSelfWitness>(
+                   witness_inst_id)) {
       bool is_period_self = false;
       if (auto sym_name = sem_ir_->insts().TryGetAs<SymbolicBinding>(
               self_witness->period_self)) {

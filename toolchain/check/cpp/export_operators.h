@@ -51,12 +51,13 @@ struct ExportedOperators {
       deleted_functions;
   Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
 
-  // The deleted functions for the impls in other files that have a type which
-  // this file's C++ code doesn't declare, by the type of the operand, if any.
-  using DeletedKey =
+  // The deleted members for the impls in the files of their classes that have a
+  // type which this file's C++ code doesn't declare, by the type of the
+  // operand, if any.
+  using MemberKey =
       std::tuple<SemIR::ImportIRId, SemIR::ImplId,
                  clang::OverloadedOperatorKind, const clang::Type*>;
-  Map<DeletedKey, clang::FunctionDecl*> deleted_for_missing_types;
+  Map<MemberKey, clang::FunctionDecl*> deleted_members;
   // What these have for a type that C++ can't have here.
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;

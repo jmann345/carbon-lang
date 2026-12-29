@@ -510,15 +510,18 @@ deliberations are archived in git history at commit `cb7821735`.
     each lookup, so C++ sees every impl above the code, as with functions. A
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
--   Only impls of the current IR and the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand with no C++ type is not seen, with no
+-   Members are only the impls of the current IR and the class's IR. An impl
+    elsewhere (the API file of an `.impl.carbon`), generic, or with an operand
+    or result with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
     keeps the one that it used before the others were declared, or can't call
     any.
+-   For the C++ code of other files, an impl in the file of another operand's
+    class `Own` is a friend of `Own`, which argument-dependent lookup finds for
+    an `Own`, a class derived from it, or a pointer to one.
 -   If the operands have exactly the types of an impl that C++ can't call, that
     is an error in C++. C++ gets a deleted function for these types alone, so it
     doesn't convert an operand for another impl. C++ can't call an impl with a

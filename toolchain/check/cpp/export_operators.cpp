@@ -825,7 +825,6 @@ class OperatorFinder {
   auto MakeMissingCandidates(clang::DeclContext* decl_context)
       -> llvm::SmallVector<Candidate>;
 
-
   // Returns whether C++ knows each class that an impl names. Without that, it
   // has no such operands. To export a class only to look for its operators can
   // be an error.
@@ -955,7 +954,8 @@ auto OperatorFinder::AreOperandsInCpp(const SemIR::Impl& impl) -> bool {
           SemIR::ClangFunctionPointerTypeId /*type_id*/) {
         // A class of `Core` can have another type in C++, such as `int`.
         all_known &=
-            !entity || context_->clang_decls().Lookup(entity->first_decl_id()) ||
+            !entity ||
+            context_->clang_decls().Lookup(entity->first_decl_id()) ||
             SemIR::GetCanonicalFileAndInstId(&file, entity->first_decl_id())
                     .first->package_id() == PackageNameId::Core;
       });

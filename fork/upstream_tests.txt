@@ -8,7 +8,7 @@ toolchain/check/testdata/choice/params.carbon da98339cbd92 errors +ConversionFai
 toolchain/check/testdata/class/abstract/abstract.carbon f9a732aed36f errors -ConversionFailureTypeToFacet*1 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
 toolchain/check/testdata/class/access/inheritance_access.carbon 9eacd78adaac text
 toolchain/check/testdata/class/access/init_access.carbon 16a9e8e820da text
-toolchain/check/testdata/class/method/virtual.carbon 4cbe198a3768 errors +FunctionRedeclVirtualModifierDiffers*1 +FunctionRedeclVirtualModifierPrevious*1 # a definition outside the class repeats `override` ("Modifier keywords" in declaring_entities.md); upstream crashes on the keyword
+toolchain/check/testdata/class/method/virtual.carbon 4cbe198a3768 errors +FunctionRedeclVirtualModifierDiffers*1 +FunctionRedeclVirtualModifierPrevious*1 # a definition outside the class repeats `override` ("Modifier keywords" in declaring_entities.md); upstream does not check that
 toolchain/check/testdata/eval/call.carbon 063376377319 errors -InvalidArrayExpr*1 # a constant call can return a tuple
 toolchain/check/testdata/facet/access.carbon 06ae92baf9a3 errors +AliasRequiresConstantValue*1 -SemanticsTodo*1 # `auto` works as the type of a file-scope `let`; the alias to it is an error
 toolchain/check/testdata/facet/eval_fn_in_identify.carbon 8582d05d2294 errors -ImplAccessMemberBeforeSet*1 -ResolvingSpecificHere*1 # an impl's witness entry is filled when a rewrite first reads it, so `.B` can read `.A`

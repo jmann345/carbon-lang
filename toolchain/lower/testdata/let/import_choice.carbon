@@ -177,7 +177,7 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT:   %.loc4_19.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !44
 // CHECK:STDOUT:   %.loc4_19.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !44
 // CHECK:STDOUT:   %.loc4_19.5.Both = getelementptr inbounds nuw i8, ptr %.loc4_19.4.payload, i64 0, !dbg !44
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @P.val.e27.loc4_19.7, i64 24, i1 false), !dbg !44
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @P.val.e27.loc4_19.7, i64 24, i1 false), !dbg !44
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 0, !dbg !45
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !45
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 8, !dbg !45

@@ -235,6 +235,17 @@ auto LookupClassFieldByStructField(const File& sem_ir,
                                    const StructTypeField& struct_field)
     -> std::optional<InstStore::GetAsWithIdResult<SemIR::FieldDecl>>;
 
+// Returns whether an entity with the given parent scope is in a function,
+// directly or as a member of another entity.
+auto IsInFunction(const File& sem_ir, NameScopeId parent_scope_id) -> bool;
+
+// Returns whether the file that defines the class is the only one that defines
+// its vtable, if it has one with Carbon's layout. A use of the vtable in
+// another file is then only a reference. Otherwise, each file that uses the
+// vtable defines it, and lowers the functions of specifics that it refers to.
+auto DefiningFileOwnsVtable(const File& sem_ir, const Class& class_info)
+    -> bool;
+
 }  // namespace Carbon::SemIR
 
 namespace Carbon {

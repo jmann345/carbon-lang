@@ -728,6 +728,18 @@ def run_build_script(
     return status, detail
 
 
+def assertion_note(err):
+    """Return a note for the detail if an assertion of LLVM or Clang failed.
+
+    The gate runs this suite with a toolchain without these assertions, so the
+    program can pass there, or fail in another way. An `llvm_unreachable` prints
+    its message only with them, too.
+    """
+    if b"Assertion `" not in err and b"UNREACHABLE executed" not in err:
+        return ""
+    return " by an assertion that the toolchain of the gate does not have"
+
+
 def execute_program(
     prog,
     toolchain,
@@ -797,7 +809,7 @@ def execute_program(
             detail = (
                 f"compile timed out{unit_note}"
                 if timed_out
-                else f"compile exited with {rc}{unit_note}"
+                else f"compile exited with {rc}{unit_note}{assertion_note(err)}"
             )
             write_log(
                 log_dir,
@@ -837,7 +849,7 @@ def execute_program(
             f"{step} timed out (note: the first link builds runtimes "
             "on demand and can be slow)"
             if timed_out
-            else f"{step} exited with {rc}"
+            else f"{step} exited with {rc}{assertion_note(err)}"
         )
         write_log(
             log_dir,
@@ -1402,8 +1414,10 @@ def _write_stub_toolchain(stub_dir, stdout=b"42\n"):
     The stub appends one JSON line per invocation to argv.jsonl next to
     itself, then fabricates outputs: `compile` writes a fake object for
     the LAST input (failing instead if that input's text contains
-    STUB-COMPILE-FAIL); `link` and the C++ driver write a runnable fake binary
-    that prints stdout (failing if the output name contains `linkfail`); the
+    STUB-COMPILE-FAIL, or STUB-ASSERTION, which prints a failed assertion);
+    `link` and the C++ driver write a runnable fake binary
+    that prints stdout (failing if the output name contains `linkfail`, or
+    `unreachable`, which prints LLVM's message for that); the
     fake binary also records itself as kind "run". Returns
     (stub_path, log_path).
     """
@@ -1450,9 +1464,15 @@ def main():
                 "stub: compile failure requested by %s\\n" % target.name
             )
             return 1
+        if "STUB-ASSERTION" in target.read_text(encoding="utf-8"):
+            sys.stderr.write("stub.cpp:1: f(): Assertion `false' failed.\\n")
+            return 1
         out.write_text("stub object: %s\\n" % target.name, encoding="utf-8")
         return 0
     if sub in ("link", "build"):
+        if "unreachable" in out.name:
+            sys.stderr.write("UNREACHABLE executed at stub.cpp:1!\\n")
+            return 1
         if "linkfail" in out.name or "buildfail" in out.name:
             sys.stderr.write("stub: link failure requested\\n")
             return 1
@@ -1564,6 +1584,11 @@ def execution_self_check():
             "known/compile.carbon": header
             + "// KNOWN-FAIL: COMPILE-FAIL the defect\n"
             + "// STUB-COMPILE-FAIL\nfn Run() {}\n",
+            "known/assertion.carbon": header
+            + "// KNOWN-FAIL: COMPILE-FAIL the defect\n"
+            + "// STUB-ASSERTION\nfn Run() {}\n",
+            "known/unreachable.carbon": header
+            + "// KNOWN-FAIL: LINK-FAIL the defect\nfn Run() {}\n",
             "known/output.carbon": header
             + "// KNOWN-FAIL: OUTPUT-MISMATCH the defect\n"
             + "// EXPECT-STDOUT:\n//   41\nfn Run() {}\n",
@@ -1593,6 +1618,16 @@ def execution_self_check():
                     # What was observed, and what is known about it.
                     "known/compile.carbon": (
                         "COMPILE-FAIL: compile exited with 1; known: the defect"
+                    ),
+                    "known/assertion.carbon": (
+                        "COMPILE-FAIL: compile exited with 1 by an assertion "
+                        "that the toolchain of the gate does not have; "
+                        "known: the defect"
+                    ),
+                    "known/unreachable.carbon": (
+                        "LINK-FAIL: link exited with 1 by an assertion "
+                        "that the toolchain of the gate does not have; "
+                        "known: the defect"
                     ),
                     "known/output.carbon": (
                         "OUTPUT-MISMATCH: stdout does not match EXPECT-STDOUT; "

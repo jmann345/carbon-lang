@@ -992,6 +992,44 @@ deliberations are archived in git history at commit `cb7821735`.
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
 
+### F-053: The vtable pointer of an adapter's object that converts from `partial` (2026-12-29)
+
+-   Shipping default: the conversion of an initializer from `partial A` to `A`,
+    for an adapter `A`, stores the pointer to the vtable of the class at the end
+    of the chain of adapters that starts at `A` (`GetAdaptedClassWithVptr` in
+    `toolchain/check/convert.cpp`). The object of a base class that is an
+    adapter gets this pointer when the field `base` is initialized, also in a
+    `partial` object: no derived class stores one there.
+-   `docs/design/classes.md` has the conversion in "Partial class type" and says
+    in "Adapters" that the virtual functions are a part of the representation
+    that an adapter shares. It does not name this case. If an adapter in the
+    chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
+    no complete object, and nothing is stored.
+-   Not done yet. The object then has the pointer that it had before, which is
+    right if it was complete once, and otherwise null or that of a C++ class:
+    -   a class that extends a C++ class. Clang emits its vtable, for which the
+        file that lowers the store needs the C++ declaration
+        (`interop/partial_adapter_over_cpp_base`);
+    -   a class that is generic or in a function
+        (`types/partial_adapter_of_generic_or_local_class`). Each file that uses
+        its vtable emits it and lowers functions, which can call C++ functions
+        that only another file has. For every other class, the store only adds a
+        reference to the vtable (`DefiningFileOwnsVtable`);
+    -   a checked generic in which only a specific tells at which class the
+        chain ends (`types/partial_completed_in_checked_generic`). That needs a
+        store in each specific;
+    -   a conversion from an adapter of `partial C` to `C`
+        (`types/adapter_of_partial_class_completed`);
+    -   a constant, if the class inherits its pointer
+        (`types/constant_object_of_derived_adapter_dispatches`). With the
+        pointer, a virtual call would get the constant for the object of the
+        base class, which is not a part of the constant for the whole object;
+    -   an object that is a constant only in a specific, as for a call of an
+        `eval fn` with a symbolic argument
+        (`generics/partial_adapter_of_symbolic_constant`). The store is dropped
+        while the constant is symbolic.
+-   Prune when upstream completes such objects: adopt its rule.
+
 ### F-066: An exported override keeps the access of the base signature (2026-12-27)
 
 -   Carbon looks up the base signature, even for a `private override fn`. Until
@@ -1454,3 +1492,21 @@ literals.
     not yet implemented. No syntax for a move expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
+
+### F-082: A definition can leave out `virtual` or `override` (2026-12-29)
+
+-   Two accepted texts disagree about a function that is declared `virtual`,
+    `abstract` or `override` in its class and defined outside of it. Proposal
+    [#3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)
+    and
+    [declaring_entities.md](/docs/design/declaring_entities.md#modifier-keywords)
+    say that these modifiers must match between the two. An example in proposal
+    [#3763](/proposals/p003763-matching-redeclarations.md#declaration-modifiers)
+    defines a `virtual` function without the keyword and calls that valid.
+    Upstream's compiler and its test `class/method/virtual.carbon` accept that
+    too.
+-   Decision: a redeclaration can leave the keyword out. If it has one, it has
+    to be the one of the first declaration: `override fn Shape.Get` for a
+    `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
+    keyword, is an error, which no text allows.
+-   Prune when upstream checks it.

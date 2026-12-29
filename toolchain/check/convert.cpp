@@ -1499,14 +1499,6 @@ static auto InitAdaptedVptr(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
     SemIR::InstId init_id,
     llvm::function_ref<auto()->SemIR::InstId> get_storage) -> SemIR::InstId {
-  // TODO: A constant stays one, without the vptr. If the initializer depends on
-  // a template, only an instantiation tells whether it is a constant.
-  if (auto const_id = context.constant_values().Get(init_id);
-      const_id.is_constant() &&
-      context.constant_values().GetDependence(const_id) !=
-          SemIR::ConstantDependence::Template) {
-    return init_id;
-  }
   auto adapted_type_id = GetAdaptedClassWithVptr(
       context, context.types().GetUnqualifiedType(type_id));
   if (!adapted_type_id.has_value()) {

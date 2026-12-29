@@ -12,6 +12,8 @@
 // The old element and the first element of the new tuple both exist when
 // Fail runs. On early return the unfinished tuple loses its completed part,
 // then the local tuple loses its original element (ownership rules 1 and 5).
+// Update generics/templates_question_destroys_pending with the repair.
+// Its native case currently expects 1 2 -2, omitting the original's -1.
 
 import Core library "io";
 import Cpp inline '''c++

@@ -11,8 +11,10 @@
 //   0
 //
 // A call through the witness converts 41 to a Product holding 42.
-// Its consumer must see a live Product. The temporary ends with
-// the call statement, before the next print (ownership.md, rule 3).
+// This expectation assumes the caller converts the result, as for a direct
+// call. Then the temporary ends with the call statement (ownership rule 3).
+// The conversion in the thunk described in generics/details.md instead
+// leaves a dangling reference. Rejecting that impl would also be valid.
 
 import Core library "io";
 

@@ -348,5 +348,6 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/virtual_function_defined_outside_class.carbon",
 ]

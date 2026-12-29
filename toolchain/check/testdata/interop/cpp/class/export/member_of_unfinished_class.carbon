@@ -215,7 +215,7 @@ class Outer {
   var box: Cpp.Box(Outer);
 }
 
-// --- fail_function_of_unfinished_class.carbon
+// --- fail_todo_function_of_unfinished_class.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -228,7 +228,7 @@ template <typename T> using Function = int (* _Nonnull)(T);
 class Outer {
   fn Get(o: Outer) -> i32 { return o.i; }
   var i: i32;
-  // CHECK:STDERR:        ╭─┤ fail_function_of_unfinished_class.carbon:[[@LINE+46]]:34
+  // CHECK:STDERR:        ╭─┤ fail_todo_function_of_unfinished_class.carbon:[[@LINE+46]]:34
   // CHECK:STDERR:        │ class Outer {
   // CHECK:STDERR:        · ──────┬──────
   // CHECK:STDERR:        ·       ╰──┤ class is incomplete within its definition
@@ -244,7 +244,7 @@ class Outer {
   // CHECK:STDERR:        ·                                     ┃        [IncompleteTypeInFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_function_of_unfinished_class.carbon:[[@LINE+30]]:34
+  // CHECK:STDERR:        ╭─┤ fail_todo_function_of_unfinished_class.carbon:[[@LINE+30]]:34
   // CHECK:STDERR:        │ class Outer {
   // CHECK:STDERR:        · ──────┬──────
   // CHECK:STDERR:        ·       ╰──┤ class is incomplete within its definition
@@ -260,7 +260,7 @@ class Outer {
   // CHECK:STDERR:        ·                                     ┃        [IncompleteTypeInValueConversion]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_function_of_unfinished_class.carbon:[[@LINE+14]]:34
+  // CHECK:STDERR:        ╭─┤ fail_todo_function_of_unfinished_class.carbon:[[@LINE+14]]:34
   // CHECK:STDERR:        │ class Outer {
   // CHECK:STDERR:        ·             ┬
   // CHECK:STDERR:        ·             ╰──┤ definition of 'Carbon::Main::Outer' is not complete until the

@@ -1053,6 +1053,24 @@ static auto DiagnoseOverloadGates(
   }
 }
 
+// Returns whether a function never has a definition of its own, so that its
+// declaration is not a forward declaration. An `impl` defines a function of an
+// interface, a type has the function that a constraint requires, and a derived
+// class overrides an `abstract` function. The interface itself defines a
+// `default` or `final` function.
+static auto IsImplementedByOthers(Context& context,
+                                  const SemIR::Function& function) -> bool {
+  if (context.name_scopes().InstIs<SemIR::InterfaceWithSelfDecl>(
+          function.parent_scope_id)) {
+    return function.interface_modifier ==
+           SemIR::Function::InterfaceModifier::None;
+  }
+  return context.name_scopes().InstIs<SemIR::NamedConstraintWithSelfDecl>(
+             function.parent_scope_id) ||
+         function.virtual_modifier ==
+             SemIR::Function::VirtualModifier::Abstract;
+}
+
 // Build a FunctionDecl describing the signature of a function. This
 // handles the common logic shared by function declaration syntax and function
 // definition syntax.
@@ -1290,7 +1308,9 @@ static auto BuildFunctionDecl(Context& context,
                           function_info);
   }
 
-  if (!is_definition && context.sem_ir().is_impl() && !is_extern) {
+  if (!is_definition && context.sem_ir().is_impl() && !is_extern &&
+      !IsImplementedByOthers(
+          context, context.functions().Get(function_decl.function_id))) {
     context.definitions_required_by_decl().push_back(decl_id);
   }
 

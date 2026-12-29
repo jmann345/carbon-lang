@@ -255,36 +255,18 @@ fn Run() -> i32 {
   return Cpp.AddInCpp();
 }
 
-// --- fail_impl_in_operand_library.carbon
+// --- impl_in_operand_library.carbon
 library "[[@TEST_NAME]]";
 
 import library "meters";
 import library "feet";
 import Cpp;
 
-// Only impls in this library or in the library that defines `Meters` are
-// exported, so the impl in the `Feet` library is not.
+// The impl in the `Feet` library is a friend of `Feet`.
 inline Cpp '''
 inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
   Carbon::Feet f = Carbon::Feet::Make(12);
-  // CHECK:STDERR:        ╭─┤ fail_impl_in_operand_library.carbon:[[@LINE+17]]:13
-  // CHECK:STDERR: ->     │   return (a + f).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Feet' (aka
-  // CHECK:STDERR:        ·                ┃        'Carbon::Main::Feet'))
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ meters.carbon
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Meters) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'Carbon::Feet' (aka
-  // CHECK:STDERR:        · │ 'Carbon::Main::Feet') to 'const Carbon::Main::Meters' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + f).value;
 }
 ''';

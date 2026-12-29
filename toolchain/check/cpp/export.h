@@ -32,6 +32,10 @@ auto CreateSemanticNamespace(Context& context,
                              clang::IdentifierInfo* identifier)
     -> clang::NamespaceDecl*;
 
+// Returns whether `decl_context` is such a namespace. C++ code can't name it or
+// declare anything in it.
+auto IsSemanticNamespace(const clang::DeclContext* decl_context) -> bool;
+
 // Exports a Carbon namespace into C++ as a semantic sub-namespace of
 // `parent_context` (used as the parent `DeclContext` of exported Carbon
 // entities), or returns the existing namespace if already exported in this C++
@@ -227,18 +231,26 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
 // The function that an `impl` has for a C++ operator.
 struct ExportedOperator {
   clang::OverloadedOperatorKind kind;
-  SemIR::FunctionType fn_type;
+  // This has no function if C++ can't call the operator.
+  SemIR::FunctionType fn_type = {.type_id = SemIR::TypeId::None,
+                                 .function_id = SemIR::FunctionId::None,
+                                 .specific_id = SemIR::SpecificId::None};
 
   // The member of the `Core` interface, and the scope of the `impl`. The
   // generated functions get their names from these, because the function can be
   // from elsewhere: other `impl`s or other members can have an alias for it.
-  SemIR::NameId member_name_id;
-  SemIR::NameScopeId impl_scope_id;
+  SemIR::NameId member_name_id = SemIR::NameId::None;
+  SemIR::NameScopeId impl_scope_id = SemIR::NameScopeId::None;
 
-  // The C++ class that has the operator as a member.
-  clang::CXXRecordDecl* record_decl;
+  // The C++ class that has the operator as a member, or a namespace. A function
+  // in a namespace has `self` as its first parameter.
+  clang::DeclContext* decl_context;
 
-  // Whether this replaces another member that has the same C++ signature.
+  // For a function in a namespace, the class that it is a friend of, if any.
+  // C++ finds a friend by argument-dependent lookup only.
+  clang::CXXRecordDecl* friend_class = nullptr;
+
+  // Whether this replaces another function that has the same C++ signature.
   bool is_replacement = false;
 };
 

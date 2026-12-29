@@ -20,6 +20,7 @@
 
 namespace clang {
 class CXXRecordDecl;
+class DeclContext;
 class EnumDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
@@ -50,41 +51,46 @@ struct ExportedOperators {
       deleted_functions;
   Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
 
-  // The deleted members for the impls in the files of their classes that have a
-  // type which this file's C++ code doesn't declare, by the type of the
-  // operand, if any.
-  using MemberKey =
+  // The deleted functions for the impls in other files that have a type which
+  // this file's C++ code doesn't declare, by the type of the operand, if any.
+  using DeletedKey =
       std::tuple<SemIR::ImportIRId, SemIR::ImplId,
                  clang::OverloadedOperatorKind, const clang::Type*>;
-  Map<MemberKey, clang::FunctionDecl*> deleted_members;
+  Map<DeletedKey, clang::FunctionDecl*> deleted_for_missing_types;
   // What these have for a type that C++ can't have here.
   clang::CXXRecordDecl* placeholder_class = nullptr;
   clang::EnumDecl* placeholder_enum = nullptr;
 
-  // What the last answer depends on, when C++ asked for an operator of a class.
+  // What the last answer depends on, when C++ asked for an operator in a
+  // context.
   struct Answer {
     // How many impls the file knew.
     int num_impls = -1;
+    // How many exported classes it knew, if the answer depends on them.
+    int num_classes = 0;
     // The impls that C++ didn't see, but can see without a new impl: they were
     // not complete, or an operand or the result had no C++ type.
     llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
   };
-  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
+  Map<std::pair<const clang::DeclContext*, clang::OverloadedOperatorKind>,
       Answer>
       answers;
 };
 
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
-// that are complete by now, so this has to be asked again after others follow.
-// Returns `nullopt` if nothing can have changed since the last time.
+// Exports the operators `op_kind` of Carbon `impl`s that C++ finds in
+// `decl_context`. For an exported Carbon class, these are its members: the
+// operators of the `impl`s for this class that are in the file of the class or
+// in this file. For the namespace of an exported class, they are the friends of
+// the classes in it: the operators of the `impl`s in the file of such a class
+// that are for another class. Returns those of all `impl`s that are complete by
+// now, so this has to be asked again after others follow. Returns `nullopt` if
+// nothing can have changed since the last time.
 //
 // If C++ can't call an operator, but has the types of the operands, it gets a
 // deleted function that is only for operands of exactly these types. So it is
 // an error to use this operator, and C++ doesn't convert an operand for another
 // one.
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
+auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 

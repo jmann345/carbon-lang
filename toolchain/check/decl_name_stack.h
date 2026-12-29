@@ -113,6 +113,7 @@ class DeclNameStack {
           .first_owning_decl_id =
               extern_library.has_value() ? SemIR::InstId::None : decl_id,
           .return_specifier_node_id = name.return_specifier_node_id,
+          .enclosing_function_id = enclosing_function_id,
       };
     }
 
@@ -145,6 +146,9 @@ class DeclNameStack {
     // an unnamed scope, this will be `None` to indicate the current scope
     // should be used.
     SemIR::NameScopeId parent_scope_id;
+
+    // The function whose body has the declaration, if there is no parent scope.
+    SemIR::FunctionId enclosing_function_id = SemIR::FunctionId::None;
 
     // The location of the final name component.
     SemIR::LocId loc_id = SemIR::LocId::None;

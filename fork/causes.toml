@@ -319,8 +319,8 @@ needs = []
 programs = [
     "interop/cpp_alias_of_carbon_constant.carbon",
     "interop/cpp_alias_renamed_cpp_function.carbon",
-    "interop/cpp_export_alias_hides_base_member.carbon",
     "interop/cpp_alias_static_cpp_method.carbon",
+    "interop/cpp_export_alias_hides_base_member.carbon",
     "interop/cpp_using_renamed_cpp_function.carbon",
 ]
 
@@ -394,6 +394,8 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_class_function_callback.carbon",
+    "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_struct_pattern.carbon",

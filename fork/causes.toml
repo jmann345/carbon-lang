@@ -299,8 +299,32 @@ programs = [
     "types/choice_payload_class.carbon",
 ]
 
+[cpp-scope-of-class]
+what = "The C++ declaration of a class needs the C++ declaration of the scope around it: a function has none, and that of a class that is still being defined asks Clang for its definition, which asks Carbon again"
+where = "check/cpp/export.cpp ExportNameScopeToCpp, ExportClassToCpp; check/cpp/import.cpp ImportClassDefinitionForClangDecl"
+needs = []
+programs = [
+    "interop/cpp_base_of_class_in_function.carbon",
+    "interop/cpp_base_of_nested_class.carbon",
+    "interop/cpp_template_of_class_in_function.carbon",
+]
+
+[carbon-vtable-in-cpp]
+what = "A Carbon class with virtual functions and no C++ base class has a Carbon vtable, but C++ treats the pointer to it as that of a C++ class: it writes its own when it copies an object, and calls through the slots of its own layout"
+where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClassToCppInDeclContext"
+needs = []
+programs = [
+    "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/inherit_carbon_root_virtual_from_cpp.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
-programs = []
+programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "generics/eval_fn_of_generic_class_at_file_scope.carbon",
+    "generics/member_result_type_from_eval_fn.carbon",
+    "interop/generic_class_on_cpp_base_without_cpp_use.carbon",
+]

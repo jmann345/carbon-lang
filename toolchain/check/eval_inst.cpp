@@ -1315,11 +1315,39 @@ auto EvalConstantInst(Context& context, SemIR::UnaryOperatorNot inst)
   return ConstantEvalResult::NotConstant;
 }
 
-auto EvalConstantInst(Context& /*context*/, SemIR::UpdateInit /*inst*/)
+auto EvalConstantInst(Context& context, SemIR::UpdateInit inst)
     -> ConstantEvalResult {
-  // TODO: Support folding together a ClassInit with an update that sets the
-  // vptr.
-  return ConstantEvalResult::TODO;
+  if (!context.types()
+           .GetAdaptedType(context.types().GetUnqualifiedType(inst.type_id))
+           .has_value()) {
+    // TODO: Support folding together a ClassInit with an update that sets the
+    // vptr.
+    return ConstantEvalResult::TODO;
+  }
+
+  // The value of an adapter's object is that of the object it holds, whose vptr
+  // is the first field if its class introduces it.
+  if (auto object =
+          context.insts().TryGetAs<SemIR::StructValue>(inst.base_init_id)) {
+    llvm::SmallVector<SemIR::InstId> elements(
+        context.inst_blocks().Get(object->elements_id));
+    if (!elements.empty() &&
+        context.insts().Get(elements.front()).type_id() ==
+            context.insts().Get(inst.update_init_id).type_id()) {
+      elements.front() = inst.update_init_id;
+      return ConstantEvalResult::NewAnyPhase(SemIR::StructValue{
+          .type_id = inst.type_id,
+          .elements_id = context.inst_blocks().AddCanonical(elements)});
+    }
+  }
+
+  // TODO: Set the vptr if the class inherits it, or if the object is only known
+  // in a specific. For now, a virtual call on such a constant crashes. In the
+  // constant for a base class object, the vptr would be wrong: a call would get
+  // that constant, which is not a part of the constant for the whole object.
+  return EvalConstantInst(context,
+                          SemIR::AsCompatible{.type_id = inst.type_id,
+                                              .source_id = inst.base_init_id});
 }
 
 auto EvalConstantInst(Context& context, SemIR::ValueOfInitializer inst)

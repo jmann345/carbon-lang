@@ -23,6 +23,10 @@ python3 -B earcut_test.py --carbon /path/to/carbon \
   --include /path/to/earcut.hpp/include
 ```
 
+The `Fork ports` workflow runs this comparison for each pull request that
+changes `fork/ports`. It is not part of the merge gate, so a reviewer of a
+port has to look at its result.
+
 The input `1 4 0 0 1 0 1 1 0 1` describes one ring, four vertices and four
 coordinate pairs. A row of output starts with the index count. For this
 square the programs print `6 2 3 0 0 1 2`, the triangles (2, 3, 0) and

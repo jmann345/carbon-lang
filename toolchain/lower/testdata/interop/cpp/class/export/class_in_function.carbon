@@ -422,14 +422,6 @@ fn Second() -> i32 {
 // CHECK:STDOUT: declare void @_ZN6AnimalD1Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8)) unnamed_addr #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.9c05f9db4a727c5b:core.SubobjectDestroy.Core"(ptr %self) #0 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_3.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.80419090f09e79f1(ptr %.loc17_3.1.base)
-// CHECK:STDOUT:   ret void
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.635e530e9bdedb8a:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_3.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0
@@ -516,7 +508,6 @@ fn Second() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN6AnimalD1Ev, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.80419090f09e79f1, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main3DogB21local7d9e3f7c519c7469D2Ev, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

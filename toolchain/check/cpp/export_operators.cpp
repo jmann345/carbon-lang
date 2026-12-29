@@ -71,6 +71,21 @@ static auto TryGetImplMemberFunction(Context& context, const SemIR::Impl& impl,
   return fn_type;
 }
 
+// Returns the file that `class_info` of `file` comes from, and the class in it.
+// An import can refer to any declaration of the class, so its declarations are
+// not compared.
+static auto GetCanonicalClass(const SemIR::File& file,
+                              const SemIR::Class& class_info)
+    -> std::pair<const SemIR::File*, SemIR::ClassId> {
+  auto decl_id = class_info.latest_decl_id();
+  if (!decl_id.has_value()) {
+    return {&file, SemIR::ClassId::None};
+  }
+  auto [class_file, inst_id] = SemIR::GetCanonicalFileAndInstId(&file, decl_id);
+  auto class_decl = class_file->insts().TryGetAs<SemIR::ClassDecl>(inst_id);
+  return {class_file, class_decl ? class_decl->class_id : SemIR::ClassId::None};
+}
+
 // Returns whether an impl of another file is for the class `class_info` of this
 // file, and not generic.
 static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
@@ -83,12 +98,10 @@ static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
   if (!self_type || impl.generic_id.has_value()) {
     return false;
   }
-  auto decl_id =
-      impl_file.classes().Get(self_type->class_id).first_owning_decl_id;
-  return decl_id.has_value() &&
-         SemIR::GetCanonicalFileAndInstId(&impl_file, decl_id) ==
-             SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
-                                              class_info.first_owning_decl_id);
+  auto impl_class = GetCanonicalClass(
+      impl_file, impl_file.classes().Get(self_type->class_id));
+  return impl_class.second.has_value() &&
+         impl_class == GetCanonicalClass(context.sem_ir(), class_info);
 }
 
 // Returns the impls that are for this class alone and that `is_wanted` accepts

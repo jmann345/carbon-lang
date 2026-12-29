@@ -535,18 +535,6 @@ static auto ExportClassSpecificToCpp(
       class_type.specific_id);
 }
 
-// Returns whether an imported scope is that of the current package. A library
-// that the file only imports through others has a scope of its own for it. A
-// namespace can have the same name as the package.
-static auto IsCurrentPackage(Context& context,
-                             const SemIR::NameScope& name_scope) -> bool {
-  return name_scope.name_id() ==
-             context.name_scopes().Get(SemIR::NameScopeId::Package).name_id() &&
-         SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
-                                          name_scope.inst_id())
-                 .second == SemIR::Namespace::PackageInstId;
-}
-
 // Lets Clang add members to `decl_context` if it is a class, which has to have
 // a definition for that. This doesn't complete the class: Carbon can still be
 // in the middle of its definition, and C++ can have no type for one of its
@@ -557,6 +545,29 @@ static auto StartClassDefinition(clang::DeclContext* decl_context) -> void {
       record_decl && !record_decl->hasDefinition()) {
     record_decl->startDefinition();
   }
+}
+
+// Completes `decl_context` if it is a class that Carbon has completed. An
+// exported function or variable needs that, because the virtual functions are
+// declared together with the class, in the order of its vtable.
+static auto CompleteClassScope(Context& context,
+                               clang::DeclContext* decl_context) -> void {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isCompleteDefinition()) {
+    context.ast_context().getExternalSource()->CompleteType(record_decl);
+  }
+}
+
+// Returns whether an imported scope is that of the current package. A library
+// that the file only imports through others has a scope of its own for it. A
+// namespace can have the same name as the package.
+static auto IsCurrentPackage(Context& context,
+                             const SemIR::NameScope& name_scope) -> bool {
+  return name_scope.name_id() ==
+             context.name_scopes().Get(SemIR::NameScopeId::Package).name_id() &&
+         SemIR::GetCanonicalFileAndInstId(&context.sem_ir(),
+                                          name_scope.inst_id())
+                 .second == SemIR::Namespace::PackageInstId;
 }
 
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
@@ -689,22 +700,6 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   StartClassDefinition(decl_context);
-  return decl_context;
-}
-
-// Exports the scope of a function or variable. A class is completed if Carbon
-// has completed it, because that declares its virtual functions.
-static auto ExportScopeOfValueToCpp(
-    Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
-    SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None)
-    -> clang::DeclContext* {
-  auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, name_scope_id, scope_specific_id);
-  if (auto* record_decl =
-          llvm::dyn_cast_or_null<clang::CXXRecordDecl>(decl_context);
-      record_decl && !record_decl->isCompleteDefinition()) {
-    context.ast_context().getExternalSource()->CompleteType(record_decl);
-  }
   return decl_context;
 }
 
@@ -1343,11 +1338,12 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
   const SemIR::Function& callee = context.functions().Get(callee_function_id);
 
   // Map the parent scope into the C++ AST.
-  auto* decl_context = ExportScopeOfValueToCpp(
+  auto* decl_context = ExportNameScopeToCpp(
       context, loc_id, callee.parent_scope_id, scope_specific_id);
   if (!decl_context) {
     return std::nullopt;
   }
+  CompleteClassScope(context, decl_context);
 
   bool export_as_constructor = false;
   const auto& parent_scope = context.name_scopes().Get(callee.parent_scope_id);
@@ -2934,10 +2930,11 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   // Map the parent scope into the C++ AST.
   SemIR::LocId loc_id(inst_id);
   auto* decl_context =
-      ExportScopeOfValueToCpp(context, loc_id, entity_name.parent_scope_id);
+      ExportNameScopeToCpp(context, loc_id, entity_name.parent_scope_id);
   if (!decl_context) {
     return nullptr;
   }
+  CompleteClassScope(context, decl_context);
 
   // Map the type.
   auto cpp_type = MapToCppType(context, var_storage.type_id);

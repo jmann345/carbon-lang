@@ -513,7 +513,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
     generic, or with an operand or result with no C++ type is not seen, with no
-    diagnostic. Of impls whose members would have the same canonical unqualified
+    diagnostic, and neither is one with a C++ type that the C++ code of the
+    asking file doesn't declare. Such an impl never makes another operator an
+    error. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++

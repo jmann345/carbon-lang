@@ -119,18 +119,17 @@ union Slot(T: type) {
 }
 ```
 
-In 0.1, generic unions are supported as they fall out of the general machinery,
-but only concrete instantiations are covered by the conformance suite.
-
-> **Amendment (2026-09-27, UN-1 — fork/unions/plan.md D-UN-3):** they do not
-> fall out. The only symbolic-layout recompute in the toolchain is the choice
-> payload hook (`EvalConstantInst` for `CustomLayoutType`), which asserts
-> tuple-typed fields and the choice payload allowlist, so the 0.1 toolchain
-> diagnoses ``semantics TODO: `generic union` `` at the definition of a union
-> that has its own parameters OR is nested in a generic scope (such as a union
-> declared inside a generic class), and completes it with an error witness.
-> The design intent above stands; the gate is tracked as the residue "generic
-> unions and unions nested in generic scopes".
+> **Implementation limit in 0.1.** The toolchain diagnoses
+> ``semantics TODO: `generic union` `` at the definition of a union with its
+> own parameters or one declared in a generic scope. The union checker
+> requires a concrete layout for each field and checks its copy and
+> destruction operations at the definition. It cannot yet defer those checks
+> until the field types are known.
+>
+> For a generic choice, `EvalConstantInst` for `CustomLayoutType` computes
+> the layout from the completed fields. `ValidateChoicePayloads` checks
+> which payload types the choice admits when its complete type witness is
+> evaluated. A union needs its own field checks for each specific.
 
 ### Union members
 

@@ -129,13 +129,13 @@ fn MakeR(generic R2: Core.Try where .BreakType = i32) -> R2 {
 // --- fail_sf6_rejected_instantiation.carbon
 library "[[@TEST_NAME]]";
 
-// The R-8 negative probe (fork/b2/plan.md §3, §5): §2.2's structural trust
-// lets the widened symbolic-choice `var` shape compile GENERICALLY, so an
-// SF-6-REJECTED instantiation reaches the monomorphization-time payload
-// check for the first time — and must land as the clean
-// `ChoicePayloadNotTrivialInSpecific` diagnostic (the S3b eval hook), not a
-// CARBON_CHECK crash, an unresolved-witness eval retry loop, or a silent
-// compile.
+// The generic function can declare a variable of type MyResult(T, i32).
+// Instantiating it with Fat requires a concrete layout. Although the
+// function constructs Failure(0), Success would hold a Fat. Checking the
+// choice's complete type witness must diagnose the unsupported payload
+// with `ChoicePayloadNotTrivialInSpecific`. The layout calculation only
+// determines the size and alignment of the storage that the alternatives
+// share.
 
 // A defined non-adapter class: never an SF-6 payload scalar.
 class Fat {

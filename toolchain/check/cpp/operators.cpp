@@ -927,6 +927,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:
+      if (IsCarbonExport(context, best_viable_fn->Function)) {
+        // Only C++ can't call this one.
+        return SemIR::InstId::None;
+      }
       const char* spelling = clang::getOperatorSpelling(op_kind);
       auto* message = best_viable_fn->Function->getDeletedMessage();
       // The best viable function might be a different operator if the best

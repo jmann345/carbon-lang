@@ -127,7 +127,6 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: @P.val.859.gc = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT: @_Cg.Main = constant ptr @global_init.loc12_29.1.temp
 // CHECK:STDOUT: @global_init.loc12_29.1.temp = internal global <{ <{ i1, [7 x i8] }>, [16 x i8] }> zeroinitializer, align 8
-// CHECK:STDOUT: @P.val.e27.loc4_19.7 = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> zeroinitializer
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -177,11 +176,11 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT:   %.loc4_19.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !44
 // CHECK:STDOUT:   %.loc4_19.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !44
 // CHECK:STDOUT:   %.loc4_19.5.Both = getelementptr inbounds nuw i8, ptr %.loc4_19.4.payload, i64 0, !dbg !44
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @P.val.e27.loc4_19.7, i64 24, i1 false), !dbg !44
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 0, !dbg !45
-// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !45
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc4_19.5.Both, i64 8, !dbg !45
+// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !45
 // CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !45
+// CHECK:STDOUT:   store i8 0, ptr %.loc4_19.1.discriminant, align 1, !dbg !44
 // CHECK:STDOUT:   ret void, !dbg !44
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -192,14 +191,10 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @global_init.loc12_29.1.temp, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

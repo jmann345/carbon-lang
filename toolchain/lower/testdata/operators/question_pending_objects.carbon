@@ -72,8 +72,6 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
-// CHECK:STDOUT: @ControlFlow.val.635.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
-// CHECK:STDOUT: @ControlFlow.val.477.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT: @.str = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `MakeCpp`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Object.Main:DestroyImpl.Core"(ptr)
@@ -93,8 +91,8 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !213
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !213
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !227
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !227
 // CHECK:STDOUT:   invoke void @_Z7MakeCppv(ptr dead_on_unwind writable sret(%struct.CppObject) align 4 %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -195,7 +193,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %.loc35_39.16 = load i32, ptr %tuple.elem0.loc35_39.2.tuple.elem, align 4, !dbg !53
 // CHECK:STDOUT:   %.loc35_40.5.k = getelementptr inbounds nuw i8, ptr %.loc35_10.1.assign.temp, i64 4, !dbg !51
 // CHECK:STDOUT:   store i32 %.loc35_39.16, ptr %.loc35_40.5.k, align 4, !dbg !51
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %holder, ptr align 4 %.loc35_10.1.assign.temp, i64 8, i1 false), !dbg !50
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %holder, ptr align 4 %.loc35_10.1.assign.temp, i64 8, i1 false), !dbg !50
 // CHECK:STDOUT:   call void @_CNone.Optional.Core.82e313c972440d47(ptr %return), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !57
 // CHECK:STDOUT: }
@@ -344,11 +342,10 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !172
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !172
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !172
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !173
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !172
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !172
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !173
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !173
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !173
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !172
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !172
 // CHECK:STDOUT:   ret void, !dbg !172
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -362,25 +359,26 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !183
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !183
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !183
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !183
-// CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !183
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !183
+// CHECK:STDOUT:   call void @"_COp.89fe4563a782929c:Copy.Core.152f873c2db0eb08"(), !dbg !183
+// CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !183
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !183
 // CHECK:STDOUT:   ret void, !dbg !183
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr sret({ i32, i1 }) %return) #0 !dbg !184 {
-// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !191
-// CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !191
-// CHECK:STDOUT:   ret void, !dbg !192
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr sret({ i32, i1 }) %return) #0 !dbg !186 {
+// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !193
+// CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !193
+// CHECK:STDOUT:   ret void, !dbg !194
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @"_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr %value) #0 !dbg !193 {
-// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %value, i64 4, !dbg !198
-// CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !198
-// CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !198
-// CHECK:STDOUT:   ret i1 %2, !dbg !199
+// CHECK:STDOUT: define linkonce_odr i1 @"_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr %value) #0 !dbg !195 {
+// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %value, i64 4, !dbg !200
+// CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !200
+// CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !200
+// CHECK:STDOUT:   ret i1 %2, !dbg !201
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i64 @write(i32, ptr, i64)
@@ -389,10 +387,19 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: declare void @abort() #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr %value) #0 !dbg !201 {
-// CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %value, i64 0, !dbg !206
-// CHECK:STDOUT:   %1 = load i32, ptr %value1, align 4, !dbg !206
-// CHECK:STDOUT:   ret i32 %1, !dbg !207
+// CHECK:STDOUT: define linkonce_odr i32 @"_CGet.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2"(ptr %value) #0 !dbg !203 {
+// CHECK:STDOUT:   %value1 = getelementptr inbounds nuw i8, ptr %value, i64 0, !dbg !208
+// CHECK:STDOUT:   %1 = load i32, ptr %value1, align 4, !dbg !208
+// CHECK:STDOUT:   ret i32 %1, !dbg !209
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.89fe4563a782929c:Copy.Core.152f873c2db0eb08"() #0 !dbg !212 {
+// CHECK:STDOUT:   %pack = alloca {}, align 1, !dbg !217
+// CHECK:STDOUT:   %tuple.init = alloca {}, align 1, !dbg !221
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %pack), !dbg !217
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.init), !dbg !221
+// CHECK:STDOUT:   ret void, !dbg !222
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z7MakeCppv(ptr dead_on_unwind writable sret(%struct.CppObject) align 4) #5
@@ -413,7 +420,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: declare void @_ZSt9terminatev()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 5, 4 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 7, 6 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.4ba5da9408db47a9, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @"_CBranch.Optional.4351b0fb4180daa0.Core:Try.Core.9a8ca4d527d2bf07", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @"_CFromBreak.Optional.4351b0fb4180daa0.Core:Try.Core.9a8ca4d527d2bf07", { 1, 0 }
@@ -430,8 +437,8 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!216, !217, !218, !219, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!221}
+// CHECK:STDOUT: !llvm.module.flags = !{!230, !231, !232, !233, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!235}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -552,40 +559,47 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: !167 = !DILocation(line: 373, column: 3, scope: !155)
 // CHECK:STDOUT: !168 = !{!156}
 // CHECK:STDOUT: !169 = !DIFile(filename: "{{.*}}/prelude/try.carbon", directory: "")
-// CHECK:STDOUT: !170 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.33be65c75a759405", scope: null, file: !169, line: 19, type: !103, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !174)
+// CHECK:STDOUT: !170 = distinct !DISubprogram(name: "Continue", linkageName: "_CContinue.ControlFlow.Core.33be65c75a759405", scope: null, file: !169, line: 20, type: !103, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !174)
 // CHECK:STDOUT: !171 = !DILocalVariable(arg: 1, scope: !170, type: !6)
-// CHECK:STDOUT: !172 = !DILocation(line: 19, column: 1, scope: !170)
-// CHECK:STDOUT: !173 = !DILocation(line: 20, column: 21, scope: !170)
+// CHECK:STDOUT: !172 = !DILocation(line: 20, column: 1, scope: !170)
+// CHECK:STDOUT: !173 = !DILocation(line: 21, column: 21, scope: !170)
 // CHECK:STDOUT: !174 = !{!171}
 // CHECK:STDOUT: !175 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.532282f4172ef384", scope: null, file: !59, line: 32, type: !105, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !181)
 // CHECK:STDOUT: !176 = !DILocalVariable(arg: 1, scope: !175, type: !6)
 // CHECK:STDOUT: !180 = !DILocation(line: 32, column: 1, scope: !175)
 // CHECK:STDOUT: !181 = !{!176}
-// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.33be65c75a759405", scope: null, file: !169, line: 19, type: !12, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !183 = !DILocation(line: 19, column: 1, scope: !182)
-// CHECK:STDOUT: !184 = distinct !DISubprogram(name: "None", linkageName: "_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 148, type: !12, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !191 = !DILocation(line: 151, column: 5, scope: !184)
-// CHECK:STDOUT: !192 = !DILocation(line: 152, column: 5, scope: !184)
-// CHECK:STDOUT: !193 = distinct !DISubprogram(name: "Has", linkageName: "_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 164, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !200)
-// CHECK:STDOUT: !194 = !DILocalVariable(arg: 1, scope: !193, type: !8)
-// CHECK:STDOUT: !198 = !DILocation(line: 165, column: 12, scope: !193)
-// CHECK:STDOUT: !199 = !DILocation(line: 165, column: 5, scope: !193)
-// CHECK:STDOUT: !200 = !{!194}
-// CHECK:STDOUT: !201 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 167, type: !100, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !208)
-// CHECK:STDOUT: !202 = !DILocalVariable(arg: 1, scope: !201, type: !8)
-// CHECK:STDOUT: !206 = !DILocation(line: 168, column: 12, scope: !201)
-// CHECK:STDOUT: !207 = !DILocation(line: 168, column: 5, scope: !201)
-// CHECK:STDOUT: !208 = !{!202}
-// CHECK:STDOUT: !209 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !210 = !{!"omnipotent char", !209, i64 0}
-// CHECK:STDOUT: !211 = !{!"any pointer", !210, i64 0}
-// CHECK:STDOUT: !212 = !{!"p1 _ZTS9CppObject", !211, i64 0}
-// CHECK:STDOUT: !213 = !{!212, !212, i64 0}
-// CHECK:STDOUT: !214 = !{!"int", !210, i64 0}
-// CHECK:STDOUT: !216 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !217 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !218 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !219 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !220 = !{!"__libc_errno", !214, i64 0}
-// CHECK:STDOUT: !221 = !{!220, !214, i64 0}
+// CHECK:STDOUT: !182 = distinct !DISubprogram(name: "Break", linkageName: "_CBreak.ControlFlow.Core.33be65c75a759405", scope: null, file: !169, line: 20, type: !12, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !183 = !DILocation(line: 20, column: 1, scope: !182)
+// CHECK:STDOUT: !184 = !{null}
+// CHECK:STDOUT: !185 = !DISubroutineType(types: !184)
+// CHECK:STDOUT: !186 = distinct !DISubprogram(name: "None", linkageName: "_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 148, type: !12, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !193 = !DILocation(line: 151, column: 5, scope: !186)
+// CHECK:STDOUT: !194 = !DILocation(line: 152, column: 5, scope: !186)
+// CHECK:STDOUT: !195 = distinct !DISubprogram(name: "Has", linkageName: "_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 164, type: !55, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !202)
+// CHECK:STDOUT: !196 = !DILocalVariable(arg: 1, scope: !195, type: !8)
+// CHECK:STDOUT: !200 = !DILocation(line: 165, column: 12, scope: !195)
+// CHECK:STDOUT: !201 = !DILocation(line: 165, column: 5, scope: !195)
+// CHECK:STDOUT: !202 = !{!196}
+// CHECK:STDOUT: !203 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.d97fa01463b1e7d2", scope: null, file: !90, line: 167, type: !100, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !210)
+// CHECK:STDOUT: !204 = !DILocalVariable(arg: 1, scope: !203, type: !8)
+// CHECK:STDOUT: !208 = !DILocation(line: 168, column: 12, scope: !203)
+// CHECK:STDOUT: !209 = !DILocation(line: 168, column: 5, scope: !203)
+// CHECK:STDOUT: !210 = !{!204}
+// CHECK:STDOUT: !211 = !DIFile(filename: "{{.*}}/prelude/copy.carbon", directory: "")
+// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "Op", linkageName: "_COp.89fe4563a782929c:Copy.Core.152f873c2db0eb08", scope: null, file: !211, line: 51, type: !185, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !217 = !DILocation(line: 52, column: 10, scope: !212)
+// CHECK:STDOUT: !221 = !DILocation(line: 53, column: 12, scope: !212)
+// CHECK:STDOUT: !222 = !DILocation(line: 53, column: 5, scope: !212)
+// CHECK:STDOUT: !223 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !224 = !{!"omnipotent char", !223, i64 0}
+// CHECK:STDOUT: !225 = !{!"any pointer", !224, i64 0}
+// CHECK:STDOUT: !226 = !{!"p1 _ZTS9CppObject", !225, i64 0}
+// CHECK:STDOUT: !227 = !{!226, !226, i64 0}
+// CHECK:STDOUT: !228 = !{!"int", !224, i64 0}
+// CHECK:STDOUT: !230 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !231 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !232 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !233 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !234 = !{!"__libc_errno", !228, i64 0}
+// CHECK:STDOUT: !235 = !{!234, !228, i64 0}
 // CHECK:STDOUT:

@@ -232,13 +232,16 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
 // The function that an `impl` has for a C++ operator.
 struct ExportedOperator {
   clang::OverloadedOperatorKind kind;
-  SemIR::FunctionType fn_type;
+  // This has no function if C++ can't call the operator.
+  SemIR::FunctionType fn_type = {.type_id = SemIR::TypeId::None,
+                                 .function_id = SemIR::FunctionId::None,
+                                 .specific_id = SemIR::SpecificId::None};
 
   // The member of the `Core` interface, and the scope of the `impl`. The
   // generated functions get their names from these, because the function can be
   // from elsewhere: other `impl`s or other members can have an alias for it.
-  SemIR::NameId member_name_id;
-  SemIR::NameScopeId impl_scope_id;
+  SemIR::NameId member_name_id = SemIR::NameId::None;
+  SemIR::NameScopeId impl_scope_id = SemIR::NameScopeId::None;
 
   // The C++ class that has the operator as a member, or a namespace. A function
   // in a namespace has `self` as its first parameter.
@@ -258,6 +261,9 @@ struct ExportedOperatorOperands {
   llvm::SmallVector<clang::QualType, 1> cpp_types;
   // Whether the Carbon type of an operand is `const`.
   bool has_const;
+
+  auto operator==(const ExportedOperatorOperands& other) const
+      -> bool = default;
 };
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one

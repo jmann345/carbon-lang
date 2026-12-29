@@ -167,7 +167,6 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @StdOptional.val.7e8 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT: @StdOptional.val.7e8.Copy.WithSelf.Op.call = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @StdOptional.val.5c3.anon = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT: @.str = private unnamed_addr constant [79 x i8] c"carbon: C++ exception escaped into Carbon through `MakeOptional`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [96 x i8] c"carbon: C++ exception escaped into Carbon through `std::optional<int>::has_value`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [92 x i8] c"carbon: C++ exception escaped into Carbon through `std::optional<int>::value`; terminating\0A\00", align 1
@@ -550,11 +549,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !56
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !56
 // CHECK:STDOUT:   %Some = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !56
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !57
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @StdOptional.val.5c3.anon, i64 8, i1 false), !dbg !56
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Some, align 4, !dbg !56
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Some, i64 0, !dbg !57
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !57
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !57
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Some, align 4, !dbg !56
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -696,7 +694,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSome.StdOptional.CppCompat.Core.55456748a8a2eb70, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 0, 1 }
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 5, 6, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 5, 4, 3, 2, 1, 0 }
@@ -808,8 +806,6 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZNSt3__17variantIJidEE7emplaceILm0EJiEEER19__type_pack_elementIXT_EJidEEDpOT0_ = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @StdVariant2.val.317.anon = internal constant <{ <{ i1, [7 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @StdVariant2.val.898.anon = internal constant <{ <{ i1, [7 x i8] }>, [8 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT: @.str = private unnamed_addr constant [76 x i8] c"carbon: C++ exception escaped into Carbon through `IntOrHalf`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [99 x i8] c"carbon: C++ exception escaped into Carbon through `std::variant<int, double>::index`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `std::get`; terminating\0A\00", align 1
@@ -1262,11 +1258,10 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !120
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !120
 // CHECK:STDOUT:   %Alt0 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !120
-// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !121
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.317.anon, i64 16, i1 false), !dbg !120
-// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Alt0, align 4, !dbg !120
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt0, i64 0, !dbg !121
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !121
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !121
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Alt0, align 4, !dbg !120
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !120
 // CHECK:STDOUT:   ret void, !dbg !120
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1275,16 +1270,12 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !125
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !125
 // CHECK:STDOUT:   %Alt1 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !125
-// CHECK:STDOUT:   %tuple.init = insertvalue { double } poison, double %_, 0, !dbg !125
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.898.anon, i64 16, i1 false), !dbg !125
-// CHECK:STDOUT:   store { double } %tuple.init, ptr %Alt1, align 8, !dbg !125
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt1, i64 0, !dbg !125
-// CHECK:STDOUT:   store double %_, ptr %tuple.elem, align 8, !dbg !125
+// CHECK:STDOUT:   %tuple.init = insertvalue { double } poison, double %_, 0, !dbg !125
+// CHECK:STDOUT:   store { double } %tuple.init, ptr %Alt1, align 8, !dbg !125
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !125
 // CHECK:STDOUT:   ret void, !dbg !125
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local { i64, i64 } @_Z9IntOrHalfi(i32 noundef %n) #3 comdat {
@@ -1464,6 +1455,9 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   ret i32 %conv
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef nonnull align 4 dereferenceable(4) ptr @_ZNSt3__17variantIJidEE7emplaceILm0EJiEEER19__type_pack_elementIXT_EJidEEDpOT0_(ptr noundef nonnull align 8 dereferenceable(16) %this, ptr noundef nonnull align 4 dereferenceable(4) %args) #7 comdat align 2 {
 // CHECK:STDOUT: entry:
@@ -1491,7 +1485,6 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 3, 1, 2, 4, 10, 9, 8, 7, 6, 5 }
 // CHECK:STDOUT: uselistorder ptr @_CAlt1.StdVariant2.CppCompat.Core.d7f06cd99371508c, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 2, 1 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 6, 7, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 6, 5, 4, 3, 2, 1, 0 }

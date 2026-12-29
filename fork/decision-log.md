@@ -503,7 +503,7 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: when Clang looks up one of the ten binary operator names
     (`+` to `>>`, interfaces `AddWith` to `RightShiftWith`) in an exported
-    non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
+    non-generic Carbon class, C++ sees the `Op` of every non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
     `toolchain/check/cpp/export_operators.cpp`, PR 157). Clang asks again at
@@ -512,18 +512,28 @@ deliberations are archived in git history at commit `cb7821735`.
     needs its result. A concept keeps its first answer for the same arguments.
 -   Members are only the impls of the current IR and the class's IR. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand or result with no C++ type is not seen, with no
-    diagnostic, and neither is one with a C++ type that the C++ code of the
-    asking file doesn't declare. Such an impl never makes another operator an
-    error. Of impls whose members would have the same canonical unqualified
+    generic, or with an operand with no C++ type is not seen, with no
+    diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared, or has none.
+    keeps the one that it used before the others were declared.
 -   For the C++ code of other files, an impl in the file of another operand's
     class `Own` is a friend of `Own`, which argument-dependent lookup finds for
     an `Own`, a class derived from it, a pointer to one, or a specialization of
     a template that has it as an argument.
+-   Where C++ has the types of the operands, but can't call the operator that
+    Carbon would choose, that is an error at this use and at no other. C++ gets
+    a deleted function with these operands, so it doesn't silently convert them
+    for another impl. This is so for an impl with a result that has no C++ type,
+    for one that is only declared so far, and if no single one of several impls
+    with the same C++ signature is to be used. It is also so in a file whose C++
+    code doesn't declare a type that the impl needs. For an operand with such a
+    type, the function has a placeholder class. Only what can have any type
+    converts to it: a list in braces, or a null pointer constant if the operand
+    is a pointer. A concept or a `requires` that asks for such an operator is
+    false, with no message. Carbon's own lookups ignore the deleted functions
+    and find the impl.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -824,6 +834,12 @@ deliberations are archived in git history at commit `cb7821735`.
     actions and between actions and ordinary cleanups remains open. An
     initializer supplied by another action can also interrupt the ordering
     within a single action (`types/cleanup_from_another_action.carbon`).
+-   The completion order of two arguments is that of
+    [evaluation order](/docs/design/pattern_matching.md#evaluation-order): the
+    earlier argument is converted before the later one is evaluated. The checker
+    converts all of them after the last one, so what this entry says about a
+    late conversion describes a defect (`operand-conversions` in
+    `fork/causes.toml`) and not a rule.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 

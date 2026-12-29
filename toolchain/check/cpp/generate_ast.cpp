@@ -617,20 +617,21 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
 
   // Only change what is different. Clang can be in the middle of a list that an
   // earlier lookup gave it.
-  if (auto* lookup_map = primary_context->getLookupPtr()) {
+  if (auto* lookup_map = primary_context->getLookupPtr();
+      lookup_map && op_decls) {
     if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
       auto& decl_list = it->second;
       for (auto* decl : llvm::to_vector(decl_list.getLookupResult())) {
-        llvm::erase(op_decls.visible, decl);
-        if (llvm::is_contained(op_decls.hidden, decl)) {
+        if (llvm::is_contained(*op_decls, decl)) {
+          llvm::erase(*op_decls, decl);
+        } else {
           decl_list.remove(decl);
         }
       }
     }
   }
-  if (!op_decls.visible.empty()) {
-    SetExternalVisibleDeclsForName(primary_context, decl_name,
-                                   op_decls.visible);
+  if (op_decls && !op_decls->empty()) {
+    SetExternalVisibleDeclsForName(primary_context, decl_name, *op_decls);
   }
 
   // More impls can be declared until the end of the file, so Clang has to ask

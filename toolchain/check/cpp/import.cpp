@@ -18,6 +18,7 @@
 #include "clang/AST/UnresolvedSet.h"
 #include "clang/AST/VTableBuilder.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/Preprocessor.h"
@@ -200,6 +201,11 @@ class CorrespondingDeclFinder {
   // found.
   auto Find(clang::Decl* decl) -> clang::Decl*;
 
+  // Returns the type that corresponds to `type`, or a null type if a
+  // declaration that it names was not found, or if it is not known how to
+  // translate it.
+  auto FindType(clang::QualType type) -> clang::QualType;
+
  private:
   using DeclMap = llvm::SmallDenseMap<clang::Decl*, clang::Decl*>;
 
@@ -344,6 +350,30 @@ auto CorrespondingDeclFinder::Find(clang::Decl* decl) -> clang::Decl* {
                  GetMangledTypeName(context_->sem_ir(), result)
              ? result
              : nullptr;
+}
+
+auto CorrespondingDeclFinder::FindType(clang::QualType type)
+    -> clang::QualType {
+  auto& source =
+      file_->cpp_file()->cpp_domain()->clang_instance().getASTContext();
+  DeclMap found;
+  while (true) {
+    Importer importer(context_->ast_context(), source, found);
+    auto result = importer.ImportTypeOrNull(type);
+    if (!result.isNull() || importer.missing().empty()) {
+      return result;
+    }
+    // Try again with the declarations that are missing.
+    auto num_found = found.size();
+    for (auto* missing : importer.missing()) {
+      if (auto* decl = Find(missing)) {
+        found.insert({missing, decl});
+      }
+    }
+    if (found.size() == num_found) {
+      return clang::QualType();
+    }
+  }
 }
 
 // Returns whether a function type has nothing but a result, parameters, `...`,
@@ -599,6 +629,43 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
 
   key.decl = corresponding;
   return key;
+}
+
+// Returns the type that this file's C++ code has for `type` in that of `file`,
+// or a null type if a declaration for it is missing, or if it is not known how
+// to translate it.
+static auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                                     clang::QualType type) -> clang::QualType {
+  auto* cpp_domain = file.cpp_file()->cpp_domain();
+  if (context.sem_ir().cpp_file()->cpp_domain() == cpp_domain) {
+    return type;
+  }
+  if (!CanTranslateType(cpp_domain->clang_instance().getASTContext(), type)) {
+    return clang::QualType();
+  }
+  return CorrespondingDeclFinder(context, file).FindType(type);
+}
+
+auto ImportCppFunctionPointerTypeFromFile(
+    Context& context, SemIR::LocId loc_id, const SemIR::File& file,
+    SemIR::ClangFunctionPointerTypeId clang_type_id) -> SemIR::ConstantId {
+  if (!CheckForCppContextForIndirectImport(context, loc_id)) {
+    return SemIR::ErrorInst::ConstantId;
+  }
+  clang::QualType file_type(
+      file.clang_function_pointer_types().Get(clang_type_id).clang_type,
+      /*Quals=*/0);
+  auto type = FindCorrespondingCppType(context, file, file_type);
+  if (type.isNull()) {
+    context.TODO(
+        loc_id,
+        llvm::formatv("Unsupported: Importing C++ function pointer type `{0}` "
+                      "indirectly",
+                      file_type.getAsString()));
+    return SemIR::ErrorInst::ConstantId;
+  }
+  return context.constant_values().Get(
+      ImportCppType(context, loc_id, type).inst_id);
 }
 
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

@@ -124,12 +124,15 @@ programs = [
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_function_pointer_call_in_imported_generic/main.carbon",
+    "interop/cpp_function_pointer_to_carbon_class_across_files/main.carbon",
     "interop/cpp_imported_copy_bound_field/main.carbon",
     "interop/cpp_imported_copy_constraint/main.carbon",
     "interop/cpp_imported_destroy_constraint/main.carbon",
     "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",
+    "interop/cpp_operator_with_missing_type/main.carbon",
     "interop/cpp_optional_class_across_libraries/main.carbon",
     "interop/cpp_override_across_libraries/main.carbon",
     "interop/cpp_static_global_in_imported_generic/main.carbon",
@@ -137,6 +140,7 @@ programs = [
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
     "interop/impl_for_function_pointer_in_api_file/main.carbon",
+    "types/partial_adapter_of_generic_or_local_class.carbon",
 ]
 
 [one-cpp-ast]
@@ -396,20 +400,37 @@ programs = [
     "functions/default_value_converted_in_tuple_pattern.carbon",
 ]
 
+[constant-base-class-object]
+what = "The object of a base class in a constant object is a constant of its own, so a virtual call on it could not find the whole object. The vtable pointer in it stays unset"
+where = "check/eval_inst.cpp EvalConstantInst for UpdateInit"
+needs = []
+programs = [
+    "types/constant_object_of_derived_adapter_dispatches.carbon",
+    "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
 programs = [
+    "code_org/impl_of_class_behind_library/main.carbon",
     "functions/struct_pattern_initializes_var.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
+    "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_class_with_tuple_pattern_method.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
+    "interop/cpp_function_pointer_noreturn_impl.carbon",
+    "interop/cpp_member_function_pointer_value.carbon",
+    "interop/cpp_operator_with_uncompletable_operand.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
+    "interop/partial_adapter_over_cpp_base.carbon",
+    "types/adapter_of_partial_class_completed.carbon",
     "types/override_with_default_value.carbon",
+    "types/partial_completed_in_checked_generic.carbon",
     "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",
     "types/virtual_function_defined_outside_class.carbon",

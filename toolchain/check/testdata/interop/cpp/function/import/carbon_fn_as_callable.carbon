@@ -175,11 +175,11 @@ fn J() {
 // CHECK:STDOUT:   %thread: type = class_type @thread [concrete]
 // CHECK:STDOUT:   %thread.thread.cpp_overload_set.type: type = cpp_overload_set_type @thread.thread.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %thread.thread.cpp_overload_set.value: %thread.thread.cpp_overload_set.type = cpp_overload_set_value @thread.thread.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
+// CHECK:STDOUT:   %.03e: type = cpp_fn_ptr_type clang_function_pointer_type65000000 [concrete]
 // CHECK:STDOUT:   %ptr.16e: type = ptr_type %thread [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk.type: type = fn_type @thread__carbon_thunk [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk: %thread__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.bdc: %.659 = cpp_addr_of_fn %Work, @Work [concrete]
+// CHECK:STDOUT:   %.a74: %.03e = cpp_addr_of_fn %Work, @Work [concrete]
 // CHECK:STDOUT:   %invoke.cpp_overload_set.type: type = cpp_overload_set_type @invoke.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %invoke.cpp_overload_set.value: %invoke.cpp_overload_set.type = cpp_overload_set_value @invoke.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %invoke__carbon_thunk.type: type = fn_type @invoke__carbon_thunk [concrete]
@@ -214,8 +214,8 @@ fn J() {
 // CHECK:STDOUT:   %thread.ref.loc12_13: %thread.thread.cpp_overload_set.type = name_ref thread, imports.%thread.thread.cpp_overload_set.value [concrete = constants.%thread.thread.cpp_overload_set.value]
 // CHECK:STDOUT:   %Work.ref.loc12: %Work.type = name_ref Work, file.%Work.decl [concrete = constants.%Work]
 // CHECK:STDOUT:   %.loc12_25.1: ref %thread = temporary_storage
-// CHECK:STDOUT:   %.loc12_21.1: %.659 = cpp_addr_of_fn %Work.ref.loc12, @Work [concrete = constants.%.bdc]
-// CHECK:STDOUT:   %.loc12_21.2: %.659 = converted %Work.ref.loc12, %.loc12_21.1 [concrete = constants.%.bdc]
+// CHECK:STDOUT:   %.loc12_21.1: %.03e = cpp_addr_of_fn %Work.ref.loc12, @Work [concrete = constants.%.a74]
+// CHECK:STDOUT:   %.loc12_21.2: %.03e = converted %Work.ref.loc12, %.loc12_21.1 [concrete = constants.%.a74]
 // CHECK:STDOUT:   %addr: %ptr.16e = addr_of %.loc12_25.1
 // CHECK:STDOUT:   %thread__carbon_thunk.call: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc12_21.2, %addr)
 // CHECK:STDOUT:   %.loc12_25.2: init %thread to %.loc12_25.1 = mark_in_place_init %thread__carbon_thunk.call
@@ -223,8 +223,8 @@ fn J() {
 // CHECK:STDOUT:   %Cpp.ref.loc16: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %invoke.ref: %invoke.cpp_overload_set.type = name_ref invoke, imports.%invoke.cpp_overload_set.value [concrete = constants.%invoke.cpp_overload_set.value]
 // CHECK:STDOUT:   %Work.ref.loc16: %Work.type = name_ref Work, file.%Work.decl [concrete = constants.%Work]
-// CHECK:STDOUT:   %.loc16_14.1: %.659 = cpp_addr_of_fn %Work.ref.loc16, @Work [concrete = constants.%.bdc]
-// CHECK:STDOUT:   %.loc16_14.2: %.659 = converted %Work.ref.loc16, %.loc16_14.1 [concrete = constants.%.bdc]
+// CHECK:STDOUT:   %.loc16_14.1: %.03e = cpp_addr_of_fn %Work.ref.loc16, @Work [concrete = constants.%.a74]
+// CHECK:STDOUT:   %.loc16_14.2: %.03e = converted %Work.ref.loc16, %.loc16_14.1 [concrete = constants.%.a74]
 // CHECK:STDOUT:   %invoke__carbon_thunk.call: init %empty_tuple.type = call imports.%invoke__carbon_thunk.decl(%.loc16_14.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -241,12 +241,12 @@ fn J() {
 // CHECK:STDOUT:   %thread: type = class_type @thread [concrete]
 // CHECK:STDOUT:   %thread.thread.cpp_overload_set.type: type = cpp_overload_set_type @thread.thread.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %thread.thread.cpp_overload_set.value: %thread.thread.cpp_overload_set.type = cpp_overload_set_value @thread.thread.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %.659: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
+// CHECK:STDOUT:   %.03e: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
 // CHECK:STDOUT:   %ptr.16e: type = ptr_type %thread [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk.type: type = fn_type @thread__carbon_thunk [concrete]
 // CHECK:STDOUT:   %thread__carbon_thunk: %thread__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.bdc: %.659 = cpp_addr_of_fn %Work, @Work [concrete]
-// CHECK:STDOUT:   %.c6f: %.659 = cpp_addr_of_fn %Work2, @Work2 [concrete]
+// CHECK:STDOUT:   %.a74: %.03e = cpp_addr_of_fn %Work, @Work [concrete]
+// CHECK:STDOUT:   %.879: %.03e = cpp_addr_of_fn %Work2, @Work2 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -270,8 +270,8 @@ fn J() {
 // CHECK:STDOUT:   %thread.ref.loc18_13: %thread.thread.cpp_overload_set.type = name_ref thread, imports.%thread.thread.cpp_overload_set.value [concrete = constants.%thread.thread.cpp_overload_set.value]
 // CHECK:STDOUT:   %Work.ref: %Work.type = name_ref Work, file.%Work.decl [concrete = constants.%Work]
 // CHECK:STDOUT:   %.loc18_25.1: ref %thread = temporary_storage
-// CHECK:STDOUT:   %.loc18_21.1: %.659 = cpp_addr_of_fn %Work.ref, @Work [concrete = constants.%.bdc]
-// CHECK:STDOUT:   %.loc18_21.2: %.659 = converted %Work.ref, %.loc18_21.1 [concrete = constants.%.bdc]
+// CHECK:STDOUT:   %.loc18_21.1: %.03e = cpp_addr_of_fn %Work.ref, @Work [concrete = constants.%.a74]
+// CHECK:STDOUT:   %.loc18_21.2: %.03e = converted %Work.ref, %.loc18_21.1 [concrete = constants.%.a74]
 // CHECK:STDOUT:   %addr.loc18: %ptr.16e = addr_of %.loc18_25.1
 // CHECK:STDOUT:   %thread__carbon_thunk.call.loc18: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc18_21.2, %addr.loc18)
 // CHECK:STDOUT:   %.loc18_25.2: init %thread to %.loc18_25.1 = mark_in_place_init %thread__carbon_thunk.call.loc18
@@ -281,8 +281,8 @@ fn J() {
 // CHECK:STDOUT:   %thread.ref.loc19_13: %thread.thread.cpp_overload_set.type = name_ref thread, imports.%thread.thread.cpp_overload_set.value [concrete = constants.%thread.thread.cpp_overload_set.value]
 // CHECK:STDOUT:   %Work2.ref: %Work2.type = name_ref Work2, file.%Work2.decl [concrete = constants.%Work2]
 // CHECK:STDOUT:   %.loc19_26.1: ref %thread = temporary_storage
-// CHECK:STDOUT:   %.loc19_21.1: %.659 = cpp_addr_of_fn %Work2.ref, @Work2 [concrete = constants.%.c6f]
-// CHECK:STDOUT:   %.loc19_21.2: %.659 = converted %Work2.ref, %.loc19_21.1 [concrete = constants.%.c6f]
+// CHECK:STDOUT:   %.loc19_21.1: %.03e = cpp_addr_of_fn %Work2.ref, @Work2 [concrete = constants.%.879]
+// CHECK:STDOUT:   %.loc19_21.2: %.03e = converted %Work2.ref, %.loc19_21.1 [concrete = constants.%.879]
 // CHECK:STDOUT:   %addr.loc19: %ptr.16e = addr_of %.loc19_26.1
 // CHECK:STDOUT:   %thread__carbon_thunk.call.loc19: init %empty_tuple.type = call imports.%thread__carbon_thunk.decl(%.loc19_21.2, %addr.loc19)
 // CHECK:STDOUT:   %.loc19_26.2: init %thread to %.loc19_26.1 = mark_in_place_init %thread__carbon_thunk.call.loc19

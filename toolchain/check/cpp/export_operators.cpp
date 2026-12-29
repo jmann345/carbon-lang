@@ -345,71 +345,60 @@ static auto MapOperandTypeToCpp(Context& context, SemIR::TypeId type_id)
                            : cpp_type.getCanonicalType().getUnqualifiedType();
 }
 
-// Returns the class that stands for one that this file's C++ code can't have:
-//
-//   struct any_type { any_type(...); };
-//   struct undeclared_type { any_type list[64]; };
-//
-// No object converts to it, but a list in braces does, as it could to the other
-// class. No name lookup finds these two, because no scope has them.
-static auto GetPlaceholderClass(Context& context) -> clang::CXXRecordDecl* {
-  auto& placeholder =
-      context.cpp_context()->exported_operators().placeholder_class;
-  if (placeholder) {
-    return placeholder;
-  }
+// Creates `struct undeclared_type { undeclared_type(...); };` and
+// `enum class undeclared_enum : int {};`. No name lookup finds these.
+static auto CreatePlaceholders(Context& context) -> void {
   auto& ast_context = context.ast_context();
   clang::SourceLocation loc;
-  auto start_class = [&](llvm::StringRef name) {
-    auto* class_decl =
-        clang::CXXRecordDecl::Create(ast_context, clang::TagTypeKind::Struct,
-                                     ast_context.getTranslationUnitDecl(), loc,
-                                     loc, &ast_context.Idents.get(name));
-    class_decl->startDefinition();
-    return class_decl;
-  };
-
-  auto* any_class = start_class("any_type");
-  clang::QualType any_type = ast_context.getCanonicalTagType(any_class);
+  auto* record_decl = clang::CXXRecordDecl::Create(
+      ast_context, clang::TagTypeKind::Struct,
+      ast_context.getTranslationUnitDecl(), loc, loc,
+      &ast_context.Idents.get("undeclared_type"));
+  record_decl->startDefinition();
   clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
   ext_proto_info.Variadic = true;
   auto type =
       ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto name = ast_context.DeclarationNames.getCXXConstructorName(
+      ast_context.getCanonicalTagType(record_decl));
   auto* constructor_decl = clang::CXXConstructorDecl::Create(
-      ast_context, any_class, loc,
-      {ast_context.DeclarationNames.getCXXConstructorName(
-           any_type->getCanonicalTypeUnqualified()),
-       loc},
-      type, ast_context.getTrivialTypeSourceInfo(type, loc),
+      ast_context, record_decl, loc, {name, loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, loc),
       clang::ExplicitSpecifier(), /*UsesFPIntrin=*/false, /*isInline=*/true,
       /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
   constructor_decl->setAccess(clang::AS_public);
-  any_class->addDecl(constructor_decl);
-  any_class->completeDefinition();
+  record_decl->addDecl(constructor_decl);
+  record_decl->completeDefinition();
 
-  placeholder = start_class("undeclared_type");
-  auto list_type = ast_context.getConstantArrayType(
-      any_type, llvm::APInt(64, 64), /*SizeExpr=*/nullptr,
-      clang::ArraySizeModifier::Normal, /*IndexTypeQuals=*/0);
-  auto* field_decl = clang::FieldDecl::Create(
-      ast_context, placeholder, loc, loc, /*Id=*/nullptr, list_type,
-      ast_context.getTrivialTypeSourceInfo(list_type, loc), /*BW=*/nullptr,
-      /*Mutable=*/false, clang::ICIS_NoInit);
-  field_decl->setAccess(clang::AS_public);
-  placeholder->addDecl(field_decl);
-  placeholder->completeDefinition();
-  return placeholder;
+  auto* enum_decl = clang::EnumDecl::Create(
+      ast_context, ast_context.getTranslationUnitDecl(), loc, loc,
+      &ast_context.Idents.get("undeclared_enum"), /*PrevDecl=*/nullptr,
+      /*IsScoped=*/true, /*IsScopedUsingClassTag=*/true, /*IsFixed=*/true);
+  enum_decl->setIntegerType(ast_context.IntTy);
+  enum_decl->startDefinition();
+  enum_decl->completeDefinition(ast_context.IntTy, ast_context.IntTy,
+                                /*NumPositiveBits=*/0, /*NumNegativeBits=*/0);
+
+  auto& state = context.cpp_context()->exported_operators();
+  state.placeholder_class = record_decl;
+  state.placeholder_enum = enum_decl;
 }
 
 // Returns the type that a deleted operator has for an operand type of `file`
-// that this file's C++ code can't have.
+// that this file's C++ code can't have. Only what can have any type converts to
+// it: a list in braces, or for a pointer a null pointer constant.
 static auto MapMissingOperandTypeToCpp(Context& context,
                                        const SemIR::File& file,
                                        SemIR::InstId type_inst_id)
     -> clang::QualType {
   auto& ast_context = context.ast_context();
-  auto* record_decl = GetPlaceholderClass(context);
-  clang::QualType type = ast_context.getCanonicalTagType(record_decl);
+  auto& state = context.cpp_context()->exported_operators();
+  if (!state.placeholder_class) {
+    CreatePlaceholders(context);
+  }
+  clang::QualType type =
+      ast_context.getCanonicalTagType(state.placeholder_class);
+
   auto get_value = [&](SemIR::InstId inst_id) {
     return file.insts().Get(file.constant_values().GetConstantInstId(inst_id));
   };
@@ -417,23 +406,30 @@ static auto MapMissingOperandTypeToCpp(Context& context,
   if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
     inst = get_value(const_type->inner_id);
   }
-
   bool is_pointer = inst.Is<SemIR::PointerType>();
   if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
     is_pointer = true;
     if (auto cpp_type = FindCorrespondingCppType(
             context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
-            record_decl);
+            state.placeholder_class);
         cpp_type && !cpp_type->isNull()) {
       return cpp_type->getCanonicalType();
     }
   } else if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
     is_pointer = SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
                  SemIR::RecognizedTypeInfo::Optional;
+    const auto* clang_decl = file.clang_decls().Lookup(
+        file.classes().Get(class_type->class_id).first_decl_id());
+    if (clang_decl && isa<clang::EnumDecl>(clang_decl->decl())) {
+      return ast_context.getCanonicalTagType(state.placeholder_enum);
+    }
   }
-  return is_pointer ? ast_context.getPointerType(type)
-                    : ast_context.getLValueReferenceType(
-                          ast_context.getConstType(type));
+  if (is_pointer) {
+    return ast_context.getPointerType(type);
+  }
+  return ast_context.getLValueReferenceType(ast_context.getConstantArrayType(
+      type.withConst(), llvm::APInt(64, 64), /*SizeExpr=*/nullptr,
+      clang::ArraySizeModifier::Normal, /*IndexTypeQuals=*/0));
 }
 
 // Returns the operands that the interface of an operator impl in `file` names,
@@ -507,12 +503,13 @@ static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
   }
   method_decl->setParams(params);
   method_decl->setAccess(clang::AS_public);
-  auto message = llvm::formatv(
-      "C++ can't call this operator of a Carbon impl{0}{1}",
-      missing_name.empty() ? "" : ", because this file doesn't declare ",
-      missing_name);
+  std::string message = "C++ can't call this operator of a Carbon impl";
+  if (!missing_name.empty()) {
+    message +=
+        (", because this file doesn't declare `" + missing_name + "`").str();
+  }
   method_decl->setDeletedAsWritten(
-      true, ast_context.getPredefinedStringLiteralFromCache(message.str()));
+      true, ast_context.getPredefinedStringLiteralFromCache(message));
   record_decl->addHiddenDecl(method_decl);
   return method_decl;
 }

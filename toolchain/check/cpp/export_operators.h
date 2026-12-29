@@ -18,6 +18,7 @@
 
 namespace clang {
 class CXXRecordDecl;
+class EnumDecl;
 class FunctionDecl;
 class NamedDecl;
 class Type;
@@ -47,8 +48,9 @@ struct ExportedOperators {
   // the operand, if any.
   Map<std::pair<Key, const clang::Type*>, clang::FunctionDecl*>
       deleted_functions;
-  // The class that these have for one that this file's C++ code can't have.
+  // What these have for a type that this file's C++ code can't have.
   clang::CXXRecordDecl* placeholder_class = nullptr;
+  clang::EnumDecl* placeholder_enum = nullptr;
 
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {

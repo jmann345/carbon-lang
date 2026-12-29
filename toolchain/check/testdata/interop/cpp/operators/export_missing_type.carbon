@@ -16,6 +16,7 @@
 struct Num { int n; };
 inline Num MakeNum() { return {1}; }
 using Fn = int (*)(int);
+enum class E { A };
 
 // --- x.carbon
 library "[[@TEST_NAME]]";
@@ -107,7 +108,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                          ┃        deleted operator '+': C++
 // CHECK:STDERR:        ·                                          ┃        can't call this operator of a
 // CHECK:STDERR:        ·                                          ┃        Carbon impl, because this file
-// CHECK:STDERR:        ·                                          ┃        doesn't declare Num
+// CHECK:STDERR:        ·                                          ┃        doesn't declare `Num`
 // CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ x.carbon
@@ -126,8 +127,8 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                        │ viable: no known
 // CHECK:STDERR:        ·                                                        │ conversion from 'bool'
 // CHECK:STDERR:        ·                                                        │ to 'const
-// CHECK:STDERR:        ·                                                        │ undeclared_type' for
-// CHECK:STDERR:        ·                                                        │ 1st argument
+// CHECK:STDERR:        ·                                                        │ undeclared_type[64]'
+// CHECK:STDERR:        ·                                                        │ for 1st argument
 // CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl X as Core.AddWith(Cpp.Fn) where .Result = i32 {
@@ -232,6 +233,12 @@ impl Z as Core.AddAssignWith(One) {
 impl Z as Core.SubAssignWith(Two) {
   fn Op(unused ref self, unused other: Two) {}
 }
+impl Z as Core.MulAssignWith(Cpp.E) {
+  fn Op(unused ref self, unused other: Cpp.E) {}
+}
+impl Z as Core.MulAssignWith(i32) {
+  fn Op(unused ref self, unused other: i32) {}
+}
 
 // --- braces_without_the_type.carbon
 library "[[@TEST_NAME]]";
@@ -246,16 +253,21 @@ template <class T>
 concept CanAddNested = requires(T& t) { t += {{1}, nullptr}; };
 template <class T>
 concept CanSubBraces = requires(T& t) { t -= {1}; };
+template <class T>
+concept CanMulEmpty = requires(T& t) { t *= {}; };
 struct ToOne { operator Carbon::One() const; };
 
 // The braces can be for a `HasNumToo`, which this file can't have.
 static_assert(!CanAddBraces<Carbon::Z>);
 static_assert(!CanAddNested<Carbon::Z>);
 static_assert(CanSubBraces<Carbon::Z>);
+// These can be for the enumeration `E`.
+static_assert(!CanMulEmpty<Carbon::Z>);
 // Nothing else converts to that.
 inline void F(Carbon::Z& z, const Carbon::One& one) {
   z += one;
   z += ToOne();
+  z *= 1;
 }
 ''';
 

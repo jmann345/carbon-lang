@@ -54,6 +54,7 @@ import library "lib";
 
 fn GetC() -> C;
 fn GetGeneric() -> Generic(i32);
+fn CallF[T: I](unused x: T) {}
 
 // --- only_mid.carbon
 
@@ -64,6 +65,8 @@ import library "mid";
 // The impl is found by the file of the class, which this file doesn't import.
 fn F() {
   GetC().Method();
+  CallF(GetC());
+  CallF(GetGeneric());
 }
 
 // --- mid_and_lib.carbon

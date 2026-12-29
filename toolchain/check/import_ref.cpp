@@ -5670,6 +5670,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 //
 // The other files that import the entity find it by that source, so this has to
 // be the instruction that is passed to `AddPlaceholderImportedInst`.
+//
+// Functions, interfaces and named constraints are only reached by their first
+// declaration so far. They are here to keep that true.
 static auto GetDeclToImport(ImportRefResolver& resolver, SemIR::Inst inst)
     -> SemIR::InstId {
   CARBON_KIND_SWITCH(inst) {

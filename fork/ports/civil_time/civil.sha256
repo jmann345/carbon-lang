@@ -1,0 +1,12 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+68f9179c20d49aff1a1e7f78476b83151e927c2a6ca1191fdf0a48345a156fe2  absl/time/internal/cctz/include/cctz/civil_time.h
+32f4a93948a852cf1be123ac82f85d4b55f215bcfe4461b1bb1dde803789dff0  absl/time/internal/cctz/include/cctz/civil_time_detail.h
+c1777ec78e6e5459e7e981cda16e08094fb4faad2c441699286b162c73b284d8  absl/time/internal/cctz/src/civil_time_detail.cc
+13cd351fd5c89ca0904da531eda168b5a2fc7c7ee6d6ee9668b84f78bb6fd86f  absl/time/internal/cctz/src/civil_time_test.cc
+9bb1f3a1f41fd369c805c117fc967eacc4dc90859ce77b1fdd27e33fb7784c98  absl/base/config.h
+64bd8a9f44e548a1abaadb88ee7227869608c1d3289d700eaca2719fcaef97aa  absl/base/options.h
+6148c6dc7e98624ddc57b6e2dfe160f530706e407f4aa2e2132da9fbe4d64407  absl/base/policy_checks.h
+c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747  LICENSE

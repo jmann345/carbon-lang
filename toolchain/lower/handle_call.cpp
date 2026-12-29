@@ -944,13 +944,8 @@ static auto TryEmitCppCopy(FunctionContext& context,
   }
 
   // An aggregate transfer of a volatile member must itself be volatile.
-  // Clang tracks the members of each base separately.
-  bool is_volatile = record->hasVolatileMember() ||
-                     !record->forallBases([](const clang::CXXRecordDecl* base) {
-                       return !base->hasVolatileMember();
-                     });
-
-  context.CopyObject(type, source, dest, is_volatile);
+  context.CopyObject(type, source, dest,
+                     /*is_volatile=*/record->hasVolatileMember());
   return true;
 }
 

@@ -4,15 +4,20 @@
 
 #include "toolchain/check/cpp/export_operators.h"
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/ExprCXX.h"
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/export.h"
+#include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
+#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
@@ -118,6 +123,75 @@ static auto FindClassImpls(
   return impl_ids;
 }
 
+// Returns the operands that the interface of an operator impl names, or
+// `nullopt` if one has no C++ type. The signature of the operator, which C++
+// needs to call it, can have other types that C++ doesn't have.
+static auto MapInterfaceOperandsToCpp(Context& context, const SemIR::Impl& impl)
+    -> std::optional<ExportedOperatorOperands> {
+  auto& ast_context = context.ast_context();
+  ExportedOperatorOperands operands = {.cpp_types = {}, .has_const = false};
+  auto specific_id = impl.interface.specific_id;
+  if (!specific_id.has_value()) {
+    return operands;
+  }
+  for (auto arg_id : context.inst_blocks().Get(
+           context.specifics().Get(specific_id).args_id)) {
+    auto type_id = context.types().GetTypeIdForTypeInstId(arg_id);
+    auto cpp_type = MapToCppType(context, type_id, /*diagnose=*/false);
+    if (cpp_type.isNull()) {
+      return std::nullopt;
+    }
+    if (cpp_type->isRecordType() || cpp_type->isArrayType()) {
+      cpp_type = ast_context.getLValueReferenceType(
+          ast_context.getConstType(cpp_type));
+    }
+    operands.cpp_types.push_back(
+        cpp_type.getCanonicalType().getUnqualifiedType());
+    operands.has_const |= context.types().Is<SemIR::ConstType>(type_id);
+  }
+  return operands;
+}
+
+// Returns a new member operator of `record_decl` that C++ can't call.
+static auto CreateDeletedOperator(Context& context, SemIR::LocId loc_id,
+                                  clang::CXXRecordDecl* record_decl,
+                                  clang::OverloadedOperatorKind op_kind,
+                                  llvm::ArrayRef<clang::QualType> param_types)
+    -> clang::FunctionDecl* {
+  auto& ast_context = context.ast_context();
+  auto clang_loc = GetCppLocation(context, loc_id);
+
+  // The interfaces of these operators have `ref self`, and the others `self`.
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  if (clang::CXXOperatorCallExpr::isAssignmentOp(op_kind) ||
+      op_kind == clang::OO_PlusPlus || op_kind == clang::OO_MinusMinus) {
+    ext_proto_info.RefQualifier = clang::RQ_LValue;
+  } else {
+    ext_proto_info.TypeQuals.addConst();
+  }
+  auto type = ast_context.getFunctionType(ast_context.VoidTy, param_types,
+                                          ext_proto_info);
+  auto* method_decl = clang::CXXMethodDecl::Create(
+      ast_context, record_decl, clang_loc,
+      {ast_context.DeclarationNames.getCXXOperatorName(op_kind), clang_loc},
+      type, ast_context.getTrivialTypeSourceInfo(type, clang_loc),
+      clang::SC_None, /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, clang_loc);
+  llvm::SmallVector<clang::ParmVarDecl*> params;
+  for (auto param_type : param_types) {
+    params.push_back(clang::ParmVarDecl::Create(
+        ast_context, method_decl, clang_loc, clang_loc, /*Id=*/nullptr,
+        param_type, /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr));
+  }
+  method_decl->setParams(params);
+  method_decl->setAccess(clang::AS_public);
+  method_decl->setDeletedAsWritten(
+      true, ast_context.getPredefinedStringLiteralFromCache(
+                "C++ can't call this operator of a Carbon impl"));
+  record_decl->addHiddenDecl(method_decl);
+  return method_decl;
+}
+
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
@@ -164,17 +238,30 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   struct Candidate {
     SemIR::ImplId impl_id;
     SemIR::LocId loc_id;
-    ExportedOperator op;
+    // This is `nullopt` if C++ can't call the operator.
+    std::optional<ExportedOperator> op;
     ExportedOperatorOperands operands;
   };
 
   ExportedOperators::Answer answer;
+  auto make_uncallable_candidate =
+      [&](SemIR::ImplId impl_id) -> std::optional<Candidate> {
+    const auto& impl = context.impls().Get(impl_id);
+    auto operands = MapInterfaceOperandsToCpp(context, impl);
+    answer.uncallable.push_back({impl_id, operands.has_value()});
+    if (!operands) {
+      return std::nullopt;
+    }
+    return Candidate{.impl_id = impl_id,
+                     .loc_id = SemIR::LocId(impl.latest_decl_id()),
+                     .op = std::nullopt,
+                     .operands = std::move(*operands)};
+  };
   // Returns the operator that an impl has, or `nullopt` if C++ doesn't see it.
   auto make_candidate = [&](SemIR::ImplId impl_id) -> std::optional<Candidate> {
     const auto& impl = context.impls().Get(impl_id);
     if (!impl.is_complete()) {
-      answer.unseen_impl_ids.push_back(impl_id);
-      return std::nullopt;
+      return make_uncallable_candidate(impl_id);
     }
     const auto& interface =
         context.interfaces().Get(impl.interface.interface_id);
@@ -215,11 +302,9 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                            .member_name_id = names_it->op_name_id,
                            .impl_scope_id = impl.scope_id,
                            .record_decl = record_decl};
-    // C++ does not see an impl whose operand or result type has no C++ type.
     auto operands = MapOperatorOperandsToCpp(context, loc_id, op);
     if (!operands) {
-      answer.unseen_impl_ids.push_back(impl_id);
-      return std::nullopt;
+      return make_uncallable_candidate(impl_id);
     }
     return Candidate{.impl_id = impl_id,
                      .loc_id = loc_id,
@@ -230,11 +315,14 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   int num_impls = static_cast<int>(context.impls().size());
   if (auto last = state.answers.Lookup(question);
       last && last.value().num_impls == num_impls) {
-    auto unseen_impl_ids = last.value().unseen_impl_ids;
-    if (llvm::none_of(unseen_impl_ids, make_candidate)) {
+    auto uncallable = last.value().uncallable;
+    if (llvm::none_of(uncallable, [&](std::pair<SemIR::ImplId, bool> last) {
+          auto candidate = make_candidate(last.first);
+          return candidate ? candidate->op || !last.second : last.second;
+        })) {
       return std::nullopt;
     }
-    answer.unseen_impl_ids.clear();
+    answer.uncallable.clear();
   }
 
   llvm::SmallVector<Candidate> candidates;
@@ -251,8 +339,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
   };
   // C++ can't have two members with the same signature. Of these, it has the
-  // one that has no `const` operand. If there is not exactly one, it keeps what
-  // it has, which can be none.
+  // one that has no `const` operand. If there is not exactly one, it keeps the
+  // one that it has, if any.
   auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
     if (same.size() == 1) {
       return same.front();
@@ -276,18 +364,35 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         same.push_back(&other);
       }
     }
-    if (choose(same) != &candidate) {
+    // Without one, C++ can't tell which of them Carbon would call, so none can
+    // be called.
+    const auto* chosen = choose(same);
+    if (&candidate != (chosen ? chosen : same.front())) {
       continue;
     }
     clang::FunctionDecl* function_decl = nullptr;
     std::pair key(candidate.impl_id, op_kind);
-    if (auto lookup = state.functions.Lookup(key)) {
+    if (!chosen || !candidate.op) {
+      function_decl = state.deleted_functions
+                          .Insert(key,
+                                  [&] {
+                                    return CreateDeletedOperator(
+                                        context, candidate.loc_id, record_decl,
+                                        op_kind, candidate.operands.cpp_types);
+                                  })
+                          .value();
+    } else if (auto lookup = state.functions.Lookup(key)) {
       function_decl = lookup.value();
     } else {
-      candidate.op.is_replacement = llvm::any_of(same, is_exported);
+      candidate.op->is_replacement = llvm::any_of(same, is_exported);
       function_decl =
-          ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
+          ExportOperatorFunctionToCpp(context, candidate.loc_id, *candidate.op);
       state.functions.Insert(key, function_decl);
+      if (function_decl) {
+        state.undefined.push_back({.loc_id = candidate.loc_id,
+                                   .op = *candidate.op,
+                                   .function_decl = function_decl});
+      }
     }
     if (function_decl) {
       exported.push_back(function_decl);
@@ -295,6 +400,23 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   }
   state.answers.Update(question, std::move(answer));
   return exported;
+}
+
+auto DefineUsedOperators(Context& context) -> bool {
+  auto& undefined = context.cpp_context()->exported_operators().undefined;
+  auto* used_begin =
+      std::stable_partition(undefined.begin(), undefined.end(),
+                            [](const ExportedOperators::Undefined& item) {
+                              return !item.function_decl->isUsed();
+                            });
+  llvm::SmallVector<ExportedOperators::Undefined> used(used_begin,
+                                                       undefined.end());
+  undefined.erase(used_begin, undefined.end());
+  for (const auto& item : used) {
+    DefineExportedOperatorFunction(context, item.loc_id, item.op,
+                                   item.function_decl);
+  }
+  return !used.empty();
 }
 
 }  // namespace Carbon::Check

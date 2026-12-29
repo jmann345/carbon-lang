@@ -257,11 +257,16 @@ auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
                               const ExportedOperator& op)
     -> std::optional<ExportedOperatorOperands>;
 
-// Creates the C++ function of an operator, which calls the Carbon function.
-// Returns nullptr if an error occurs.
+// Declares the C++ function of an operator. Returns nullptr if an error occurs.
 auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                  const ExportedOperator& op)
     -> clang::FunctionDecl*;
+
+// Defines a function that `ExportOperatorFunctionToCpp` returned. It calls the
+// Carbon function. This needs the complete type of the result.
+auto DefineExportedOperatorFunction(Context& context, SemIR::LocId loc_id,
+                                    const ExportedOperator& op,
+                                    clang::FunctionDecl* function_decl) -> void;
 
 }  // namespace Carbon::Check
 

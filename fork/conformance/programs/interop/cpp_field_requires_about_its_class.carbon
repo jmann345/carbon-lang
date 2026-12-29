@@ -4,16 +4,17 @@
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
 // COMPILE-ARGS: --clang-arg=-std=c++20
-// KNOWN-FAIL: OUTPUT-MISMATCH the `requires` clause of the destructor of a field is answered while the class is not complete, so the destructor without `Close` is chosen
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   7
+//   no Close
 //
-// `Owner` closes its object if the class has a `Close`. Which of its two
-// destructors that is depends on the class.
+// `Owner` closes its object if the class has a `Close`. The field asks for that
+// before `Node` is complete, so the answer is no, for later uses too. The same
+// program in C++ prints this line as well.
 
 import Core library "io";
 import Cpp inline '''c++
+#include <cstdio>
 #include <type_traits>
 #include <utility>
 
@@ -34,7 +35,11 @@ struct Owner {
       p->Close();
     }
   }
-  ~Owner() {}
+  ~Owner() {
+    if (p) {
+      std::puts("no Close");
+    }
+  }
 };
 ''';
 

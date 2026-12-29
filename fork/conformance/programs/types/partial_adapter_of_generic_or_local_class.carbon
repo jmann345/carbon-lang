@@ -33,8 +33,11 @@ fn GetLocal() -> i32 {
     virtual fn Get(self) -> i32 { return self.n; }
     fn Make(n: i32) -> partial Self { return {.n = n}; }
   }
-  base class LocalAdapter { adapt Local; }
-  var local: LocalAdapter = Local.Make(3) as (partial LocalAdapter);
+  base class LocalAdapter {
+    adapt Local;
+    fn Make(n: i32) -> partial Self { return Local.Make(n) as (partial Self); }
+  }
+  var local: LocalAdapter = LocalAdapter.Make(3);
   return (local as Local).Get();
 }
 

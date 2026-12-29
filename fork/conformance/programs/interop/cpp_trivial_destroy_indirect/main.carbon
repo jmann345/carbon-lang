@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL the trivial destructor of an imported C++20 field is hidden from its Carbon holder
 // COMPILE-ARGS: --share-cpp-ast --clang-arg=-std=c++20
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:

@@ -429,9 +429,7 @@ fn K() -> i32 { return FieldOf(5); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.3(%self.param: ref %struct_type.n.m.484) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.4(%self.param: ref %Counter) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_43.3(%self.param: ref %Counter) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @K() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:

@@ -37,10 +37,36 @@ int operator-(Carbon::X, const Num&);
 ''';
 
 fn Add(x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_cpp_operator_is_deleted_or_ambiguous.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │ int operator+(const Carbon::X&, const Num&) = delete;
+  // CHECK:STDERR:        ·     ┬
+  // CHECK:STDERR:        ·     ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x + Cpp.MakeNum();
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '+'
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   x + Cpp.MakeNum();
 }
 
 fn Subtract(x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_cpp_operator_is_deleted_or_ambiguous.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ int operator-(const Carbon::X&, Num);
+  // CHECK:STDERR:        ·     ┬
+  // CHECK:STDERR:        ·     ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ int operator-(Carbon::X, const Num&);
+  // CHECK:STDERR:        ·     ┬
+  // CHECK:STDERR:        ·     ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   x - Cpp.MakeNum();
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: use of overloaded operator '-' is ambiguous (with operand types
+  // CHECK:STDERR:        ·        ┃        'const Carbon::Main::X' and 'Num')
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   x - Cpp.MakeNum();
 }
 

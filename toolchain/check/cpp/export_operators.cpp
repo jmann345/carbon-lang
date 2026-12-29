@@ -333,18 +333,38 @@ static auto IsRefSelfOperator(clang::OverloadedOperatorKind op_kind) -> bool {
          op_kind == clang::OO_PlusPlus || op_kind == clang::OO_MinusMinus;
 }
 
-// Returns the body of an operator with the parameters `params` that calls the
-// member `callee` of the first one.
+// Returns the body of an operator with the parameters `params`, of which the
+// last one is a pack. It calls the member `callee` of the first operand.
 static auto BuildMemberCall(clang::ASTContext& ast_context,
                             clang::SourceLocation loc,
                             llvm::ArrayRef<clang::ParmVarDecl*> params,
                             clang::CXXMethodDecl* callee) -> clang::Stmt* {
-  llvm::SmallVector<clang::Expr*> args;
-  for (auto* param : params) {
-    args.push_back(clang::DeclRefExpr::Create(
+  auto make_ref = [&](clang::ParmVarDecl* param) {
+    return clang::DeclRefExpr::Create(
         ast_context, clang::NestedNameSpecifierLoc(), loc, param,
         /*RefersToEnclosingVariableOrCapture=*/false, loc,
-        param->getType().getNonReferenceType(), clang::VK_LValue));
+        param->getType().getNonPackExpansionType().getNonReferenceType(),
+        clang::VK_LValue);
+  };
+  llvm::SmallVector<clang::Expr*> args;
+  if (params.size() == 2) {
+    // This is only `volatile` for the overload resolution.
+    auto self_type = ast_context.getLValueReferenceType(
+        ast_context.getCanonicalTagType(callee->getParent()));
+    args.push_back(clang::CXXConstCastExpr::Create(
+        ast_context, self_type.getNonReferenceType(), clang::VK_LValue,
+        make_ref(params.front()),
+        ast_context.getTrivialTypeSourceInfo(self_type, loc), loc, loc, loc));
+  }
+  auto size_type = ast_context.getSizeType();
+  for (uint64_t i = 0; args.size() <= callee->getNumParams(); ++i) {
+    args.push_back(clang::PackIndexingExpr::Create(
+        ast_context, loc, loc, make_ref(params.back()),
+        clang::IntegerLiteral::Create(
+            ast_context,
+            llvm::APInt(ast_context.getTypeSize(size_type), /*val=*/i),
+            size_type, loc),
+        /*Index=*/std::nullopt));
   }
   auto* member = clang::MemberExpr::Create(
       ast_context, args.front(), /*IsArrow=*/false, loc,
@@ -367,16 +387,23 @@ static auto BuildMemberCall(clang::ASTContext& ast_context,
 // `operand_types` as a function that calls `callee`, or if that is null, as one
 // that C++ can't call:
 //
-//   template <typename T0, typename T1, typename... Ts>
-//     requires __is_same(X, T0) && __is_same(Operand, T1) &&
-//              sizeof...(Ts) == 0
-//   auto operator+(const T0&, const T1&, const Ts&...) -> void = delete;
+//   template <typename... Ts>
+//     requires __is_same(void(X&, Operand&), void(Ts&...))
+//   auto operator+(const Ts&...) -> void = delete;
 //
+// If `self` is a reference:
+//
+//   template <typename T0, typename... Ts>
+//     requires __is_same(void(X&, Operand&), void(T0&, Ts&...))
+//   auto operator+=(volatile T0&, const Ts&...) -> void = delete;
 //
 // This is in the namespace of the class `X`, where only argument-dependent
-// lookup finds it. So it doesn't hide a member of a base class. C++ prefers a
-// function that is no template for these types, and because of the pack also
-// another template.
+// lookup finds it. So it doesn't hide a member of a base class.
+//
+// C++ prefers each other function that is as good for these types. The pack
+// makes other templates more specialized, whether their parameters are values
+// or references. With a `T0&` for `self`, this function would still be better
+// than one with a `const T&` or a `T&&` in this place.
 static auto CreateOperatorTemplate(
     Context& context, clang::SourceLocation loc,
     clang::OverloadedOperatorKind op_kind,
@@ -388,9 +415,7 @@ static auto CreateOperatorTemplate(
   auto& ast_context = context.ast_context();
   auto name = ast_context.DeclarationNames.getCXXOperatorName(op_kind);
 
-  auto& sema = context.clang_sema();
   llvm::SmallVector<clang::NamedDecl*> template_params;
-  llvm::SmallVector<clang::QualType> param_types;
   auto add_template_param = [&](llvm::StringRef name, bool is_pack) {
     template_params.push_back(clang::TemplateTypeParmDecl::Create(
         ast_context, decl_context, loc, loc, /*D=*/0,
@@ -399,32 +424,37 @@ static auto CreateOperatorTemplate(
     return ast_context.getTypeDeclType(
         cast<clang::TypeDecl>(template_params.back()));
   };
-  clang::ExprResult condition;
-  for (auto [i, operand_type] : llvm::enumerate(operand_types)) {
-    auto type = add_template_param(i == 0 ? "T0" : "T1", /*is_pack=*/false);
-    auto* is_same = clang::TypeTraitExpr::Create(
-        ast_context, ast_context.BoolTy, loc, clang::TypeTrait::BTT_IsSame,
-        {ast_context.getTrivialTypeSourceInfo(operand_type, loc),
-         ast_context.getTrivialTypeSourceInfo(type, loc)},
-        loc, /*Value=*/false);
-    condition = i == 0 ? clang::ExprResult(is_same)
-                       : sema.CreateBuiltinBinOp(loc, clang::BO_LAnd,
-                                                 condition.get(), is_same);
-    param_types.push_back(ast_context.getLValueReferenceType(
-        i == 0 && IsRefSelfOperator(op_kind) ? type
-                                             : ast_context.getConstType(type)));
+  llvm::SmallVector<clang::QualType> param_types;
+  llvm::SmallVector<clang::QualType> deduced_types;
+  if (IsRefSelfOperator(op_kind)) {
+    auto type = add_template_param("T0", /*is_pack=*/false);
+    param_types.push_back(
+        ast_context.getLValueReferenceType(ast_context.getVolatileType(type)));
+    deduced_types.push_back(ast_context.getLValueReferenceType(type));
   }
   auto pack_type = add_template_param("Ts", /*is_pack=*/true);
   param_types.push_back(ast_context.getPackExpansionType(
       ast_context.getLValueReferenceType(ast_context.getConstType(pack_type)),
       /*NumExpansions=*/std::nullopt));
-  // Without this, the function for `-x` would also be one for `x - y`.
-  auto is_empty = sema.CreateBuiltinUnaryOp(
-      loc, clang::UO_LNot,
-      clang::SizeOfPackExpr::Create(ast_context, loc, template_params.back(),
-                                    loc, loc));
-  condition = sema.CreateBuiltinBinOp(loc, clang::BO_LAnd, condition.get(),
-                                      is_empty.get());
+  deduced_types.push_back(ast_context.getPackExpansionType(
+      ast_context.getLValueReferenceType(pack_type),
+      /*NumExpansions=*/std::nullopt));
+
+  // The types are references here, because a function type changes others.
+  auto get_type_list = [&](llvm::ArrayRef<clang::QualType> types) {
+    return ast_context.getTrivialTypeSourceInfo(
+        ast_context.getFunctionType(ast_context.VoidTy, types,
+                                    clang::FunctionProtoType::ExtProtoInfo()),
+        loc);
+  };
+  llvm::SmallVector<clang::QualType> impl_types;
+  for (auto operand_type : operand_types) {
+    impl_types.push_back(ast_context.getLValueReferenceType(operand_type));
+  }
+  auto* condition = clang::TypeTraitExpr::Create(
+      ast_context, ast_context.BoolTy, loc, clang::TypeTrait::BTT_IsSame,
+      {get_type_list(impl_types), get_type_list(deduced_types)}, loc,
+      /*Value=*/false);
 
   auto type = ast_context.getFunctionType(
       callee ? callee->getReturnType() : ast_context.VoidTy, param_types,
@@ -446,8 +476,7 @@ static auto CreateOperatorTemplate(
   }
   function_decl->setParams(params);
   if (callee) {
-    function_decl->setBody(BuildMemberCall(
-        ast_context, loc, llvm::ArrayRef(params).drop_back(), callee));
+    function_decl->setBody(BuildMemberCall(ast_context, loc, params, callee));
   } else {
     function_decl->setDeletedAsWritten(
         true, ast_context.getPredefinedStringLiteralFromCache(deleted_message));
@@ -455,8 +484,8 @@ static auto CreateOperatorTemplate(
 
   auto* template_decl = clang::FunctionTemplateDecl::Create(
       ast_context, decl_context, loc, name,
-      clang::TemplateParameterList::Create(
-          ast_context, loc, loc, template_params, loc, condition.get()),
+      clang::TemplateParameterList::Create(ast_context, loc, loc,
+                                           template_params, loc, condition),
       function_decl);
   function_decl->setDescribedFunctionTemplate(template_decl);
   decl_context->addDecl(template_decl);

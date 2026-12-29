@@ -11,6 +11,7 @@
 //   -1
 //   12
 //   23
+//   45
 //   30
 //
 // C++ can't have a tuple, so it can't call `x + true`. It must not convert
@@ -23,6 +24,12 @@ struct Num {
   operator int() const { return n; }
 };
 inline Num MakeNum() { return {5}; }
+
+namespace pack {
+struct Num { int n; };
+inline Num MakeNum() { return {5}; }
+template <class... Ts> int operator+(const Ts&...) { return 1000; }
+}  // namespace pack
 ''';
 
 class X { var v: i32; }
@@ -35,6 +42,13 @@ impl X as Core.AddWith(bool) where .Result = (i32, i32) {
 }
 impl X as Core.AddWith(Cpp.Num) where .Result = {.a: i32} {
   fn Op(self, n: Cpp.Num) -> {.a: i32} { return {.a = self.v + n.n + 8}; }
+}
+// For C++, the template in `pack` is as good as this one. Carbon has an impl for
+// exactly these types (docs/design/expressions/arithmetic.md).
+impl X as Core.AddWith(Cpp.pack.Num) where .Result = {.a: i32} {
+  fn Op(self, n: Cpp.pack.Num) -> {.a: i32} {
+    return {.a = self.v + n.n + 30};
+  }
 }
 // Only declared above the first C++ code.
 impl X as Core.AddWith(f64) where .Result = i32;
@@ -64,6 +78,7 @@ fn Run() -> i32 {
   Core.Print(Cpp.AddNum(x));
   Core.Print((x + true).0);
   Core.Print((x + Cpp.MakeNum()).a);
+  Core.Print((x + Cpp.pack.MakeNum()).a);
   Core.Print(Cpp.AddDouble(x));
   return 0;
 }

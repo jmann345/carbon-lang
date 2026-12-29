@@ -20,13 +20,15 @@ struct Node {
   double y;
   Node* _Nonnull prev;
   Node* _Nonnull next;
+  Node* _Nonnull next_z;
+  bool steiner;
 };
 struct Sample {
   double x;
   double y;
 };
 struct Mesh {
-  Node nil{0, 0, 0, &nil, &nil};
+  Node nil{0, 0, 0, &nil, &nil, &nil, false};
   std::vector<int> offsets;
   std::vector<Sample> points;
   std::deque<Node> arena;
@@ -38,12 +40,16 @@ inline auto Release(Mesh* m) -> void { delete m; }
 inline auto Nil(Mesh* m) -> Node* _Nonnull { return &m->nil; }
 inline auto New(Mesh* m, int i, double x, double y) -> Node* _Nonnull {
   Node* nil = &m->nil;
-  m->arena.push_back({i, x, y, nil, nil});
+  m->arena.push_back({i, x, y, nil, nil, nil, false});
   return &m->arena.back();
 }
 
 inline auto Count(Mesh* m) -> int {
   return static_cast<int>(m->offsets.size() - 1);
+}
+
+inline auto PositiveInfinity() -> double {
+  return std::numeric_limits<double>::infinity();
 }
 
 // The input is a stream of polygons. Each ring starts with a vertex count

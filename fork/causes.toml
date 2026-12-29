@@ -397,7 +397,6 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
-    "interop/cpp_calls_generic_with_cpp_operator.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",

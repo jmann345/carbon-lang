@@ -326,5 +326,4 @@ programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/eval_fn_of_generic_class_at_file_scope.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
-    "interop/generic_class_on_cpp_base_without_cpp_use.carbon",
 ]

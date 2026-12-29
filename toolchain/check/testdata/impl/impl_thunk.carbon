@@ -577,6 +577,31 @@ impl () as Get {
   fn Read(var p: ()*) -> ref ();
 }
 
+// --- fail_var_parameter_reference_for_value_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// Reading a value from the implementation's reference result also needs a
+// forwarding call, which would copy the argument into the `var` parameter.
+interface Get { fn Read(var p: ()*) -> val (); }
+impl () as Get {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_reference_for_value_result.carbon:[[@LINE+14]]:11
+  // CHECK:STDERR:        │ interface Get { fn Read(var p: ()*) -> val (); }
+  // CHECK:STDERR:        ·                 ┬─────────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ adapting to this signature would copy the argument into the
+  // CHECK:STDERR:        ·                    │ `var` parameter
+  // CHECK:STDERR:        ·                    │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(var p: ()*) -> ref ();
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·              ┃        the interface signature
+  // CHECK:STDERR:        ·              ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(var p: ()*) -> ref ();
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

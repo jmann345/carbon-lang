@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL lowering a reference as a val result uses its address as an integer
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   8

@@ -16,8 +16,9 @@ leap day. The seventh shifts each of six units from year through second
 by one. The last requests the previous and next Tuesday (Monday is 0).
 Each row reports the normalized time, weekday, day of year, both Tuesdays
 and each shift with its distance from 1970 and comparison with the input.
-The first seven fields must be within ±1,000,000 for differences to
-fit in `i64`. Invalid records end the run with status 2.
+Both drivers limit the first seven fields to ±1,000,000 to keep differences
+within `i64`. The weekday must be between 0 and 6. Invalid records end the
+run with status 2.
 
 From this directory, use Python 3.10 or later and the checkout linked above.
 

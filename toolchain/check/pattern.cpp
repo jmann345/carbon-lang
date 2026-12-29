@@ -276,6 +276,40 @@ auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
   return std::nullopt;
 }
 
+// Finds `pattern_id` as an `InstT`. A pattern isn't constant if it has a
+// default value that is converted at run time, its constant value is the error
+// if a part of it has one, and that has no location. So this looks at the
+// pattern as declared first. An imported pattern is found by its constant
+// value.
+template <typename InstT>
+static auto TryGetPatternAs(Context& context, SemIR::InstId pattern_id)
+    -> std::optional<InstT> {
+  if (auto pattern = context.insts().TryGetAsIfValid<InstT>(pattern_id)) {
+    return pattern;
+  }
+  return context.insts().TryGetAsIfValid<InstT>(
+      context.constant_values().GetConstantInstId(pattern_id));
+}
+
+auto LookThroughDefaultValue(Context& context, SemIR::InstId pattern_id)
+    -> SemIR::InstId {
+  auto pattern =
+      TryGetPatternAs<SemIR::DefaultValuePattern>(context, pattern_id);
+  return pattern ? pattern->subpattern_id : pattern_id;
+}
+
+auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
+    -> SemIR::InstBlockId {
+  if (auto tuple = TryGetPatternAs<SemIR::TuplePattern>(context, pattern_id)) {
+    return tuple->elements_id;
+  }
+  if (auto structure =
+          TryGetPatternAs<SemIR::StructPattern>(context, pattern_id)) {
+    return structure->elements_id;
+  }
+  return SemIR::InstBlockId::None;
+}
+
 auto AddParamPattern(Context& context, SemIR::LocId loc_id,
                      SemIR::NameId name_id,
                      SemIR::ExprRegionId type_expr_region_id,

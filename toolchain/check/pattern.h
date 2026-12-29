@@ -109,6 +109,17 @@ auto GetParamPatternKind(Context& context, SemIR::InstId param_inst_id)
 auto GetFullParamPatternKind(Context& context, SemIR::InstId pattern_id)
     -> std::optional<ParamPatternKind>;
 
+// Returns the pattern that a default value belongs to, or `pattern_id` itself
+// if it has none.
+auto LookThroughDefaultValue(Context& context, SemIR::InstId pattern_id)
+    -> SemIR::InstId;
+
+// Returns the subpatterns of a tuple or struct pattern, or `None` for any other
+// pattern. Code that asks for the kind of a parameter's pattern has to go
+// through these, because each of them can be a parameter of the call.
+auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
+    -> SemIR::InstBlockId;
+
 // Adds a parameter pattern with the specified name and type information. The
 // pattern emulates `x: T`, `ref x: T`, or `var x: T` depending on the value of
 // `kind`. This only sets up the parameter pattern, binding pattern and type;

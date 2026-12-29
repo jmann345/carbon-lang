@@ -296,6 +296,7 @@ cc_library(
         "@llvm-project//clang:ast",
         "@llvm-project//clang:frontend",
         "@llvm-project//clang:sema",
+        "@llvm-project//clang:serialization",
         "@llvm-project//llvm:Support",
     ],
 )

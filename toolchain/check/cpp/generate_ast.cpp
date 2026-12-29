@@ -28,6 +28,7 @@
 #include "clang/Sema/ExternalSemaSource.h"
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
+#include "clang/Serialization/ASTReader.h"
 #include "common/check.h"
 #include "common/map.h"
 #include "common/raw_string_ostream.h"
@@ -1351,13 +1352,6 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
     }
   }
 
-  auto HandleTopLevelDecl(clang::DeclGroupRef group) -> bool override {
-    for (auto* decl : group) {
-      TagInternalDecls(*decl);
-    }
-    return MultiplexConsumer::HandleTopLevelDecl(group);
-  }
-
   auto HandleImplicitImportDecl(clang::ImportDecl* import) -> void override {
     auto* module = import->getImportedModule();
     if (module && filenames_.contains(module->Name)) {
@@ -1384,43 +1378,6 @@ class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
         }
       }
     }
-  }
-
-  // Gives each entity with internal linkage in a Carbon file a name that no
-  // other file has.
-  auto TagInternalDecls(clang::Decl& top_level_decl) -> void {
-    llvm::SmallVector<clang::Decl*> worklist = {&top_level_decl};
-    while (!worklist.empty()) {
-      auto* decl = worklist.pop_back_val();
-      const auto* module = decl->getOwningModule();
-      if (!module || !filenames_.contains(module->Name)) {
-        continue;
-      }
-      if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
-        llvm::append_range(worklist,
-                           cast<clang::DeclContext>(decl)->noload_decls());
-      } else {
-        TagIfInternal(*decl, module->Name);
-      }
-    }
-  }
-
-  static auto TagIfInternal(clang::Decl& decl, llvm::StringRef filename)
-      -> void {
-    auto* named = dyn_cast<clang::NamedDecl>(&decl);
-    if (auto* templ = dyn_cast<clang::TemplateDecl>(&decl)) {
-      named = templ->getTemplatedDecl();
-    }
-    if (!named ||
-        !isa<clang::FunctionDecl, clang::VarDecl, clang::TagDecl>(named) ||
-        named->isExternallyVisible() || named->hasAttr<clang::AbiTagAttr>()) {
-      return;
-    }
-    std::string tag_name =
-        llvm::formatv("carbonfile{0:x-}", llvm::xxh3_64bits(filename));
-    llvm::StringRef tag = tag_name;
-    named->addAttr(clang::AbiTagAttr::CreateImplicit(named->getASTContext(),
-                                                     &tag, /*TagsSize=*/1));
   }
 
   llvm::StringSet<> filenames_;
@@ -1526,6 +1483,27 @@ class GenerateASTAction : public clang::ASTFrontendAction {
   std::unique_ptr<clang::Parser> parser_;
 };
 
+// The module feature that our patch of Clang tests, see
+// `bazel/llvm_project/0013_Name_internal_entities_by_module.patch`.
+constexpr llvm::StringLiteral InternalNamesFeature =
+    "internal_names_per_module";
+
+// Validates a precompiled C++ module like Clang, but ignores that it was built
+// without `InternalNamesFeature`, which changes only the code that we generate.
+class InternalNamesValidator : public clang::PCHValidator {
+ public:
+  using PCHValidator::PCHValidator;
+
+  auto ReadLanguageOptions(const clang::LangOptions& lang_opts,
+                           llvm::StringRef module_filename, bool complain,
+                           bool allow_compatible_differences) -> bool override {
+    clang::LangOptions adjusted_opts = lang_opts;
+    adjusted_opts.ModuleFeatures.push_back(InternalNamesFeature.str());
+    return PCHValidator::ReadLanguageOptions(
+        adjusted_opts, module_filename, complain, allow_compatible_differences);
+  }
+};
+
 }  // namespace
 
 // Initializes the Clang state by building a new compiler invocation,
@@ -1598,6 +1576,16 @@ auto InitializeCppDomain(
   // automatically later if we don't do it now, and will overwrite our external
   // source with its own when it does so.
   clang_instance->createASTReader();
+
+  if (single_module) {
+    // Our patch of Clang gives the internal entities of each file their own
+    // names then.
+    clang_instance->getLangOpts().ModuleFeatures.push_back(
+        InternalNamesFeature.str());
+    auto ast_reader = clang_instance->getASTReader();
+    ast_reader->setListener(std::make_unique<InternalNamesValidator>(
+        clang_instance->getPreprocessor(), *ast_reader));
+  }
 
   // Always build a multiplex source, even if there's only one child
   // source. During lowering, the `CarbonExternalASTSource` can no longer be

@@ -5,14 +5,17 @@
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   1234
+//   2143
 //   1234
 //   1234
 //   6
 //
-// The explicit Early constructor runs before the implicit conversion of the
-// first argument to Late. The two temporaries die in reverse order on all
-// three paths. Each argument expression runs just once.
+// The implicit conversion of the first argument to Late runs before the explicit
+// Early constructor in the second one. The two temporaries die in reverse order
+// on all three paths. Each argument expression runs just once.
+//
+// TODO: Where the types depend on a parameter, the conversion still runs after
+// the second argument.
 
 import Core library "io";
 import Cpp inline '''c++

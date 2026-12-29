@@ -376,11 +376,6 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Middle.ref.loc13: %Middle.type = name_ref Middle, file.%Middle.decl [concrete = constants.%Middle]
 // CHECK:STDOUT:   %int_1.loc13: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc13: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc13_14.1: %empty_tuple.type = pack_literal ()
-// CHECK:STDOUT:   %int_0.loc13_14.1: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %int_0.loc13_14.2: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %Middle.specific_fn.loc13: <specific function> = specific_function %Middle.ref.loc13, @Middle(constants.%int_0) [concrete = constants.%Middle.specific_fn.bde]
 // CHECK:STDOUT:   %impl.elem0.loc13_10: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc13_10.1: <bound method> = bound_method %int_1.loc13, %impl.elem0.loc13_10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b34]
 // CHECK:STDOUT:   %specific_fn.loc13_10: <specific function> = specific_function %impl.elem0.loc13_10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -388,6 +383,11 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_10: init %i64 = call %bound_method.loc13_10.2(%int_1.loc13) [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc13_10.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_10 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc13_10.2: %i64 = converted %int_1.loc13, %.loc13_10.1 [concrete = constants.%int_1.836]
+// CHECK:STDOUT:   %int_2.loc13: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc13_14.1: %empty_tuple.type = pack_literal ()
+// CHECK:STDOUT:   %int_0.loc13_14.1: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %int_0.loc13_14.2: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %Middle.specific_fn.loc13: <specific function> = specific_function %Middle.ref.loc13, @Middle(constants.%int_0) [concrete = constants.%Middle.specific_fn.bde]
 // CHECK:STDOUT:   %.loc13_14.2: %pack_type.f2e = pack_value () [concrete = constants.%.f15]
 // CHECK:STDOUT:   %.loc13_14.3: %pack_type.f2e = converted %.loc13_14.1, %.loc13_14.2 [concrete = constants.%.f15]
 // CHECK:STDOUT:   %impl.elem0.loc13_13: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
@@ -400,13 +400,6 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %Middle.call.loc13: init %empty_tuple.type = call %Middle.specific_fn.loc13(%.loc13_10.2, %.loc13_14.3, %.loc13_13.2)
 // CHECK:STDOUT:   %Middle.ref.loc14: %Middle.type = name_ref Middle, file.%Middle.decl [concrete = constants.%Middle]
 // CHECK:STDOUT:   %int_1.loc14: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc14_13: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
-// CHECK:STDOUT:   %.loc14_13.1: %tuple.type = pack_literal (%int_2.loc14_13, %int_3)
-// CHECK:STDOUT:   %int_2.loc14_20.1: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %int_2.loc14_20.2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %Middle.specific_fn.loc14: <specific function> = specific_function %Middle.ref.loc14, @Middle(constants.%int_2.ecc) [concrete = constants.%Middle.specific_fn.f9d]
 // CHECK:STDOUT:   %impl.elem0.loc14_10: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc14_10.1: <bound method> = bound_method %int_1.loc14, %impl.elem0.loc14_10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b34]
 // CHECK:STDOUT:   %specific_fn.loc14_10: <specific function> = specific_function %impl.elem0.loc14_10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -414,6 +407,13 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_10: init %i64 = call %bound_method.loc14_10.2(%int_1.loc14) [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc14_10.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc14_10 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc14_10.2: %i64 = converted %int_1.loc14, %.loc14_10.1 [concrete = constants.%int_1.836]
+// CHECK:STDOUT:   %int_2.loc14_13: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %.loc14_13.1: %tuple.type = pack_literal (%int_2.loc14_13, %int_3)
+// CHECK:STDOUT:   %int_2.loc14_20.1: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %int_2.loc14_20.2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %Middle.specific_fn.loc14: <specific function> = specific_function %Middle.ref.loc14, @Middle(constants.%int_2.ecc) [concrete = constants.%Middle.specific_fn.f9d]
 // CHECK:STDOUT:   %impl.elem0.loc14_13: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc14_13.1: <bound method> = bound_method %int_2.loc14_13, %impl.elem0.loc14_13 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.c0a]
 // CHECK:STDOUT:   %specific_fn.loc14_13: <specific function> = specific_function %impl.elem0.loc14_13, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]

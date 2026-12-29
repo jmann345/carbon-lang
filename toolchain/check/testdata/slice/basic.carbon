@@ -690,10 +690,6 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:   %Subslice.ref: %Slice.Subslice.type.0dd = name_ref Subslice, %.loc6_11 [concrete = constants.%Slice.Subslice.0c7]
 // CHECK:STDOUT:   %Slice.Subslice.bound: <bound method> = bound_method %s.ref, %Subslice.ref
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %Slice.Subslice.specific_fn: <specific function> = specific_function %Subslice.ref, @Slice.Subslice(constants.%facet_value) [concrete = constants.%Slice.Subslice.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc6_25: <bound method> = bound_method %s.ref, %Slice.Subslice.specific_fn
-// CHECK:STDOUT:   %.loc6_25.1: ref %Slice.5d5 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc6_21: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc6_21.1: <bound method> = bound_method %int_1, %impl.elem0.loc6_21 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b34]
 // CHECK:STDOUT:   %specific_fn.loc6_21: <specific function> = specific_function %impl.elem0.loc6_21, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -701,6 +697,10 @@ fn First[T: Core.Copy & Core.Destroy](s: Core.Slice(T)) -> T {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_21: init %i64 = call %bound_method.loc6_21.2(%int_1) [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc6_21.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_21 [concrete = constants.%int_1.836]
 // CHECK:STDOUT:   %.loc6_21.2: %i64 = converted %int_1, %.loc6_21.1 [concrete = constants.%int_1.836]
+// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %Slice.Subslice.specific_fn: <specific function> = specific_function %Subslice.ref, @Slice.Subslice(constants.%facet_value) [concrete = constants.%Slice.Subslice.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc6_25: <bound method> = bound_method %s.ref, %Slice.Subslice.specific_fn
+// CHECK:STDOUT:   %.loc6_25.1: ref %Slice.5d5 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc6_24: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc6_24.1: <bound method> = bound_method %int_3, %impl.elem0.loc6_24 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a72]
 // CHECK:STDOUT:   %specific_fn.loc6_24: <specific function> = specific_function %impl.elem0.loc6_24, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]

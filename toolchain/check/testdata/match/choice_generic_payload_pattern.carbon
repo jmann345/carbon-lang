@@ -901,9 +901,6 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc34_31: %Pair.Both.type.10a = specific_constant generated.%Pair.Both.decl, @Pair(constants.%i32) [concrete = constants.%Pair.Both.8d2]
 // CHECK:STDOUT:   %Both.ref.loc34: %Pair.Both.type.10a = name_ref Both, %.loc34_31 [concrete = constants.%Pair.Both.8d2]
 // CHECK:STDOUT:   %int_1.loc34: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %Pair.Both.specific_fn.loc34: <specific function> = specific_function %Both.ref.loc34, @Pair.Both(constants.%i32) [concrete = constants.%Pair.Both.specific_fn.e4f]
-// CHECK:STDOUT:   %.loc34_41.1: ref %Pair.e6e = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc34_37: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc34_37.1: <bound method> = bound_method %int_1.loc34, %impl.elem0.loc34_37 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc34_37: <specific function> = specific_function %impl.elem0.loc34_37, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
@@ -911,6 +908,9 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc34_37: init %i32 = call %bound_method.loc34_37.2(%int_1.loc34) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc34_37.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc34_37 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc34_37.2: %i32 = converted %int_1.loc34, %.loc34_37.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %Pair.Both.specific_fn.loc34: <specific function> = specific_function %Both.ref.loc34, @Pair.Both(constants.%i32) [concrete = constants.%Pair.Both.specific_fn.e4f]
+// CHECK:STDOUT:   %.loc34_41.1: ref %Pair.e6e = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc34_40: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc34_40.1: <bound method> = bound_method %int_2, %impl.elem0.loc34_40 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc34_40: <specific function> = specific_function %impl.elem0.loc34_40, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
@@ -936,9 +936,6 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc35_31: %Pair.Both.type.409 = specific_constant generated.%Pair.Both.decl, @Pair(constants.%i64) [concrete = constants.%Pair.Both.db2]
 // CHECK:STDOUT:   %Both.ref.loc35: %Pair.Both.type.409 = name_ref Both, %.loc35_31 [concrete = constants.%Pair.Both.db2]
 // CHECK:STDOUT:   %int_3.loc35: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
-// CHECK:STDOUT:   %Pair.Both.specific_fn.loc35: <specific function> = specific_function %Both.ref.loc35, @Pair.Both(constants.%i64) [concrete = constants.%Pair.Both.specific_fn.ac5]
-// CHECK:STDOUT:   %.loc35_41.1: ref %Pair.e38 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc35_37: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc35_37.1: <bound method> = bound_method %int_3.loc35, %impl.elem0.loc35_37 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a72]
 // CHECK:STDOUT:   %specific_fn.loc35_37: <specific function> = specific_function %impl.elem0.loc35_37, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -946,6 +943,9 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc35_37: init %i64 = call %bound_method.loc35_37.2(%int_3.loc35) [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc35_37.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc35_37 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc35_37.2: %i64 = converted %int_3.loc35, %.loc35_37.1 [concrete = constants.%int_3.dc6]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %Pair.Both.specific_fn.loc35: <specific function> = specific_function %Both.ref.loc35, @Pair.Both(constants.%i64) [concrete = constants.%Pair.Both.specific_fn.ac5]
+// CHECK:STDOUT:   %.loc35_41.1: ref %Pair.e38 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc35_40: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc35_40.1: <bound method> = bound_method %int_4, %impl.elem0.loc35_40 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5f4]
 // CHECK:STDOUT:   %specific_fn.loc35_40: <specific function> = specific_function %impl.elem0.loc35_40, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -2785,9 +2785,6 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc23_25: %P.Both.type.a84 = specific_constant imports.%Main.import_ref.c2f, @P(constants.%i32) [concrete = constants.%P.Both.c61]
 // CHECK:STDOUT:   %Both.ref: %P.Both.type.a84 = name_ref Both, %.loc23_25 [concrete = constants.%P.Both.c61]
 // CHECK:STDOUT:   %int_20: Core.IntLiteral = int_value 20 [concrete = constants.%int_20.5cd]
-// CHECK:STDOUT:   %int_22: Core.IntLiteral = int_value 22 [concrete = constants.%int_22.aa7]
-// CHECK:STDOUT:   %P.Both.specific_fn: <specific function> = specific_function %Both.ref, @P.Both(constants.%i32) [concrete = constants.%P.Both.specific_fn]
-// CHECK:STDOUT:   %.loc23_37.1: ref %P.6d4 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc23_31: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc23_31.1: <bound method> = bound_method %int_20, %impl.elem0.loc23_31 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.37e]
 // CHECK:STDOUT:   %specific_fn.loc23_31: <specific function> = specific_function %impl.elem0.loc23_31, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
@@ -2795,6 +2792,9 @@ fn F(p: Pair(i32)) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc23_31: init %i32 = call %bound_method.loc23_31.2(%int_20) [concrete = constants.%int_20.2dc]
 // CHECK:STDOUT:   %.loc23_31.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc23_31 [concrete = constants.%int_20.2dc]
 // CHECK:STDOUT:   %.loc23_31.2: %i32 = converted %int_20, %.loc23_31.1 [concrete = constants.%int_20.2dc]
+// CHECK:STDOUT:   %int_22: Core.IntLiteral = int_value 22 [concrete = constants.%int_22.aa7]
+// CHECK:STDOUT:   %P.Both.specific_fn: <specific function> = specific_function %Both.ref, @P.Both(constants.%i32) [concrete = constants.%P.Both.specific_fn]
+// CHECK:STDOUT:   %.loc23_37.1: ref %P.6d4 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc23_35: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc23_35.1: <bound method> = bound_method %int_22, %impl.elem0.loc23_35 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.6b5]
 // CHECK:STDOUT:   %specific_fn.loc23_35: <specific function> = specific_function %impl.elem0.loc23_35, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]

@@ -3352,11 +3352,11 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:     %MakeBox.specific_fn.loc19_5.1: <specific function> = specific_function %MakeBox.ref, @MakeBox(constants.%T.745) [symbolic = %MakeBox.specific_fn.loc19_5.2 (constants.%MakeBox.specific_fn)]
 // CHECK:STDOUT:     %.loc19_18.3: ref @Call.%Box (%Box) = temporary_storage
 // CHECK:STDOUT:     %MakeBox.call: init @Call.%Box (%Box) to %.loc19_18.3 = call %MakeBox.specific_fn.loc19_5.1(%value.ref)
+// CHECK:STDOUT:     %.loc19_18.4: ref @Call.%Box (%Box) = temporary %.loc19_18.3, %MakeBox.call
+// CHECK:STDOUT:     %.loc19_18.5: @Call.%Box (%Box) = acquire_value %.loc19_18.4
 // CHECK:STDOUT:     %int_300: Core.IntLiteral = int_value 300 [concrete = constants.%int_300.1dc]
 // CHECK:STDOUT:     %F.ref.loc19_24: %F.type.eb3ec9.2 = name_ref F, file.%F.decl.loc15 [concrete = constants.%F.7088cc.2]
 // CHECK:STDOUT:     %F.specific_fn.loc19_24.1: <specific function> = specific_function %F.ref.loc19_24, @F.loc15(constants.%T.745) [symbolic = %F.specific_fn.loc19_24.2 (constants.%F.specific_fn)]
-// CHECK:STDOUT:     %.loc19_18.4: ref @Call.%Box (%Box) = temporary %.loc19_18.3, %MakeBox.call
-// CHECK:STDOUT:     %.loc19_18.5: @Call.%Box (%Box) = acquire_value %.loc19_18.4
 // CHECK:STDOUT:     %impl.elem0: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:     %bound_method.loc19_21.1: <bound method> = bound_method %int_300, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.fcd]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]

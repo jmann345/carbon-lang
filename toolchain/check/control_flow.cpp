@@ -270,6 +270,15 @@ static auto GetOrderedCleanups(Context& context,
   return cleanups;
 }
 
+auto GetCleanupsInOrder(Context& context, ScopeStack::CleanupScopeDepth depth)
+    -> llvm::SmallVector<SemIR::InstId> {
+  llvm::SmallVector<SemIR::InstId> ids;
+  for (auto cleanup : GetOrderedCleanups(context, depth)) {
+    ids.push_back(cleanup.id);
+  }
+  return ids;
+}
+
 auto SaveDelayedActionCleanups(Context& context,
                                ScopeStack::CleanupScopeDepth depth)
     -> SemIR::InstBlockId {

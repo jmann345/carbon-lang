@@ -560,10 +560,10 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc20_11: %Box.Call.type.e84 = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.0c8]
 // CHECK:STDOUT:   %Call.ref: %Box.Call.type.e84 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.0c8]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
+// CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %Box.Call.specific_fn
-// CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref
 // CHECK:STDOUT:   %Box.Call.call: init %i32 = call %bound_method(%.loc20_10, %c.ref)
 // CHECK:STDOUT:   return %Box.Call.call
 // CHECK:STDOUT: }

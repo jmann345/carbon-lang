@@ -175,6 +175,13 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc8_29: %Box.Make.type.f63 = specific_constant imports.%Main.import_ref.afd, @Box(constants.%Copy.facet.46e) [concrete = constants.%Box.Make.e76]
 // CHECK:STDOUT:   %Make.ref: %Box.Make.type.f63 = name_ref Make, %.loc8_29 [concrete = constants.%Box.Make.e76]
 // CHECK:STDOUT:   %int_1.loc8: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %impl.elem0.loc8_35: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
+// CHECK:STDOUT:   %bound_method.loc8_35.1: <bound method> = bound_method %int_1.loc8, %impl.elem0.loc8_35 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn.loc8_35: <specific function> = specific_function %impl.elem0.loc8_35, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc8_35.2: <bound method> = bound_method %int_1.loc8, %specific_fn.loc8_35 [concrete = constants.%bound_method.121]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i32 = call %bound_method.loc8_35.2(%int_1.loc8) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc8_35.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc8_35.2: %i32 = converted %int_1.loc8, %.loc8_35.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %i64.loc8_43: type = type_literal constants.%i64 [concrete = constants.%i64]
 // CHECK:STDOUT:   %impl.elem0.loc8_40: %.d0c = impl_witness_access constants.%As.impl_witness.332, element0 [concrete = constants.%Core.IntLiteral.as.As.impl.Convert.861]
@@ -186,13 +193,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc8_40.2: %i64 = converted %int_0, %.loc8_40.1 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:   %Box.Make.specific_fn: <specific function> = specific_function %Make.ref, @Box.Make(constants.%Copy.facet.46e) [concrete = constants.%Box.Make.specific_fn]
 // CHECK:STDOUT:   %.loc8_3: ref %Box.a7f = splice_block %b.var {}
-// CHECK:STDOUT:   %impl.elem0.loc8_35: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
-// CHECK:STDOUT:   %bound_method.loc8_35.1: <bound method> = bound_method %int_1.loc8, %impl.elem0.loc8_35 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
-// CHECK:STDOUT:   %specific_fn.loc8_35: <specific function> = specific_function %impl.elem0.loc8_35, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc8_35.2: <bound method> = bound_method %int_1.loc8, %specific_fn.loc8_35 [concrete = constants.%bound_method.121]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8: init %i32 = call %bound_method.loc8_35.2(%int_1.loc8) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc8_35.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc8_35.2: %i32 = converted %int_1.loc8, %.loc8_35.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %Box.Make.call: init %Box.a7f to %.loc8_3 = call %Box.Make.specific_fn(%.loc8_35.2, %.loc8_40.2)
 // CHECK:STDOUT:   assign %b.var, %Box.Make.call
 // CHECK:STDOUT:   %.loc8_17.1: type = splice_block %Box.loc8_17 [concrete = constants.%Box.a7f] {

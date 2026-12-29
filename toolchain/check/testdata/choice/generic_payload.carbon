@@ -1901,9 +1901,6 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %.loc32_31: %Pair.Both.type.10a = specific_constant generated.%Pair.Both.decl, @Pair(constants.%i32) [concrete = constants.%Pair.Both.8d2]
 // CHECK:STDOUT:   %Both.ref.loc32: %Pair.Both.type.10a = name_ref Both, %.loc32_31 [concrete = constants.%Pair.Both.8d2]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc32: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %Pair.Both.specific_fn.loc32: <specific function> = specific_function %Both.ref.loc32, @Pair.Both(constants.%i32) [concrete = constants.%Pair.Both.specific_fn.e4f]
-// CHECK:STDOUT:   %.loc32_41.1: ref %Pair.e6e = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc32_37: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc32_37.1: <bound method> = bound_method %int_1, %impl.elem0.loc32_37 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc32_37: <specific function> = specific_function %impl.elem0.loc32_37, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
@@ -1911,6 +1908,9 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc32_37: init %i32 = call %bound_method.loc32_37.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc32_37.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc32_37 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc32_37.2: %i32 = converted %int_1, %.loc32_37.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2.loc32: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %Pair.Both.specific_fn.loc32: <specific function> = specific_function %Both.ref.loc32, @Pair.Both(constants.%i32) [concrete = constants.%Pair.Both.specific_fn.e4f]
+// CHECK:STDOUT:   %.loc32_41.1: ref %Pair.e6e = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc32_40: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc32_40.1: <bound method> = bound_method %int_2.loc32, %impl.elem0.loc32_40 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc32_40: <specific function> = specific_function %impl.elem0.loc32_40, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9]
@@ -1936,9 +1936,6 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %.loc33_31: %Pair.Both.type.409 = specific_constant generated.%Pair.Both.decl, @Pair(constants.%i64) [concrete = constants.%Pair.Both.db2]
 // CHECK:STDOUT:   %Both.ref.loc33: %Pair.Both.type.409 = name_ref Both, %.loc33_31 [concrete = constants.%Pair.Both.db2]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
-// CHECK:STDOUT:   %Pair.Both.specific_fn.loc33: <specific function> = specific_function %Both.ref.loc33, @Pair.Both(constants.%i64) [concrete = constants.%Pair.Both.specific_fn.ac5]
-// CHECK:STDOUT:   %.loc33_41.1: ref %Pair.e38 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc33_37: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc33_37.1: <bound method> = bound_method %int_3, %impl.elem0.loc33_37 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a72]
 // CHECK:STDOUT:   %specific_fn.loc33_37: <specific function> = specific_function %impl.elem0.loc33_37, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -1946,6 +1943,9 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc33_37: init %i64 = call %bound_method.loc33_37.2(%int_3) [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc33_37.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc33_37 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc33_37.2: %i64 = converted %int_3, %.loc33_37.1 [concrete = constants.%int_3.dc6]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %Pair.Both.specific_fn.loc33: <specific function> = specific_function %Both.ref.loc33, @Pair.Both(constants.%i64) [concrete = constants.%Pair.Both.specific_fn.ac5]
+// CHECK:STDOUT:   %.loc33_41.1: ref %Pair.e38 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc33_40: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc33_40.1: <bound method> = bound_method %int_4, %impl.elem0.loc33_40 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5f4]
 // CHECK:STDOUT:   %specific_fn.loc33_40: <specific function> = specific_function %impl.elem0.loc33_40, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -2785,9 +2785,6 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %.loc31_25: %M.Big.type.941 = specific_constant generated.%M.Big.decl, @M(constants.%i64) [concrete = constants.%M.Big.4bc]
 // CHECK:STDOUT:   %Big.ref: %M.Big.type.941 = name_ref Big, %.loc31_25 [concrete = constants.%M.Big.4bc]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
-// CHECK:STDOUT:   %M.Big.specific_fn: <specific function> = specific_function %Big.ref, @M.Big(constants.%i64) [concrete = constants.%M.Big.specific_fn]
-// CHECK:STDOUT:   %.loc31_34.1: ref %M.312 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc31_30: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc31_30.1: <bound method> = bound_method %int_3, %impl.elem0.loc31_30 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.a72]
 // CHECK:STDOUT:   %specific_fn.loc31_30: <specific function> = specific_function %impl.elem0.loc31_30, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -2795,6 +2792,9 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc31_30: init %i64 = call %bound_method.loc31_30.2(%int_3) [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc31_30.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc31_30 [concrete = constants.%int_3.dc6]
 // CHECK:STDOUT:   %.loc31_30.2: %i64 = converted %int_3, %.loc31_30.1 [concrete = constants.%int_3.dc6]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %M.Big.specific_fn: <specific function> = specific_function %Big.ref, @M.Big(constants.%i64) [concrete = constants.%M.Big.specific_fn]
+// CHECK:STDOUT:   %.loc31_34.1: ref %M.312 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc31_33: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc31_33.1: <bound method> = bound_method %int_4, %impl.elem0.loc31_33 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.5f4]
 // CHECK:STDOUT:   %specific_fn.loc31_33: <specific function> = specific_function %impl.elem0.loc31_33, @Core.IntLiteral.as.ImplicitAs.impl.Convert.2(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]

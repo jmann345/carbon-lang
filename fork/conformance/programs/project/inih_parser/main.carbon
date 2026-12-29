@@ -16,7 +16,7 @@
 
 // Both callbacks get the same 49 bytes of the 50-byte key. The handler
 // rejects line 5. Line 6 is malformed, but the first error stands and the
-// parser still delivers the final value, which has no terminating newline.
+// header clears the previous key. The indented key in B has no final newline.
 
 import Inih library "parser";
 import Cpp library "<cstdio>";
@@ -37,7 +37,7 @@ FILE* OpenInput(bool long_line) {
       "reject = x\\n"
       "[broken\\n"
       "[B]\\n"
-      "tail=y;z";
+      "  tail=y;z";
   // Only the first 199 bytes fit. The discarded suffix looks like a key.
   int written = long_line
                     ? std::fprintf(file, "k=%0197dignored=1\\nend=2\\n", 1)

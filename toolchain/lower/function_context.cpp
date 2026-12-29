@@ -4,6 +4,7 @@
 
 #include "toolchain/lower/function_context.h"
 
+#include <algorithm>
 #include <variant>
 
 #include "common/pretty_stack_trace_function.h"
@@ -711,10 +712,15 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
-                                 llvm::Value* dest) -> void {
+                                 llvm::Value* dest, bool is_volatile) -> void {
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
-  auto align = GetAlignment(type);
+  // The type's alignment suffices even when the caller provides more.
+  // Neither address is required to have that alignment in packed storage.
+  auto type_align = GetAlignment(type);
+  auto dest_align = std::min(type_align, GetAccessAlignment(dest));
+  auto source_align = std::min(type_align, GetAccessAlignment(source));
+  AddIntToCurrentFingerprint(is_volatile);
   auto tail_padding = type.file->types()
                           .GetCompleteTypeInfo(type.type_id)
                           .object_layout.tail_padding.bytes();
@@ -723,8 +729,9 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
   builder().CreateMemCpy(
-      dest, align, source, align,
-      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding);
+      dest, dest_align, source, source_align,
+      layout.getTypeAllocSize(llvm_type).getFixedValue() - tail_padding,
+      is_volatile);
 }
 
 auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,

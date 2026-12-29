@@ -36,84 +36,51 @@
 
 namespace Carbon::SemIR {
 
-// The entities that are declared in the body of a function. They have no parent
-// scope that would tell where they are.
+// Numbers the entities that are declared in the bodies of functions. They have
+// no parent scope that would tell them apart.
 class LocalEntities {
  public:
-  struct Location {
-    // The function whose body has the first declaration of the entity.
-    FunctionId function_id;
-    // The number of entities of the same name before it in that function.
-    int index;
-  };
-
-  // Returns where the entity is that `decl_id` declares first. `file` is the
-  // file with this declaration. Returns `nullopt` if no body of a function has
-  // it, which is so in unreachable code too, and in a function that is still
-  // being checked.
-  // TODO: So a fingerprint that is taken while the function is checked, such as
-  // one for a symbol that C++ uses, differs from the one in lowering.
-  auto Find(const File& file, InstId decl_id) -> std::optional<Location> {
+  // Returns the number of entities of the same name that the enclosing function
+  // of `entity` declares before it. `file` is the file with that function.
+  auto GetIndex(const File& file, const EntityWithParamsBase& entity) -> int {
+    CARBON_CHECK(entity.enclosing_function_id.has_value());
     if (indexed_files_.Insert(file.check_ir_id()).is_inserted()) {
-      for (auto [function_id, _] : file.functions().enumerate()) {
-        // An entity in the initializer of a global is not in a function.
-        if (function_id != file.global_ctor_id()) {
-          IndexFunction(file, function_id);
-        }
-      }
+      IndexFile(file);
     }
-    if (auto result = locations_.Lookup(decl_id)) {
-      return result.value();
-    }
-    return std::nullopt;
+    return indexes_.Lookup(entity.first_decl_id()).value();
   }
 
  private:
-  // Returns the entity that `inst` declares, or null if it is none that a
-  // function body can declare.
-  static auto GetDeclaredEntity(const File& file, Inst inst)
-      -> const EntityWithParamsBase* {
-    CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(ClassDecl decl): {
-        return &file.classes().Get(decl.class_id);
-      }
-      case CARBON_KIND(FunctionDecl decl): {
-        return &file.functions().Get(decl.function_id);
-      }
-      case CARBON_KIND(InterfaceDecl decl): {
-        return &file.interfaces().Get(decl.interface_id);
-      }
-      case CARBON_KIND(NamedConstraintDecl decl): {
-        return &file.named_constraints().Get(decl.named_constraint_id);
-      }
-      default: {
-        return nullptr;
-      }
-    }
-  }
-
-  auto IndexFunction(const File& file, FunctionId function_id) -> void {
-    Map<NameId, int> name_counts;
-    for (auto block_id : file.functions().Get(function_id).body_block_ids) {
-      for (auto inst_id : file.inst_blocks().Get(block_id)) {
-        const auto* entity = GetDeclaredEntity(file, file.insts().Get(inst_id));
-        // A function without a name has another identity: see `AddLocalEntity`.
-        if (!entity || !entity->name_id.has_value() ||
-            entity->parent_scope_id.has_value() ||
-            entity->first_decl_id() != inst_id) {
-          continue;
+  auto IndexFile(const File& file) -> void {
+    llvm::SmallVector<const EntityWithParamsBase*> entities;
+    auto add_entities = [&](const auto& store) {
+      for (const EntityWithParamsBase& entity : store.values()) {
+        if (entity.enclosing_function_id.has_value()) {
+          entities.push_back(&entity);
         }
-        auto& count = name_counts.Insert(entity->name_id, 0).value();
-        locations_.Insert(inst_id,
-                          Location{.function_id = function_id, .index = count});
-        ++count;
       }
+    };
+    add_entities(file.classes());
+    add_entities(file.functions());
+    add_entities(file.interfaces());
+    add_entities(file.named_constraints());
+
+    llvm::sort(entities, [&](const auto* lhs, const auto* rhs) {
+      return file.insts().GetRawIndex(lhs->first_decl_id()) <
+             file.insts().GetRawIndex(rhs->first_decl_id());
+    });
+    Map<std::pair<FunctionId, NameId>, int> name_counts;
+    for (const auto* entity : entities) {
+      auto key = std::pair(entity->enclosing_function_id, entity->name_id);
+      auto& count = name_counts.Insert(key, 0).value();
+      indexes_.Insert(entity->first_decl_id(), count);
+      ++count;
     }
   }
 
   Set<CheckIRId> indexed_files_;
   // By the first declaration. The `InstId`s of different files are different.
-  Map<InstId, Location> locations_;
+  Map<InstId, int> indexes_;
 };
 
 // A fingerprint store that computes a hash via a Merkle tree.
@@ -541,18 +508,14 @@ struct Worklist {
     // The function that declares the entity identifies it together with its
     // name. A function without a name doesn't rely on that, because not every
     // function has a fingerprint of its own: see the TODOs in this file.
-    if (entity.name_id.has_value()) {
-      if (auto location = store->local_entities().Find(*sem_ir, decl_id)) {
-        const auto& function = sem_ir->functions().Get(location->function_id);
-        Add(function.first_decl_id());
-        // The members of an `overload fn` set have the same name.
-        AddInteger(function.overload_index);
-        AddInteger(location->index);
-        return;
-      }
-      // The block that has the declaration is not a part of a function's body.
-      // That is so in unreachable code, in the operand of `typeof` and in a
-      // pack expansion.
+    if (entity.enclosing_function_id.has_value()) {
+      const auto& function =
+          sem_ir->functions().Get(entity.enclosing_function_id);
+      Add(function.first_decl_id());
+      // The members of an `overload fn` set have the same name.
+      AddInteger(function.overload_index);
+      AddInteger(store->local_entities().GetIndex(*sem_ir, entity));
+      return;
     }
     // Add the number of the declaration in the file.
     // TODO: Find a more stable way to assign fingerprints to these.
@@ -609,9 +572,18 @@ struct Worklist {
     // See also: https://github.com/carbon-language/carbon-lang/issues/6728
   }
 
-  auto Add(ClangFunctionPointerTypeId /*type_id*/) -> void {
-    // TODO: Add fingerprinting for `ClangFunctionPointerTypeId`.
-    // See also: https://github.com/carbon-language/carbon-lang/issues/6728
+  auto Add(ClangFunctionPointerTypeId type_id) -> void {
+    if (!type_id.has_value()) {
+      AddInvalid();
+      return;
+    }
+    // Use Clang's name of the type, as for the classes below.
+    // TODO: Tell types apart that differ only in an attribute that isn't in the
+    // name, such as `noreturn` or `regcall`.
+    llvm::SmallString<128> cpp_mangled_name;
+    llvm::raw_svector_ostream os(cpp_mangled_name);
+    sem_ir->AppendCppMangledTypeName(type_id, os);
+    AddString(cpp_mangled_name);
   }
 
   auto Add(ClassId class_id) -> void {
@@ -636,13 +608,14 @@ struct Worklist {
   }
 
   auto Add(VtableId vtable_id) -> void {
+    // The class identifies its vtable. Another file may not have loaded the
+    // virtual functions.
     const auto& vtable = sem_ir->vtables().Get(vtable_id);
     if (vtable.class_id.has_value()) {
       Add(vtable.class_id);
     } else {
       AddInvalid();
     }
-    Add(vtable.virtual_functions_id);
   }
 
   auto Add(InterfaceId interface_id) -> void {

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH the implementation file skips the enum destructor declared in its API
 // COMPILE-ARGS: --share-cpp-ast
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:

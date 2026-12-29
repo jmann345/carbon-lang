@@ -92,7 +92,6 @@ fn G(b: Core.StringBuf) {
 // CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %char: type = class_type @Char [concrete]
 // CHECK:STDOUT:   %ptr.b46: type = ptr_type %char [concrete]
-// CHECK:STDOUT:   %struct_type.ptr.size: type = struct_type {.ptr: %ptr.b46, .size: %i64} [concrete]
 // CHECK:STDOUT:   %pattern_type.5d2: type = pattern_type %StringBuf [concrete]
 // CHECK:STDOUT:   %b.param_patt: %pattern_type.5d2 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.5d2 = wrapper_binding_pattern b, %b.param_patt [concrete]
@@ -184,7 +183,5 @@ fn G(b: Core.StringBuf) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_24.3(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_24.4(%self.param: ref %struct_type.ptr.size) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_24.5(%self.param: ref %str) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_24.4(%self.param: ref %str) = "no_op";
 // CHECK:STDOUT:

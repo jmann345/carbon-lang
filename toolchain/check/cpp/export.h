@@ -32,10 +32,6 @@ auto CreateSemanticNamespace(Context& context,
                              clang::IdentifierInfo* identifier)
     -> clang::NamespaceDecl*;
 
-// Returns whether `decl_context` is such a namespace. C++ code can't name it or
-// declare anything in it.
-auto IsSemanticNamespace(const clang::DeclContext* decl_context) -> bool;
-
 // Exports a Carbon namespace into C++ as a semantic sub-namespace of
 // `parent_context` (used as the parent `DeclContext` of exported Carbon
 // entities), or returns the existing namespace if already exported in this C++
@@ -60,8 +56,8 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 // If the name scope has already been exported, returns the existing context.
 // Otherwise, creates a new C++ declaration context and returns it. Returns
 // nullptr if the name scope could not be exported and an error was diagnosed,
-// unless `diagnose` is false. A class is completed here, and errors from that
-// are always diagnosed.
+// unless `diagnose` is false. The definition of a class has started then, so
+// that Clang can add members to it, but the class can be incomplete.
 auto ExportNameScopeToCpp(
     Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
     SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
@@ -73,7 +69,7 @@ auto ExportNameScopeToCpp(
 // If the class has already been exported, returns the existing C++ class.
 // Otherwise, creates a new C++ class and returns it. Returns nullptr if the
 // class could not be exported and an error was diagnosed, unless `diagnose` is
-// false. Errors from completing an enclosing class are always diagnosed.
+// false.
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                       bool diagnose = true) -> clang::TagDecl*;
 
@@ -87,8 +83,7 @@ auto ExportAndCompleteClassToCpp(Context& context, SemIR::ClassType class_type)
 // If the parameterized class has already been exported, returns the existing
 // C++ class template.  Otherwise, creates a new C++ class template and
 // returns it. Returns nullptr if the class could not be exported and an
-// error was diagnosed, unless `diagnose` is false. Errors from completing an
-// enclosing class are always diagnosed.
+// error was diagnosed, unless `diagnose` is false.
 auto ExportParameterizedClassToCpp(
     Context& context, SemIR::ParameterizedClassType param_class_type,
     bool diagnose = true) -> clang::ClassTemplateDecl*;
@@ -232,26 +227,18 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
 // The function that an `impl` has for a C++ operator.
 struct ExportedOperator {
   clang::OverloadedOperatorKind kind;
-  // This has no function if C++ can't call the operator.
-  SemIR::FunctionType fn_type = {.type_id = SemIR::TypeId::None,
-                                 .function_id = SemIR::FunctionId::None,
-                                 .specific_id = SemIR::SpecificId::None};
+  SemIR::FunctionType fn_type;
 
   // The member of the `Core` interface, and the scope of the `impl`. The
   // generated functions get their names from these, because the function can be
   // from elsewhere: other `impl`s or other members can have an alias for it.
-  SemIR::NameId member_name_id = SemIR::NameId::None;
-  SemIR::NameScopeId impl_scope_id = SemIR::NameScopeId::None;
+  SemIR::NameId member_name_id;
+  SemIR::NameScopeId impl_scope_id;
 
-  // The C++ class that has the operator as a member, or a namespace. A function
-  // in a namespace has `self` as its first parameter.
-  clang::DeclContext* decl_context;
+  // The C++ class that has the operator as a member.
+  clang::CXXRecordDecl* record_decl;
 
-  // For a function in a namespace, the class that it is a friend of, if any.
-  // C++ finds a friend by argument-dependent lookup only.
-  clang::CXXRecordDecl* friend_class = nullptr;
-
-  // Whether this replaces another function that has the same C++ signature.
+  // Whether this replaces another member that has the same C++ signature.
   bool is_replacement = false;
 };
 
@@ -261,9 +248,6 @@ struct ExportedOperatorOperands {
   llvm::SmallVector<clang::QualType, 1> cpp_types;
   // Whether the Carbon type of an operand is `const`.
   bool has_const;
-
-  auto operator==(const ExportedOperatorOperands& other) const
-      -> bool = default;
 };
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one

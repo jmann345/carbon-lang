@@ -2,6 +2,12 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-library "x";
+package Atlas library "frames";
 
-base class X { var v: i32; }
+export import library "cells";
+
+choice Frame(T: Core.Copy & Core.Destroy) {
+  Item(value: T),
+  Wide(a: i64, b: i64, c: i64, d: i64),
+  Empty
+}

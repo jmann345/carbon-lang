@@ -6,55 +6,39 @@ Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-What a daily search of the code found. The owner, `jmann345`, asked for this on
-2026-12-28: finding is separate from fixing, so that patterns show which would
-be missed if each bug was solved on its own.
+Individual bugs that a daily search of the code found. The owner, `jmann345`,
+asked for this on 2026-12-28. Finding is separate from fixing, and from looking
+for patterns.
 
 ## How this works
 
-1.  **Once a day** an agent searches one area for bad patterns and adds what it
-    finds here. It fixes nothing. It takes the area that was searched least
-    recently.
-2.  **Every 3 days** the entries are read together. The result is a short list
-    of patterns, each with its entries, the structural cause that they suggest,
-    and what to change. The owner is asked for direction before anything starts.
-3.  **After 24 hours without an answer** the session that asked decides, writes
-    the decision under [Pattern reviews](#pattern-reviews), and starts the work
-    by the usual [process](/fork/process.md).
+1.  **Once a day** an agent searches one area for bugs and adds each one here.
+    It fixes nothing, and it does not group them or say what they have in
+    common. It takes the area that was searched least recently.
+2.  **Every 3 days** the owner gets the list of new bugs, finds the patterns and
+    gives the direction. The list comes without suggested patterns.
+3.  **After 24 hours without an answer** the session that asked does this in the
+    owner's place, writes the patterns and the decision under
+    [Pattern reviews](#pattern-reviews), and starts the work by the usual
+    [process](/fork/process.md).
 
-**Don't fix an entry on its own.** Wait for the pattern review. If work that has
+**Don't fix an entry on its own.** Wait for the direction. If work that has
 started already removes an entry, note that in the entry.
-
-A cause that explains three or more failing programs also goes into
-[causes.toml](/fork/causes.toml), as before.
 
 ## Entries
 
-Newest last. Numbers are never used again. Each entry has:
+One bug each, newest last. Numbers are never used again. Each entry has:
 
--   **Where:** file and function.
--   **Pattern:** what is bad about the code, in general terms.
--   **Effect:** what goes wrong for a program, or "none known".
+-   **Effect:** what goes wrong for a program.
 -   **Evidence:** the program that was run and its output, or "read only".
--   **Like:** other entries or places with the same pattern.
+-   **Where:** file and function.
 
-### BUG-001: The steps of `Convert` are repeated by hand for delayed actions
+### BUG-001: A literal converted to `const T` in a template crashes the compiler
 
--   **Where:** `toolchain/check/convert.cpp`, the `PerformAction` functions
-    for `ConvertAction` (line 3920) and `ConvertToValueAction` (3975), and
-    `PerformTemplateInitialization` (3761), against `Convert` (4065).
+-   **Effect:** The compiler crashes in lowering.
 
--   **Pattern:** One operation has a full version for ordinary code and shorter
-    copies for templates, kept in step by hand ("As in `Convert`"). A step that
-    is added to the full version is missing in the copies. Here it is the
-    conversion to `const T` at the caller (lines 4236 to 4293), which keeps a
-    literal a constant.
-
--   **Effect:** The compiler crashes in lowering when a template converts a
-    literal to `const T`.
-
--   **Evidence:** This crashes, and the last frames are "Lowering function
-    Convert(Core.IntLiteral as Core.ImplicitAs(i32))" and "Lowering call":
+-   **Evidence:** The last frames are "Lowering function Convert(Core.IntLiteral
+    as Core.ImplicitAs(i32))" and "Lowering call":
 
     ```carbon
     import Core library "io";
@@ -69,21 +53,12 @@ Newest last. Numbers are never used again. Each entry has:
     returns `const T`, with `1.5` for `f64` and with `'a'` for `char`. With
     `const i32` for `const T`, or `T` for `const T`, the program runs.
 
--   **Like:** The cause `literals-through-calls` is why the lost step ends in a
-    crash. `PerformUserDefinedConversion` (line 3301) has the opposite
-    direction, from `const`, as a special case for `IntLiteral` only. The copies
-    also lack the check for a complete type of `Convert`, with no known effect.
+-   **Where:** `toolchain/check/convert.cpp`, the `PerformAction` functions for
+    `ConvertAction` (line 3920) and `ConvertToValueAction` (3975), and
+    `PerformTemplateInitialization` (3761). They lack a step that `Convert` has
+    (lines 4236 to 4293).
 
-### BUG-002: Each builtin conversion decides for itself if `const` matters
-
--   **Where:** `toolchain/check/convert.cpp`, `PerformBuiltinConversion`: the
-    branches for a tuple (line 2884), a struct (2896), an array (2916) and a
-    pointer (3010) test the target type as written. Only the branch for a class
-    (2985) removes the qualifiers first.
-
--   **Pattern:** One rule, that `const T` accepts what `T` accepts, is left to
-    each branch of a long function, and most of them omit it. The TODO at line
-    2983 says that most conversions should look at the unqualified target.
+### BUG-002: A `const` tuple, struct, array or pointer rejects valid values
 
 -   **Effect:** Valid programs are rejected.
 
@@ -98,56 +73,29 @@ Newest last. Numbers are never used again. Each entry has:
     let p: const (B*) = &d;
     ```
 
-    `var c: const C = {.a = 4};` for a class `C` works. So does
-    `(4 as i32, 5 as i32)` for the tuple, because the types then differ only in
-    `const`. A field of type `const (i32, i32)` has the same error.
+    `var c: const C = {.a = 4};` for a class `C` works. A field of type
+    `const (i32, i32)` has the same error, and so has
+    `let t: const type = (i32, i32);`.
 
--   **Like:** The branches for a pack (line 2925) and for a facet type also test
-    the type as written. `let t: const type = (i32, i32);` is an error.
+-   **Where:** `toolchain/check/convert.cpp`, `PerformBuiltinConversion`: the
+    branches for a tuple (line 2884), a struct (2896), an array (2916) and a
+    pointer (3010).
 
-### BUG-003: A pointer conversion looks through adapters without `as`
+### BUG-003: A pointer converts implicitly to a pointer to an adapter
 
--   **Where:** `toolchain/check/convert.cpp`, `PerformBuiltinConversion`, lines
-    3008 to 3058. The rule for values is at line 2722.
-
--   **Pattern:** The same question, whether two types are compatible, has two
-    answers. For values, adapters count only with `as`. For pointers they always
-    count, and whether the conversion then happens depends on whether something
-    else changes too: a qualifier, or a step to a base class. If nothing else
-    changes, the function returns the pointer as it was, and the caller reports
-    an error.
-
--   **Effect:** A pointer converts implicitly to a pointer to an unrelated
-    adapter, but only if `const` is added or a base class is reached. The
-    explicit `&c as A*`, which changes nothing else, is rejected.
+-   **Effect:** A conversion that needs `as` for values happens silently for
+    pointers, if it also adds `const` or reaches a base class.
 
 -   **Evidence:** With `class C { var n: i32; }`, `class A { adapt C; }` and
-    `var c: C`:
+    `var c: C`, `var p: const A* = &c;` is accepted. `var p: A* = &c;` and
+    `let p: const A = c;` are errors. If `D` extends `B` and `A` adapts `B`,
+    `var p: A* = &d;` is accepted for a `d` of type `D`, and `var p: A* = &b;`
+    is an error for a `b` of type `B`.
 
-    | Code | Result |
-    | --- | --- |
-    | `var p: const A* = &c;` | accepted |
-    | `var p: A* = &c;` | error |
-    | `var p: A* = &c as A*;` | error |
-    | `let p: const A = c;` | error |
+-   **Where:** `toolchain/check/convert.cpp`, `PerformBuiltinConversion`, lines
+    3008 to 3058.
 
-    If `D` extends `B` and `A` adapts `B`, `var p: A* = &d;` is accepted for a
-    `d` of type `D`, and `var p: A* = &b;` is an error for a `b` of type `B`.
-    An `M*` also converts to `const E*` in a call, where `M` and `E` are two
-    adapters of one class. The call with `E*` is an error.
-
--   **Like:** BUG-002, for conditions that differ between the branches of the
-    same function.
-
-### BUG-004: `as` rejects a conversion that is implicit
-
--   **Where:** `toolchain/check/convert.cpp`, `CanRemoveQualifiers` (line 2505),
-    with `IsValidExprCategoryForConversionTarget` (2421).
-
--   **Pattern:** A rule about types is decided from the category that the result
-    might have. An `as` keeps the category of its operand, so `const` can't be
-    removed from a reference, even where only the value is used. What the result
-    is used for isn't known yet at that point.
+### BUG-004: `c as C` is rejected for a `const C` variable
 
 -   **Effect:** Code that states a conversion is rejected, and the same code
     without `as` compiles.
@@ -161,26 +109,16 @@ Newest last. Numbers are never used again. Each entry has:
     ```
 
     `*p as C` for a `p` of type `const C*` has the same error. If `c` is a
-    `let`, or if `C` has its own `Core.Copy`, `c as C` is accepted. `c as i32`
-    for a `var c: const i32` is accepted too.
+    `let`, or if `C` has its own `Core.Copy`, `c as C` is accepted.
+    `fail_cannot_remove_const` in `toolchain/check/testdata/as/const.carbon`
+    rightly expects the error for `&(reference as X)`.
 
--   **Like:** `fail_cannot_remove_const` in
-    `toolchain/check/testdata/as/const.carbon` expects the error for
-    `&(reference as X)`, where it is right. A repair has to keep that.
+-   **Where:** `toolchain/check/convert.cpp`, `CanRemoveQualifiers` (line 2505).
 
-### BUG-005: `?` finds its function by counting regions
+### BUG-005: `?` is rejected in a function or lambda inside a function
 
--   **Where:** `toolchain/check/handle_question.cpp`, `CheckQuestionPreflight`,
-    lines 313 to 325.
-
--   **Pattern:** Stacks in `Context` are read without regard to the function
-    that pushed the entries. The code assumes that a function body is region 1,
-    so everything deeper is a pattern. The body of a nested function or a lambda
-    is deeper too, because `StartFunctionDefinition` (`function.cpp`, line 968)
-    pushes a region on top of those of the function around it.
-
--   **Effect:** `?` can't be used in a lambda or a function that is inside a
-    function, and the message is about something else.
+-   **Effect:** Valid programs are rejected, and the message is about something
+    else.
 
 -   **Evidence:** This gives "`?` cannot be used inside a pattern, a `case`
     guard, or a binding's type expression":
@@ -201,48 +139,44 @@ Newest last. Numbers are never used again. Each entry has:
     So does the same body in `let f: auto = fn (k: i32) -> ... { ... };`. It
     works for `L` at file scope and for a lambda in an `alias` at file scope.
 
--   **Like:** The same function reads `match_case_stack().back()` and
-    `pack_expansion_stack().back()` without a check of the function, so a repair
-    of the depth alone leaves a lambda in a `case` guard rejected (read only).
-    `action.cpp` (lines 484 and 564) and `control_flow.cpp` (483) read the pack
-    stack the same way (read only). `break` and `continue` do it right:
-    `handle_loop_statement.cpp` compares `return_scope_decl_id`.
+-   **Where:** `toolchain/check/handle_question.cpp`, `CheckQuestionPreflight`,
+    lines 313 to 325. It assumes that a function body is region 1.
 
-### BUG-006: Tuple and struct patterns take a literal apart in different ways
+### BUG-006: `ref` and `var` in a struct pattern reject a struct literal
 
--   **Where:** `toolchain/check/pattern_match.cpp`, `MatchContext::DoPreWork`
-    for `TuplePattern` (lines 2001 to 2018) and for `StructPattern` (2390 to
-    2410).
-
--   **Pattern:** Two copies of one rule, of which only one was completed. A
-    tuple pattern gives each element of a tuple literal to its subpattern. A
-    struct pattern converts the whole literal to a value first, and so loses the
-    category of each field. The TODO at line 2397 describes the workaround.
-
--   **Effect:** `ref` and `var` in a struct pattern are rejected for a struct
-    literal, although they work in a tuple pattern.
+-   **Effect:** Valid programs are rejected. The same bindings work in a tuple
+    pattern.
 
 -   **Evidence:** With `Make` returning an `Object` that can't be copied:
 
     | Pattern and literal | Result |
     | --- | --- |
-    | `let (ref a: i32, ref b: i32) = (x, y);` | `a = 5` changes `x` |
     | `let {.a = ref a: i32, .b = ref b: i32} = {.a = x, .b = y};` | "cannot bind durable reference to non-reference value of type `i32`" |
-    | `let (var a: Object, b: Object) = (Make(1), Make(2));` | works, each object is destroyed once |
     | `let {.a = var a: Object, .b = b: Object} = {.a = Make(1), .b = Make(2)};` | "cannot copy value of type `Object`" |
 
     A struct pattern inside a tuple pattern has the same error. With a variable
     `s` instead of the literal, `let {.a = ref a: i32} = s;` works.
 
--   **Like:** `DoMatchCaseTuplePreWork` (line 2093) and
-    `DoMatchCaseStructPreWork` (2189) are two such copies for `match` (read
-    only).
+-   **Where:** `toolchain/check/pattern_match.cpp`, `MatchContext::DoPreWork`
+    for `StructPattern` (lines 2390 to 2410).
+
+### BUG-007: `&c as A*` is rejected for an adapter `A` of the class of `c`
+
+-   **Effect:** An explicit conversion between pointers to compatible types is
+    an error.
+
+-   **Evidence:** With `class C { var n: i32; }`, `class A { adapt C; }` and
+    `var c: C`, `var p: A* = &c as A*;` is an error, "cannot convert
+    expression".
+
+-   **Where:** `toolchain/check/convert.cpp`, `PerformBuiltinConversion`, lines
+    3008 to 3058.
 
 ## Areas searched
 
 | Date | Area | Entries |
 | ---- | ---- | ------- |
-| 2026-12-28 | Lifetime and category of expressions: `convert.cpp`, `control_flow.cpp`, `pattern_match.cpp`, `scope_stack.h`, `action.cpp` and `handle_question.cpp` in `toolchain/check` | BUG-001 to BUG-006 |
+| 2026-12-28 | Lifetime and category of expressions: `convert.cpp`, `control_flow.cpp`, `pattern_match.cpp`, `scope_stack.h`, `action.cpp` and `handle_question.cpp` in `toolchain/check` | BUG-001 to BUG-007 |
 
 ## Pattern reviews
 

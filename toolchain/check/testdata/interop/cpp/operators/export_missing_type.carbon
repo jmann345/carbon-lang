@@ -107,7 +107,7 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                          ┃        deleted operator '+': C++
 // CHECK:STDERR:        ·                                          ┃        can't call this operator of a
 // CHECK:STDERR:        ·                                          ┃        Carbon impl, because this file
-// CHECK:STDERR:        ·                                          ┃        doesn't declare `Num`
+// CHECK:STDERR:        ·                                          ┃        doesn't declare Num
 // CHECK:STDERR:        ·                                          ┃        [CppInteropParseError]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        ├─┤ x.carbon

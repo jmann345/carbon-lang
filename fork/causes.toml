@@ -95,6 +95,8 @@ programs = [
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
     "interop/cpp_call_in_imported_generic/main.carbon",
+    "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
+    "interop/cpp_ctor_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
@@ -216,14 +218,19 @@ programs = [
 ]
 
 [assignment]
-what = "Assignment does not destroy the old value, or builds the new one over it, for some types"
+what = "Direct replacement can skip the old destruction, overwrite a live value or replace a derived object's virtual table"
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
-needs = []
+needs = ["choices-own-payloads"]
 programs = [
+    "interop/choice_checked_clear.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
+    "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
+    "types/assign_through_adapter.carbon",
+    "types/assign_through_base.carbon",
     "types/class_assign_destroys_old_value.carbon",
 ]
 
@@ -287,6 +294,7 @@ where = "check/handle_choice.cpp BuildAlternativeConstructor; check/type.cpp IsI
 needs = []
 programs = [
     "interop/choice_owns_cpp_map.carbon",
+    "interop/choice_owns_cpp_string.carbon",
     "types/choice_generic_class_payload.carbon",
     "types/choice_payload_class.carbon",
 ]

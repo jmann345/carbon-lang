@@ -56,6 +56,13 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// Imports a C++ function pointer type into the current context that was
+// previously imported into another file. The declarations that it names have to
+// be in the C++ code of this file.
+auto ImportCppFunctionPointerTypeFromFile(
+    Context& context, SemIR::LocId loc_id, const SemIR::File& file,
+    SemIR::ClangFunctionPointerTypeId clang_type_id) -> SemIR::ConstantId;
+
 // Imports a declaration into the current context that was previously imported
 // into another file.
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

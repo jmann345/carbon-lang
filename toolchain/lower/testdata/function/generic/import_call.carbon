@@ -638,7 +638,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !288
 // CHECK:STDOUT:   %runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !288
 // CHECK:STDOUT:   store i32 %1, ptr %runtime_val, align 4, !dbg !288
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %const_big, ptr align 4 @const.anon, i64 12, i1 false), !dbg !288
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %const_big, ptr align 4 @const.anon, i64 12, i1 false), !dbg !288
 // CHECK:STDOUT:   ret void, !dbg !289
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -4,7 +4,6 @@
 
 // CONFORMANCE-BULLET: Error handling: C++ exception interop (-fno-except config, calling throwing C++, exporting Carbon errors as std::expected/exceptions)
 // COMPILE-ARGS: --cpp-exceptions=catch
-// KNOWN-FAIL: OUTPUT-MISMATCH when the default throws the wrapper terminates without destroying the earlier temporary
 // EXPECT-EXIT: 7
 // EXPECT-STDOUT:
 //   default unwound terminate

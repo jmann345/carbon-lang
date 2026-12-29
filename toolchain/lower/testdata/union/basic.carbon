@@ -248,9 +248,9 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT:   %w.var = alloca [4 x i8], align 4, !dbg !43
 // CHECK:STDOUT:   %.loc10.assign.temp = alloca [4 x i8], align 4, !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %w.var), !dbg !43
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 4 %v, i64 4, i1 false), !dbg !44
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 1 %v, i64 4, i1 false), !dbg !44
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10.assign.temp), !dbg !46
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc10.assign.temp, ptr align 4 %v, i64 4, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc10.assign.temp, ptr align 1 %v, i64 4, i1 false), !dbg !47
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %w.var, ptr align 4 %.loc10.assign.temp, i64 4, i1 false), !dbg !46
 // CHECK:STDOUT:   %.loc11_11.1.word = getelementptr inbounds nuw i8, ptr %w.var, i64 0, !dbg !48
 // CHECK:STDOUT:   %.loc11_11.2 = load i32, ptr %.loc11_11.1.word, align 4, !dbg !48
@@ -310,7 +310,7 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %y.var = alloca [4 x i8], align 4, !dbg !68
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %y.var), !dbg !68
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %y.var, ptr align 4 %x, i64 4, i1 false), !dbg !69
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %y.var, ptr align 1 %x, i64 4, i1 false), !dbg !69
 // CHECK:STDOUT:   %.loc18_11.1.a = getelementptr inbounds nuw i8, ptr %y.var, i64 0, !dbg !71
 // CHECK:STDOUT:   %.loc18_11.2 = load i32, ptr %.loc18_11.1.a, align 4, !dbg !71
 // CHECK:STDOUT:   ret i32 %.loc18_11.2, !dbg !72
@@ -362,7 +362,7 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %q.var = alloca [8 x i8], align 8, !dbg !84
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %q.var), !dbg !84
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %q.var, ptr align 8 %p, i64 8, i1 false), !dbg !85
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %q.var, ptr align 1 %p, i64 8, i1 false), !dbg !85
 // CHECK:STDOUT:   %.loc10_11.1.n = getelementptr inbounds nuw i8, ptr %q.var, i64 0, !dbg !87
 // CHECK:STDOUT:   %.loc10_11.2 = load i64, ptr %.loc10_11.1.n, align 8, !dbg !87
 // CHECK:STDOUT:   ret i64 %.loc10_11.2, !dbg !88
@@ -425,7 +425,7 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.var = alloca [4 x i8], align 4, !dbg !116
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %v.var), !dbg !116
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %v.var, ptr align 4 %u, i64 4, i1 false), !dbg !117
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %v.var, ptr align 1 %u, i64 4, i1 false), !dbg !117
 // CHECK:STDOUT:   call void @_CSet.IntOrBytes.Main(ptr %v.var, i32 3), !dbg !119
 // CHECK:STDOUT:   %IntOrBytes.LowHalf.call = call i32 @_CLowHalf.IntOrBytes.Main(ptr %v.var), !dbg !120
 // CHECK:STDOUT:   ret i32 %IntOrBytes.LowHalf.call, !dbg !121

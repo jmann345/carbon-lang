@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH the constructor copies its fixed adapter but the choice skips both copying and cleanup
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   107

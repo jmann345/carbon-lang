@@ -140,7 +140,7 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT:   %.loc5_10.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !21
 // CHECK:STDOUT:   %.loc5_10.5.A = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !21
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.A, i64 0, !dbg !22
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @U.val.loc5_10.9, i64 8, i1 false), !dbg !21
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @U.val.loc5_10.9, i64 8, i1 false), !dbg !21
 // CHECK:STDOUT:   ret void, !dbg !21
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -322,7 +322,7 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !96
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !96
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !96
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !96
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !96
 // CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !96
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !96
 // CHECK:STDOUT:   ret void, !dbg !96
@@ -334,7 +334,7 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !99
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !99
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !100
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !99
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !99
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !99
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !100
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !100
@@ -417,7 +417,7 @@ fn Classify(v: V) -> i32 {
 // CHECK:STDOUT:   %.loc5_10.5.C = getelementptr inbounds nuw i8, ptr %.loc5_10.4.payload, i64 0, !dbg !108
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.C, i64 0, !dbg !109
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_10.5.C, i64 0, !dbg !109
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @V.val.loc5_10.9, i64 8, i1 false), !dbg !108
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @V.val.loc5_10.9, i64 8, i1 false), !dbg !108
 // CHECK:STDOUT:   ret void, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

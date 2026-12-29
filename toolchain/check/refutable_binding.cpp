@@ -392,10 +392,20 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
 
   RefutableBindingTest test = {.cond_id = SemIR::InstId::None,
                                .alternative = alternative};
-  if (resolution_failed) {
-    // The root alternative pattern did not resolve (diagnosed above): the
-    // condition is an error, no lane is classified, and the bind pass has
-    // nothing sound to bind.
+  // A rejected root or alternative and a failed condition both skip the
+  // normal bind pass. Their names are already in scope. Give each binding an
+  // error definition without reading the scrutinee. An imported file may
+  // have the only diagnostic, so this file's SemIR can still be verified.
+  auto bind_error = [&]() {
+    for (auto id : context.inst_blocks().Get(pattern_block_id)) {
+      if (context.insts().Is<SemIR::ValueBindingPattern>(id) ||
+          context.insts().Is<SemIR::RefBindingPattern>(id)) {
+        MatchCaseBindPatternMatch(context, id, SemIR::ErrorInst::InstId);
+      }
+    }
+  };
+  if (resolution_failed || pattern_id == SemIR::ErrorInst::InstId) {
+    bind_error();
     test.cond_id = SemIR::ErrorInst::InstId;
     return test;
   }
@@ -463,8 +473,7 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
       // which aborts checking.
       return std::nullopt;
     }
-  } else if (pattern_id == SemIR::ErrorInst::InstId ||
-             context.insts().Is<SemIR::ExprPattern>(pattern_id) ||
+  } else if (context.insts().Is<SemIR::ExprPattern>(pattern_id) ||
              test.is_tuple_arm || test.is_struct_arm ||
              test.is_irrefutable_var_arm) {
     test.cond_id =
@@ -483,20 +492,22 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
     return std::nullopt;
   }
 
+  if (test.cond_id == SemIR::ErrorInst::InstId) {
+    bind_error();
+    return test;
+  }
+
   // The warn predicate, for a sound pattern only: an alternative root cannot
   // fail exactly when its choice has a single alternative (no discriminant to
   // test) and its payload is irrefutable — the constant-`true` test above — and
   // any other root cannot fail when the engine classifies it irrefutable. Kept
   // separate from the flags `match` feeds into `has_irrefutable_arm`.
-  if (pattern_id != SemIR::ErrorInst::InstId &&
-      test.cond_id != SemIR::ErrorInst::InstId) {
-    if (test.is_alternative_payload_arm || test.is_var_alternative_arm) {
-      test.is_irrefutable =
-          !GetChoiceDiscriminantType(context, scrutinee_type_id).has_value() &&
-          alternative->payload_is_irrefutable;
-    } else {
-      test.is_irrefutable = IsIrrefutableMatchCasePattern(context, pattern_id);
-    }
+  if (test.is_alternative_payload_arm || test.is_var_alternative_arm) {
+    test.is_irrefutable =
+        !GetChoiceDiscriminantType(context, scrutinee_type_id).has_value() &&
+        alternative->payload_is_irrefutable;
+  } else {
+    test.is_irrefutable = IsIrrefutableMatchCasePattern(context, pattern_id);
   }
   if (warn_irrefutable && test.is_irrefutable) {
     CARBON_DIAGNOSTIC(IrrefutablePatternAlwaysMatches, Warning,

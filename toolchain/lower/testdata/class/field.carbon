@@ -228,7 +228,7 @@ fn Run(n: i32) {
 // CHECK:STDOUT:   store ptr %o.var, ptr %.loc17_40.2.a, align 8, !dbg !69
 // CHECK:STDOUT:   %.loc17_40.4.b = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !69
 // CHECK:STDOUT:   %.loc17_39.3.v = getelementptr inbounds nuw i8, ptr %.loc17_40.4.b, i64 0, !dbg !70
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc17_40.4.b, ptr align 4 @Other.val.loc17_40.5, i64 4, i1 false), !dbg !69
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc17_40.4.b, ptr align 4 @Other.val.loc17_40.5, i64 4, i1 false), !dbg !69
 // CHECK:STDOUT:   ret i32 0, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

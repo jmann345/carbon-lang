@@ -315,6 +315,7 @@ class PackTest(unittest.TestCase):
             "MODULE.bazel.lock",
             ".bazelrc",
             ".bazelversion",
+            ".github/actions/build-setup-ubuntu/action.yml",
             "bazel/llvm_project/one.patch",
             "bazel/new.patch",
             "toolchain/base/BUILD",

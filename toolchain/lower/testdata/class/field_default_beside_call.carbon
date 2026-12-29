@@ -60,7 +60,7 @@ fn MakeG(n: i32) -> G(5) {
 // CHECK:STDOUT:   store i32 %Id.call, ptr %.loc28_22.2.id, align 4, !dbg !57
 // CHECK:STDOUT:   %.loc28_22.4.at = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !57
 // CHECK:STDOUT:   %.loc28_22.6.flag = getelementptr inbounds nuw i8, ptr %return, i64 12, !dbg !57
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc28_22.4.at, ptr align 4 @Point.val.loc28_22.5, i64 8, i1 false), !dbg !57
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc28_22.4.at, ptr align 4 @Point.val.loc28_22.5, i64 8, i1 false), !dbg !57
 // CHECK:STDOUT:   store i8 1, ptr %.loc28_22.6.flag, align 1, !dbg !57
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }

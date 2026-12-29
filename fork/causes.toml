@@ -137,7 +137,9 @@ programs = [
     "interop/cpp_method_int_argument_before_write.carbon",
     "interop/cpp_named_int_before_write.carbon",
     "interop/cpp_operator_int_before_write.carbon",
+    "interop/cpp_optional_argument_before_write.carbon",
     "types/array_element_before_write.carbon",
+    "types/cleanup_from_another_action.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
     "types/conversion_order_in_reordered_literal.carbon",
     "types/nested_tuple_elements_before_write.carbon",
@@ -149,8 +151,8 @@ programs = [
 
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
-where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"
-needs = []
+where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
+needs = ["operand-conversions"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",
@@ -277,6 +279,7 @@ what = "Naming a nested item in C++ forces its enclosing class to be complete"
 where = "check/cpp/export.cpp ExportNameScopeToCpp; check/type_completion.cpp AddNestedIncompleteTypes"
 needs = []
 programs = [
+    "interop/cpp_base_of_nested_class.carbon",
     "interop/cpp_export_member_class_by_value.carbon",
     "interop/cpp_field_of_own_function_pointer.carbon",
     "interop/cpp_template_of_own_member_class.carbon",
@@ -303,25 +306,38 @@ programs = [
 ]
 
 [choices-own-payloads]
-what = "A choice is built from a copy of its payload and moved by copying its bytes, and a generic choice is built from bytes. So a class without a copy, a C++ object that needs its move constructor, and an ordinary class in a generic choice are rejected. A generic choice can also accept an adapter but skip its copy and destruction"
-where = "check/handle_choice.cpp BuildAlternativeConstructor, check/eval_inst.cpp EvalConstantInst for CustomLayoutType, check/type.cpp IsInSliceChoicePayloadType and check/custom_witness.cpp GetOwnedPayloadTypes"
+what = "A choice must be able to copy its parts and move them by copying their bytes. A generic alternative without a checked copy can reject an ordinary class or silently skip an adapter's copy and destruction"
+where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindNontrivialUncheckedPart and HasOnlyTrivialPayloads"
 needs = []
 programs = [
+    "error_handling/result_escape_copy.carbon",
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
-    "types/choice_checked_adapter.carbon",
-    "types/choice_checked_change_arm.carbon",
-    "types/choice_checked_class_copy.carbon",
-    "types/choice_fixed_adapter.carbon",
-    "types/choice_fixed_class_alternative.carbon",
-    "types/choice_generic_class_payload.carbon",
-    "types/choice_mixed_parts.carbon",
+    "types/choice_keep_unbounded/main.carbon",
     "types/choice_nested_fixed_outer.carbon",
     "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",
     "types/choice_tuple_unbounded.carbon",
     "types/choice_unconstrained_adapter.carbon",
-    "types/choice_within_generic.carbon",
+]
+
+[cpp-scope-of-function]
+what = "The C++ declaration of a class or function needs that of the scope around it, and a function has none"
+where = "check/cpp/export.cpp ExportNameScopeToCpp"
+needs = []
+programs = [
+    "interop/cpp_base_of_class_in_function.carbon",
+    "interop/cpp_class_in_function.carbon",
+    "interop/cpp_local_function_callback.carbon",
+]
+
+[carbon-vtable-in-cpp]
+what = "A Carbon class with virtual functions and no C++ base class has a Carbon vtable, but C++ treats the pointer to it as that of a C++ class: it writes its own when it copies an object, and calls through the slots of its own layout"
+where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClassToCppInDeclContext"
+needs = []
+programs = [
+    "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
 # Known failures that share their cause with no other program, recorded since
@@ -329,5 +345,8 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "types/virtual_function_defined_outside_class.carbon",
 ]

@@ -44,7 +44,13 @@ allow that its destructor runs or does not run, and that it is assigned to.
     did not complete or did not run on this path.
 2.  **Objects that end with the same scope are destroyed in the reverse order in
     which their initialization completed.** The order in which the compiler
-    gives them storage does not matter. There is one exception: a local `var` is
+    gives them storage does not matter. An argument, an element of a literal or
+    an operand is evaluated and converted before the next one is evaluated
+    ([evaluation order](pattern_matching.md#evaluation-order)), so the separate
+    objects that it made are destroyed after those that the next one made. An
+    element that initializes a part of an object is no separate object: it ends
+    with the whole, which is complete after its last element, or on its own if
+    the whole is never completed. There is one exception: a local `var` is
     destroyed after the temporaries of its own initializer, although it was
     completed last. The parts of a completed object are destroyed in the reverse
     order of their declaration, whatever the order of their initialization.

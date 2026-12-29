@@ -237,6 +237,9 @@ struct ExportedOperator {
 
   // The C++ class that has the operator as a member.
   clang::CXXRecordDecl* record_decl;
+
+  // Whether this replaces another member that has the same C++ signature.
+  bool is_replacement = false;
 };
 
 // The operands of an exported operator without `self`.
@@ -248,7 +251,7 @@ struct ExportedOperatorOperands {
 };
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one
-// or that of the result has no C++ type.
+// or that of the result has no C++ type. That is no error.
 auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
                               const ExportedOperator& op)
     -> std::optional<ExportedOperatorOperands>;

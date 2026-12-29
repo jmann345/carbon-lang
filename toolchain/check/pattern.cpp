@@ -6,7 +6,6 @@
 
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
-#include "toolchain/check/class.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/full_pattern_stack.h"
@@ -184,38 +183,6 @@ auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
                        SemIR::ExprRegionId type_region_id,
                        SemIR::TypeId expected_type_id,
                        SemIR::AnyBindingPattern pattern) -> BindingPatternInfo {
-  // Handle non-static `var` decls in a class by creating a `FieldDecl`.
-  if (InNonStaticFieldDecl(context)) {
-    auto class_decl =
-        context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>();
-    auto name_id = context.entity_names().Get(pattern.entity_name_id).name_id;
-    auto& class_info = context.classes().Get(class_decl->class_id);
-    auto field_type_id = GetUnboundElementType(
-        context, context.types().GetTypeInstId(class_info.self_type_id),
-        context.types().GetTypeInstId(expected_type_id));
-
-    if (name_id == SemIR::NameId::Underscore) {
-      CARBON_DIAGNOSTIC(FieldNamedUnderscore, Error,
-                        "expected identifier in field declaration");
-      context.emitter().Emit(name_loc, FieldNamedUnderscore);
-    }
-
-    auto field_id =
-        context.fields().Add({.index = SemIR::ElementIndex::None,
-                              .name_id = name_id,
-                              .initializer_id = SemIR::InstId::None});
-    auto field_decl_id =
-        AddInst<SemIR::FieldDecl>(context, name_loc,
-                                  {
-                                      .type_id = field_type_id,
-                                      .field_id = field_id,
-                                      .type_region_id = type_region_id,
-                                  });
-    context.field_decls_stack().AppendToTop(field_decl_id);
-
-    return {.pattern_id = field_decl_id, .bind_id = field_decl_id};
-  }
-
   auto binding_pattern_id =
       AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(),
                                                             name_loc, pattern));

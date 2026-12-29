@@ -75,6 +75,12 @@ auto BuildRewriteTarget(Context& context, SemIR::LocId loc_id,
                         SemIR::InstId period_self_id, SemIR::NameId name_id)
     -> SemIR::InstId;
 
+// Diagnoses a missing implementation at member access or when a dependent
+// call through that member is resolved.
+auto DiagnoseMissingImplInMemberAccess(Context& context, SemIR::LocId loc_id,
+                                       SemIR::TypeId interface_type_id,
+                                       SemIR::InstId self_inst_id) -> void;
+
 // Creates SemIR to perform a compound member access with base expression
 // `base_id` and member name expression `member_expr_id`. Returns the result of
 // the access. If specified, `missing_impl_diagnostic()` is emitted in place of

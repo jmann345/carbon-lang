@@ -1305,6 +1305,10 @@ struct FunctionInfo {
   // operator method.
   clang::OverloadedOperatorKind operator_kind = clang::OO_None;
 
+  // Whether there is another C++ function with this name and signature, which
+  // C++ doesn't find anymore.
+  bool is_replacement = false;
+
   // The name and parent scope of the generated Carbon thunk, which its mangled
   // name is built from. These are the function's own by default.
   SemIR::NameId thunk_name_id;
@@ -2019,6 +2023,12 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
   thunk_function_decl->addAttr(
       clang::InternalLinkageAttr::CreateImplicit(ast_context));
   AddAbiTagIfPrivate(context, target.function, thunk_function_decl);
+  if (target.is_replacement) {
+    // Give it a symbol of its own.
+    llvm::StringRef tag = "replacement";
+    thunk_function_decl->addAttr(
+        clang::AbiTagAttr::CreateImplicit(ast_context, &tag, /*TagsSize=*/1));
+  }
 
   return thunk_function_decl;
 }
@@ -2437,6 +2447,7 @@ static auto MakeOperatorFunctionInfo(Context& context,
                       context.functions().Get(op.fn_type.function_id),
                       op.record_decl, /*export_as_constructor=*/false);
   target.operator_kind = op.kind;
+  target.is_replacement = op.is_replacement;
   target.thunk_name_id = op.member_name_id;
   target.thunk_parent_scope_id = op.impl_scope_id;
   return target;
@@ -2447,18 +2458,19 @@ auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
     -> std::optional<ExportedOperatorOperands> {
   auto target = MakeOperatorFunctionInfo(context, op);
   if ((target.return_type_id.has_value() &&
-       MapToCppType(context, target.return_type_id).isNull()) ||
-      llvm::any_of(target.explicit_params, [&](const auto& param) {
-        return MapToCppType(context, param.type_id).isNull();
-      })) {
+       MapToCppType(context, target.return_type_id, /*diagnose=*/false)
+           .isNull())) {
     return std::nullopt;
   }
   ExportedOperatorOperands operands = {.cpp_types = {}, .has_const = false};
   for (const auto& param : target.explicit_params) {
+    auto cpp_type =
+        MapToCppOperatorParamType(context, loc_id, param, /*diagnose=*/false);
+    if (cpp_type.isNull()) {
+      return std::nullopt;
+    }
     operands.cpp_types.push_back(
-        MapToCppOperatorParamType(context, loc_id, param)
-            .getCanonicalType()
-            .getUnqualifiedType());
+        cpp_type.getCanonicalType().getUnqualifiedType());
     operands.has_const |= context.types().Is<SemIR::ConstType>(param.type_id);
   }
   return operands;

@@ -193,6 +193,11 @@ class CarbonExternalASTSource : public SemIR::ReadOnlyASTSource {
                           clang::DeclarationName decl_name,
                           LookupResult& result) -> bool;
 
+  // Exports the operators `decl_name` that the impls in Carbon have by now for
+  // an exported class. Returns false if there are none.
+  auto ExportOperatorsForName(clang::CXXRecordDecl* record_decl,
+                              clang::DeclarationName decl_name) -> bool;
+
   // Returns the declarations of a name that `decl_context` has in Carbon for
   // something that C++ cannot have. They hide the name in the base classes and
   // the enclosing scopes from every kind of C++ name lookup, as a supported
@@ -617,12 +622,65 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   return true;
 }
 
+auto CarbonExternalASTSource::ExportOperatorsForName(
+    clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
+    -> bool {
+  auto* primary_context = record_decl->getPrimaryContext();
+  auto class_info =
+      SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
+  if (!class_info) {
+    SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+    return false;
+  }
+  // An export can look for the same operator, and finds what there is so far.
+  SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+  auto op_decls =
+      ExportOperatorsToCpp(*context_, record_decl, class_info->second,
+                           decl_name.getCXXOverloadedOperator());
+
+  // Only change what is different. Clang can be in the middle of a list that an
+  // earlier lookup gave it.
+  if (auto* lookup_map = primary_context->getLookupPtr();
+      lookup_map && op_decls) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      auto& decl_list = it->second;
+      for (auto* decl : llvm::to_vector(decl_list.getLookupResult())) {
+        if (llvm::is_contained(*op_decls, decl)) {
+          llvm::erase(*op_decls, decl);
+        } else {
+          decl_list.remove(decl);
+        }
+      }
+    }
+  }
+  if (op_decls && !op_decls->empty()) {
+    SetExternalVisibleDeclsForName(primary_context, decl_name, *op_decls);
+  }
+
+  // More impls can be declared until the end of the file, so Clang has to ask
+  // again on the next lookup.
+  ForgetNegativeLookup(primary_context, decl_name);
+  if (auto* lookup_map = primary_context->getLookupPtr()) {
+    if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
+      it->second.setHasExternalDecls();
+      return true;
+    }
+  }
+  return false;
+}
+
 auto CarbonExternalASTSource::ExportDeclsForName(
     clang::DeclContext* decl_context, clang::DeclarationName decl_name,
     LookupResult& result) -> bool {
   auto clang_decl = GetCarbonOwnedDeclAsLookupContext(decl_context);
   if (!clang_decl) {
     return false;
+  }
+
+  if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl &&
+      !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    return ExportOperatorsForName(record_decl, decl_name);
   }
 
   auto* primary_context = decl_context->getPrimaryContext();
@@ -710,29 +768,10 @@ auto CarbonExternalASTSource::ExportDeclsForName(
       break;
     }
     case clang::DeclarationName::CXXOperatorName: {
-      // Outside a class, such as in a namespace, operators keep the negative
-      // result.
-      auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
-      auto op_kind = decl_name.getCXXOverloadedOperator();
-      if (!record_decl || GetCoreOperatorMembers(op_kind).empty()) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto class_type = context_->types().TryGetAs<SemIR::ClassType>(
-          context_->types().GetTypeIdForTypeConstantId(lookup_const_id));
-      if (!class_type) {
-        SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-        return false;
-      }
-      auto op_decls =
-          ExportOperatorsToCpp(*context_, record_decl, *class_type, op_kind);
-      if (op_decls.empty()) {
-        // An impl declared later can still be exported.
-        ForgetNegativeLookup(primary_context, decl_name);
-        return false;
-      }
-      SetExternalVisibleDeclsForName(decl_context, decl_name, op_decls);
-      return true;
+      // An operator that Carbon doesn't export, or one outside a class, such as
+      // in a namespace, keeps the negative result.
+      SetNoExternalVisibleDeclsForName(primary_context, decl_name);
+      return false;
     }
     default:
       SetNoExternalVisibleDeclsForName(primary_context, decl_name);

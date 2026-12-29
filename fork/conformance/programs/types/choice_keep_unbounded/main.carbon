@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH a generic choice skips the copy and destruction of a value stored through an imported constructor
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   104

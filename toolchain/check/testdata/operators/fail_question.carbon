@@ -244,8 +244,16 @@ class ErrA {
   adapt i32;
 }
 
+impl ErrA as Core.Copy {
+  fn Op(self) -> Self = "primitive_copy";
+}
+
 class ErrC {
   adapt i32;
+}
+
+impl ErrC as Core.Copy {
+  fn Op(self) -> Self = "primitive_copy";
 }
 
 fn Inner(n: i32) -> MyResult(i32, ErrA) {

@@ -34,8 +34,8 @@ interface Handler {
 // compile-time bounds of the two input buffers.
 private eval fn MaxLine() -> Core.IntLiteral { return 200; }
 private eval fn AbyssSize() -> Core.IntLiteral { return 16; }
-let MaxSection: i64 = 50;
-let MaxName: i64 = 50;
+private let MaxSection: i64 = 50;
+private let MaxName: i64 = 50;
 
 private fn IsSpace(c: char) -> bool { return Cpp.isspace(c as i32) != 0; }
 
@@ -89,7 +89,7 @@ private fn Truncate(text: Core.Slice(char), size: i64) -> Core.Slice(char) {
 }
 
 // The state of the parser between two lines.
-class Parser {
+private class Parser {
   fn Make() -> Parser {
     return {.section = Core.StringBuf.Make(""),
             .previous_name = Core.StringBuf.Make("")};

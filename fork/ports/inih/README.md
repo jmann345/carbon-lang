@@ -34,3 +34,14 @@ The reference files have these SHA-256 digests with their original LF endings.
 db3995229183d50d42cb675bf048f04525aed857fe3e4e39a54a1d7dd2f0f2e9  ini.h
 9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f  LICENSE.txt
 ```
+
+The [Fork ports job](/.github/workflows/fork_ports.yaml) checks out the
+pinned inih source in CI. It checks all three digests, then compares the
+original and three Carbon builds with 33 expected traces. The test prints
+the length and bytes of each callback argument, the first error line and
+the call count. This catches truncation within a UTF-8 sequence, embedded
+zero bytes and errors in continuation lines before a reader joins values.
+
+To run only the Carbon side with a local compiler, use
+`python3 -B parser_test.py --carbon /path/to/carbon --carbon-only` in this
+directory. The original C implementation runs in CI.

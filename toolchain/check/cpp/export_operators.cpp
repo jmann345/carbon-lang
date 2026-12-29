@@ -163,17 +163,23 @@ class MissingCppTypeFinder {
     while (!is_missing_ && !class_ids_.empty()) {
       const auto& class_info = file_->classes().Get(class_ids_.pop_back_val());
       if (class_info.is_complete()) {
-        auto witness = file_->insts().GetAs<SemIR::CompleteTypeWitness>(
-            file_->constant_values().GetConstantInstId(
-                class_info.complete_type_witness_id));
-        VisitType(impl, witness.object_repr_type_inst_id);
+        auto witness =
+            file_->insts().TryGetAsIfValid<SemIR::CompleteTypeWitness>(
+                file_->constant_values().GetConstantInstId(
+                    class_info.complete_type_witness_id));
+        if (!witness) {
+          // The class has an error in `file_`.
+          return true;
+        }
+        VisitType(impl, witness->object_repr_type_inst_id);
       }
       if (class_info.adapt_id.has_value()) {
-        VisitType(impl, file_->insts()
-                            .GetAs<SemIR::AdaptDecl>(
-                                file_->constant_values().GetConstantInstId(
-                                    class_info.adapt_id))
-                            .adapted_type_inst_id);
+        auto adapt_decl = file_->insts().TryGetAsIfValid<SemIR::AdaptDecl>(
+            file_->constant_values().GetConstantInstId(class_info.adapt_id));
+        if (!adapt_decl) {
+          return true;
+        }
+        VisitType(impl, adapt_decl->adapted_type_inst_id);
       }
       if (class_info.parent_scope_id.has_value()) {
         VisitClassDecl(

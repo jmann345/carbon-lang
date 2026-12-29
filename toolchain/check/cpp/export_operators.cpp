@@ -142,6 +142,13 @@ class MissingCppTypeFinder {
                 class_info.complete_type_witness_id));
         VisitType(impl, witness.object_repr_type_inst_id);
       }
+      if (class_info.adapt_id.has_value()) {
+        VisitType(impl, file_->insts()
+                            .GetAs<SemIR::AdaptDecl>(
+                                file_->constant_values().GetConstantInstId(
+                                    class_info.adapt_id))
+                            .adapted_type_inst_id);
+      }
       if (class_info.parent_scope_id.has_value()) {
         VisitClassDecl(
             file_->name_scopes().Get(class_info.parent_scope_id).inst_id());

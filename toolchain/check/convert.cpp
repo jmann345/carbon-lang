@@ -1492,9 +1492,10 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
   return has_vptr ? adapted_type_id : SemIR::TypeId::None;
 }
 
-// Completes the object of type `type_id` that `init_id` initializes, if the type
-// is an adapter: stores the vptr of the object that it holds. `get_storage`
-// returns the object of the adapter. Returns `init_id` if nothing is stored.
+// Completes the object of type `type_id` that `init_id` initializes, if the
+// type is an adapter: stores the vptr of the object that it holds.
+// `get_storage` returns the object of the adapter. Returns `init_id` if nothing
+// is stored.
 static auto InitAdaptedVptr(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
     SemIR::InstId init_id,
@@ -1819,8 +1820,8 @@ static auto ConvertStructToStructOrClass(
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
       // No derived class stores to the object of an adapter, so if the base
       // class is one, its object is complete already.
-      init_id = InitAdaptedVptr(
-          context, value_loc_id, base_type_id, init_id, [&] {
+      init_id =
+          InitAdaptedVptr(context, value_loc_id, base_type_id, init_id, [&] {
             target.storage_access_block->InsertHere();
             return MakeElementAccessInst<TargetAccessInstT>(
                 context, value_loc_id, target.storage_id, base_type_id, context,

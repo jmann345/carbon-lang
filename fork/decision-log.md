@@ -966,9 +966,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Shipping default: the conversion of an initializer from `partial A` to `A`,
     for an adapter `A`, stores the pointer to the vtable of the class at the end
     of the chain of adapters that starts at `A` (`GetAdaptedClassWithVptr` in
-    `toolchain/check/convert.cpp`). The object of a base class that is an adapter
-    gets this pointer when the field `base` is initialized, also in a `partial`
-    object: no derived class stores one there.
+    `toolchain/check/convert.cpp`). The object of a base class that is an
+    adapter gets this pointer when the field `base` is initialized, also in a
+    `partial` object: no derived class stores one there.
 -   `docs/design/classes.md` has the conversion in "Partial class type" and says
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
@@ -979,9 +979,9 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
-    -   a checked generic in which only a specific tells at which class the chain
-        ends (`types/partial_completed_in_checked_generic`). That needs a store
-        in each specific;
+    -   a checked generic in which only a specific tells at which class the
+        chain ends (`types/partial_completed_in_checked_generic`). That needs a
+        store in each specific;
     -   a constant, if the class inherits its pointer
         (`types/constant_object_of_derived_adapter_dispatches`) or if only a
         specific has the object, as for a call of an `eval fn` with a symbolic

@@ -124,6 +124,8 @@ programs = [
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_function_pointer_call_in_imported_generic/main.carbon",
+    "interop/cpp_function_pointer_to_carbon_class_across_files/main.carbon",
     "interop/cpp_imported_copy_bound_field/main.carbon",
     "interop/cpp_imported_copy_constraint/main.carbon",
     "interop/cpp_imported_destroy_constraint/main.carbon",
@@ -137,7 +139,6 @@ programs = [
     "interop/cpp_struct_field_across_libraries/main.carbon",
     "interop/cpp_template_of_carbon_class_across_libraries/main.carbon",
     "interop/cpp_variable_in_generic_without_cpp/main.carbon",
-    "interop/impl_for_function_pointer_in_api_file/main.carbon",
 ]
 
 [one-cpp-ast]
@@ -401,6 +402,7 @@ programs = [
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
+    "interop/cpp_member_function_pointer_value.carbon",
     "interop/cpp_operator_with_uncompletable_operand.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_struct_pattern.carbon",

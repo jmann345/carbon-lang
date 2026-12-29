@@ -272,14 +272,15 @@ static auto HasDeclaredReturnType(Context& context,
   return context.functions().Get(function_id).return_type_inst_id.has_value();
 }
 
-// A reference is returned as an address. A caller that sees only the
-// interface expects a new object or a value instead, even when the types agree.
-// Use the thunk's return statement to initialize the object, including any user
-// copy, or to read the value from the referenced object.
-static auto NeedsReferenceResultThunk(Context& context,
-                                      const SemIR::Function& callee,
-                                      const SemIR::Function& signature,
-                                      SemIR::SpecificId signature_specific_id)
+// A reference is returned as an address, and a value may be too. A caller that
+// sees only the interface expects the result in the interface's category, even
+// when the types agree. Use the thunk's return statement to initialize the new
+// object, including any user copy, or to read the value from the referenced
+// object.
+static auto NeedsResultFormThunk(Context& context,
+                                 const SemIR::Function& callee,
+                                 const SemIR::Function& signature,
+                                 SemIR::SpecificId signature_specific_id)
     -> bool {
   // C++ operator witnesses can use the result form of the operator itself.
   // For example, CppUnsafeDeref.Op exposes the reference from operator* even
@@ -288,16 +289,24 @@ static auto NeedsReferenceResultThunk(Context& context,
     return false;
   }
   auto callee_form_id = callee.GetDeclaredReturnForm(context.sem_ir());
-  if (!callee_form_id.has_value() ||
-      !context.insts().Is<SemIR::RefForm>(callee_form_id)) {
-    return false;
-  }
   auto form_id =
       signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
+  if (!callee_form_id.has_value() || !form_id.has_value()) {
+    return false;
+  }
+  // A reference result adapts to a new object or a value, and a value result
+  // to a new object, which the thunk copies from the value.
+  // TODO: Adapt a new object to a value. The thunk would return a value whose
+  // object is destroyed when the thunk returns.
+  bool adapts = false;
+  if (context.insts().Is<SemIR::RefForm>(callee_form_id)) {
+    adapts =
+        context.insts().IsOneOf<SemIR::InitForm, SemIR::ValueForm>(form_id);
+  } else if (context.insts().Is<SemIR::ValueForm>(callee_form_id)) {
+    adapts = context.insts().Is<SemIR::InitForm>(form_id);
+  }
   // Keep the existing exception for calls that can run during compilation.
-  return form_id.has_value() &&
-         context.insts().IsOneOf<SemIR::InitForm, SemIR::ValueForm>(form_id) &&
-         !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
+  return adapts && !IsEvaluatedDuringCompilation(context.sem_ir(), callee) &&
          !IsEvaluatedDuringCompilation(context.sem_ir(), signature);
 }
 
@@ -338,8 +347,8 @@ auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     // The callee returns `()` without saying so.
     return false;
   }
-  if (NeedsReferenceResultThunk(context, callee, signature,
-                                thunk_info.specific_id)) {
+  if (NeedsResultFormThunk(context, callee, signature,
+                           thunk_info.specific_id)) {
     return true;
   }
   return !CheckFunctionReturnTypeMatches(context, callee, signature,
@@ -626,22 +635,68 @@ auto BuildThunkDefinition(Context& context,
   context.scope_stack().Pop();
 }
 
+// A value or a new object can't stand in for a reference: the caller may write
+// through the reference, or expect it to name an object that outlives the
+// call. Diagnoses that mismatch and returns true if it was found.
+static auto DiagnoseNonReferenceForReferenceResult(
+    Context& context, const SemIR::Function& callee,
+    const SemIR::Function& signature, SemIR::SpecificId signature_specific_id)
+    -> bool {
+  if (callee.name_id == SemIR::NameId::CppOperator) {
+    return false;
+  }
+  auto callee_form_id = callee.GetDeclaredReturnForm(context.sem_ir());
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
+  if (!callee_form_id.has_value() || !form_id.has_value() ||
+      !context.insts().Is<SemIR::RefForm>(form_id) ||
+      context.insts().Is<SemIR::RefForm>(callee_form_id)) {
+    return false;
+  }
+  // An earlier error, such as an unsupported deduced return type, is already
+  // diagnosed.
+  if (callee.GetDeclaredReturnType(context.sem_ir()) ==
+          SemIR::ErrorInst::TypeId ||
+      signature.GetDeclaredReturnType(context.sem_ir(),
+                                      signature_specific_id) ==
+          SemIR::ErrorInst::TypeId) {
+    return false;
+  }
+  CARBON_DIAGNOSTIC(ImplReturnsNonReference, Error,
+                    "implementation must return a reference, as the interface "
+                    "declares");
+  CARBON_DIAGNOSTIC_LABEL(ImplReturnsNonReferenceInterface,
+                          "the interface's function returns a reference here");
+  context.emitter()
+      .Build(callee.latest_decl_id(), ImplReturnsNonReference)
+      .Attach(signature.first_owning_decl_id, ImplReturnsNonReferenceInterface)
+      .Emit();
+  return true;
+}
+
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
                 bool defer_definition) -> SemIR::InstId {
   auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
 
+  if (!override_self_type_id.has_value() &&
+      DiagnoseNonReferenceForReferenceResult(
+          context, context.functions().Get(callee.function_id),
+          context.functions().Get(signature_id), signature_specific_id)) {
+    return SemIR::ErrorInst::InstId;
+  }
+
   // Matching result types alone don't make a reference and a new
   // object interchangeable.
-  bool adapt_reference =
+  bool adapt_result_form =
       !override_self_type_id.has_value() &&
-      NeedsReferenceResultThunk(
-          context, context.functions().Get(callee.function_id),
-          context.functions().Get(signature_id), signature_specific_id);
+      NeedsResultFormThunk(context, context.functions().Get(callee.function_id),
+                           context.functions().Get(signature_id),
+                           signature_specific_id);
 
   // Check whether we can use the given function without a thunk.
-  if (!adapt_reference && !override_self_type_id.has_value() &&
+  if (!adapt_result_form && !override_self_type_id.has_value() &&
       context.functions().Get(callee.function_id).special_function_kind !=
           SemIR::Function::SpecialFunctionKind::HasCppThunk &&
       CheckFunctionTypeMatches(
@@ -671,11 +726,11 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // Adapting a reference result requires a forwarding call. P3763
+  // Adapting the result form requires a forwarding call. P3763
   // forbids wrapping an implementation with a `var` parameter because
   // the forwarding call would always copy the argument into it.
   // TODO: Check the other kinds of impl thunks that copy parameters.
-  if (adapt_reference) {
+  if (adapt_result_form) {
     const auto& impl = context.functions().Get(callee.function_id);
     for (auto pattern_id :
          context.inst_blocks().GetOrEmpty(impl.param_patterns_id)) {

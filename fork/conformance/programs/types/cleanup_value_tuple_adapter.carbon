@@ -18,9 +18,14 @@
 //   103
 //   -103
 //   50
+//   201
+//   5
+//   -201
 //
 // `Source` adapts a tuple. A new `Source` that is passed as a value is
-// destroyed as a `Source`, and not as the tuple whose elements are read.
+// destroyed as a `Source`, and not as the tuple whose elements are read. A new
+// `Single` that is converted with `as` becomes the variable, and is destroyed
+// once.
 
 import Core library "io";
 
@@ -54,6 +59,21 @@ impl Source as Core.ImplicitAs(Object) {
   }
 }
 
+class Single {
+  adapt (i32,);
+  impl as Core.DestroyImpl {
+    fn Op(ref self) { Core.Print(-(self as (i32,)).0); }
+  }
+}
+fn MakeOne(id: i32) -> (i32,) { return (id,); }
+class Number { var id: i32; }
+impl Number as Core.As(Single) {
+  fn Convert(self) -> Single {
+    Core.Print(self.id);
+    return MakeOne(self.id) as Single;
+  }
+}
+
 fn UseSource(unused source: Source) { Core.Print(5); }
 fn UseObject(unused object: Object) { Core.Print(5); }
 
@@ -64,4 +84,7 @@ fn Run() {
   Core.Print(50);
   MakeSource(3);
   Core.Print(50);
+  let number: Number = {.id = 201};
+  var unused single: Single = number as Single;
+  Core.Print(5);
 }

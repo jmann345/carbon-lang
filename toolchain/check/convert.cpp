@@ -2522,6 +2522,12 @@ static auto TryUseValueOfInitializer(Context& context, SemIR::LocId loc_id,
     return SemIR::InstId::None;
   }
   if (NeedsDestruction(context, loc_id, type_id)) {
+    // Where the target also takes an initializer, the object can still become
+    // another one, such as a variable. Then that one is destroyed.
+    if (IsValidExprCategoryForConversionTarget(
+            SemIR::ExprCategory::ReprInitializing, target_kind)) {
+      return SemIR::InstId::None;
+    }
     return MaterializeCopiedValue(context, loc_id, init_id);
   }
   return AddInst<SemIR::ValueOfInitializer>(

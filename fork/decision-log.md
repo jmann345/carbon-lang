@@ -1387,7 +1387,7 @@ literals.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.
 
-### F-080: Moving a completed value on assignment (2026-12-29)
+### F-081: Moving a completed value on assignment (2026-12-29)
 
 -   The [move design](/docs/design/moves.md) gives direct replacement a
     compiler-provided constraint on the destination type. It entails

@@ -45,6 +45,16 @@ programs = [
     "interop/cpp_trivial_destroy_lookup.carbon",
 ]
 
+[cpp-enum-destruction]
+what = "C++ enums have no subobjects to destroy, but the native lookup marks the whole enum trivial even when Carbon supplies a destructor"
+where = "check/cpp/impl_lookup.cpp LookupCppImpl, check/custom_witness.cpp MakeTrivialDestroyWitness and check/operator.cpp BuildSelfDestructCall"
+needs = []
+programs = [
+    "interop/cpp_enum_choice_clear.carbon",
+    "interop/cpp_enum_destroy.carbon",
+    "interop/cpp_enum_destroy_in_api/main.carbon",
+]
+
 [cpp-by-value]
 what = "An object passed to C++ by value is copied and both objects are destroyed, unless an allowlist admits the call"
 where = "check/cpp/overload_resolution.cpp SupportsPreparedCall, GetPreparedSlot, GetPreparedSignature"
@@ -112,6 +122,9 @@ programs = [
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
+    "interop/cpp_imported_copy_bound_field/main.carbon",
+    "interop/cpp_imported_copy_constraint/main.carbon",
+    "interop/cpp_imported_destroy_constraint/main.carbon",
     "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",

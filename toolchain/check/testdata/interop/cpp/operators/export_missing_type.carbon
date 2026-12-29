@@ -17,6 +17,7 @@ struct Num { int n; };
 inline Num MakeNum() { return {1}; }
 using Fn = int (*)(int);
 enum class E { A };
+typedef struct { int n; } Unnamed;
 
 // --- x.carbon
 library "[[@TEST_NAME]]";
@@ -52,6 +53,9 @@ impl X as Core.AddWith(HasNum) where .Result = i32 {
 }
 impl X as Core.AddWith(Outer.Inner) where .Result = i32 {
   fn Op(unused self, unused other: Outer.Inner) -> i32 { return 1; }
+}
+impl X as Core.AddWith(Cpp.Unnamed) where .Result = i32 {
+  fn Op(unused self, unused other: Cpp.Unnamed) -> i32 { return 1; }
 }
 impl X as Core.AddWith(HasVirtualFn) where .Result = i32 {
   fn Op(unused self, unused other: HasVirtualFn) -> i32 { return 1; }

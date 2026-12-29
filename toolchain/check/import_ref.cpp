@@ -2919,8 +2919,16 @@ static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::CppFunctionPointerType inst)
-    -> ResolveResult {
+                                SemIR::CppFunctionPointerType inst,
+                                SemIR::InstId inst_id) -> ResolveResult {
+  // The import of the type can be an error. Only import the constant itself, so
+  // that there is one error for all instructions that have this value.
+  auto type_inst_id =
+      resolver.import_constant_values().GetConstantInstId(inst_id);
+  if (type_inst_id != inst_id) {
+    return ResolveResult::RetryOrDone(
+        resolver, GetLocalConstantId(resolver, type_inst_id));
+  }
   return ResolveResult::Done(ImportCppFunctionPointerTypeFromFile(
       resolver.local_context(), SemIR::LocId::None, resolver.import_ir(),
       inst.clang_type_id));
@@ -3683,22 +3691,6 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                        .Get(import_vtable.class_id)
                                        .first_owning_decl_id);
 
-  // TODO: Ensure the vtable is only imported once, in eg: if there's distinct
-  // vtable constants (imported from multiple libraries using the vtable) that
-  // refer to the same vtable, the vtable should still be singular.
-  auto virtual_functions =
-      resolver.import_inst_blocks().Get(import_vtable.virtual_functions_id);
-
-  llvm::SmallVector<SemIR::ConstantId> virtual_function_const_ids;
-  virtual_function_const_ids.reserve(virtual_functions.size());
-  for (auto vtable_entry_id : virtual_functions) {
-    virtual_function_const_ids.push_back(
-        GetLocalConstantId(resolver, vtable_entry_id));
-  }
-
-  auto introducers =
-      GetLocalBlockImportRefInfo(resolver, import_vtable.carbon_introducers_id);
-
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
@@ -3706,54 +3698,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto class_const_inst = resolver.local_insts().Get(
       resolver.local_constant_values().GetInstId(class_const_id));
 
-  llvm::SmallVector<SemIR::InstId> lazy_virtual_functions;
-  lazy_virtual_functions.reserve(virtual_functions.size());
-  for (auto [vtable_entry_id, const_id] :
-       llvm::zip_equal(virtual_functions, virtual_function_const_ids)) {
-    // As in BuildClassDefinition, a foreign method that failed to import
-    // was already diagnosed. Leave its slot empty to preserve later indices.
-    if (!import_vtable.carbon_native_vtable &&
-        const_id == SemIR::ErrorInst::ConstantId) {
-      lazy_virtual_functions.push_back(SemIR::InstId::None);
-      continue;
-    }
-    // Use LoadedImportRef for imported symbolic constant vtable entries so they
-    // can carry attached constants necessary for applying specifics to these
-    // constants when they are used.
-    lazy_virtual_functions.push_back(
-        const_id.has_value() && const_id.is_symbolic()
-            ? AddLoadedImportRef(
-                  resolver,
-                  GetSingletonType(resolver.local_context(),
-                                   SemIR::SpecificFunctionType::TypeInstId),
-                  vtable_entry_id, const_id)
-            : resolver.local_constant_values().GetInstIdIfValid(const_id));
-  }
-
-  // An override changes the dispatch target but keeps the introducing
-  // function. Import the latter independently, preserving physical indices.
-  auto introducers_id = SemIR::InstBlockId::None;
-  if (introducers) {
-    CARBON_CHECK(introducers->size() == virtual_functions.size());
-    llvm::SmallVector<SemIR::InstId> local_introducers;
-    local_introducers.reserve(introducers->size());
-    for (const auto& info : *introducers) {
-      auto id = resolver.local_constant_values().GetInstIdIfValid(
-          info.local_const_id);
-      if (id.has_value() && info.local_const_id.is_symbolic()) {
-        // Keep the attached specific, as for symbolic entries above.
-        id = AddLoadedImportRef(resolver, info);
-      } else if (id.has_value() &&
-                 resolver.local_insts().Is<SemIR::StructValue>(id)) {
-        // A FunctionDecl's constant is its empty function value.
-        auto type_id = resolver.local_insts().Get(id).type_id();
-        auto fn = resolver.local_types().GetAs<SemIR::FunctionType>(type_id);
-        id = resolver.local_functions().Get(fn.function_id).first_decl_id();
-      }
-      local_introducers.push_back(id);
-    }
-    introducers_id = resolver.local_inst_blocks().Add(local_introducers);
-  }
+  // Import only references to the functions, which `LoadClassVtable` loads. An
+  // object needs just the address of the vtable, and the signature of a
+  // function can have a type that can't be imported.
+  auto virtual_functions_id =
+      GetLocalImportRefInstBlock(resolver, import_vtable.virtual_functions_id);
+  auto introducers_id = import_vtable.carbon_introducers_id.has_value()
+                            ? GetLocalImportRefInstBlock(
+                                  resolver, import_vtable.carbon_introducers_id)
+                            : SemIR::InstBlockId::None;
 
   auto class_id = SemIR::ClassId::None;
   if (class_const_inst.Is<SemIR::ClassType>()) {
@@ -3765,10 +3718,12 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     class_id = generic_class_type.class_id;
   }
 
+  // TODO: Ensure the vtable is only imported once, in eg: if there's distinct
+  // vtable constants (imported from multiple libraries using the vtable) that
+  // refer to the same vtable, the vtable should still be singular.
   auto new_vtable_id = resolver.local_vtables().Add(
       {{.class_id = class_id,
-        .virtual_functions_id =
-            resolver.local_inst_blocks().Add(lazy_virtual_functions),
+        .virtual_functions_id = virtual_functions_id,
         .carbon_introducers_id = introducers_id,
         .carbon_native_vtable = import_vtable.carbon_native_vtable}});
 
@@ -5890,7 +5845,7 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CppFunctionPointerType inst): {
-      return TryResolveTypedInst(resolver, inst);
+      return TryResolveTypedInst(resolver, inst, inst_id);
     }
     case CARBON_KIND(SemIR::CppOverloadSetType inst): {
       return TryResolveTypedInst(resolver, inst);

@@ -3632,7 +3632,7 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.3c0ed58606004930:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !1064 {
+// CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !1064 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_27.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1066
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.25a206c4b984ee2d(ptr %.loc17_27.1.item), !dbg !1066
@@ -3641,38 +3641,29 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !1068 {
+// CHECK:STDOUT: define linkonce_odr void @_CCall.Main.e5213e63d0e37a17() #0 !dbg !1068 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_27.1.item = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !1070
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.25a206c4b984ee2d(ptr %.loc17_27.1.item), !dbg !1070
-// CHECK:STDOUT:   %.loc17_27.4.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !1070
-// CHECK:STDOUT:   ret void, !dbg !1070
+// CHECK:STDOUT:   %.7b2.temp = alloca { i32, {} }, align 4, !dbg !1069
+// CHECK:STDOUT:   %h.var = alloca { i32, {} }, align 4, !dbg !1071
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7b2.temp), !dbg !1069
+// CHECK:STDOUT:   %.705.n = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 0, !dbg !1069
+// CHECK:STDOUT:   %.aa5.item = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 4, !dbg !1069
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1069
+// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.89e), !dbg !1070
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %.7b2.temp), !dbg !1069
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %h.var), !dbg !1071
+// CHECK:STDOUT:   %.32a.n = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !1072
+// CHECK:STDOUT:   %.0c9.item = getelementptr inbounds nuw i8, ptr %h.var, i64 4, !dbg !1072
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1071
+// CHECK:STDOUT:   call void @_CTakeVar.Main(ptr %h.var), !dbg !1073
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %h.var), !dbg !1071
+// CHECK:STDOUT:   ret void, !dbg !1074
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCall.Main.e5213e63d0e37a17() #0 !dbg !1072 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.7b2.temp = alloca { i32, {} }, align 4, !dbg !1073
-// CHECK:STDOUT:   %h.var = alloca { i32, {} }, align 4, !dbg !1075
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7b2.temp), !dbg !1073
-// CHECK:STDOUT:   %.705.n = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 0, !dbg !1073
-// CHECK:STDOUT:   %.aa5.item = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 4, !dbg !1073
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1073
-// CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.89e), !dbg !1074
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %.7b2.temp), !dbg !1073
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %h.var), !dbg !1075
-// CHECK:STDOUT:   %.32a.n = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !1076
-// CHECK:STDOUT:   %.0c9.item = getelementptr inbounds nuw i8, ptr %h.var, i64 4, !dbg !1076
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1075
-// CHECK:STDOUT:   call void @_CTakeVar.Main(ptr %h.var), !dbg !1077
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %h.var), !dbg !1075
-// CHECK:STDOUT:   ret void, !dbg !1078
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.25a206c4b984ee2d(ptr %t) #0 !dbg !1079 {
-// CHECK:STDOUT:   call void @"_COp.Item.Main:DestroyImpl.Core"(ptr %t), !dbg !1082
-// CHECK:STDOUT:   ret void, !dbg !1084
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.25a206c4b984ee2d(ptr %t) #0 !dbg !1075 {
+// CHECK:STDOUT:   call void @"_COp.Item.Main:DestroyImpl.Core"(ptr %t), !dbg !1078
+// CHECK:STDOUT:   ret void, !dbg !1080
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -3682,13 +3673,12 @@ fn Use() {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %t) #0 !dbg !1086 {
-// CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !1090
-// CHECK:STDOUT:   ret void, !dbg !1091
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %t) #0 !dbg !1082 {
+// CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !1086
+// CHECK:STDOUT:   ret void, !dbg !1087
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.25a206c4b984ee2d, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c3c6c9e480d48785, { 1, 0 }
@@ -3712,29 +3702,25 @@ fn Use() {
 // CHECK:STDOUT: !1061 = distinct !DISubprogram(name: "Use", linkageName: "_CUse.Main", scope: null, file: !1057, line: 21, type: !1060, spFlags: DISPFlagDefinition, unit: !1058)
 // CHECK:STDOUT: !1062 = !DILocation(line: 22, column: 3, scope: !1061)
 // CHECK:STDOUT: !1063 = !DILocation(line: 21, column: 1, scope: !1061)
-// CHECK:STDOUT: !1064 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3c0ed58606004930:core.SubobjectDestroy.Core", scope: null, file: !1057, line: 17, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1067)
+// CHECK:STDOUT: !1064 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e502e02168ac7e71:core.SubobjectDestroy.Core", scope: null, file: !1057, line: 17, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1067)
 // CHECK:STDOUT: !1065 = !DILocalVariable(arg: 1, scope: !1064, type: !7)
 // CHECK:STDOUT: !1066 = !DILocation(line: 17, column: 8, scope: !1064)
 // CHECK:STDOUT: !1067 = !{!1065}
-// CHECK:STDOUT: !1068 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e502e02168ac7e71:core.SubobjectDestroy.Core", scope: null, file: !1057, line: 17, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1071)
-// CHECK:STDOUT: !1069 = !DILocalVariable(arg: 1, scope: !1068, type: !7)
-// CHECK:STDOUT: !1070 = !DILocation(line: 17, column: 8, scope: !1068)
-// CHECK:STDOUT: !1071 = !{!1069}
-// CHECK:STDOUT: !1072 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.e5213e63d0e37a17", scope: null, file: !1057, line: 16, type: !1060, spFlags: DISPFlagDefinition, unit: !1058)
-// CHECK:STDOUT: !1073 = !DILocation(line: 17, column: 8, scope: !1072)
-// CHECK:STDOUT: !1074 = !DILocation(line: 17, column: 3, scope: !1072)
-// CHECK:STDOUT: !1075 = !DILocation(line: 12, column: 12, scope: !1072)
-// CHECK:STDOUT: !1076 = !DILocation(line: 18, column: 11, scope: !1072)
-// CHECK:STDOUT: !1077 = !DILocation(line: 18, column: 3, scope: !1072)
-// CHECK:STDOUT: !1078 = !DILocation(line: 16, column: 1, scope: !1072)
-// CHECK:STDOUT: !1079 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.25a206c4b984ee2d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1085)
-// CHECK:STDOUT: !1080 = !DILocalVariable(arg: 1, scope: !1079, type: !7)
-// CHECK:STDOUT: !1082 = !DILocation(line: 33, column: 5, scope: !1079)
-// CHECK:STDOUT: !1084 = !DILocation(line: 32, column: 1, scope: !1079)
-// CHECK:STDOUT: !1085 = !{!1080}
-// CHECK:STDOUT: !1086 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c3c6c9e480d48785", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1092)
-// CHECK:STDOUT: !1087 = !DILocalVariable(arg: 1, scope: !1086, type: !7)
-// CHECK:STDOUT: !1090 = !DILocation(line: 34, column: 5, scope: !1086)
-// CHECK:STDOUT: !1091 = !DILocation(line: 32, column: 1, scope: !1086)
-// CHECK:STDOUT: !1092 = !{!1087}
+// CHECK:STDOUT: !1068 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.e5213e63d0e37a17", scope: null, file: !1057, line: 16, type: !1060, spFlags: DISPFlagDefinition, unit: !1058)
+// CHECK:STDOUT: !1069 = !DILocation(line: 17, column: 8, scope: !1068)
+// CHECK:STDOUT: !1070 = !DILocation(line: 17, column: 3, scope: !1068)
+// CHECK:STDOUT: !1071 = !DILocation(line: 12, column: 12, scope: !1068)
+// CHECK:STDOUT: !1072 = !DILocation(line: 18, column: 11, scope: !1068)
+// CHECK:STDOUT: !1073 = !DILocation(line: 18, column: 3, scope: !1068)
+// CHECK:STDOUT: !1074 = !DILocation(line: 16, column: 1, scope: !1068)
+// CHECK:STDOUT: !1075 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.25a206c4b984ee2d", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1081)
+// CHECK:STDOUT: !1076 = !DILocalVariable(arg: 1, scope: !1075, type: !7)
+// CHECK:STDOUT: !1078 = !DILocation(line: 33, column: 5, scope: !1075)
+// CHECK:STDOUT: !1080 = !DILocation(line: 32, column: 1, scope: !1075)
+// CHECK:STDOUT: !1081 = !{!1076}
+// CHECK:STDOUT: !1082 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c3c6c9e480d48785", scope: null, file: !210, line: 32, type: !174, spFlags: DISPFlagDefinition, unit: !1058, retainedNodes: !1088)
+// CHECK:STDOUT: !1083 = !DILocalVariable(arg: 1, scope: !1082, type: !7)
+// CHECK:STDOUT: !1086 = !DILocation(line: 34, column: 5, scope: !1082)
+// CHECK:STDOUT: !1087 = !DILocation(line: 32, column: 1, scope: !1082)
+// CHECK:STDOUT: !1088 = !{!1083}
 // CHECK:STDOUT:

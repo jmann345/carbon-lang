@@ -30,13 +30,20 @@ inline Cpp '''
 inline int CompareInCpp(int a, int b) {
   Carbon::Meters x = Carbon::Meters::Make(a);
   Carbon::Meters y = Carbon::Meters::Make(b);
-  // CHECK:STDERR:        ╭─┤ fail_todo_default_not_equal.carbon:[[@LINE+10]]:28
+  // CHECK:STDERR:        ╭─┤ fail_todo_default_not_equal.carbon:[[@LINE+17]]:28
+  // CHECK:STDERR:        │ impl Meters as Core.EqWith(Meters) {
+  // CHECK:STDERR:        ·                                    ┬
+  // CHECK:STDERR:        ·                                    ╰──┤ candidate function [with T0 =
+  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters, T1 =
+  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters] has been
+  // CHECK:STDERR:        ·                                       │ explicitly deleted
+  // CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return (x == y) + 2 * (x != y);
   // CHECK:STDERR:        ·                          ━ ┳  ━
-  // CHECK:STDERR:        ·                            ┗━━┫ error: invalid operands to binary expression
-  // CHECK:STDERR:        ·                               ┃        ('Carbon::Meters' (aka
-  // CHECK:STDERR:        ·                               ┃        'Carbon::Main::Meters') and
-  // CHECK:STDERR:        ·                               ┃        'Carbon::Meters')
+  // CHECK:STDERR:        ·                            ┗━━┫ error: overload resolution selected deleted
+  // CHECK:STDERR:        ·                               ┃        operator '!=': C++ can't call this
+  // CHECK:STDERR:        ·                               ┃        operator of a Carbon impl
   // CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

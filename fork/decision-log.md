@@ -517,19 +517,27 @@ deliberations are archived in git history at commit `cb7821735`.
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared.
--   Where C++ has the types of the operands, but can't call the operator that
-    Carbon would choose, that is an error at this use and at no other. C++ gets
-    a deleted function with these operands, so it doesn't silently convert them
-    for another impl. This is so for an impl with a result that has no C++ type,
-    for one that is only declared so far, and if no single one of several impls
-    with the same C++ signature is to be used. It is also so in a file whose C++
-    code doesn't declare a type that the impl needs. For an operand with such a
-    type, the function has a placeholder class. Only what can have any type
-    converts to it: a list in braces, or a null pointer constant if the operand
-    is a pointer. A concept or a `requires` that
-    asks for such an operator is false, with no message. Carbon's own lookups
-    ignore the deleted functions and find the impl.
+    keeps the one that it used before the others were declared, or can't call
+    any.
+-   If the operands have exactly the types of an impl that C++ can't call, that
+    is an error in C++. C++ gets a deleted function for these types alone, so it
+    doesn't convert an operand for another impl. C++ can't call an impl with a
+    result that has no C++ type, one that is only declared so far, a member that
+    comes from a `default fn`, and some with the same C++ signature. The
+    function is a template in the namespace of the class. So it hides nothing,
+    and any other operator that is as good for these types wins. A concept or a
+    `requires` that asks for such an operator is false, with no message. If
+    Carbon's own C++ lookup finds the function, Carbon calls the impl.
+-   Limits of that: for other operands, C++ doesn't know the impl. It can still
+    convert them for another operator where this impl would be the better one
+    (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
+    function, because it would have to be a member.
+-   A file's C++ code may not declare a type that an impl in the file of the
+    class needs, such as its result. C++ then finds the same operators as in a
+    file that declares it, but it is an error to use this one. If the type of
+    the operand is missing, the operator has a placeholder instead. Only a list
+    in braces, or a null pointer constant if the operand is a pointer, converts
+    to it.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -869,16 +877,20 @@ deliberations are archived in git history at commit `cb7821735`.
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
 
-### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
+### F-049: A private or function-local Carbon entity has an ABI tag in C++ (2026-12-23)
 
 -   Shipping default: a class, variable, function, interface or named constraint
     that is private to its library gets an ABI tag in C++, so Clang mangles
     `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
     or function that uses it then has another symbol than one that uses the
-    private `C` of another library (`AddPrivateAbiTag` in
+    private `C` of another library (`AddAbiTagIfNeeded` in
     `toolchain/check/cpp/export.cpp`). A member of a class has the tag of the
     class. The fingerprint is the one in Carbon's own names of private entities.
     An alias of a variable uses the pattern from the file that owns its storage.
+-   What a function declares is in C++ in the namespace of the function's
+    package, with the tag `local<fingerprint>`, and C++ code can't find it by
+    its name. A function without a name is `<lambda>` there. C++ can't use what
+    a generic function declares yet.
 -   Rejected: internal linkage. Then each file that uses the entity has its own
     copy of the static members of a template.
 -   The Microsoft C++ ABI has no such tags, so the two still share symbols
@@ -1437,6 +1449,12 @@ literals.
     slot gets first initialization. An untagged slot cannot authorize
     moving a possibly absent object by calling a constructor. Use an
     explicit active alternative for optional storage.
+-   Support construction at the final address even for immovable payloads.
+    Implement the proof and operation for replacement before switching
+    [Optional](/docs/design/optional.md) to private choice storage. Begin
+    enforcing the proof for types with an untagged slot, including today's
+    Optional, only with that switch. An empty Optional is a live object.
+    Keep the nullable pointer ABI.
 -   This is a design decision. The toolchain still has
     [known assignment failures](/fork/causes.toml), and the constraint is
     not yet implemented. No syntax for a move expression is added.

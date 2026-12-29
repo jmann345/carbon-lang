@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL checking the class does a lookup on its private storage struct and rejects a later impl for that struct
 // EXPECT-EXIT: 42
 
 class Item { var value: i32; }

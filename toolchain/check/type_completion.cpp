@@ -535,9 +535,10 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
     case CARBON_KIND(SemIR::ClassType inst): {
       auto& class_info = context_->classes().Get(inst.class_id);
       // If the class was imported from C++, ask Clang to try to complete it.
+      // For one that is exported to C++, Clang would ask Carbon.
       if (!class_info.is_complete() && class_info.scope_id.has_value()) {
         auto& scope = context_->name_scopes().Get(class_info.scope_id);
-        if (scope.clang_decl_context_id().has_value()) {
+        if (scope.is_cpp_scope()) {
           if (!ImportClassDefinitionForClangDecl(
                   *context_, inst.class_id, scope.clang_decl_context_id())) {
             // Clang produced a diagnostic. Don't produce one of our own.
@@ -992,11 +993,21 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
     -> SemIR::CompleteTypeInfo {
   // TODO: Should we support other value representations for custom layout
   // types?
-  const auto& layout = context_->custom_layouts().Get(inst.layout_id);
-  return {.value_repr = MakePointerValueRepr(type_id),
-          .object_layout = {
-              .size = layout[SemIR::CustomLayoutId::SizeIndex],
-              .alignment = layout[SemIR::CustomLayoutId::AlignIndex]}};
+  const auto& custom = context_->custom_layouts().Get(inst.layout_id);
+  SemIR::ObjectLayout layout = {
+      .size = custom[SemIR::CustomLayoutId::SizeIndex],
+      .alignment = custom[SemIR::CustomLayoutId::AlignIndex]};
+  if (layout.has_value()) {
+    // Overlapping fields have explicit offsets. Any of them may be live,
+    // so each contributes its movement restriction to the region.
+    for (auto field : context_->struct_type_fields().Get(inst.fields_id)) {
+      auto field_type_id =
+          context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
+      layout.has_nontrivial_move |=
+          GetNestedInfo(field_type_id).object_layout.has_nontrivial_move;
+    }
+  }
+  return {.value_repr = MakePointerValueRepr(type_id), .object_layout = layout};
 }
 
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,

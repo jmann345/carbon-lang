@@ -106,8 +106,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %.659d17.1: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
-// CHECK:STDOUT:   %.659d17.2: type = cpp_fn_ptr_type clang_function_pointer_type55000001 [concrete]
+// CHECK:STDOUT:   %.510: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
+// CHECK:STDOUT:   %.a69: type = cpp_fn_ptr_type clang_function_pointer_type55000001 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %TakePointFn.type: type = fn_type @TakePointFn [concrete]
 // CHECK:STDOUT:   %TakePointFn: %TakePointFn.type = struct_value () [concrete]
@@ -120,13 +120,13 @@ fn F() {
 // CHECK:STDOUT:   %Main.TakeIntFn: %TakeIntFn.type = import_ref Main//library, TakeIntFn, loaded [concrete = constants.%TakeIntFn]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%point_fn.param: %.659d17.1, %int_fn.param: %.659d17.2) {
+// CHECK:STDOUT: fn @F(%point_fn.param: %.510, %int_fn.param: %.a69) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TakePointFn.ref: %TakePointFn.type = name_ref TakePointFn, imports.%Main.TakePointFn [concrete = constants.%TakePointFn]
-// CHECK:STDOUT:   %point_fn.ref: %.659d17.1 = name_ref point_fn, %point_fn
+// CHECK:STDOUT:   %point_fn.ref: %.510 = name_ref point_fn, %point_fn
 // CHECK:STDOUT:   %TakePointFn.call: init %empty_tuple.type = call %TakePointFn.ref(%point_fn.ref)
 // CHECK:STDOUT:   %TakeIntFn.ref: %TakeIntFn.type = name_ref TakeIntFn, imports.%Main.TakeIntFn [concrete = constants.%TakeIntFn]
-// CHECK:STDOUT:   %int_fn.ref: %.659d17.2 = name_ref int_fn, %int_fn
+// CHECK:STDOUT:   %int_fn.ref: %.a69 = name_ref int_fn, %int_fn
 // CHECK:STDOUT:   %TakeIntFn.call: init %empty_tuple.type = call %TakeIntFn.ref(%int_fn.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

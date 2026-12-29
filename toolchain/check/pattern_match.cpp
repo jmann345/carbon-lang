@@ -3030,8 +3030,10 @@ static auto CanForwardOverrideVarArgs(Context& context,
                                            specific_id)) {
       return false;
     }
-    auto outer_elements_id = GetAggregatePatternElements(context, param.outer_id);
-    auto inner_elements_id = GetAggregatePatternElements(context, param.inner_id);
+    auto outer_elements_id =
+        GetAggregatePatternElements(context, param.outer_id);
+    auto inner_elements_id =
+        GetAggregatePatternElements(context, param.inner_id);
     if (outer_elements_id.has_value() && inner_elements_id.has_value()) {
       auto arg_elements_id = GetLiteralElements(context, param.arg_id);
       auto outer_elements = context.inst_blocks().Get(outer_elements_id);

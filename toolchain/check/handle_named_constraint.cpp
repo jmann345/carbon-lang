@@ -206,9 +206,9 @@ auto HandleParseNode(Context& context,
 
 // Returns the kind of the first parameter of `function` that is a tuple pattern
 // or an expression pattern, directly or under `var` or a default value (a
-// `DefaultValuePattern` wraps its subpattern as `var` does), or that is a struct
-// pattern with an expression pattern anywhere in it. Returns `std::nullopt` if
-// there is none.
+// `DefaultValuePattern` wraps its subpattern as `var` does), or that is a
+// struct pattern with an expression pattern anywhere in it. Returns
+// `std::nullopt` if there is none.
 static auto GetRefusedParamPatternKind(Context& context,
                                        const SemIR::Function& function)
     -> std::optional<SemIR::InstKind> {
@@ -235,9 +235,9 @@ static auto GetRefusedParamPatternKind(Context& context,
           return pattern.kind();
         }
         in_struct_pattern = true;
-        llvm::append_range(worklist,
-                           context.inst_blocks().GetOrEmpty(
-                               GetAggregatePatternElements(context, pattern_id)));
+        llvm::append_range(
+            worklist, context.inst_blocks().GetOrEmpty(
+                          GetAggregatePatternElements(context, pattern_id)));
       }
     }
   }

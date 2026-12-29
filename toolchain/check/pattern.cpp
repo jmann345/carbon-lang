@@ -281,12 +281,13 @@ auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
   // The constant value of a pattern with an error is the error, so look at the
   // pattern as declared first. An imported pattern is found by its constant
   // value.
-  for (auto id : {pattern_id,
-                  context.constant_values().GetConstantInstId(pattern_id)}) {
+  for (auto id :
+       {pattern_id, context.constant_values().GetConstantInstId(pattern_id)}) {
     if (!id.has_value()) {
       continue;
     }
-    if (auto tuple_pattern = context.insts().TryGetAs<SemIR::TuplePattern>(id)) {
+    if (auto tuple_pattern =
+            context.insts().TryGetAs<SemIR::TuplePattern>(id)) {
       return tuple_pattern->elements_id;
     }
     if (auto struct_pattern =

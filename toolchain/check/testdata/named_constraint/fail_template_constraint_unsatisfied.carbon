@@ -2868,6 +2868,155 @@ fn TestDefaultTupleFormErrorDefault(d: DefaultTupleExpr) -> i32 {
   return CallFormErrorDefault(d);
 }
 
+// --- fail_struct_pattern_lib.carbon
+library "[[@TEST_NAME]]";
+
+class ErrorInStruct {
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern_lib.carbon:[[@LINE+7]]:41
+  // CHECK:STDERR: ->     │   fn F(unused self, var {.a = unused a: Undefined}) {}
+  // CHECK:STDERR:        ·                                         ━━┳━━━━━━
+  // CHECK:STDERR:        ·                                           ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                              ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F(unused self, var {.a = unused a: Undefined}) {}
+}
+
+class ErrorInTuple {
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern_lib.carbon:[[@LINE+7]]:36
+  // CHECK:STDERR: ->     │   fn F(unused self, var (unused a: Undefined,)) {}
+  // CHECK:STDERR:        ·                                    ━━━━┳━━━━
+  // CHECK:STDERR:        ·                                        ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                           ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F(unused self, var (unused a: Undefined,)) {}
+}
+
+// --- fail_struct_pattern.carbon
+library "[[@TEST_NAME]]";
+
+import library "struct_pattern_lib";
+
+// The elements of a struct pattern are compared as the whole parameter is.
+template constraint HasF {
+  fn F(self, var {.a = a: i32});
+}
+
+class OtherField {
+  fn F(unused self, var {.b = unused b: i32}) {}
+}
+
+class OtherElement {
+  fn F(unused self, var {.a = (unused a: i32,)}) {}
+}
+
+class Tuple {
+  fn F(unused self, var (unused a: i32,)) {}
+}
+
+fn Call[template T: HasF](unused x: T) {}
+
+fn Test(other_field: OtherField, other_element: OtherElement, tuple: Tuple,
+        error_in_struct: ErrorInStruct, error_in_tuple: ErrorInTuple) {
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern.carbon:[[@LINE+22]]:3
+  // CHECK:STDERR:        │   fn F(self, var {.a = a: i32});
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn F(unused self, var {.b = unused b: i32}) {}
+  // CHECK:STDERR:        ·   ┬────────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `F` of type `OtherField` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasF`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) {}
+  // CHECK:STDERR:        ·    ──┬─
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Call(other_field);
+  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `OtherField` into type implementing `HasF`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Call(other_field);
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern.carbon:[[@LINE+22]]:3
+  // CHECK:STDERR:        │   fn F(self, var {.a = a: i32});
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn F(unused self, var {.a = (unused a: i32,)}) {}
+  // CHECK:STDERR:        ·   ┬───────────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `F` of type `OtherElement` does not match the signature required
+  // CHECK:STDERR:        ·      │ by template constraint `HasF`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) {}
+  // CHECK:STDERR:        ·    ──┬─
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Call(other_element);
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `OtherElement` into type implementing `HasF`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Call(other_element);
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern.carbon:[[@LINE+22]]:3
+  // CHECK:STDERR:        │   fn F(self, var {.a = a: i32});
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn F(unused self, var (unused a: i32,)) {}
+  // CHECK:STDERR:        ·   ┬────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `F` of type `Tuple` does not match the signature required by
+  // CHECK:STDERR:        ·      │ template constraint `HasF`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) {}
+  // CHECK:STDERR:        ·    ──┬─
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Call(tuple);
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `Tuple` into type implementing `HasF`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Call(tuple);
+  // Nothing more is reported for the error in the parameter.
+  Call(error_in_struct);
+  // This would be a mismatch without that error too.
+  // CHECK:STDERR:        ╭─┤ fail_struct_pattern.carbon:[[@LINE+23]]:3
+  // CHECK:STDERR:        │   fn F(self, var {.a = a: i32});
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ requirement declared here [StructuralRequirementHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn Call[template T: HasF](unused x: T) {}
+  // CHECK:STDERR:        ·    ──┬─
+  // CHECK:STDERR:        ·      ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Call(error_in_tuple);
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `ErrorInTuple` into type implementing `HasF`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_struct_pattern_lib.carbon
+  // CHECK:STDERR:        │   fn F(unused self, var (unused a: Undefined,)) {}
+  // CHECK:STDERR:        ·   ┬──────────────────────────────────────────────
+  // CHECK:STDERR:        ·   ╰──┤ member `F` of type `ErrorInTuple` does not match the signature required
+  // CHECK:STDERR:        ·      │ by template constraint `HasF`
+  // CHECK:STDERR:        ·      │ [StructuralMemberMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Call(error_in_tuple);
+}
+
 // --- fail_todo_requirement_signature_error_overload.carbon
 library "[[@TEST_NAME]]";
 

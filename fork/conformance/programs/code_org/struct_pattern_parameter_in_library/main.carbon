@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `FATAL` when it imports a function that has a struct pattern as a parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   12

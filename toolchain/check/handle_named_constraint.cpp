@@ -242,9 +242,11 @@ static auto GetRefusedParamPatternKind(Context& context,
 // diagnosed as a TODO by `BuildFunctionDecl` and is not collected). A
 // requirement with a tuple pattern or an expression pattern parameter is
 // diagnosed as a TODO here and is not collected, since the signature comparison
-// fails fatally on a `TuplePattern` or an `ExprPattern` pair (merge.cpp
-// `CheckRedeclParam`, as it does for an impl of an interface with such a
-// member).
+// fails fatally on an `ExprPattern` pair (merge.cpp `CheckRedeclParam`, as it
+// does for an impl of an interface with such a member).
+//
+// TODO: Accept a tuple pattern, which the comparison handles as it does a
+// struct pattern.
 static auto CollectStructuralMembers(
     Context& context, const SemIR::NamedConstraint& constraint_info)
     -> SemIR::InstBlockId {

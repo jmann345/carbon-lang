@@ -155,28 +155,30 @@ static auto VisitAssociatedCarbonClasses(
     const SemIR::File& file, clang::QualType type,
     llvm::function_ref<auto(clang::CXXRecordDecl*, SemIR::ClassId)->void> visit)
     -> void {
-  type = type.getNonReferenceType();
-  while (type->isAnyPointerType() || type->isArrayType()) {
-    type = clang::QualType(type->getPointeeOrArrayElementType(), /*Quals=*/0);
-  }
-  auto* record_decl = type->getAsCXXRecordDecl();
-  if (!record_decl) {
-    return;
-  }
-  if (auto owned = SemIR::GetAsCarbonOwnedClass(file, record_decl)) {
-    visit(record_decl, owned->second.class_id);
-  }
-  if (auto* specialization =
-          dyn_cast<clang::ClassTemplateSpecializationDecl>(record_decl)) {
-    llvm::SmallVector<clang::TemplateArgument> args(
-        specialization->getTemplateArgs().asArray());
-    while (!args.empty()) {
-      auto arg = args.pop_back_val();
-      if (arg.getKind() == clang::TemplateArgument::Pack) {
-        llvm::append_range(args, arg.pack_elements());
-      } else if (arg.getKind() == clang::TemplateArgument::Type) {
-        VisitAssociatedCarbonClasses(file, arg.getAsType(), visit);
-      }
+  llvm::SmallVector<clang::TemplateArgument> args = {
+      clang::TemplateArgument(type)};
+  while (!args.empty()) {
+    auto arg = args.pop_back_val();
+    if (arg.getKind() == clang::TemplateArgument::Pack) {
+      llvm::append_range(args, arg.pack_elements());
+    }
+    if (arg.getKind() != clang::TemplateArgument::Type) {
+      continue;
+    }
+    type = arg.getAsType().getNonReferenceType();
+    while (type->isAnyPointerType() || type->isArrayType()) {
+      type = clang::QualType(type->getPointeeOrArrayElementType(), /*Quals=*/0);
+    }
+    auto* record_decl = type->getAsCXXRecordDecl();
+    if (!record_decl) {
+      continue;
+    }
+    if (auto owned = SemIR::GetAsCarbonOwnedClass(file, record_decl)) {
+      visit(record_decl, owned->second.class_id);
+    }
+    if (auto* specialization =
+            dyn_cast<clang::ClassTemplateSpecializationDecl>(record_decl)) {
+      llvm::append_range(args, specialization->getTemplateArgs().asArray());
     }
   }
 }

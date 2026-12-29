@@ -1766,6 +1766,12 @@ auto DisconnectCppAst(Context& context) -> void {
     return;
   }
 
+  // The checks after `FinalizeCppAstFragment` can use an operator for the first
+  // time.
+  if (DefineUsedOperators(context)) {
+    FinalizeCppAstFragment(context);
+  }
+
   // Leave the module we entered to encapsulate the contents of this Carbon
   // file. This happens here rather than in `FinalizeCppAstFragment`, because
   // that can run more than once for a file, but the module is only entered

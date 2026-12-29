@@ -8,6 +8,7 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclContextInternals.h"
 #include "clang/AST/Mangle.h"
@@ -27,6 +28,7 @@
 #include "clang/Sema/ExternalSemaSource.h"
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
+#include "clang/Serialization/ASTReader.h"
 #include "common/check.h"
 #include "common/growing_range.h"
 #include "common/map.h"
@@ -34,6 +36,7 @@
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/class.h"
@@ -1339,13 +1342,59 @@ static auto ParseImports(Context& context,
 
 namespace {
 
+// Passes the C++ declarations of several Carbon files to one code generator.
+class ProgramCodeGenConsumer : public clang::MultiplexConsumer {
+ public:
+  explicit ProgramCodeGenConsumer(
+      std::vector<std::unique_ptr<clang::ASTConsumer>> code_generator,
+      llvm::ArrayRef<SemIR::CppInputFile> inputs)
+      : MultiplexConsumer(std::move(code_generator)) {
+    for (const auto& input : inputs) {
+      filenames_.insert(input.filename);
+    }
+  }
+
+  auto HandleImplicitImportDecl(clang::ImportDecl* import) -> void override {
+    auto* module = import->getImportedModule();
+    if (module && filenames_.contains(module->Name)) {
+      // The end of a Carbon file. The code generator already has its code.
+      CloseUnnamedNamespaces(*import->getASTContext().getTranslationUnitDecl());
+      return;
+    }
+    MultiplexConsumer::HandleImplicitImportDecl(import);
+  }
+
+ private:
+  // Clang continues an unnamed namespace where it finds another one. The next
+  // file has to start its own.
+  static auto CloseUnnamedNamespaces(clang::TranslationUnitDecl& unit) -> void {
+    unit.setAnonymousNamespace(nullptr);
+    llvm::SmallVector<clang::DeclContext*> worklist = {&unit};
+    while (!worklist.empty()) {
+      for (auto* decl : worklist.pop_back_val()->noload_decls()) {
+        if (auto* name_space = dyn_cast<clang::NamespaceDecl>(decl)) {
+          name_space->setAnonymousNamespace(nullptr);
+        }
+        if (isa<clang::NamespaceDecl, clang::LinkageSpecDecl>(decl)) {
+          worklist.push_back(cast<clang::DeclContext>(decl));
+        }
+      }
+    }
+  }
+
+  llvm::StringSet<> filenames_;
+};
+
 // An action and a set of registered Clang callbacks used to generate an AST
 // from a set of Cpp imports.
 class GenerateASTAction : public clang::ASTFrontendAction {
  public:
   explicit GenerateASTAction(llvm::ArrayRef<SemIR::CppInputFile> inputs,
-                             llvm::LLVMContext* llvm_context)
-      : inputs_(inputs), llvm_context_(llvm_context) {}
+                             llvm::LLVMContext* llvm_context,
+                             bool single_module)
+      : inputs_(inputs),
+        llvm_context_(llvm_context),
+        single_module_(single_module) {}
 
   auto code_generators() const -> llvm::ArrayRef<clang::CodeGenerator*> {
     return code_generators_;
@@ -1362,16 +1411,19 @@ class GenerateASTAction : public clang::ASTFrontendAction {
     if (!llvm_context_) {
       return std::make_unique<clang::ASTConsumer>();
     }
-    // Build a code generator for each object file we will be building. For now
-    // we assume that we want one object file per Carbon source file.
+    // Build a code generator for each object file we will be building: one for
+    // each Carbon source file, or one for all of them.
     // TODO: Only build CodeGenerators for the files we're actually generating
     // code for.
-    // TODO: Consider supporting generating code for multiple Carbon files into
-    // a single object file, for a faster `carbon build` mode.
     std::vector<std::unique_ptr<clang::ASTConsumer>> consumers;
     for (const auto& input : inputs_) {
       if (!input.is_lowered) {
         code_generators_.push_back(nullptr);
+        continue;
+      }
+      if (single_module_ && !consumers.empty()) {
+        code_generators_.push_back(
+            static_cast<clang::CodeGenerator*>(consumers.front().get()));
         continue;
       }
       // TODO: Filter what goes into each code generator. If there are strong
@@ -1386,6 +1438,10 @@ class GenerateASTAction : public clang::ASTFrontendAction {
               clang_instance.getCodeGenOpts(), *llvm_context_));
       code_generators_.push_back(code_generator.get());
       consumers.push_back(std::move(code_generator));
+    }
+    if (single_module_) {
+      return std::make_unique<ProgramCodeGenConsumer>(std::move(consumers),
+                                                      inputs_);
     }
     return std::make_unique<clang::MultiplexConsumer>(std::move(consumers));
   }
@@ -1424,8 +1480,30 @@ class GenerateASTAction : public clang::ASTFrontendAction {
  private:
   llvm::ArrayRef<SemIR::CppInputFile> inputs_;
   llvm::LLVMContext* llvm_context_;
+  bool single_module_;
   llvm::SmallVector<clang::CodeGenerator*> code_generators_;
   std::unique_ptr<clang::Parser> parser_;
+};
+
+// The module feature that our patch of Clang tests, see
+// `bazel/llvm_project/0013_Name_internal_entities_by_module.patch`.
+constexpr llvm::StringLiteral InternalNamesFeature =
+    "internal_names_per_module";
+
+// Validates a precompiled C++ module like Clang, but ignores that it was built
+// without `InternalNamesFeature`, which changes only the code that we generate.
+class InternalNamesValidator : public clang::PCHValidator {
+ public:
+  using PCHValidator::PCHValidator;
+
+  auto ReadLanguageOptions(const clang::LangOptions& lang_opts,
+                           llvm::StringRef module_filename, bool complain,
+                           bool allow_compatible_differences) -> bool override {
+    clang::LangOptions adjusted_opts = lang_opts;
+    adjusted_opts.ModuleFeatures.push_back(InternalNamesFeature.str());
+    return PCHValidator::ReadLanguageOptions(
+        adjusted_opts, module_filename, complain, allow_compatible_differences);
+  }
 };
 
 }  // namespace
@@ -1436,7 +1514,7 @@ class GenerateASTAction : public clang::ASTFrontendAction {
 auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
-    llvm::LLVMContext* llvm_context,
+    llvm::LLVMContext* llvm_context, bool single_module,
     std::shared_ptr<clang::CompilerInvocation> base_invocation)
     -> std::unique_ptr<SemIR::CppDomain> {
   std::shared_ptr<clang::CompilerInstance> clang_instance;
@@ -1489,7 +1567,7 @@ auto InitializeCppDomain(
     return nullptr;
   }
 
-  GenerateASTAction action(inputs, llvm_context);
+  GenerateASTAction action(inputs, llvm_context, single_module);
   if (!action.BeginSourceFile(*clang_instance, clang_inputs[0])) {
     return nullptr;
   }
@@ -1500,6 +1578,16 @@ auto InitializeCppDomain(
   // automatically later if we don't do it now, and will overwrite our external
   // source with its own when it does so.
   clang_instance->createASTReader();
+
+  if (single_module) {
+    // Our patch of Clang gives the internal entities of each file their own
+    // names then.
+    clang_instance->getLangOpts().ModuleFeatures.push_back(
+        InternalNamesFeature.str());
+    auto ast_reader = clang_instance->getASTReader();
+    ast_reader->setListener(std::make_unique<InternalNamesValidator>(
+        clang_instance->getPreprocessor(), *ast_reader));
+  }
 
   // Always build a multiplex source, even if there's only one child
   // source. During lowering, the `CarbonExternalASTSource` can no longer be

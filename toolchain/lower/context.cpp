@@ -23,7 +23,9 @@
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
+#include "toolchain/diagnostics/emitter.h"
 #include "toolchain/lower/file_context.h"
+#include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/inst_namer.h"
 
 namespace Carbon::Lower {
@@ -48,7 +50,8 @@ Context::Context(
     clang::CodeGenerator* cpp_code_generator, llvm::StringRef module_name,
     const llvm::Triple& target_triple, const llvm::DataLayout& data_layout,
     int total_ir_count, Lower::OptimizationLevel opt_level,
-    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream)
+    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream,
+    Diagnostics::Consumer* consumer)
     : llvm_context_(llvm_context),
       cpp_code_generator_(cpp_code_generator),
       llvm_module_owner_(cpp_code_generator_ ? nullptr
@@ -67,6 +70,7 @@ Context::Context(
       vlog_stream_(vlog_stream),
       total_ir_count_(total_ir_count),
       mangle_string_fingerprint_(mangle_string_fingerprint),
+      consumer_(consumer),
       file_contexts_(
           FileContextStore::MakeForOverwriteWithExplicitSize(total_ir_count_)) {
   if (llvm_module_owner_) {
@@ -85,6 +89,49 @@ auto Context::GetFileContext(const SemIR::File* file,
     file_context->PrepareToLower();
   }
   return *file_context;
+}
+
+namespace {
+// Emits errors at locations in the files of a module.
+class FileEmitter
+    : public Diagnostics::Emitter<std::pair<const SemIR::File*, SemIR::LocId>> {
+ public:
+  explicit FileEmitter(Diagnostics::Consumer* consumer,
+                       const Parse::GetTreeAndSubtreesStore* getters)
+      : Emitter(consumer), getters_(getters) {}
+
+ protected:
+  auto ConvertLoc(std::pair<const SemIR::File*, SemIR::LocId> loc,
+                  ContextFnT /*context_fn*/) const
+      -> Diagnostics::ConvertedLoc override {
+    return SemIR::DiagnosticLocConverter(getters_, loc.first)
+        .Convert(loc.second, Parse::LocExtent::DeclaredName);
+  }
+
+ private:
+  const Parse::GetTreeAndSubtreesStore* getters_;
+};
+}  // namespace
+
+auto Context::RecordDefinition(const llvm::GlobalValue* global,
+                               const SemIR::File* file, SemIR::LocId loc_id)
+    -> bool {
+  auto [it, inserted] = definitions_.insert({global, {file, loc_id}});
+  if (inserted || it->second.first == file) {
+    return true;
+  }
+  CARBON_CHECK(consumer_, "Several files need a diagnostic consumer");
+  FileEmitter emitter(consumer_, tree_and_subtrees_getters_);
+  CARBON_DIAGNOSTIC(
+      CompileDuplicateSymbol, Error,
+      "definition of the symbol `{0}`, which another file defines "
+      "too",
+      std::string);
+  CARBON_DIAGNOSTIC_LABEL(CompileDuplicateSymbolOther, "other definition");
+  emitter.Build({file, loc_id}, CompileDuplicateSymbol, global->getName().str())
+      .Attach(it->second, CompileDuplicateSymbolOther)
+      .Emit();
+  return false;
 }
 
 auto Context::LowerPendingDefinitions() -> void {
@@ -291,8 +338,10 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
 
   // Clang expects that there is no list of constructors before it finishes the
   // translation unit, so this has to wait until then.
-  if (global_init_) {
-    AddGlobalInit(*llvm_module_, *global_init_);
+  // TODO: With several files, the C++ variables of a file have to come after
+  // the Carbon variables of the files that it imports.
+  for (auto* global_init : global_inits_) {
+    AddGlobalInit(*llvm_module_, *global_init);
   }
 
   if (di_compile_unit_) {

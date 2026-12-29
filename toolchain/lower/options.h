@@ -8,6 +8,7 @@
 #include "llvm/IR/DataLayout.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Triple.h"
+#include "toolchain/diagnostics/consumer.h"
 
 namespace Carbon::Lower {
 
@@ -27,6 +28,9 @@ enum class OptimizationLevel {
 struct LowerToLLVMOptions {
   // Options must be set individually, not through initialization.
   explicit LowerToLLVMOptions() = default;
+
+  // Receives the errors of lowering. Must be set to lower several files.
+  Diagnostics::Consumer* consumer = nullptr;
 
   // If set, enables LLVM IR verification.
   llvm::raw_ostream* llvm_verifier_stream = nullptr;

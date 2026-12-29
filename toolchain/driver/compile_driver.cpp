@@ -43,6 +43,7 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/diagnostics/stream_consumer.h"
+#include "toolchain/driver/import_order.h"
 #include "toolchain/lex/lex.h"
 #include "toolchain/lower/lower.h"
 #include "toolchain/lower/options.h"
@@ -266,7 +267,8 @@ class CompilationUnit::LoweringConsumer : public Diagnostics::Consumer {
 
 auto CompilationUnit::RunLower(
     const clang::CompilerInvocation& clang_invocation,
-    LoweringConsumer& consumer) -> bool {
+    LoweringConsumer& consumer, llvm::ArrayRef<const SemIR::File*> files)
+    -> bool {
   CARBON_CHECK(is_lowered(), "Should not lower this compilation unit");
 
   MakeTargetMachine(clang_invocation);
@@ -275,6 +277,7 @@ auto CompilationUnit::RunLower(
     Lower::LowerToLLVMOptions options;
     options.llvm_verifier_stream =
         options_->run_llvm_verifier ? driver_env_->error_stream : nullptr;
+    options.consumer = &consumer;
     options.want_debug_info = options_->include_debug_info;
     options.vlog_stream = vlog_stream_;
     options.opt_level = options_->opt_level;
@@ -285,9 +288,9 @@ auto CompilationUnit::RunLower(
     options.data_layout = target_machine_->createDataLayout();
     consumer.Start(*this);
     Check::WithCppDiagnostics(sem_ir_->cpp_file(), consumer, [&] {
-      module_ = Lower::LowerToLLVM(
-          *llvm_context_, driver_env_->fs, cache_->tree_and_subtrees_getters(),
-          *sem_ir_, total_ir_count_, get_inst_namer(), options);
+      module_ = Lower::LowerToLLVM(*llvm_context_, driver_env_->fs,
+                                   cache_->tree_and_subtrees_getters(), files,
+                                   total_ir_count_, get_inst_namer(), options);
     });
   });
   if (!module_ && !consumer.failed()) {
@@ -714,6 +717,7 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
   options.fuzzing = driver_env.fuzzing;
   options.mangle_string_fingerprint = options_->mangle_string_fingerprint;
   options.share_cpp_ast = options_->share_cpp_ast;
+  options.single_module = options_->single_module();
   if (options.vlog_stream || options_->dump_sem_ir || options_->dump_cpp_ast ||
       options_->dump_raw_sem_ir) {
     options.include_in_dumps = &cache_->include_in_dumps();
@@ -759,12 +763,32 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
   // Lower and optimize.
   CompilationUnit::LoweringConsumer lowering_consumer(units_);
   bool lower_failed = false;
+  llvm::SmallVector<const SemIR::File*> shared_files;
+  if (options_->single_module()) {
+    llvm::SmallVector<const SemIR::File*> lowered_files;
+    for (const auto& unit : units_) {
+      if (unit->is_lowered()) {
+        lowered_files.push_back(&unit->sem_ir());
+      }
+    }
+    // The module keeps this order for the initialization of global variables.
+    for (int i : GetImportOrder(lowered_files)) {
+      shared_files.push_back(lowered_files[i]);
+    }
+  }
+  bool lowered_shared = false;
   for (const auto& unit : units_) {
     if (!unit->is_lowered()) {
       continue;
     }
 
-    if (!unit->RunLower(*clang_invocation_, lowering_consumer)) {
+    llvm::SmallVector<const SemIR::File*> files;
+    if (!options_->single_module()) {
+      files.push_back(&unit->sem_ir());
+    } else if (!std::exchange(lowered_shared, true)) {
+      files = shared_files;
+    }
+    if (!unit->RunLower(*clang_invocation_, lowering_consumer, files)) {
       lower_failed = true;
       // An error invalidates the shared Clang state. Independent ASTs
       // can still produce useful diagnostics for the other inputs.

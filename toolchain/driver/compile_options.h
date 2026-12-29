@@ -133,6 +133,13 @@ struct CompileOptions {
 
   bool mangle_string_fingerprint = false;
   bool share_cpp_ast = false;
+  // Whether the inputs are a whole program, as for `carbon build`. With
+  // `share_cpp_ast`, they become one object file.
+  bool is_whole_program = false;
+
+  auto single_module() const -> bool {
+    return share_cpp_ast && is_whole_program;
+  }
 
   // Get the LLVM optimization level corresponding to a Carbon optimization
   // level.

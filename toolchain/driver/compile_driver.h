@@ -61,7 +61,8 @@ class CompilationUnit {
   // Lower SemIR to LLVM IR. The unit that reports an error in a shared
   // C++ AST may differ from the one whose module Clang discarded.
   auto RunLower(const clang::CompilerInvocation& clang_invocation,
-                LoweringConsumer& consumer) -> bool;
+                LoweringConsumer& consumer,
+                llvm::ArrayRef<const SemIR::File*> files) -> bool;
 
   // Runs the optimization pipeline.
   auto RunOptimize(const clang::CompilerInvocation& clang_invocation) -> void;

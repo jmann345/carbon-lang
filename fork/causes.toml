@@ -119,6 +119,9 @@ programs = [
     "interop/cpp_ast_shared_takes_class_of_library/main.carbon",
     "interop/cpp_ast_shared_thunk_of_library/main.carbon",
     "interop/cpp_ast_shared_unnamed_namespace/main.carbon",
+    "interop/cpp_build_default_arguments/main.carbon",
+    "interop/cpp_build_include_header_twice/main.carbon",
+    "interop/cpp_build_startup_order/main.carbon",
 ]
 
 [operand-conversions]

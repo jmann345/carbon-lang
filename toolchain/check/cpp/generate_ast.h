@@ -32,11 +32,11 @@ namespace Carbon::Check {
 
 // Initializes a Clang compilation instance, which can be used to parse C++ code
 // within one or more Carbon files. Returns the initialized state, or null on
-// failure.
+// failure. With `single_module`, all files share one code generator.
 auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
-    llvm::LLVMContext* llvm_context,
+    llvm::LLVMContext* llvm_context, bool single_module,
     std::shared_ptr<clang::CompilerInvocation> base_invocation)
     -> std::unique_ptr<SemIR::CppDomain>;
 

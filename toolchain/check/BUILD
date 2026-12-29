@@ -216,6 +216,7 @@ cc_library(
         "@llvm-project//clang:lex",
         "@llvm-project//clang:parse",
         "@llvm-project//clang:sema",
+        "@llvm-project//clang:serialization",
         "@llvm-project//clang:tooling",
         "@llvm-project//llvm:Support",
         "@llvm-project//llvm:TargetParser",
@@ -296,6 +297,7 @@ cc_library(
         "@llvm-project//clang:ast",
         "@llvm-project//clang:frontend",
         "@llvm-project//clang:sema",
+        "@llvm-project//clang:serialization",
         "@llvm-project//llvm:Support",
     ],
 )

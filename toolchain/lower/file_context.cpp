@@ -211,15 +211,9 @@ auto FileContext::LowerDefinitions() -> void {
       mangled_name += package_id.AsSpecialName();
     }
 
-    auto* llvm_function = llvm_module().getFunction(mangled_name);
-
-    if (!llvm_function) {
-      llvm_function = llvm::Function::Create(function_type_info.type,
-                                             llvm::Function::InternalLinkage,
-                                             mangled_name, llvm_module());
-      CARBON_CHECK(llvm_function->getName() == mangled_name,
-                   "Mangled name collision: {0}", mangled_name);
-    }
+    auto* llvm_function = llvm::Function::Create(
+        function_type_info.type, llvm::Function::InternalLinkage, mangled_name,
+        llvm_module());
     FunctionInfo function_info = {
         .type = function_type_info.type,
         .di_type = function_type_info.di_type,
@@ -235,7 +229,7 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    context().SetGlobalInit(llvm_function);
+    context().AddFileInit(llvm_function);
   }
 }
 
@@ -243,7 +237,7 @@ auto FileContext::Finalize() -> bool {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (OwnsCppCodeGenerator()) {
+  if (OwnsCppCodeGenerator() && context().TakeCppFinalization()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
     auto* generator = cpp_file()->code_generator();
@@ -562,6 +556,11 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       // Convert the declaration of this variable into a definition by adding an
       // initializer.
       global_variables_.Insert(inst_id, llvm_var);
+      if (!llvm_var->hasLocalLinkage() &&
+          !context().RecordDefinition(llvm_var, &sem_ir(),
+                                      SemIR::LocId(inst_id))) {
+        continue;
+      }
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
       // A custom layout can lower to an array of bytes. LLVM's type then
@@ -597,6 +596,11 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       if (!llvm_var) {
         // The absence of a variable indicates that no storage is required for
         // this value -- that is, it has an empty value representation.
+        continue;
+      }
+      if (!llvm_var->hasLocalLinkage() &&
+          !context().RecordDefinition(llvm_var, &sem_ir(),
+                                      SemIR::LocId(inst_id))) {
         continue;
       }
       auto* init = cast<llvm::Constant>(GetConstant(value_const_id, inst_id));
@@ -706,8 +710,10 @@ auto Context::RegisterPreparedCall(FileContext& file, SemIR::ThunkId id,
   auto* target = call->getDirectCallee();
   CARBON_CHECK(sig.has_prepared_value() && target &&
                &target->getASTContext() == &ast);
+  // Several files in one module can have the same thunk. Clang emits it once,
+  // and its markers have the same names in each file.
   for (const auto& prior : prepared_calls_) {
-    if (prior.expr == call && prior.thunk == thunk) {
+    if (prior.thunk == thunk) {
       return;
     }
   }
@@ -1005,6 +1011,20 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
                "Attempting to emit definition of inexact function: {0}",
                *function_info->llvm_function);
   auto* llvm_function = cast<llvm::Function>(function_info->llvm_function);
+
+  // Each file has a definition of its own for the functions that a linker
+  // merges. In a module of several files, the first one is enough.
+  if (!llvm_function->isDeclaration() &&
+      (llvm_function->hasLinkOnceODRLinkage() ||
+       llvm_function->hasWeakODRLinkage())) {
+    return;
+  }
+  if (function_id != sem_ir().global_ctor_id() && !specific_id.has_value() &&
+      !context().RecordDefinition(
+          llvm_function, &sem_ir(),
+          SemIR::LocId(declaration_function.definition_id))) {
+    return;
+  }
 
   const auto& body_block_ids = definition_function.body_block_ids;
   CARBON_DCHECK(!body_block_ids.empty(),
@@ -1381,6 +1401,11 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
       mangled_name =
           ("let.anon" + inst_namer_->GetUnscopedNameFor(binding_inst_id)).str();
     }
+  } else if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+    // Another file has a binding of this name. LLVM would rename a second one,
+    // which would hide a duplicate definition.
+    global_bindings_.Insert(binding_inst_id, existing);
+    return existing;
   }
 
   auto* global_var = new llvm::GlobalVariable(

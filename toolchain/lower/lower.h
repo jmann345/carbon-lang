@@ -20,7 +20,7 @@ auto LowerToLLVM(
     llvm::LLVMContext& llvm_context,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     const Parse::GetTreeAndSubtreesStore& tree_and_subtrees_getters,
-    const SemIR::File& sem_ir, int total_ir_count,
+    llvm::ArrayRef<const SemIR::File*> files, int total_ir_count,
     SemIR::GetInstNamerFn get_inst_namer, const LowerToLLVMOptions& options)
     -> std::unique_ptr<llvm::Module>;
 

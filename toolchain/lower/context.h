@@ -62,7 +62,8 @@ class Context {
       clang::CodeGenerator* code_generator, llvm::StringRef module_name,
       const llvm::Triple& target_triple, const llvm::DataLayout& data_layout,
       int total_ir_count, Lower::OptimizationLevel opt_level,
-      bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream);
+      bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream,
+      Diagnostics::Consumer* consumer);
 
   // Gets or creates the `FileContext` for a given SemIR file. If an
   // `inst_namer` is specified the first time this is called for a file, it will
@@ -84,10 +85,20 @@ class Context {
     specific_function_definitions_.push_back(pending);
   }
 
-  // Sets the function that initializes the file's global variables.
-  auto SetGlobalInit(llvm::Function* function) -> void {
-    CARBON_CHECK(!global_init_, "Global initialization already set");
-    global_init_ = function;
+  // Records that `file` defines `global`, which has external linkage, at
+  // `loc_id`. Returns false after an error if another file defines it too.
+  auto RecordDefinition(const llvm::GlobalValue* global,
+                        const SemIR::File* file, SemIR::LocId loc_id) -> bool;
+
+  // Returns true once: the files share the C++ code generator, and the first
+  // one finishes its translation unit.
+  auto TakeCppFinalization() -> bool {
+    return !std::exchange(cpp_finalized_, true);
+  }
+
+  // Adds the function that initializes the global variables of a file.
+  auto AddFileInit(llvm::Function* function) -> void {
+    global_inits_.push_back(function);
   }
 
   // Finishes lowering and takes ownership of the LLVM module, or returns
@@ -230,8 +241,15 @@ class Context {
   // Whether to use the string form of the fingerprint for mangling.
   bool mangle_string_fingerprint_;
 
-  // The function that initializes the file's global variables, if any.
-  llvm::Function* global_init_ = nullptr;
+  // The functions that initialize the global variables of each file.
+  llvm::SmallVector<llvm::Function*> global_inits_;
+  bool cpp_finalized_ = false;
+  // The file and the location of each strong definition.
+  llvm::DenseMap<const llvm::GlobalValue*,
+                 std::pair<const SemIR::File*, SemIR::LocId>>
+      definitions_;
+  // Receives the errors about several files.
+  Diagnostics::Consumer* consumer_;
 
   // The `FileContext`s for each IR that is involved in this lowering action.
   using FileContextStore =

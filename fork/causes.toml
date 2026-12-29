@@ -415,7 +415,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "code_org/impl_of_class_behind_library/main.carbon",
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
@@ -425,6 +424,7 @@ programs = [
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",
+    "interop/cpp_names_class_before_definition.carbon",
     "interop/cpp_operator_with_uncompletable_operand.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",

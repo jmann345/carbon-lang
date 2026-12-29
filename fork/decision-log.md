@@ -1453,8 +1453,8 @@ literals.
     defines a `virtual` function without the keyword and calls that valid.
     Upstream's compiler and its test `class/method/virtual.carbon` accept that
     too.
--   Decision: a redeclaration can leave the keyword out. If it has one, it has to
-    be the one of the first declaration: `override fn Shape.Get` for a `virtual
-    fn Get`, or `virtual fn Shape.Get` for a function without a keyword, is an
-    error, which no text allows.
+-   Decision: a redeclaration can leave the keyword out. If it has one, it has
+    to be the one of the first declaration: `override fn Shape.Get` for a
+    `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
+    keyword, is an error, which no text allows.
 -   Prune when upstream checks it.

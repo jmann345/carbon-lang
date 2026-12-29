@@ -663,6 +663,80 @@ impl () as Make {
   fn Get(var p: ()*) -> val {.a: ()};
 }
 
+// --- fail_value_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+// A value can't stand in for a reference: the interface's caller may write
+// through it.
+interface Get { fn Read(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Get {
+  // CHECK:STDERR:        ╭─┤ fail_value_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get { fn Read(ref self) -> ref (); }
+  // CHECK:STDERR:        ·                 ──────────┬─────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(ref self) -> val () { return self.n; }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(ref self) -> val () { return self.n; }
+}
+
+// --- fail_new_object_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Get { fn Read(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Get {
+  // CHECK:STDERR:        ╭─┤ fail_new_object_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get { fn Read(ref self) -> ref (); }
+  // CHECK:STDERR:        ·                 ──────────┬─────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(unused ref self) -> () { return (); }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(unused ref self) -> () { return (); }
+}
+
+// --- fail_generic_value_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+// Reported once for the impl, not once for each use of it.
+interface Get(T: type) { fn Read(ref self) -> ref T; }
+class Box(T: type) { var n: T; }
+impl forall [T: type] Box(T) as Get(T) {
+  // CHECK:STDERR:        ╭─┤ fail_generic_value_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get(T: type) { fn Read(ref self) -> ref T; }
+  // CHECK:STDERR:        ·                          ─┬─────────────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(ref self) -> val T { return self.n; }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(ref self) -> val T { return self.n; }
+}
+
+fn Use(ref a: Box(()), ref b: Box({})) {
+  a.(Get(()).Read)();
+  b.(Get({}).Read)();
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

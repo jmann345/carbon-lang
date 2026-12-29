@@ -635,11 +635,48 @@ auto BuildThunkDefinition(Context& context,
   context.scope_stack().Pop();
 }
 
+// A value or a new object can't stand in for a reference: the caller may write
+// through the reference, or expect it to name an object that outlives the
+// call. Diagnoses that mismatch and returns true if it was found.
+static auto DiagnoseNonReferenceForReferenceResult(
+    Context& context, const SemIR::Function& callee,
+    const SemIR::Function& signature, SemIR::SpecificId signature_specific_id)
+    -> bool {
+  if (callee.name_id == SemIR::NameId::CppOperator) {
+    return false;
+  }
+  auto callee_form_id = callee.GetDeclaredReturnForm(context.sem_ir());
+  auto form_id =
+      signature.GetDeclaredReturnForm(context.sem_ir(), signature_specific_id);
+  if (!callee_form_id.has_value() || !form_id.has_value() ||
+      !context.insts().Is<SemIR::RefForm>(form_id) ||
+      context.insts().Is<SemIR::RefForm>(callee_form_id)) {
+    return false;
+  }
+  CARBON_DIAGNOSTIC(ImplReturnsNonReference, Error,
+                    "implementation must return a reference, as the interface "
+                    "declares");
+  CARBON_DIAGNOSTIC_LABEL(ImplReturnsNonReferenceInterface,
+                          "the interface's function returns a reference here");
+  context.emitter()
+      .Build(callee.latest_decl_id(), ImplReturnsNonReference)
+      .Attach(signature.first_owning_decl_id, ImplReturnsNonReferenceInterface)
+      .Emit();
+  return true;
+}
+
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
                 SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
                 bool defer_definition) -> SemIR::InstId {
   auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
+
+  if (!override_self_type_id.has_value() &&
+      DiagnoseNonReferenceForReferenceResult(
+          context, context.functions().Get(callee.function_id),
+          context.functions().Get(signature_id), signature_specific_id)) {
+    return SemIR::ErrorInst::InstId;
+  }
 
   // Matching result types alone don't make a reference and a new
   // object interchangeable.

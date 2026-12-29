@@ -302,6 +302,13 @@ auto File::AppendCppMangledTypeName(ClassId class_id,
   return true;
 }
 
+auto File::AppendCppMangledTypeName(ClangFunctionPointerTypeId type_id,
+                                    llvm::raw_ostream& out) const -> void {
+  clang::QualType type(clang_function_pointer_types().Get(type_id).clang_type,
+                       /*Quals=*/0);
+  cpp_file_->mangle_context().mangleCanonicalTypeName(type, out);
+}
+
 }  // namespace Carbon::SemIR
 
 namespace Carbon {

@@ -109,14 +109,6 @@ auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
 auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
                            SemIR::TypeId type_id) -> std::optional<bool>;
 
-// Returns whether an object of type `type_id` that is held by value needs a
-// destructor call. Its bytes alone don't say so: a class that adapts `i32` is
-// passed by copy and can still have a destructor. The kinds that never have one
-// are left out first, so that a file without a prelude can use them. For a
-// symbolic class, only a specific can tell, and the answer is true.
-auto NeedsDestruction(Context& context, SemIR::LocId loc_id,
-                      SemIR::TypeId type_id) -> bool;
-
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
 // underlying types in the process.
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)

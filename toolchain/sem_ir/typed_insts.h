@@ -886,7 +886,9 @@ struct DestroyTemporariesAction {
   // For the end of an operand of a conditional expression, the type of the
   // operand's value. The temporaries are destroyed only if a value of that
   // type is a copy, so that it does not refer into them; otherwise checking
-  // the specific reports that this is not supported. `None` elsewhere.
+  // the specific reports that this is not supported. The temporaries of copied
+  // values (`Context::temporaries_of_copied_values`) are left alone. `None`
+  // elsewhere, and for a right operand of `and` or `or` whose value is a copy.
   TypeInstId value_type_inst_id;
 };
 

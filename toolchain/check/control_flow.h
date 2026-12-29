@@ -137,13 +137,12 @@ auto BeginConditionalExprOperand(Context& context) -> void;
 // Ends the conditionally evaluated operand begun by
 // `BeginConditionalExprOperand`, whose value is `value_id`: destroys the
 // operand's temporaries and pops its cleanup scope. Returns false after
-// diagnosing an operand whose value could depend on those temporaries: a value
+// diagnosing an operand whose value could refer into those temporaries: a value
 // of a type without a by-copy value representation is backed by the object it
-// was formed from, which may be one of them. A value that is passed by copy
-// depends on that object too if its type has a destructor. When every cleanup
-// is a delayed action's, whose temporaries are known only in a specific, that
-// question is left to the specific: its `DestroyTemporariesAction` carries the
-// value's type and reports the same `TODO` there, and this returns true.
+// was formed from, which may be one of them. When every cleanup is a delayed
+// action's, whose temporaries are known only in a specific, that question is
+// left to the specific: its `DestroyTemporariesAction` carries the value's type
+// and reports the same `TODO` there, and this returns true.
 //
 // In an `if` expression inside a pack expansion, an arm's delayed actions are
 // instead discarded without a diagnostic. Their temporaries can still be used

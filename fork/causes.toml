@@ -154,6 +154,7 @@ programs = [
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
     "types/cleanup_adapter_as_adapted.carbon",
+    "types/cleanup_value_adapter_in_arm.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
     "types/cleanup_template_nested_call.carbon",

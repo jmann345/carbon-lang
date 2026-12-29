@@ -757,6 +757,13 @@ class Context {
     return cleanup_completion_indices_;
   }
 
+  // The temporaries that were made only to destroy an object whose value is
+  // passed by copy. Without the destructor, the value would come directly from
+  // the initializer.
+  auto temporaries_of_copied_values() -> Set<SemIR::InstId>& {
+    return temporaries_of_copied_values_;
+  }
+
   // While a specific's eval block is evaluated, the temporaries that its
   // delayed actions made so far, by the action's instruction in the eval
   // block: a block of the instructions whose cleanups `MaybeAddCleanupForInst`
@@ -1182,6 +1189,9 @@ class Context {
 
   // See `cleanup_completion_indices()`.
   Map<SemIR::InstId, int32_t> cleanup_completion_indices_;
+
+  // See `temporaries_of_copied_values()`.
+  Set<SemIR::InstId> temporaries_of_copied_values_;
 
   // See `delayed_action_cleanups()`.
   Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;

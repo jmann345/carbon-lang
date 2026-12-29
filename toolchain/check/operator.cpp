@@ -25,7 +25,6 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/name_scope.h"
-#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -134,34 +133,6 @@ auto HasTrivialDestruction(Context& context, SemIR::LocId loc_id,
       LookupImplWitness(context, loc_id, type_const_id, interface_type_id);
   return impls_trivial_destroy.has_value() &&
          !impls_trivial_destroy.has_error_value();
-}
-
-auto NeedsDestruction(Context& context, SemIR::LocId loc_id,
-                      SemIR::TypeId type_id) -> bool {
-  auto type_inst =
-      context.types().GetAsInst(context.types().GetUnqualifiedType(type_id));
-  if (!type_inst.IsOneOf<SemIR::ClassType, SemIR::TupleType, SemIR::StructType,
-                         SemIR::ArrayType>()) {
-    return false;
-  }
-  if (auto class_type = type_inst.TryAs<SemIR::ClassType>()) {
-    // Numbers are classes too, and most of the values that are passed by copy.
-    // Don't look up and import an interface for each file that uses one.
-    if (SemIR::NumericTypeLiteralInfo::GetClassKind(context.sem_ir(),
-                                                    *class_type) !=
-        SemIR::NumericTypeLiteralInfo::None) {
-      return false;
-    }
-  }
-  if (auto tuple = type_inst.TryAs<SemIR::TupleType>();
-      tuple && context.inst_blocks().Get(tuple->type_elements_id).empty()) {
-    return false;
-  }
-  // Without the prelude's interface, there is no `impl` to call either.
-  return TryLookupNameInCore(context, loc_id,
-                             CoreIdentifier::TrivialDestroyImpl)
-             .has_value() &&
-         !HasTrivialDestruction(context, loc_id, type_id).value_or(true);
 }
 
 auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)

@@ -59,91 +59,11 @@ fn G(c: bool) {
   // CHECK:STDERR:        ·            ━━━━━━┳━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
+  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Use(if c then Make(1) else Make(2));
-}
-
-// --- fail_todo_by_copy_result_with_destructor.carbon
-
-library "[[@TEST_NAME]]";
-
-class Token {
-  adapt i32;
-  fn Get(self) -> i32 { return self as i32; }
-  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
-}
-
-fn Make(x: i32) -> Token;
-
-fn Use(t: Token);
-
-fn Argument(c: bool) {
-  // The bytes of a `Token` are copied, but its destructor would run at the end
-  // of the arm, before the copy is used.
-  // CHECK:STDERR:        ╭─┤ fail_todo_by_copy_result_with_destructor.carbon:[[@LINE+9]]:12
-  // CHECK:STDERR: ->     │   Use(if c then Make(1) else Make(2));
-  // CHECK:STDERR:        ·            ━━━━━━┳━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Use(if c then Make(1) else Make(2));
-}
-
-// --- fail_todo_by_copy_result_with_destructor_in_let.carbon
-
-library "[[@TEST_NAME]]";
-
-class Token {
-  adapt i32;
-  fn Get(self) -> i32 { return self as i32; }
-  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
-}
-
-fn Make(x: i32) -> Token;
-
-fn Use(t: Token);
-
-fn Let(c: bool, t: Token) {
-  // Only the second arm makes an object.
-  // CHECK:STDERR:        ╭─┤ fail_todo_by_copy_result_with_destructor_in_let.carbon:[[@LINE+9]]:18
-  // CHECK:STDERR: ->     │   let x: Token = if c then t else Make(2);
-  // CHECK:STDERR:        ·                  ━━━━━━━━━━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  let x: Token = if c then t else Make(2);
-  Use(x);
-}
-
-// --- by_copy_independent.carbon
-
-library "[[@TEST_NAME]]";
-
-class Token {
-  adapt i32;
-  fn Get(self) -> i32 { return self as i32; }
-  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
-}
-
-fn Make(x: i32) -> Token;
-
-fn Use(t: Token);
-
-fn Members(c: bool) -> i32 {
-  return if c then Make(1).Get() else Make(2).Get();
-}
-
-fn Parameters(c: bool, a: Token, b: Token) {
-  Use(if c then a else b);
 }
 
 // --- typeof_operand.carbon

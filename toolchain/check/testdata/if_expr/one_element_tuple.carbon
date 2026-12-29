@@ -32,7 +32,7 @@ fn F(b: bool) {
   // CHECK:STDERR:        ·                             ━━━━━┳━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
+  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -50,7 +50,7 @@ fn G[T: Core.Copy & Core.Destroy](b: bool, x: T) {
   // CHECK:STDERR:        ·                             ━━━━━━━┳━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value can depend on them`
+  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

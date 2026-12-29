@@ -87,7 +87,7 @@ fn Test() {
   partial Base as Core.TrivialDestroy;
 }
 
-// --- todo_fail_nontrivial_impls_destroy.carbon
+// --- fail_nontrivial_impls_destroy.carbon
 library "[[@TEST_NAME]]";
 
 base class Base {
@@ -97,6 +97,14 @@ base class Base {
 }
 
 fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_impls_destroy.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   partial Base as Core.TrivialDestroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `partial Base` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   partial Base as Core.TrivialDestroy;
 }
 
@@ -176,10 +184,10 @@ fn Test() {
 // CHECK:STDOUT:   %MakePartialBase: %MakePartialBase.type = struct_value () [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb: type = fn_type @SubobjectDestroy.WithSelf.Op.loc9 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f2: %SubobjectDestroy.WithSelf.Op.type.2cb = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d60: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.872: %SubobjectDestroy.type = facet_value %.edf, (%custom_witness.d60) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc9 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.1: %SubobjectDestroy.WithSelf.Op.type.2cb159.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.872: %SubobjectDestroy.type = facet_value %.edf, (%custom_witness.d60edf.1) [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %TrivialDestroy.type: type = facet_type <@TrivialDestroy> [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
@@ -207,7 +215,7 @@ fn Test() {
 // CHECK:STDOUT:   %PartialBase.ref.loc9: type = name_ref PartialBase, file.%PartialBase [concrete = constants.%.edf]
 // CHECK:STDOUT:   %Core.ref.loc9: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
-// CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %PartialBase.ref.loc9, (constants.%custom_witness.d60) [concrete = constants.%SubobjectDestroy.facet.872]
+// CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %PartialBase.ref.loc9, (constants.%custom_witness.d60edf.1) [concrete = constants.%SubobjectDestroy.facet.872]
 // CHECK:STDOUT:   %.loc9: %SubobjectDestroy.type = converted %PartialBase.ref.loc9, %SubobjectDestroy.facet [concrete = constants.%SubobjectDestroy.facet.872]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %MakePartialBase.ref: %MakePartialBase.type = name_ref MakePartialBase, file.%MakePartialBase.decl [concrete = constants.%MakePartialBase]

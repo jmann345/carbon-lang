@@ -614,15 +614,16 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
       // A thunk can't convert a value result: the converted object would end
       // with the call of the thunk. So the caller converts it, and the call has
       // the type that the interface declares (docs/design/generics/details.md,
-      // "`impl` members vs `interface` members").
-      auto form_id =
-          callee.GetDeclaredReturnForm(context.sem_ir(), *callee_specific_id);
-      if (form_id.has_value() &&
-          context.insts().Is<SemIR::ValueForm>(form_id) &&
-          return_type_id != SemIR::ErrorInst::TypeId &&
-          context.insts().Get(result_id).type_id() != return_type_id) {
-        result_id =
-            ConvertToValueOfType(context, loc_id, result_id, return_type_id);
+      // "`impl` members vs `interface` members"). A result that can't be
+      // converted was diagnosed where the thunk was built, so it is left as is.
+      if (return_type_id != SemIR::ErrorInst::TypeId &&
+          context.insts().Get(result_id).type_id() != return_type_id &&
+          CallerConvertsThunkValueResult(context, thunk_info)) {
+        auto converted_id =
+            TryConvertToValueOfType(context, loc_id, result_id, return_type_id);
+        if (converted_id != SemIR::ErrorInst::InstId) {
+          result_id = converted_id;
+        }
       }
       return result_id;
     }

@@ -338,6 +338,41 @@ fn Call(a: A) {
   //@dump-sem-ir-end
 }
 
+// --- fail_val_result_not_convertible.carbon
+
+library "[[@TEST_NAME]]";
+
+class A {}
+class B {}
+
+interface I {
+  fn F() -> val A;
+}
+
+// The result can't be converted. That is diagnosed once, here, and not again
+// at each direct call.
+impl () as I {
+  // CHECK:STDERR:        ╭─┤ fail_val_result_not_convertible.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │   fn F() -> val A;
+  // CHECK:STDERR:        ·   ────────┬───────
+  // CHECK:STDERR:        ·           ╰──┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·              │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F() -> val B;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `<type component of form form(val B)>` to `A`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F() -> val B;
+}
+
+fn Call() {
+  ().(I.F)();
+  ().(I.F)();
+}
+
 // --- fail_return_empty_tuple_mismatch.carbon
 
 library "[[@TEST_NAME]]";

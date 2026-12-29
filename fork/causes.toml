@@ -158,6 +158,7 @@ programs = [
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
+    "types/choice_fresh_unbounded.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",

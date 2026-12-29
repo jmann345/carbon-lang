@@ -239,7 +239,7 @@ struct ExportedOperator {
   SemIR::NameScopeId impl_scope_id = SemIR::NameScopeId::None;
 
   // The C++ class that has the operator as a member.
-  clang::CXXRecordDecl* record_decl;
+  clang::DeclContext* decl_context;
 
   // Whether this replaces another member that has the same C++ signature.
   bool is_replacement = false;

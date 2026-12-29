@@ -2495,7 +2495,7 @@ static auto MakeOperatorFunctionInfo(Context& context,
   FunctionInfo target(context, op.fn_type.function_id, SemIR::SpecificId::None,
                       /*scope_specific_id=*/op.fn_type.specific_id,
                       context.functions().Get(op.fn_type.function_id),
-                      op.record_decl, /*export_as_constructor=*/false);
+                      op.decl_context, /*export_as_constructor=*/false);
   target.operator_kind = op.kind;
   target.is_replacement = op.is_replacement;
   target.thunk_name_id = op.member_name_id;

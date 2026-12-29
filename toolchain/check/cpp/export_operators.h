@@ -20,6 +20,7 @@
 
 namespace clang {
 class CXXRecordDecl;
+class DeclContext;
 class EnumDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
@@ -69,13 +70,13 @@ struct ExportedOperators {
     // not complete, or an operand or the result had no C++ type.
     llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
   };
-  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
+  Map<std::pair<const clang::DeclContext*, clang::OverloadedOperatorKind>,
       Answer>
       answers;
 };
 
 // Exports Carbon operator `impl`s corresponding to `op_kind` for the class of
-// `record_decl` as its C++ member operators. Returns those of all `impl`s
+// `decl_context` as its C++ member operators. Returns those of all `impl`s
 // that are complete by now, so this has to be asked again after others follow.
 // Returns `nullopt` if nothing can have changed since the last time.
 //
@@ -83,7 +84,7 @@ struct ExportedOperators {
 // deleted function that is only for operands of exactly these types. So it is
 // an error to use this operator, and C++ doesn't convert an operand for another
 // one.
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
+auto ExportOperatorsToCpp(Context& context, clang::DeclContext* decl_context,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 

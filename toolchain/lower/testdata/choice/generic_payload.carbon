@@ -198,7 +198,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !55
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !55
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !55
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !55
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !56
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !56
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 4, !dbg !56
@@ -212,7 +212,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !61
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !61
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !61
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !61
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !61
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !62
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !62
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 8, !dbg !62
@@ -358,7 +358,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc6_19.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !112
 // CHECK:STDOUT:   %.loc6_19.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !112
 // CHECK:STDOUT:   %.loc6_19.5.Big = getelementptr inbounds nuw i8, ptr %.loc6_19.4.payload, i64 0, !dbg !112
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @M.val.190.loc6_19.7, i64 24, i1 false), !dbg !112
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @M.val.190.loc6_19.7, i64 24, i1 false), !dbg !112
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_19.5.Big, i64 0, !dbg !113
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !113
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_19.5.Big, i64 8, !dbg !113
@@ -483,7 +483,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc6_21.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !142
 // CHECK:STDOUT:   %.loc6_21.5.Some = getelementptr inbounds nuw i8, ptr %.loc6_21.4.payload, i64 0, !dbg !142
 // CHECK:STDOUT:   %.loc7_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !143
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Opt.val.a68.loc6_21.7, i64 8, i1 false), !dbg !142
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Opt.val.a68.loc6_21.7, i64 8, i1 false), !dbg !142
 // CHECK:STDOUT:   store { i32 } %.loc7_17.1.tuple.init, ptr %.loc6_21.5.Some, align 4, !dbg !142
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_21.5.Some, i64 0, !dbg !143
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !143
@@ -584,7 +584,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc5_26.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !174
 // CHECK:STDOUT:   %.loc5_26.5.Some = getelementptr inbounds nuw i8, ptr %.loc5_26.4.payload, i64 0, !dbg !174
 // CHECK:STDOUT:   %.loc6_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !175
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Optional.val.629.loc5_26.7, i64 8, i1 false), !dbg !174
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Optional.val.629.loc5_26.7, i64 8, i1 false), !dbg !174
 // CHECK:STDOUT:   store { i32 } %.loc6_17.1.tuple.init, ptr %.loc5_26.5.Some, align 4, !dbg !174
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_26.5.Some, i64 0, !dbg !175
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !175

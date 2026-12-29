@@ -9,10 +9,15 @@
 //   111
 //   20
 //   1
+//   11
+//   0
+//   0
+//   0
 //
 // The C++ code of the library "without_num" uses operators of `X`. Other
-// operators of `X` have a C++ type that this library doesn't declare. They are
-// not there for it, but they are no error.
+// operators of `X` have a C++ type that this library doesn't declare. It can't
+// call them, but they are no error for the others. If C++ finds one of them the
+// better match, it doesn't use another one instead.
 
 import Core library "io";
 import library "x";
@@ -23,4 +28,8 @@ fn Run() {
   Core.Print(UseNum(&x));
   Core.Print(AddX(&x));
   Core.Print(if EqualX(&x) then 1 else 0);
+  Core.Print(AddInt(&x));
+  Core.Print(CanAddBool());
+  Core.Print(CanAddNull());
+  Core.Print(CanAddBraces());
 }

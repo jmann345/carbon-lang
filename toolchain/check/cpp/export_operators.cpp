@@ -113,38 +113,46 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
   return std::pair(cpp_file, cpp_decl_id);
 }
 
+static auto GetFunctionPointerType(const SemIR::File& file,
+                                   SemIR::ClangFunctionPointerTypeId type_id)
+    -> clang::QualType {
+  return clang::QualType(
+      file.clang_function_pointer_types().Get(type_id).clang_type,
+      /*Quals=*/0);
+}
+
 namespace {
 // Looks for a type that C++ declares in another file, and that this file's C++
 // code doesn't declare. Importing it from there is an error.
 class MissingCppTypeFinder {
  public:
-  explicit MissingCppTypeFinder(Context& context, const SemIR::File& file)
-      : context_(&context), file_(&file) {}
+  explicit MissingCppTypeFinder(Context& context, const SemIR::File& file,
+                                const SemIR::Impl& impl)
+      : context_(&context), file_(&file), impl_(&impl) {}
 
-  // Returns whether the import of an operator impl of `file_` needs one.
-  auto IsNeededForOperator(const SemIR::Impl& impl) -> bool {
-    VisitType(impl, impl.self_id);
+  // Returns whether the import of the operator impl needs one.
+  auto IsNeededForOperator() -> bool {
+    VisitType(impl_->self_id);
     // The result type is an associated constant. The operator itself can have
     // other types than these, but it is only imported if something calls it.
-    if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl.witness_id)) {
+    if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
       auto table = file_->insts().GetAs<SemIR::ImplWitnessTable>(
           file_->constant_values().GetConstantInstId(
               witness->witness_table_id));
       for (auto entry_id : file_->inst_blocks().Get(table.elements_id)) {
         if (file_->types().Is<SemIR::FacetType>(
                 file_->insts().Get(entry_id).type_id())) {
-          VisitType(impl, entry_id);
+          VisitType(entry_id);
         }
       }
     }
-    return IsMissing(impl);
+    return IsMissing();
   }
 
   // Returns whether the import of the type of an operand needs one.
-  auto IsNeededForOperand(const SemIR::Impl& impl, SemIR::InstId type_inst_id)
-      -> bool {
-    VisitType(impl, type_inst_id);
-    return IsMissing(impl);
+  auto IsNeededForOperand(SemIR::InstId type_inst_id) -> bool {
+    VisitType(type_inst_id);
+    return IsMissing();
   }
 
   // Returns the name of what is missing.
@@ -163,7 +171,7 @@ class MissingCppTypeFinder {
 
   // Visits the classes that were found. The import of a class brings along its
   // definition, the types of its parameters, and an enclosing class.
-  auto IsMissing(const SemIR::Impl& impl) -> bool {
+  auto IsMissing() -> bool {
     while (missing_name_.empty() && !class_ids_.empty()) {
       const auto& class_info = file_->classes().Get(class_ids_.pop_back_val());
       auto witness = TryGetConstant<SemIR::CompleteTypeWitness>(
@@ -176,10 +184,10 @@ class MissingCppTypeFinder {
         break;
       }
       if (witness) {
-        VisitType(impl, witness->object_repr_type_inst_id);
+        VisitType(witness->object_repr_type_inst_id);
       }
       if (adapt_decl) {
-        VisitType(impl, adapt_decl->adapted_type_inst_id);
+        VisitType(adapt_decl->adapted_type_inst_id);
       }
       if (auto vtable_decl =
               TryGetConstant<SemIR::VtableDecl>(class_info.vtable_decl_id)) {
@@ -187,26 +195,15 @@ class MissingCppTypeFinder {
              file_->inst_blocks().Get(file_->vtables()
                                           .Get(vtable_decl->vtable_id)
                                           .virtual_functions_id)) {
-          auto fn_type =
-              entry_id.has_value()
-                  ? file_->types().TryGetAs<SemIR::FunctionType>(
-                        file_->insts()
-                            .Get(file_->constant_values().GetConstantInstId(
-                                entry_id))
-                            .type_id())
-                  : std::nullopt;
-          if (fn_type) {
-            const auto& function = file_->functions().Get(fn_type->function_id);
-            VisitTypesOf(impl, function.call_param_patterns_id);
-            if (function.return_type_inst_id.has_value()) {
-              VisitType(impl, function.return_type_inst_id);
-            }
+          if (auto fn_decl = TryGetConstant<SemIR::FunctionDecl>(entry_id)) {
+            const auto& function = file_->functions().Get(fn_decl->function_id);
+            VisitTypesOf(function.call_param_patterns_id);
+            VisitType(function.return_type_inst_id);
           }
         }
       }
       if (class_info.generic_id.has_value()) {
-        VisitTypesOf(impl,
-                     file_->generics().Get(class_info.generic_id).bindings_id);
+        VisitTypesOf(file_->generics().Get(class_info.generic_id).bindings_id);
       }
       if (class_info.parent_scope_id.has_value()) {
         VisitClassDecl(
@@ -216,29 +213,28 @@ class MissingCppTypeFinder {
     return !missing_name_.empty();
   }
 
-  auto VisitTypesOf(const SemIR::Impl& impl, SemIR::InstBlockId block_id)
-      -> void {
+  auto VisitTypesOf(SemIR::InstBlockId block_id) -> void {
     for (auto inst_id : file_->inst_blocks().GetOrEmpty(block_id)) {
-      VisitType(impl, file_->types().GetTypeInstId(
-                          file_->insts().Get(inst_id).type_id()));
+      VisitType(
+          file_->types().GetTypeInstId(file_->insts().Get(inst_id).type_id()));
     }
   }
 
-  auto VisitType(const SemIR::Impl& impl, SemIR::InstId type_inst_id) -> void {
+  auto VisitType(SemIR::InstId type_inst_id) -> void {
+    if (!type_inst_id.has_value()) {
+      return;
+    }
     // What this doesn't look into, the import has to decide.
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
-        impl.interface,
+        impl_->interface,
         [&](const SemIR::EntityWithParamsBase* entity,
             SemIR::ClangFunctionPointerTypeId function_pointer_type_id) {
           if (entity) {
             VisitEntity(*entity);
             return;
           }
-          clang::QualType type(file_->clang_function_pointer_types()
-                                   .Get(function_pointer_type_id)
-                                   .clang_type,
-                               /*Quals=*/0);
+          auto type = GetFunctionPointerType(*file_, function_pointer_type_id);
           if (auto corresponding =
                   FindCorrespondingCppType(*context_, *file_, type);
               corresponding && corresponding->isNull()) {
@@ -271,6 +267,7 @@ class MissingCppTypeFinder {
 
   Context* context_;
   const SemIR::File* file_;
+  const SemIR::Impl* impl_;
   std::string missing_name_;
   llvm::SmallVector<SemIR::ClassId> class_ids_;
   Set<SemIR::ClassId> seen_class_ids_;
@@ -297,8 +294,8 @@ static auto FindClassImpls(
       if (impl.interface.interface_id.has_value() &&
           is_wanted(import_ir, impl) &&
           IsImplForClass(context, import_ir, impl, class_info)) {
-        if (MissingCppTypeFinder(context, import_ir)
-                .IsNeededForOperator(impl)) {
+        if (MissingCppTypeFinder(context, import_ir, impl)
+                .IsNeededForOperator()) {
           impls.push_back({class_ir, impl_id});
         } else {
           ImportId(context, class_ir, impl_id);
@@ -347,44 +344,71 @@ static auto MapOperandTypeToCpp(Context& context, SemIR::TypeId type_id)
                            : cpp_type.getCanonicalType().getUnqualifiedType();
 }
 
+// Returns the class that stands for one that this file's C++ code can't have:
+//
+//   struct any_type { any_type(...); };
+//   struct undeclared_type { any_type list[64]; };
+//
+// No object converts to it, but a list in braces does, as it could to the other
+// class. No name lookup finds these two, because no scope has them.
+static auto GetPlaceholderClass(Context& context) -> clang::CXXRecordDecl* {
+  auto& placeholder =
+      context.cpp_context()->exported_operators().placeholder_class;
+  if (placeholder) {
+    return placeholder;
+  }
+  auto& ast_context = context.ast_context();
+  clang::SourceLocation loc;
+  auto start_class = [&](llvm::StringRef name) {
+    auto* class_decl =
+        clang::CXXRecordDecl::Create(ast_context, clang::TagTypeKind::Struct,
+                                     ast_context.getTranslationUnitDecl(), loc,
+                                     loc, &ast_context.Idents.get(name));
+    class_decl->startDefinition();
+    return class_decl;
+  };
+
+  auto* any_class = start_class("any_type");
+  clang::QualType any_type = ast_context.getCanonicalTagType(any_class);
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.Variadic = true;
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* constructor_decl = clang::CXXConstructorDecl::Create(
+      ast_context, any_class, loc,
+      {ast_context.DeclarationNames.getCXXConstructorName(
+           any_type->getCanonicalTypeUnqualified()),
+       loc},
+      type, ast_context.getTrivialTypeSourceInfo(type, loc),
+      clang::ExplicitSpecifier(), /*UsesFPIntrin=*/false, /*isInline=*/true,
+      /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
+  constructor_decl->setAccess(clang::AS_public);
+  any_class->addDecl(constructor_decl);
+  any_class->completeDefinition();
+
+  placeholder = start_class("undeclared_type");
+  auto list_type = ast_context.getConstantArrayType(
+      any_type, llvm::APInt(64, 64), /*SizeExpr=*/nullptr,
+      clang::ArraySizeModifier::Normal, /*IndexTypeQuals=*/0);
+  auto* field_decl = clang::FieldDecl::Create(
+      ast_context, placeholder, loc, loc, &ast_context.Idents.get("list"),
+      list_type, ast_context.getTrivialTypeSourceInfo(list_type, loc),
+      /*BW=*/nullptr, /*Mutable=*/false, clang::ICIS_NoInit);
+  field_decl->setAccess(clang::AS_public);
+  placeholder->addDecl(field_decl);
+  placeholder->completeDefinition();
+  return placeholder;
+}
+
 // Returns the type that the deleted function of an operator has for an operand
-// type of `file` that this file's C++ code can't have. No object there has the
-// type, but what can have any type converts to the placeholder too: a list in
-// braces, and for a pointer a null pointer constant.
+// type of `file` that this file's C++ code can't have. For a pointer, a null
+// pointer constant converts to it.
 static auto MapMissingOperandTypeToCpp(Context& context,
                                        const SemIR::File& file,
                                        SemIR::InstId type_inst_id)
     -> clang::QualType {
   auto& ast_context = context.ast_context();
-  auto*& record_decl =
-      context.cpp_context()->exported_operators().placeholder_class;
-  if (!record_decl) {
-    // struct undeclared_type { explicit undeclared_type(...); };
-    // It is not added to its scope, so no name lookup finds it.
-    clang::SourceLocation loc;
-    record_decl = clang::CXXRecordDecl::Create(
-        ast_context, clang::TagTypeKind::Struct,
-        ast_context.getTranslationUnitDecl(), loc, loc,
-        &ast_context.Idents.get("undeclared_type"));
-    record_decl->startDefinition();
-    clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
-    ext_proto_info.Variadic = true;
-    auto type =
-        ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
-    auto name = ast_context.DeclarationNames.getCXXConstructorName(
-        ast_context.getCanonicalTagType(record_decl));
-    auto* constructor_decl = clang::CXXConstructorDecl::Create(
-        ast_context, record_decl, loc, {name, loc}, type,
-        ast_context.getTrivialTypeSourceInfo(type, loc),
-        clang::ExplicitSpecifier(nullptr,
-                                 clang::ExplicitSpecKind::ResolvedTrue),
-        /*UsesFPIntrin=*/false, /*isInline=*/true,
-        /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
-    constructor_decl->setAccess(clang::AS_public);
-    record_decl->addDecl(constructor_decl);
-    record_decl->completeDefinition();
-  }
-
+  auto* record_decl = GetPlaceholderClass(context);
   auto get_value = [&](SemIR::InstId inst_id) {
     return file.insts().Get(file.constant_values().GetConstantInstId(inst_id));
   };
@@ -394,12 +418,9 @@ static auto MapMissingOperandTypeToCpp(Context& context,
   }
   clang::QualType type = ast_context.getCanonicalTagType(record_decl);
   if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
-    clang::QualType file_type(file.clang_function_pointer_types()
-                                  .Get(fn_type->clang_type_id)
-                                  .clang_type,
-                              /*Quals=*/0);
-    if (auto cpp_type =
-            FindCorrespondingCppType(context, file, file_type, record_decl);
+    if (auto cpp_type = FindCorrespondingCppType(
+            context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
+            record_decl);
         cpp_type && !cpp_type->isNull()) {
       return cpp_type->getCanonicalType();
     }
@@ -432,7 +453,7 @@ static auto MapInterfaceOperandsToCpp(Context& context, SemIR::ImportIRId ir_id,
     auto const_id = file.constant_values().Get(arg_id);
     clang::QualType cpp_type;
     if (ir_id != SemIR::ImportIRId::Local &&
-        MissingCppTypeFinder(context, file).IsNeededForOperand(impl, arg_id)) {
+        MissingCppTypeFinder(context, file, impl).IsNeededForOperand(arg_id)) {
       cpp_type = MapMissingOperandTypeToCpp(context, file, arg_id);
     } else {
       cpp_type = MapOperandTypeToCpp(
@@ -574,8 +595,8 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (ir_id != SemIR::ImportIRId::Local) {
       const auto& file = *context.import_irs().Get(ir_id).sem_ir;
       const auto& impl = file.impls().Get(impl_id);
-      MissingCppTypeFinder finder(context, file);
-      if (finder.IsNeededForOperator(impl)) {
+      MissingCppTypeFinder finder(context, file, impl);
+      if (finder.IsNeededForOperator()) {
         auto candidate = make_uncallable_candidate(
             impl_in_file, file,
             SemIR::LocId(context.import_ir_insts().Add(

@@ -523,7 +523,11 @@ deliberations are archived in git history at commit `cb7821735`.
     a deleted function with these operands, so it doesn't silently convert them
     for another impl. This is so for an impl with a result that has no C++ type,
     for one that is only declared so far, and if no single one of several impls
-    with the same C++ signature is to be used. A concept or a `requires` that
+    with the same C++ signature is to be used. It is also so in a file whose C++
+    code doesn't declare a type that the impl needs. For an operand with such a
+    type, the function has a placeholder class. Only what can have any type
+    converts to it: a list in braces, or a null pointer constant if the operand
+    is a pointer. A concept or a `requires` that
     asks for such an operator is false, with no message. Carbon's own lookups
     ignore the deleted functions and find the impl.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When

@@ -37,8 +37,11 @@ namespace Carbon::Check {
 // The entity whose incompleteness stopped a type from being completed. It is
 // recorded so that the diagnostic can be built after the completion work is
 // done, outside the context scope that labels diagnostics from that work.
+// A class can be defined while the layout of a specific is still being
+// computed. Record that specific separately from an incomplete class.
 using IncompleteEntity =
-    std::variant<SemIR::ClassId, SemIR::InterfaceId, SemIR::NamedConstraintId>;
+    std::variant<SemIR::ClassId, SemIR::InterfaceId, SemIR::NamedConstraintId,
+                 SemIR::SpecificId>;
 
 auto DiagnoseIncompleteClass(Context& context, SemIR::ClassId class_id,
                              Diagnoser diagnoser) -> void {
@@ -129,6 +132,18 @@ static auto DiagnoseIncomplete(Context& context, IncompleteEntity incomplete,
           DiagnoseIncompleteClass(context, id, diagnoser);
         } else if constexpr (std::same_as<decltype(id), SemIR::InterfaceId>) {
           DiagnoseIncompleteInterface(context, id, diagnoser);
+        } else if constexpr (std::same_as<decltype(id), SemIR::SpecificId>) {
+          auto decl_id = context.generics()
+                             .Get(context.specifics().Get(id).generic_id)
+                             .decl_id;
+          CARBON_DIAGNOSTIC_LABEL(
+              SpecificLayoutInProgress,
+              "object layout of {0} is still being computed",
+              SemIR::SpecificId);
+          auto diag = diagnoser();
+          diag.Attach(LocIdForDiagnostics::DeclaredName(decl_id),
+                      SpecificLayoutInProgress, id);
+          diag.Emit();
         } else {
           DiagnoseIncompleteNamedConstraint(context, id, diagnoser);
         }
@@ -535,7 +550,30 @@ auto TypeCompleter::AddNestedIncompleteTypes(SemIR::Inst type_inst) -> bool {
         return false;
       }
       if (inst.specific_id.has_value()) {
-        ResolveSpecificDefinition(*context_, loc_id_, inst.specific_id);
+        auto resolution =
+            ResolveSpecificDefinition(*context_, loc_id_, inst.specific_id);
+        // Evaluation publishes the value block before filling its entries.
+        // A nested field can need the layout of this same specific before
+        // evaluation reaches its complete type witness. Such a witness must
+        // be constant once evaluated.
+        if (resolution == DefinitionResolution::PreviouslyResolved &&
+            SemIR::GetConstantValueInSpecific(
+                context_->sem_ir(), inst.specific_id,
+                class_info.complete_type_witness_id) ==
+                SemIR::ConstantId::NotConstant) {
+          incomplete_ = inst.specific_id;
+          return false;
+        }
+        // A failed completeness requirement can leave the same field in
+        // the representation. Stop when following that field would revisit
+        // an ancestor. Other errors can leave a usable representation.
+        if (context_->specifics().HasError(inst.specific_id) &&
+            llvm::any_of(work_list_, [&](const WorkItem& item) {
+              return item.phase == Phase::BuildInfo &&
+                     item.type_id == work_list_.back().type_id;
+            })) {
+          return false;
+        }
       }
       if (auto adapted_type_id =
               class_info.GetAdaptedType(context_->sem_ir(), inst.specific_id);

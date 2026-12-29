@@ -529,9 +529,8 @@ deliberations are archived in git history at commit `cb7821735`.
     `requires` that asks for such an operator is false, with no message.
 -   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
     is for exactly these Carbon types, and otherwise ignores the function. That
-    is also so if the function is ambiguous with another one, such as a template
-    that is only a pack. In C++, this is an error. If other operators are better
-    than the function, C++ decides as without it.
+    is also so if the function is ambiguous with another template that is only a
+    pack. In C++, this is an error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such

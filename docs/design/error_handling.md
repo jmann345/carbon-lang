@@ -580,28 +580,20 @@ with conversion to and from Carbon errors at that boundary. The invariant that
 anchors everything in this section:
 
 > **A C++ exception never unwinds a Carbon stack frame.** In `catch` mode,
-> every call to a potentially-throwing C++ callee crosses the boundary through
+> every potentially-throwing C++ call expression crosses the boundary through
 > a compiler-generated thunk on the C++ side, which either terminates the
 > program or converts the in-flight exception into a value before returning to
 > Carbon. In `none` mode, no callee can throw at all.
 
-Not every cross-language call involves a thunk: the toolchain generates a
-thunk only where the boundary requires one — today for ABI bridging and for
-the functions of namespace `std` that Clang expands in place, such as
-`std::move` (`toolchain/check/cpp/thunk.cpp`), and under this design
-additionally for fencing or catching a potentially-throwing callee. All other
-calls to `noexcept` callees and all other calls in `none` mode cross the
-boundary as plain calls, exactly as they do today.
+A C++ call expression that cannot throw needs no exception handling at the
+boundary and can often be called directly. The toolchain may still generate
+a thunk for ABI bridging, default arguments or functions that Clang expands
+in place, such as `std::move` (see `toolchain/check/cpp/thunk.cpp`).
 
-Because Carbon frames are never unwound, Carbon destructor (`Destroy`) logic
-can never be skipped by a foreign exception, and no Carbon-frame cleanup ever
-depends on unwinding. A Carbon program that never calls potentially-throwing
-C++ compiles with no unwinding machinery at all — no landing pads, no
-personality functions, no happy-path cost. Where a fenced or catching boundary
-exists, its `try`/`catch` is confined to the generated C++-side thunk; after
-inlining, that thunk's code — including its landing pad and personality
-reference — may physically reside inside a Carbon function's object code, but
-it protects only the C++ call, and no Carbon-language semantics depend on it.
+If no C++ call can throw, the compiler adds no unwinding machinery.
+The generated `try`/`catch` protects only the C++ call expression. Inlining
+can put its landing pad and personality reference in a Carbon function's
+object code. No Carbon frame depends on unwinding for cleanup.
 
 ### The `--cpp-exceptions` compile option
 
@@ -622,12 +614,10 @@ the boundary:
     usual compile error for a non-`Try` operand, since the callee cannot fail
     by exception.
 -   **`catch`** — models standard C++ dialects. Imported C++ is compiled with
-    exceptions enabled. Calls to `noexcept` callees are plain calls; every
-    call to a potentially-throwing callee is
-    [fenced](#the-fenced-boundary-terminate-semantics) by default and
-    [catching](#catching-imports-resultt-cppexception) where the Carbon call
-    site consumes the error; see the
-    [selection precedence rule](#catching-imports-resultt-cppexception).
+    exceptions enabled. A C++ call expression that can throw is
+    [fenced](#the-fenced-boundary-terminate-semantics) unless the
+    [selection precedence rule](#catching-imports-resultt-cppexception)
+    selects a catching thunk.
 -   **`auto`** — the default. Resolves to `none` when the user's other Clang
     arguments (`--clang-arg=...`) disable exceptions, and to `catch`
     otherwise. This makes the default match what the C++ code was going to be
@@ -635,9 +625,11 @@ the boundary:
 
 ### The fenced boundary: terminate semantics
 
-In `catch` mode, when Carbon calls a potentially-throwing C++ function (one
-that is not `noexcept`) and the call site does _not_ request the error, the
-generated thunk is _fenced_:
+In `catch` mode, the whole C++ call expression determines whether a fence is
+needed. Even when the callee is `noexcept`, evaluating a default argument,
+initializing a parameter or destroying a temporary can throw. If the
+expression can throw and no catching thunk is selected, the compiler
+generates a _fenced_ thunk.
 
 ```cpp
 // Generated C++-side thunk (illustrative).
@@ -655,10 +647,9 @@ the boundary and terminates by way of `std::terminate`. Objects that Carbon
 passed by value are destroyed before that. This is a **defined, documented**
 behavior — the language-boundary analog of an exception escaping a `noexcept`
 C++ function — and replaces the undefined behavior of unwinding through frames
-with no unwind support. Termination is not an error-handling strategy; it is the
-guarantee that makes the boundary safe by default while keeping un-annotated
-calls zero-cost on the success path. Code that wants to _handle_ the exception
-uses a catching import instead.
+with no unwind support. A `noexcept` callee remains ineligible for a
+[catching import](#catching-imports-resultt-cppexception) even when the
+call expression needs a fence.
 
 The same fencing applies in the reverse direction where generated code could
 otherwise let an exception cross into Carbon (for example, C++ callbacks

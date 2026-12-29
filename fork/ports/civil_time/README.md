@@ -33,11 +33,9 @@ Build and run the original CCTZ source only in CI. The advisory
 The [driver](civil_time_test.py) checks [eight hashes](civil.sha256)
 before compiling. It compares output and exit status in the default,
 none and speed modes on examples, invalid inputs and every day from
-1800 through 2199 in batches of at most 4,096 rows per process. The
-workflow omits the optional Memcheck run.
+1800 through 2199. The workflow omits the optional Memcheck run.
 
-Feeding the whole cycle to one process overflows the stack in all three
-modes. When a function begins with a loop, the compiler can put the
-allocation of its local storage inside the loop. Each iteration then uses
-more stack. The batches check the arithmetic only. Run the cycle in one
-process once the compiler keeps those allocations in the entry block.
+Each program reads the 146,097 days of the Gregorian cycle in a single
+process. Smaller batches hid a stack overflow. When a function started
+with a loop, its local variables could take new stack space on every
+iteration. The compiler now reserves their storage once at function entry.

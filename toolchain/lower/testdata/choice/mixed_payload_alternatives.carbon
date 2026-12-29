@@ -57,7 +57,7 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_17.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !14
 // CHECK:STDOUT:   %.loc20_17.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !14
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @MaybeInt.val.d84.loc20_17.6, i64 16, i1 false), !dbg !14
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @MaybeInt.val.d84.loc20_17.6, i64 16, i1 false), !dbg !14
 // CHECK:STDOUT:   ret void, !dbg !14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

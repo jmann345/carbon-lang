@@ -5,11 +5,14 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_H_
 
+#include <optional>
+
 #include "clang/AST/Decl.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/typed_insts.h"
 
 namespace clang {
 class ConceptDecl;
@@ -222,12 +225,40 @@ auto DefineExportedDestructor(Context& context,
 auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
                     SemIR::VarStorage var_storage) -> clang::VarDecl*;
 
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`.
-auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
-                          clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*>;
+// The function that an `impl` has for a C++ operator.
+struct ExportedOperator {
+  clang::OverloadedOperatorKind kind;
+  SemIR::FunctionType fn_type;
+
+  // The member of the `Core` interface, and the scope of the `impl`. The
+  // generated functions get their names from these, because the function can be
+  // from elsewhere: other `impl`s or other members can have an alias for it.
+  SemIR::NameId member_name_id;
+  SemIR::NameScopeId impl_scope_id;
+
+  // The C++ class that has the operator as a member.
+  clang::CXXRecordDecl* record_decl;
+};
+
+// The operands of an exported operator without `self`.
+struct ExportedOperatorOperands {
+  // The canonical unqualified types of the C++ parameters.
+  llvm::SmallVector<clang::QualType, 1> cpp_types;
+  // Whether the Carbon type of an operand is `const`.
+  bool has_const;
+};
+
+// Returns the operands of an exported operator, or `nullopt` if the type of one
+// or that of the result has no C++ type.
+auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
+                              const ExportedOperator& op)
+    -> std::optional<ExportedOperatorOperands>;
+
+// Creates the C++ function of an operator, which calls the Carbon function.
+// Returns nullptr if an error occurs.
+auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
+                                 const ExportedOperator& op)
+    -> clang::FunctionDecl*;
 
 }  // namespace Carbon::Check
 

@@ -476,9 +476,8 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   // justification is the per-specific payload rule: every INSTANTIABLE specific
   // of a payload-carrying choice passes the trivial payload rule
   // (`IsInSliceChoicePayloadType`: scalars and tuples or structs of them),
-  // checked at the definition in
-  // handle_choice.cpp and enforced at monomorphization by the
-  // `CustomLayoutType` eval hook (`ChoicePayloadNotTrivialInSpecific`), so the
+  // checked at the definition in handle_choice.cpp and for the concrete
+  // choice witness by `ValidateChoicePayloads` in type.cpp, so the
   // elements the field walk would check are guaranteed destroyable in every
   // specific that can actually exist. The walk itself cannot run here: under
   // symbolic arguments the repr is the dependent-layout sentinel (or a

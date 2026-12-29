@@ -755,20 +755,6 @@ choice Holder(T: type) {
 }
 
 fn F[T: type](unused v: T) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_choice_payload_specialization.carbon:[[@LINE+14]]:29
-  // CHECK:STDERR: ->     │   let unused h: Holder(T) = Holder(T).Empty;
-  // CHECK:STDERR:        ·                             ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                             ┗━━┫ error: choice alternative payload type
-  // CHECK:STDERR:        ·                                ┃        `Cpp.Box` is not trivially copyable and
-  // CHECK:STDERR:        ·                                ┃        destructible in this specific
-  // CHECK:STDERR:        ·                                ┃        [ChoicePayloadNotTrivialInSpecific]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ fn G() -> i32 { return F(1 as i32); }
-  // CHECK:STDERR:        ·                        ┬
-  // CHECK:STDERR:        ·                        ╰──┤ in monomorphization of `F(i32)` here
-  // CHECK:STDERR:        ·                           │ [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let unused h: Holder(T) = Holder(T).Empty;
   return 2;
 }

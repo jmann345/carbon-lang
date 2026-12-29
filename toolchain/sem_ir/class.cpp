@@ -141,25 +141,6 @@ auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
   return std::make_pair(class_type_id, *class_type);
 }
 
-auto IsInFunction(const File& sem_ir, NameScopeId parent_scope_id) -> bool {
-  const auto& name_scopes = sem_ir.name_scopes();
-  while (parent_scope_id.has_value()) {
-    if (name_scopes.IsPackage(parent_scope_id)) {
-      return false;
-    }
-    parent_scope_id = name_scopes.GetScopeNameAndParent(parent_scope_id).second;
-  }
-  // A function has no name scope.
-  return true;
-}
-
-auto HasVtableInEachFile(const File& sem_ir, const Class& class_info) -> bool {
-  // The name of a class in a function need not be unique. The vtable of a
-  // specific is emitted where it is used, like its functions.
-  return class_info.generic_id.has_value() ||
-         IsInFunction(sem_ir, class_info.parent_scope_id);
-}
-
 auto GetClassFieldFromScopeEntry(const File& sem_ir, InstId entry_inst_id)
     -> std::optional<SemIR::InstStore::GetAsWithIdResult<SemIR::FieldDecl>> {
   // An unloaded import reference has no constant value, so we can't tell

@@ -929,8 +929,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %complete_type.33a: <witness> = complete_type_witness %facet_type.f9a [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.7b4: type = facet_access_type %.Self.frozen.d7d [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.535: type = rewrite_target %.Self.frozen.d7d, @SubWith.1, @SubWith.1(%Int64), element0 [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.4b1: type = pattern_type %facet_type.02a [concrete]
-// CHECK:STDOUT:   %T.patt.623: %pattern_type.4b1 = symbolic_binding_pattern T, 2 [symbolic]
+// CHECK:STDOUT:   %pattern_type.4b1d: type = pattern_type %facet_type.02a [concrete]
+// CHECK:STDOUT:   %T.patt.623: %pattern_type.4b1d = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %facet_type.ce6: type = facet_type <@MulWith.1, @MulWith.1(%Int64) & @Destroy> [concrete]
 // CHECK:STDOUT:   %.Self.878: %facet_type.ce6 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.ea7: type = rewrite_target %.Self.878, @MulWith.1, @MulWith.1(%Int64), element0 [symbolic_self]
@@ -3353,7 +3353,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %.Self => constants.%.Self.2bd
 // CHECK:STDOUT:   %rewrite.elem0.loc134_43.2 => constants.%rewrite.elem0.3f6
 // CHECK:STDOUT:   %facet_type.loc134_37 => constants.%facet_type.02a
-// CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.4b1
+// CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.4b1d
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.623
 // CHECK:STDOUT:   %T.loc134_4.1 => constants.%facet_value.2e4
 // CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.4aa

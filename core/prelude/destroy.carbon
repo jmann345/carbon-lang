@@ -68,9 +68,21 @@ final match_first {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }
   }
+}
 
-  // TODO: uncomment when `partial` can be applied to all types.
-  // impl forall [T: SubobjectDestroy] partial T as Destroy {
-  //   alias Op = T.Op;
-  // }
+// `partial T` is destroyed as `T` is. These impls aren't `final`, because a
+// program can have an `impl partial C as Core.DestroyImpl`.
+match_first {
+  // `partial T` has trivial destruction if `T` does.
+  impl forall [T: TrivialDestroy] partial T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  // This requires only `DestroyImpl`, because an abstract class can have an
+  // impl of it, although it can't be destroyed except as `partial`.
+  impl forall [T: DestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
 }

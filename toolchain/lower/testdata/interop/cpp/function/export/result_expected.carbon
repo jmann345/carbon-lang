@@ -146,7 +146,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !46
 // CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !46
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !46
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.aae.anon, i64 8, i1 false), !dbg !46
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.aae.anon, i64 8, i1 false), !dbg !46
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !46
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !46
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !46
@@ -159,7 +159,7 @@ fn G(n: i32) -> i32 { return Cpp.Use(n); }
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !50
 // CHECK:STDOUT:   %Success = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !50
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !51
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Result.val.b01.anon, i64 8, i1 false), !dbg !50
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Result.val.b01.anon, i64 8, i1 false), !dbg !50
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Success, align 4, !dbg !50
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Success, i64 0, !dbg !51
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !51

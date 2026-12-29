@@ -80,6 +80,8 @@ BUILD_INPUTS = (
     ".bazelrc",
     ".bazelversion",
     "bazel/**",
+    # Chooses the release of the C++ compiler that builds in CI.
+    ".github/actions/build-setup-ubuntu/action.yml",
     ":(glob)**/BUILD",
     ":(glob)**/BUILD.bazel",
     ":(glob)**/*.bzl",

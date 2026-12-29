@@ -577,6 +577,186 @@ impl () as Get {
   fn Read(var p: ()*) -> ref ();
 }
 
+// --- fail_var_parameter_reference_for_value_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// Reading a value from the implementation's reference result also needs a
+// forwarding call, which would copy the argument into the `var` parameter.
+interface Get { fn Read(var p: ()*) -> val (); }
+impl () as Get {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_reference_for_value_result.carbon:[[@LINE+14]]:11
+  // CHECK:STDERR:        │ interface Get { fn Read(var p: ()*) -> val (); }
+  // CHECK:STDERR:        ·                 ┬─────────────────────────────
+  // CHECK:STDERR:        ·                 ╰──┤ adapting to this signature would copy the argument into the
+  // CHECK:STDERR:        ·                    │ `var` parameter
+  // CHECK:STDERR:        ·                    │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(var p: ()*) -> ref ();
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·              ┃        the interface signature
+  // CHECK:STDERR:        ·              ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(var p: ()*) -> ref ();
+}
+
+// --- value_result_for_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+// The interface declares a new object and the impl returns a value. The thunk
+// initializes the object by copying the value.
+interface Make { fn Get(self) -> {.a: ()}; }
+impl () as Make {
+  fn Get(self) -> val {.a: ()} { return {.a = self}; }
+}
+
+// --- fail_value_result_for_new_object_not_copyable.carbon
+
+library "[[@TEST_NAME]]";
+
+class Locked {}
+
+interface Make { fn Get(self) -> Locked; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_value_result_for_new_object_not_copyable.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │ interface Make { fn Get(self) -> Locked; }
+  // CHECK:STDERR:        ·                  ┬──────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                     │ function
+  // CHECK:STDERR:        ·                     │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(unused self) -> val Locked { return {}; }
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·      ┃        `<type component of form form(val Locked)>`
+  // CHECK:STDERR:        ·      ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(unused self) -> val Locked { return {}; }
+}
+
+// --- fail_var_parameter_value_for_new_object_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// Copying the implementation's value result into a new object also needs a
+// forwarding call, which would copy the argument into the `var` parameter.
+interface Make { fn Get(var p: ()*) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_value_for_new_object_result.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ interface Make { fn Get(var p: ()*) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬──────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(var p: ()*) -> val {.a: ()};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·             ┃        the interface signature
+  // CHECK:STDERR:        ·             ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(var p: ()*) -> val {.a: ()};
+}
+
+// --- fail_value_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+// A value can't stand in for a reference: the interface's caller may write
+// through it.
+interface Get { fn Read(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Get {
+  // CHECK:STDERR:        ╭─┤ fail_value_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get { fn Read(ref self) -> ref (); }
+  // CHECK:STDERR:        ·                 ──────────┬─────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(ref self) -> val () { return self.n; }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(ref self) -> val () { return self.n; }
+}
+
+// --- fail_new_object_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Get { fn Read(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Get {
+  // CHECK:STDERR:        ╭─┤ fail_new_object_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get { fn Read(ref self) -> ref (); }
+  // CHECK:STDERR:        ·                 ──────────┬─────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(unused ref self) -> () { return (); }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(unused ref self) -> () { return (); }
+}
+
+// --- fail_generic_value_result_for_reference.carbon
+
+library "[[@TEST_NAME]]";
+
+// Reported once for the impl, not once for each use of it.
+interface Get(T: type) { fn Read(ref self) -> ref T; }
+class Box(T: type) { var n: T; }
+impl forall [T: type] Box(T) as Get(T) {
+  // CHECK:STDERR:        ╭─┤ fail_generic_value_result_for_reference.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ interface Get(T: type) { fn Read(ref self) -> ref T; }
+  // CHECK:STDERR:        ·                          ─┬─────────────────────────
+  // CHECK:STDERR:        ·                           ╰──┤ the interface's function returns a reference here
+  // CHECK:STDERR:        ·                              │ [ImplReturnsNonReferenceInterface]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Read(ref self) -> val T { return self.n; }
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: implementation must return a reference, as the interface declares
+  // CHECK:STDERR:        ·       ┃        [ImplReturnsNonReference]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Read(ref self) -> val T { return self.n; }
+}
+
+fn Use(ref a: Box(()), ref b: Box({})) {
+  a.(Get(()).Read)();
+  b.(Get({}).Read)();
+}
+
+// --- fail_todo_deduced_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// A deduced return type is not supported for an impl member yet. That is the
+// only error: the impl does return a reference.
+interface Make { fn Get(ref self) -> ref (); }
+class Box { var n: (); }
+impl Box as Make {
+  // CHECK:STDERR:        ╭─┤ fail_todo_deduced_reference_result.carbon:[[@LINE+8]]:20
+  // CHECK:STDERR: ->     │   fn Get(ref self) -> ref auto { return self.n; }
+  // CHECK:STDERR:        ·                    ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                       ┃        `deduced return type for `impl` member`
+  // CHECK:STDERR:        ·                       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(ref self) -> ref auto { return self.n; }
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

@@ -197,7 +197,7 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !71
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !71
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !71
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !71
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !71
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !72
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !72
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 4, !dbg !72
@@ -211,7 +211,7 @@ fn Call(p: P(i32)) -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !77
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !77
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !77
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !77
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !77
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !78
 // CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !78
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 8, !dbg !78

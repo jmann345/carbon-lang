@@ -239,24 +239,27 @@ auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
 // trivially copyable and trivially destructible, like a C++ enum.
 auto IsPayloadFreeChoice(Context& context, SemIR::TypeId type_id) -> bool;
 
-// The payload types that a generic choice can store as bytes, because they are
-// trivially copyable and trivially destructible. This accepts the scalar types
-// for which that property is structural — integer, float, bool, and pointer
-// types, including adapters over them such as `i32` — a choice without payloads
-// (`IsPayloadFreeChoice`), `Core.Optional` of a pointer, and tuples and structs
-// whose element types it accepts, to any depth; it rejects everything else. A
-// choice that is not generic can also have a payload that it copies and
-// destroys (handle_choice.cpp); a symbolic payload type is checked at
-// monomorphization
-// (`EvalConstantInst` for `CustomLayoutType`, eval_inst.cpp). `type_id` must be
-// concrete; completeness is needed only to classify THROUGH an adapter (the
-// foundation walk reads the specific's resolved values), which can be reached
-// directly or through a tuple or struct element. Every other kind, and a
-// non-adapter class, classifies without completion; the eval hook's pre-filter
-// expands tuples and structs itself and relies on that.
+// Returns the canonical overlapping layout of a choice's completed payload
+// tuples. It stays dependent while any of their types are symbolic.
+auto GetChoicePayloadLayout(Context& context,
+                            SemIR::StructTypeFieldsId fields_id)
+    -> SemIR::CustomLayoutId;
+
+// Checks a generic choice's payload operations on its concrete candidate
+// completion witness, before further uses of the specific can observe it.
+auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
+                            SemIR::ConstantId witness_id) -> bool;
+
+// Returns whether the type has the `impl`s that a `choice` uses for its
+// payload. After this, another `impl` that they would select is an error.
+auto CanCopyAndDestroy(Context& context, SemIR::LocId loc_id,
+                       SemIR::TypeId type_id) -> bool;
+
+// The legacy representation check for alternatives constructed by raw stores.
+// Requires a complete, concrete type.
 //
 // TODO: A user-declared adapter over a scalar with its own `Core.Copy` or
-// `Core.DestroyImpl` is accepted too, and a generic choice runs neither.
+// `Core.DestroyImpl` also passes this check, but raw stores run neither.
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool;
 

@@ -81,7 +81,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: declare void @"_CMake.Object.Main:Makes.Main"(ptr sret({ i32 }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.CppObject.Cpp:Makes.Main"(ptr sret([4 x i8]) %return) #0 !dbg !15 {
+// CHECK:STDOUT: define void @"_CMake.CppObject.8c28ca15791bd820.Cpp:Makes.Main"(ptr sret([4 x i8]) %return) #0 !dbg !15 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_Z7MakeCppv.carbon_thunk.(ptr %return), !dbg !18
 // CHECK:STDOUT:   ret void, !dbg !19
@@ -195,7 +195,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %.loc35_39.16 = load i32, ptr %tuple.elem0.loc35_39.2.tuple.elem, align 4, !dbg !53
 // CHECK:STDOUT:   %.loc35_40.5.k = getelementptr inbounds nuw i8, ptr %.loc35_10.1.assign.temp, i64 4, !dbg !51
 // CHECK:STDOUT:   store i32 %.loc35_39.16, ptr %.loc35_40.5.k, align 4, !dbg !51
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %holder, ptr align 4 %.loc35_10.1.assign.temp, i64 8, i1 false), !dbg !50
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %holder, ptr align 4 %.loc35_10.1.assign.temp, i64 8, i1 false), !dbg !50
 // CHECK:STDOUT:   call void @_CNone.Optional.Core.82e313c972440d47(ptr %return), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !57
 // CHECK:STDOUT: }
@@ -211,7 +211,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc35_39.1.temp = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4, !dbg !77
 // CHECK:STDOUT:   %.loc35_40.2.object = getelementptr inbounds nuw i8, ptr %holder, i64 0, !dbg !75
-// CHECK:STDOUT:   call void @"_CMake.CppObject.Cpp:Makes.Main"(ptr %.loc35_40.2.object), !dbg !76
+// CHECK:STDOUT:   call void @"_CMake.CppObject.8c28ca15791bd820.Cpp:Makes.Main"(ptr %.loc35_40.2.object), !dbg !76
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc35_39.1.temp), !dbg !77
 // CHECK:STDOUT:   call void @"_CBranch.Optional.4351b0fb4180daa0.Core:Try.Core.9a8ca4d527d2bf07"(ptr %.loc35_39.1.temp, ptr %x), !dbg !77
 // CHECK:STDOUT:   %.loc35_39.5.discriminant = getelementptr inbounds nuw i8, ptr %.loc35_39.1.temp, i64 0, !dbg !77
@@ -345,7 +345,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !172
 // CHECK:STDOUT:   %Continue = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !172
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !173
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !172
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.635.anon, i64 8, i1 false), !dbg !172
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Continue, align 4, !dbg !172
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Continue, i64 0, !dbg !173
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !173
@@ -362,7 +362,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !183
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !183
 // CHECK:STDOUT:   %Break = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !183
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !183
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @ControlFlow.val.477.anon, i64 8, i1 false), !dbg !183
 // CHECK:STDOUT:   store { {} } poison, ptr %Break, align 1, !dbg !183
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Break, i64 0, !dbg !183
 // CHECK:STDOUT:   ret void, !dbg !183
@@ -445,7 +445,7 @@ fn Call(ref a: Holder(Object), ref b: Holder(Cpp.CppObject),
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
 // CHECK:STDOUT: !13 = !{null, !8, !8, !8}
 // CHECK:STDOUT: !14 = !DISubroutineType(types: !13)
-// CHECK:STDOUT: !15 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.CppObject.Cpp:Makes.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !15 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.CppObject.8c28ca15791bd820.Cpp:Makes.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !18 = !DILocation(line: 24, column: 30, scope: !15)
 // CHECK:STDOUT: !19 = !DILocation(line: 24, column: 23, scope: !15)
 // CHECK:STDOUT: !20 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !4, line: 39, type: !14, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)

@@ -18,6 +18,7 @@
 //   0
 //   1
 //   1
+//   3
 //
 // C++ code sees each operator `impl` above it, also if it used the operator
 // before the `impl`, and so do Carbon expressions with a C++ operand. A function
@@ -127,6 +128,25 @@ inline bool NotEqualX(const Carbon::X& x) { return x != x; }
 inline bool EqualX(const Carbon::X& x) { return x == x; }
 ''';
 
+// The function of an `impl` can use the operator that it defines.
+
+impl X as Core.ModWith(i32) where .Result = i32 {
+  fn Op(self, unused other: i32) -> i32 { return 0; }
+}
+
+inline Cpp '''c++
+inline int Remainder(const Carbon::X& x) { return x % 1; }
+inline Other MakeOtherWith(int n) { return Other{n}; }
+''';
+
+impl X as Core.ModWith(Cpp.Num) where .Result = i32 {
+  fn Op(self, other: Cpp.Num) -> i32 {
+    if (other.n == 0) { return 0; }
+    // This converts the operand in C++.
+    return 1 + (self % Cpp.MakeOtherWith(other.n - 1));
+  }
+}
+
 fn Print(b: bool) { Core.Print(if b then 1 else 0); }
 
 fn Run() -> i32 {
@@ -144,5 +164,6 @@ fn Run() -> i32 {
   Print(Cpp.NotEqualInt(x));
   Print(Cpp.NotEqualX(x));
   Print(Cpp.EqualX(x));
+  Core.Print(x % Cpp.MakeOtherWith(3));
   return 0;
 }

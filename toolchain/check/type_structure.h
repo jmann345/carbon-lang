@@ -270,8 +270,10 @@ auto BuildTypeStructure(Context& context, SemIR::InstId self_inst_id,
 //
 // Returns whether these are all names. If not, the type structure has a part
 // that this function doesn't look into.
+//
+// The `impl` or the query, and the entities, are those of `sem_ir`.
 auto VisitNamesInTypeStructure(
-    Context& context, SemIR::InstId self_inst_id,
+    const SemIR::File& sem_ir, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
     llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
     -> bool;

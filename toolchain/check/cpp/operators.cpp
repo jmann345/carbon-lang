@@ -879,12 +879,15 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   if (result == clang::OverloadingResult::OR_Deleted ||
       result == clang::OverloadingResult::OR_Ambiguous) {
     // Only C++ can't call the operator of a Carbon impl. If the impl is for
-    // these operands, Carbon finds it itself. Otherwise, ignore the function.
+    // these operands, Carbon finds it itself. Otherwise, or if another function
+    // is better, ignore the function.
     bool has_uncallable = false;
     for (auto& candidate : candidate_set) {
       auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
       if (candidate.Viable && impl_id.has_value()) {
-        if (IsImplForOperands(context, impl_id, arg_type_ids)) {
+        // If the function lost against another one, C++ decides as without it.
+        if (candidate.Best &&
+            IsImplForOperands(context, impl_id, arg_type_ids)) {
           return SemIR::InstId::None;
         }
         candidate.Viable = false;

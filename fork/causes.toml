@@ -277,6 +277,7 @@ what = "Naming a nested item in C++ forces its enclosing class to be complete"
 where = "check/cpp/export.cpp ExportNameScopeToCpp; check/type_completion.cpp AddNestedIncompleteTypes"
 needs = []
 programs = [
+    "interop/cpp_base_of_nested_class.carbon",
     "interop/cpp_export_member_class_by_value.carbon",
     "interop/cpp_field_of_own_function_pointer.carbon",
     "interop/cpp_template_of_own_member_class.carbon",
@@ -326,10 +327,32 @@ programs = [
     "types/choice_within_generic.carbon",
 ]
 
+[cpp-scope-of-function]
+what = "The C++ declaration of a class or function needs that of the scope around it, and a function has none"
+where = "check/cpp/export.cpp ExportNameScopeToCpp"
+needs = []
+programs = [
+    "interop/cpp_base_of_class_in_function.carbon",
+    "interop/cpp_class_in_function.carbon",
+    "interop/cpp_local_function_callback.carbon",
+]
+
+[carbon-vtable-in-cpp]
+what = "A Carbon class with virtual functions and no C++ base class has a Carbon vtable, but C++ treats the pointer to it as that of a C++ class: it writes its own when it copies an object, and calls through the slots of its own layout"
+where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClassToCppInDeclContext"
+needs = []
+programs = [
+    "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/inherit_carbon_root_virtual_from_cpp.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
 programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "generics/member_result_type_from_eval_fn.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "types/virtual_function_defined_outside_class.carbon",
 ]

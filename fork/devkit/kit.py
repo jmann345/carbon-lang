@@ -25,9 +25,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # `--pr` the kit is the one that the gate packed for the head of that pull
 # request; without it, the newest one of a commit that DIR contains.
 #
-# An object that another build in the same cache made from the same files, with a
-# kit of the same build, isn't compiled again. So agents that work side by side
-# save time if they share a cache.
+# An object that another build in the same cache made from the same files, with
+# a kit of the same build inputs, isn't compiled again. So agents that work side
+# by side save time if they share a cache.
 #
 # `test` and `update` don't link `carbon`. So after a change or a merge, run
 # `build` again and use the path that it prints then. It is another one if there

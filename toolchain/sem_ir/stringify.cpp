@@ -867,7 +867,7 @@ class Stringifier {
     // order. We process these from the back, so that we walk the patterns from
     // right to left, which is the order in which the step stack wants to be
     // given them, and which lets us consume `args` from the back.
-    llvm::SmallVector<std::variant<InstId, llvm::StringRef, NameId>> worklist;
+    llvm::SmallVector<std::variant<InstId, llvm::StringRef>> worklist;
     worklist.push_back(llvm::StringRef("("));
     llvm::ListSeparator sep;
     for (auto param_id : param_patterns) {
@@ -880,10 +880,6 @@ class Stringifier {
       auto next = worklist.pop_back_val();
       if (auto* string = std::get_if<llvm::StringRef>(&next)) {
         step_stack_->PushString(*string);
-        continue;
-      }
-      if (auto* name_id = std::get_if<NameId>(&next)) {
-        step_stack_->PushNameId(*name_id);
         continue;
       }
 
@@ -901,30 +897,6 @@ class Stringifier {
           // parenthesized pattern.
           worklist.push_back(
               llvm::StringRef(elements.size() == 1 ? ",)" : ")"));
-          break;
-        }
-        case CARBON_KIND(StructPattern struct_pattern): {
-          auto elements =
-              sem_ir_->inst_blocks().Get(struct_pattern.elements_id);
-          auto struct_type = sem_ir_->types().TryGetAs<StructType>(
-              ExtractExpectedScrutineeType(*sem_ir_, struct_pattern.type_id));
-          if (!struct_type) {
-            // The pattern has an error.
-            step_stack_->PushInstId(pattern_id);
-            break;
-          }
-          auto fields =
-              sem_ir_->struct_type_fields().Get(struct_type->fields_id);
-          worklist.push_back(llvm::StringRef("{"));
-          llvm::ListSeparator element_sep;
-          for (auto [element_id, field] : llvm::zip_equal(elements, fields)) {
-            worklist.push_back(llvm::StringRef(element_sep));
-            worklist.push_back(llvm::StringRef("."));
-            worklist.push_back(field.name_id);
-            worklist.push_back(llvm::StringRef(" = "));
-            worklist.push_back(element_id);
-          }
-          worklist.push_back(llvm::StringRef("}"));
           break;
         }
         case CARBON_KIND_ANY(AnyVarPattern, var_pattern): {

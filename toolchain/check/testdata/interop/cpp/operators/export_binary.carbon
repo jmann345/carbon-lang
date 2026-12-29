@@ -381,13 +381,7 @@ class Meters {
 }
 
 impl Meters as Core.AddWith(const Cpp.Num) where .Result = i32 {
-  // CHECK:STDERR:        ╭─┤ late_impl_with_same_signature.carbon:[[@LINE+6]]:9
-  // CHECK:STDERR: ->     │   fn Op(self, unused n: const Cpp.Num) -> i32 { return 1; }
-  // CHECK:STDERR:        ·         ━━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Op(self, unused n: const Cpp.Num) -> i32 { return 1; }
+  fn Op(unused self, unused n: const Cpp.Num) -> i32 { return 1; }
 }
 
 inline Cpp '''
@@ -397,13 +391,7 @@ inline int First(const Carbon::Meters& a) { return a + Num{1}; }
 // In C++ this would be the same member function as the one above. C++ has the
 // one with no `const` operand from here on.
 impl Meters as Core.AddWith(Cpp.Num) where .Result = i64 {
-  // CHECK:STDERR:        ╭─┤ late_impl_with_same_signature.carbon:[[@LINE+6]]:9
-  // CHECK:STDERR: ->     │   fn Op(self, unused n: Cpp.Num) -> i64 { return 2; }
-  // CHECK:STDERR:        ·         ━━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Op(self, unused n: Cpp.Num) -> i64 { return 2; }
+  fn Op(unused self, unused n: Cpp.Num) -> i64 { return 2; }
 }
 
 inline Cpp '''
@@ -428,13 +416,7 @@ class Meters {
 }
 
 impl Meters as Core.AddWith(Cpp.Num*) where .Result = i32 {
-  // CHECK:STDERR:        ╭─┤ late_impl_with_same_signature_keeps_export.carbon:[[@LINE+6]]:9
-  // CHECK:STDERR: ->     │   fn Op(self, unused p: Cpp.Num*) -> i32 { return 1; }
-  // CHECK:STDERR:        ·         ━━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Op(self, unused p: Cpp.Num*) -> i32 { return 1; }
+  fn Op(unused self, unused p: Cpp.Num*) -> i32 { return 1; }
 }
 
 inline Cpp '''
@@ -444,13 +426,7 @@ inline int First(const Carbon::Meters& a, Num* p) { return a + p; }
 // Nothing says which of the two C++ should have, and it has the first one
 // already.
 impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = i64 {
-  // CHECK:STDERR:        ╭─┤ late_impl_with_same_signature_keeps_export.carbon:[[@LINE+6]]:9
-  // CHECK:STDERR: ->     │   fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> i64 { return 2; }
-  // CHECK:STDERR:        ·         ━━┳━
-  // CHECK:STDERR:        ·           ┗━━┫ warning: binding `self` unused [UnusedBinding]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> i64 { return 2; }
+  fn Op(unused self, unused p: Core.Optional(Cpp.Num*)) -> i64 { return 2; }
 }
 
 inline Cpp '''

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL an independent type parameter prevents a choice from owning a fixed class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0

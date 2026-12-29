@@ -16,6 +16,7 @@
 #include "clang/AST/Stmt.h"
 #include "clang/Basic/Builtins.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
@@ -1103,9 +1104,7 @@ struct PreparedGuard {
 static auto BuildGuardedReturn(CppContext& cpp_context, clang::Sema& sema,
                                clang::FunctionDecl* thunk,
                                const CppCalleeFunctionInfo& callee_info,
-                               llvm::ArrayRef<PreparedGuard> cleanups,
-                               clang::CallExpr*& prepared_call)
-    -> clang::StmtResult {
+                               clang::Expr* call) -> clang::StmtResult {
   auto& ast = sema.getASTContext();
   auto loc = thunk->getLocation();
   llvm::SmallVector<clang::Stmt*> stmts;
@@ -1125,37 +1124,57 @@ static auto BuildGuardedReturn(CppContext& cpp_context, clang::Sema& sema,
                         clang::DeclStmt(clang::DeclGroupRef(var), loc, loc));
     return var;
   };
-  // Arm in Carbon argument order. Clang unwinds the guards in reverse.
-  for (auto [index, cleanup] : cleanups) {
-    auto* slot = BuildThunkParamRef(
-        sema, thunk, index, SemIR::ClangDeclSignature::PassingMode::ByValue);
-    auto type = cleanup->getParamDecl(0)->getType()->getPointeeType();
-    auto name = index == 0 ? "__guard" : "__guard" + std::to_string(index);
-    auto* guard = local(name, type, slot, cleanup);
-    if (guard->isInvalidDecl()) {
-      return clang::StmtError();
+  // The call can have pending temporary cleanups. Give the guard
+  // initializers their own full expressions before finishing the call.
+  {
+    clang::EnterExpressionEvaluationContext evaluated(
+        sema, clang::Sema::ExpressionEvaluationContext::PotentiallyEvaluated);
+    llvm::SmallVector<PreparedGuard, 2> cleanups;
+    auto params = callee_info.function_type->getParamTypes();
+    // Prepared slots correspond to supplied arguments, in Carbon order.
+    // Clang unwinds the guards in reverse.
+    for (unsigned i : llvm::seq(callee_info.signature->passing_modes.size())) {
+      if (callee_info.signature->GetPassingMode(i) !=
+          SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
+        continue;
+      }
+      // Equal types share a callback. Each argument has its own guard.
+      auto* prior = llvm::find_if(cleanups, [&](const PreparedGuard& guard) {
+        return clang::ASTContext::hasSameType(params[i], params[guard.index]);
+      });
+      auto* cleanup = prior != cleanups.end()
+                          ? prior->cleanup
+                          : BuildPreparedCleanup(sema, thunk, callee_info, i);
+      if (!cleanup) {
+        return clang::StmtError();
+      }
+      if (prior == cleanups.end()) {
+        cleanups.push_back({.index = i, .cleanup = cleanup});
+      }
+
+      auto* slot = BuildThunkParamRef(
+          sema, thunk, i, SemIR::ClangDeclSignature::PassingMode::ByValue);
+      auto type = cleanup->getParamDecl(0)->getType()->getPointeeType();
+      auto name = i == 0 ? "__guard" : "__guard" + std::to_string(i);
+      auto* guard = local(name, type, slot, cleanup);
+      if (guard->isInvalidDecl()) {
+        return clang::StmtError();
+      }
+      guards.push_back(guard);
     }
-    guards.push_back(guard);
-  }
-  // Finish the guard initializers before Sema starts the full expression
-  // for the call. Keep the guards armed through result initialization.
-  auto call =
-      BuildCalleeCallExpr(sema, loc, thunk, callee_info, &prepared_call);
-  if (!call.isUsable()) {
-    return clang::StmtError();
   }
   clang::VarDecl* result = nullptr;
   if (thunk->getReturnType()->isVoidType()) {
     auto invoke = callee_info.has_simple_return_type
-                      ? sema.ActOnExprStmt(call.get(), /*DiscardedValue=*/true)
+                      ? sema.ActOnExprStmt(call, /*DiscardedValue=*/true)
                       : BuildReturnValueStore(cpp_context, sema, loc, thunk,
-                                              callee_info, call.get());
+                                              callee_info, call);
     if (!invoke.isUsable()) {
       return clang::StmtError();
     }
     stmts.push_back(invoke.get());
   } else {
-    result = local("__result", thunk->getReturnType(), call.get(), nullptr);
+    result = local("__result", thunk->getReturnType(), call, nullptr);
     if (result->isInvalidDecl()) {
       return clang::StmtError();
     }
@@ -1187,25 +1206,31 @@ static auto BuildGuardedReturn(CppContext& cpp_context, clang::Sema& sema,
                                      loc, loc);
 }
 
-// Builds the thunk function body which calls the callee function using the call
-// args and returns the callee function return value. When `fence_required`,
-// the statement is wrapped in the boundary-identifying diagnostic. Returns
-// nullptr on failure.
-static auto BuildThunkBody(
-    CppContext& cpp_context, clang::Sema& sema, clang::SourceLocation clang_loc,
-    clang::FunctionDecl* thunk_function_decl, CppCalleeFunctionInfo callee_info,
-    bool fence_required, llvm::ArrayRef<PreparedGuard> cleanups,
-    clang::CallExpr*& prepared_call) -> clang::StmtResult {
+// Build the native call once. The callee can require a fence on its own,
+// or the wrapper can need one for the rest of the call expression.
+static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
+                           clang::SourceLocation clang_loc,
+                           clang::FunctionDecl* thunk_function_decl,
+                           CppCalleeFunctionInfo callee_info,
+                           bool fence_required, clang::CallExpr*& prepared_call)
+    -> clang::StmtResult {
+  auto call = BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
+                                  callee_info, &prepared_call);
+  if (!call.isUsable()) {
+    return clang::StmtError();
+  }
+
+  // Even a noexcept function can have a throwing default argument,
+  // parameter initialization, or temporary destructor in its caller.
+  if (!fence_required && sema.getLangOpts().CXXExceptions) {
+    fence_required = sema.canThrow(call.get()) != clang::CT_Cannot;
+  }
+
   clang::StmtResult stmt;
-  if (!cleanups.empty()) {
+  if (fence_required && callee_info.signature->has_prepared_value()) {
     stmt = BuildGuardedReturn(cpp_context, sema, thunk_function_decl,
-                              callee_info, cleanups, prepared_call);
+                              callee_info, call.get());
   } else {
-    auto call = BuildCalleeCallExpr(sema, clang_loc, thunk_function_decl,
-                                    callee_info, &prepared_call);
-    if (!call.isUsable()) {
-      return clang::StmtError();
-    }
     stmt = callee_info.has_simple_return_type
                ? sema.BuildReturnStmt(clang_loc, call.get())
                : BuildReturnValueStore(cpp_context, sema, clang_loc,
@@ -1327,33 +1352,11 @@ auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info,
   clang::Sema& sema = context.clang_sema();
   bool fence_required = IsCppThunkFenceRequired(
       context, callee_info.function_type, callee_info.decl);
-  llvm::SmallVector<PreparedGuard, 2> cleanups;
-  if (fence_required && callee_info.signature->has_prepared_value()) {
-    auto params = callee_info.function_type->getParamTypes();
-    for (unsigned i = 0; i != params.size(); ++i) {
-      if (callee_info.signature->GetPassingMode(i) !=
-          SemIR::ClangDeclSignature::PassingMode::ByPrepared) {
-        continue;
-      }
-      // Equal types share a callback. Each argument has its own guard.
-      auto* prior = llvm::find_if(cleanups, [&](const PreparedGuard& guard) {
-        return clang::ASTContext::hasSameType(params[i], params[guard.index]);
-      });
-      auto* cleanup =
-          prior != cleanups.end()
-              ? prior->cleanup
-              : BuildPreparedCleanup(sema, thunk_function_decl, callee_info, i);
-      if (!cleanup) {
-        return nullptr;
-      }
-      cleanups.push_back({.index = i, .cleanup = cleanup});
-    }
-  }
   clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
   clang::StmtResult body = BuildThunkBody(
       *context.cpp_context(), sema, callee_info.clang_loc, thunk_function_decl,
-      callee_info, fence_required, cleanups, prepared_call);
+      callee_info, fence_required, prepared_call);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
   if (body.isInvalid() || (callee_info.signature->has_prepared_value() &&
                            (!body.isUsable() || !prepared_call ||
@@ -1568,19 +1571,6 @@ static auto ImplementsCoreTry(Context& context, SemIR::LocId loc_id,
   return implements_try;
 }
 
-// Returns whether `success_type_id` is admitted as the success payload of a
-// catching import's `Core.Result(S, Cpp.Exception)`: the check side's own
-// choice-payload predicate (`IsInSliceChoicePayloadType`, type.cpp — int,
-// float, bool, pointer after the adapter walk, and `()`), evaluated BEFORE the
-// specific is formed. The type is completed first (without diagnosing) so an
-// adapter's foundation walk resolves.
-static auto IsCatchingSuccessTypeAdmitted(Context& context, SemIR::LocId loc_id,
-                                          SemIR::TypeId success_type_id)
-    -> bool {
-  return TryToCompleteType(context, success_type_id, loc_id) &&
-         IsInSliceChoicePayloadType(context, success_type_id);
-}
-
 // Returns the Carbon type of a call to `callee_function`: its declared return
 // type, or `()` for a `void` callee.
 static auto GetCalleeResultType(Context& context,
@@ -1626,7 +1616,11 @@ static auto PerformCppCatchingThunkCall(
   // monomorphization errors.
   std::string callee_name =
       GetCalleeClangDecl(context, callee_function)->getQualifiedNameAsString();
-  if (!IsCatchingSuccessTypeAdmitted(context, loc_id, success_type_id)) {
+  if (success_type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (!TryToCompleteType(context, success_type_id, loc_id) ||
+      !IsInSliceChoicePayloadType(context, success_type_id)) {
     CARBON_DIAGNOSTIC(CppCatchingImportNonScalarSuccess, Error,
                       "catching import of `{0}` requires a scalar success "
                       "type in 0.1; {1} is not one",
@@ -1636,14 +1630,18 @@ static auto PerformCppCatchingThunkCall(
     return SemIR::ErrorInst::InstId;
   }
 
-  // Form `Core.Result(S, Cpp.Exception)` the way `MakeOptionalType` forms
-  // `Core.Optional(T)`, and complete it here. `ValidateChoicePayloads` uses
-  // the same predicate as the check above, so the specific should complete
-  // with a valid representation.
+  // Check the actual success type before forming Result. Its scalar
+  // representation alone doesn't establish that it has a Copy.
+  if (!RequireChoicePayloadOperations(context, loc_id, success_type_id)) {
+    return SemIR::ErrorInst::InstId;
+  }
   auto exception_type = ExprAsType(
       context, loc_id,
       LookupNameInCore(context, loc_id,
                        {CoreIdentifier::CppCompat, CoreIdentifier::Exception}));
+  if (exception_type.type_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::InstId;
+  }
   auto result_generic_id =
       LookupNameInCore(context, loc_id, CoreIdentifier::Result);
   auto result_type =
@@ -1652,15 +1650,11 @@ static auto PerformCppCatchingThunkCall(
                              {context.types().GetTypeInstId(success_type_id),
                               exception_type.inst_id}));
   if (result_type.type_id == SemIR::ErrorInst::TypeId ||
-      exception_type.type_id == SemIR::ErrorInst::TypeId) {
+      !TryToCompleteType(context, result_type.type_id, loc_id) ||
+      context.types().GetObjectRepr(result_type.type_id) ==
+          SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
-  CARBON_CHECK(TryToCompleteType(context, result_type.type_id, loc_id) &&
-                   context.types().GetObjectRepr(result_type.type_id) !=
-                       SemIR::ErrorInst::TypeId,
-               "catching success type {0} passed IsInSliceChoicePayloadType "
-               "but Core.Result({0}, Cpp.Exception) did not complete",
-               success_type_id);
 
   // The catching thunk, built lazily and cached per file.
   auto thunk_decl_id =

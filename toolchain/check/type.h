@@ -245,18 +245,33 @@ auto GetChoicePayloadLayout(Context& context,
                             SemIR::StructTypeFieldsId fields_id)
     -> SemIR::CustomLayoutId;
 
-// Checks the concrete payloads of the generic choice declared by `decl_id`.
-// Use its candidate complete-type witness before publishing it in the specific.
+// Whether this specific names a choice with an already rejected layout.
+// Does not initiate completion or treat a pending witness as an error.
+auto HasRejectedChoiceLayout(Context& context, SemIR::SpecificId specific_id)
+    -> bool;
+
+// Checks a generic choice's payload operations on its concrete candidate
+// completion witness, before further uses of the specific can observe it.
 auto ValidateChoicePayloads(Context& context, SemIR::InstId decl_id,
                             SemIR::ConstantId witness_id) -> bool;
 
-// Returns whether the existing generic choice payload rule admits a complete,
-// concrete type. It accepts integers, floats, bools, pointers, adapters over
-// these, payload-free choices, `Core.Optional` of a pointer and tuples and
-// structs composed of admitted types.
-//
-// TODO: A user-declared adapter over a scalar with its own `Core.Copy` or
-// `Core.DestroyImpl` is accepted too, and a generic choice runs neither.
+// Check the concrete payload type, including any operations on an adapter.
+// After this lookup, a later impl cannot change the selected operations.
+enum class ChoicePayloadStatus {
+  Admitted,
+  NoCopyOrDestroy,
+  NonTrivialMove,
+  Error
+};
+auto CheckChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId type_id) -> ChoicePayloadStatus;
+
+// As above, with a diagnostic when a required operation is unavailable.
+auto RequireChoicePayloadOperations(Context& context, SemIR::LocId loc_id,
+                                    SemIR::TypeId type_id) -> bool;
+
+// Whether a completed concrete type has one of the representations currently
+// supported for a deferred choice payload. This does not perform impl lookup.
 auto IsInSliceChoicePayloadType(Context& context, SemIR::TypeId type_id)
     -> bool;
 

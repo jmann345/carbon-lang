@@ -49,7 +49,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Pair.val.352 = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
-// CHECK:STDOUT: @Pair.val.895.anon = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify.Main(ptr %p) #0 !dbg !9 {
@@ -85,16 +84,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !34
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !34
 // CHECK:STDOUT:   %Both = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !34
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.anon, i64 12, i1 false), !dbg !34
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Both, i64 0, !dbg !35
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !35
 // CHECK:STDOUT:   %tuple.elem2 = getelementptr inbounds nuw i8, ptr %Both, i64 4, !dbg !35
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !35
 // CHECK:STDOUT:   store i32 %_1, ptr %tuple.elem2, align 4, !dbg !35
+// CHECK:STDOUT:   store i8 0, ptr %discriminant, align 1, !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !34
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

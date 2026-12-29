@@ -820,6 +820,12 @@ deliberations are archived in git history at commit `cb7821735`.
     actions and between actions and ordinary cleanups remains open. An
     initializer supplied by another action can also interrupt the ordering
     within a single action (`types/cleanup_from_another_action.carbon`).
+-   The completion order of two arguments is that of
+    [evaluation order](/docs/design/pattern_matching.md#evaluation-order): the
+    earlier argument is converted before the later one is evaluated. The checker
+    converts all of them after the last one, so what this entry says about a
+    late conversion describes a defect (`operand-conversions` in
+    `fork/causes.toml`) and not a rule.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 

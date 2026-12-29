@@ -548,6 +548,8 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %x.param_patt.488: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.c5e: %pattern_type.e6836e.1 = wrapper_binding_pattern x, %x.param_patt.488 [symbolic]
 // CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Copy.lookup_impl_witness.37b: <witness> = lookup_impl_witness %T.d9f, @Copy [symbolic]
 // CHECK:STDOUT:   %tuple.type.54b: type = tuple_type (%T.d9f) [symbolic]
 // CHECK:STDOUT:   %.43d: type = custom_layout_type {size=0, align=0, .Some@0: %tuple.type.54b} [symbolic]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.579: type = struct_type {.discriminant: %empty_tuple.type, .payload: %.43d} [symbolic]
@@ -562,8 +564,12 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %Wrap.Some.113: %Wrap.Some.type.bc6 = struct_value () [symbolic]
 // CHECK:STDOUT:   %require_complete.0d5: <witness> = require_complete_type %Wrap.ff2 [symbolic]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %uninit.548: %.43d = uninitialized_value [symbolic]
-// CHECK:STDOUT:   %Wrap.val.c2b: %Wrap.ff2 = struct_value (%empty_tuple, %uninit.548) [symbolic]
+// CHECK:STDOUT:   %Copy.facet.b0f: %Copy.type = facet_value %T.d9f, (%Copy.lookup_impl_witness.37b) [symbolic]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.d11: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.b0f) [symbolic]
+// CHECK:STDOUT:   %.f1c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d11, %Copy.facet.b0f [symbolic]
+// CHECK:STDOUT:   %impl.elem0.989: %.f1c = impl_witness_access %Copy.lookup_impl_witness.37b, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.8fe: <specific function> = specific_impl_function %impl.elem0.989, @Copy.WithSelf.Op(%Copy.facet.b0f) [symbolic]
+// CHECK:STDOUT:   %require_complete.21d: <witness> = require_complete_type %tuple.type.54b [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -585,16 +591,15 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %.ece: type = custom_layout_type {size=4, align=4, .Some@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.d6b: type = struct_type {.discriminant: %empty_tuple.type, .payload: %.ece} [concrete]
 // CHECK:STDOUT:   %complete_type.1dd: <witness> = complete_type_witness %struct_type.discriminant.payload.d6b [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Wrap.Some.type.c44: type = fn_type @Wrap.Some, @Wrap(%i32) [concrete]
 // CHECK:STDOUT:   %Wrap.Some.088: %Wrap.Some.type.c44 = struct_value () [concrete]
 // CHECK:STDOUT:   %v.patt: %pattern_type.d94 = value_binding_pattern v [concrete]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
 // CHECK:STDOUT:   %.d4d: %pattern_type.6e0 = tuple_pattern (%v.patt) [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
-// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Copy.facet.35a: %Copy.type = facet_value %i32, (%Copy.impl_witness.2b9) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.0a9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.35a) [concrete]
 // CHECK:STDOUT:   %.14c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.0a9, %Copy.facet.35a [concrete]
@@ -609,8 +614,7 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %_.param_patt.477: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %_.patt.493: %pattern_type.d94 = wrapper_binding_pattern _, %_.param_patt.477 [concrete]
 // CHECK:STDOUT:   %Wrap.Some.specific_fn: <specific function> = specific_function %Wrap.Some.088, @Wrap.Some(%i32) [concrete]
-// CHECK:STDOUT:   %uninit.96b: %.ece = uninitialized_value [concrete]
-// CHECK:STDOUT:   %Wrap.val.6a3: %Wrap.cab = struct_value (%empty_tuple, %uninit.96b) [concrete]
+// CHECK:STDOUT:   %complete_type.625: <witness> = complete_type_witness %tuple.type.294 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -626,7 +630,7 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:     %return.patt.loc4_22.1: @Wrap.Some.%pattern_type.loc4_22.2 (%pattern_type.d5c) = return_slot_pattern %return.param_patt.loc4_22.1, %Wrap.loc4_22.2 [symbolic = %return.patt.loc4_22.2 (constants.%return.patt.655)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Wrap.loc4_22.2: type = class_type @Wrap, @Wrap(constants.%T.d9f) [symbolic = %Wrap.loc4_22.1 (constants.%Wrap.ff2)]
-// CHECK:STDOUT:     %.loc4_22.11: Core.Form = init_form %Wrap.loc4_22.2 [symbolic = %.loc4_22.9 (constants.%.132)]
+// CHECK:STDOUT:     %.loc4_22.12: Core.Form = init_form %Wrap.loc4_22.2 [symbolic = %.loc4_22.9 (constants.%.132)]
 // CHECK:STDOUT:     %_.param: @Wrap.Some.%T (%T.d9f) = value_param call_param0
 // CHECK:STDOUT:     %_: @Wrap.Some.%T (%T.d9f) = wrapper_binding _, %_.param
 // CHECK:STDOUT:     %return.param: ref @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) = out_param call_param1
@@ -727,8 +731,13 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %require_complete.loc4_22.2: <witness> = require_complete_type %Wrap.loc4_22.1 [symbolic = %require_complete.loc4_22.2 (constants.%require_complete.0d5)]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%T) [symbolic = %tuple.type (constants.%tuple.type.54b)]
 // CHECK:STDOUT:   %.loc4_22.10: type = custom_layout_type {size=0, align=0, .Some@0: @Wrap.Some.%tuple.type (%tuple.type.54b)} [symbolic = %.loc4_22.10 (constants.%.43d)]
-// CHECK:STDOUT:   %uninit.loc4_22.2: @Wrap.Some.%.loc4_22.10 (%.43d) = uninitialized_value [symbolic = %uninit.loc4_22.2 (constants.%uninit.548)]
-// CHECK:STDOUT:   %Wrap.val: @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) = struct_value (constants.%empty_tuple, %uninit.loc4_22.2) [symbolic = %Wrap.val (constants.%Wrap.val.c2b)]
+// CHECK:STDOUT:   %Copy.lookup_impl_witness.loc4_22.2: <witness> = lookup_impl_witness %T, @Copy [symbolic = %Copy.lookup_impl_witness.loc4_22.2 (constants.%Copy.lookup_impl_witness.37b)]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T, (%Copy.lookup_impl_witness.loc4_22.2) [symbolic = %Copy.facet (constants.%Copy.facet.b0f)]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic = %Copy.WithSelf.Op.type (constants.%Copy.WithSelf.Op.type.d11)]
+// CHECK:STDOUT:   %.loc4_22.11: type = fn_type_with_self_type %Copy.WithSelf.Op.type, %Copy.facet [symbolic = %.loc4_22.11 (constants.%.f1c)]
+// CHECK:STDOUT:   %impl.elem0.loc4_22.2: @Wrap.Some.%.loc4_22.11 (%.f1c) = impl_witness_access %Copy.lookup_impl_witness.loc4_22.2, element0 [symbolic = %impl.elem0.loc4_22.2 (constants.%impl.elem0.989)]
+// CHECK:STDOUT:   %specific_impl_fn.loc4_22.2: <specific function> = specific_impl_function %impl.elem0.loc4_22.2, @Copy.WithSelf.Op(%Copy.facet) [symbolic = %specific_impl_fn.loc4_22.2 (constants.%specific_impl_fn.8fe)]
+// CHECK:STDOUT:   %require_complete.loc4_22.3: <witness> = require_complete_type %tuple.type [symbolic = %require_complete.loc4_22.3 (constants.%require_complete.21d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%_.param: @Wrap.Some.%T (%T.d9f)) -> out %return.param: @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) {
 // CHECK:STDOUT:   !entry:
@@ -739,13 +748,18 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:     %.loc4_22.3: init %empty_tuple.type to %.loc4_22.1 = in_place_init %.loc4_22.2 [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc4_22.4: ref @Wrap.Some.%.loc4_22.10 (%.43d) = class_element_access %return.param, element1
 // CHECK:STDOUT:     %.loc4_22.5: ref @Wrap.Some.%tuple.type (%tuple.type.54b) = class_element_access %.loc4_22.4, element0
-// CHECK:STDOUT:     %.loc6_1.3: init @Wrap.Some.%tuple.type (%tuple.type.54b) to %.loc4_22.5 = tuple_init (%_.param)
-// CHECK:STDOUT:     %uninit.loc4_22.1: @Wrap.Some.%.loc4_22.10 (%.43d) = uninitialized_value [symbolic = %uninit.loc4_22.2 (constants.%uninit.548)]
-// CHECK:STDOUT:     %.loc4_22.6: init @Wrap.Some.%.loc4_22.10 (%.43d) to %.loc4_22.4 = in_place_init %uninit.loc4_22.1 [symbolic = %uninit.loc4_22.2 (constants.%uninit.548)]
-// CHECK:STDOUT:     %.loc4_22.7: init @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) to %return.param = class_init (%.loc4_22.3, %.loc4_22.6) [symbolic = %Wrap.val (constants.%Wrap.val.c2b)]
-// CHECK:STDOUT:     %.loc4_22.8: init @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) = update_init %.loc4_22.7, %.loc6_1.3
+// CHECK:STDOUT:     %Copy.lookup_impl_witness.loc4_22.1: <witness> = lookup_impl_witness constants.%T.d9f, @Copy [symbolic = %Copy.lookup_impl_witness.loc4_22.2 (constants.%Copy.lookup_impl_witness.37b)]
+// CHECK:STDOUT:     %impl.elem0.loc4_22.1: @Wrap.Some.%.loc4_22.11 (%.f1c) = impl_witness_access %Copy.lookup_impl_witness.loc4_22.1, element0 [symbolic = %impl.elem0.loc4_22.2 (constants.%impl.elem0.989)]
+// CHECK:STDOUT:     %bound_method.loc4_22.1: <bound method> = bound_method %_.param, %impl.elem0.loc4_22.1
+// CHECK:STDOUT:     %specific_impl_fn.loc4_22.1: <specific function> = specific_impl_function %impl.elem0.loc4_22.1, @Copy.WithSelf.Op(constants.%Copy.facet.b0f) [symbolic = %specific_impl_fn.loc4_22.2 (constants.%specific_impl_fn.8fe)]
+// CHECK:STDOUT:     %bound_method.loc4_22.2: <bound method> = bound_method %_.param, %specific_impl_fn.loc4_22.1
 // CHECK:STDOUT:     %tuple.elem0: ref @Wrap.Some.%T (%T.d9f) = tuple_access %.loc4_22.5, element0
-// CHECK:STDOUT:     %.loc6_1.4: init @Wrap.Some.%T (%T.d9f) to %tuple.elem0 = in_place_init %_.param
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Wrap.Some.%T (%T.d9f) to %tuple.elem0 = call %bound_method.loc4_22.2(%_.param)
+// CHECK:STDOUT:     %.loc6_1.3: @Wrap.Some.%tuple.type (%tuple.type.54b) = tuple_literal (%Copy.WithSelf.Op.call)
+// CHECK:STDOUT:     %.loc6_1.4: init @Wrap.Some.%tuple.type (%tuple.type.54b) to %.loc4_22.5 = tuple_init (%Copy.WithSelf.Op.call)
+// CHECK:STDOUT:     %.loc4_22.6: init @Wrap.Some.%tuple.type (%tuple.type.54b) = converted %.loc6_1.3, %.loc6_1.4
+// CHECK:STDOUT:     %.loc4_22.7: init @Wrap.Some.%tuple.type (%tuple.type.54b) to %.loc4_22.5 = in_place_init %.loc4_22.6
+// CHECK:STDOUT:     %.loc4_22.8: init @Wrap.Some.%Wrap.loc4_22.1 (%Wrap.ff2) to %return.param = class_init (%.loc4_22.3, %.loc4_22.7)
 // CHECK:STDOUT:     return %.loc4_22.8 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -778,6 +792,10 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT: !match.case.else:
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_1.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_1.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Make(%x.param: %i32) -> out %return.param: %Wrap.cab {
 // CHECK:STDOUT: !entry:
@@ -843,7 +861,12 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %require_complete.loc4_22.2 => constants.%complete_type.1dd
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.294
 // CHECK:STDOUT:   %.loc4_22.10 => constants.%.ece
-// CHECK:STDOUT:   %uninit.loc4_22.2 => constants.%uninit.96b
-// CHECK:STDOUT:   %Wrap.val => constants.%Wrap.val.6a3
+// CHECK:STDOUT:   %Copy.lookup_impl_witness.loc4_22.2 => constants.%Copy.impl_witness.2b9
+// CHECK:STDOUT:   %Copy.facet => constants.%Copy.facet.35a
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.0a9
+// CHECK:STDOUT:   %.loc4_22.11 => constants.%.14c
+// CHECK:STDOUT:   %impl.elem0.loc4_22.2 => constants.%Int.as.Copy.impl.Op.429
+// CHECK:STDOUT:   %specific_impl_fn.loc4_22.2 => constants.%Int.as.Copy.impl.Op.specific_fn
+// CHECK:STDOUT:   %require_complete.loc4_22.3 => constants.%complete_type.625
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

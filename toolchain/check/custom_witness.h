@@ -112,7 +112,7 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
 // `Core.Copy` impls that package `Core` declares.
 //
 // TODO: This doesn't look at a `Core.DestroyImpl` or `Core.Copy` impl for a
-// tuple, struct or array type itself, or for a C++ class. So the answer is
+// built-in type, aggregate itself, or C++ class. So the answer is
 // wrong for a type that has one, or a part of which has one. These types are
 // added to `unchecked`.
 auto IsTriviallyCopyable(
@@ -124,10 +124,17 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError;
 
+// Whether a deferred part of a nested choice has trivial operations.
+auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                            SemIR::TypeId type_id) -> bool;
+
+// Returns the first non-trivial deferred parameter in a nested choice,
+// or None if this complete concrete type contains no such parameter.
+auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId type_id) -> SemIR::TypeId;
+
 // Returns whether `IsTriviallyCopyable` is true for each part of each payload
-// of a `choice`, and no type in it has an `impl` that the TODO above names. Any
-// other choice copies and destroys the payload of its current alternative
-// (docs/design/ownership.md, rule 7).
+// of a `choice`, and no type in it has an `impl` that the TODO above names.
 auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type) -> bool;
 

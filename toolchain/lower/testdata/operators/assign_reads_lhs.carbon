@@ -89,7 +89,7 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT:   %.loc14_5.1.assign.temp = alloca { i32, i32 }, align 4, !dbg !23
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13.assign.temp), !dbg !19
 // CHECK:STDOUT:   call void @_CSwapped.Main(ptr %.loc13.assign.temp, ptr %c), !dbg !22
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c, ptr align 4 %.loc13.assign.temp, i64 8, i1 false), !dbg !19
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c, ptr align 4 %.loc13.assign.temp, i64 8, i1 false), !dbg !19
 // CHECK:STDOUT:   %tuple.elem1.loc14_9.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !24
 // CHECK:STDOUT:   %tuple.elem0.loc14_14.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !25
 // CHECK:STDOUT:   %.loc14_9 = load i32, ptr %tuple.elem1.loc14_9.tuple.elem, align 4, !dbg !24
@@ -99,7 +99,7 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT:   %.loc14_14 = load i32, ptr %tuple.elem0.loc14_14.tuple.elem, align 4, !dbg !25
 // CHECK:STDOUT:   %tuple.elem1.loc14_16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc14_5.1.assign.temp, i64 4, !dbg !26
 // CHECK:STDOUT:   store i32 %.loc14_14, ptr %tuple.elem1.loc14_16.tuple.elem, align 4, !dbg !26
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t, ptr align 4 %.loc14_5.1.assign.temp, i64 8, i1 false), !dbg !23
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %t, ptr align 4 %.loc14_5.1.assign.temp, i64 8, i1 false), !dbg !23
 // CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !28
 // CHECK:STDOUT:   %.loc15_9 = load i32, ptr %tuple.elem0.loc15.tuple.elem, align 4, !dbg !28
 // CHECK:STDOUT:   %.loc15_12.2.tuple.init = insertvalue { i32 } poison, i32 %.loc15_9, 0, !dbg !29
@@ -187,7 +187,7 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.afa6bde6ed7383ba.Core:Padded.Cpp"(ptr sret([8 x i8]) %return, ptr %self) #2 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN6PaddedC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !72
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 %self, i64 5, i1 false), !dbg !72
 // CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -214,19 +214,19 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT:   %.loc30_5.assign.temp = alloca [8 x i8], align 4, !dbg !97
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_5.assign.temp), !dbg !97
 // CHECK:STDOUT:   call void @"_COp:thunk:Copy.afa6bde6ed7383ba.Core:Padded.Cpp"(ptr %.loc30_5.assign.temp, ptr %b), !dbg !98
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %a, ptr align 4 %.loc30_5.assign.temp, i64 5, i1 false), !dbg !97
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a, ptr align 4 %.loc30_5.assign.temp, i64 5, i1 false), !dbg !97
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 3, 2, 1 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 2, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

@@ -623,9 +623,7 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
   if (auto* lookup_map = primary_context->getLookupPtr()) {
     if (auto it = lookup_map->find(decl_name); it != lookup_map->end()) {
       auto& decl_list = it->second;
-      llvm::SmallVector<clang::NamedDecl*> known_decls(
-          decl_list.getLookupResult());
-      for (auto* decl : known_decls) {
+      for (auto* decl : llvm::to_vector(decl_list.getLookupResult())) {
         if (llvm::is_contained(op_decls, decl)) {
           llvm::erase(op_decls, decl);
         } else {

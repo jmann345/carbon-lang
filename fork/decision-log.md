@@ -510,16 +510,19 @@ deliberations are archived in git history at commit `cb7821735`.
     each lookup, so C++ sees every impl above the code, as with functions. A
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
--   Only impls of the current IR and the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand or result with no C++ type is not seen, with no
-    diagnostic, and neither is one with a C++ type that the C++ code of the
-    asking file doesn't declare. Such an impl never makes another operator an
-    error. Of impls whose members would have the same canonical unqualified
-    C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
-    `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
-    top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared, or has none.
+-   Members are the impls in the file of the class and in the asking file. An
+    impl in the file of another operand's class `Own` is a friend of `Own` for
+    the C++ code of other files. Argument-dependent lookup finds it for an
+    `Own`, a class derived from it, a pointer to one, or a specialization of a
+    template that has it as an argument. An impl elsewhere, generic, or with an
+    operand or result with no C++ type is not seen, with no diagnostic, and
+    neither is one with a C++ type that the C++ code of the asking file doesn't
+    declare. Such an impl never makes another operator an error. Of impls whose
+    members would have the same canonical unqualified C++ parameter types
+    (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and `Core.Optional(Cpp.Num*)`, `i64`
+    and `Cpp.long`), only the one with no top-level `const` operand is exported.
+    If there is not exactly one, C++ keeps the one that it used before the
+    others were declared, or has none.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

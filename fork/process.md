@@ -55,16 +55,20 @@ write yourself.
     that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
     batch (step 7) needs none either.
 7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone. When several pull requests are ready, land
-    them with one run: merge their branches with `git merge --no-ff` into a
-    branch `dev/batch-<name>` from `trunk`, run the golden tests and the
-    conformance suite on it, and open a pull request that lists the review
-    records. It needs no review of its own, because `check_pr_policy.py` refuses
-    a batch that holds anything but merges without a conflict. When two of them
-    conflict, or change each other's golden output, merge one into the other,
-    settle it there by the rules below, and make the batch from that. If both
-    together are above the size cap, land one of them first instead, and merge
-    `trunk` into the other.
+    allows it, without asking anyone. But look first for an open pull request
+    from a branch `dev/batch-*`: until it has merged or its job has failed,
+    nothing else lands except a batch whose job started earlier, because each
+    landing makes it start again. Write a comment there: it takes yours in when
+    it has to start again anyway, and otherwise yours is next. When several pull
+    requests are ready, land them with one run: merge their branches with
+    `git merge --no-ff` into a branch `dev/batch-<name>` from `trunk`, run the
+    golden tests and the conformance suite on it, and open a pull request that
+    lists the review records. It needs no review of its own, because
+    `check_pr_policy.py` refuses a batch that holds anything but merges without
+    a conflict. When two of them conflict, or change each other's golden output,
+    merge one into the other, settle it there by the rules below, and make the
+    batch from that. If both together are above the size cap, land one of them
+    first instead, and merge `trunk` into the other.
 
 ## What a review allows
 

@@ -1312,12 +1312,12 @@ expression of the struct type, and then reinterprets it as an initializing
 expression of `Dest` (which is layout-compatible with the struct type by
 construction).
 
-Note that some fields of an object may be initialized directly by the evaluation
-of the source expression, while others may be initialized by the conversions
-described here. The conversions initialize fields in their declaration order,
-but the evaluation of the source expression always happens before any of the
-conversions, and happens in the source expression's lexical order, so the fields
-of an object are not necessarily initialized in declaration order.
+When a struct literal initializes a struct or class in a single binding,
+evaluate its fields in the order written in the literal. Perform each field's
+type and category conversions before evaluating the next field. This applies
+recursively to nested literals. Field names determine which destination each
+field initializes. For the general rule, including destructuring patterns,
+see [evaluation order](pattern_matching.md#evaluation-order).
 
 Conversions between tuple types are defined in the same way, treating tuples as
 structs that have fields named `.0`, `.1`, etc, in numerical order.

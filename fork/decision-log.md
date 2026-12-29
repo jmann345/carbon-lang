@@ -547,7 +547,9 @@ deliberations are archived in git history at commit `cb7821735`.
     the other operand is there. That file has a member for it, as above. Each
     other file gets the template for operands of exactly these types, and it
     calls the impl. So it loses to each other operator that is as good, and a
-    use only changes if C++ had none for these types. Such an impl is only
+    use only changes if C++ had none for these types. Where a template with a
+    pack or a `volatile` parameter loses against it, as above, it also loses in
+    the file of the impl, and both files call the impl. Such an impl is only
     looked for if C++ knows all classes that it names.
 -   Limits of that: only the file of the impl finds the operator for an object
     of a class derived from `X` or `Own`
@@ -555,12 +557,18 @@ deliberations are archived in git history at commit `cb7821735`.
     `[]` (`interop/cpp_subscript_in_third_file`). For an operator with
     `ref self`, a use is ambiguous if C++ can also convert the other operand for
     another operator (`interop/cpp_operator_in_third_file_ambiguous`).
+-   If an impl is in the file of neither class, only this file finds the
+    operator, as a member (F-052). C++ keeps one definition of a template from a
+    header. If two such files use it with the same types, both get the operator
+    of one of them (`interop/cpp_operator_of_one_file`).
 -   The approved design (pull request 513) had a friend of `Own` there, which
     also takes such an object, and a member template for `[]`. A friend is as
     good as an operator that C++ code has for `X` and `Own`, or for a class
     derived from one of them. A program that uses such an operator would become
     ambiguous when the file of `Own` gets the impl. A member template hides the
-    `[]` of a base class.
+    `[]` of a base class. In the design, the operator of the point above is a
+    function that templates from headers don't find. This would be an error in
+    programs that `trunk` gets right, with only one such file.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

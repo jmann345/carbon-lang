@@ -397,6 +397,11 @@ static auto BuildMemberCall(clang::ASTContext& ast_context,
 //     requires __is_same(void(X&, Operand&), void(T0&, Ts&...))
 //   auto operator+=(volatile T0&, const Ts&...) -> void = delete;
 //
+// That also takes a `volatile X`, which `callee` must not get. If the first
+// type is `volatile`, this declares a function for it with the parameters `T0&,
+// const T1&, const Ts&...`. C++ takes each of the two for more specialized in
+// one parameter, so the use is ambiguous.
+//
 // This is in the namespace of the class `X`, where only argument-dependent
 // lookup finds it. So it doesn't hide a member of a base class.
 //
@@ -428,9 +433,16 @@ static auto CreateOperatorTemplate(
   llvm::SmallVector<clang::QualType> deduced_types;
   if (IsRefSelfOperator(op_kind)) {
     auto type = add_template_param("T0", /*is_pack=*/false);
-    param_types.push_back(
-        ast_context.getLValueReferenceType(ast_context.getVolatileType(type)));
+    bool is_for_volatile = operand_types.front().isVolatileQualified();
+    param_types.push_back(ast_context.getLValueReferenceType(
+        is_for_volatile ? type : ast_context.getVolatileType(type)));
     deduced_types.push_back(ast_context.getLValueReferenceType(type));
+    if (is_for_volatile) {
+      type = add_template_param("T1", /*is_pack=*/false);
+      param_types.push_back(
+          ast_context.getLValueReferenceType(ast_context.getConstType(type)));
+      deduced_types.push_back(ast_context.getLValueReferenceType(type));
+    }
   }
   auto pack_type = add_template_param("Ts", /*is_pack=*/true);
   param_types.push_back(ast_context.getPackExpansionType(
@@ -557,6 +569,12 @@ static auto ExportOperatorTemplate(Context& context, SemIR::ImplId impl_id,
         CreateOperatorTemplate(context, loc, kind, operand_types, callee,
                                "C++ can't call this operator of a Carbon impl");
     state.impls_of_templates.Insert(template_decl, impl_id);
+    if (callee && IsRefSelfOperator(kind)) {
+      operand_types.front().addVolatile();
+      CreateOperatorTemplate(context, loc, kind, operand_types,
+                             /*callee=*/nullptr,
+                             "the impl doesn't take a `volatile` object");
+    }
   }
 }
 
@@ -689,6 +707,7 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
+// Returns the location of an impl with a missing type.
 static auto GetMissingImplLocation(Context& context,
                                    const ImplWithMissingType& missing)
     -> clang::SourceLocation {

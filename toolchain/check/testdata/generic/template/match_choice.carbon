@@ -898,17 +898,20 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:   %.92f: type = custom_layout_type {size=4, align=4, .A@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.59c: type = struct_type {.discriminant: %u1, .payload: %.92f} [concrete]
 // CHECK:STDOUT:   %complete_type.5e9: <witness> = complete_type_witness %struct_type.discriminant.payload.59c [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %C.A.type.c43: type = fn_type @C.A, @C(%i32) [concrete]
 // CHECK:STDOUT:   %C.A.8c4: %C.A.type.c43 = struct_value () [concrete]
 // CHECK:STDOUT:   %uninit.19d171.1: %.92f = uninitialized_value [concrete]
-// CHECK:STDOUT:   %C.val.a45: %C.11a = struct_value (%int_1.5c2, %uninit.19d171.1) [concrete]
+// CHECK:STDOUT:   %C.val: %C.11a = struct_value (%int_1.5c2, %uninit.19d171.1) [concrete]
 // CHECK:STDOUT:   %pattern_type.f28: type = pattern_type %C.11a [concrete]
 // CHECK:STDOUT:   %c.patt.7f2: %pattern_type.f28 = ref_binding_pattern c [concrete]
 // CHECK:STDOUT:   %c.var_patt.3ff: %pattern_type.f28 = var_pattern %c.patt.7f2 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.89f: %C.11a = splice_block %B.ref [concrete = %C.val.a45] {
-// CHECK:STDOUT:       %.9ae: %C.11a = specific_constant @C.%B, @C(%i32) [concrete = %C.val.a45]
-// CHECK:STDOUT:       %B.ref: %C.11a = name_ref B, %.9ae [concrete = %C.val.a45]
+// CHECK:STDOUT:     %.89f: %C.11a = splice_block %B.ref [concrete = %C.val] {
+// CHECK:STDOUT:       %.9ae: %C.11a = specific_constant @C.%B, @C(%i32) [concrete = %C.val]
+// CHECK:STDOUT:       %B.ref: %C.11a = name_ref B, %.9ae [concrete = %C.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.2ae: type = fn_type @Copy.WithSelf.Op.2 [concrete]
@@ -917,14 +920,14 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:   %Copy.facet.40e: %Copy.type = facet_value %C.11a, (%custom_witness.579) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.d7b: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.40e) [concrete]
 // CHECK:STDOUT:   %.e5c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.d7b, %Copy.facet.40e [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %C.val.a45, %Copy.WithSelf.Op.5ce [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %C.val, %Copy.WithSelf.Op.5ce [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.36b: init %C.11a = splice_block %Copy.WithSelf.Op.call [concrete = %C.val.a45] {
+// CHECK:STDOUT:     %.36b: init %C.11a = splice_block %Copy.WithSelf.Op.call [concrete = %C.val] {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %impl.elem0.8d8: %.e5c = impl_witness_access %custom_witness.579, element0 [concrete = %Copy.WithSelf.Op.5ce]
-// CHECK:STDOUT:       %bound_method.12f: <bound method> = bound_method %C.val.a45, %impl.elem0.8d8 [concrete = %Copy.WithSelf.Op.bound]
+// CHECK:STDOUT:       %bound_method.12f: <bound method> = bound_method %C.val, %impl.elem0.8d8 [concrete = %Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:       %.a9cc7e.4: ref %C.11a = specific_inst @Outer.Get.%c.var, @Outer.Get(%i32)
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call: init %C.11a to %.a9cc7e.4 = call %bound_method.12f(%C.val.a45) [concrete = %C.val.a45]
+// CHECK:STDOUT:       %Copy.WithSelf.Op.call: init %C.11a to %.a9cc7e.4 = call %bound_method.12f(%C.val) [concrete = %C.val]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
@@ -944,11 +947,8 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:       %C.A.call: init %C.11a to %.3a1 = call %C.A.specific_fn.9c1e17.2(%.aee)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_7.8 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.8: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_7.6 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.8: %SubobjectDestroy.WithSelf.Op.type.2cb159.8 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.8: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.8), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.462: %SubobjectDestroy.type = facet_value %C.11a, (%custom_witness.d60edf.8) [concrete]
@@ -967,7 +967,7 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.fcb2a6.2: %C.11a = splice_block %.7ee2a4.1 [concrete = %C.val.a45] {
+// CHECK:STDOUT:     %.fcb2a6.2: %C.11a = splice_block %.7ee2a4.1 [concrete = %C.val] {
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -1271,17 +1271,13 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.3(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.3(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.4(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.4(%self.param: ref %.92f) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.5(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.5(%self.param: ref %struct_type.discriminant.payload.59c) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.6(%self.param: ref %.92f) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.7(%self.param: ref %struct_type.discriminant.payload.59c) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.8(%self.param: ref %C.11a) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.6(%self.param: ref %C.11a) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Outer(constants.%T.d9fe7a.1) {
 // CHECK:STDOUT:   %T.patt.loc5_23.2 => constants.%T.patt.f66dc0.1
@@ -1325,9 +1321,9 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:   %c.var_patt.loc13_5.2 => constants.%c.var_patt.3ff
 // CHECK:STDOUT:   %B => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc13_17.3 => constants.%C.11a
-// CHECK:STDOUT:   %.loc13_17.4 => constants.%C.val.a45
+// CHECK:STDOUT:   %.loc13_17.4 => constants.%C.val
 // CHECK:STDOUT:   %.loc13_5.8 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc13_5.9 => constants.%C.val.a45
+// CHECK:STDOUT:   %.loc13_5.9 => constants.%C.val
 // CHECK:STDOUT:   %A => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc15_12.3 => constants.%C.A.type.c43
 // CHECK:STDOUT:   %.loc15_12.4 => constants.%C.A.8c4
@@ -1343,7 +1339,7 @@ fn Conv[template T: type](s: Opt(T)) -> i32 {
 // CHECK:STDOUT:   %.loc15_9.10 => constants.%inst.splice_block.426619.8
 // CHECK:STDOUT:   %.loc15_9.11 => constants.%empty_tuple
 // CHECK:STDOUT:   %.loc18_12.3 => constants.%inst.splice_block.426619.9
-// CHECK:STDOUT:   %.loc18_12.4 => constants.%C.val.a45
+// CHECK:STDOUT:   %.loc18_12.4 => constants.%C.val
 // CHECK:STDOUT:   %.loc13_5.10 => constants.%inst.splice_block.426619.10
 // CHECK:STDOUT:   %.loc13_5.11 => constants.%empty_tuple
 // CHECK:STDOUT:   %.loc13_5.12 => constants.%inst.splice_block.426619.11

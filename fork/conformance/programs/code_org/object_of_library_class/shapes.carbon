@@ -46,7 +46,22 @@ base class Regular(T: type) {
   override fn Sides(self) -> i32 { return self.base.sides * 100; }
 }
 
+// This one has a function of a specific of another generic class in it.
+base class Labeled(T: type) {
+  extend base: Polygon;
+  virtual fn Label(self, unused x: T*) -> i32 { return self.base.sides + 1; }
+}
+class Tile(T: type) {
+  extend base: Labeled(i32);
+  override fn Sides(self) -> i32 { return self.base.base.sides * 10; }
+}
+
 fn CallSides(shape: Shape*) -> i32 { return shape->Sides(); }
+
+fn CallLabel(labeled: Labeled(i32)*) -> i32 {
+  var x: i32 = 0;
+  return labeled->Label(&x);
+}
 
 // So does each file that uses the vtable of a class in a function.
 fn CallLocal[T: type](unused x: T*) -> i32 {

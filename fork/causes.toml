@@ -220,6 +220,7 @@ what = "Assignment does not destroy the old value, or builds the new one over it
 where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAssignedThroughTemporary"
 needs = []
 programs = [
+    "interop/cpp_assign_early_return.carbon",
     "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
@@ -295,4 +296,6 @@ programs = [
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
-programs = []
+programs = [
+    "generics/val_result_through_witness_lifetime.carbon",
+]

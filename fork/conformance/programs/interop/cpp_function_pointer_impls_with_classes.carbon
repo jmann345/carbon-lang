@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH the names of two C++ function pointer types are the same in a fingerprint, so classes in the functions of their impls are taken for one
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

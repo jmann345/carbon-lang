@@ -527,7 +527,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
 
 auto DefineUsedOperators(Context& context) -> bool {
   auto& undefined = context.cpp_context()->exported_operators().undefined;
-  auto used_begin =
+  auto* used_begin =
       std::stable_partition(undefined.begin(), undefined.end(),
                             [](const ExportedOperators::Undefined& item) {
                               return !item.function_decl->isUsed();

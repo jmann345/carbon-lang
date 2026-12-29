@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: OUTPUT-MISMATCH a direct call to a function of an impl has the return type of that function if the interface declares a `val` result
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   64

@@ -68,6 +68,39 @@ fn F() -> ref C {
   return r;
 }
 
+// --- fail_symbolic_type.carbon
+library "[[@TEST_NAME]]";
+
+fn Gen[T: Core.Copy & Core.Destroy](p: T*) -> ref T {
+  var x: T = *p;
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_type.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned reference refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnRefOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return x;
+}
+
+// --- fail_deduced.carbon
+library "[[@TEST_NAME]]";
+
+fn RefAuto() -> ref auto {
+  var n: i32 = 1;
+  // CHECK:STDERR:        ╭─┤ fail_deduced.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   return n;
+  // CHECK:STDERR:        ·   ━━━━┳━━┯━
+  // CHECK:STDERR:        ·       ┗━━━━━┫ error: returned reference refers to a local object that ends when
+  // CHECK:STDERR:        ·          │  ┃        the function returns
+  // CHECK:STDERR:        ·          │  ┃        [ReturnRefOfLocal]
+  // CHECK:STDERR:        ·          ╰────┤ return type deduced as `i32` [ReturnTypeDeducedAs]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return n;
+}
+
 // --- todo_fail_var_param.carbon
 library "[[@TEST_NAME]]";
 

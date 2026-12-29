@@ -23,7 +23,7 @@ impl Cpp.Tag as Core.DestroyImpl {
   fn Op(ref self) { Core.Print(self as i32); }
 }
 
-choice Slot(T: type) { Empty, Full(value: T) }
+choice Slot(T: Core.Copy & Core.Destroy) { Empty, Full(value: T) }
 alias Owner = Slot(Cpp.Tag);
 
 fn Hold() {

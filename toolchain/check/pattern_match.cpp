@@ -1323,7 +1323,8 @@ auto MatchContext::DoPostWork(State state,
                               WorkItem entry) -> void {
   CARBON_CHECK(!std::holds_alternative<CallerState*>(state));
   if (std::holds_alternative<ThunkState*>(state)) {
-    // Pass through the result from the subpattern.
+    // The subpattern's result is this pattern's result.
+    results_stack_.AppendToTop(PopResult());
     return;
   }
 
@@ -1516,16 +1517,9 @@ auto MatchContext::DoPreWork(State state, SemIR::AnyParamPattern param_pattern,
       break;
     }
     case CARBON_KIND(ThunkState* thunk_state): {
-      auto param_id = thunk_state->outer_call_args.consume_front();
-      if (auto var_param_pattern =
-              context_.insts().TryGetAs<SemIR::VarParamPattern>(
-                  entry.pattern_id)) {
-        AddWork({.pattern_id = var_param_pattern->subpattern_id,
-                 .work = PreWork{.scrutinee_id = param_id},
-                 .allow_unmarked_ref = entry.allow_unmarked_ref});
-      } else {
-        results_stack_.AppendToTop(param_id);
-      }
+      // The parameter is the argument. In particular, the parts that the
+      // subpattern of a `var` pattern binds are not needed.
+      results_stack_.AppendToTop(thunk_state->outer_call_args.consume_front());
       break;
     }
     case CARBON_KIND(LocalState* _): {
@@ -2342,12 +2336,29 @@ auto MatchContext::DoPostWork(State /*state*/,
                               WorkItem entry) -> void {
   auto elements_id = context_.inst_blocks().Add(results_stack_.PeekArray());
   results_stack_.PopArray();
-  auto tuple_value_id = AddInst<SemIR::TupleValue>(
-      context_, SemIR::LocId(entry.pattern_id),
-      {.type_id = GetExpectedScrutineeTypeInSpecific(context_, entry.pattern_id,
-                                                     specific_id_stack_.back()),
-       .elements_id = elements_id});
-  results_stack_.AppendToTop(tuple_value_id);
+  // The elements are parameters, which can be values and references.
+  SemIR::TupleLiteral literal = {
+      .type_id = GetExpectedScrutineeTypeInSpecific(context_, entry.pattern_id,
+                                                    specific_id_stack_.back()),
+      .elements_id = elements_id};
+  results_stack_.AppendToTop(
+      AddInst(context_,
+              SemIR::LocIdAndInst::RuntimeVerified(
+                  context_.sem_ir(), SemIR::LocId(entry.pattern_id), literal)));
+}
+
+// Returns the elements of a tuple or struct literal, or `None` for any other
+// expression.
+static auto GetLiteralElements(Context& context, SemIR::InstId literal_id)
+    -> SemIR::InstBlockId {
+  auto literal = context.insts().Get(literal_id);
+  if (auto tuple_literal = literal.TryAs<SemIR::TupleLiteral>()) {
+    return tuple_literal->elements_id;
+  }
+  if (auto struct_literal = literal.TryAs<SemIR::StructLiteral>()) {
+    return struct_literal->elements_id;
+  }
+  return SemIR::InstBlockId::None;
 }
 
 auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
@@ -2384,6 +2395,24 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                .work = PreWork{.scrutinee_id = SemIR::InstId::None},
                .allow_unmarked_ref = entry.allow_unmarked_ref});
     }
+    return;
+  }
+
+  auto add_all_subscrutinees =
+      [&](llvm::ArrayRef<SemIR::InstId> subscrutinee_ids) {
+        for (auto [subpattern_id, subscrutinee_id] :
+             llvm::reverse(llvm::zip_equal(subpattern_ids, subscrutinee_ids))) {
+          AddWork({.pattern_id = subpattern_id,
+                   .work = PreWork{.scrutinee_id = subscrutinee_id},
+                   .allow_unmarked_ref = entry.allow_unmarked_ref});
+        }
+      };
+  if (auto** caller_state = std::get_if<CallerState*>(&state);
+      caller_state && (*caller_state)->forward_var_args) {
+    // The thunk formed the literal from this pattern, and the conversion below
+    // would make values of the elements.
+    add_all_subscrutinees(context_.inst_blocks().Get(
+        GetLiteralElements(context_, scrutinee_id)));
     return;
   }
 
@@ -2443,12 +2472,7 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
       }
     }
   }
-  for (auto [subpattern_id, subscrutinee_id] :
-       llvm::reverse(llvm::zip_equal(subpattern_ids, field_access_insts))) {
-    AddWork({.pattern_id = subpattern_id,
-             .work = PreWork{.scrutinee_id = subscrutinee_id},
-             .allow_unmarked_ref = entry.allow_unmarked_ref});
-  }
+  add_all_subscrutinees(field_access_insts);
 }
 
 auto MatchContext::DoPostWork(State /*state*/,
@@ -2456,12 +2480,15 @@ auto MatchContext::DoPostWork(State /*state*/,
                               WorkItem entry) -> void {
   auto elements_id = context_.inst_blocks().Add(results_stack_.PeekArray());
   results_stack_.PopArray();
-  auto struct_value_id = AddInst<SemIR::StructValue>(
-      context_, SemIR::LocId(entry.pattern_id),
-      {.type_id = GetExpectedScrutineeTypeInSpecific(context_, entry.pattern_id,
-                                                     specific_id_stack_.back()),
-       .elements_id = elements_id});
-  results_stack_.AppendToTop(struct_value_id);
+  // The elements are parameters, which can be values and references.
+  SemIR::StructLiteral literal = {
+      .type_id = GetExpectedScrutineeTypeInSpecific(context_, entry.pattern_id,
+                                                    specific_id_stack_.back()),
+      .elements_id = elements_id};
+  results_stack_.AppendToTop(
+      AddInst(context_,
+              SemIR::LocIdAndInst::RuntimeVerified(
+                  context_.sem_ir(), SemIR::LocId(entry.pattern_id), literal)));
 }
 
 // TODO: There is a cycle through pattern matching with an action.
@@ -2913,6 +2940,24 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   return result_id;
 }
 
+// Returns the elements of a tuple or struct pattern, or `None` for any other
+// pattern.
+static auto GetPatternElements(Context& context, SemIR::InstId pattern_id)
+    -> SemIR::InstBlockId {
+  auto const_id = context.constant_values().GetConstantInstId(pattern_id);
+  if (!const_id.has_value()) {
+    return SemIR::InstBlockId::None;
+  }
+  auto pattern = context.insts().Get(const_id);
+  if (auto tuple_pattern = pattern.TryAs<SemIR::TuplePattern>()) {
+    return tuple_pattern->elements_id;
+  }
+  if (auto struct_pattern = pattern.TryAs<SemIR::StructPattern>()) {
+    return struct_pattern->elements_id;
+  }
+  return SemIR::InstBlockId::None;
+}
+
 // An override with the same signature except for the type of `self` can be
 // used directly. We emit a thunk to adjust `self`, but the caller has already
 // initialized the `var` arguments. Initializing them again would run extra
@@ -2954,11 +2999,8 @@ static auto CanForwardOverrideVarArgs(Context& context,
   // parameters, one runtime argument per explicit pattern.
   auto params = context.inst_blocks().Get(caller.call_params_id);
   auto outer = context.inst_blocks().GetOrEmpty(caller.param_patterns_id);
-  auto num_params = static_cast<int>(arg_ids.size()) + 1;
   if (outer.size() != arg_ids.size() + 1 ||
-      caller.call_param_ranges.implicit_size() != 0 ||
-      caller.call_param_ranges.explicit_size() != num_params ||
-      params.slice(1, arg_ids.size()) != arg_ids) {
+      caller.call_param_ranges.implicit_size() != 0) {
     return false;
   }
   const auto& callee = context.functions().Get(
@@ -2967,26 +3009,69 @@ static auto CanForwardOverrideVarArgs(Context& context,
   if (callee.param_patterns_id != param_patterns_id ||
       inner.size() != outer.size() ||
       callee.call_param_ranges.implicit_size() != 0 ||
-      callee.call_param_ranges.explicit_size() != num_params ||
+      callee.call_param_ranges.explicit_size() !=
+          caller.call_param_ranges.explicit_size() ||
       caller.GetDeclaredReturnForm(sem_ir) !=
           callee.GetDeclaredReturnForm(sem_ir, specific_id)) {
     return false;
   }
 
   // A `var self` would require initializing a derived object. For every
-  // other `var`, the thunk must already own storage of the required type.
-  for (auto i : llvm::seq(num_params)) {
-    auto arg_id = i == 0 ? self_arg_id : arg_ids[i - 1];
-    auto kind = GetFullParamPatternKind(context, outer[i]);
-    if (!kind || (i == 0 && *kind == ParamPatternKind::Var) ||
-        kind != GetFullParamPatternKind(context, inner[i]) ||
-        context.insts().Get(arg_id).type_id() !=
-            GetExpectedScrutineeTypeInSpecific(context, inner[i],
-                                               specific_id)) {
+  // other `var`, the thunk must already own storage of the required type. A
+  // tuple or struct pattern has a runtime argument for each of its elements,
+  // and its argument is a literal of them.
+  struct Param {
+    SemIR::InstId outer_id;
+    SemIR::InstId inner_id;
+    SemIR::InstId arg_id;
+  };
+  llvm::SmallVector<Param> worklist;
+  auto add_params = [&](llvm::ArrayRef<SemIR::InstId> outer_ids,
+                        llvm::ArrayRef<SemIR::InstId> inner_ids,
+                        llvm::ArrayRef<SemIR::InstId> arg_ids) {
+    for (auto [outer_id, inner_id, arg_id] :
+         llvm::reverse(llvm::zip_equal(outer_ids, inner_ids, arg_ids))) {
+      worklist.push_back(
+          {.outer_id = outer_id, .inner_id = inner_id, .arg_id = arg_id});
+    }
+  };
+  add_params(outer.drop_front(), inner.drop_front(), arg_ids);
+  worklist.push_back({.outer_id = outer.front(),
+                      .inner_id = inner.front(),
+                      .arg_id = self_arg_id});
+  auto num_params = caller.call_param_ranges.explicit_size();
+  int index = 0;
+  while (!worklist.empty()) {
+    auto param = worklist.pop_back_val();
+    if (context.insts().Get(param.arg_id).type_id() !=
+        GetExpectedScrutineeTypeInSpecific(context, param.inner_id,
+                                           specific_id)) {
       return false;
     }
+    auto outer_elements_id = GetPatternElements(context, param.outer_id);
+    auto inner_elements_id = GetPatternElements(context, param.inner_id);
+    if (outer_elements_id.has_value() && inner_elements_id.has_value()) {
+      auto arg_elements_id = GetLiteralElements(context, param.arg_id);
+      auto outer_elements = context.inst_blocks().Get(outer_elements_id);
+      auto inner_elements = context.inst_blocks().Get(inner_elements_id);
+      auto arg_elements = context.inst_blocks().GetOrEmpty(arg_elements_id);
+      if (outer_elements.size() != arg_elements.size() ||
+          inner_elements.size() != arg_elements.size()) {
+        return false;
+      }
+      add_params(outer_elements, inner_elements, arg_elements);
+      continue;
+    }
+    auto kind = GetFullParamPatternKind(context, param.outer_id);
+    if (!kind || (index == 0 && *kind == ParamPatternKind::Var) ||
+        kind != GetFullParamPatternKind(context, param.inner_id) ||
+        index == num_params ||
+        (index != 0 && param.arg_id != params[index])) {
+      return false;
+    }
+    ++index;
   }
-  return true;
+  return index == num_params;
 }
 
 auto CallerPatternMatch(

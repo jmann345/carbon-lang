@@ -1291,6 +1291,13 @@ static auto CheckUnusedBindingsInPattern(Context& context,
         }
         break;
       }
+      case CARBON_KIND(SemIR::StructPattern struct_pattern): {
+        auto elements = context.inst_blocks().Get(struct_pattern.elements_id);
+        for (auto element_id : llvm::reverse(elements)) {
+          work_list.push_back(element_id);
+        }
+        break;
+      }
       case CARBON_KIND(SemIR::DefaultValuePattern default_value_pattern): {
         work_list.push_back(default_value_pattern.subpattern_id);
         break;

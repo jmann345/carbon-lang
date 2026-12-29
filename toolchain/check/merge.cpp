@@ -262,6 +262,7 @@ static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
     }
     const auto& import_insts = context.import_irs().Get(ir_id).sem_ir->insts();
     if (import_insts.Is<SemIR::TuplePattern>(subpattern_id) ||
+        import_insts.Is<SemIR::StructPattern>(subpattern_id) ||
         import_insts.Is<SemIR::ExprPattern>(subpattern_id)) {
       return DeclaredParamPattern{.kind = inst.kind(),
                                   .wraps_unimported_pattern = true};
@@ -483,7 +484,45 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
           context.sem_ir(), prev_specific_id, patterns.prev_id));
     };
 
+    // Compares two tuple patterns or two struct patterns, and then their
+    // elements. The number of elements and the names of the fields are parts of
+    // the type.
+    auto check_elements = [&](SemIR::InstBlockId new_elements_id,
+                              SemIR::InstBlockId prev_elements_id) {
+      if (!check_for_type_mismatch()) {
+        return false;
+      }
+      auto new_element_ids = context.inst_blocks().Get(new_elements_id);
+      auto prev_element_ids = context.inst_blocks().Get(prev_elements_id);
+      if (new_element_ids.size() != prev_element_ids.size()) {
+        // Only possible for template types, which weren't compared.
+        emit_general_diagnostic();
+        return false;
+      }
+      for (auto [new_id, prev_id] :
+           llvm::reverse(llvm::zip_equal(new_element_ids, prev_element_ids))) {
+        pattern_stack.push_back({.prev_id = prev_id, .new_id = new_id});
+      }
+      return true;
+    };
+
     CARBON_KIND_SWITCH(new_param_pattern) {
+      case CARBON_KIND(SemIR::TuplePattern new_tuple_pattern): {
+        if (!check_elements(
+                new_tuple_pattern.elements_id,
+                prev_param_pattern.As<SemIR::TuplePattern>().elements_id)) {
+          return false;
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::StructPattern new_struct_pattern): {
+        if (!check_elements(
+                new_struct_pattern.elements_id,
+                prev_param_pattern.As<SemIR::StructPattern>().elements_id)) {
+          return false;
+        }
+        break;
+      }
       case CARBON_KIND_ANY(SemIR::AnyLeafParamPattern, _): {
         if (!check_for_type_mismatch()) {
           return false;

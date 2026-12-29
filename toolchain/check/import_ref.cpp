@@ -2620,17 +2620,13 @@ static auto ImportClassDefinition(ImportContext& context,
     new_class.vtable_decl_id = vtable_decl_id;
   }
 
-  // Bring over a choice's alternative name-to-index metadata, translating the
-  // names into the local file. The indices are plain integers (discriminant
-  // value and payload field position), so they carry over unchanged.
+  // Only the name is file-local. Preserve the field and parameter indices
+  // and the constructor's choice of initialization for each parameter.
   new_class.choice_alternatives.reserve(
       import_class.choice_alternatives.size());
-  for (const auto& alternative : import_class.choice_alternatives) {
-    new_class.choice_alternatives.push_back(
-        {.name_id = GetLocalNameId(context, alternative.name_id),
-         .index = alternative.index,
-         .payload_field_index = alternative.payload_field_index,
-         .has_parameters = alternative.has_parameters});
+  for (auto alternative : import_class.choice_alternatives) {
+    alternative.name_id = GetLocalNameId(context, alternative.name_id);
+    new_class.choice_alternatives.push_back(std::move(alternative));
   }
 }
 

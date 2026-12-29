@@ -85,7 +85,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !34
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !34
 // CHECK:STDOUT:   %Both = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !34
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pair.val.895.anon, i64 12, i1 false), !dbg !34
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Pair.val.895.anon, i64 12, i1 false), !dbg !34
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Both, i64 0, !dbg !35
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !35
 // CHECK:STDOUT:   %tuple.elem2 = getelementptr inbounds nuw i8, ptr %Both, i64 4, !dbg !35

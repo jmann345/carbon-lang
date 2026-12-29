@@ -137,7 +137,9 @@ programs = [
     "interop/cpp_method_int_argument_before_write.carbon",
     "interop/cpp_named_int_before_write.carbon",
     "interop/cpp_operator_int_before_write.carbon",
+    "interop/cpp_optional_argument_before_write.carbon",
     "types/array_element_before_write.carbon",
+    "types/cleanup_from_another_action.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
     "types/conversion_order_in_reordered_literal.carbon",
     "types/nested_tuple_elements_before_write.carbon",
@@ -149,8 +151,8 @@ programs = [
 
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
-where = "check/convert.cpp MaterializeTemporary, DiscardInitializer"
-needs = []
+where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
+needs = ["operand-conversions"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",

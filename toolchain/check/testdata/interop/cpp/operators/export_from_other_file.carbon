@@ -106,6 +106,24 @@ inline Cpp '''
 inline int F(const Carbon::X& x, const Carbon::Own& own) { return x + own; }
 ''';
 
+// --- derived_class_with_operator.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import library "own";
+import Cpp library "header.h";
+
+inline Cpp '''
+struct FromOwn { FromOwn(const Carbon::Own&); };
+struct XWithAdd : Carbon::X { int operator+(const FromOwn&) const; };
+
+// A member of the derived class would hide one of `X`, but not a friend of
+// `Own`. The first operand is better for one of them, and the second operand
+// for the other one, so C++ finds the use ambiguous.
+static_assert(CanAdd<XWithAdd, FromOwn>);
+static_assert(!CanAdd<XWithAdd, Carbon::Own>);
+''';
+
 // --- fail_conversion_in_third_file.carbon
 library "[[@TEST_NAME]]";
 

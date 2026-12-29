@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH an object of type `partial T` that is never converted to `T` is destroyed without the `Core.DestroyImpl` of `T`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

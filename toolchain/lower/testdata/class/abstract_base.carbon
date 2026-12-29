@@ -112,8 +112,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.53fb77aea74a7be6:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc40_3.1.tag = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !59
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.91206678e8a8c33f(ptr %.loc40_3.1.tag), !dbg !59
+// CHECK:STDOUT:   %.loc40_3.2.tag = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !59
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.91206678e8a8c33f(ptr %.loc40_3.2.tag), !dbg !59
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -122,8 +122,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc40_3.1.w = getelementptr inbounds nuw i8, ptr %self, i64 16, !dbg !63
 // CHECK:STDOUT:   %.loc40_3.2.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !63
-// CHECK:STDOUT:   call void @"_COp.Shape.Main:DestroyImpl.Core"(ptr %.loc40_3.2.base), !dbg !63
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0c720dc3ad3453d1(ptr %.loc40_3.2.base), !dbg !63
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ac4360698580a12b(ptr %.loc40_3.2.base), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -159,9 +158,16 @@ fn Use() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0c720dc3ad3453d1(ptr %t) #0 !dbg !80 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ac4360698580a12b(ptr %t) #0 !dbg !80 {
+// CHECK:STDOUT:   call void @"_COp.c359edf69df1660d:DestroyImpl.Core.ad2e63a4ba8924ed"(ptr %t), !dbg !83
 // CHECK:STDOUT:   call void @"_COp.53fb77aea74a7be6:core.SubobjectDestroy.Core"(ptr %t), !dbg !84
 // CHECK:STDOUT:   ret void, !dbg !85
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.c359edf69df1660d:DestroyImpl.Core.ad2e63a4ba8924ed"(ptr %self) #0 !dbg !87 {
+// CHECK:STDOUT:   call void @"_COp.Shape.Main:DestroyImpl.Core"(ptr %self), !dbg !92
+// CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -235,9 +241,15 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !76 = !DILocation(line: 33, column: 5, scope: !73)
 // CHECK:STDOUT: !78 = !DILocation(line: 32, column: 1, scope: !73)
 // CHECK:STDOUT: !79 = !{!74}
-// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0c720dc3ad3453d1", scope: null, file: !65, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !86)
+// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ac4360698580a12b", scope: null, file: !65, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !86)
 // CHECK:STDOUT: !81 = !DILocalVariable(arg: 1, scope: !80, type: !7)
+// CHECK:STDOUT: !83 = !DILocation(line: 33, column: 5, scope: !80)
 // CHECK:STDOUT: !84 = !DILocation(line: 34, column: 5, scope: !80)
 // CHECK:STDOUT: !85 = !DILocation(line: 32, column: 1, scope: !80)
 // CHECK:STDOUT: !86 = !{!81}
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c359edf69df1660d:DestroyImpl.Core.ad2e63a4ba8924ed", scope: null, file: !65, line: 87, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !94)
+// CHECK:STDOUT: !88 = !DILocalVariable(arg: 1, scope: !87, type: !7)
+// CHECK:STDOUT: !92 = !DILocation(line: 88, column: 7, scope: !87)
+// CHECK:STDOUT: !93 = !DILocation(line: 87, column: 5, scope: !87)
+// CHECK:STDOUT: !94 = !{!88}
 // CHECK:STDOUT:

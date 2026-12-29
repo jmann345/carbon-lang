@@ -225,7 +225,7 @@ fn Literal() {
   // CHECK:STDERR:        ·                     ━━━━━━━━━┳━━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes`
+  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes or a virtual one`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -240,7 +240,7 @@ fn Complete() {
   // CHECK:STDERR:        ·                     ━━━━━━┳━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes`
+  // CHECK:STDERR:        · ┃        `initializing an object of a class that extends a C++ class with several polymorphic base classes or a virtual one`
   // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

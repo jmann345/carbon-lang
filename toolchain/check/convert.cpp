@@ -1377,7 +1377,8 @@ static auto GetVptrFieldIndex(llvm::ArrayRef<SemIR::StructTypeField> fields)
 // Builds a member access expression naming the vptr field of the given class
 // object. This is analogous to what `PerformMemberAccess` for `NameId::Vptr`
 // would return if the vptr could be found by name lookup. Returns `None` if the
-// class is or extends a C++ class with a vptr in each of several base classes.
+// class is or extends a C++ class that has its vptrs only in several base
+// classes, or in a virtual one.
 static auto PerformVptrAccess(Context& context, SemIR::LocId loc_id,
                               SemIR::InstId class_ref_id) -> SemIR::InstId {
   auto class_type_id = context.insts().Get(class_ref_id).type_id();
@@ -1489,7 +1490,7 @@ static auto ConvertPartialInitializerToNonPartial(
     }
     context.TODO(loc_id,
                  "initializing an object of a class that extends a C++ class "
-                 "with several polymorphic base classes");
+                 "with several polymorphic base classes or a virtual one");
     return SemIR::ErrorInst::InstId;
   }
   auto vptr_init_id = AddInst<SemIR::InPlaceInit>(

@@ -527,8 +527,7 @@ static auto BuildAlternativeConstructor(
       // representations a specific's payload tuple can resolve to, so it has
       // two cooperating parts, and every instruction the `UpdateInit` or the
       // `TupleInit` references is one whose lowering produces a value (a
-      // parameter, or the `TupleInit` itself) — never a bare `InPlaceInit`,
-      // which lowers as a store with no value and would fail `GetValue`:
+      // parameter, or the `TupleInit` itself):
       //
       // - The `TupleInit` over the parameter VALUES, targeting the field, is
       //   the `UpdateInit`'s update operand and precedes it in the block. For

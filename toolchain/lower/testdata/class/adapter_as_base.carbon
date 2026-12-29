@@ -16,7 +16,7 @@
 base class Number {
   adapt i32;
   impl as Core.Copy {
-    fn Op(self) -> Self { return (self as i32) as Self; }
+    fn Op(self) -> Self { return (self as i32).(Core.Copy.Op)() as Self; }
   }
 }
 
@@ -37,8 +37,7 @@ fn MakeDerived() -> Derived { return {.base = MakeNumber()}; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_COp.Number.Main:Copy.Core"(i32 %self) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Number.as.Copy.impl.Op.call = call i32 @"_COp.Number.Main:Copy.Core"(i32 %self), !dbg !36
-// CHECK:STDOUT:   ret i32 %Number.as.Copy.impl.Op.call, !dbg !37
+// CHECK:STDOUT:   ret i32 %self, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -76,7 +75,6 @@ fn MakeDerived() -> Derived { return {.base = MakeNumber()}; }
 // CHECK:STDOUT: !29 = !DISubroutineType(types: !28)
 // CHECK:STDOUT: !30 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Number.Main:Copy.Core", scope: null, file: !20, line: 19, type: !24, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !38)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !22)
-// CHECK:STDOUT: !36 = !DILocation(line: 19, column: 34, scope: !30)
 // CHECK:STDOUT: !37 = !DILocation(line: 19, column: 27, scope: !30)
 // CHECK:STDOUT: !38 = !{!31}
 // CHECK:STDOUT: !39 = distinct !DISubprogram(name: "MakeNumber", linkageName: "_CMakeNumber.Main", scope: null, file: !20, line: 27, type: !26, spFlags: DISPFlagDefinition, unit: !21)

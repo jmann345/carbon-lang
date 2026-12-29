@@ -142,9 +142,7 @@ static auto DiagnoseOrphanImpl(Context& context, const ImplInfo& impl) -> bool {
       context.sem_ir(),
       context.constant_values().GetInstId(
           context.constant_values().Get(impl.self_id)),
-      impl.interface,
-      [&](const SemIR::EntityWithParamsBase* entity,
-          SemIR::ClangFunctionPointerTypeId /*type_id*/) {
+      impl.interface, [&](const SemIR::EntityWithParamsBase* entity) {
         if (!entity || !entity->first_owning_decl_id.has_value()) {
           has_other_name = true;
           return;

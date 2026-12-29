@@ -130,14 +130,6 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
   return std::pair(cpp_file, cpp_decl_id);
 }
 
-static auto GetFunctionPointerType(const SemIR::File& file,
-                                   SemIR::ClangFunctionPointerTypeId type_id)
-    -> clang::QualType {
-  return clang::QualType(
-      file.clang_function_pointer_types().Get(type_id).clang_type,
-      /*Quals=*/0);
-}
-
 namespace {
 // Looks for a type that C++ declares in another file, and that this file's C++
 // code doesn't declare. Importing it from there is an error.
@@ -243,20 +235,13 @@ class MissingCppTypeFinder {
       return;
     }
     // What this doesn't look into, the import has to decide.
+    //
+    // TODO: Look for the types that a C++ function pointer type names.
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
-        impl_->interface,
-        [&](const SemIR::EntityWithParamsBase* entity,
-            SemIR::ClangFunctionPointerTypeId function_pointer_type_id) {
+        impl_->interface, [&](const SemIR::EntityWithParamsBase* entity) {
           if (entity) {
             VisitEntity(*entity);
-            return;
-          }
-          auto type = GetFunctionPointerType(*file_, function_pointer_type_id);
-          if (auto corresponding =
-                  FindCorrespondingCppType(*context_, *file_, type);
-              corresponding && corresponding->isNull()) {
-            missing_name_ = type.getAsString();
           }
         });
   }
@@ -293,11 +278,9 @@ class MissingCppTypeFinder {
 }  // namespace
 
 // Returns the impls that are for this class alone and that `is_wanted` accepts
-// with the file they are in. Only the impls in this IR or in the class's own IR
-// are found, so the result does not depend on which other impls happen to be
-// imported. Those in the class's own IR are imported here, so they are found
-// however the class reached this IR, except for one that has a type which this
-// file's C++ code doesn't declare.
+// with the file they are in. These are the impls of this IR and of the class's
+// own IR, so the result does not depend on which other impls happen to be
+// imported.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
@@ -312,12 +295,7 @@ static auto FindClassImpls(
       if (impl.interface.interface_id.has_value() &&
           is_wanted(import_ir, impl) &&
           IsImplForClass(context, import_ir, impl, class_info)) {
-        if (MissingCppTypeFinder(context, import_ir, impl)
-                .IsNeededForOperator()) {
-          impls.push_back({class_ir, impl_id});
-        } else {
-          ImportId(context, class_ir, impl_id);
-        }
+        impls.push_back({class_ir, impl_id});
       }
     }
   }
@@ -333,9 +311,8 @@ static auto FindClassImpls(
         !is_wanted(context.sem_ir(), impl)) {
       continue;
     }
-    auto impl_ir =
-        GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
-    if (impl_ir != SemIR::ImportIRId::Local && impl_ir != class_ir) {
+    if (GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id() !=
+        SemIR::ImportIRId::Local) {
       continue;
     }
     if (GetCanonicalFacet(context.sem_ir(),
@@ -424,15 +401,7 @@ static auto MapMissingOperandTypeToCpp(Context& context,
     inst = get_value(const_type->inner_id);
   }
   bool is_pointer = inst.Is<SemIR::PointerType>();
-  if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
-    is_pointer = true;
-    if (auto cpp_type = FindCorrespondingCppType(
-            context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
-            state.placeholder_class);
-        cpp_type && !cpp_type->isNull()) {
-      return cpp_type->getCanonicalType();
-    }
-  } else if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+  if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
     is_pointer = SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
                  SemIR::RecognizedTypeInfo::Optional;
     const auto* clang_decl = file.clang_decls().Lookup(
@@ -814,14 +783,13 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   }
 
   llvm::SmallVector<Candidate> candidates;
-  auto impls = FindClassImpls(context, class_type, is_operator_impl);
-  // The import of the class's impls can have added some.
-  answer.num_impls = static_cast<int>(context.impls().size());
-  for (auto impl : impls) {
+  for (auto impl : FindClassImpls(context, class_type, is_operator_impl)) {
     if (auto candidate = make_candidate(impl)) {
       candidates.push_back(std::move(*candidate));
     }
   }
+  // The import of the class's impls can have added some.
+  answer.num_impls = static_cast<int>(context.impls().size());
 
   auto is_exported = [&](const Candidate* candidate) {
     return state.functions.Contains(std::pair(candidate->impl, op_kind));

@@ -1386,3 +1386,27 @@ literals.
     where it can.
 -   Upstream's design does not set an order: `docs/design/README.md` has, for
     now, no global variables at all. Prune when it does.
+
+### F-081: Moving a completed value on assignment (2026-12-29)
+
+-   The [move design](/docs/design/moves.md) gives direct replacement a
+    compiler-provided constraint, `Core.Movable`, on the destination type.
+    It entails destruction. A checked generic must establish the constraint
+    in its definition.
+-   A field needs a complete object's transfer. A base must preserve the
+    enclosing object's dynamic type. A pointer that could designate either
+    needs an operation valid for both.
+-   A Carbon class whose parts can all move cannot opt out yet. This leaves
+    address-sensitive classes such as a mutex without that guarantee.
+-   [Upstream proposal #7640](https://github.com/carbon-language/carbon-lang/pull/7640)
+    would restrict `MaybeUnformed(T)` to `T: UnformedInit`, with separate
+    assignment and destruction rules for possibly unformed objects. The
+    fork still takes `T: Destroy` and lacks those checks. Only a known empty
+    slot gets first initialization. An untagged slot cannot authorize
+    moving a possibly absent object by calling a constructor. Use an
+    explicit active alternative for optional storage.
+-   This is a design decision. The toolchain still has
+    [known assignment failures](/fork/causes.toml), and the constraint is
+    not yet implemented. No syntax for a move expression is added.
+-   Replace this decision when upstream specifies the transfer in default
+    replacement and the requirements on checked definitions.

@@ -28,6 +28,13 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 auto ThunkConvertsResult(Context& context, const SemIR::ThunkInfo& thunk_info)
     -> bool;
 
+// Returns whether a direct call that replaces a call to the thunk converts the
+// callee's result to the declared type itself. That is the case for a `val`
+// result, which the thunk can't convert, unless the call can run during
+// compilation, where the conversion wouldn't be constant.
+auto CallerConvertsThunkValueResult(Context& context,
+                                    const SemIR::ThunkInfo& thunk_info) -> bool;
+
 // Builds a call to a function that forwards a call argument list `call_arg_ids`
 // built for `function_id` to a call to `callee_id`, for use when building a
 // call from a thunk to its target. `param_pattern_ids` contains the parameter

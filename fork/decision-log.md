@@ -533,10 +533,9 @@ deliberations are archived in git history at commit `cb7821735`.
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
     function, because it would have to be a member.
 -   A file's C++ code may not declare a type that an impl in the file of the
-    class needs. C++ then finds the same operators as in a file that declares
-    it, but it is an error to use this one. If the type of the operand is
-    missing, the operator has a placeholder instead. Only a list in braces, or a
-    null pointer constant if the operand is a pointer, converts to it.
+    class needs, such as its result. C++ then finds the same operators as in a
+    file that declares it, but it is an error to use this one. If the type of
+    the operand is missing, each use of the operator is an error.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

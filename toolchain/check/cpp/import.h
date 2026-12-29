@@ -56,6 +56,20 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// Returns the type that this file's C++ code has for `type` in that of `file`.
+// This is a null type if a declaration for it is missing, and `nullopt` if it
+// is not known how to translate it.
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type)
+    -> std::optional<clang::QualType>;
+
+// Imports a C++ function pointer type into the current context that was
+// previously imported into another file. The declarations that it names have to
+// be in the C++ code of this file.
+auto ImportCppFunctionPointerTypeFromFile(
+    Context& context, SemIR::LocId loc_id, const SemIR::File& file,
+    SemIR::ClangFunctionPointerTypeId clang_type_id) -> SemIR::ConstantId;
+
 // Imports a declaration into the current context that was previously imported
 // into another file.
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,
@@ -181,6 +195,11 @@ auto GetClangIdentifierInfo(Context& context, SemIR::NameId name_id)
 // cannot be mapped to a `clang::VarDecl`.
 auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
     -> clang::VarDecl*;
+
+// Returns whether this file's C++ code has the declaration that `clang_decl_id`
+// is in `file`. If not, an import of it from there is an error.
+auto HasCorrespondingClangDecl(Context& context, const SemIR::File& file,
+                               SemIR::ClangDeclId clang_decl_id) -> bool;
 
 // Maps a Clang name to a Carbon `NameId`.
 auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;

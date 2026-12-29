@@ -138,8 +138,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Pair.val.352 = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
 // CHECK:STDOUT: @Pair.val.34a = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> <{ <{ i1, [7 x i8] }> <{ i1 true, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
-// CHECK:STDOUT: @Pair.val.895.loc3_22.7 = internal constant <{ <{ i1, [3 x i8] }>, [8 x i8] }> zeroinitializer
-// CHECK:STDOUT: @Pair.val.0f3.loc3_22.7 = internal constant <{ <{ i1, [7 x i8] }>, [16 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CClassify32.Main(ptr %p) #0 !dbg !14 {
@@ -198,11 +196,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !55
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !55
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Pair.val.895.loc3_22.7, i64 12, i1 false), !dbg !55
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !56
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !56
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 4, !dbg !56
+// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !56
 // CHECK:STDOUT:   store i32 %_1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !56
+// CHECK:STDOUT:   store i8 0, ptr %.loc3_22.1.discriminant, align 1, !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -212,20 +210,16 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc3_22.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !61
 // CHECK:STDOUT:   %.loc3_22.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !61
 // CHECK:STDOUT:   %.loc3_22.5.Both = getelementptr inbounds nuw i8, ptr %.loc3_22.4.payload, i64 0, !dbg !61
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @Pair.val.0f3.loc3_22.7, i64 24, i1 false), !dbg !61
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 0, !dbg !62
-// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !62
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc3_22.5.Both, i64 8, !dbg !62
+// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !62
 // CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !62
+// CHECK:STDOUT:   store i8 0, ptr %.loc3_22.1.discriminant, align 1, !dbg !61
 // CHECK:STDOUT:   ret void, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -287,7 +281,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @M.val.eca = internal constant <{ <{ i2, [3 x i8] }>, [4 x i8] }> <{ <{ i2, [3 x i8] }> <{ i2 -2, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT: @M.val.d8b = internal constant <{ <{ i2, [7 x i8] }>, [16 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 -2, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
-// CHECK:STDOUT: @M.val.190.loc6_19.7 = internal constant <{ <{ i2, [7 x i8] }>, [16 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [16 x i8] zeroinitializer }>
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CF8.Main(ptr %m) #0 !dbg !68 {
@@ -358,16 +351,13 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc6_19.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !112
 // CHECK:STDOUT:   %.loc6_19.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !112
 // CHECK:STDOUT:   %.loc6_19.5.Big = getelementptr inbounds nuw i8, ptr %.loc6_19.4.payload, i64 0, !dbg !112
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @M.val.190.loc6_19.7, i64 24, i1 false), !dbg !112
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_19.5.Big, i64 0, !dbg !113
-// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !113
 // CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_19.5.Big, i64 8, !dbg !113
+// CHECK:STDOUT:   store i64 %_, ptr %tuple.elem0.tuple.elem, align 8, !dbg !113
 // CHECK:STDOUT:   store i64 %_1, ptr %tuple.elem1.tuple.elem, align 8, !dbg !113
+// CHECK:STDOUT:   store i8 1, ptr %.loc6_19.1.discriminant, align 1, !dbg !112
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
@@ -430,7 +420,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Opt.val.306 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @Opt.val.a68.loc6_21.7 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.Main(ptr %o) #0 !dbg !117 {
@@ -482,16 +471,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc6_21.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !142
 // CHECK:STDOUT:   %.loc6_21.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !142
 // CHECK:STDOUT:   %.loc6_21.5.Some = getelementptr inbounds nuw i8, ptr %.loc6_21.4.payload, i64 0, !dbg !142
-// CHECK:STDOUT:   %.loc7_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !143
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Opt.val.a68.loc6_21.7, i64 8, i1 false), !dbg !142
-// CHECK:STDOUT:   store { i32 } %.loc7_17.1.tuple.init, ptr %.loc6_21.5.Some, align 4, !dbg !142
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc6_21.5.Some, i64 0, !dbg !143
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !143
+// CHECK:STDOUT:   %.loc7_17.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !143
+// CHECK:STDOUT:   store { i32 } %.loc7_17.2.tuple.init, ptr %.loc6_21.5.Some, align 4, !dbg !142
+// CHECK:STDOUT:   store i8 0, ptr %.loc6_21.1.discriminant, align 1, !dbg !142
 // CHECK:STDOUT:   ret void, !dbg !142
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -537,7 +522,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Optional.val.067 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
 // CHECK:STDOUT: @Optional.val.067.None.ref = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @Optional.val.629.loc5_26.7 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CIsPresent.Main(ptr %o) #0 !dbg !147 {
@@ -583,16 +567,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %.loc5_26.1.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !174
 // CHECK:STDOUT:   %.loc5_26.4.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !174
 // CHECK:STDOUT:   %.loc5_26.5.Some = getelementptr inbounds nuw i8, ptr %.loc5_26.4.payload, i64 0, !dbg !174
-// CHECK:STDOUT:   %.loc6_17.1.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !175
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @Optional.val.629.loc5_26.7, i64 8, i1 false), !dbg !174
-// CHECK:STDOUT:   store { i32 } %.loc6_17.1.tuple.init, ptr %.loc5_26.5.Some, align 4, !dbg !174
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc5_26.5.Some, i64 0, !dbg !175
-// CHECK:STDOUT:   store i32 %_, ptr %tuple.elem0.tuple.elem, align 4, !dbg !175
+// CHECK:STDOUT:   %.loc6_17.2.tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !175
+// CHECK:STDOUT:   store { i32 } %.loc6_17.2.tuple.init, ptr %.loc5_26.5.Some, align 4, !dbg !174
+// CHECK:STDOUT:   store i8 0, ptr %.loc5_26.1.discriminant, align 1, !dbg !174
 // CHECK:STDOUT:   ret void, !dbg !174
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

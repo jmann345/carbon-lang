@@ -33,9 +33,9 @@ inline int CompareInCpp(int a, int b) {
   // CHECK:STDERR:        ╭─┤ fail_todo_default_not_equal.carbon:[[@LINE+17]]:28
   // CHECK:STDERR:        │ impl Meters as Core.EqWith(Meters) {
   // CHECK:STDERR:        ·                                    ┬
-  // CHECK:STDERR:        ·                                    ╰──┤ candidate function [with T0 =
-  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters, T1 =
-  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters, Ts = <>] has been
+  // CHECK:STDERR:        ·                                    ╰──┤ candidate function [with Ts =
+  // CHECK:STDERR:        ·                                       │ <Carbon::Main::Meters,
+  // CHECK:STDERR:        ·                                       │ Carbon::Main::Meters>] has been
   // CHECK:STDERR:        ·                                       │ explicitly deleted
   // CHECK:STDERR:        ·                                       │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆

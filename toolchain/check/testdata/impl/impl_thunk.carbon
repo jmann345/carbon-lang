@@ -638,6 +638,31 @@ impl () as Make {
   fn Get(unused self) -> val Locked { return {}; }
 }
 
+// --- fail_var_parameter_value_for_new_object_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// Copying the implementation's value result into a new object also needs a
+// forwarding call, which would copy the argument into the `var` parameter.
+interface Make { fn Get(var p: ()*) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_parameter_value_for_new_object_result.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ interface Make { fn Get(var p: ()*) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬──────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(var p: ()*) -> val {.a: ()};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·             ┃        the interface signature
+  // CHECK:STDERR:        ·             ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(var p: ()*) -> val {.a: ()};
+}
+
 // CHECK:STDOUT: --- struct_conversion.carbon = $struct_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

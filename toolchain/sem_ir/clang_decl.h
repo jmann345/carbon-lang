@@ -20,9 +20,27 @@ namespace clang {
 class CallExpr;
 class Decl;
 class FunctionDecl;
+class TagDecl;
 }  // namespace clang
 
 namespace Carbon::SemIR {
+
+// Returns whether the name that Clang mangles for a C++ class or enumeration
+// can identify it: each `clang::MangleContext` gives it the same name, whatever
+// it was asked before, and a class of that name in another file is the same
+// class.
+//
+// This is only true if the class has external linkage, and so has everything
+// that its name is made from: the entities that contain it, the parameters of
+// functions among them, and its template arguments. It is false for some
+// classes that also have such a name, such as a lambda, a class in a function
+// template, or a specialization for an array type.
+//
+// Two classes of one function can have the same name in Clang: a class, and an
+// unnamed one whose typedef name is that of the first. So use the name only in
+// addition to the name in Carbon, which is empty for the second.
+// TODO: That doesn't tell apart two specializations for these classes.
+auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool;
 
 // Information about how to form the Carbon function signature from the Clang
 // function signature.

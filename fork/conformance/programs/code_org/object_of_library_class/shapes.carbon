@@ -40,4 +40,20 @@ class Square {
   override fn Sides(self) -> i32 { return self.base.sides * 10; }
 }
 
+// Each file that uses the vtable of a specific emits it.
+base class Regular(T: type) {
+  extend base: Polygon;
+  override fn Sides(self) -> i32 { return self.base.sides * 100; }
+}
+
 fn CallSides(shape: Shape*) -> i32 { return shape->Sides(); }
+
+// So does each file that uses the vtable of a class in a function.
+fn CallLocal[T: type](unused x: T*) -> i32 {
+  class Local {
+    extend base: Polygon;
+    override fn Sides(self) -> i32 { return self.base.sides * 1000; }
+  }
+  var local: Local = {.base = {.base = {}, .sides = 9}};
+  return CallSides(&local);
+}

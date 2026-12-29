@@ -7,12 +7,14 @@
 #include <string>
 
 #include "clang/AST/ASTContext.h"
+#include "clang/AST/Decl.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -66,14 +68,13 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                               char initial_prefix) -> void {
   // The lexical scope of an impl need not contain Self or the interface.
   // Include the identity of each where its name is rendered.
-  auto mangle_impl_component = [&](const EntityWithParamsBase& entity,
-                                   SpecificId specific) {
-    MangleUnqualifiedName(os, entity, specific);
-    if (NeedsFingerprint(entity.name_id, entity.parent_scope_id,
-                         entity.first_owning_decl_id)) {
-      os << ".";
-      MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
-    }
+  auto needs_fingerprint = [&](const EntityWithParamsBase& entity) -> bool {
+    return NeedsFingerprint(entity.name_id, entity.parent_scope_id,
+                            entity.first_owning_decl_id);
+  };
+  auto append_fingerprint = [&](const EntityWithParamsBase& entity) {
+    os << ".";
+    MangleFingerprint(os, &sem_ir(), entity.first_decl_id());
   };
 
   // Maintain a stack of names for delayed rendering of interface impls.
@@ -143,7 +144,15 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .specific_id = class_type.specific_id,
                  .prefix = '.'});
 
-            mangle_impl_component(class_info, class_type.specific_id);
+            MangleUnqualifiedName(os, class_info, class_type.specific_id);
+            // The qualified name of a C++ class doesn't identify it: the class
+            // can be local to a function or a member of a specialization. The
+            // fingerprint has Clang's name too, if that can identify the class.
+            // TODO: Also identify the C++ classes without external linkage.
+            if (needs_fingerprint(class_info) ||
+                HasExternalCppName(class_info)) {
+              append_fingerprint(class_info);
+            }
             break;
           }
           case SemIR::AutoType::Kind:
@@ -190,9 +199,12 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
         break;
       }
       case CARBON_KIND(SemIR::InterfaceDecl interface_decl): {
-        mangle_impl_component(
-            sem_ir().interfaces().Get(interface_decl.interface_id),
-            specific_id);
+        const auto& interface =
+            sem_ir().interfaces().Get(interface_decl.interface_id);
+        MangleUnqualifiedName(os, interface, specific_id);
+        if (needs_fingerprint(interface)) {
+          append_fingerprint(interface);
+        }
         break;
       }
       case CARBON_KIND(SemIR::InterfaceWithSelfDecl interface_with_self_decl): {
@@ -219,6 +231,16 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                                  .prefix = '.'});
     }
   }
+}
+
+auto Mangler::HasExternalCppName(const Class& class_info) const -> bool {
+  if (!class_info.scope_id.has_value()) {
+    return false;
+  }
+  const auto& scope = sem_ir().name_scopes().Get(class_info.scope_id);
+  return scope.is_cpp_scope() &&
+         SemIR::HasExternalCppName(cast<clang::TagDecl>(
+             sem_ir().clang_decls().Get(scope.clang_decl_context_id()).decl()));
 }
 
 auto Mangler::MangleImpl(SemIR::FunctionId function_id,

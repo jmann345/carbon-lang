@@ -11,6 +11,8 @@
 //   6
 //   7
 //   80
+//   9000
+//   100
 //
 // An object of a class of another library needs the vtable of the class, but not
 // the types in the signatures of its virtual functions. This file can't import
@@ -44,5 +46,9 @@ fn Run() -> i32 {
   Core.Print(constant.Sides());
   var n: i32 = 0;
   Core.Print(CallGeneric(&n));
+  Core.Print(CallLocal(&n));
+
+  var regular: Regular(i32) = {.base = Polygon.Make(1)};
+  Core.Print(CallSides(&regular));
   return 0;
 }

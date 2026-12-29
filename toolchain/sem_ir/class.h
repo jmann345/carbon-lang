@@ -215,15 +215,6 @@ auto GetClassSpecializationConstantId(const File& sem_ir,
 auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
     -> std::optional<std::pair<SemIR::TypeId, SemIR::ClassType>>;
 
-// Returns whether an entity with the given parent scope is in a function,
-// directly or as a member of another entity.
-auto IsInFunction(const File& sem_ir, NameScopeId parent_scope_id) -> bool;
-
-// Returns whether each file that uses the vtable of a class defines it, for
-// which it needs the virtual functions. Otherwise only the file that defines
-// the class does, and the others refer to it by its name.
-auto HasVtableInEachFile(const File& sem_ir, const Class& class_info) -> bool;
-
 // Given the target instruction of an entry in a class's scope, returns the
 // corresponding `FieldDecl`, or `nullopt` if the entry is not a field. If the
 // class was imported, the entry must already have been loaded.

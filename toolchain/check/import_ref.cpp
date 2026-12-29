@@ -3692,31 +3692,10 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::VtableDecl inst) -> ResolveResult {
   const auto& import_vtable = resolver.import_vtables().Get(inst.vtable_id);
-  const auto& import_class =
-      resolver.import_classes().Get(import_vtable.class_id);
   auto class_const_id =
-      GetLocalConstantId(resolver, import_class.first_owning_decl_id);
-
-  // TODO: Ensure the vtable is only imported once, in eg: if there's distinct
-  // vtable constants (imported from multiple libraries using the vtable) that
-  // refer to the same vtable, the vtable should still be singular.
-
-  // Lowering needs the functions if it defines the vtable in this file.
-  // Otherwise import only references to them, which `LoadClassVtable` loads: an
-  // object needs just the address of the vtable, and the signature of a
-  // function can have a type that can't be imported.
-  bool import_functions =
-      SemIR::HasVtableInEachFile(resolver.import_ir(), import_class);
-  auto virtual_functions =
-      resolver.import_inst_blocks().Get(import_vtable.virtual_functions_id);
-  llvm::SmallVector<SemIR::ConstantId> virtual_function_const_ids;
-  if (import_functions) {
-    virtual_function_const_ids.reserve(virtual_functions.size());
-    for (auto vtable_entry_id : virtual_functions) {
-      virtual_function_const_ids.push_back(
-          GetLocalConstantId(resolver, vtable_entry_id));
-    }
-  }
+      GetLocalConstantId(resolver, resolver.import_classes()
+                                       .Get(import_vtable.class_id)
+                                       .first_owning_decl_id);
 
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
@@ -3725,32 +3704,11 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto class_const_inst = resolver.local_insts().Get(
       resolver.local_constant_values().GetInstId(class_const_id));
 
-  auto virtual_functions_id = SemIR::InstBlockId::None;
-  if (import_functions) {
-    llvm::SmallVector<SemIR::InstId> local_virtual_functions;
-    local_virtual_functions.reserve(virtual_functions.size());
-    for (auto [vtable_entry_id, const_id] :
-         llvm::zip_equal(virtual_functions, virtual_function_const_ids)) {
-      // Use LoadedImportRef for imported symbolic constant vtable entries so
-      // they can carry attached constants necessary for applying specifics to
-      // these constants when they are used.
-      local_virtual_functions.push_back(
-          const_id.has_value() && const_id.is_symbolic()
-              ? AddLoadedImportRef(
-                    resolver,
-                    GetSingletonType(resolver.local_context(),
-                                     SemIR::SpecificFunctionType::TypeInstId),
-                    vtable_entry_id, const_id)
-              : resolver.local_constant_values().GetInstIdIfValid(const_id));
-    }
-    virtual_functions_id =
-        resolver.local_inst_blocks().Add(local_virtual_functions);
-  } else {
-    virtual_functions_id = GetLocalImportRefInstBlock(
-        resolver, import_vtable.virtual_functions_id);
-  }
-
-  // Only a class that derives from this one reads the introducing functions.
+  // Import only references to the functions, which `LoadClassVtable` loads. An
+  // object needs just the address of the vtable, and the signature of a
+  // function can have a type that can't be imported.
+  auto virtual_functions_id =
+      GetLocalImportRefInstBlock(resolver, import_vtable.virtual_functions_id);
   auto introducers_id = import_vtable.carbon_introducers_id.has_value()
                             ? GetLocalImportRefInstBlock(
                                   resolver, import_vtable.carbon_introducers_id)
@@ -3766,6 +3724,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     class_id = generic_class_type.class_id;
   }
 
+  // TODO: Ensure the vtable is only imported once, in eg: if there's distinct
+  // vtable constants (imported from multiple libraries using the vtable) that
+  // refer to the same vtable, the vtable should still be singular.
   auto new_vtable_id = resolver.local_vtables().Add(
       {{.class_id = class_id,
         .virtual_functions_id = virtual_functions_id,

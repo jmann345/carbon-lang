@@ -915,9 +915,8 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
   }
   const auto* ctor = llvm::dyn_cast<clang::CXXConstructorDecl>(decl->key.decl);
   unsigned quals = 0;
-  if (!ctor || ctor->getNumParams() != 1 ||
-      !ctor->isCopyConstructor(quals) || quals != clang::Qualifiers::Const ||
-      !ctor->isTrivial() ||
+  if (!ctor || ctor->getNumParams() != 1 || !ctor->isCopyConstructor(quals) ||
+      quals != clang::Qualifiers::Const || !ctor->isTrivial() ||
       !ctor->isMemcpyEquivalentSpecialMember(ctor->getASTContext())) {
     return false;
   }
@@ -942,11 +941,10 @@ static auto TryEmitPaddedCppCopy(FunctionContext& context,
 
   // An aggregate transfer of a volatile member must itself be volatile.
   // Clang tracks the members of each base separately.
-  bool is_volatile =
-      record->hasVolatileMember() ||
-      !record->forallBases([](const clang::CXXRecordDecl* base) {
-        return !base->hasVolatileMember();
-      });
+  bool is_volatile = record->hasVolatileMember() ||
+                     !record->forallBases([](const clang::CXXRecordDecl* base) {
+                       return !base->hasVolatileMember();
+                     });
   context.AddIntToCurrentFingerprint(is_volatile);
   context.CopyObject(type, context.GetValue(arg_ids.front()),
                      context.GetValue(arg_ids.back()), is_volatile);

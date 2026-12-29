@@ -74,7 +74,8 @@ TEST(TypeCompletion, ChoiceAlternativeMovement) {
             .layout_id = GetChoicePayloadLayout(context, fields)});
     auto region_id = file.types().GetTypeInstIdForTypeConstantId(region);
     auto object_fields = file.struct_type_fields().AddCanonical(
-        {{.name_id = SemIR::NameId::ChoiceDiscriminant, .type_inst_id = boolean},
+        {{.name_id = SemIR::NameId::ChoiceDiscriminant,
+          .type_inst_id = boolean},
          {.name_id = name, .type_inst_id = region_id}});
     auto object = GetStructType(context, object_fields);
     CompleteTypeOrCheckFail(context, object);

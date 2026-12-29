@@ -496,13 +496,13 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // Compares two tuple patterns or two struct patterns, and then their
     // elements. The number of elements and the names of the fields are parts of
     // the type.
-    auto check_elements = [&](SemIR::InstBlockId new_elements_id,
-                              SemIR::InstBlockId prev_elements_id) {
+    auto check_elements = [&](auto new_pattern) {
       if (!check_for_type_mismatch()) {
         return false;
       }
-      auto new_element_ids = context.inst_blocks().Get(new_elements_id);
-      auto prev_element_ids = context.inst_blocks().Get(prev_elements_id);
+      auto new_element_ids = context.inst_blocks().Get(new_pattern.elements_id);
+      auto prev_element_ids = context.inst_blocks().Get(
+          prev_param_pattern.As<decltype(new_pattern)>().elements_id);
       if (new_element_ids.size() != prev_element_ids.size()) {
         // Only possible for template types, which weren't compared.
         emit_general_diagnostic();
@@ -517,17 +517,13 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
 
     CARBON_KIND_SWITCH(new_param_pattern) {
       case CARBON_KIND(SemIR::TuplePattern new_tuple_pattern): {
-        if (!check_elements(
-                new_tuple_pattern.elements_id,
-                prev_param_pattern.As<SemIR::TuplePattern>().elements_id)) {
+        if (!check_elements(new_tuple_pattern)) {
           return false;
         }
         break;
       }
       case CARBON_KIND(SemIR::StructPattern new_struct_pattern): {
-        if (!check_elements(
-                new_struct_pattern.elements_id,
-                prev_param_pattern.As<SemIR::StructPattern>().elements_id)) {
+        if (!check_elements(new_struct_pattern)) {
           return false;
         }
         break;

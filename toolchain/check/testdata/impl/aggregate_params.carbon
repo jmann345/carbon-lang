@@ -72,6 +72,21 @@ impl D as I(bool) {
 library "[[@TEST_NAME]]";
 
 interface I {
+  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+15]]:19
+  // CHECK:STDERR: ->     │   fn Fields(self, {.a = a: i32});
+  // CHECK:STDERR:        ·   ───────────────┬┳━━━━━━━━━━━━──
+  // CHECK:STDERR:        ·                  │┗━━┫ error: struct `{.b: i32}` has no field named `a`
+  // CHECK:STDERR:        ·                  │   ┃        [StructInitUnexpectedFieldInLiteral]
+  // CHECK:STDERR:        ·                  ╰─────┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                        │ function
+  // CHECK:STDERR:        ·                        │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   fn Fields(unused self, {.b = unused b: i32}) {}
+  // CHECK:STDERR:        ·                          ──────────┬─────────
+  // CHECK:STDERR:        ·                                    ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                       │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn Fields(self, {.a = a: i32});
   fn Elements(self, (a: i32, b: i32));
 }
@@ -79,20 +94,6 @@ interface I {
 class C {}
 
 impl C as I {
-  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+14]]:26
-  // CHECK:STDERR:        │   fn Fields(self, {.a = a: i32});
-  // CHECK:STDERR:        ·   ─────────────┬─────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   fn Fields(unused self, {.b = unused b: i32}) {}
-  // CHECK:STDERR:        ·                          ━━┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                            ┗━━┫ error: struct `{.b: i32}` has no field named `a`
-  // CHECK:STDERR:        ·                            │  ┃        [StructInitUnexpectedFieldInLiteral]
-  // CHECK:STDERR:        ·                            ╰────┤ initializing function parameter
-  // CHECK:STDERR:        ·                                 │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn Fields(unused self, {.b = unused b: i32}) {}
   // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+15]]:28
   // CHECK:STDERR:        │   fn Elements(self, (a: i32, b: i32));
@@ -478,9 +479,8 @@ impl C as I {
 // CHECK:STDOUT:   %Bound.ref: %D.as.I.impl.Bound.type.530c62.1 = name_ref Bound, @D.as.I.impl.%D.as.I.impl.Bound.decl.loc14_56.1 [concrete = constants.%D.as.I.impl.Bound.2d03d6.1]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %D.as.I.impl.Bound.bound: <bound method> = bound_method %self.param, %Bound.ref
-// CHECK:STDOUT:   %struct: %struct_type.a.b.b1a = struct_value (%a.param, %b.param)
-// CHECK:STDOUT:   %.loc14: %struct_type.a.b.b1a = converted %.6, %struct
-// CHECK:STDOUT:   %D.as.I.impl.Bound.call: init %i32 = call %D.as.I.impl.Bound.bound(%self.param, %.loc14)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %D.as.I.impl.Bound.call: init %i32 = call %D.as.I.impl.Bound.bound(%self.param, %.7)
 // CHECK:STDOUT:   return %D.as.I.impl.Bound.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

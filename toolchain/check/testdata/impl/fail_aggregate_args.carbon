@@ -230,6 +230,73 @@ fn InnerField(c: C) {
   c.(I.F)((1, {.c = (2, 3)}), 4);
 }
 
+// --- fail_nested_tuple.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {
+  fn F(self, var ((a: i32, b: i32), c: i32), d: i32) -> i32;
+  fn G(self, ((a: i32, b: i32), c: i32), d: i32) -> i32;
+}
+
+class C {}
+
+impl C as I {
+  fn F(unused self, ((unused a: i32, unused b: i64), unused c: i32), d: i32)
+      -> i32 {
+    return d;
+  }
+  fn G(unused self, ((unused a: i32, unused b: i64), unused c: i32), d: i32)
+      -> i32 {
+    return d;
+  }
+}
+
+fn Outer(c: C) {
+  // CHECK:STDERR:        ╭─┤ fail_nested_tuple.carbon:[[@LINE+12]]:11
+  // CHECK:STDERR: ->     │   c.(I.F)((1, 2, 3), 4);
+  // CHECK:STDERR:        ·           ┳━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot initialize tuple of 2 elements from tuple with 3
+  // CHECK:STDERR:        ·           │  ┃        elements
+  // CHECK:STDERR:        ·           │  ┃        [TupleInitElementCountMismatch]
+  // CHECK:STDERR:        ·           ╰────┤ argument passed here [InCallArgForVarParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_nested_tuple.carbon
+  // CHECK:STDERR:        · ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  c.(I.F)((1, 2, 3), 4);
+}
+
+fn Inner(c: C) {
+  // CHECK:STDERR:        ╭─┤ fail_nested_tuple.carbon:[[@LINE+21]]:12
+  // CHECK:STDERR: ->     │   c.(I.F)(((1, 2, 3), 4), 5);
+  // CHECK:STDERR:        ·           ─┳━━━━━━━━────
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot initialize tuple of 2 elements from tuple with 3
+  // CHECK:STDERR:        ·            │  ┃        elements
+  // CHECK:STDERR:        ·            │  ┃        [TupleInitElementCountMismatch]
+  // CHECK:STDERR:        ·            ╰────┤ argument passed here [InCallArgForVarParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_nested_tuple.carbon
+  // CHECK:STDERR:        · ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_tuple.carbon:[[@LINE-45]]:15
+  // CHECK:STDERR: ->     │   fn G(self, ((a: i32, b: i32), c: i32), d: i32) -> i32;
+  // CHECK:STDERR:        ·              ─┳━━━━━━━━━━━━━━━─────────
+  // CHECK:STDERR:        ·               ┗━━┫ error: tuple pattern expects 2 elements, but tuple literal
+  // CHECK:STDERR:        ·               │  ┃        has 3
+  // CHECK:STDERR:        ·               │  ┃        [TuplePatternSizeDoesntMatchLiteral]
+  // CHECK:STDERR:        ·               ╰────┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  c.(I.F)(((1, 2, 3), 4), 5);
+}
+
+fn InnerWithoutVar(c: C) {
+  c.(I.G)(((1, 2, 3), 4), 5);
+}
+
 // --- interface.carbon
 
 library "[[@TEST_NAME]]";
@@ -246,6 +313,18 @@ interface I {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(self, (a: i32, {.b = b: i32})) -> i32;
+  fn G(self, var (a: i32, b: i32), c: i32) -> i32;
+  // CHECK:STDERR:        ╷ ╭── imported from: fail_imported_interface.carbon [InImport]
+  // CHECK:STDERR:        ├─┤ interface.carbon:[[@LINE+9]]:14
+  // CHECK:STDERR: ->     │   fn H(self, ((a: i32, b: i32), c: i32), d: i32) -> i32;
+  // CHECK:STDERR:        ·              ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·              ┗━━┫ error: tuple pattern expects 2 elements, but tuple literal has
+  // CHECK:STDERR:        ·              │  ┃        3
+  // CHECK:STDERR:        ·              │  ┃        [TuplePatternSizeDoesntMatchLiteral]
+  // CHECK:STDERR:        ·              ╰────┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn H(self, ((a: i32, b: i32), c: i32), d: i32) -> i32;
 }
 
 // --- fail_imported_interface.carbon
@@ -258,6 +337,11 @@ class C {}
 
 impl C as I {
   fn F(unused self, (unused a: i32, {.b = unused b: i64})) -> i32 { return 0; }
+  fn G(unused self, (unused a: i32, unused b: i64), c: i32) -> i32 { return c; }
+  fn H(unused self, ((unused a: i32, unused b: i64), unused c: i32), d: i32)
+      -> i32 {
+    return d;
+  }
 }
 
 fn Outer(c: C) {
@@ -279,4 +363,26 @@ fn Inner(c: C) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   c.(I.F)((1, {.c = 2}));
+}
+
+fn Var(c: C) {
+  // CHECK:STDERR:        ╭─┤ fail_imported_interface.carbon:[[@LINE+12]]:11
+  // CHECK:STDERR: ->     │   c.(I.G)((1, 2, 3), 4);
+  // CHECK:STDERR:        ·           ┳━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot initialize tuple of 2 elements from tuple with 3
+  // CHECK:STDERR:        ·           │  ┃        elements
+  // CHECK:STDERR:        ·           │  ┃        [TupleInitElementCountMismatch]
+  // CHECK:STDERR:        ·           ╰────┤ argument passed here [InCallArgForVarParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_imported_interface.carbon
+  // CHECK:STDERR:        · ╰──┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  c.(I.G)((1, 2, 3), 4);
+}
+
+// The elements of the pattern have no location here, so the error is at the
+// whole pattern.
+fn InnerTuple(c: C) {
+  c.(I.H)(((1, 2, 3), 4), 5);
 }

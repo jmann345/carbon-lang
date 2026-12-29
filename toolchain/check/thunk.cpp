@@ -136,17 +136,21 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
 }
 
 static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
-                              SemIR::InstBlockId inst_block_id)
+                              SemIR::InstBlockId inst_block_id,
+                              SemIR::LocId outer_loc_id = SemIR::LocId::None)
     -> SemIR::InstBlockId;
 
 // Makes a copy of the given pattern instruction, substituting values from a
 // specific as needed. The resulting pattern behaves like a newly-created
 // pattern, so is suitable for running `CalleePatternMatch` against.
 //
-// The recursion goes through the elements of tuple and struct patterns.
+// The recursion goes through the elements of tuple and struct patterns. If they
+// have no location, they get `outer_loc_id`, that of the pattern around them.
 // NOLINTNEXTLINE(misc-no-recursion)
 static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
-                         SemIR::InstId pattern_id) -> SemIR::InstId {
+                         SemIR::InstId pattern_id,
+                         SemIR::LocId outer_loc_id = SemIR::LocId::None)
+    -> SemIR::InstId {
   if (!pattern_id.has_value()) {
     return SemIR::InstId::None;
   }
@@ -156,13 +160,15 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
                                           inst_id);
   };
 
-  // The constant value of a pattern has no location, and its elements have none
-  // either. Those of the pattern as declared have one.
+  // An error about an argument can be at a tuple or struct pattern. Its
+  // constant value has no location, so this keeps the pattern as declared.
   auto declared_id = pattern_id;
-  if (auto declared_var =
-          context.insts().TryGetAs<SemIR::VarParamPattern>(declared_id)) {
-    declared_id = declared_var->subpattern_id;
+  if (auto var = context.insts().TryGetAs<SemIR::VarParamPattern>(pattern_id)) {
+    declared_id = var->subpattern_id;
   }
+  auto loc_id = context.insts().GetCanonicalLocId(declared_id).has_value()
+                    ? SemIR::LocId(declared_id)
+                    : outer_loc_id;
 
   auto pattern_const_id = SemIR::GetConstantValueInSpecific(
       context.sem_ir(), specific_id, pattern_id);
@@ -180,17 +186,22 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   // NOLINTNEXTLINE(misc-no-recursion)
   auto clone_aggregate = [&](auto aggregate) -> SemIR::InstId {
     aggregate.type_id = get_type(pattern_id);
+    // An imported pattern has no elements as declared here, only those of its
+    // constant value, which already are the ones of the specific.
+    if (auto declared =
+            context.insts().TryGetAs<decltype(aggregate)>(declared_id)) {
+      aggregate.elements_id = declared->elements_id;
+    }
     aggregate.elements_id =
-        ClonePatternBlock(context, specific_id,
-                          GetAggregatePatternElements(context, declared_id));
+        ClonePatternBlock(context, specific_id, aggregate.elements_id, loc_id);
     if (aggregate.type_id == SemIR::ErrorInst::TypeId ||
         llvm::is_contained(context.inst_blocks().Get(aggregate.elements_id),
                            SemIR::ErrorInst::InstId)) {
       return SemIR::ErrorInst::InstId;
     }
-    return AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
-                                context.sem_ir(), SemIR::LocId(declared_id),
-                                SemIR::Inst(aggregate)));
+    return AddInst(
+        context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(), loc_id,
+                                                      SemIR::Inst(aggregate)));
   };
 
   // Finally, a binding pattern, a tuple or struct pattern, or a return slot
@@ -198,8 +209,8 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   auto new_pattern_id = SemIR::InstId::None;
   if (auto binding = pattern.TryAs<SemIR::AnyBindingPattern>()) {
     auto type_id = get_type(pattern_id);
-    new_pattern_id = CloneBindingPattern(context, declared_id, *binding,
-                                         type_id, specific_id);
+    new_pattern_id = CloneBindingPattern(context, pattern_id, *binding, type_id,
+                                         specific_id);
   } else if (auto tuple = pattern.TryAs<SemIR::TuplePattern>()) {
     new_pattern_id = clone_aggregate(*tuple);
   } else if (auto struct_pattern = pattern.TryAs<SemIR::StructPattern>()) {
@@ -225,14 +236,14 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
 
 // NOLINTNEXTLINE(misc-no-recursion)
 static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
-                              SemIR::InstBlockId inst_block_id)
-    -> SemIR::InstBlockId {
+                              SemIR::InstBlockId inst_block_id,
+                              SemIR::LocId outer_loc_id) -> SemIR::InstBlockId {
   if (!inst_block_id.has_value()) {
     return SemIR::InstBlockId::None;
   }
   return context.inst_blocks().Transform(
       inst_block_id, [&](SemIR::InstId inst_id) {
-        return ClonePattern(context, specific_id, inst_id);
+        return ClonePattern(context, specific_id, inst_id, outer_loc_id);
       });
 }
 

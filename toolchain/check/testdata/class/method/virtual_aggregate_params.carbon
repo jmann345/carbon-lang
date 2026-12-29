@@ -44,26 +44,26 @@ class Converts {
 library "[[@TEST_NAME]]";
 
 base class Base {
+  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+15]]:22
+  // CHECK:STDERR: ->     │   virtual fn F(self, {.a = a: i32});
+  // CHECK:STDERR:        ·   ─────────────────┬─┳━━━━━━━━━━━━──
+  // CHECK:STDERR:        ·                    │ ┗━━┫ error: struct `{.b: i32}` has no field named `a`
+  // CHECK:STDERR:        ·                    │    ┃        [StructInitUnexpectedFieldInLiteral]
+  // CHECK:STDERR:        ·                    ╰──────┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                           │ function
+  // CHECK:STDERR:        ·                           │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   override fn F(unused self, {.b = unused a: i32}) {}
+  // CHECK:STDERR:        ·                              ──────────┬─────────
+  // CHECK:STDERR:        ·                                        ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                           │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   virtual fn F(self, {.a = a: i32});
 }
 
 class Derived {
   extend base: Base;
-  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+15]]:30
-  // CHECK:STDERR:        │   virtual fn F(self, {.a = a: i32});
-  // CHECK:STDERR:        ·   ─────────────┬────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   override fn F(unused self, {.b = unused a: i32}) {}
-  // CHECK:STDERR:        ·                              ┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                              ┗━━┫ error: struct `{.b: i32}` has no field named
-  // CHECK:STDERR:        ·                              │  ┃        `a`
-  // CHECK:STDERR:        ·                              │  ┃        [StructInitUnexpectedFieldInLiteral]
-  // CHECK:STDERR:        ·                              ╰────┤ initializing function parameter
-  // CHECK:STDERR:        ·                                   │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   override fn F(unused self, {.b = unused a: i32}) {}
 }
 

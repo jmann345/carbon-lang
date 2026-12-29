@@ -551,7 +551,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !56
 // CHECK:STDOUT:   %Some = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !56
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !57
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @StdOptional.val.5c3.anon, i64 8, i1 false), !dbg !56
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 4 @StdOptional.val.5c3.anon, i64 8, i1 false), !dbg !56
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Some, align 4, !dbg !56
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Some, i64 0, !dbg !57
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !57
@@ -1263,7 +1263,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !120
 // CHECK:STDOUT:   %Alt0 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !120
 // CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %_, 0, !dbg !121
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.317.anon, i64 16, i1 false), !dbg !120
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @StdVariant2.val.317.anon, i64 16, i1 false), !dbg !120
 // CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Alt0, align 4, !dbg !120
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt0, i64 0, !dbg !121
 // CHECK:STDOUT:   store i32 %_, ptr %tuple.elem, align 4, !dbg !121
@@ -1276,7 +1276,7 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !125
 // CHECK:STDOUT:   %Alt1 = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !125
 // CHECK:STDOUT:   %tuple.init = insertvalue { double } poison, double %_, 0, !dbg !125
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 @StdVariant2.val.898.anon, i64 16, i1 false), !dbg !125
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 8 @StdVariant2.val.898.anon, i64 16, i1 false), !dbg !125
 // CHECK:STDOUT:   store { double } %tuple.init, ptr %Alt1, align 8, !dbg !125
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Alt1, i64 0, !dbg !125
 // CHECK:STDOUT:   store double %_, ptr %tuple.elem, align 8, !dbg !125

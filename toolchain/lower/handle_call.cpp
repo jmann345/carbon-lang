@@ -894,6 +894,61 @@ static auto IsCppDestructor(const SemIR::File& sem_ir,
          llvm::isa<clang::CXXDestructorDecl>(clang_decl->key.decl);
 }
 
+// A base or a potentially overlapping member (including a union) can
+// share its tail padding with another field. A complete-object constructor
+// can overwrite that field or assume natural alignment on a packed member.
+// For a selected constructor that Clang permits us to implement with a
+// byte copy, use the data extent and the actual alignment of each pointer.
+static auto TryEmitCppCopy(FunctionContext& context,
+                           const SemIR::File& callee_file,
+                           const SemIR::Function& function,
+                           llvm::ArrayRef<SemIR::InstId> arg_ids) -> bool {
+  auto thunk_id = function.cpp_thunk_id();
+  if (!thunk_id.has_value() || arg_ids.size() != 2) {
+    return false;
+  }
+  auto target_id = callee_file.thunks().Get(thunk_id).callee_id;
+  const auto* decl = callee_file.clang_decls().Lookup(target_id);
+  if (!decl || !decl->is_imported) {
+    return false;
+  }
+  const auto* ctor = llvm::dyn_cast<clang::CXXConstructorDecl>(decl->key.decl);
+  unsigned quals = 0;
+  if (!ctor || ctor->getNumParams() != 1 || !ctor->isCopyConstructor(quals) ||
+      quals != clang::Qualifiers::Const || !ctor->isTrivial() ||
+      !ctor->isMemcpyEquivalentSpecialMember(ctor->getASTContext())) {
+    return false;
+  }
+  const auto* record = ctor->getParent();
+
+  // PerformCppThunkCall passes the const source address first and the
+  // output address last. MarkInPlaceInit already names the result slot.
+  auto output =
+      context.sem_ir().insts().TryGetAs<SemIR::AddrOf>(arg_ids.back());
+  if (!output) {
+    return false;
+  }
+  auto type = context.GetTypeIdOfInst(output->lvalue_id);
+  const auto& layout =
+      type.file->types().GetCompleteTypeInfo(type.type_id).object_layout;
+  if (!layout.has_value()) {
+    return false;
+  }
+  auto* source = context.GetValue(arg_ids.front());
+  auto* dest = context.GetValue(arg_ids.back());
+  auto alignment = context.GetAlignment(type);
+  if ((!layout.has_nontrivial_move || layout.tail_padding.bytes() == 0) &&
+      context.GetAccessAlignment(source) >= alignment &&
+      context.GetAccessAlignment(dest) >= alignment) {
+    return false;
+  }
+
+  // An aggregate transfer of a volatile member must itself be volatile.
+  context.CopyObject(type, source, dest,
+                     /*is_volatile=*/record->hasVolatileMember());
+  return true;
+}
+
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
                               const SemIR::File& function_file,
@@ -1029,6 +1084,10 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   context.AddCallToCurrentFingerprint(callee_file->check_ir_id(),
                                       callee_function.function_id,
                                       callee_function.resolved_specific_id);
+
+  if (TryEmitCppCopy(context, *callee_file, function, arg_ids)) {
+    return;
+  }
 
   // Get the function info for the callee. If the callee has incomplete types,
   // fall back to using the information from the call instruction.

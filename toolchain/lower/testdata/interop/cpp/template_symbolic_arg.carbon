@@ -389,7 +389,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.7ad892.2.value = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !49
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.0e2.assign.temp), !dbg !49
 // CHECK:STDOUT:   call void @"_COp.Point.Main:Copy.Core"(ptr %.0e2.assign.temp, ptr %v), !dbg !50
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7ad892.2.value, ptr align 4 %.0e2.assign.temp, i64 4, i1 false), !dbg !49
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.7ad892.2.value, ptr align 4 %.0e2.assign.temp, i64 4, i1 false), !dbg !49
 // CHECK:STDOUT:   %.7ad892.1.value = getelementptr inbounds nuw i8, ptr %l.var, i64 0, !dbg !51
 // CHECK:STDOUT:   call void @"_COp.Point.Main:Copy.Core"(ptr %return, ptr %.7ad892.1.value), !dbg !51
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.f72cb3235b4c0607(ptr %l.var), !dbg !47

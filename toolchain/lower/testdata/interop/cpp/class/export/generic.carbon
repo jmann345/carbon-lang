@@ -591,7 +591,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !119
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_12.assign.temp), !dbg !119
 // CHECK:STDOUT:   call void @"_COp.A.Main:Copy.Core"(ptr %.loc31_12.assign.temp, ptr %x), !dbg !120
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 8, i1 false), !dbg !119
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 8, i1 false), !dbg !119
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -610,7 +610,7 @@ fn Run() {
 // CHECK:STDOUT:   %.loc31_9.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !136
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_12.assign.temp), !dbg !136
 // CHECK:STDOUT:   call void @"_COp.B.Main:Copy.Core"(ptr %.loc31_12.assign.temp, ptr %x), !dbg !137
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 16, i1 false), !dbg !136
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc31_9.x, ptr align 8 %.loc31_12.assign.temp, i64 16, i1 false), !dbg !136
 // CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

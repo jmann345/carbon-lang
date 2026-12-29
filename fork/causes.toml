@@ -307,8 +307,10 @@ what = "A choice must be able to copy its parts and move them by copying their b
 where = "check/handle_choice.cpp BuildAlternativeConstructor, check/type.cpp ValidateChoicePayloads and check/custom_witness.cpp AppendChoiceParts, FindNontrivialUncheckedPart and HasOnlyTrivialPayloads"
 needs = []
 programs = [
+    "error_handling/result_escape_copy.carbon",
     "interop/choice_owns_cpp_map.carbon",
     "interop/choice_owns_cpp_string.carbon",
+    "types/choice_keep_unbounded/main.carbon",
     "types/choice_nested_fixed_outer.carbon",
     "types/choice_nested_unbounded.carbon",
     "types/choice_payload_class.carbon",

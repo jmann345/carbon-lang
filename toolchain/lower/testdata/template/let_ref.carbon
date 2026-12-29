@@ -67,7 +67,7 @@ fn Test(p: Counter*) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.617.assign.temp), !dbg !39
 // CHECK:STDOUT:   %.5fe.n = getelementptr inbounds nuw i8, ptr %.617.assign.temp, i64 0, !dbg !40
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.617.assign.temp, ptr align 4 @Counter.val.fd6, i64 4, i1 false), !dbg !39
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %p, ptr align 4 %.617.assign.temp, i64 4, i1 false), !dbg !39
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %p, ptr align 4 %.617.assign.temp, i64 4, i1 false), !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

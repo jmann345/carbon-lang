@@ -191,7 +191,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT:   %.loc15_11.4.temp = alloca [4 x i8], align 4, !dbg !95
 // CHECK:STDOUT:   %.loc15_11.1.base = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !95
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_11.4.temp), !dbg !95
-// CHECK:STDOUT:   call void @_ZN1BC1ERKS_.carbon_thunk._(ptr %.loc15_11.1.base, ptr %return), !dbg !95
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 %.loc15_11.1.base, i64 4, i1 false), !dbg !95
 // CHECK:STDOUT:   ret void, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -211,7 +211,7 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.310a76c5d638d925.Core:B.Cpp"(ptr sret([4 x i8]) %return, ptr %self) #2 !dbg !98 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_ZN1BC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !100
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 %self, i64 4, i1 false), !dbg !100
 // CHECK:STDOUT:   ret void, !dbg !100
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -220,6 +220,9 @@ fn ReadShort(t: Cpp.TwoHolders) -> i16 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #3
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 0, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }

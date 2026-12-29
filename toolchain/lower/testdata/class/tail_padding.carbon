@@ -89,7 +89,7 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT:   %.loc23_45.3.a = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 0, !dbg !34
 // CHECK:STDOUT:   %.loc23_45.6.b = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 8, !dbg !34
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc23_28.1.assign.temp, ptr align 8 @Padded.val.loc23_28.2, i64 16, i1 false), !dbg !33
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %p, ptr align 8 %.loc23_28.1.assign.temp, i64 16, i1 false), !dbg !33
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %p, ptr align 8 %.loc23_28.1.assign.temp, i64 16, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -155,7 +155,7 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT:   %.loc10_42.3.a = getelementptr inbounds nuw i8, ptr %.loc10_43.4.array.index, i64 0, !dbg !46
 // CHECK:STDOUT:   %.loc10_42.6.b = getelementptr inbounds nuw i8, ptr %.loc10_43.4.array.index, i64 8, !dbg !46
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc10_6.1.assign.temp, ptr align 8 @array.loc10_6.2, i64 32, i1 false), !dbg !43
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %p, ptr align 8 %.loc10_6.1.assign.temp, i64 32, i1 false), !dbg !43
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %p, ptr align 8 %.loc10_6.1.assign.temp, i64 32, i1 false), !dbg !43
 // CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

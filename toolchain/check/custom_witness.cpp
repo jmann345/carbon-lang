@@ -2190,19 +2190,23 @@ static auto MakeCopyOpFunction(
     SemIR::InterfaceId interface_id,
     llvm::function_ref<auto(SemIR::InstId)->void> build_body) -> SemIR::InstId;
 
-// Adds a struct literal that is not in the source, where it has a parse node of
-// its own.
-static auto AddGeneratedStructLiteral(Context& context, SemIR::LocId loc_id,
+// A literal in a generated Copy.Op has no parse node of its own.
+static auto AddGeneratedStructLiteral(Context& context, SemIR::InstId self_id,
                                       SemIR::TypeId type_id,
                                       llvm::ArrayRef<SemIR::InstId> element_ids)
     -> SemIR::InstId {
+  auto loc_id = context.insts().GetLocIdForDesugaring(self_id);
+  if (loc_id.kind() == SemIR::LocId::Kind::ImportIRInstId) {
+    // A direct import location would say the literal itself was imported.
+    // Keep the source location through the generated function's local self.
+    loc_id = SemIR::LocId(self_id);
+  }
   return AddInst(
-      context,
-      SemIR::LocIdAndInst::RuntimeVerified(
-          context.sem_ir(), context.insts().GetLocIdForDesugaring(loc_id),
-          SemIR::StructLiteral{
-              .type_id = type_id,
-              .elements_id = context.inst_blocks().Add(element_ids)}));
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), loc_id,
+                   SemIR::StructLiteral{
+                       .type_id = type_id,
+                       .elements_id = context.inst_blocks().Add(element_ids)}));
 }
 
 // Returns a copy of the `choice` `self_id`. If its alternative has a payload,
@@ -2229,7 +2233,7 @@ static auto CopyChoice(Context& context, SemIR::LocId loc_id,
                .index = SemIR::ElementIndex(0)});
           BuildReturnWithExpr(
               context, loc_id,
-              AddGeneratedStructLiteral(context, loc_id,
+              AddGeneratedStructLiteral(context, self_id,
                                         GetStructType(context, fields_id),
                                         {discriminant_id}));
           return;
@@ -2409,7 +2413,7 @@ static auto CopyStruct(Context& context, SemIR::LocId loc_id,
         context, loc_id, {.interface_name = CoreIdentifier::Copy}, field_id));
   }
   auto copy_id =
-      AddGeneratedStructLiteral(context, loc_id, self_type_id, copy_ids);
+      AddGeneratedStructLiteral(context, self_param_id, self_type_id, copy_ids);
   BuildReturnWithExpr(context, loc_id, copy_id);
 }
 

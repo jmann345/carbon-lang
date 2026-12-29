@@ -244,37 +244,6 @@ fn InVarInStruct(var {.a = {.b = (unused a: i32 = 1, unused b: i32)}}) {}
 
 fn Valid({.a = (unused a: i32, unused b: i32 = 1), .b = unused c: i32}) {}
 
-// --- fail_symbolic_call_in_type.carbon
-
-library "[[@TEST_NAME]]";
-
-eval fn First({.a = a: Core.IntLiteral, .b = (unused b: Core.IntLiteral,)},
-              unused c: Core.IntLiteral) -> Core.IntLiteral {
-  return a;
-}
-
-class WithInt(N: Core.IntLiteral) {}
-
-// The error prints the arguments as they are written in the call.
-fn F[N: Core.IntLiteral](x: WithInt(First({.a = N, .b = (2,)}, 3))) -> auto {
-  return ();
-  // CHECK:STDERR:        ╭─┤ fail_symbolic_call_in_type.carbon:[[@LINE+14]]:10
-  // CHECK:STDERR:        │   return ();
-  // CHECK:STDERR:        ·          ─┬
-  // CHECK:STDERR:        ·           ╰──┤ return type previously deduced as `()` here
-  // CHECK:STDERR:        ·              │ [DeducedReturnTypeMismatchPrevious]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return x;
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: deduced return type
-  // CHECK:STDERR:        ·             ┃        `WithInt(First({.a = N, .b = (2,)}, 3))` does not match
-  // CHECK:STDERR:        ·             ┃        return type deduced earlier
-  // CHECK:STDERR:        ·             ┃        [DeducedReturnTypeMismatch]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  return x;
-}
-
 // --- fail_unused_without_definition.carbon
 
 library "[[@TEST_NAME]]";

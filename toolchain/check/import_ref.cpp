@@ -2918,22 +2918,12 @@ static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
                              SemIR::ErrorInst::InstId);
 }
 
-static auto HandleUnsupportedCppFunctionPointerType(
-    ImportRefResolver& resolver, SemIR::ClangFunctionPointerTypeId id)
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::CppFunctionPointerType inst)
     -> ResolveResult {
-  // Supporting indirect imports of C++ function pointer types is challenging
-  // because we don't have a good way to map a `clang::Type` between
-  // `CppDomain`s.
-  clang::QualType pointer_type(
-      resolver.import_ir().clang_function_pointer_types().Get(id).clang_type,
-      /*Quals=*/0);
-  resolver.local_context().TODO(
-      SemIR::LocId::None,
-      llvm::formatv(
-          "Unsupported: Importing C++ function pointer type `{0}` indirectly",
-          pointer_type.getAsString()));
-  return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
-                             SemIR::ErrorInst::InstId);
+  return ResolveResult::Done(ImportCppFunctionPointerTypeFromFile(
+      resolver.local_context(), SemIR::LocId::None, resolver.import_ir(),
+      inst.clang_type_id));
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -5893,6 +5883,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::ConstType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
+    case CARBON_KIND(SemIR::CppFunctionPointerType inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
     case CARBON_KIND(SemIR::CppOverloadSetType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
@@ -6620,8 +6613,11 @@ auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
               SemIR::ClangFunctionPointerTypeId id)
     -> SemIR::ClangFunctionPointerTypeId {
   ImportRefResolver resolver(&context, import_ir_id);
-  HandleUnsupportedCppFunctionPointerType(resolver, id);
-  return SemIR::ClangFunctionPointerTypeId::None;
+  auto type =
+      context.constant_values().TryGetInstAs<SemIR::CppFunctionPointerType>(
+          ImportCppFunctionPointerTypeFromFile(context, SemIR::LocId::None,
+                                               resolver.import_ir(), id));
+  return type ? type->clang_type_id : SemIR::ClangFunctionPointerTypeId::None;
 }
 
 // Returns the local version of `import_class_id`, or `None` if the class could

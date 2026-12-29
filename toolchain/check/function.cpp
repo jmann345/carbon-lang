@@ -886,11 +886,16 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
                 pack_expansion_pattern.subpattern_id);
             break;
           }
-          case CARBON_KIND(SemIR::TuplePattern tuple_pattern): {
-            auto elements =
-                context.inst_blocks().Get(tuple_pattern.elements_id);
+          case CARBON_KIND_ANY(SemIR::AnyVarPattern, var_pattern): {
+            state->pattern_work_list.push_back(var_pattern.subpattern_id);
+            break;
+          }
+          case SemIR::StructPattern::Kind:
+          case SemIR::TuplePattern::Kind: {
+            auto elements = context.inst_blocks().GetOrEmpty(
+                GetAggregatePatternElements(context, state->current_id));
             if (!elements.empty()) {
-              // Start a new state for the nested tuple pattern elements.
+              // Start a new state for the nested elements.
               level_state_stack.push_back({});
               state = &level_state_stack.back();
               llvm::append_range(state->subpattern_ids,

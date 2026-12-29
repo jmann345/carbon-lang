@@ -2940,24 +2940,6 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
   return result_id;
 }
 
-// Returns the elements of a tuple or struct pattern, or `None` for any other
-// pattern.
-static auto GetPatternElements(Context& context, SemIR::InstId pattern_id)
-    -> SemIR::InstBlockId {
-  auto const_id = context.constant_values().GetConstantInstId(pattern_id);
-  if (!const_id.has_value()) {
-    return SemIR::InstBlockId::None;
-  }
-  auto pattern = context.insts().Get(const_id);
-  if (auto tuple_pattern = pattern.TryAs<SemIR::TuplePattern>()) {
-    return tuple_pattern->elements_id;
-  }
-  if (auto struct_pattern = pattern.TryAs<SemIR::StructPattern>()) {
-    return struct_pattern->elements_id;
-  }
-  return SemIR::InstBlockId::None;
-}
-
 // An override with the same signature except for the type of `self` can be
 // used directly. We emit a thunk to adjust `self`, but the caller has already
 // initialized the `var` arguments. Initializing them again would run extra
@@ -3048,8 +3030,8 @@ static auto CanForwardOverrideVarArgs(Context& context,
                                            specific_id)) {
       return false;
     }
-    auto outer_elements_id = GetPatternElements(context, param.outer_id);
-    auto inner_elements_id = GetPatternElements(context, param.inner_id);
+    auto outer_elements_id = GetAggregatePatternElements(context, param.outer_id);
+    auto inner_elements_id = GetAggregatePatternElements(context, param.inner_id);
     if (outer_elements_id.has_value() && inner_elements_id.has_value()) {
       auto arg_elements_id = GetLiteralElements(context, param.arg_id);
       auto outer_elements = context.inst_blocks().Get(outer_elements_id);

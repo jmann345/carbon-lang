@@ -397,6 +397,7 @@ programs = [
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
+    "interop/cpp_class_with_tuple_pattern_method.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "types/override_with_default_value.carbon",

@@ -760,8 +760,21 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   // TODO: Check the other kinds of impl thunks that copy parameters.
   if (adapt_result_form) {
     const auto& impl = context.functions().Get(callee.function_id);
-    for (auto pattern_id :
-         context.inst_blocks().GetOrEmpty(impl.param_patterns_id)) {
+    llvm::SmallVector<SemIR::InstId> worklist;
+    auto add_patterns = [&](SemIR::InstBlockId patterns_id) {
+      llvm::append_range(
+          worklist,
+          llvm::reverse(context.inst_blocks().GetOrEmpty(patterns_id)));
+    };
+    add_patterns(impl.param_patterns_id);
+    while (!worklist.empty()) {
+      auto pattern_id = worklist.pop_back_val();
+      if (auto default_value =
+              context.insts().TryGetAs<SemIR::DefaultValuePattern>(
+                  context.constant_values().GetConstantInstId(pattern_id))) {
+        pattern_id = default_value->subpattern_id;
+      }
+      add_patterns(GetAggregatePatternElements(context, pattern_id));
       if (GetFullParamPatternKind(context, pattern_id) ==
           ParamPatternKind::Var) {
         CARBON_DIAGNOSTIC(ImplThunkVarParam, Error,

@@ -181,6 +181,100 @@ fn StructOrTuple({.a = a: i32});
 // CHECK:STDERR:
 fn StructOrTuple((unused a: i32,)) {}
 
+// --- fail_missing_default.carbon
+
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_missing_default.carbon:[[@LINE+14]]:46
+// CHECK:STDERR: ->     │ fn InStruct({.a = (unused a: i32 = 1, unused b: i32)}) {}
+// CHECK:STDERR:        ·                           ───┬──             ┳━━━━━
+// CHECK:STDERR:        ·                              │               ┗━━┫ error: this pattern is missing
+// CHECK:STDERR:        ·                              │                  ┃        a required default
+// CHECK:STDERR:        ·                              │                  ┃        value
+// CHECK:STDERR:        ·                              │                  ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                              ╰────────────────────┤ all patterns to the right of
+// CHECK:STDERR:        ·                                                   │ this first pattern with a
+// CHECK:STDERR:        ·                                                   │ default value must also
+// CHECK:STDERR:        ·                                                   │ specify a default value
+// CHECK:STDERR:        ·                                                   │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn InStruct({.a = (unused a: i32 = 1, unused b: i32)}) {}
+
+// CHECK:STDERR:        ╭─┤ fail_missing_default.carbon:[[@LINE+13]]:41
+// CHECK:STDERR: ->     │ fn InVar(var (unused a: i32 = 1, unused b: i32)) {}
+// CHECK:STDERR:        ·                      ───┬──             ┳━━━━━
+// CHECK:STDERR:        ·                         │               ┗━━┫ error: this pattern is missing a
+// CHECK:STDERR:        ·                         │                  ┃        required default value
+// CHECK:STDERR:        ·                         │                  ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                         ╰────────────────────┤ all patterns to the right of this
+// CHECK:STDERR:        ·                                              │ first pattern with a default
+// CHECK:STDERR:        ·                                              │ value must also specify a default
+// CHECK:STDERR:        ·                                              │ value
+// CHECK:STDERR:        ·                                              │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn InVar(var (unused a: i32 = 1, unused b: i32)) {}
+
+// CHECK:STDERR:        ╭─┤ fail_missing_default.carbon:[[@LINE+24]]:61
+// CHECK:STDERR: ->     │ fn InVarInStruct(var {.a = {.b = (unused a: i32 = 1, unused b: i32)}}) {}
+// CHECK:STDERR:        ·                                          ───┬──             ┳━━━━━
+// CHECK:STDERR:        ·                                             │               ┗━━┫ error: this
+// CHECK:STDERR:        ·                                             │                  ┃        pattern
+// CHECK:STDERR:        ·                                             │                  ┃        is
+// CHECK:STDERR:        ·                                             │                  ┃        missing
+// CHECK:STDERR:        ·                                             │                  ┃        a
+// CHECK:STDERR:        ·                                             │                  ┃        required
+// CHECK:STDERR:        ·                                             │                  ┃        default
+// CHECK:STDERR:        ·                                             │                  ┃        value
+// CHECK:STDERR:        ·                                             │                  ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                                             ╰────────────────────┤ all patterns
+// CHECK:STDERR:        ·                                                                  │ to the right
+// CHECK:STDERR:        ·                                                                  │ of this first
+// CHECK:STDERR:        ·                                                                  │ pattern with
+// CHECK:STDERR:        ·                                                                  │ a default
+// CHECK:STDERR:        ·                                                                  │ value must
+// CHECK:STDERR:        ·                                                                  │ also specify
+// CHECK:STDERR:        ·                                                                  │ a default
+// CHECK:STDERR:        ·                                                                  │ value
+// CHECK:STDERR:        ·                                                                  │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn InVarInStruct(var {.a = {.b = (unused a: i32 = 1, unused b: i32)}}) {}
+
+fn Valid({.a = (unused a: i32, unused b: i32 = 1), .b = unused c: i32}) {}
+
+// --- fail_symbolic_call_in_type.carbon
+
+library "[[@TEST_NAME]]";
+
+eval fn First({.a = a: Core.IntLiteral, .b = (unused b: Core.IntLiteral,)},
+              unused c: Core.IntLiteral) -> Core.IntLiteral {
+  return a;
+}
+
+class WithInt(N: Core.IntLiteral) {}
+
+// The error prints the arguments as they are written in the call.
+fn F[N: Core.IntLiteral](x: WithInt(First({.a = N, .b = (2,)}, 3))) -> auto {
+  return ();
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_call_in_type.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │   return ();
+  // CHECK:STDERR:        ·          ─┬
+  // CHECK:STDERR:        ·           ╰──┤ return type previously deduced as `()` here
+  // CHECK:STDERR:        ·              │ [DeducedReturnTypeMismatchPrevious]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: deduced return type
+  // CHECK:STDERR:        ·             ┃        `WithInt(First({.a = N, .b = (2,)}, 3))` does not match
+  // CHECK:STDERR:        ·             ┃        return type deduced earlier
+  // CHECK:STDERR:        ·             ┃        [DeducedReturnTypeMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return x;
+}
+
 // --- fail_unused_without_definition.carbon
 
 library "[[@TEST_NAME]]";

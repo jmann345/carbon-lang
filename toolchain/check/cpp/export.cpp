@@ -1270,13 +1270,28 @@ struct FunctionInfo {
 
     auto param_patterns =
         context.inst_blocks().GetOrEmpty(function.param_patterns_id);
+    // A tuple or struct pattern has a call parameter for each of its elements.
+    // TODO: Export the default values of the other parameters, and those in
+    // such a pattern.
+    bool has_defaults =
+        llvm::none_of(param_patterns, [&](SemIR::InstId pattern_id) {
+          if (auto default_value =
+                  context.insts().TryGetAs<SemIR::DefaultValuePattern>(
+                      context.constant_values().GetConstantInstId(
+                          pattern_id))) {
+            pattern_id = default_value->subpattern_id;
+          }
+          return GetAggregatePatternElements(context, pattern_id).has_value();
+        });
     // The remaining explicit parameters are the caller-provided arguments.
     for (auto i = param_start; i != ranges.explicit_end().index; ++i) {
       // We only calculated default values for the explicit parameters, so
       // we need to adjust the index within `parameter_defaults` by any elements
       // in `function_params` that may have preceded them.
       auto default_value_const_id =
-          ExtractParameterDefault(context, param_patterns[i - explicit_begin]);
+          has_defaults ? ExtractParameterDefault(
+                             context, param_patterns[i - explicit_begin])
+                       : SemIR::ConstantId::None;
       explicit_params.push_back(Param(context, function_params[i], specific_id,
                                       default_value_const_id));
     }

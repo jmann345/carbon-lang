@@ -665,6 +665,123 @@ impl () as Make {
   fn Get(var p: ()*) -> val {.a: ()};
 }
 
+// --- fail_var_in_tuple_pattern_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+// Each element of a tuple or struct pattern is a parameter of the call, so the
+// same holds for a `var` among them.
+interface Make { fn Get((p: ()*, var q: ()*)) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_in_tuple_pattern_reference_result.carbon:[[@LINE+14]]:19
+  // CHECK:STDERR:        │ interface Make { fn Get((p: ()*, var q: ()*)) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬────────────────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get((p: ()*, var q: ()*)) -> ref {.a: ()};
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot adapt an implementation with a `var`
+  // CHECK:STDERR:        ·                      ┃        parameter to the interface signature
+  // CHECK:STDERR:        ·                      ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get((p: ()*, var q: ()*)) -> ref {.a: ()};
+}
+
+// --- fail_var_in_struct_pattern_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Make { fn Get({.p = p: ()*, .q = {var r: ()*}}) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_in_struct_pattern_reference_result.carbon:[[@LINE+15]]:30
+  // CHECK:STDERR:        │ interface Make { fn Get({.p = p: ()*, .q = {var r: ()*}}) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬────────────────────────────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get({.p = p: ()*, .q = {var r: ()*}}) -> ref {.a: ()};
+  // CHECK:STDERR:        ·                              ┳━━━━━━━━━
+  // CHECK:STDERR:        ·                              ┗━━┫ error: cannot adapt an implementation with a
+  // CHECK:STDERR:        ·                                 ┃        `var` parameter to the interface
+  // CHECK:STDERR:        ·                                 ┃        signature
+  // CHECK:STDERR:        ·                                 ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get({.p = p: ()*, .q = {var r: ()*}}) -> ref {.a: ()};
+}
+
+// --- fail_var_nested_in_patterns_value_result.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Make { fn Get({.p = (p: ()*, {.q = q: ()*})}) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_nested_in_patterns_value_result.carbon:[[@LINE+15]]:31
+  // CHECK:STDERR:        │ interface Make { fn Get({.p = (p: ()*, {.q = q: ()*})}) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬──────────────────────────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get({.p = (p: ()*, {.q = var q: ()*})}) -> val {.a: ()};
+  // CHECK:STDERR:        ·                               ┳━━━━━━━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot adapt an implementation with a
+  // CHECK:STDERR:        ·                                  ┃        `var` parameter to the interface
+  // CHECK:STDERR:        ·                                  ┃        signature
+  // CHECK:STDERR:        ·                                  ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get({.p = (p: ()*, {.q = var q: ()*})}) -> val {.a: ()};
+}
+
+// --- fail_var_aggregate_pattern_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Make { fn Get(var (p: ()*, q: ()*)) -> {.a: ()}; }
+impl () as Make {
+  // CHECK:STDERR:        ╭─┤ fail_var_aggregate_pattern_reference_result.carbon:[[@LINE+26]]:10
+  // CHECK:STDERR:        │ interface Make { fn Get(var (p: ()*, q: ()*)) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬────────────────────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn Get(var (p: ()*, q: ()*)) -> ref {.a: ()};
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot adapt an implementation with a `var` parameter to
+  // CHECK:STDERR:        ·             ┃        the interface signature
+  // CHECK:STDERR:        ·             ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR: ->     ╭─┤ fail_var_parameter_with_default_reference_result.carbon
+  // CHECK:STDERR:        · ┗━━┫ error: cannot adapt an implementation with a `var` parameter to the
+  // CHECK:STDERR:        ·    ┃        interface signature
+  // CHECK:STDERR:        ·    ┃        [ImplThunkVarParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ interface Make { fn Get(p: ()) -> {.a: ()}; }
+  // CHECK:STDERR:        ·                  ┬─────────────────────────
+  // CHECK:STDERR:        ·                  ╰──┤ adapting to this signature would copy the argument into
+  // CHECK:STDERR:        ·                     │ the `var` parameter
+  // CHECK:STDERR:        ·                     │ [ImplThunkVarParamHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Get(var (p: ()*, q: ()*)) -> ref {.a: ()};
+}
+
+// --- fail_var_parameter_with_default_reference_result.carbon
+
+library "[[@TEST_NAME]]";
+
+interface Make { fn Get(p: ()) -> {.a: ()}; }
+impl () as Make {
+  fn Get(var p: () = ()) -> ref {.a: ()};
+}
+
 // --- fail_value_result_for_reference.carbon
 
 library "[[@TEST_NAME]]";

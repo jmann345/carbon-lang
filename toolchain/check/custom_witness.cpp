@@ -434,16 +434,9 @@ static auto GetAbstractBaseType(Context& context,
 static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
                                   SemIR::TypeId base_type_id) -> bool;
 
-// A checked part is initialized through Copy and can need destruction.
-static auto HasCheckedPayload(const SemIR::ChoiceAlternative& alternative)
-    -> bool {
-  return alternative.payload_field_index >= 0 &&
-         !alternative.unchecked_parts.all();
-}
-
-// C++ can copy the whole object. Carbon operations visit the parts that
-// the constructor initializes with a checked copy. A new use of a nested
-// choice also needs proof that the other parts are safe to store as bytes.
+// Concrete operations inspect every part. For a symbolic choice we can
+// already ask about destruction of parts with a checked copy. The remaining
+// parts have their operations checked at completion.
 enum class ChoiceParts { All, Checked, Unchecked };
 
 // Inspect the declared parameters. The compiler-generated tuple that holds
@@ -459,7 +452,7 @@ static auto AppendChoiceParts(Context& context, SemIR::ClassType class_type,
        context.classes().Get(class_type.class_id).choice_alternatives) {
     if (alternative.payload_field_index < 0 ||
         (selection == ChoiceParts::Checked &&
-         !HasCheckedPayload(alternative)) ||
+         alternative.unchecked_parts.all()) ||
         (selection == ChoiceParts::Unchecked &&
          alternative.unchecked_parts.none())) {
       continue;
@@ -1430,27 +1423,18 @@ auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
          AreTrivialChoiceParts(context, loc_id, parts);
 }
 
-static auto HasOnlyTrivialCheckedPayloads(Context& context, SemIR::LocId loc_id,
-                                          SemIR::ClassType class_type) -> bool {
-  llvm::SmallVector<SemIR::TypeId> parts;
-  return AppendChoiceParts(context, class_type, ChoiceParts::Checked, parts) &&
-         AreTrivialChoiceParts(context, loc_id, parts);
-}
-
 auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
                             SemIR::TypeId type_id) -> bool {
   // A type can have no user copy operation and still lack Copy altogether.
-  return CanCopyAndDestroy(context, loc_id, type_id) &&
-         !context.types()
-              .GetCompleteTypeInfo(type_id)
-              .object_layout.has_nontrivial_move &&
+  return CheckChoicePayloadOperations(context, loc_id, type_id) ==
+             ChoicePayloadStatus::Admitted &&
          AreTrivialChoiceParts(context, loc_id, {type_id});
 }
 
 auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId type_id) -> SemIR::TypeId {
-  // A nested choice may have a Copy witness that relies on unchecked
-  // payload stores. Follow stored subobjects, not generic arguments.
+  // Keep the nested payload restriction until deferred copies support
+  // composite payloads. Follow the stored subobjects of each choice.
   Set<SemIR::TypeInstId, 16> seen;
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
@@ -1641,7 +1625,7 @@ static auto EmitChoicePayloadPartAccesses(
 static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId self_id,
                                  SemIR::ClassType class_type) -> void {
-  if (HasOnlyTrivialCheckedPayloads(context, loc_id, class_type)) {
+  if (HasOnlyTrivialPayloads(context, loc_id, class_type)) {
     return;
   }
   const auto& last =
@@ -1649,13 +1633,10 @@ static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
   auto last_index = last.index;
   EmitChoiceArms(context, loc_id, self_id, class_type,
                  [&](const SemIR::ChoiceAlternative& alternative) {
-                   if (HasCheckedPayload(alternative)) {
+                   if (alternative.payload_field_index >= 0) {
                      auto part_ids = EmitChoicePayloadPartAccesses(
                          context, loc_id, self_id, alternative);
                      for (size_t i = part_ids.size(); i != 0; --i) {
-                       if (alternative.unchecked_parts[i - 1]) {
-                         continue;
-                       }
                        auto call_id =
                            BuildSelfDestructCall(context, part_ids[i - 1]);
                        if (call_id.has_value()) {
@@ -2275,8 +2256,8 @@ static auto CopyChoice(Context& context, SemIR::LocId loc_id,
 // A choice whose payloads are all trivially copyable is copied as bytes as
 // well, like a C++ enum. Any other choice gets an `Op` that copies the payload
 // of its alternative (docs/design/ownership.md, rule 7). A choice is only
-// definable if each owned payload can be copied. A raw alternative retains
-// the payload restrictions imposed on its constructor.
+// definable if each payload can be copied, including a parameter whose
+// copy was deferred until the choice type became concrete.
 //
 // For a choice self this witness is the least specific candidate
 // (`IsFallbackCustomWitness`): impl lookup tries the candidate `impl`s first,
@@ -2318,19 +2299,24 @@ static auto LookupChoiceCopyWitness(
             GetCanonicalFacet(context.sem_ir(), query_self_const_id)));
     // A constraint can ask for Copy before any object has been formed.
     // GetChoicePayloadInfo needs the definition block for this specific.
-    // Keep the lookup layout-independent for raw and payload-free choices.
+    // Even an entirely deferred copy requires a concrete payload witness.
     if (class_type.specific_id.has_value() &&
-        llvm::any_of(class_info.choice_alternatives, HasCheckedPayload)) {
+        llvm::any_of(class_info.choice_alternatives, [](const auto& alt) {
+          return alt.payload_field_index >= 0;
+        })) {
       auto type_id =
           GetClassType(context, class_type.class_id, class_type.specific_id);
       if (!TryToCompleteType(context, type_id, loc_id)) {
+        if (HasRejectedChoiceLayout(context, class_type.specific_id)) {
+          return SemIR::ErrorInst::InstId;
+        }
         return std::nullopt;
       }
       if (context.specifics().HasError(class_type.specific_id)) {
         return SemIR::ErrorInst::InstId;
       }
     }
-    if (!HasOnlyTrivialCheckedPayloads(context, loc_id, class_type)) {
+    if (!HasOnlyTrivialPayloads(context, loc_id, class_type)) {
       auto op_id = MakeCopyOpFunction(
           context, loc_id,
           GetFacetAccessType(context, context.constant_values().GetInstId(

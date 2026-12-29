@@ -619,6 +619,8 @@ library "[[@TEST_NAME]]";
 
 class Locked {}
 
+var l: Locked = {};
+
 interface Make { fn Get(self) -> Locked; }
 impl () as Make {
   // CHECK:STDERR:        ╭─┤ fail_value_result_for_new_object_not_copyable.carbon:[[@LINE+14]]:3
@@ -628,14 +630,14 @@ impl () as Make {
   // CHECK:STDERR:        ·                     │ function
   // CHECK:STDERR:        ·                     │ [ThunkSignature]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   fn Get(unused self) -> val Locked { return {}; }
+  // CHECK:STDERR: ->     │   fn Get(unused self) -> val Locked { return l; }
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot copy value of type
   // CHECK:STDERR:        ·      ┃        `<type component of form form(val Locked)>`
   // CHECK:STDERR:        ·      ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  fn Get(unused self) -> val Locked { return {}; }
+  fn Get(unused self) -> val Locked { return l; }
 }
 
 // --- fail_var_parameter_value_for_new_object_result.carbon

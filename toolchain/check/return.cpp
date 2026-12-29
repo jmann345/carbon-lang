@@ -116,6 +116,71 @@ struct ConvertedReturnExpr {
 };
 }  // namespace
 
+// Returns whether `ref_id` names a local variable or a temporary, possibly
+// through member accesses. Their objects end when the function returns.
+static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
+  while (true) {
+    CARBON_KIND_SWITCH(context.insts().Get(ref_id)) {
+      case CARBON_KIND(SemIR::NameRef name_ref): {
+        ref_id = name_ref.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::WrapperBinding binding): {
+        ref_id = binding.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::Converted converted): {
+        ref_id = converted.result_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::ClassElementAccess access): {
+        ref_id = access.base_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::StructAccess access): {
+        ref_id = access.struct_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::TupleAccess access): {
+        ref_id = access.tuple_id;
+        break;
+      }
+      case SemIR::Temporary::Kind:
+      case SemIR::TemporaryStorage::Kind:
+        return true;
+      case SemIR::VarStorage::Kind:
+        // A global variable's storage is a constant reference.
+        return !context.constant_values().Get(ref_id).is_constant();
+      default:
+        return false;
+    }
+  }
+}
+
+// Diagnoses a `-> val` return of a type whose value representation is a
+// pointer, where the value is acquired directly from a local variable or a
+// temporary, so it would dangle once the function returns. Other shapes, such
+// as a `let` binding of such a value, aren't checked yet.
+static auto DiagnoseDanglingValueReturn(Context& context, SemIR::LocId loc_id,
+                                        SemIR::InstId value_id) -> bool {
+  auto acquire = context.insts().TryGetAs<SemIR::AcquireValue>(value_id);
+  if (!acquire) {
+    return false;
+  }
+  auto type_id = context.insts().Get(value_id).type_id();
+  if (context.types().GetConstantId(type_id).is_symbolic() ||
+      SemIR::ValueRepr::ForType(context.sem_ir(), type_id).kind !=
+          SemIR::ValueRepr::Pointer ||
+      !IsLocalStorage(context, acquire->value_id)) {
+    return false;
+  }
+  CARBON_DIAGNOSTIC(ReturnValueOfLocal, Error,
+                    "returned value refers to a local object that ends when "
+                    "the function returns");
+  context.emitter().Emit(loc_id, ReturnValueOfLocal);
+  return true;
+}
+
 // Converts the operand of a `return` statement to the return form of
 // `function`, which is required to have been declared or deduced already.
 static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
@@ -159,12 +224,19 @@ static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
                                   ref_form.type_component_inst_id)})};
     }
     case CARBON_KIND(SemIR::ValueForm value_form): {
-      return {.expr_id =
-                  Convert(context, loc_id, expr_id,
-                          ConversionTarget{
-                              .kind = ConversionTarget::Kind::Value,
-                              .type_id = context.types().GetTypeIdForTypeInstId(
-                                  value_form.type_component_inst_id)})};
+      expr_id = Convert(
+          context, loc_id, expr_id,
+          ConversionTarget{.kind = ConversionTarget::Kind::Value,
+                           .type_id = context.types().GetTypeIdForTypeInstId(
+                               value_form.type_component_inst_id)});
+      // TODO: A thunk that converts its callee's value result can return a
+      // value of its own temporary. It is the compiler's code, so it isn't
+      // diagnosed here.
+      if (!function.thunk_id().has_value() &&
+          DiagnoseDanglingValueReturn(context, loc_id, expr_id)) {
+        return {.expr_id = SemIR::ErrorInst::InstId};
+      }
+      return {.expr_id = expr_id};
     }
     case CARBON_KIND(SemIR::ErrorInst _): {
       return {.expr_id = SemIR::ErrorInst::InstId};

@@ -6,6 +6,7 @@
 
 #include "common/map.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
@@ -17,7 +18,9 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/literal.h"
+#include "toolchain/check/member_access.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
@@ -366,10 +369,8 @@ static auto InitializeElementInPlace(Context& context, SemIR::LocId loc_id,
                   .storage_access_block = &target_block});
 }
 
-// The generated function borrows its parameters. Initializing a part from
-// that value needs Copy in the definition, even if building the body of an
-// unconstrained template could defer the lookup. No parameter is destroyed
-// here. Destruction and relocation are separate checks on the specific.
+// Check for a copy available in the definition. If the parameter's type
+// depends on the specific, the generated constructor can defer this lookup.
 static auto LookupSymbolicPayloadCopy(Context& context, SemIR::LocId loc_id,
                                       SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError {
@@ -380,6 +381,35 @@ static auto LookupSymbolicPayloadCopy(Context& context, SemIR::LocId loc_id,
     return SemIR::InstBlockId::None;
   }
   return LookupCoreImplWitness(context, loc_id, CoreIdentifier::Copy, type_id);
+}
+
+// Only the generated constructor may defer a copy without a checked proof.
+// The query is a symbolic instruction in this function's definition. It is
+// neither a witness for arbitrary user code nor an impl lookup cache entry.
+static auto MakeDeferredChoiceCopy(Context& context, SemIR::LocId loc_id,
+                                   SemIR::InstId arg_id) -> SemIR::InstId {
+  auto interface_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+  if (!interface_id.has_value()) {
+    return SemIR::ErrorInst::InstId;
+  }
+  auto copy = SemIR::SpecificInterface{.interface_id = interface_id,
+                                       .specific_id = SemIR::SpecificId::None};
+  auto type_id = context.insts().Get(arg_id).type_id();
+  auto witness_id = GetOrAddInst<SemIR::LookupImplWitness>(
+      context, loc_id,
+      {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+       .query_self_inst_id = context.types().GetTypeInstId(type_id),
+       .query_specific_interface_id = context.specific_interfaces().Add(copy)});
+  if (witness_id == SemIR::ErrorInst::InstId) {
+    return witness_id;
+  }
+  auto op_id = BindSelectedWitnessMethod(
+      context, loc_id, arg_id, copy, witness_id,
+      context.core_identifiers().AddNameId(CoreIdentifier::Op));
+  if (op_id == SemIR::ErrorInst::InstId) {
+    return op_id;
+  }
+  return PerformCall(context, loc_id, op_id, {}, /*is_desugared=*/true);
 }
 
 // Builds the constructor function for a function-like alternative, and adds it
@@ -454,7 +484,7 @@ static auto BuildAlternativeConstructor(
         context, loc_id, disc_ref_id, disc_literal_id));
   }
 
-  // Covers the payload field with an uninitialized value so the `ClassInit`'s
+  // Cover an empty arm with an uninitialized value so the `ClassInit`'s
   // element count matches the object representation's field count — the same
   // fill the `NameId::ChoicePayload` case in `ConvertStructToStructOrClass`
   // performs for parenless constant alternatives.
@@ -470,14 +500,6 @@ static auto BuildAlternativeConstructor(
 
   // Store the parameters into this alternative's payload tuple field, at
   // offset zero of the payload region.
-  //
-  // For a raw payload, the per-element store instructions are built in
-  // this pending block and spliced into the body after the `UpdateInit` built
-  // below, so that they lower after the covering base initialization the
-  // `UpdateInit` re-emits. `payload_update_init_id` holds the update step's
-  // initializer (the payload `TupleInit`) when the alternative needs one.
-  PendingBlock payload_update_block(&context);
-  SemIR::InstId payload_update_init_id = SemIR::InstId::None;
   if (alt.metadata.payload_field_index >= 0) {
     auto payload_ref_id = AddInst<SemIR::ClassElementAccess>(
         context, loc_id,
@@ -489,6 +511,7 @@ static auto BuildAlternativeConstructor(
         {.type_id = alt.payload_tuple_type_id,
          .base_id = payload_ref_id,
          .index = SemIR::ElementIndex(alt.metadata.payload_field_index)});
+<<<<<<< HEAD
     if (alt.metadata.unchecked_parts.all()) {
       // An unconstrained payload cannot initialize through `Convert`: the
       // value-to-initializer step is a `Core.Copy` interface copy, and an
@@ -566,6 +589,12 @@ static auto BuildAlternativeConstructor(
     } else if (alt.metadata.unchecked_parts.any()) {
       // A mixed tuple has at least two parts, so it initializes in place.
       // Each part initializes its slot once, with no covering write.
+=======
+    if (alt.metadata.unchecked_parts.any() &&
+        !alt.metadata.unchecked_parts.all()) {
+      // A mixed tuple has at least two parts and initializes in place.
+      // Interleave checked and deferred copies in declaration order.
+>>>>>>> origin/trunk
       llvm::SmallVector<SemIR::InstId> elements;
       for (auto [i, type_id] : llvm::enumerate(alt.param_type_ids)) {
         auto dest_id =
@@ -575,13 +604,10 @@ static auto BuildAlternativeConstructor(
                                          .index = SemIR::ElementIndex(i)});
         auto arg_id = call_params[ranges.explicit_begin().index + i];
         if (alt.metadata.unchecked_parts[i]) {
-          elements.push_back(AddInst<SemIR::InPlaceInit>(
-              context, loc_id,
-              {.type_id = type_id, .src_id = arg_id, .dest_id = dest_id}));
-        } else {
-          elements.push_back(
-              InitializeElementInPlace(context, loc_id, dest_id, arg_id));
+          arg_id = MakeDeferredChoiceCopy(context, loc_id, arg_id);
         }
+        elements.push_back(
+            InitializeElementInPlace(context, loc_id, dest_id, arg_id));
       }
       element_init_ids.push_back(AddInst(
           context, binding.node_id,
@@ -589,13 +615,17 @@ static auto BuildAlternativeConstructor(
                            .elements_id = context.inst_blocks().Add(elements),
                            .dest_id = field_ref_id}));
     } else {
-      // The literal exposes each borrowed part to normal initialization.
-      // Convert uses its Copy once, directly into the selected tuple. The
-      // anonymous tuple has no copy operation of its own.
+      // Let tuple initialization handle both scalar and in-place layouts.
+      // A checked part is a borrowed value. A deferred copy already produces
+      // an initializer, so the tuple directs its result into the field.
       llvm::SmallVector<SemIR::InstId> args;
       for (int i = ranges.explicit_begin().index;
            i < ranges.explicit_end().index; ++i) {
-        args.push_back(call_params[i]);
+        auto id = call_params[i];
+        if (alt.metadata.unchecked_parts.all()) {
+          id = MakeDeferredChoiceCopy(context, loc_id, id);
+        }
+        args.push_back(id);
       }
       auto tuple_literal_id = AddInst(
           context, binding.node_id,
@@ -619,21 +649,9 @@ static auto BuildAlternativeConstructor(
       {.type_id = choice_info.self_type_id,
        .elements_id = context.inst_blocks().Add(element_init_ids),
        .dest_id = return_slot_id});
-  auto return_expr_id = class_init_id;
-  if (payload_update_init_id.has_value()) {
-    // A raw payload: sequence the parameter stores after the folded
-    // base. The `UpdateInit`'s lowering re-emits the base's covering copy at
-    // this position, and the pending update stores are spliced in after it.
-    return_expr_id =
-        AddInst<SemIR::UpdateInit>(context, loc_id,
-                                   {.type_id = choice_info.self_type_id,
-                                    .base_init_id = class_init_id,
-                                    .update_init_id = payload_update_init_id});
-    payload_update_block.InsertHere();
-  }
   AddReturnInstWithCleanups(
       context, loc_id,
-      SemIR::ReturnExpr{.expr_id = return_expr_id, .dest_id = return_slot_id});
+      SemIR::ReturnExpr{.expr_id = class_init_id, .dest_id = return_slot_id});
 
   FinishFunctionDefinition(context, function_id);
   context.scope_stack().Pop();
@@ -798,16 +816,15 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
         if (!copy_id.has_value()) {
           info.metadata.unchecked_parts.set(part);
         }
-      } else if (!CanCopyAndDestroy(context, name_component.params_loc_id,
-                                    param_type_id)) {
-        // This asks for every type, also for a tuple of integers, so that an
-        // `impl` for it that comes after the choice is an error.
-        // TODO: Allow a type that has no copy once objects can be moved.
+      } else if (auto status = CheckChoicePayloadOperations(
+                     context, name_component.params_loc_id, param_type_id);
+                 status == ChoicePayloadStatus::Error) {
+        add_error_binding();
+        break;
+      } else if (status == ChoicePayloadStatus::NoCopyOrDestroy) {
         reject("choice alternative payload that cannot be copied");
         break;
-      } else if (context.types()
-                     .GetCompleteTypeInfo(param_type_id)
-                     .object_layout.has_nontrivial_move) {
+      } else if (status == ChoicePayloadStatus::NonTrivialMove) {
         // TODO: Allow this once objects can be moved. An assignment moves the
         // choice by copying its bytes.
         reject(
@@ -819,8 +836,8 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
                      context, name_component.params_loc_id, param_type_id)
                      .has_value()) {
         reject(
-            "generic choice containing a choice that needs to copy or destroy "
-            "a payload stored as bytes");
+            "generic choice containing a choice with a non-trivial "
+            "deferred payload");
         break;
       }
       info.param_type_ids.push_back(param_type_id);

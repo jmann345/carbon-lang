@@ -366,6 +366,17 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
   return fn ? fn->function_id : SemIR::FunctionId::None;
 }
 
+auto DiagnoseMissingImplInMemberAccess(Context& context, SemIR::LocId loc_id,
+                                       SemIR::TypeId interface_type_id,
+                                       SemIR::InstId self_inst_id) -> void {
+  CARBON_DIAGNOSTIC(MissingImplInMemberAccess, Error,
+                    "cannot access member of interface {0} in type {1} "
+                    "that does not implement that interface",
+                    SemIR::TypeId, InstIdAsType);
+  context.emitter().Emit(loc_id, MissingImplInMemberAccess, interface_type_id,
+                         self_inst_id);
+}
+
 // Performs impl lookup for a member name expression. This finds the relevant
 // impl witness and extracts the corresponding impl member.
 static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
@@ -390,12 +401,9 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
         diag.Emit();
       } else {
         // TODO: Pass in the expression whose type we are printing.
-        CARBON_DIAGNOSTIC(MissingImplInMemberAccess, Error,
-                          "cannot access member of interface {0} in type {1} "
-                          "that does not implement that interface",
-                          SemIR::TypeId, SemIR::TypeId);
-        context.emitter().Emit(loc_id, MissingImplInMemberAccess,
-                               interface_type_id, self_type_id);
+        DiagnoseMissingImplInMemberAccess(
+            context, loc_id, interface_type_id,
+            context.types().GetTypeInstId(self_type_id));
       }
     }
     return SemIR::ErrorInst::InstId;

@@ -138,7 +138,8 @@ comment block:
     that differs between the levels, name one with `COMPILE-ARGS`, which a run
     keeps, for example `--optimize=none`. All runs use an optimized toolchain
     without LLVM's assertions, so a defect that only an assertion shows belongs
-    in a golden test.
+    in a golden test. A local compiler has the assertions; the detail of the
+    result then says that one failed.
 -   `SKIP` is only for a program that the runner cannot judge: it cannot run it
     at all, or a review of documents decides its bullet and not its result. One
     that runs and fails is a `KNOWN-FAIL`.

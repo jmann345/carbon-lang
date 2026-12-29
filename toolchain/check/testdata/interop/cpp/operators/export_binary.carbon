@@ -629,6 +629,32 @@ fn Run() -> i32 {
   return p.value;
 }
 
+// --- unmappable_impl_skipped_in_cpp.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+// `Core.Optional(i32)` is a class with no C++ type. That is no error at a use
+// of `+`, and C++ still has the other impl, also when it asks again.
+impl Meters as Core.AddWith(Core.Optional(i32)) where .Result = bool {
+  fn Op(unused self, unused n: Core.Optional(i32)) -> bool { return false; }
+}
+
+inline Cpp '''
+template <typename T, typename U> constexpr bool is_same = false;
+template <typename T> constexpr bool is_same<T, T> = true;
+inline int First(const Carbon::Meters& a) { return a + 1; }
+inline int Second(const Carbon::Meters& a) { return a + 2; }
+static_assert(is_same<decltype(Carbon::Meters() + 1), int>);
+''';
+
 // --- fail_unmappable_only_impl.carbon
 library "[[@TEST_NAME]]";
 
@@ -1528,6 +1554,60 @@ fn Run() -> i32 {
   let q: i32 = G(a, o);
   //@dump-sem-ir-end
   return p + q + F(a, Cpp.MakeNum(1)).value;
+}
+
+// --- fail_late_impl_beats_generic_impl_above.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+struct Other {
+  int v;
+  operator Num() const { return Num{v}; }
+};
+''';
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+
+impl forall [U: type] Meters as Core.AddWith(U) where .Result = i32 {
+  fn Op(self, unused u: U) -> i32 { return self.value; }
+}
+
+inline Cpp '''
+inline int UseAdd(const Carbon::Meters& a) { return a + 1; }
+''';
+
+// This uses the generic impl, which C++ doesn't see. Below the next impl, C++
+// converts `o` to `Num`, so the same expression has another impl there. As for
+// each impl that comes after a use which it matches, that is an error.
+fn UseGeneric(a: Meters, o: Cpp.Other) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_late_impl_beats_generic_impl_above.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ impl forall [U: type] Meters as Core.AddWith(U) where .Result = i32 {
+  // CHECK:STDERR:        · ┬────────────────────────────────────────────────────────────────────
+  // CHECK:STDERR:        · ╰──┤ the use tried to select the `impl` here, but a custom witness was already
+  // CHECK:STDERR:        ·    │ chosen
+  // CHECK:STDERR:        ·    │ [PoisonedImplLookupCustomResultNoteBadImpl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return a + o;
+  // CHECK:STDERR:        ·          ┳━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: found `impl` for Meters as Core.AddWith(Cpp.Other), which
+  // CHECK:STDERR:        ·             ┃        has a custom witness
+  // CHECK:STDERR:        ·             ┃        [PoisonedImplLookupCustomResult]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return a + o;
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = i32 {
+  fn Op(self, n: Cpp.Num) -> i32 { return self.value + n.v; }
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use

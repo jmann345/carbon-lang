@@ -125,11 +125,6 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   auto& state = context.cpp_context()->exported_operators();
   std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>
       question(record_decl, op_kind);
-  if (auto num_impls_seen = state.num_impls_seen.Lookup(question);
-      num_impls_seen &&
-      num_impls_seen.value() == static_cast<int>(context.impls().size())) {
-    return std::nullopt;
-  }
 
   llvm::SmallVector<clang::NamedDecl*> exported;
   // `-` is both unary `Core.Negate` and binary `Core.SubWith`; C++ overload
@@ -172,15 +167,14 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     ExportedOperator op;
     ExportedOperatorOperands operands;
   };
-  llvm::SmallVector<Candidate> candidates;
-  bool is_final_answer = true;
-  auto impl_ids = FindClassImpls(context, class_type, is_operator_impl);
-  int num_impls_seen = static_cast<int>(context.impls().size());
-  for (auto impl_id : impl_ids) {
+
+  ExportedOperators::Answer answer;
+  // Returns the operator that an impl has, or `nullopt` if C++ doesn't see it.
+  auto make_candidate = [&](SemIR::ImplId impl_id) -> std::optional<Candidate> {
     const auto& impl = context.impls().Get(impl_id);
     if (!impl.is_complete()) {
-      is_final_answer = false;
-      continue;
+      answer.unseen_impl_ids.push_back(impl_id);
+      return std::nullopt;
     }
     const auto& interface =
         context.interfaces().Get(impl.interface.interface_id);
@@ -203,17 +197,17 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                                       op_lookup.target_inst_id()))
                             : std::nullopt;
     if (!assoc_entity) {
-      continue;
+      return std::nullopt;
     }
     auto fn_type = TryGetImplMemberFunction(context, impl, assoc_entity->index);
     if (!fn_type) {
-      continue;
+      return std::nullopt;
     }
 
     if (!context.functions()
              .Get(fn_type->function_id)
              .self_param_id.has_value()) {
-      continue;
+      return std::nullopt;
     }
 
     ExportedOperator op = {.kind = op_kind,
@@ -224,13 +218,33 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     // C++ does not see an impl whose operand or result type has no C++ type.
     auto operands = MapOperatorOperandsToCpp(context, loc_id, op);
     if (!operands) {
-      is_final_answer = false;
-      continue;
+      answer.unseen_impl_ids.push_back(impl_id);
+      return std::nullopt;
     }
-    candidates.push_back({.impl_id = impl_id,
-                          .loc_id = loc_id,
-                          .op = op,
-                          .operands = std::move(*operands)});
+    return Candidate{.impl_id = impl_id,
+                     .loc_id = loc_id,
+                     .op = op,
+                     .operands = std::move(*operands)};
+  };
+
+  int num_impls = static_cast<int>(context.impls().size());
+  if (auto last = state.answers.Lookup(question);
+      last && last.value().num_impls == num_impls) {
+    auto unseen_impl_ids = last.value().unseen_impl_ids;
+    if (llvm::none_of(unseen_impl_ids, make_candidate)) {
+      return std::nullopt;
+    }
+    answer.unseen_impl_ids.clear();
+  }
+
+  llvm::SmallVector<Candidate> candidates;
+  auto impl_ids = FindClassImpls(context, class_type, is_operator_impl);
+  // The import of the class's impls can have added some.
+  answer.num_impls = static_cast<int>(context.impls().size());
+  for (auto impl_id : impl_ids) {
+    if (auto candidate = make_candidate(impl_id)) {
+      candidates.push_back(std::move(*candidate));
+    }
   }
 
   auto is_exported = [&](const Candidate* candidate) {
@@ -279,7 +293,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       exported.push_back(function_decl);
     }
   }
-  state.num_impls_seen.Update(question, is_final_answer ? num_impls_seen : -1);
+  state.answers.Update(question, std::move(answer));
   return exported;
 }
 

@@ -533,6 +533,15 @@ deliberations are archived in git history at commit `cb7821735`.
 -   As a later overload in C++, a later impl can change what the same code means
     below it: it can be the better match, as in `x + 1.5` with an impl for `i32`
     and then one for `f64`, or make the use ambiguous.
+-   A generic impl loses to a later impl that takes the operand through a C++
+    conversion, because C++ only sees the second. If a Carbon expression above
+    the later impl uses the generic one, that is an error, as for each impl that
+    comes after a use which it matches: the same lookup has another result at
+    the end of the file.
+-   Limit: Carbon's impl lookup keeps a C++ operator that it found. If a
+    constraint `T: Core.AddWith(U)` found one above a later impl that is the
+    better match, Carbon still uses it below, and C++ uses the later one
+    (`interop/cpp_operator_late_impl_after_constraint.carbon`).
 -   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.
 

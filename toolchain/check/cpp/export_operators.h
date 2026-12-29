@@ -31,11 +31,17 @@ struct ExportedOperators {
       clang::FunctionDecl*>
       functions;
 
-  // How many impls the file knew when C++ last asked for an operator of a
-  // class. This is -1 if the answer can change without a new impl.
+  // What the last answer depends on, when C++ asked for an operator of a class.
+  struct Answer {
+    // How many impls the file knew.
+    int num_impls = -1;
+    // The impls that C++ didn't see, but can see without a new impl: they were
+    // not complete, or an operand or the result had no C++ type.
+    llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
+  };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
-      int>
-      num_impls_seen;
+      Answer>
+      answers;
 };
 
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`

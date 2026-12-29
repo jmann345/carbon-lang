@@ -2736,6 +2736,19 @@ struct TemporaryStorageAction {
   TypeInstId storage_type_inst_id;
 };
 
+// Stops the program. Ends a block that only an erroneous program reaches, such
+// as the failure edge of the last test of a `match` on a value whose earlier
+// tests cover every value (docs/design/values.md, "Value expressions").
+struct Trap {
+  // TODO: Make Parse::NodeId more specific.
+  static constexpr auto Kind = InstKind::Trap.Define<Parse::NodeId>(
+      {.ir_name = "trap",
+       .constant_kind = InstConstantKind::Never,
+       .terminator_kind = TerminatorKind::Terminator});
+
+  // This is a statement, so has no type.
+};
+
 // Access to a tuple member.
 struct TupleAccess {
   // TODO: Make Parse::NodeId more specific.

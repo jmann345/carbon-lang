@@ -11,6 +11,7 @@
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/Type.h"
 #include "llvm/IR/Value.h"
 #include "llvm/Support/Casting.h"
@@ -466,6 +467,12 @@ static auto GetReturnKind(FunctionContext& context) -> ReturnKind {
       context.specific_file_context().GetFunctionInfo(function_id, specific_id);
   CARBON_CHECK(function_info, "Lowering body of undeclared function");
   return function_info->return_kind;
+}
+
+auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
+                SemIR::Trap /*inst*/) -> void {
+  context.builder().CreateIntrinsic(llvm::Intrinsic::trap, {});
+  context.builder().CreateUnreachable();
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,

@@ -794,6 +794,15 @@ auto TryGetCaseBoolConstant(Context& context, SemIR::InstId pattern_id)
   return bool_literal->value;
 }
 
+auto MarkCoverageMaybeInvalidated(Context::MatchStatementContext& match)
+    -> void {
+  if (match.scrutinee_is_value) {
+    match.may_invalidate_coverage_erroneously = true;
+  } else {
+    match.may_invalidate_coverage = true;
+  }
+}
+
 auto BuildMatchCaseUsefulnessKey(
     Context& context, SemIR::InstId pattern_id,
     const std::optional<Context::MatchCaseContext::Alternative>& alternative,
@@ -1012,7 +1021,7 @@ auto BuildMatchCaseUsefulnessKey(
       if (auto int_value = context.insts().TryGetAs<SemIR::IntValue>(
               context.constant_values().GetInstId(pattern_const_id))) {
         // Comparing a constant against an arbitrary type can run user code.
-        match.may_invalidate_coverage = true;
+        MarkCoverageMaybeInvalidated(match);
         key.push_back(
             {.kind = Node::Kind::IntConst, .int_id = int_value->int_id});
         continue;
@@ -1040,7 +1049,9 @@ auto BuildMatchCaseUsefulnessKey(
                      (block.size() == 1 && block.front() == result_id);
           }
         }
-        match.may_invalidate_coverage |= !stable;
+        if (!stable) {
+          MarkCoverageMaybeInvalidated(match);
+        }
         key.push_back({.kind = Node::Kind::BoolConst,
                        .index = bool_value->ToBool() ? 1 : 0,
                        .domain = is_bool_position ? 2 : 0});

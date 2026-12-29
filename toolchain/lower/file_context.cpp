@@ -1439,8 +1439,8 @@ auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
     -> llvm::GlobalValue::LinkageTypes {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
   if (IsInFunction(sem_ir(), class_info.parent_scope_id)) {
-    // The mangled name doesn't identify the class, so other files can't refer
-    // to its vtable. Each file that uses the vtable has its own.
+    // Each file that uses the vtable has its own, so nothing depends on whether
+    // the name of the class is unique.
     return llvm::GlobalValue::InternalLinkage;
   }
   if (class_info.generic_id.has_value()) {

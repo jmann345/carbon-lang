@@ -124,19 +124,17 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError;
 
-// Whether the selected operations of this concrete, complete parameter type
-// permit storing its value representation and omitting destruction.
+// Whether a deferred part of a nested choice has trivial operations.
 auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
                             SemIR::TypeId type_id) -> bool;
 
-// Returns the first unsupported raw parameter in any choice stored by
-// this complete concrete type, or None if all such stores are safe.
+// Returns the first non-trivial deferred parameter in a nested choice,
+// or None if this complete concrete type contains no such parameter.
 auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId type_id) -> SemIR::TypeId;
 
 // Returns whether `IsTriviallyCopyable` is true for each part of each payload
 // of a `choice`, and no type in it has an `impl` that the TODO above names.
-// Also checks an unconstrained generic's raw payloads before export to C++.
 auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type) -> bool;
 

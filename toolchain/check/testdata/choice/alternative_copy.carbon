@@ -316,7 +316,6 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:   %return.patt.d42: %pattern_type.9de = return_slot_pattern %return.param_patt.cec, %Optional.4ff [concrete]
 // CHECK:STDOUT:   %DocShape.type: type = fn_type @DocShape [concrete]
 // CHECK:STDOUT:   %DocShape: %DocShape.type = struct_value () [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %tuple.type.294: type = tuple_type (%i32) [concrete]
 // CHECK:STDOUT:   %.ece: type = custom_layout_type {size=4, align=4, .Some@0: %tuple.type.294} [concrete]
 // CHECK:STDOUT:   %struct_type.discriminant.payload.023: type = struct_type {.discriminant: %u1, .payload: %.ece} [concrete]
@@ -445,17 +444,13 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.2(%self.param: ref %u1) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.3(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.4(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.4(%self.param: ref %.ece) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.5(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.5(%self.param: ref %struct_type.discriminant.payload.023) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.6(%self.param: ref %.ece) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.7(%self.param: ref %struct_type.discriminant.payload.023) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.8(%self.param: ref %Optional.4ff) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_3.6(%self.param: ref %Optional.4ff) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- payload_free_of_payload_choice.carbon = $payload_free_of_payload_choice
 // CHECK:STDOUT:
@@ -597,8 +592,8 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:   %return.param_patt.baa: %pattern_type.491 = out_param_pattern [symbolic]
 // CHECK:STDOUT:   %return.patt.e19: %pattern_type.491 = return_slot_pattern %return.param_patt.baa, %Opt.bb7 [symbolic]
 // CHECK:STDOUT:   %require_complete.d15: <witness> = require_complete_type %Opt.bb7 [symbolic]
-// CHECK:STDOUT:   %uninit.548: %.43d = uninitialized_value [symbolic]
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
+// CHECK:STDOUT:   %uninit.548: %.43d = uninitialized_value [symbolic]
 // CHECK:STDOUT:   %Opt.val.c6a: %Opt.bb7 = struct_value (%int_1.5c2, %uninit.548) [symbolic]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]

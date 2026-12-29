@@ -4,8 +4,9 @@
 
 package Core library "prelude/try";
 
-// The choice's discriminant type and construction need the unsigned
-// integer types.
+// The generated constructor uses Copy for the payload and an unsigned
+// integer type for the discriminant.
+import library "prelude/copy";
 import library "prelude/operators/as";
 import library "prelude/types/uint";
 

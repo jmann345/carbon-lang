@@ -385,8 +385,9 @@ auto LoadClassVtable(Context& context, const SemIR::Class& class_info,
       constant == SemIR::ErrorInst::ConstantId) {
     return SemIR::VtableId::None;
   }
-  auto vtable_id =
-      context.constant_values().GetInstAs<SemIR::VtableDecl>(constant).vtable_id;
+  auto vtable_id = context.constant_values()
+                       .GetInstAs<SemIR::VtableDecl>(constant)
+                       .vtable_id;
   const auto& vtable = context.vtables().Get(vtable_id);
   for (auto& fn_id :
        context.inst_blocks().GetMutable(vtable.virtual_functions_id)) {

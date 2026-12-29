@@ -85,7 +85,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #     classification;
 #   - a job name built at run time, or a token with write access, in a
 #     workflow file other than fork_ci.yaml (the fork keeps those workflows
-#     disabled; fork/ci/tracked_workflows.txt lists them);
+#     disabled, except fork_ports.yaml, whose job names and permissions a
+#     reviewer has to check; fork/ci/tracked_workflows.txt lists them);
 #   - how GitHub reads YAML that PyYAML reads differently (duplicate keys,
 #     for one);
 #   - drift of the live ruleset. `--live FILE` compares the record with a

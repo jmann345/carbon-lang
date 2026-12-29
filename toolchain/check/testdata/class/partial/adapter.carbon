@@ -78,33 +78,14 @@ base class Adapter(T: Core.Destroy) {
 }
 
 interface Maker {
-  // CHECK:STDERR:        ╭─┤ unknown_class.carbon:[[@LINE+20]]:24
-  // CHECK:STDERR:        │ base class Adapter(T: Core.Destroy) {
-  // CHECK:STDERR:        ·                    ───────┬───────
-  // CHECK:STDERR:        ·                           ╰──┤ initializing generic parameter `T` declared here
-  // CHECK:STDERR:        ·                              │ [InitializingGenericParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   fn Make() -> partial Adapter(Self);
-  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert type `Self` that implements
-  // CHECK:STDERR:        ·                           ┃        `Maker` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·                           ┃        [ConversionFailureFacetToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ unknown_class.carbon:[[@LINE+7]]:16
-  // CHECK:STDERR: ->     │   fn Make() -> partial Adapter(Self);
-  // CHECK:STDERR:        ·                ━━━━━━━━━━┳━━━━━━━━━━
-  // CHECK:STDERR:        ·                          ┗━━┫ error: `partial` applied to final type `<error>`
-  // CHECK:STDERR:        ·                             ┃        [PartialOnFinal]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  fn Make() -> partial Adapter(Self);
+  fn Make() -> Self;
 }
 
 // TODO: Only a specific tells whether `T` has a vtable pointer. Store it there.
+// Here the object has it already, because it was complete before.
 fn Complete[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
   //@dump-sem-ir-begin
-  return T.(Maker.Make)();
+  return T.(Maker.Make)() as (partial Adapter(T));
   //@dump-sem-ir-end
 }
 
@@ -297,6 +278,8 @@ fn Complete[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %Adapter.type: type = parameterized_class_name_type @Adapter [concrete]
+// CHECK:STDOUT:   %Adapter.generic: %Adapter.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Maker.type: type = facet_type <@Maker> [concrete]
 // CHECK:STDOUT:   %Maker.assoc_type: type = assoc_entity_type @Maker [concrete]
 // CHECK:STDOUT:   %assoc0.479: %Maker.assoc_type = assoc_entity element0, @Maker.WithSelf.%Maker.WithSelf.Make.decl [concrete]
@@ -310,8 +293,8 @@ fn Complete[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
 // CHECK:STDOUT:   %p.param_patt: %pattern_type.2dc = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %p.patt: %pattern_type.2dc = wrapper_binding_pattern p, %p.param_patt [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.cc5: <witness> = lookup_impl_witness %T.c30, @DestroyImpl [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.844: <witness> = lookup_impl_witness %T.c30, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.c05, (%DestroyImpl.lookup_impl_witness.cc5, %SubobjectDestroy.lookup_impl_witness.844) [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %T.c30, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.c05, (%DestroyImpl.lookup_impl_witness.cc5, %SubobjectDestroy.lookup_impl_witness) [symbolic]
 // CHECK:STDOUT:   %Adapter.8d3: type = class_type @Adapter, @Adapter(%Destroy.facet) [symbolic]
 // CHECK:STDOUT:   %.213: Core.Form = init_form %Adapter.8d3 [symbolic]
 // CHECK:STDOUT:   %pattern_type.9d7: type = pattern_type %Adapter.8d3 [symbolic]
@@ -323,50 +306,66 @@ fn Complete[T: Maker & Core.Destroy](unused p: T*) -> Adapter(T) {
 // CHECK:STDOUT:   %.ca1: type = fn_type_with_self_type %Maker.WithSelf.Make.type.d34, %Maker.facet [symbolic]
 // CHECK:STDOUT:   %impl.elem0.561: %.ca1 = impl_witness_access %Maker.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.d60: <specific function> = specific_impl_function %impl.elem0.561, @Maker.WithSelf.Make(%Maker.facet) [symbolic]
+// CHECK:STDOUT:   %.f91: type = partial_type %Adapter.8d3 [symbolic]
+// CHECK:STDOUT:   %require_complete.a02: <witness> = require_complete_type %.f91 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Complete(%T.loc33_14.2: %facet_type.23a) {
+// CHECK:STDOUT: generic fn @Complete(%T.loc14_14.2: %facet_type.23a) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Maker.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc33_14.1, @Maker [symbolic = %Maker.lookup_impl_witness (constants.%Maker.lookup_impl_witness)]
-// CHECK:STDOUT:   %Maker.facet.loc35_11.2: %Maker.type = facet_value %T.as_type.loc33_49.1, (%Maker.lookup_impl_witness) [symbolic = %Maker.facet.loc35_11.2 (constants.%Maker.facet)]
-// CHECK:STDOUT:   %Maker.WithSelf.Make.type: type = fn_type @Maker.WithSelf.Make, @Maker.WithSelf(%Maker.facet.loc35_11.2) [symbolic = %Maker.WithSelf.Make.type (constants.%Maker.WithSelf.Make.type.d34)]
-// CHECK:STDOUT:   %.loc35_11.2: type = fn_type_with_self_type %Maker.WithSelf.Make.type, %Maker.facet.loc35_11.2 [symbolic = %.loc35_11.2 (constants.%.ca1)]
-// CHECK:STDOUT:   %impl.elem0.loc35_11.2: @Complete.%.loc35_11.2 (%.ca1) = impl_witness_access %Maker.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc35_11.2 (constants.%impl.elem0.561)]
-// CHECK:STDOUT:   %specific_impl_fn.loc35_11.2: <specific function> = specific_impl_function %impl.elem0.loc35_11.2, @Maker.WithSelf.Make(%Maker.facet.loc35_11.2) [symbolic = %specific_impl_fn.loc35_11.2 (constants.%specific_impl_fn.d60)]
+// CHECK:STDOUT:   %Maker.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc14_14.1, @Maker [symbolic = %Maker.lookup_impl_witness (constants.%Maker.lookup_impl_witness)]
+// CHECK:STDOUT:   %Maker.facet.loc16_11.2: %Maker.type = facet_value %T.as_type.loc14_49.1, (%Maker.lookup_impl_witness) [symbolic = %Maker.facet.loc16_11.2 (constants.%Maker.facet)]
+// CHECK:STDOUT:   %Maker.WithSelf.Make.type: type = fn_type @Maker.WithSelf.Make, @Maker.WithSelf(%Maker.facet.loc16_11.2) [symbolic = %Maker.WithSelf.Make.type (constants.%Maker.WithSelf.Make.type.d34)]
+// CHECK:STDOUT:   %.loc16_11.2: type = fn_type_with_self_type %Maker.WithSelf.Make.type, %Maker.facet.loc16_11.2 [symbolic = %.loc16_11.2 (constants.%.ca1)]
+// CHECK:STDOUT:   %impl.elem0.loc16_11.2: @Complete.%.loc16_11.2 (%.ca1) = impl_witness_access %Maker.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_11.2 (constants.%impl.elem0.561)]
+// CHECK:STDOUT:   %specific_impl_fn.loc16_11.2: <specific function> = specific_impl_function %impl.elem0.loc16_11.2, @Maker.WithSelf.Make(%Maker.facet.loc16_11.2) [symbolic = %specific_impl_fn.loc16_11.2 (constants.%specific_impl_fn.d60)]
+// CHECK:STDOUT:   %.loc16_31.2: type = partial_type %Adapter.loc14_64.1 [symbolic = %.loc16_31.2 (constants.%.f91)]
+// CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_31.2 [symbolic = %require_complete.loc16 (constants.%require_complete.a02)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%p.param: @Complete.%ptr.loc33_49.1 (%ptr.6f1)) -> out %return.param: @Complete.%Adapter.loc33_64.1 (%Adapter.8d3) {
+// CHECK:STDOUT:   fn(%p.param: @Complete.%ptr.loc14_49.1 (%ptr.6f1)) -> out %return.param: @Complete.%Adapter.loc14_64.1 (%Adapter.8d3) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %T.ref.loc35: %facet_type.23a = name_ref T, %T.loc33_14.2 [symbolic = %T.loc33_14.1 (constants.%T.c30)]
-// CHECK:STDOUT:     %Maker.ref.loc35: type = name_ref Maker, file.%Maker.decl [concrete = constants.%Maker.type]
+// CHECK:STDOUT:     %T.ref.loc16_10: %facet_type.23a = name_ref T, %T.loc14_14.2 [symbolic = %T.loc14_14.1 (constants.%T.c30)]
+// CHECK:STDOUT:     %Maker.ref.loc16: type = name_ref Maker, file.%Maker.decl [concrete = constants.%Maker.type]
 // CHECK:STDOUT:     %Make.ref: %Maker.assoc_type = name_ref Make, @Maker.WithSelf.%assoc0 [concrete = constants.%assoc0.479]
-// CHECK:STDOUT:     %T.as_type.loc35: type = facet_access_type %T.ref.loc35 [symbolic = %T.as_type.loc33_49.1 (constants.%T.as_type.c05)]
-// CHECK:STDOUT:     %Maker.facet.loc35_11.1: %Maker.type = facet_value %T.as_type.loc35, (constants.%Maker.lookup_impl_witness) [symbolic = %Maker.facet.loc35_11.2 (constants.%Maker.facet)]
-// CHECK:STDOUT:     %.loc35_11.1: %Maker.type = converted %T.ref.loc35, %Maker.facet.loc35_11.1 [symbolic = %Maker.facet.loc35_11.2 (constants.%Maker.facet)]
-// CHECK:STDOUT:     %impl.elem0.loc35_11.1: @Complete.%.loc35_11.2 (%.ca1) = impl_witness_access constants.%Maker.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc35_11.2 (constants.%impl.elem0.561)]
-// CHECK:STDOUT:     %specific_impl_fn.loc35_11.1: <specific function> = specific_impl_function %impl.elem0.loc35_11.1, @Maker.WithSelf.Make(constants.%Maker.facet) [symbolic = %specific_impl_fn.loc35_11.2 (constants.%specific_impl_fn.d60)]
-// CHECK:STDOUT:     %Maker.WithSelf.Make.call: <error> = call %specific_impl_fn.loc35_11.1()
-// CHECK:STDOUT:     return <error> to %return.param
+// CHECK:STDOUT:     %T.as_type.loc16_11: type = facet_access_type %T.ref.loc16_10 [symbolic = %T.as_type.loc14_49.1 (constants.%T.as_type.c05)]
+// CHECK:STDOUT:     %Maker.facet.loc16_11.1: %Maker.type = facet_value %T.as_type.loc16_11, (constants.%Maker.lookup_impl_witness) [symbolic = %Maker.facet.loc16_11.2 (constants.%Maker.facet)]
+// CHECK:STDOUT:     %.loc16_11.1: %Maker.type = converted %T.ref.loc16_10, %Maker.facet.loc16_11.1 [symbolic = %Maker.facet.loc16_11.2 (constants.%Maker.facet)]
+// CHECK:STDOUT:     %impl.elem0.loc16_11.1: @Complete.%.loc16_11.2 (%.ca1) = impl_witness_access constants.%Maker.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc16_11.2 (constants.%impl.elem0.561)]
+// CHECK:STDOUT:     %specific_impl_fn.loc16_11.1: <specific function> = specific_impl_function %impl.elem0.loc16_11.1, @Maker.WithSelf.Make(constants.%Maker.facet) [symbolic = %specific_impl_fn.loc16_11.2 (constants.%specific_impl_fn.d60)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %Maker.WithSelf.Make.call: init @Complete.%T.as_type.loc14_49.1 (%T.as_type.c05) to %.loc14_64.1 = call %specific_impl_fn.loc16_11.1()
+// CHECK:STDOUT:     %Adapter.ref.loc16: %Adapter.type = name_ref Adapter, file.%Adapter.decl [concrete = constants.%Adapter.generic]
+// CHECK:STDOUT:     %T.ref.loc16_47: %facet_type.23a = name_ref T, %T.loc14_14.2 [symbolic = %T.loc14_14.1 (constants.%T.c30)]
+// CHECK:STDOUT:     %T.as_type.loc16_48: type = facet_access_type %T.ref.loc16_47 [symbolic = %T.as_type.loc14_49.1 (constants.%T.as_type.c05)]
+// CHECK:STDOUT:     %Destroy.facet.loc16: %Destroy.type = facet_value %T.as_type.loc16_48, (constants.%DestroyImpl.lookup_impl_witness.cc5, constants.%SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc14_64.1 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %.loc16_48: %Destroy.type = converted %T.ref.loc16_47, %Destroy.facet.loc16 [symbolic = %Destroy.facet.loc14_64.1 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Adapter.loc16: type = class_type @Adapter, @Adapter(constants.%Destroy.facet) [symbolic = %Adapter.loc14_64.1 (constants.%Adapter.8d3)]
+// CHECK:STDOUT:     %.loc16_31.1: type = partial_type %Adapter.loc16 [symbolic = %.loc16_31.2 (constants.%.f91)]
+// CHECK:STDOUT:     %.loc16_27.1: init @Complete.%.loc16_31.2 (%.f91) = as_compatible %Maker.WithSelf.Make.call
+// CHECK:STDOUT:     %.loc16_27.2: init @Complete.%.loc16_31.2 (%.f91) = converted %Maker.WithSelf.Make.call, %.loc16_27.1
+// CHECK:STDOUT:     %.loc16_50.1: init @Complete.%Adapter.loc14_64.1 (%Adapter.8d3) = as_compatible %.loc16_27.2
+// CHECK:STDOUT:     %.loc16_50.2: init @Complete.%Adapter.loc14_64.1 (%Adapter.8d3) = converted %.loc16_27.2, %.loc16_50.1
+// CHECK:STDOUT:     return %.loc16_50.2 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Complete(constants.%T.c30) {
-// CHECK:STDOUT:   %T.patt.loc33_14.2 => constants.%T.patt.3a3
-// CHECK:STDOUT:   %T.loc33_14.1 => constants.%T.c30
-// CHECK:STDOUT:   %T.as_type.loc33_49.1 => constants.%T.as_type.c05
-// CHECK:STDOUT:   %ptr.loc33_49.1 => constants.%ptr.6f1
-// CHECK:STDOUT:   %pattern_type.loc33_46 => constants.%pattern_type.2dc
-// CHECK:STDOUT:   %p.param_patt.loc33_46.2 => constants.%p.param_patt
-// CHECK:STDOUT:   %p.patt.loc33_46.2 => constants.%p.patt
+// CHECK:STDOUT:   %T.patt.loc14_14.2 => constants.%T.patt.3a3
+// CHECK:STDOUT:   %T.loc14_14.1 => constants.%T.c30
+// CHECK:STDOUT:   %T.as_type.loc14_49.1 => constants.%T.as_type.c05
+// CHECK:STDOUT:   %ptr.loc14_49.1 => constants.%ptr.6f1
+// CHECK:STDOUT:   %pattern_type.loc14_46 => constants.%pattern_type.2dc
+// CHECK:STDOUT:   %p.param_patt.loc14_46.2 => constants.%p.param_patt
+// CHECK:STDOUT:   %p.patt.loc14_46.2 => constants.%p.patt
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.lookup_impl_witness.cc5
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%SubobjectDestroy.lookup_impl_witness.844
-// CHECK:STDOUT:   %Destroy.facet.loc33_64.1 => constants.%Destroy.facet
-// CHECK:STDOUT:   %Adapter.loc33_64.1 => constants.%Adapter.8d3
-// CHECK:STDOUT:   %.loc33_64.1 => constants.%.213
-// CHECK:STDOUT:   %pattern_type.loc33_64 => constants.%pattern_type.9d7
-// CHECK:STDOUT:   %return.param_patt.loc33_64.2 => constants.%return.param_patt.b3f
-// CHECK:STDOUT:   %return.patt.loc33_52.2 => constants.%return.patt.11d
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%SubobjectDestroy.lookup_impl_witness
+// CHECK:STDOUT:   %Destroy.facet.loc14_64.1 => constants.%Destroy.facet
+// CHECK:STDOUT:   %Adapter.loc14_64.1 => constants.%Adapter.8d3
+// CHECK:STDOUT:   %.loc14_64.2 => constants.%.213
+// CHECK:STDOUT:   %pattern_type.loc14_64 => constants.%pattern_type.9d7
+// CHECK:STDOUT:   %return.param_patt.loc14_64.2 => constants.%return.param_patt.b3f
+// CHECK:STDOUT:   %return.patt.loc14_52.2 => constants.%return.patt.11d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

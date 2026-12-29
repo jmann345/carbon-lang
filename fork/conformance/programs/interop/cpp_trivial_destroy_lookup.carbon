@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH a C++23 record with an implicit trivial destructor selects the fallback impl
 // COMPILE-ARGS: --clang-arg=-std=c++23
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:

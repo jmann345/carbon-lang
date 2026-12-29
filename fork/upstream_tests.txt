@@ -18,6 +18,7 @@ toolchain/check/testdata/generic/template/call.carbon b37c092b81dc errors +CoreN
 toolchain/check/testdata/generic/template/operator.carbon 3d90c3c87620 errors +AssignmentToNonAssignable*2 +ResolvingSpecificHere*2 # upstream expects this error (`todo_fail_`)
 toolchain/check/testdata/generic/template/stringify.carbon 39571a27901f errors -DerefOfNonPointer*15 # dereferences that depend on a template are checked for each specific
 toolchain/check/testdata/generic/template/unimplemented.carbon b02d82433f99 errors -DerefOfNonPointer*2 # dereferences that depend on a template are checked for each specific
+toolchain/check/testdata/impl/custom_witness/destroy.carbon ca317ce24fc3 text
 toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/classes.carbon 5497f1a6c561 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed
 toolchain/check/testdata/impl/custom_witness/destruction/nontrivial/const.carbon 79ee9005dd96 errors -ConversionFailureTypeToFacet*3 -DeductionGenericHere*1 -QualifiedExprUnsupported*1 # the base can be abstract and is destroyed, and a const struct supports qualified expressions
 toolchain/check/testdata/impl/custom_witness/destruction/trivial/classes.carbon 729df01ca61b errors -ConversionFailureTypeToFacet*4 -DeductionGenericHere*1 # the base of an object can be abstract and is destroyed

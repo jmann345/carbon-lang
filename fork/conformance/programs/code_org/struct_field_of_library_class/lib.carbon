@@ -13,7 +13,5 @@ base class Shape {
   // The file that makes the object can't import this signature.
   virtual fn Save(unused self, unused buffer: Buffer(2)*) {}
 
-  fn Make(n: i32) -> partial Self {
-    return ({.n = n} as Self) as (partial Self);
-  }
+  fn Make(n: i32) -> partial Self { return {.n = n}; }
 }

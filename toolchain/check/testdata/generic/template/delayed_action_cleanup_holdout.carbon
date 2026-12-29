@@ -126,7 +126,6 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %Box.897: type = class_type @Box, @Box(%C) [concrete]
-// CHECK:STDOUT:   %struct_type.n.4d4: type = struct_type {.n: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.2ba: type = pattern_type %Box.897 [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.2ba = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -194,9 +193,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_30.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_30.3(%self.param: ref %struct_type.n.4d4) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_30.4(%self.param: ref %Box.897) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_30.3(%self.param: ref %Box.897) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_error_in_specific_formed_in_caller.carbon = $fail_error_in_specific_formed_in_caller
 // CHECK:STDOUT:

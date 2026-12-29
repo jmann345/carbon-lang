@@ -882,18 +882,6 @@ static auto CheckVirtualModifierMatches(
     // An `abstract` function has no definition, which is diagnosed.
     return;
   }
-  auto modifier_index = [](SemIR::Function::VirtualModifier modifier) {
-    switch (modifier) {
-      case SemIR::Function::VirtualModifier::None:
-        return 0;
-      case SemIR::Function::VirtualModifier::Virtual:
-        return 1;
-      case SemIR::Function::VirtualModifier::Abstract:
-        return 2;
-      case SemIR::Function::VirtualModifier::Override:
-        return 3;
-    }
-  };
   CARBON_DIAGNOSTIC(
       FunctionRedeclVirtualModifierDiffers, Error,
       "function redeclared as {0:=1:`virtual`|=2:`abstract`|=3:`override`}, "
@@ -906,10 +894,10 @@ static auto CheckVirtualModifierMatches(
                           Diagnostics::IntAsSelect);
   context.emitter()
       .Build(node_id, FunctionRedeclVirtualModifierDiffers,
-             modifier_index(new_modifier))
+             static_cast<int>(new_modifier))
       .Attach(prev_function.first_decl_id(),
               FunctionRedeclVirtualModifierPrevious,
-              modifier_index(prev_modifier))
+              static_cast<int>(prev_modifier))
       .Emit();
 }
 
@@ -1110,7 +1098,6 @@ static auto BuildFunctionDecl(Context& context,
       context.name_scopes().GetInstIfValid(name_context.parent_scope_id);
   auto introducer =
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Fn>();
-  auto written_virtual_modifier = GetVirtualModifier(introducer.modifier_set);
   DiagnoseModifiers(context, node_id, introducer, is_definition,
                     name_context.parent_scope_id, parent_scope_inst_id,
                     parent_scope_inst, self_param_id, has_misplaced_self);
@@ -1199,12 +1186,9 @@ static auto BuildFunctionDecl(Context& context,
                            parent_scope_inst, decl_id,
                            function_info.generic_id);
   } else {
-    // A modifier that isn't allowed here was diagnosed and removed.
-    if (virtual_modifier == written_virtual_modifier) {
-      CheckVirtualModifierMatches(
-          context, node_id, is_definition, virtual_modifier,
-          context.functions().Get(function_decl.function_id));
-    }
+    CheckVirtualModifierMatches(
+        context, node_id, is_definition, virtual_modifier,
+        context.functions().Get(function_decl.function_id));
     auto prev_decl_generic_id =
         context.functions().Get(function_decl.function_id).generic_id;
     FinishGenericRedecl(context, prev_decl_generic_id);

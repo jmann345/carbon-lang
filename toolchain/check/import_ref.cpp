@@ -5665,8 +5665,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 // Returns the declaration that `inst` is imported as: if it declares an entity
-// that can have more than one declaration, the one that the import of the entity
-// refers to as its source. Otherwise returns `None`.
+// that can have more than one declaration, the one that the import of the
+// entity refers to as its source. Otherwise returns `None`.
 //
 // The other files that import the entity find it by that source, so this has to
 // be the instruction that is passed to `AddPlaceholderImportedInst`.
@@ -5674,7 +5674,9 @@ static auto GetDeclToImport(ImportRefResolver& resolver, SemIR::Inst inst)
     -> SemIR::InstId {
   CARBON_KIND_SWITCH(inst) {
     case CARBON_KIND(SemIR::ClassDecl class_decl): {
-      return resolver.import_classes().Get(class_decl.class_id).latest_decl_id();
+      return resolver.import_classes()
+          .Get(class_decl.class_id)
+          .latest_decl_id();
     }
     case CARBON_KIND(SemIR::FunctionDecl function_decl): {
       return resolver.import_functions()

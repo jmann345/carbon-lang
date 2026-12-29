@@ -593,6 +593,27 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   return it != candidates.end() ? *it : nullptr;
 }
 
+// Returns the declaration in this file's C++ AST that is the same as `decl` in
+// that of `file`, or null if there is none.
+static auto FindCorrespondingDecl(Context& context, const SemIR::File& file,
+                                  clang::Decl* decl) -> clang::Decl* {
+  // Easy case: files are from the same domain. We can just reuse the decl
+  // pointer.
+  if (context.sem_ir().cpp_file() && file.cpp_file() &&
+      context.sem_ir().cpp_file()->cpp_domain() ==
+          file.cpp_file()->cpp_domain()) {
+    return decl;
+  }
+  return CorrespondingDeclFinder(context, file).Find(decl);
+}
+
+auto HasCorrespondingClangDecl(Context& context, const SemIR::File& file,
+                               SemIR::ClangDeclId clang_decl_id) -> bool {
+  return context.cpp_context() &&
+         FindCorrespondingDecl(context, file,
+                               file.clang_decls().Get(clang_decl_id).key.decl);
+}
+
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    const SemIR::File& file,
                                    SemIR::ClangDeclId clang_decl_id)
@@ -603,11 +624,8 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(clang_decl_id.has_value());
   auto key = file.clang_decls().Get(clang_decl_id).key;
 
-  // Easy case: files are from the same domain. We can just reuse the decl
-  // pointer.
-  if (context.sem_ir().cpp_file() && file.cpp_file() &&
-      context.sem_ir().cpp_file()->cpp_domain() ==
-          file.cpp_file()->cpp_domain()) {
+  auto* corresponding = FindCorrespondingDecl(context, file, key.decl);
+  if (corresponding == key.decl) {
     if (key.signature_id.has_value()) {
       key.signature_id = context.sem_ir().clang_decl_signatures().Add(
           file.clang_decl_signatures().Get(key.signature_id));
@@ -618,7 +636,6 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     return std::nullopt;
   }
 
-  auto* corresponding = CorrespondingDeclFinder(context, file).Find(key.decl);
   if (!corresponding) {
     // TODO: This needs a proper diagnostic.
     context.TODO(
@@ -631,30 +648,44 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type)
+    -> std::optional<clang::QualType> {
+  if (!context.cpp_context()) {
+    return clang::QualType();
+  }
+  if (context.sem_ir().cpp_file()->cpp_domain() ==
+      file.cpp_file()->cpp_domain()) {
+    return type;
+  }
+  if (!CanTranslateType(
+          file.cpp_file()->cpp_domain()->clang_instance().getASTContext(),
+          type)) {
+    return std::nullopt;
+  }
+  return CorrespondingDeclFinder(context, file).FindType(type);
+}
+
 auto ImportCppFunctionPointerTypeFromFile(
     Context& context, SemIR::LocId loc_id, const SemIR::File& file,
     SemIR::ClangFunctionPointerTypeId clang_type_id) -> SemIR::ConstantId {
   if (!CheckForCppContextForIndirectImport(context, loc_id)) {
     return SemIR::ErrorInst::ConstantId;
   }
-  clang::QualType type(
+  clang::QualType file_type(
       file.clang_function_pointer_types().Get(clang_type_id).clang_type,
       /*Quals=*/0);
-  if (context.sem_ir().cpp_file()->cpp_domain() !=
-      file.cpp_file()->cpp_domain()) {
-    auto corresponding = CorrespondingDeclFinder(context, file).FindType(type);
-    if (corresponding.isNull()) {
-      context.TODO(loc_id,
-                   llvm::formatv(
-                       "Unsupported: Importing C++ function pointer type `{0}` "
-                       "indirectly",
-                       type.getAsString()));
-      return SemIR::ErrorInst::ConstantId;
-    }
-    type = corresponding;
+  auto type = FindCorrespondingCppType(context, file, file_type);
+  if (!type || type->isNull()) {
+    context.TODO(
+        loc_id,
+        llvm::formatv("Unsupported: Importing C++ function pointer type `{0}` "
+                      "indirectly",
+                      file_type.getAsString()));
+    return SemIR::ErrorInst::ConstantId;
   }
   return context.constant_values().Get(
-      ImportCppType(context, loc_id, type).inst_id);
+      ImportCppType(context, loc_id, *type).inst_id);
 }
 
 auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,

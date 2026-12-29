@@ -1481,30 +1481,10 @@ static auto HasCppCode(const SemIR::File& file) -> bool {
 // this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
 static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     -> SemIR::TypeId {
-  // Each file that refers to the vtable of a specific emits it, and lowers the
-  // virtual functions, which can call C++ functions that only another file has.
-  // The file that names the arguments of the specific imports all that these
-  // functions can call.
-  // TODO: Support such a specific. See `cpp-ast-per-file` in fork/causes.toml.
-  const auto* naming_file = &context.sem_ir();
-  auto can_emit_vtable = [&](SemIR::ClassType class_type) {
-    if (class_type.specific_id.has_value()) {
-      return !HasCppCode(*naming_file);
-    }
-    naming_file =
-        SemIR::GetCanonicalFileAndInstId(
-            &context.sem_ir(),
-            context.classes().Get(class_type.class_id).first_owning_decl_id)
-            .first;
-    return true;
-  };
-
   auto adapted_type_id = SemIR::TypeId::None;
+  // The file that names the arguments of `type_id`, if it is a specific.
+  const auto* naming_file = &context.sem_ir();
   while (true) {
-    if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
-        class_type && !can_emit_vtable(*class_type)) {
-      return SemIR::TypeId::None;
-    }
     auto next_type_id = context.types().GetAdaptedType(type_id);
     if (!next_type_id.has_value()) {
       break;
@@ -1516,7 +1496,25 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
       // The adapted object stays partial, or doesn't have to exist.
       return SemIR::TypeId::None;
     }
+    auto adapter = context.types().GetAs<SemIR::ClassType>(type_id);
+    if (!adapter.specific_id.has_value()) {
+      naming_file =
+          SemIR::GetCanonicalFileAndInstId(
+              &context.sem_ir(),
+              context.classes().Get(adapter.class_id).first_owning_decl_id)
+              .first;
+    }
     adapted_type_id = type_id = unqual_type_id;
+  }
+
+  // Each file that refers to the vtable of a specific emits it, and lowers the
+  // virtual functions. They can call a C++ function that only another file has,
+  // if the file that names the arguments of the specific can use that file.
+  // TODO: Support such a specific. See `cpp-ast-per-file` in fork/causes.toml.
+  if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+      class_type && class_type->specific_id.has_value() &&
+      HasCppCode(*naming_file)) {
+    return SemIR::TypeId::None;
   }
 
   // TODO: Support a class that is or extends a C++ class. Only Clang can emit
@@ -1532,9 +1530,6 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
       return SemIR::TypeId::None;
     }
     has_vptr |= class_info.vtable_decl_id.has_value();
-    if (!can_emit_vtable(*class_type)) {
-      return SemIR::TypeId::None;
-    }
     type_id = class_info.GetBaseType(context.sem_ir(), class_type->specific_id);
   }
   return has_vptr ? adapted_type_id : SemIR::TypeId::None;

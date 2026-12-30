@@ -441,14 +441,6 @@ fn ConstOfAs(template T: type) -> ();
 fn ConstOfAs(template T: type) -> const (T.U as type);
 
 fn PartialOfAs(template T: type) -> ();
-// CHECK:STDERR:        ╭─┤ fail_convert.carbon:[[@LINE+21]]:37
-// CHECK:STDERR: ->     │ fn PartialOfAs(template T: type) -> partial (T.U as type);
-// CHECK:STDERR:        ·                                     ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                                     ┗━━┫ error: `partial` applied to final type
-// CHECK:STDERR:        ·                                        ┃        `T.U as type`
-// CHECK:STDERR:        ·                                        ┃        [PartialOnFinal]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_convert.carbon:[[@LINE+13]]:1
 // CHECK:STDERR:        │ fn PartialOfAs(template T: type) -> ();
 // CHECK:STDERR:        · ───────────────────┬───────────────────

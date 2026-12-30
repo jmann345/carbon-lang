@@ -857,6 +857,35 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 
+### F-047: `partial T` of a type parameter (2026-12-30)
+
+-   Shipping default: `partial` can be applied to a type if only a specific
+    tells what kind of type it is, such as a type parameter `T` or `T.Elem`
+    (`CanBePartial` in `toolchain/check/handle_operator.cpp`). A specific in
+    which that type is no `base` or `abstract` class isn't an error: `partial T`
+    then has the representation and the destructor of `T`.
+-   In a checked generic, the result of an expression that creates an object of
+    type `partial T` doesn't convert to `T` or to an adapter of `T`, not even
+    with `unsafe as`: only a specific tells whether a vtable pointer has to be
+    stored. A template converts in each specific. A pointer, or an object that
+    a variable holds, still converts with `unsafe as`.
+-   For an adapter `Wrap` of `T`, a `partial Wrap(T)` still converts to
+    `Wrap(T)`, and no vtable pointer is stored
+    (`types/partial_completed_in_checked_generic`, and
+    `types/partial_adapter_made_by_interface` for the result of an interface
+    function).
+-   A type has each qualifier once and in one order. `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`). Limit: an `impl` for each `partial T`
+    isn't found for that type in a specific
+    (`generics/impl_for_partial_of_const_argument`).
+-   `docs/design/classes.md` allows `partial` for a `base` or `abstract` class
+    only. Proposal 7362 intends to relax that, and upstream's prelude has an
+    impl for `partial T` as a comment, "uncomment when `partial` can be applied
+    to all types".
+-   Prune when upstream uncomments its impl: adopt upstream's rule.
+
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
 -   Shipping default: the objects that the initializer of a `let` or `var` at
@@ -1020,13 +1049,11 @@ deliberations are archived in git history at commit `cb7821735`.
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
-    no complete object, and nothing is stored. The explicit conversion from an
-    adapter of `partial C` to `C` completes the object, and stores the pointer.
+    no complete object, and nothing is stored. The conversion from an adapter of
+    `partial C` to `C` completes the object and stores the pointer, also in two
+    steps through `partial C`.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
-    -   an adapter of `partial C`, if the step from `partial C` to `C` is an
-        implicit conversion, as in `var c: C = a as (partial C);`
-        (`types/adapter_of_partial_class_completed_in_two_steps`);
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);

@@ -124,7 +124,7 @@ fn G() {
 // CHECK:STDOUT:   %.96e: %.a73 = splice_inst @F.%.loc9_7.5 [template]
 // CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
 // CHECK:STDOUT:   %.eab: %.a73 = splice_inst @F.%.loc9_7.8 [template]
-// CHECK:STDOUT:   %.4f0: %empty_tuple.type = splice_inst @F.%.loc9_7.10 [template]
+// CHECK:STDOUT:   %.a43: %empty_tuple.type = splice_inst @F.%.loc9_7.10 [template]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -240,8 +240,8 @@ fn G() {
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_7.6 [template = %require_complete.loc9 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc9_7.8: <instruction> = convert_to_category_action %.loc9_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc9_7.9: @F.%.loc9_7.6 (%.a73) = splice_inst %.loc9_7.8 [template = %.loc9_7.9 (constants.%.eab)]
-// CHECK:STDOUT:   %.loc9_7.10: <instruction> = destroy_temporaries_action (%.loc9_7.8, %x), invalid [template]
-// CHECK:STDOUT:   %.loc9_7.11: %empty_tuple.type = splice_inst %.loc9_7.10 [template = %.loc9_7.11 (constants.%.4f0)]
+// CHECK:STDOUT:   %.loc9_7.10: <instruction> = destroy_temporaries_action (%.loc9_7.8, %x) [template]
+// CHECK:STDOUT:   %.loc9_7.11: %empty_tuple.type = splice_inst %.loc9_7.10 [template = %.loc9_7.11 (constants.%.a43)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @F.%T.loc8_16.1 (%T.d9fe7a.1)) {
 // CHECK:STDOUT:   !entry:
@@ -252,7 +252,7 @@ fn G() {
 // CHECK:STDOUT:     %.loc9_7.1: type = type_of_inst %.loc9_7.5 [template = %.loc9_7.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc9_7.2: @F.%.loc9_7.6 (%.a73) = splice_inst %.loc9_7.5 [template = %.loc9_7.7 (constants.%.96e)]
 // CHECK:STDOUT:     %.loc9_7.3: @F.%.loc9_7.6 (%.a73) = splice_inst %.loc9_7.8 [template = %.loc9_7.9 (constants.%.eab)]
-// CHECK:STDOUT:     %.loc9_7.4: %empty_tuple.type = splice_inst %.loc9_7.10 [template = %.loc9_7.11 (constants.%.4f0)]
+// CHECK:STDOUT:     %.loc9_7.4: %empty_tuple.type = splice_inst %.loc9_7.10 [template = %.loc9_7.11 (constants.%.a43)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

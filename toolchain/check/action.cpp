@@ -188,21 +188,26 @@ static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
 
 auto ActionIsPerformable(Context& context, SemIR::Inst action_inst,
                          SemIR::SpecificId specific_id) -> bool {
-  // An action that destroys the temporaries of other actions is performable
-  // once those actions have been performed and the type of the value it guards,
-  // if any, is known. The actions are named, not used as values.
-  if (auto destroy = action_inst.TryAs<SemIR::DestroyTemporariesAction>()) {
-    auto performed = [&](SemIR::InstId inst_id) {
-      return OperandDependenceInSpecific(context.sem_ir(), specific_id,
-                                         SemIR::MetaInstId(inst_id)) <
-             SemIR::ConstantDependence::Template;
-    };
-    return llvm::all_of(context.inst_blocks().Get(destroy->actions_id),
+  // A cleanup action must wait until each producer it names has run, even
+  // though it uses the producer's identity rather than its result.
+  auto performed = [&](SemIR::InstId inst_id) {
+    return OperandDependenceInSpecific(context.sem_ir(), specific_id,
+                                       SemIR::MetaInstId(inst_id)) <
+           SemIR::ConstantDependence::Template;
+  };
+  if (auto guard = action_inst.TryAs<SemIR::GuardTemporariesAction>()) {
+    return performed(guard->producer_id);
+  }
+  if (auto check = action_inst.TryAs<SemIR::CheckConditionalResultAction>()) {
+    return llvm::all_of(context.inst_blocks().Get(check->actions_id),
                         performed) &&
-           (!destroy->value_type_inst_id.has_value() ||
-            OperandDependenceInSpecific(context.sem_ir(), specific_id,
-                                        destroy->value_type_inst_id) <
-                SemIR::ConstantDependence::Template);
+           OperandDependenceInSpecific(context.sem_ir(), specific_id,
+                                       check->value_type_inst_id) <
+               SemIR::ConstantDependence::Template;
+  }
+  if (auto destroy = action_inst.TryAs<SemIR::DestroyTemporariesAction>()) {
+    return llvm::all_of(context.inst_blocks().Get(destroy->actions_id),
+                        performed);
   }
 
   // A form-parameterized action is performable if we can see at least the top
@@ -385,14 +390,16 @@ static auto RefineOperand(Context& context, SemIR::LocId loc_id,
 // instructions that don't have template-dependent types.
 static auto RefineOperands(Context& context, SemIR::LocId loc_id,
                            SemIR::Inst action) -> SemIR::Inst {
-  // The actions that a `DestroyTemporariesAction` names are keys, not values,
-  // so they are left as they are; see `DestroyTemporariesAction::actions_id`.
-  if (auto destroy = action.TryAs<SemIR::DestroyTemporariesAction>()) {
-    if (destroy->value_type_inst_id.has_value()) {
-      destroy->value_type_inst_id =
-          RefineTypedOperand(context, loc_id, destroy->value_type_inst_id);
-    }
-    return *destroy;
+  // Keep the producer keys unchanged. Only the conditional result type
+  // names a value to refine.
+  if (auto check = action.TryAs<SemIR::CheckConditionalResultAction>()) {
+    check->value_type_inst_id =
+        RefineTypedOperand(context, loc_id, check->value_type_inst_id);
+    return *check;
+  }
+  if (action.IsOneOf<SemIR::DestroyTemporariesAction,
+                     SemIR::GuardTemporariesAction>()) {
+    return action;
   }
   auto arg0 = RefineOperand(context, loc_id, action.arg0_and_kind());
   auto arg1 = RefineOperand(context, loc_id, action.arg1_and_kind());
@@ -549,6 +556,15 @@ auto AddDependentActionInst(Context& context, SemIR::LocIdAndInst action)
   return AddTemplateConstantInstToEvalBlock(context, action);
 }
 
+// Only the producer owns the temporaries. Its cleanup steps must not be
+// registered on the stack or recorded as producers in a specific.
+static auto IsCleanupOnlyAction(Context& context, SemIR::InstId id) -> bool {
+  return context.insts()
+      .IsOneOf<SemIR::CheckConditionalResultAction,
+               SemIR::DestroyTemporariesAction, SemIR::GuardTemporariesAction>(
+          id);
+}
+
 auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
                                       SemIR::TypeInstId result_type_inst_id)
     -> void {
@@ -571,7 +587,7 @@ auto AddActionCleanupIfInFunctionBody(Context& context, SemIR::InstId action_id,
   // `handle_question.cpp`, `custom_witness.cpp`, `cpp/thunk.cpp`). Their
   // spliced actions are discarded, so a destroy in the function body must
   // never refer to them.
-  if (context.insts().Is<SemIR::DestroyTemporariesAction>(action_id) ||
+  if (IsCleanupOnlyAction(context, action_id) ||
       context.delayed_action_depth() != 0 ||
       !context.scope_stack().IsInFunctionScope() ||
       !context.scope_stack().IsCleanupScope() ||
@@ -823,8 +839,13 @@ auto Internal::EndPerformDelayedAction(Context& context,
   if (!context.scope_stack().IsEmpty()) {
     auto depth = context.scope_stack().ambient_cleanup_scope_depth();
     if (auto* records = context.delayed_action_cleanups();
-        records && action_id.has_value()) {
-      records->Update(action_id, SaveDelayedActionCleanups(context, depth));
+        records && action_id.has_value() &&
+        !IsCleanupOnlyAction(context, action_id)) {
+      // Start with no captured addresses, even if an earlier iteration of
+      // this pack used the same action.
+      auto objects_id = SaveDelayedActionCleanups(context, depth);
+      records->Update(action_id,
+                      Context::DelayedActionCleanup{.objects_id = objects_id});
     }
     context.scope_stack().DiscardCleanupsSince(depth);
     context.scope_stack().Pop();

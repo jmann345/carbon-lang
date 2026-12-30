@@ -767,7 +767,7 @@ class Context {
   struct ConditionalCleanup {
     Parse::NodeId node_id;
     SemIR::InstId live_id;
-    SemIR::InstId address_id;
+    SemIR::InstId address_id = SemIR::InstId::None;
   };
   auto conditional_cleanups() -> Map<SemIR::InstId, ConditionalCleanup>& {
     return conditional_cleanups_;
@@ -793,11 +793,19 @@ class Context {
   // While a specific's eval block is evaluated, the temporaries that its
   // delayed actions made so far, by the action's instruction in the eval
   // block: a block of the instructions whose cleanups `MaybeAddCleanupForInst`
-  // registered while the action was performed (`EndPerformDelayedAction`). A
-  // `DestroyTemporariesAction` later in the same eval block destroys them.
+  // registered while the action was performed (`EndPerformDelayedAction`).
+  // A `GuardTemporariesAction` in the same eval block can save their addresses
+  // for a later `DestroyTemporariesAction`.
   // Owned by the evaluation (`TryEvalBlockForSpecific` and
   // `TryEvalPackIterationsForSpecific` in `eval.cpp`); null otherwise.
-  auto delayed_action_cleanups() -> Map<SemIR::InstId, SemIR::InstBlockId>*& {
+  struct DelayedActionCleanup {
+    SemIR::InstBlockId objects_id;
+    // The pointer slots, one per object in completion order, that a
+    // conditional operand needs after its branch. A trivial object has no slot.
+    SemIR::InstBlockId addresses_id = SemIR::InstBlockId::None;
+  };
+  using DelayedActionCleanups = Map<SemIR::InstId, DelayedActionCleanup>;
+  auto delayed_action_cleanups() -> DelayedActionCleanups*& {
     return delayed_action_cleanups_;
   }
 
@@ -1227,7 +1235,7 @@ class Context {
   Map<SemIR::InstId, int32_t> cleanup_completion_indices_;
 
   // See `delayed_action_cleanups()`.
-  Map<SemIR::InstId, SemIR::InstBlockId>* delayed_action_cleanups_ = nullptr;
+  DelayedActionCleanups* delayed_action_cleanups_ = nullptr;
 
   // See `delayed_action_specific()`.
   DelayedActionSpecific delayed_action_specific_;

@@ -527,6 +527,23 @@ struct CharLiteralValue {
   CharId value;
 };
 
+// In a specific, check whether a conditional operand that made temporaries
+// has a result passed by copy. This action has no runtime splice. Each arm
+// has its own result type, even when it carries an inner arm's temporaries.
+struct CheckConditionalResultAction {
+  static constexpr auto Kind =
+      InstKind::CheckConditionalResultAction.Define<Parse::NodeId>(
+          {.ir_name = "check_conditional_result_action",
+           .expr_category = ActionExprCategory(ExprCategory::Dependent),
+           .constant_kind = InstConstantKind::InstAction,
+           .is_lowered = false});
+
+  TypeId type_id;
+  // Producer keys, as in `DestroyTemporariesAction::actions_id`.
+  AbsoluteInstBlockId actions_id;
+  TypeInstId value_type_inst_id;
+};
+
 // An action that tests whether a value of choice type holds the alternative
 // named `name_id`. The result is a `bool`.
 struct ChoiceAlternativeTestAction {
@@ -870,7 +887,6 @@ struct DestroyTemporariesAction {
           {.ir_name = "destroy_temporaries_action",
            .expr_category = ActionExprCategory(ExprCategory::Dependent),
            .constant_kind = InstConstantKind::InstAction,
-           .action_needs_specific_id = true,
            .is_lowered = false});
 
   TypeId type_id;
@@ -884,11 +900,6 @@ struct DestroyTemporariesAction {
   // `InstBlockId` operand would be, so the keys reach `PerformAction` as they
   // are.
   AbsoluteInstBlockId actions_id;
-  // For the end of an operand of a conditional expression, the type of the
-  // operand's value. The temporaries are destroyed only if a value of that
-  // type is a copy, so that it does not refer into them; otherwise checking
-  // the specific reports that this is not supported. `None` elsewhere.
-  TypeInstId value_type_inst_id;
 };
 
 // A reference to the class instance which has `element_id` at index `index`.
@@ -1194,6 +1205,25 @@ struct GlobalRef {
   // identity rather than its value as an operand -- so is represented as an
   // AbsoluteInstId.
   AbsoluteInstId inst_id;
+};
+
+// Saves the addresses of the temporaries made by an action in a conditional
+// operand. Both steps follow the producer in the generic's eval block, so the
+// specific knows the number and types of the temporaries. The setup splice
+// allocates slots before the split. The capture splice fills them only in the
+// selected operand, before its cleanup becomes live.
+struct GuardTemporariesAction {
+  static constexpr auto Kind =
+      InstKind::GuardTemporariesAction.Define<Parse::NodeId>(
+          {.ir_name = "guard_temporaries_action",
+           .expr_category = ActionExprCategory(ExprCategory::Dependent),
+           .constant_kind = InstConstantKind::InstAction,
+           .is_lowered = false});
+
+  TypeId type_id;
+  // The same key used by `DestroyTemporariesAction::actions_id`.
+  AbsoluteInstId producer_id;
+  BoolValue is_capture;
 };
 
 // An `impl` declaration.

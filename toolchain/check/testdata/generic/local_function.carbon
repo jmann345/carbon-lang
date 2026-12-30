@@ -190,7 +190,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %require_complete.b43ae1.1: <witness> = require_complete_type %.237907.1 [template]
 // CHECK:STDOUT:   %require_complete.b43ae1.2: <witness> = require_complete_type %.237907.2 [template]
 // CHECK:STDOUT:   %.4a7: %.237907.2 = splice_inst @Local.%.loc14_13.3 [template]
-// CHECK:STDOUT:   %.d73: %empty_tuple.type = splice_inst @Local.%.loc14_13.5 [template]
+// CHECK:STDOUT:   %.155: %empty_tuple.type = splice_inst @Local.%.loc14_13.5 [template]
 // CHECK:STDOUT:   %a.patt.2a2: %pattern_type.a55 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %inst.name_ref.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %Make.ref.d5bbc0.1: %S.Make.type = name_ref Make, @S.%S.Make.decl [concrete = %S.Make]
@@ -355,14 +355,14 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %require_complete.loc13_34: <witness> = require_complete_type %.loc13_45.1 [template = %require_complete.loc13_34 (constants.%require_complete.b43ae1.2)]
 // CHECK:STDOUT:   %.loc14_13.3: <instruction> = initialize_action %y.ref, %.loc13_45.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc14_13.4: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.4a7)]
-// CHECK:STDOUT:   %.loc14_13.5: <instruction> = destroy_temporaries_action (%.loc14_13.3), invalid [template]
-// CHECK:STDOUT:   %.loc14_13.6: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.d73)]
+// CHECK:STDOUT:   %.loc14_13.5: <instruction> = destroy_temporaries_action (%.loc14_13.3) [template]
+// CHECK:STDOUT:   %.loc14_13.6: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.155)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%_.param: @Local.%T (%T.d9fe7a.1), %y.param: @Local.%.loc13_29.1 (%.237907.1)) -> out %return.param: @Local.%.loc13_45.1 (%.237907.2) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %y.ref: @Local.%.loc13_29.1 (%.237907.1) = name_ref y, %y
 // CHECK:STDOUT:     %.loc14_13.1: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %.loc14_13.3 [template = %.loc14_13.4 (constants.%.4a7)]
-// CHECK:STDOUT:     %.loc14_13.2: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.d73)]
+// CHECK:STDOUT:     %.loc14_13.2: %empty_tuple.type = splice_inst %.loc14_13.5 [template = %.loc14_13.6 (constants.%.155)]
 // CHECK:STDOUT:     return %.loc14_13.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

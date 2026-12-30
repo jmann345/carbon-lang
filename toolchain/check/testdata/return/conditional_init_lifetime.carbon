@@ -122,18 +122,18 @@ fn Pick(b: bool, other: C) -> C {
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc28_10, %impl.elem0
 // CHECK:STDOUT:   %.loc27_31.1: ref %C = splice_block %return.param {}
 // CHECK:STDOUT:   %C.as.Copy.impl.Op.call: init %C to %.loc27_31.1 = call %bound_method(%.loc28_10)
-// CHECK:STDOUT:   %.loc28_15.1: bool = acquire_value %.loc28_25.1
-// CHECK:STDOUT:   if %.loc28_15.1 br !.loc28_15.1 else br !.loc28_15.2
+// CHECK:STDOUT:   %.loc28_15: bool = acquire_value %.loc28_25.1
+// CHECK:STDOUT:   if %.loc28_15 br !.loc28_15.1 else br !.loc28_15.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc28_15.1:
-// CHECK:STDOUT:   %.loc28_15.2: %ptr.6b6 = acquire_value %.loc28_25.2
-// CHECK:STDOUT:   %.loc28_25.6: ref %C = deref %.loc28_15.2
+// CHECK:STDOUT:   %.loc28_25.6: %ptr.6b6 = acquire_value %.loc28_25.2
+// CHECK:STDOUT:   %.loc28_25.7: ref %C = deref %.loc28_25.6
 // CHECK:STDOUT:   %Destroy.facet.loc28_25.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc28_25.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc28_25.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc28_25.8: %Destroy.type = converted constants.%C, %Destroy.facet.loc28_25.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc28_25.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc28_25.8: %Destroy.type = converted constants.%C, %Destroy.facet.loc28_25.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc28_25.9: %Destroy.type = converted constants.%C, %Destroy.facet.loc28_25.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc28_25.6)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc28_25.7)
 // CHECK:STDOUT:   br !.loc28_15.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc28_15.2:

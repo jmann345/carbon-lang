@@ -348,7 +348,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.5e1: type = type_of_inst @MakeIt.%.loc14_53.3 [template]
 // CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @MakeIt.%.loc14_53.3 [template]
 // CHECK:STDOUT:   %.e40: %T.as_type = splice_inst @MakeIt.%.loc14_54.3 [template]
-// CHECK:STDOUT:   %.f24: %empty_tuple.type = splice_inst @MakeIt.%.loc14_54.5 [template]
+// CHECK:STDOUT:   %.570: %empty_tuple.type = splice_inst @MakeIt.%.loc14_54.5 [template]
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
 // CHECK:STDOUT:   %HasMake.facet: %HasMake.type = facet_value %C, () [concrete]
@@ -427,8 +427,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc14_53.5: @MakeIt.%.loc14_53.4 (%.5e1) = splice_inst %.loc14_53.3 [template = %.loc14_53.5 (constants.%.03f)]
 // CHECK:STDOUT:   %.loc14_54.3: <instruction> = initialize_action %.loc14_53.2, %T.as_type.loc14_35.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc14_54.4: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %.loc14_54.3 [template = %.loc14_54.4 (constants.%.e40)]
-// CHECK:STDOUT:   %.loc14_54.5: <instruction> = destroy_temporaries_action (%.loc14_54.3, %.loc14_53.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc14_54.6: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.f24)]
+// CHECK:STDOUT:   %.loc14_54.5: <instruction> = destroy_temporaries_action (%.loc14_54.3, %.loc14_53.3, %Make) [template]
+// CHECK:STDOUT:   %.loc14_54.6: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.570)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) {
 // CHECK:STDOUT:   !entry:
@@ -438,7 +438,7 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:     %.loc14_53.1: type = type_of_inst %.loc14_53.3 [template = %.loc14_53.4 (constants.%.5e1)]
 // CHECK:STDOUT:     %.loc14_53.2: @MakeIt.%.loc14_53.4 (%.5e1) = splice_inst %.loc14_53.3 [template = %.loc14_53.5 (constants.%.03f)]
 // CHECK:STDOUT:     %.loc14_54.1: @MakeIt.%T.as_type.loc14_35.1 (%T.as_type) = splice_inst %.loc14_54.3 [template = %.loc14_54.4 (constants.%.e40)]
-// CHECK:STDOUT:     %.loc14_54.2: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.f24)]
+// CHECK:STDOUT:     %.loc14_54.2: %empty_tuple.type = splice_inst %.loc14_54.5 [template = %.loc14_54.6 (constants.%.570)]
 // CHECK:STDOUT:     return %.loc14_54.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

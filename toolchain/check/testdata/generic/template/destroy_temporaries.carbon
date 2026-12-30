@@ -172,7 +172,7 @@ fn F(ref c: Cpp.C) -> i32 {
   return Template(ref c, c);
 }
 
-// --- fail_todo_conditional_arm_not_copied.carbon
+// --- conditional_arm_not_copied.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -186,39 +186,11 @@ struct C {
 };
 ''';
 
-// In the `Cpp.C` specific, the value of `T.Make()` is passed by address.
-// The delayed call's cleanup would destroy the object before `.Ok()`
-// could use it after the join, so the checker diagnoses both arms.
+// T.Make() creates an object in the selected arm. In the Cpp.C specific,
+// the result is passed by address. Only the selected object is destroyed,
+// and its address remains valid through the call to Ok.
 fn Template[template T: type](unused ref a: T, b: bool) -> bool {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_conditional_arm_not_copied.carbon:[[@LINE+28]]:16
-  // CHECK:STDERR: ->     │   return (if b then T.Make() else T.Make()).Ok();
-  // CHECK:STDERR:        ·                ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   return Template(ref c, b);
-  // CHECK:STDERR:        ·          ────┬───
-  // CHECK:STDERR:        ·              ╰──┤ in monomorphization of `Template(Cpp.C)` here
-  // CHECK:STDERR:        ·                 │ [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_conditional_arm_not_copied.carbon:[[@LINE+14]]:11
-  // CHECK:STDERR: ->     │   return (if b then T.Make() else T.Make()).Ok();
-  // CHECK:STDERR:        ·           ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │   return Template(ref c, b);
-  // CHECK:STDERR:        ·          ────┬───
-  // CHECK:STDERR:        ·              ╰──┤ in monomorphization of `Template(Cpp.C)` here
-  // CHECK:STDERR:        ·                 │ [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (if b then T.Make() else T.Make()).Ok();
   //@dump-sem-ir-end
 }
@@ -287,7 +259,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.c54: type = type_of_inst @Template.%.loc16_23.3 [template]
 // CHECK:STDOUT:   %.424: %.c54 = splice_inst @Template.%.loc16_23.3 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc16_24.3 [template]
-// CHECK:STDOUT:   %.c1b: %empty_tuple.type = splice_inst @Template.%.loc16_24.5 [template]
+// CHECK:STDOUT:   %.8bd: %empty_tuple.type = splice_inst @Template.%.loc16_24.5 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -389,8 +361,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc16_23.5: @Template.%.loc16_23.4 (%.c54) = splice_inst %.loc16_23.3 [template = %.loc16_23.5 (constants.%.424)]
 // CHECK:STDOUT:   %.loc16_24.3: <instruction> = convert_action %.loc16_23.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc16_24.4: %i32 = splice_inst %.loc16_24.3 [template = %.loc16_24.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc16_24.5: <instruction> = destroy_temporaries_action (%.loc16_24.3, %.loc16_23.3, %Get, %.loc16_17.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc16_24.6: %empty_tuple.type = splice_inst %.loc16_24.5 [template = %.loc16_24.6 (constants.%.c1b)]
+// CHECK:STDOUT:   %.loc16_24.5: <instruction> = destroy_temporaries_action (%.loc16_24.3, %.loc16_23.3, %Get, %.loc16_17.3, %Make) [template]
+// CHECK:STDOUT:   %.loc16_24.6: %empty_tuple.type = splice_inst %.loc16_24.5 [template = %.loc16_24.6 (constants.%.8bd)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc14_23.1 (%T.d9f)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -404,7 +376,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc16_23.1: type = type_of_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.c54)]
 // CHECK:STDOUT:     %.loc16_23.2: @Template.%.loc16_23.4 (%.c54) = splice_inst %.loc16_23.3 [template = %.loc16_23.5 (constants.%.424)]
 // CHECK:STDOUT:     %.loc16_24.1: %i32 = splice_inst %.loc16_24.3 [template = %.loc16_24.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc16_24.2: %empty_tuple.type = splice_inst %.loc16_24.5 [template = %.loc16_24.6 (constants.%.c1b)]
+// CHECK:STDOUT:     %.loc16_24.2: %empty_tuple.type = splice_inst %.loc16_24.5 [template = %.loc16_24.6 (constants.%.8bd)]
 // CHECK:STDOUT:     return %.loc16_24.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -466,7 +438,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.b33: type = type_of_inst @Template.%.loc18_17.3 [template]
 // CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc18_17.3 [template]
 // CHECK:STDOUT:   %.ac3: bool = splice_inst @Template.%.loc18_18.3 [template]
-// CHECK:STDOUT:   %.700: %empty_tuple.type = splice_inst @Template.%.loc18_18.5 [template]
+// CHECK:STDOUT:   %.c67: %empty_tuple.type = splice_inst @Template.%.loc18_18.5 [template]
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.d17: <witness> = impl_witness imports.%Copy.impl_witness_table.99c [concrete]
@@ -476,7 +448,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.bound: <bound method> = bound_method %false, %bool.as.Copy.impl.Op [concrete]
-// CHECK:STDOUT:   %.e3c: %empty_tuple.type = splice_inst @Template.%.loc16_21.10 [template]
+// CHECK:STDOUT:   %.34e: %empty_tuple.type = splice_inst @Template.%.loc16_21.10 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -603,10 +575,10 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc18_17.5: @Template.%.loc18_17.4 (%.b33) = splice_inst %.loc18_17.3 [template = %.loc18_17.5 (constants.%.124)]
 // CHECK:STDOUT:   %.loc18_18.3: <instruction> = convert_action %.loc18_17.2, bool, initializing [template]
 // CHECK:STDOUT:   %.loc18_18.4: bool = splice_inst %.loc18_18.3 [template = %.loc18_18.4 (constants.%.ac3)]
-// CHECK:STDOUT:   %.loc18_18.5: <instruction> = destroy_temporaries_action (%.loc18_18.3, %.loc18_17.3, %Ok, %.loc16_21.8, %.loc16_21.5, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc18_18.6: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.700)]
-// CHECK:STDOUT:   %.loc16_21.10: <instruction> = destroy_temporaries_action (%.loc16_21.8, %.loc16_21.5, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc16_21.11: %empty_tuple.type = splice_inst %.loc16_21.10 [template = %.loc16_21.11 (constants.%.e3c)]
+// CHECK:STDOUT:   %.loc18_18.5: <instruction> = destroy_temporaries_action (%.loc18_18.3, %.loc18_17.3, %Ok, %.loc16_21.8, %.loc16_21.5, %Make) [template]
+// CHECK:STDOUT:   %.loc18_18.6: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.c67)]
+// CHECK:STDOUT:   %.loc16_21.10: <instruction> = destroy_temporaries_action (%.loc16_21.8, %.loc16_21.5, %Make) [template]
+// CHECK:STDOUT:   %.loc16_21.11: %empty_tuple.type = splice_inst %.loc16_21.10 [template = %.loc16_21.11 (constants.%.34e)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc14_23.1 (%T.d9fe7a.1), %b.param: bool) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
@@ -631,7 +603,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc18_17.1: type = type_of_inst %.loc18_17.3 [template = %.loc18_17.4 (constants.%.b33)]
 // CHECK:STDOUT:     %.loc18_17.2: @Template.%.loc18_17.4 (%.b33) = splice_inst %.loc18_17.3 [template = %.loc18_17.5 (constants.%.124)]
 // CHECK:STDOUT:     %.loc18_18.1: bool = splice_inst %.loc18_18.3 [template = %.loc18_18.4 (constants.%.ac3)]
-// CHECK:STDOUT:     %.loc18_18.2: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.700)]
+// CHECK:STDOUT:     %.loc18_18.2: %empty_tuple.type = splice_inst %.loc18_18.5 [template = %.loc18_18.6 (constants.%.c67)]
 // CHECK:STDOUT:     return %.loc18_18.1
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.else:
@@ -639,7 +611,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %impl.elem0: %.690 = impl_witness_access constants.%Copy.impl_witness.d17, element0 [concrete = constants.%bool.as.Copy.impl.Op]
 // CHECK:STDOUT:     %bound_method: <bound method> = bound_method %false, %impl.elem0 [concrete = constants.%bool.as.Copy.impl.Op.bound]
 // CHECK:STDOUT:     %bool.as.Copy.impl.Op.call: init bool = call %bound_method(%false) [concrete = constants.%false]
-// CHECK:STDOUT:     %.loc16_21.4: %empty_tuple.type = splice_inst %.loc16_21.10 [template = %.loc16_21.11 (constants.%.e3c)]
+// CHECK:STDOUT:     %.loc16_21.4: %empty_tuple.type = splice_inst %.loc16_21.10 [template = %.loc16_21.11 (constants.%.34e)]
 // CHECK:STDOUT:     return %bool.as.Copy.impl.Op.call
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -698,14 +670,24 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %.695: type = type_of_inst @Template.%Make [template]
 // CHECK:STDOUT:   %.e6b: %.695 = splice_inst @Template.%Make [template]
-// CHECK:STDOUT:   %.5e1: type = type_of_inst @Template.%.loc16_23.3 [template]
-// CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @Template.%.loc16_23.3 [template]
+// CHECK:STDOUT:   %.5e1: type = type_of_inst @Template.%.loc16_23.6 [template]
+// CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @Template.%.loc16_23.6 [template]
 // CHECK:STDOUT:   %.3a2: type = type_of_inst @Template.%Ok [template]
 // CHECK:STDOUT:   %.662: %.3a2 = splice_inst @Template.%Ok [template]
-// CHECK:STDOUT:   %.b33: type = type_of_inst @Template.%.loc16_28.3 [template]
-// CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc16_28.3 [template]
-// CHECK:STDOUT:   %.498: bool = splice_inst @Template.%.loc16_12.4 [template]
-// CHECK:STDOUT:   %.fad: %empty_tuple.type = splice_inst @Template.%.loc16_12.6 [template]
+// CHECK:STDOUT:   %.b33: type = type_of_inst @Template.%.loc16_28.6 [template]
+// CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc16_28.6 [template]
+// CHECK:STDOUT:   %.498: bool = splice_inst @Template.%.loc16_12.16 [template]
+// CHECK:STDOUT:   %.5a2: %empty_tuple.type = splice_inst @Template.%.loc16_17.8 [template]
+// CHECK:STDOUT:   %.3ef: %empty_tuple.type = splice_inst @Template.%.loc16_17.9 [template]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %.c3f: %empty_tuple.type = splice_inst @Template.%.loc16_23.9 [template]
+// CHECK:STDOUT:   %.0db: %empty_tuple.type = splice_inst @Template.%.loc16_23.10 [template]
+// CHECK:STDOUT:   %.6bb: %empty_tuple.type = splice_inst @Template.%.loc16_24.8 [template]
+// CHECK:STDOUT:   %.e82: %empty_tuple.type = splice_inst @Template.%.loc16_24.9 [template]
+// CHECK:STDOUT:   %.b6d: %empty_tuple.type = splice_inst @Template.%.loc16_28.9 [template]
+// CHECK:STDOUT:   %.3ae: %empty_tuple.type = splice_inst @Template.%.loc16_28.10 [template]
+// CHECK:STDOUT:   %.b54: %empty_tuple.type = splice_inst @Template.%.loc16_12.18 [template]
+// CHECK:STDOUT:   %.1c7: %empty_tuple.type = splice_inst @Template.%.loc16_12.19 [template]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.d17: <witness> = impl_witness imports.%Copy.impl_witness_table.99c [concrete]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value bool, (%Copy.impl_witness.d17) [concrete]
@@ -713,6 +695,11 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.690: type = fn_type_with_self_type %Copy.WithSelf.Op.type.8ad, %Copy.facet [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.type: type = fn_type @bool.as.Copy.impl.Op [concrete]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op: %bool.as.Copy.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %.64a: %empty_tuple.type = splice_inst @Template.%.loc16_12.22 [template]
+// CHECK:STDOUT:   %.9a5: %empty_tuple.type = splice_inst @Template.%.loc16_12.24 [template]
+// CHECK:STDOUT:   %.729: %empty_tuple.type = splice_inst @Template.%.loc16_12.26 [template]
+// CHECK:STDOUT:   %.7a5: %empty_tuple.type = splice_inst @Template.%.loc16_12.28 [template]
+// CHECK:STDOUT:   %.9d6: %empty_tuple.type = splice_inst @Template.%.loc16_12.30 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -762,26 +749,76 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %.6c0: bool = acquire_value %.c1e
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.4: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor: %C.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.62e: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b17: %SubobjectDestroy.type = facet_value %C, (%custom_witness.62e) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.835: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %.da7: ref %ptr.0a2 = temporary_storage
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.dc9: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %addr.3bd: %ptr.0a2 = addr_of %.d6b
+// CHECK:STDOUT:       assign %.da7, %addr.3bd
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.5: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.12: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.6: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.13: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.7: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.14: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.8: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.15: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.9: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.16: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.10: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.dc9: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.c15dbc.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.17d: init %empty_tuple.type = splice_block %SelfDestruct.call {
+// CHECK:STDOUT:   %inst.splice_block.426619.17: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.087: init %empty_tuple.type = splice_block %SelfDestruct.call {
+// CHECK:STDOUT:       %.989: %ptr.0a2 = acquire_value %.da7
+// CHECK:STDOUT:       %.130: ref %C = deref %.989
 // CHECK:STDOUT:       %Destroy.facet.c15dbc.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       %.1467f8.1: %Destroy.type = converted %C, %Destroy.facet.c15dbc.2 [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       %Destroy.facet.c15dbc.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       %.1467f8.2: %Destroy.type = converted %C, %Destroy.facet.c15dbc.3 [concrete = %Destroy.facet.c15dbc.1]
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.d6b)
+// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.130)
 // CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.18: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.11: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.19: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.12: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -810,47 +847,149 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Make: <instruction> = access_member_action %T.ref.loc16, Make [template]
-// CHECK:STDOUT:   %.loc16_17.3: type = type_of_inst %Make [template = %.loc16_17.3 (constants.%.695)]
-// CHECK:STDOUT:   %.loc16_17.4: @Template.%.loc16_17.3 (%.695) = splice_inst %Make [template = %.loc16_17.4 (constants.%.e6b)]
-// CHECK:STDOUT:   %.loc16_23.3: <instruction> = call_action (%.loc16_17.2), false [template]
-// CHECK:STDOUT:   %.loc16_23.4: type = type_of_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.5e1)]
-// CHECK:STDOUT:   %.loc16_23.5: @Template.%.loc16_23.4 (%.5e1) = splice_inst %.loc16_23.3 [template = %.loc16_23.5 (constants.%.03f)]
-// CHECK:STDOUT:   %Ok: <instruction> = access_member_action %.loc16_23.2, Ok [template]
-// CHECK:STDOUT:   %.loc16_24.3: type = type_of_inst %Ok [template = %.loc16_24.3 (constants.%.3a2)]
-// CHECK:STDOUT:   %.loc16_24.4: @Template.%.loc16_24.3 (%.3a2) = splice_inst %Ok [template = %.loc16_24.4 (constants.%.662)]
-// CHECK:STDOUT:   %.loc16_28.3: <instruction> = call_action (%.loc16_24.2), false [template]
-// CHECK:STDOUT:   %.loc16_28.4: type = type_of_inst %.loc16_28.3 [template = %.loc16_28.4 (constants.%.b33)]
-// CHECK:STDOUT:   %.loc16_28.5: @Template.%.loc16_28.4 (%.b33) = splice_inst %.loc16_28.3 [template = %.loc16_28.5 (constants.%.124)]
-// CHECK:STDOUT:   %.loc16_12.4: <instruction> = convert_to_value_action %.loc16_28.2, bool [template]
-// CHECK:STDOUT:   %.loc16_12.5: bool = splice_inst %.loc16_12.4 [template = %.loc16_12.5 (constants.%.498)]
-// CHECK:STDOUT:   %.loc16_12.6: <instruction> = destroy_temporaries_action (%.loc16_12.4, %.loc16_28.3, %Ok, %.loc16_23.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc16_12.7: %empty_tuple.type = splice_inst %.loc16_12.6 [template = %.loc16_12.7 (constants.%.fad)]
+// CHECK:STDOUT:   %.loc16_17.6: type = type_of_inst %Make [template = %.loc16_17.6 (constants.%.695)]
+// CHECK:STDOUT:   %.loc16_17.7: @Template.%.loc16_17.6 (%.695) = splice_inst %Make [template = %.loc16_17.7 (constants.%.e6b)]
+// CHECK:STDOUT:   %.loc16_23.6: <instruction> = call_action (%.loc16_17.4), false [template]
+// CHECK:STDOUT:   %.loc16_23.7: type = type_of_inst %.loc16_23.6 [template = %.loc16_23.7 (constants.%.5e1)]
+// CHECK:STDOUT:   %.loc16_23.8: @Template.%.loc16_23.7 (%.5e1) = splice_inst %.loc16_23.6 [template = %.loc16_23.8 (constants.%.03f)]
+// CHECK:STDOUT:   %Ok: <instruction> = access_member_action %.loc16_23.4, Ok [template]
+// CHECK:STDOUT:   %.loc16_24.6: type = type_of_inst %Ok [template = %.loc16_24.6 (constants.%.3a2)]
+// CHECK:STDOUT:   %.loc16_24.7: @Template.%.loc16_24.6 (%.3a2) = splice_inst %Ok [template = %.loc16_24.7 (constants.%.662)]
+// CHECK:STDOUT:   %.loc16_28.6: <instruction> = call_action (%.loc16_24.4), false [template]
+// CHECK:STDOUT:   %.loc16_28.7: type = type_of_inst %.loc16_28.6 [template = %.loc16_28.7 (constants.%.b33)]
+// CHECK:STDOUT:   %.loc16_28.8: @Template.%.loc16_28.7 (%.b33) = splice_inst %.loc16_28.6 [template = %.loc16_28.8 (constants.%.124)]
+// CHECK:STDOUT:   %.loc16_12.16: <instruction> = convert_to_value_action %.loc16_28.4, bool [template]
+// CHECK:STDOUT:   %.loc16_12.17: bool = splice_inst %.loc16_12.16 [template = %.loc16_12.17 (constants.%.498)]
+// CHECK:STDOUT:   %.loc16_17.8: <instruction> = guard_temporaries_action %Make, false [template]
+// CHECK:STDOUT:   %.loc16_17.9: <instruction> = guard_temporaries_action %Make, true [template]
+// CHECK:STDOUT:   %.loc16_17.10: %empty_tuple.type = splice_inst %.loc16_17.8 [template = %.loc16_17.10 (constants.%.5a2)]
+// CHECK:STDOUT:   %.loc16_17.11: %empty_tuple.type = splice_inst %.loc16_17.9 [template = %.loc16_17.11 (constants.%.3ef)]
+// CHECK:STDOUT:   %.loc16_23.9: <instruction> = guard_temporaries_action %.loc16_23.6, false [template]
+// CHECK:STDOUT:   %.loc16_23.10: <instruction> = guard_temporaries_action %.loc16_23.6, true [template]
+// CHECK:STDOUT:   %.loc16_23.11: %empty_tuple.type = splice_inst %.loc16_23.9 [template = %.loc16_23.11 (constants.%.c3f)]
+// CHECK:STDOUT:   %.loc16_23.12: %empty_tuple.type = splice_inst %.loc16_23.10 [template = %.loc16_23.12 (constants.%.0db)]
+// CHECK:STDOUT:   %.loc16_24.8: <instruction> = guard_temporaries_action %Ok, false [template]
+// CHECK:STDOUT:   %.loc16_24.9: <instruction> = guard_temporaries_action %Ok, true [template]
+// CHECK:STDOUT:   %.loc16_24.10: %empty_tuple.type = splice_inst %.loc16_24.8 [template = %.loc16_24.10 (constants.%.6bb)]
+// CHECK:STDOUT:   %.loc16_24.11: %empty_tuple.type = splice_inst %.loc16_24.9 [template = %.loc16_24.11 (constants.%.e82)]
+// CHECK:STDOUT:   %.loc16_28.9: <instruction> = guard_temporaries_action %.loc16_28.6, false [template]
+// CHECK:STDOUT:   %.loc16_28.10: <instruction> = guard_temporaries_action %.loc16_28.6, true [template]
+// CHECK:STDOUT:   %.loc16_28.11: %empty_tuple.type = splice_inst %.loc16_28.9 [template = %.loc16_28.11 (constants.%.b6d)]
+// CHECK:STDOUT:   %.loc16_28.12: %empty_tuple.type = splice_inst %.loc16_28.10 [template = %.loc16_28.12 (constants.%.3ae)]
+// CHECK:STDOUT:   %.loc16_12.18: <instruction> = guard_temporaries_action %.loc16_12.16, false [template]
+// CHECK:STDOUT:   %.loc16_12.19: <instruction> = guard_temporaries_action %.loc16_12.16, true [template]
+// CHECK:STDOUT:   %.loc16_12.20: %empty_tuple.type = splice_inst %.loc16_12.18 [template = %.loc16_12.20 (constants.%.b54)]
+// CHECK:STDOUT:   %.loc16_12.21: %empty_tuple.type = splice_inst %.loc16_12.19 [template = %.loc16_12.21 (constants.%.1c7)]
+// CHECK:STDOUT:   %.loc16_12.22: <instruction> = destroy_temporaries_action (%.loc16_12.16) [template]
+// CHECK:STDOUT:   %.loc16_12.23: %empty_tuple.type = splice_inst %.loc16_12.22 [template = %.loc16_12.23 (constants.%.64a)]
+// CHECK:STDOUT:   %.loc16_12.24: <instruction> = destroy_temporaries_action (%.loc16_28.6) [template]
+// CHECK:STDOUT:   %.loc16_12.25: %empty_tuple.type = splice_inst %.loc16_12.24 [template = %.loc16_12.25 (constants.%.9a5)]
+// CHECK:STDOUT:   %.loc16_12.26: <instruction> = destroy_temporaries_action (%Ok) [template]
+// CHECK:STDOUT:   %.loc16_12.27: %empty_tuple.type = splice_inst %.loc16_12.26 [template = %.loc16_12.27 (constants.%.729)]
+// CHECK:STDOUT:   %.loc16_12.28: <instruction> = destroy_temporaries_action (%.loc16_23.6) [template]
+// CHECK:STDOUT:   %.loc16_12.29: %empty_tuple.type = splice_inst %.loc16_12.28 [template = %.loc16_12.29 (constants.%.7a5)]
+// CHECK:STDOUT:   %.loc16_12.30: <instruction> = destroy_temporaries_action (%Make) [template]
+// CHECK:STDOUT:   %.loc16_12.31: %empty_tuple.type = splice_inst %.loc16_12.30 [template = %.loc16_12.31 (constants.%.9d6)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc14_23.1 (%T.d9fe7a.1), %b.param: bool) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %b.ref: bool = name_ref b, %b
-// CHECK:STDOUT:     %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:     if %b.ref br !and.rhs else br !and.result(%false)
+// CHECK:STDOUT:     %false.loc16_12.1: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     %.loc16_17.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_17: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_17.1, %false.loc16_17
+// CHECK:STDOUT:     %.loc16_17.2: %empty_tuple.type = splice_inst %.loc16_17.8 [template = %.loc16_17.10 (constants.%.5a2)]
+// CHECK:STDOUT:     %.loc16_23.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_23: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_23.1, %false.loc16_23
+// CHECK:STDOUT:     %.loc16_23.2: %empty_tuple.type = splice_inst %.loc16_23.9 [template = %.loc16_23.11 (constants.%.c3f)]
+// CHECK:STDOUT:     %.loc16_24.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_24: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_24.1, %false.loc16_24
+// CHECK:STDOUT:     %.loc16_24.2: %empty_tuple.type = splice_inst %.loc16_24.8 [template = %.loc16_24.10 (constants.%.6bb)]
+// CHECK:STDOUT:     %.loc16_28.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_28: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_28.1, %false.loc16_28
+// CHECK:STDOUT:     %.loc16_28.2: %empty_tuple.type = splice_inst %.loc16_28.9 [template = %.loc16_28.11 (constants.%.b6d)]
+// CHECK:STDOUT:     %.loc16_12.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_12.2: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_12.1, %false.loc16_12.2
+// CHECK:STDOUT:     %.loc16_12.2: %empty_tuple.type = splice_inst %.loc16_12.18 [template = %.loc16_12.20 (constants.%.b54)]
+// CHECK:STDOUT:     if %b.ref br !and.rhs else br !and.result(%false.loc16_12.1)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !and.rhs:
 // CHECK:STDOUT:     %T.ref.loc16: type = name_ref T, %T.loc14_23.2 [template = %T.loc14_23.1 (constants.%T.d9fe7a.1)]
-// CHECK:STDOUT:     %.loc16_17.1: type = type_of_inst %Make [template = %.loc16_17.3 (constants.%.695)]
-// CHECK:STDOUT:     %.loc16_17.2: @Template.%.loc16_17.3 (%.695) = splice_inst %Make [template = %.loc16_17.4 (constants.%.e6b)]
-// CHECK:STDOUT:     %.loc16_23.1: type = type_of_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.5e1)]
-// CHECK:STDOUT:     %.loc16_23.2: @Template.%.loc16_23.4 (%.5e1) = splice_inst %.loc16_23.3 [template = %.loc16_23.5 (constants.%.03f)]
-// CHECK:STDOUT:     %.loc16_24.1: type = type_of_inst %Ok [template = %.loc16_24.3 (constants.%.3a2)]
-// CHECK:STDOUT:     %.loc16_24.2: @Template.%.loc16_24.3 (%.3a2) = splice_inst %Ok [template = %.loc16_24.4 (constants.%.662)]
-// CHECK:STDOUT:     %.loc16_28.1: type = type_of_inst %.loc16_28.3 [template = %.loc16_28.4 (constants.%.b33)]
-// CHECK:STDOUT:     %.loc16_28.2: @Template.%.loc16_28.4 (%.b33) = splice_inst %.loc16_28.3 [template = %.loc16_28.5 (constants.%.124)]
-// CHECK:STDOUT:     %.loc16_12.1: bool = splice_inst %.loc16_12.4 [template = %.loc16_12.5 (constants.%.498)]
-// CHECK:STDOUT:     %.loc16_12.2: %empty_tuple.type = splice_inst %.loc16_12.6 [template = %.loc16_12.7 (constants.%.fad)]
-// CHECK:STDOUT:     br !and.result(%.loc16_12.1)
+// CHECK:STDOUT:     %.loc16_17.3: type = type_of_inst %Make [template = %.loc16_17.6 (constants.%.695)]
+// CHECK:STDOUT:     %.loc16_17.4: @Template.%.loc16_17.6 (%.695) = splice_inst %Make [template = %.loc16_17.7 (constants.%.e6b)]
+// CHECK:STDOUT:     %.loc16_23.3: type = type_of_inst %.loc16_23.6 [template = %.loc16_23.7 (constants.%.5e1)]
+// CHECK:STDOUT:     %.loc16_23.4: @Template.%.loc16_23.7 (%.5e1) = splice_inst %.loc16_23.6 [template = %.loc16_23.8 (constants.%.03f)]
+// CHECK:STDOUT:     %.loc16_24.3: type = type_of_inst %Ok [template = %.loc16_24.6 (constants.%.3a2)]
+// CHECK:STDOUT:     %.loc16_24.4: @Template.%.loc16_24.6 (%.3a2) = splice_inst %Ok [template = %.loc16_24.7 (constants.%.662)]
+// CHECK:STDOUT:     %.loc16_28.3: type = type_of_inst %.loc16_28.6 [template = %.loc16_28.7 (constants.%.b33)]
+// CHECK:STDOUT:     %.loc16_28.4: @Template.%.loc16_28.7 (%.b33) = splice_inst %.loc16_28.6 [template = %.loc16_28.8 (constants.%.124)]
+// CHECK:STDOUT:     %.loc16_12.3: bool = splice_inst %.loc16_12.16 [template = %.loc16_12.17 (constants.%.498)]
+// CHECK:STDOUT:     %.loc16_17.5: %empty_tuple.type = splice_inst %.loc16_17.9 [template = %.loc16_17.11 (constants.%.3ef)]
+// CHECK:STDOUT:     %true.loc16_17: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_17.1, %true.loc16_17
+// CHECK:STDOUT:     %.loc16_23.5: %empty_tuple.type = splice_inst %.loc16_23.10 [template = %.loc16_23.12 (constants.%.0db)]
+// CHECK:STDOUT:     %true.loc16_23: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_23.1, %true.loc16_23
+// CHECK:STDOUT:     %.loc16_24.5: %empty_tuple.type = splice_inst %.loc16_24.9 [template = %.loc16_24.11 (constants.%.e82)]
+// CHECK:STDOUT:     %true.loc16_24: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_24.1, %true.loc16_24
+// CHECK:STDOUT:     %.loc16_28.5: %empty_tuple.type = splice_inst %.loc16_28.10 [template = %.loc16_28.12 (constants.%.3ae)]
+// CHECK:STDOUT:     %true.loc16_28: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_28.1, %true.loc16_28
+// CHECK:STDOUT:     %.loc16_12.4: %empty_tuple.type = splice_inst %.loc16_12.19 [template = %.loc16_12.21 (constants.%.1c7)]
+// CHECK:STDOUT:     %true.loc16_12: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_12.1, %true.loc16_12
+// CHECK:STDOUT:     br !and.result(%.loc16_12.3)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !and.result:
-// CHECK:STDOUT:     %.loc16_12.3: bool = block_arg !and.result
+// CHECK:STDOUT:     %.loc16_12.5: bool = block_arg !and.result
 // CHECK:STDOUT:     %impl.elem0: %.690 = impl_witness_access constants.%Copy.impl_witness.d17, element0 [concrete = constants.%bool.as.Copy.impl.Op]
-// CHECK:STDOUT:     %bound_method: <bound method> = bound_method %.loc16_12.3, %impl.elem0
-// CHECK:STDOUT:     %bool.as.Copy.impl.Op.call: init bool = call %bound_method(%.loc16_12.3)
+// CHECK:STDOUT:     %bound_method: <bound method> = bound_method %.loc16_12.5, %impl.elem0
+// CHECK:STDOUT:     %bool.as.Copy.impl.Op.call: init bool = call %bound_method(%.loc16_12.5)
+// CHECK:STDOUT:     %.loc16_12.6: bool = acquire_value %.loc16_12.1
+// CHECK:STDOUT:     if %.loc16_12.6 br !.loc16_12.1 else br !.loc16_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.1:
+// CHECK:STDOUT:     %.loc16_12.7: %empty_tuple.type = splice_inst %.loc16_12.22 [template = %.loc16_12.23 (constants.%.64a)]
+// CHECK:STDOUT:     br !.loc16_12.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.2:
+// CHECK:STDOUT:     %.loc16_12.8: bool = acquire_value %.loc16_28.1
+// CHECK:STDOUT:     if %.loc16_12.8 br !.loc16_12.3 else br !.loc16_12.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.3:
+// CHECK:STDOUT:     %.loc16_12.9: %empty_tuple.type = splice_inst %.loc16_12.24 [template = %.loc16_12.25 (constants.%.9a5)]
+// CHECK:STDOUT:     br !.loc16_12.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.4:
+// CHECK:STDOUT:     %.loc16_12.10: bool = acquire_value %.loc16_24.1
+// CHECK:STDOUT:     if %.loc16_12.10 br !.loc16_12.5 else br !.loc16_12.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.5:
+// CHECK:STDOUT:     %.loc16_12.11: %empty_tuple.type = splice_inst %.loc16_12.26 [template = %.loc16_12.27 (constants.%.729)]
+// CHECK:STDOUT:     br !.loc16_12.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.6:
+// CHECK:STDOUT:     %.loc16_12.12: bool = acquire_value %.loc16_23.1
+// CHECK:STDOUT:     if %.loc16_12.12 br !.loc16_12.7 else br !.loc16_12.8
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.7:
+// CHECK:STDOUT:     %.loc16_12.13: %empty_tuple.type = splice_inst %.loc16_12.28 [template = %.loc16_12.29 (constants.%.7a5)]
+// CHECK:STDOUT:     br !.loc16_12.8
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.8:
+// CHECK:STDOUT:     %.loc16_12.14: bool = acquire_value %.loc16_17.1
+// CHECK:STDOUT:     if %.loc16_12.14 br !.loc16_12.9 else br !.loc16_12.10
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.9:
+// CHECK:STDOUT:     %.loc16_12.15: %empty_tuple.type = splice_inst %.loc16_12.30 [template = %.loc16_12.31 (constants.%.9d6)]
+// CHECK:STDOUT:     br !.loc16_12.10
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_12.10:
 // CHECK:STDOUT:     return %bool.as.Copy.impl.Op.call
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -875,21 +1014,49 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.d47
 // CHECK:STDOUT:   %Make => constants.%inst.name_ref
-// CHECK:STDOUT:   %.loc16_17.3 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc16_17.4 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc16_23.3 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc16_23.4 => constants.%C
-// CHECK:STDOUT:   %.loc16_23.5 => <not constant>
+// CHECK:STDOUT:   %.loc16_17.6 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc16_17.7 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc16_23.6 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc16_23.7 => constants.%C
+// CHECK:STDOUT:   %.loc16_23.8 => <not constant>
 // CHECK:STDOUT:   %Ok => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc16_24.3 => <bound method>
-// CHECK:STDOUT:   %.loc16_24.4 => <not constant>
-// CHECK:STDOUT:   %.loc16_28.3 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc16_28.4 => bool
-// CHECK:STDOUT:   %.loc16_28.5 => <not constant>
-// CHECK:STDOUT:   %.loc16_12.4 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc16_12.5 => <not constant>
-// CHECK:STDOUT:   %.loc16_12.6 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc16_12.7 => <not constant>
+// CHECK:STDOUT:   %.loc16_24.6 => <bound method>
+// CHECK:STDOUT:   %.loc16_24.7 => <not constant>
+// CHECK:STDOUT:   %.loc16_28.6 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc16_28.7 => bool
+// CHECK:STDOUT:   %.loc16_28.8 => <not constant>
+// CHECK:STDOUT:   %.loc16_12.16 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc16_12.17 => <not constant>
+// CHECK:STDOUT:   %.loc16_17.8 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc16_17.9 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc16_17.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_17.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_23.9 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc16_23.10 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc16_23.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_23.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_24.8 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc16_24.9 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc16_24.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_24.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_28.9 => constants.%inst.splice_block.426619.11
+// CHECK:STDOUT:   %.loc16_28.10 => constants.%inst.splice_block.426619.12
+// CHECK:STDOUT:   %.loc16_28.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_28.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.18 => constants.%inst.splice_block.426619.13
+// CHECK:STDOUT:   %.loc16_12.19 => constants.%inst.splice_block.426619.14
+// CHECK:STDOUT:   %.loc16_12.20 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.21 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.22 => constants.%inst.splice_block.426619.15
+// CHECK:STDOUT:   %.loc16_12.23 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.24 => constants.%inst.splice_block.426619.16
+// CHECK:STDOUT:   %.loc16_12.25 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.26 => constants.%inst.splice_block.426619.17
+// CHECK:STDOUT:   %.loc16_12.27 => <not constant>
+// CHECK:STDOUT:   %.loc16_12.28 => constants.%inst.splice_block.426619.18
+// CHECK:STDOUT:   %.loc16_12.29 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_12.30 => constants.%inst.splice_block.426619.19
+// CHECK:STDOUT:   %.loc16_12.31 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- if_expr_operand.carbon = $if_expr_operand
@@ -910,20 +1077,38 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %.695: type = type_of_inst @Template.%Make [template]
 // CHECK:STDOUT:   %.e6b: %.695 = splice_inst @Template.%Make [template]
-// CHECK:STDOUT:   %.5e1: type = type_of_inst @Template.%.loc16_27.3 [template]
-// CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @Template.%.loc16_27.3 [template]
+// CHECK:STDOUT:   %.5e1: type = type_of_inst @Template.%.loc16_27.6 [template]
+// CHECK:STDOUT:   %.03f: %.5e1 = splice_inst @Template.%.loc16_27.6 [template]
 // CHECK:STDOUT:   %.1c3: type = type_of_inst @Template.%Get [template]
 // CHECK:STDOUT:   %.3a7: %.1c3 = splice_inst @Template.%Get [template]
-// CHECK:STDOUT:   %.c54: type = type_of_inst @Template.%.loc16_33.4 [template]
-// CHECK:STDOUT:   %.424: %.c54 = splice_inst @Template.%.loc16_33.4 [template]
+// CHECK:STDOUT:   %.c54: type = type_of_inst @Template.%.loc16_33.10 [template]
+// CHECK:STDOUT:   %.424: %.c54 = splice_inst @Template.%.loc16_33.10 [template]
 // CHECK:STDOUT:   %require_complete.804: <witness> = require_complete_type %.c54 [template]
-// CHECK:STDOUT:   %.78d903.1: %.c54 = splice_inst @Template.%.loc16_33.7 [template]
-// CHECK:STDOUT:   %.b22: %empty_tuple.type = splice_inst @Template.%.loc16_15.2 [template]
+// CHECK:STDOUT:   %.78d903.1: %.c54 = splice_inst @Template.%.loc16_33.13 [template]
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
+// CHECK:STDOUT:   %.5a2: %empty_tuple.type = splice_inst @Template.%.loc16_21.8 [template]
+// CHECK:STDOUT:   %.3ef: %empty_tuple.type = splice_inst @Template.%.loc16_21.9 [template]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %.c3f: %empty_tuple.type = splice_inst @Template.%.loc16_27.9 [template]
+// CHECK:STDOUT:   %.0db: %empty_tuple.type = splice_inst @Template.%.loc16_27.10 [template]
+// CHECK:STDOUT:   %.922: %empty_tuple.type = splice_inst @Template.%.loc16_28.8 [template]
+// CHECK:STDOUT:   %.e1f: %empty_tuple.type = splice_inst @Template.%.loc16_28.9 [template]
+// CHECK:STDOUT:   %.fc0: %empty_tuple.type = splice_inst @Template.%.loc16_33.15 [template]
+// CHECK:STDOUT:   %.028: %empty_tuple.type = splice_inst @Template.%.loc16_33.16 [template]
+// CHECK:STDOUT:   %.8a32a2.1: %empty_tuple.type = splice_inst @Template.%.loc16_33.19 [template]
+// CHECK:STDOUT:   %.4b6743.1: %empty_tuple.type = splice_inst @Template.%.loc16_33.20 [template]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
-// CHECK:STDOUT:   %.78d903.2: %.c54 = splice_inst @Template.%.loc16_35.3 [template]
-// CHECK:STDOUT:   %.aaa: %empty_tuple.type = splice_inst @Template.%.loc16_35.5 [template]
+// CHECK:STDOUT:   %.78d903.2: %.c54 = splice_inst @Template.%.loc16_35.7 [template]
+// CHECK:STDOUT:   %.8a32a2.2: %empty_tuple.type = splice_inst @Template.%.loc16_35.9 [template]
+// CHECK:STDOUT:   %.4b6743.2: %empty_tuple.type = splice_inst @Template.%.loc16_35.10 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc16_41.3 [template]
-// CHECK:STDOUT:   %.895: %empty_tuple.type = splice_inst @Template.%.loc16_41.5 [template]
+// CHECK:STDOUT:   %.629: %empty_tuple.type = splice_inst @Template.%.loc16_41.5 [template]
+// CHECK:STDOUT:   %.4add2a.1: %empty_tuple.type = splice_inst @Template.%.loc16_35.13 [template]
+// CHECK:STDOUT:   %.4add2a.2: %empty_tuple.type = splice_inst @Template.%.loc16_15.11 [template]
+// CHECK:STDOUT:   %.2e7: %empty_tuple.type = splice_inst @Template.%.loc16_15.13 [template]
+// CHECK:STDOUT:   %.e79: %empty_tuple.type = splice_inst @Template.%.loc16_15.15 [template]
+// CHECK:STDOUT:   %.7a5: %empty_tuple.type = splice_inst @Template.%.loc16_15.17 [template]
+// CHECK:STDOUT:   %.9d6: %empty_tuple.type = splice_inst @Template.%.loc16_15.19 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -941,8 +1126,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.f75: init %C = splice_block %.9a2 {
 // CHECK:STDOUT:       %.126: ref %C = temporary_storage
-// CHECK:STDOUT:       %addr: %ptr.0a2 = addr_of %.126
-// CHECK:STDOUT:       %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr)
+// CHECK:STDOUT:       %addr.e15: %ptr.0a2 = addr_of %.126
+// CHECK:STDOUT:       %Make__carbon_thunk.call: init %empty_tuple.type = call imports.%Make__carbon_thunk.decl(%addr.e15)
 // CHECK:STDOUT:       %.9a2: init %C to %.126 = mark_in_place_init %Make__carbon_thunk.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -966,26 +1151,46 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %inst.value_of_initializer: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.c4f: %i32 = value_of_initializer %.238
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.4: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]
 // CHECK:STDOUT:   %C.cpp_destructor: %C.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.62e: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b17: %SubobjectDestroy.type = facet_value %C, (%custom_witness.62e) [concrete]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.dc9: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c15dbc.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.17d: init %empty_tuple.type = splice_block %SelfDestruct.call {
-// CHECK:STDOUT:       %Destroy.facet.c15dbc.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
-// CHECK:STDOUT:       %.1467f8.1: %Destroy.type = converted %C, %Destroy.facet.c15dbc.2 [concrete = %Destroy.facet.c15dbc.1]
-// CHECK:STDOUT:       %Destroy.facet.c15dbc.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
-// CHECK:STDOUT:       %.1467f8.2: %Destroy.type = converted %C, %Destroy.facet.c15dbc.3 [concrete = %Destroy.facet.c15dbc.1]
-// CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.d6b)
+// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.835: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %.da7: ref %ptr.0a2 = temporary_storage
 // CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.dc9: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %addr.3bd: %ptr.0a2 = addr_of %.d6b
+// CHECK:STDOUT:       assign %.da7, %addr.3bd
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.5: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.6: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.12: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.7: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.13: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.8: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -1002,7 +1207,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method.98b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_0.753: %i32 = int_value 0 [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.14: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b67: %i32 = splice_block %.24f [concrete = %int_0.753] {
 // CHECK:STDOUT:       %impl.elem0.2a0: %.be9 = impl_witness_access %ImplicitAs.impl_witness.196, element0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:       %bound_method.1bf: <bound method> = bound_method %int_0.5c6, %impl.elem0.2a0 [concrete = %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
@@ -1012,9 +1217,11 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %.24f: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = %int_0.753]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   %inst.splice_block.426619.15: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.9: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.16: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.10: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
@@ -1025,18 +1232,51 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.54f: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.bfa: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %.642: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
+// CHECK:STDOUT:   %inst.splice_block.426619.17: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.f94: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %.1e4: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
 // CHECK:STDOUT:       %impl.elem0.d40: %.14c = impl_witness_access %Copy.impl_witness.2b9, element0 [concrete = %Int.as.Copy.impl.Op.429]
-// CHECK:STDOUT:       %bound_method.873: <bound method> = bound_method %.642, %impl.elem0.d40
+// CHECK:STDOUT:       %bound_method.5bf: <bound method> = bound_method %.1e4, %impl.elem0.d40
 // CHECK:STDOUT:       %specific_fn.edd: <specific function> = specific_function %impl.elem0.d40, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.e3c: <bound method> = bound_method %.642, %specific_fn.edd
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.e3c(%.642)
+// CHECK:STDOUT:       %bound_method.d07: <bound method> = bound_method %.1e4, %specific_fn.edd
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.d07(%.1e4)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   %inst.splice_block.426619.18: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.11: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.19: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.12: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.20: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.13: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.21: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.14: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.dc9: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c15dbc.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.22: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.087: init %empty_tuple.type = splice_block %SelfDestruct.call {
+// CHECK:STDOUT:       %.989: %ptr.0a2 = acquire_value %.da7
+// CHECK:STDOUT:       %.130: ref %C = deref %.989
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.1: %Destroy.type = converted %C, %Destroy.facet.c15dbc.2 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.2: %Destroy.type = converted %C, %Destroy.facet.c15dbc.3 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.130)
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.23: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.15: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.24: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.16: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1053,12 +1293,12 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.6f5: @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc14_23.2: type) {
@@ -1067,60 +1307,180 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Make: <instruction> = access_member_action %T.ref.loc16, Make [template]
-// CHECK:STDOUT:   %.loc16_21.3: type = type_of_inst %Make [template = %.loc16_21.3 (constants.%.695)]
-// CHECK:STDOUT:   %.loc16_21.4: @Template.%.loc16_21.3 (%.695) = splice_inst %Make [template = %.loc16_21.4 (constants.%.e6b)]
-// CHECK:STDOUT:   %.loc16_27.3: <instruction> = call_action (%.loc16_21.2), false [template]
-// CHECK:STDOUT:   %.loc16_27.4: type = type_of_inst %.loc16_27.3 [template = %.loc16_27.4 (constants.%.5e1)]
-// CHECK:STDOUT:   %.loc16_27.5: @Template.%.loc16_27.4 (%.5e1) = splice_inst %.loc16_27.3 [template = %.loc16_27.5 (constants.%.03f)]
-// CHECK:STDOUT:   %Get: <instruction> = access_member_action %.loc16_27.2, Get [template]
-// CHECK:STDOUT:   %.loc16_28.3: type = type_of_inst %Get [template = %.loc16_28.3 (constants.%.1c3)]
-// CHECK:STDOUT:   %.loc16_28.4: @Template.%.loc16_28.3 (%.1c3) = splice_inst %Get [template = %.loc16_28.4 (constants.%.3a7)]
-// CHECK:STDOUT:   %.loc16_33.4: <instruction> = call_action (%.loc16_28.2), false [template]
-// CHECK:STDOUT:   %.loc16_33.5: type = type_of_inst %.loc16_33.4 [template = %.loc16_33.5 (constants.%.c54)]
-// CHECK:STDOUT:   %.loc16_33.6: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_33.4 [template = %.loc16_33.6 (constants.%.424)]
-// CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_33.5 [template = %require_complete.loc16 (constants.%require_complete.804)]
-// CHECK:STDOUT:   %.loc16_33.7: <instruction> = convert_to_value_action %.loc16_33.2, %.loc16_33.5 [template]
-// CHECK:STDOUT:   %.loc16_33.8: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_33.7 [template = %.loc16_33.8 (constants.%.78d903.1)]
-// CHECK:STDOUT:   %.loc16_15.2: <instruction> = destroy_temporaries_action (%.loc16_33.7, %.loc16_33.4, %Get, %.loc16_27.3, %Make), %.loc16_33.5 [template]
-// CHECK:STDOUT:   %.loc16_15.3: %empty_tuple.type = splice_inst %.loc16_15.2 [template = %.loc16_15.3 (constants.%.b22)]
-// CHECK:STDOUT:   %.loc16_35.3: <instruction> = convert_to_value_action %int_0, %.loc16_33.5 [template]
-// CHECK:STDOUT:   %.loc16_35.4: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.78d903.2)]
-// CHECK:STDOUT:   %.loc16_35.5: <instruction> = destroy_temporaries_action (%.loc16_35.3), %.loc16_33.5 [template]
-// CHECK:STDOUT:   %.loc16_35.6: %empty_tuple.type = splice_inst %.loc16_35.5 [template = %.loc16_35.6 (constants.%.aaa)]
+// CHECK:STDOUT:   %.loc16_21.6: type = type_of_inst %Make [template = %.loc16_21.6 (constants.%.695)]
+// CHECK:STDOUT:   %.loc16_21.7: @Template.%.loc16_21.6 (%.695) = splice_inst %Make [template = %.loc16_21.7 (constants.%.e6b)]
+// CHECK:STDOUT:   %.loc16_27.6: <instruction> = call_action (%.loc16_21.4), false [template]
+// CHECK:STDOUT:   %.loc16_27.7: type = type_of_inst %.loc16_27.6 [template = %.loc16_27.7 (constants.%.5e1)]
+// CHECK:STDOUT:   %.loc16_27.8: @Template.%.loc16_27.7 (%.5e1) = splice_inst %.loc16_27.6 [template = %.loc16_27.8 (constants.%.03f)]
+// CHECK:STDOUT:   %Get: <instruction> = access_member_action %.loc16_27.4, Get [template]
+// CHECK:STDOUT:   %.loc16_28.6: type = type_of_inst %Get [template = %.loc16_28.6 (constants.%.1c3)]
+// CHECK:STDOUT:   %.loc16_28.7: @Template.%.loc16_28.6 (%.1c3) = splice_inst %Get [template = %.loc16_28.7 (constants.%.3a7)]
+// CHECK:STDOUT:   %.loc16_33.10: <instruction> = call_action (%.loc16_28.4), false [template]
+// CHECK:STDOUT:   %.loc16_33.11: type = type_of_inst %.loc16_33.10 [template = %.loc16_33.11 (constants.%.c54)]
+// CHECK:STDOUT:   %.loc16_33.12: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_33.10 [template = %.loc16_33.12 (constants.%.424)]
+// CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_33.11 [template = %require_complete.loc16 (constants.%require_complete.804)]
+// CHECK:STDOUT:   %.loc16_33.13: <instruction> = convert_to_value_action %.loc16_33.6, %.loc16_33.11 [template]
+// CHECK:STDOUT:   %.loc16_33.14: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_33.13 [template = %.loc16_33.14 (constants.%.78d903.1)]
+// CHECK:STDOUT:   %.loc16_21.8: <instruction> = guard_temporaries_action %Make, false [template]
+// CHECK:STDOUT:   %.loc16_21.9: <instruction> = guard_temporaries_action %Make, true [template]
+// CHECK:STDOUT:   %.loc16_21.10: %empty_tuple.type = splice_inst %.loc16_21.8 [template = %.loc16_21.10 (constants.%.5a2)]
+// CHECK:STDOUT:   %.loc16_21.11: %empty_tuple.type = splice_inst %.loc16_21.9 [template = %.loc16_21.11 (constants.%.3ef)]
+// CHECK:STDOUT:   %.loc16_27.9: <instruction> = guard_temporaries_action %.loc16_27.6, false [template]
+// CHECK:STDOUT:   %.loc16_27.10: <instruction> = guard_temporaries_action %.loc16_27.6, true [template]
+// CHECK:STDOUT:   %.loc16_27.11: %empty_tuple.type = splice_inst %.loc16_27.9 [template = %.loc16_27.11 (constants.%.c3f)]
+// CHECK:STDOUT:   %.loc16_27.12: %empty_tuple.type = splice_inst %.loc16_27.10 [template = %.loc16_27.12 (constants.%.0db)]
+// CHECK:STDOUT:   %.loc16_28.8: <instruction> = guard_temporaries_action %Get, false [template]
+// CHECK:STDOUT:   %.loc16_28.9: <instruction> = guard_temporaries_action %Get, true [template]
+// CHECK:STDOUT:   %.loc16_28.10: %empty_tuple.type = splice_inst %.loc16_28.8 [template = %.loc16_28.10 (constants.%.922)]
+// CHECK:STDOUT:   %.loc16_28.11: %empty_tuple.type = splice_inst %.loc16_28.9 [template = %.loc16_28.11 (constants.%.e1f)]
+// CHECK:STDOUT:   %.loc16_33.15: <instruction> = guard_temporaries_action %.loc16_33.10, false [template]
+// CHECK:STDOUT:   %.loc16_33.16: <instruction> = guard_temporaries_action %.loc16_33.10, true [template]
+// CHECK:STDOUT:   %.loc16_33.17: %empty_tuple.type = splice_inst %.loc16_33.15 [template = %.loc16_33.17 (constants.%.fc0)]
+// CHECK:STDOUT:   %.loc16_33.18: %empty_tuple.type = splice_inst %.loc16_33.16 [template = %.loc16_33.18 (constants.%.028)]
+// CHECK:STDOUT:   %.loc16_33.19: <instruction> = guard_temporaries_action %.loc16_33.13, false [template]
+// CHECK:STDOUT:   %.loc16_33.20: <instruction> = guard_temporaries_action %.loc16_33.13, true [template]
+// CHECK:STDOUT:   %.loc16_33.21: %empty_tuple.type = splice_inst %.loc16_33.19 [template = %.loc16_33.21 (constants.%.8a32a2.1)]
+// CHECK:STDOUT:   %.loc16_33.22: %empty_tuple.type = splice_inst %.loc16_33.20 [template = %.loc16_33.22 (constants.%.4b6743.1)]
+// CHECK:STDOUT:   %.loc16_35.7: <instruction> = convert_to_value_action %int_0, %.loc16_33.11 [template]
+// CHECK:STDOUT:   %.loc16_35.8: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_35.7 [template = %.loc16_35.8 (constants.%.78d903.2)]
+// CHECK:STDOUT:   %.loc16_35.9: <instruction> = guard_temporaries_action %.loc16_35.7, false [template]
+// CHECK:STDOUT:   %.loc16_35.10: <instruction> = guard_temporaries_action %.loc16_35.7, true [template]
+// CHECK:STDOUT:   %.loc16_35.11: %empty_tuple.type = splice_inst %.loc16_35.9 [template = %.loc16_35.11 (constants.%.8a32a2.2)]
+// CHECK:STDOUT:   %.loc16_35.12: %empty_tuple.type = splice_inst %.loc16_35.10 [template = %.loc16_35.12 (constants.%.4b6743.2)]
 // CHECK:STDOUT:   %.loc16_41.3: <instruction> = convert_action %.loc16_10, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc16_41.4: %i32 = splice_inst %.loc16_41.3 [template = %.loc16_41.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc16_41.5: <instruction> = destroy_temporaries_action (%.loc16_41.3), invalid [template]
-// CHECK:STDOUT:   %.loc16_41.6: %empty_tuple.type = splice_inst %.loc16_41.5 [template = %.loc16_41.6 (constants.%.895)]
+// CHECK:STDOUT:   %.loc16_41.5: <instruction> = destroy_temporaries_action (%.loc16_41.3) [template]
+// CHECK:STDOUT:   %.loc16_41.6: %empty_tuple.type = splice_inst %.loc16_41.5 [template = %.loc16_41.6 (constants.%.629)]
+// CHECK:STDOUT:   %.loc16_35.13: <instruction> = destroy_temporaries_action (%.loc16_35.7) [template]
+// CHECK:STDOUT:   %.loc16_35.14: %empty_tuple.type = splice_inst %.loc16_35.13 [template = %.loc16_35.14 (constants.%.4add2a.1)]
+// CHECK:STDOUT:   %.loc16_15.11: <instruction> = destroy_temporaries_action (%.loc16_33.13) [template]
+// CHECK:STDOUT:   %.loc16_15.12: %empty_tuple.type = splice_inst %.loc16_15.11 [template = %.loc16_15.12 (constants.%.4add2a.2)]
+// CHECK:STDOUT:   %.loc16_15.13: <instruction> = destroy_temporaries_action (%.loc16_33.10) [template]
+// CHECK:STDOUT:   %.loc16_15.14: %empty_tuple.type = splice_inst %.loc16_15.13 [template = %.loc16_15.14 (constants.%.2e7)]
+// CHECK:STDOUT:   %.loc16_15.15: <instruction> = destroy_temporaries_action (%Get) [template]
+// CHECK:STDOUT:   %.loc16_15.16: %empty_tuple.type = splice_inst %.loc16_15.15 [template = %.loc16_15.16 (constants.%.e79)]
+// CHECK:STDOUT:   %.loc16_15.17: <instruction> = destroy_temporaries_action (%.loc16_27.6) [template]
+// CHECK:STDOUT:   %.loc16_15.18: %empty_tuple.type = splice_inst %.loc16_15.17 [template = %.loc16_15.18 (constants.%.7a5)]
+// CHECK:STDOUT:   %.loc16_15.19: <instruction> = destroy_temporaries_action (%Make) [template]
+// CHECK:STDOUT:   %.loc16_15.20: %empty_tuple.type = splice_inst %.loc16_15.19 [template = %.loc16_15.20 (constants.%.9d6)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc14_23.1 (%T.d9fe7a.1), %b.param: bool) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %b.ref: bool = name_ref b, %b
+// CHECK:STDOUT:     %.loc16_21.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_21: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_21.1, %false.loc16_21
+// CHECK:STDOUT:     %.loc16_21.2: %empty_tuple.type = splice_inst %.loc16_21.8 [template = %.loc16_21.10 (constants.%.5a2)]
+// CHECK:STDOUT:     %.loc16_27.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_27: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_27.1, %false.loc16_27
+// CHECK:STDOUT:     %.loc16_27.2: %empty_tuple.type = splice_inst %.loc16_27.9 [template = %.loc16_27.11 (constants.%.c3f)]
+// CHECK:STDOUT:     %.loc16_28.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_28: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_28.1, %false.loc16_28
+// CHECK:STDOUT:     %.loc16_28.2: %empty_tuple.type = splice_inst %.loc16_28.8 [template = %.loc16_28.10 (constants.%.922)]
+// CHECK:STDOUT:     %.loc16_33.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_33.1: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_33.1, %false.loc16_33.1
+// CHECK:STDOUT:     %.loc16_33.2: %empty_tuple.type = splice_inst %.loc16_33.15 [template = %.loc16_33.17 (constants.%.fc0)]
+// CHECK:STDOUT:     %.loc16_33.3: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_33.2: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_33.3, %false.loc16_33.2
+// CHECK:STDOUT:     %.loc16_33.4: %empty_tuple.type = splice_inst %.loc16_33.19 [template = %.loc16_33.21 (constants.%.8a32a2.1)]
+// CHECK:STDOUT:     %.loc16_35.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc16_35: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc16_35.1, %false.loc16_35
+// CHECK:STDOUT:     %.loc16_35.2: %empty_tuple.type = splice_inst %.loc16_35.9 [template = %.loc16_35.11 (constants.%.8a32a2.2)]
 // CHECK:STDOUT:     if %b.ref br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.then:
 // CHECK:STDOUT:     %T.ref.loc16: type = name_ref T, %T.loc14_23.2 [template = %T.loc14_23.1 (constants.%T.d9fe7a.1)]
-// CHECK:STDOUT:     %.loc16_21.1: type = type_of_inst %Make [template = %.loc16_21.3 (constants.%.695)]
-// CHECK:STDOUT:     %.loc16_21.2: @Template.%.loc16_21.3 (%.695) = splice_inst %Make [template = %.loc16_21.4 (constants.%.e6b)]
-// CHECK:STDOUT:     %.loc16_27.1: type = type_of_inst %.loc16_27.3 [template = %.loc16_27.4 (constants.%.5e1)]
-// CHECK:STDOUT:     %.loc16_27.2: @Template.%.loc16_27.4 (%.5e1) = splice_inst %.loc16_27.3 [template = %.loc16_27.5 (constants.%.03f)]
-// CHECK:STDOUT:     %.loc16_28.1: type = type_of_inst %Get [template = %.loc16_28.3 (constants.%.1c3)]
-// CHECK:STDOUT:     %.loc16_28.2: @Template.%.loc16_28.3 (%.1c3) = splice_inst %Get [template = %.loc16_28.4 (constants.%.3a7)]
-// CHECK:STDOUT:     %.loc16_33.1: type = type_of_inst %.loc16_33.4 [template = %.loc16_33.5 (constants.%.c54)]
-// CHECK:STDOUT:     %.loc16_33.2: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_33.4 [template = %.loc16_33.6 (constants.%.424)]
-// CHECK:STDOUT:     %.loc16_33.3: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_33.7 [template = %.loc16_33.8 (constants.%.78d903.1)]
-// CHECK:STDOUT:     %.loc16_15.1: %empty_tuple.type = splice_inst %.loc16_15.2 [template = %.loc16_15.3 (constants.%.b22)]
-// CHECK:STDOUT:     br !if.expr.result(%.loc16_33.3)
+// CHECK:STDOUT:     %.loc16_21.3: type = type_of_inst %Make [template = %.loc16_21.6 (constants.%.695)]
+// CHECK:STDOUT:     %.loc16_21.4: @Template.%.loc16_21.6 (%.695) = splice_inst %Make [template = %.loc16_21.7 (constants.%.e6b)]
+// CHECK:STDOUT:     %.loc16_27.3: type = type_of_inst %.loc16_27.6 [template = %.loc16_27.7 (constants.%.5e1)]
+// CHECK:STDOUT:     %.loc16_27.4: @Template.%.loc16_27.7 (%.5e1) = splice_inst %.loc16_27.6 [template = %.loc16_27.8 (constants.%.03f)]
+// CHECK:STDOUT:     %.loc16_28.3: type = type_of_inst %Get [template = %.loc16_28.6 (constants.%.1c3)]
+// CHECK:STDOUT:     %.loc16_28.4: @Template.%.loc16_28.6 (%.1c3) = splice_inst %Get [template = %.loc16_28.7 (constants.%.3a7)]
+// CHECK:STDOUT:     %.loc16_33.5: type = type_of_inst %.loc16_33.10 [template = %.loc16_33.11 (constants.%.c54)]
+// CHECK:STDOUT:     %.loc16_33.6: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_33.10 [template = %.loc16_33.12 (constants.%.424)]
+// CHECK:STDOUT:     %.loc16_33.7: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_33.13 [template = %.loc16_33.14 (constants.%.78d903.1)]
+// CHECK:STDOUT:     %.loc16_21.5: %empty_tuple.type = splice_inst %.loc16_21.9 [template = %.loc16_21.11 (constants.%.3ef)]
+// CHECK:STDOUT:     %true.loc16_21: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_21.1, %true.loc16_21
+// CHECK:STDOUT:     %.loc16_27.5: %empty_tuple.type = splice_inst %.loc16_27.10 [template = %.loc16_27.12 (constants.%.0db)]
+// CHECK:STDOUT:     %true.loc16_27: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_27.1, %true.loc16_27
+// CHECK:STDOUT:     %.loc16_28.5: %empty_tuple.type = splice_inst %.loc16_28.9 [template = %.loc16_28.11 (constants.%.e1f)]
+// CHECK:STDOUT:     %true.loc16_28: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_28.1, %true.loc16_28
+// CHECK:STDOUT:     %.loc16_33.8: %empty_tuple.type = splice_inst %.loc16_33.16 [template = %.loc16_33.18 (constants.%.028)]
+// CHECK:STDOUT:     %true.loc16_33.1: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_33.1, %true.loc16_33.1
+// CHECK:STDOUT:     %.loc16_33.9: %empty_tuple.type = splice_inst %.loc16_33.20 [template = %.loc16_33.22 (constants.%.4b6743.1)]
+// CHECK:STDOUT:     %true.loc16_33.2: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_33.3, %true.loc16_33.2
+// CHECK:STDOUT:     br !if.expr.result(%.loc16_33.7)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.else:
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:     %.loc16_35.1: @Template.%.loc16_33.5 (%.c54) = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.78d903.2)]
-// CHECK:STDOUT:     %.loc16_35.2: %empty_tuple.type = splice_inst %.loc16_35.5 [template = %.loc16_35.6 (constants.%.aaa)]
-// CHECK:STDOUT:     br !if.expr.result(%.loc16_35.1)
+// CHECK:STDOUT:     %.loc16_35.3: @Template.%.loc16_33.11 (%.c54) = splice_inst %.loc16_35.7 [template = %.loc16_35.8 (constants.%.78d903.2)]
+// CHECK:STDOUT:     %.loc16_35.4: %empty_tuple.type = splice_inst %.loc16_35.10 [template = %.loc16_35.12 (constants.%.4b6743.2)]
+// CHECK:STDOUT:     %true.loc16_35: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc16_35.1, %true.loc16_35
+// CHECK:STDOUT:     br !if.expr.result(%.loc16_35.3)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.result:
-// CHECK:STDOUT:     %.loc16_10: @Template.%.loc16_33.5 (%.c54) = block_arg !if.expr.result
+// CHECK:STDOUT:     %.loc16_10: @Template.%.loc16_33.11 (%.c54) = block_arg !if.expr.result
 // CHECK:STDOUT:     %.loc16_41.1: %i32 = splice_inst %.loc16_41.3 [template = %.loc16_41.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc16_41.2: %empty_tuple.type = splice_inst %.loc16_41.5 [template = %.loc16_41.6 (constants.%.895)]
+// CHECK:STDOUT:     %.loc16_41.2: %empty_tuple.type = splice_inst %.loc16_41.5 [template = %.loc16_41.6 (constants.%.629)]
+// CHECK:STDOUT:     %.loc16_35.5: bool = acquire_value %.loc16_35.1
+// CHECK:STDOUT:     if %.loc16_35.5 br !.loc16_35.1 else br !.loc16_35.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_35.1:
+// CHECK:STDOUT:     %.loc16_35.6: %empty_tuple.type = splice_inst %.loc16_35.13 [template = %.loc16_35.14 (constants.%.4add2a.1)]
+// CHECK:STDOUT:     br !.loc16_35.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_35.2:
+// CHECK:STDOUT:     %.loc16_15.1: bool = acquire_value %.loc16_33.3
+// CHECK:STDOUT:     if %.loc16_15.1 br !.loc16_15.1 else br !.loc16_15.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.1:
+// CHECK:STDOUT:     %.loc16_15.2: %empty_tuple.type = splice_inst %.loc16_15.11 [template = %.loc16_15.12 (constants.%.4add2a.2)]
+// CHECK:STDOUT:     br !.loc16_15.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.2:
+// CHECK:STDOUT:     %.loc16_15.3: bool = acquire_value %.loc16_33.1
+// CHECK:STDOUT:     if %.loc16_15.3 br !.loc16_15.3 else br !.loc16_15.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.3:
+// CHECK:STDOUT:     %.loc16_15.4: %empty_tuple.type = splice_inst %.loc16_15.13 [template = %.loc16_15.14 (constants.%.2e7)]
+// CHECK:STDOUT:     br !.loc16_15.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.4:
+// CHECK:STDOUT:     %.loc16_15.5: bool = acquire_value %.loc16_28.1
+// CHECK:STDOUT:     if %.loc16_15.5 br !.loc16_15.5 else br !.loc16_15.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.5:
+// CHECK:STDOUT:     %.loc16_15.6: %empty_tuple.type = splice_inst %.loc16_15.15 [template = %.loc16_15.16 (constants.%.e79)]
+// CHECK:STDOUT:     br !.loc16_15.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.6:
+// CHECK:STDOUT:     %.loc16_15.7: bool = acquire_value %.loc16_27.1
+// CHECK:STDOUT:     if %.loc16_15.7 br !.loc16_15.7 else br !.loc16_15.8
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.7:
+// CHECK:STDOUT:     %.loc16_15.8: %empty_tuple.type = splice_inst %.loc16_15.17 [template = %.loc16_15.18 (constants.%.7a5)]
+// CHECK:STDOUT:     br !.loc16_15.8
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.8:
+// CHECK:STDOUT:     %.loc16_15.9: bool = acquire_value %.loc16_21.1
+// CHECK:STDOUT:     if %.loc16_15.9 br !.loc16_15.9 else br !.loc16_15.10
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.9:
+// CHECK:STDOUT:     %.loc16_15.10: %empty_tuple.type = splice_inst %.loc16_15.19 [template = %.loc16_15.20 (constants.%.9d6)]
+// CHECK:STDOUT:     br !.loc16_15.10
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc16_15.10:
 // CHECK:STDOUT:     return %.loc16_41.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1143,30 +1503,62 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc14 => constants.%complete_type.d47
 // CHECK:STDOUT:   %Make => constants.%inst.name_ref
-// CHECK:STDOUT:   %.loc16_21.3 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc16_21.4 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc16_27.3 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc16_27.4 => constants.%C
-// CHECK:STDOUT:   %.loc16_27.5 => <not constant>
+// CHECK:STDOUT:   %.loc16_21.6 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc16_21.7 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc16_27.6 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc16_27.7 => constants.%C
+// CHECK:STDOUT:   %.loc16_27.8 => <not constant>
 // CHECK:STDOUT:   %Get => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc16_28.3 => <bound method>
-// CHECK:STDOUT:   %.loc16_28.4 => <not constant>
-// CHECK:STDOUT:   %.loc16_33.4 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc16_33.5 => constants.%i32
-// CHECK:STDOUT:   %.loc16_33.6 => <not constant>
+// CHECK:STDOUT:   %.loc16_28.6 => <bound method>
+// CHECK:STDOUT:   %.loc16_28.7 => <not constant>
+// CHECK:STDOUT:   %.loc16_33.10 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc16_33.11 => constants.%i32
+// CHECK:STDOUT:   %.loc16_33.12 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %.loc16_33.7 => constants.%inst.value_of_initializer
-// CHECK:STDOUT:   %.loc16_33.8 => <not constant>
-// CHECK:STDOUT:   %.loc16_15.2 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc16_15.3 => <not constant>
-// CHECK:STDOUT:   %.loc16_35.3 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc16_35.4 => constants.%int_0.753
-// CHECK:STDOUT:   %.loc16_35.5 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %.loc16_35.6 => constants.%empty_tuple
-// CHECK:STDOUT:   %.loc16_41.3 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc16_33.13 => constants.%inst.value_of_initializer
+// CHECK:STDOUT:   %.loc16_33.14 => <not constant>
+// CHECK:STDOUT:   %.loc16_21.8 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc16_21.9 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc16_21.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_21.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_27.9 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc16_27.10 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc16_27.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_27.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_28.8 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc16_28.9 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc16_28.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_28.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_33.15 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc16_33.16 => constants.%inst.splice_block.426619.11
+// CHECK:STDOUT:   %.loc16_33.17 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_33.18 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_33.19 => constants.%inst.splice_block.426619.12
+// CHECK:STDOUT:   %.loc16_33.20 => constants.%inst.splice_block.426619.13
+// CHECK:STDOUT:   %.loc16_33.21 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_33.22 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_35.7 => constants.%inst.splice_block.426619.14
+// CHECK:STDOUT:   %.loc16_35.8 => constants.%int_0.753
+// CHECK:STDOUT:   %.loc16_35.9 => constants.%inst.splice_block.426619.15
+// CHECK:STDOUT:   %.loc16_35.10 => constants.%inst.splice_block.426619.16
+// CHECK:STDOUT:   %.loc16_35.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_35.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_41.3 => constants.%inst.splice_block.426619.17
 // CHECK:STDOUT:   %.loc16_41.4 => <not constant>
-// CHECK:STDOUT:   %.loc16_41.5 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc16_41.5 => constants.%inst.splice_block.426619.18
 // CHECK:STDOUT:   %.loc16_41.6 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_35.13 => constants.%inst.splice_block.426619.19
+// CHECK:STDOUT:   %.loc16_35.14 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_15.11 => constants.%inst.splice_block.426619.20
+// CHECK:STDOUT:   %.loc16_15.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_15.13 => constants.%inst.splice_block.426619.21
+// CHECK:STDOUT:   %.loc16_15.14 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_15.15 => constants.%inst.splice_block.426619.22
+// CHECK:STDOUT:   %.loc16_15.16 => <not constant>
+// CHECK:STDOUT:   %.loc16_15.17 => constants.%inst.splice_block.426619.23
+// CHECK:STDOUT:   %.loc16_15.18 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc16_15.19 => constants.%inst.splice_block.426619.24
+// CHECK:STDOUT:   %.loc16_15.20 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- loop_with_break.carbon = $loop_with_break
@@ -1189,7 +1581,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.b33928.1: type = type_of_inst @Template.%.loc16_22.3 [template]
 // CHECK:STDOUT:   %.12401f.1: %.b33928.1 = splice_inst @Template.%.loc16_22.3 [template]
 // CHECK:STDOUT:   %.498001.1: bool = splice_inst @Template.%.loc16_23.3 [template]
-// CHECK:STDOUT:   %.fad333.1: %empty_tuple.type = splice_inst @Template.%.loc16_23.5 [template]
+// CHECK:STDOUT:   %.33e4b7.1: %empty_tuple.type = splice_inst @Template.%.loc16_23.5 [template]
 // CHECK:STDOUT:   %.6951bd.2: type = type_of_inst @Template.%Make.loc17 [template]
 // CHECK:STDOUT:   %.e6bb03.2: %.6951bd.2 = splice_inst @Template.%Make.loc17 [template]
 // CHECK:STDOUT:   %.5e1a30.2: type = type_of_inst @Template.%.loc17_16.3 [template]
@@ -1199,7 +1591,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.b33928.2: type = type_of_inst @Template.%.loc17_21.3 [template]
 // CHECK:STDOUT:   %.12401f.2: %.b33928.2 = splice_inst @Template.%.loc17_21.3 [template]
 // CHECK:STDOUT:   %.498001.2: bool = splice_inst @Template.%.loc17_22.3 [template]
-// CHECK:STDOUT:   %.fad333.2: %empty_tuple.type = splice_inst @Template.%.loc17_22.5 [template]
+// CHECK:STDOUT:   %.33e4b7.2: %empty_tuple.type = splice_inst @Template.%.loc17_22.5 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -1351,8 +1743,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc16_22.5: @Template.%.loc16_22.4 (%.b33928.1) = splice_inst %.loc16_22.3 [template = %.loc16_22.5 (constants.%.12401f.1)]
 // CHECK:STDOUT:   %.loc16_23.3: <instruction> = convert_to_value_action %.loc16_22.2, bool [template]
 // CHECK:STDOUT:   %.loc16_23.4: bool = splice_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.498001.1)]
-// CHECK:STDOUT:   %.loc16_23.5: <instruction> = destroy_temporaries_action (%.loc16_23.3, %.loc16_22.3, %Ok.loc16, %.loc16_17.3, %Make.loc16), invalid [template]
-// CHECK:STDOUT:   %.loc16_23.6: %empty_tuple.type = splice_inst %.loc16_23.5 [template = %.loc16_23.6 (constants.%.fad333.1)]
+// CHECK:STDOUT:   %.loc16_23.5: <instruction> = destroy_temporaries_action (%.loc16_23.3, %.loc16_22.3, %Ok.loc16, %.loc16_17.3, %Make.loc16) [template]
+// CHECK:STDOUT:   %.loc16_23.6: %empty_tuple.type = splice_inst %.loc16_23.5 [template = %.loc16_23.6 (constants.%.33e4b7.1)]
 // CHECK:STDOUT:   %Make.loc17: <instruction> = access_member_action %T.ref.loc17, Make [template]
 // CHECK:STDOUT:   %.loc17_10.3: type = type_of_inst %Make.loc17 [template = %.loc17_10.3 (constants.%.6951bd.2)]
 // CHECK:STDOUT:   %.loc17_10.4: @Template.%.loc17_10.3 (%.6951bd.2) = splice_inst %Make.loc17 [template = %.loc17_10.4 (constants.%.e6bb03.2)]
@@ -1367,8 +1759,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc17_21.5: @Template.%.loc17_21.4 (%.b33928.2) = splice_inst %.loc17_21.3 [template = %.loc17_21.5 (constants.%.12401f.2)]
 // CHECK:STDOUT:   %.loc17_22.3: <instruction> = convert_to_value_action %.loc17_21.2, bool [template]
 // CHECK:STDOUT:   %.loc17_22.4: bool = splice_inst %.loc17_22.3 [template = %.loc17_22.4 (constants.%.498001.2)]
-// CHECK:STDOUT:   %.loc17_22.5: <instruction> = destroy_temporaries_action (%.loc17_22.3, %.loc17_21.3, %Ok.loc17, %.loc17_16.3, %Make.loc17), invalid [template]
-// CHECK:STDOUT:   %.loc17_22.6: %empty_tuple.type = splice_inst %.loc17_22.5 [template = %.loc17_22.6 (constants.%.fad333.2)]
+// CHECK:STDOUT:   %.loc17_22.5: <instruction> = destroy_temporaries_action (%.loc17_22.3, %.loc17_21.3, %Ok.loc17, %.loc17_16.3, %Make.loc17) [template]
+// CHECK:STDOUT:   %.loc17_22.6: %empty_tuple.type = splice_inst %.loc17_22.5 [template = %.loc17_22.6 (constants.%.33e4b7.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc14_23.1 (%T.d9f)) {
 // CHECK:STDOUT:   !entry:
@@ -1385,7 +1777,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc16_22.1: type = type_of_inst %.loc16_22.3 [template = %.loc16_22.4 (constants.%.b33928.1)]
 // CHECK:STDOUT:     %.loc16_22.2: @Template.%.loc16_22.4 (%.b33928.1) = splice_inst %.loc16_22.3 [template = %.loc16_22.5 (constants.%.12401f.1)]
 // CHECK:STDOUT:     %.loc16_23.1: bool = splice_inst %.loc16_23.3 [template = %.loc16_23.4 (constants.%.498001.1)]
-// CHECK:STDOUT:     %.loc16_23.2: %empty_tuple.type = splice_inst %.loc16_23.5 [template = %.loc16_23.6 (constants.%.fad333.1)]
+// CHECK:STDOUT:     %.loc16_23.2: %empty_tuple.type = splice_inst %.loc16_23.5 [template = %.loc16_23.6 (constants.%.33e4b7.1)]
 // CHECK:STDOUT:     if %.loc16_23.1 br !while.body else br !while.done
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !while.body:
@@ -1399,7 +1791,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc17_21.1: type = type_of_inst %.loc17_21.3 [template = %.loc17_21.4 (constants.%.b33928.2)]
 // CHECK:STDOUT:     %.loc17_21.2: @Template.%.loc17_21.4 (%.b33928.2) = splice_inst %.loc17_21.3 [template = %.loc17_21.5 (constants.%.12401f.2)]
 // CHECK:STDOUT:     %.loc17_22.1: bool = splice_inst %.loc17_22.3 [template = %.loc17_22.4 (constants.%.498001.2)]
-// CHECK:STDOUT:     %.loc17_22.2: %empty_tuple.type = splice_inst %.loc17_22.5 [template = %.loc17_22.6 (constants.%.fad333.2)]
+// CHECK:STDOUT:     %.loc17_22.2: %empty_tuple.type = splice_inst %.loc17_22.5 [template = %.loc17_22.6 (constants.%.33e4b7.2)]
 // CHECK:STDOUT:     if %.loc17_22.1 br !if.then else br !if.else
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.then:
@@ -1517,7 +1909,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.8c8: type = type_of_inst @Template.%.loc26_21.17 [template]
 // CHECK:STDOUT:   %.f6f: %.8c8 = splice_inst @Template.%.loc26_21.17 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc26_37.3 [template]
-// CHECK:STDOUT:   %.750: %empty_tuple.type = splice_inst @Template.%.loc26_37.5 [template]
+// CHECK:STDOUT:   %.eaf: %empty_tuple.type = splice_inst @Template.%.loc26_37.5 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -1685,8 +2077,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc26_21.19: @Template.%.loc26_21.18 (%.8c8) = splice_inst %.loc26_21.17 [template = %.loc26_21.19 (constants.%.f6f)]
 // CHECK:STDOUT:   %.loc26_37.3: <instruction> = convert_action %.loc26_21.8, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc26_37.4: %i32 = splice_inst %.loc26_37.3 [template = %.loc26_37.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc26_37.5: <instruction> = destroy_temporaries_action (%.loc26_37.3, %.loc26_21.17, %.loc26_21.14, %Op, %.loc26_21.9, %.loc26_36.3, %Get, %.loc26_30.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc26_37.6: %empty_tuple.type = splice_inst %.loc26_37.5 [template = %.loc26_37.6 (constants.%.750)]
+// CHECK:STDOUT:   %.loc26_37.5: <instruction> = destroy_temporaries_action (%.loc26_37.3, %.loc26_21.17, %.loc26_21.14, %Op, %.loc26_21.9, %.loc26_36.3, %Get, %.loc26_30.3, %Make) [template]
+// CHECK:STDOUT:   %.loc26_37.6: %empty_tuple.type = splice_inst %.loc26_37.5 [template = %.loc26_37.6 (constants.%.eaf)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc24_23.1 (%T.d9fe7a.2), %u.param: @Template.%U.loc24_32.1 (%U.b88)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -1716,7 +2108,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc26_21.7: type = type_of_inst %.loc26_21.17 [template = %.loc26_21.18 (constants.%.8c8)]
 // CHECK:STDOUT:     %.loc26_21.8: @Template.%.loc26_21.18 (%.8c8) = splice_inst %.loc26_21.17 [template = %.loc26_21.19 (constants.%.f6f)]
 // CHECK:STDOUT:     %.loc26_37.1: %i32 = splice_inst %.loc26_37.3 [template = %.loc26_37.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc26_37.2: %empty_tuple.type = splice_inst %.loc26_37.5 [template = %.loc26_37.6 (constants.%.750)]
+// CHECK:STDOUT:     %.loc26_37.2: %empty_tuple.type = splice_inst %.loc26_37.5 [template = %.loc26_37.6 (constants.%.eaf)]
 // CHECK:STDOUT:     return %.loc26_37.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1783,36 +2175,54 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc26_37.6 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_conditional_arm_not_copied.carbon = $fail_todo_conditional_arm_not_copied
+// CHECK:STDOUT: --- conditional_arm_not_copied.carbon = $conditional_arm_not_copied
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [template]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [template]
 // CHECK:STDOUT:   %a.param_patt.54b: %pattern_type.e68 = ref_param_pattern [template]
 // CHECK:STDOUT:   %a.patt.32f: %pattern_type.e68 = wrapper_binding_pattern a, %a.param_patt.54b [template]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %.6951bd.1: type = type_of_inst @Template.%Make.loc47_22 [template]
-// CHECK:STDOUT:   %.e6bb03.1: %.6951bd.1 = splice_inst @Template.%Make.loc47_22 [template]
-// CHECK:STDOUT:   %.5e1a30.1: type = type_of_inst @Template.%.loc47_28.4 [template]
-// CHECK:STDOUT:   %.03fafa.1: %.5e1a30.1 = splice_inst @Template.%.loc47_28.4 [template]
+// CHECK:STDOUT:   %.6951bd.1: type = type_of_inst @Template.%Make.loc19_22 [template]
+// CHECK:STDOUT:   %.e6bb03.1: %.6951bd.1 = splice_inst @Template.%Make.loc19_22 [template]
+// CHECK:STDOUT:   %.5e1a30.1: type = type_of_inst @Template.%.loc19_28.10 [template]
+// CHECK:STDOUT:   %.03fafa.1: %.5e1a30.1 = splice_inst @Template.%.loc19_28.10 [template]
 // CHECK:STDOUT:   %require_complete.ee8: <witness> = require_complete_type %.5e1a30.1 [template]
-// CHECK:STDOUT:   %.70372d.1: %.5e1a30.1 = splice_inst @Template.%.loc47_28.7 [template]
-// CHECK:STDOUT:   %.a9d2bf.1: %empty_tuple.type = splice_inst @Template.%.loc47_16.2 [template]
-// CHECK:STDOUT:   %.6951bd.2: type = type_of_inst @Template.%Make.loc47_36 [template]
-// CHECK:STDOUT:   %.e6bb03.2: %.6951bd.2 = splice_inst @Template.%Make.loc47_36 [template]
-// CHECK:STDOUT:   %.5e1a30.2: type = type_of_inst @Template.%.loc47_42.3 [template]
-// CHECK:STDOUT:   %.03fafa.2: %.5e1a30.2 = splice_inst @Template.%.loc47_42.3 [template]
-// CHECK:STDOUT:   %.70372d.2: %.5e1a30.1 = splice_inst @Template.%.loc47_30.3 [template]
-// CHECK:STDOUT:   %.a9d2bf.2: %empty_tuple.type = splice_inst @Template.%.loc47_30.5 [template]
+// CHECK:STDOUT:   %.70372d.1: %.5e1a30.1 = splice_inst @Template.%.loc19_28.13 [template]
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
+// CHECK:STDOUT:   %.5a28a3.1: %empty_tuple.type = splice_inst @Template.%.loc19_22.8 [template]
+// CHECK:STDOUT:   %.3ef013.1: %empty_tuple.type = splice_inst @Template.%.loc19_22.9 [template]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %.c3f2d7.1: %empty_tuple.type = splice_inst @Template.%.loc19_28.15 [template]
+// CHECK:STDOUT:   %.0dbec3.1: %empty_tuple.type = splice_inst @Template.%.loc19_28.16 [template]
+// CHECK:STDOUT:   %.be313e.1: %empty_tuple.type = splice_inst @Template.%.loc19_28.19 [template]
+// CHECK:STDOUT:   %.99651f.1: %empty_tuple.type = splice_inst @Template.%.loc19_28.20 [template]
+// CHECK:STDOUT:   %.6951bd.2: type = type_of_inst @Template.%Make.loc19_36 [template]
+// CHECK:STDOUT:   %.e6bb03.2: %.6951bd.2 = splice_inst @Template.%Make.loc19_36 [template]
+// CHECK:STDOUT:   %.5e1a30.2: type = type_of_inst @Template.%.loc19_42.6 [template]
+// CHECK:STDOUT:   %.03fafa.2: %.5e1a30.2 = splice_inst @Template.%.loc19_42.6 [template]
+// CHECK:STDOUT:   %.70372d.2: %.5e1a30.1 = splice_inst @Template.%.loc19_30.11 [template]
+// CHECK:STDOUT:   %.5a28a3.2: %empty_tuple.type = splice_inst @Template.%.loc19_36.8 [template]
+// CHECK:STDOUT:   %.3ef013.2: %empty_tuple.type = splice_inst @Template.%.loc19_36.9 [template]
+// CHECK:STDOUT:   %.c3f2d7.2: %empty_tuple.type = splice_inst @Template.%.loc19_42.9 [template]
+// CHECK:STDOUT:   %.0dbec3.2: %empty_tuple.type = splice_inst @Template.%.loc19_42.10 [template]
+// CHECK:STDOUT:   %.be313e.2: %empty_tuple.type = splice_inst @Template.%.loc19_30.13 [template]
+// CHECK:STDOUT:   %.99651f.2: %empty_tuple.type = splice_inst @Template.%.loc19_30.14 [template]
 // CHECK:STDOUT:   %.3a2: type = type_of_inst @Template.%Ok [template]
 // CHECK:STDOUT:   %.662: %.3a2 = splice_inst @Template.%Ok [template]
-// CHECK:STDOUT:   %.b33: type = type_of_inst @Template.%.loc47_48.3 [template]
-// CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc47_48.3 [template]
-// CHECK:STDOUT:   %.ac3: bool = splice_inst @Template.%.loc47_49.3 [template]
-// CHECK:STDOUT:   %.dca: %empty_tuple.type = splice_inst @Template.%.loc47_49.5 [template]
+// CHECK:STDOUT:   %.b33: type = type_of_inst @Template.%.loc19_48.3 [template]
+// CHECK:STDOUT:   %.124: %.b33 = splice_inst @Template.%.loc19_48.3 [template]
+// CHECK:STDOUT:   %.ac3: bool = splice_inst @Template.%.loc19_49.3 [template]
+// CHECK:STDOUT:   %.ba9: %empty_tuple.type = splice_inst @Template.%.loc19_49.5 [template]
+// CHECK:STDOUT:   %.fb622d.1: %empty_tuple.type = splice_inst @Template.%.loc19_30.17 [template]
+// CHECK:STDOUT:   %.7a5795.1: %empty_tuple.type = splice_inst @Template.%.loc19_30.19 [template]
+// CHECK:STDOUT:   %.9d6377.1: %empty_tuple.type = splice_inst @Template.%.loc19_30.21 [template]
+// CHECK:STDOUT:   %.fb622d.2: %empty_tuple.type = splice_inst @Template.%.loc19_16.7 [template]
+// CHECK:STDOUT:   %.7a5795.2: %empty_tuple.type = splice_inst @Template.%.loc19_16.9 [template]
+// CHECK:STDOUT:   %.9d6377.2: %empty_tuple.type = splice_inst @Template.%.loc19_16.11 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -1845,10 +2255,35 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.4: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %C.cpp_destructor.type: type = fn_type @C.cpp_destructor [concrete]
+// CHECK:STDOUT:   %C.cpp_destructor: %C.cpp_destructor.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.62e: <witness> = custom_witness (%C.cpp_destructor), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.b17: %SubobjectDestroy.type = facet_value %C, (%custom_witness.62e) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.835355.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %.da7699.2: ref %ptr.0a2 = temporary_storage
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.dc9989.1: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %addr.3bd156.2: %ptr.0a2 = addr_of %.d6b7d5.2
+// CHECK:STDOUT:       assign %.da7699.2, %addr.3bd156.2
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.name_ref.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %Make.ref.5a5fb5.2: %C.Make.cpp_overload_set.type = name_ref Make, imports.%C.Make.cpp_overload_set.value [concrete = %C.Make.cpp_overload_set.value]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.f75c64.2: init %C = splice_block %.9a2bc4.1 {
 // CHECK:STDOUT:       %.1260e6.1: ref %C = temporary_storage
 // CHECK:STDOUT:       %addr.e15872.1: %ptr.0a2 = addr_of %.1260e6.1
@@ -1856,40 +2291,102 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %.9a2bc4.1: init %C to %.1260e6.1 = mark_in_place_init %Make__carbon_thunk.call.6bd9fb.1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.5de772.2: %C = splice_block %.0e52d5.1 {
 // CHECK:STDOUT:       %.d6b7d5.1: ref %C = temporary %.1260e6.1, %.f75c64.2
 // CHECK:STDOUT:       %.0e52d5.1: %C = acquire_value %.d6b7d5.1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.6: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ea2b22.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   %inst.splice_block.426619.11: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.5: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.12: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.6: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.13: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.7: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.14: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.8: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.15: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.835355.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %.da7699.1: ref %ptr.0a2 = temporary_storage
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.16: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.dc9989.2: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {
+// CHECK:STDOUT:       %addr.3bd156.1: %ptr.0a2 = addr_of %.d6b7d5.1
+// CHECK:STDOUT:       assign %.da7699.1, %addr.3bd156.1
+// CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.type: type = cpp_overload_set_type @C.Ok.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.value: %C.Ok.cpp_overload_set.type = cpp_overload_set_value @C.Ok.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.7e8: <bound method> = splice_block %bound_method {
-// CHECK:STDOUT:       %.994: %C = specific_inst @Template.%.loc47_11, @Template(%C)
+// CHECK:STDOUT:   %inst.splice_block.426619.17: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.4e6: <bound method> = splice_block %bound_method {
+// CHECK:STDOUT:       %.dce: %C = specific_inst @Template.%.loc19_11, @Template(%C)
 // CHECK:STDOUT:       %Ok.ref: %C.Ok.cpp_overload_set.type = name_ref Ok, imports.%C.Ok.cpp_overload_set.value [concrete = %C.Ok.cpp_overload_set.value]
-// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.994, %Ok.ref
+// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.dce, %Ok.ref
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk.type: type = fn_type @Ok__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk: %Ok__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.8fe: init bool = splice_block %.a46 {
+// CHECK:STDOUT:   %inst.splice_block.426619.18: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.1f6: init bool = splice_block %.b80 {
 // CHECK:STDOUT:       %.eed: ref bool = temporary_storage
 // CHECK:STDOUT:       %addr.478: %ptr.bb2 = addr_of %.eed
-// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.994, %addr.478)
-// CHECK:STDOUT:       %.a46: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
+// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.dce, %addr.478)
+// CHECK:STDOUT:       %.b80: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.d79: init bool = splice_block %.8fe {}
+// CHECK:STDOUT:   %inst.splice_block.426619.19: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.82a: init bool = splice_block %.1f6 {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   %inst.splice_block.426619.20: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.9: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.dc9: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.b17) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.c15dbc.1: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete]
+// CHECK:STDOUT:   %inst.splice_block.426619.21: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.087b61.1: init %empty_tuple.type = splice_block %SelfDestruct.call.041793.2 {
+// CHECK:STDOUT:       %.989b2d.2: %ptr.0a2 = acquire_value %.da7699.1
+// CHECK:STDOUT:       %.1303bf.2: ref %C = deref %.989b2d.2
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.4: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.3: %Destroy.type = converted %C, %Destroy.facet.c15dbc.4 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.5: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.4: %Destroy.type = converted %C, %Destroy.facet.c15dbc.5 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %SelfDestruct.call.041793.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.3(%.1303bf.2)
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.22: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.10: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.23: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.11: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.24: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.087b61.2: init %empty_tuple.type = splice_block %SelfDestruct.call.041793.1 {
+// CHECK:STDOUT:       %.989b2d.1: %ptr.0a2 = acquire_value %.da7699.2
+// CHECK:STDOUT:       %.1303bf.1: ref %C = deref %.989b2d.1
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.2: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.1: %Destroy.type = converted %C, %Destroy.facet.c15dbc.2 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %Destroy.facet.c15dbc.3: %Destroy.type = facet_value %C, (%custom_witness.62e, %DestroyImpl.impl_witness.dc9) [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       %.1467f8.2: %Destroy.type = converted %C, %Destroy.facet.c15dbc.3 [concrete = %Destroy.facet.c15dbc.1]
+// CHECK:STDOUT:       <elided>
+// CHECK:STDOUT:       %SelfDestruct.call.041793.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.682aee.2(%.1303bf.1)
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.25: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.12: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.splice_block.426619.26: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.ea2b22.13: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1906,6 +2403,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Template(%T.loc17_23.2: type) {
@@ -1913,85 +2412,205 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Make.loc47_22: <instruction> = access_member_action %T.ref.loc47_21, Make [template]
-// CHECK:STDOUT:   %.loc47_22.3: type = type_of_inst %Make.loc47_22 [template = %.loc47_22.3 (constants.%.6951bd.1)]
-// CHECK:STDOUT:   %.loc47_22.4: @Template.%.loc47_22.3 (%.6951bd.1) = splice_inst %Make.loc47_22 [template = %.loc47_22.4 (constants.%.e6bb03.1)]
-// CHECK:STDOUT:   %.loc47_28.4: <instruction> = call_action (%.loc47_22.2), false [template]
-// CHECK:STDOUT:   %.loc47_28.5: type = type_of_inst %.loc47_28.4 [template = %.loc47_28.5 (constants.%.5e1a30.1)]
-// CHECK:STDOUT:   %.loc47_28.6: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_28.4 [template = %.loc47_28.6 (constants.%.03fafa.1)]
-// CHECK:STDOUT:   %require_complete.loc47: <witness> = require_complete_type %.loc47_28.5 [template = %require_complete.loc47 (constants.%require_complete.ee8)]
-// CHECK:STDOUT:   %.loc47_28.7: <instruction> = convert_to_value_action %.loc47_28.2, %.loc47_28.5 [template]
-// CHECK:STDOUT:   %.loc47_28.8: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_28.7 [template = %.loc47_28.8 (constants.%.70372d.1)]
-// CHECK:STDOUT:   %.loc47_16.2: <instruction> = destroy_temporaries_action (%.loc47_28.7, %.loc47_28.4, %Make.loc47_22), %.loc47_28.5 [template]
-// CHECK:STDOUT:   %.loc47_16.3: %empty_tuple.type = splice_inst %.loc47_16.2 [template = %.loc47_16.3 (constants.%.a9d2bf.1)]
-// CHECK:STDOUT:   %Make.loc47_36: <instruction> = access_member_action %T.ref.loc47_35, Make [template]
-// CHECK:STDOUT:   %.loc47_36.3: type = type_of_inst %Make.loc47_36 [template = %.loc47_36.3 (constants.%.6951bd.2)]
-// CHECK:STDOUT:   %.loc47_36.4: @Template.%.loc47_36.3 (%.6951bd.2) = splice_inst %Make.loc47_36 [template = %.loc47_36.4 (constants.%.e6bb03.2)]
-// CHECK:STDOUT:   %.loc47_42.3: <instruction> = call_action (%.loc47_36.2), false [template]
-// CHECK:STDOUT:   %.loc47_42.4: type = type_of_inst %.loc47_42.3 [template = %.loc47_42.4 (constants.%.5e1a30.2)]
-// CHECK:STDOUT:   %.loc47_42.5: @Template.%.loc47_42.4 (%.5e1a30.2) = splice_inst %.loc47_42.3 [template = %.loc47_42.5 (constants.%.03fafa.2)]
-// CHECK:STDOUT:   %.loc47_30.3: <instruction> = convert_to_value_action %.loc47_42.2, %.loc47_28.5 [template]
-// CHECK:STDOUT:   %.loc47_30.4: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_30.3 [template = %.loc47_30.4 (constants.%.70372d.2)]
-// CHECK:STDOUT:   %.loc47_30.5: <instruction> = destroy_temporaries_action (%.loc47_30.3, %.loc47_42.3, %Make.loc47_36), %.loc47_28.5 [template]
-// CHECK:STDOUT:   %.loc47_30.6: %empty_tuple.type = splice_inst %.loc47_30.5 [template = %.loc47_30.6 (constants.%.a9d2bf.2)]
-// CHECK:STDOUT:   %Ok: <instruction> = access_member_action %.loc47_11, Ok [template]
-// CHECK:STDOUT:   %.loc47_44.3: type = type_of_inst %Ok [template = %.loc47_44.3 (constants.%.3a2)]
-// CHECK:STDOUT:   %.loc47_44.4: @Template.%.loc47_44.3 (%.3a2) = splice_inst %Ok [template = %.loc47_44.4 (constants.%.662)]
-// CHECK:STDOUT:   %.loc47_48.3: <instruction> = call_action (%.loc47_44.2), false [template]
-// CHECK:STDOUT:   %.loc47_48.4: type = type_of_inst %.loc47_48.3 [template = %.loc47_48.4 (constants.%.b33)]
-// CHECK:STDOUT:   %.loc47_48.5: @Template.%.loc47_48.4 (%.b33) = splice_inst %.loc47_48.3 [template = %.loc47_48.5 (constants.%.124)]
-// CHECK:STDOUT:   %.loc47_49.3: <instruction> = convert_action %.loc47_48.2, bool, initializing [template]
-// CHECK:STDOUT:   %.loc47_49.4: bool = splice_inst %.loc47_49.3 [template = %.loc47_49.4 (constants.%.ac3)]
-// CHECK:STDOUT:   %.loc47_49.5: <instruction> = destroy_temporaries_action (%.loc47_49.3, %.loc47_48.3, %Ok), invalid [template]
-// CHECK:STDOUT:   %.loc47_49.6: %empty_tuple.type = splice_inst %.loc47_49.5 [template = %.loc47_49.6 (constants.%.dca)]
+// CHECK:STDOUT:   %Make.loc19_22: <instruction> = access_member_action %T.ref.loc19_21, Make [template]
+// CHECK:STDOUT:   %.loc19_22.6: type = type_of_inst %Make.loc19_22 [template = %.loc19_22.6 (constants.%.6951bd.1)]
+// CHECK:STDOUT:   %.loc19_22.7: @Template.%.loc19_22.6 (%.6951bd.1) = splice_inst %Make.loc19_22 [template = %.loc19_22.7 (constants.%.e6bb03.1)]
+// CHECK:STDOUT:   %.loc19_28.10: <instruction> = call_action (%.loc19_22.4), false [template]
+// CHECK:STDOUT:   %.loc19_28.11: type = type_of_inst %.loc19_28.10 [template = %.loc19_28.11 (constants.%.5e1a30.1)]
+// CHECK:STDOUT:   %.loc19_28.12: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_28.10 [template = %.loc19_28.12 (constants.%.03fafa.1)]
+// CHECK:STDOUT:   %require_complete.loc19: <witness> = require_complete_type %.loc19_28.11 [template = %require_complete.loc19 (constants.%require_complete.ee8)]
+// CHECK:STDOUT:   %.loc19_28.13: <instruction> = convert_to_value_action %.loc19_28.6, %.loc19_28.11 [template]
+// CHECK:STDOUT:   %.loc19_28.14: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_28.13 [template = %.loc19_28.14 (constants.%.70372d.1)]
+// CHECK:STDOUT:   %.loc19_22.8: <instruction> = guard_temporaries_action %Make.loc19_22, false [template]
+// CHECK:STDOUT:   %.loc19_22.9: <instruction> = guard_temporaries_action %Make.loc19_22, true [template]
+// CHECK:STDOUT:   %.loc19_22.10: %empty_tuple.type = splice_inst %.loc19_22.8 [template = %.loc19_22.10 (constants.%.5a28a3.1)]
+// CHECK:STDOUT:   %.loc19_22.11: %empty_tuple.type = splice_inst %.loc19_22.9 [template = %.loc19_22.11 (constants.%.3ef013.1)]
+// CHECK:STDOUT:   %.loc19_28.15: <instruction> = guard_temporaries_action %.loc19_28.10, false [template]
+// CHECK:STDOUT:   %.loc19_28.16: <instruction> = guard_temporaries_action %.loc19_28.10, true [template]
+// CHECK:STDOUT:   %.loc19_28.17: %empty_tuple.type = splice_inst %.loc19_28.15 [template = %.loc19_28.17 (constants.%.c3f2d7.1)]
+// CHECK:STDOUT:   %.loc19_28.18: %empty_tuple.type = splice_inst %.loc19_28.16 [template = %.loc19_28.18 (constants.%.0dbec3.1)]
+// CHECK:STDOUT:   %.loc19_28.19: <instruction> = guard_temporaries_action %.loc19_28.13, false [template]
+// CHECK:STDOUT:   %.loc19_28.20: <instruction> = guard_temporaries_action %.loc19_28.13, true [template]
+// CHECK:STDOUT:   %.loc19_28.21: %empty_tuple.type = splice_inst %.loc19_28.19 [template = %.loc19_28.21 (constants.%.be313e.1)]
+// CHECK:STDOUT:   %.loc19_28.22: %empty_tuple.type = splice_inst %.loc19_28.20 [template = %.loc19_28.22 (constants.%.99651f.1)]
+// CHECK:STDOUT:   %Make.loc19_36: <instruction> = access_member_action %T.ref.loc19_35, Make [template]
+// CHECK:STDOUT:   %.loc19_36.6: type = type_of_inst %Make.loc19_36 [template = %.loc19_36.6 (constants.%.6951bd.2)]
+// CHECK:STDOUT:   %.loc19_36.7: @Template.%.loc19_36.6 (%.6951bd.2) = splice_inst %Make.loc19_36 [template = %.loc19_36.7 (constants.%.e6bb03.2)]
+// CHECK:STDOUT:   %.loc19_42.6: <instruction> = call_action (%.loc19_36.4), false [template]
+// CHECK:STDOUT:   %.loc19_42.7: type = type_of_inst %.loc19_42.6 [template = %.loc19_42.7 (constants.%.5e1a30.2)]
+// CHECK:STDOUT:   %.loc19_42.8: @Template.%.loc19_42.7 (%.5e1a30.2) = splice_inst %.loc19_42.6 [template = %.loc19_42.8 (constants.%.03fafa.2)]
+// CHECK:STDOUT:   %.loc19_30.11: <instruction> = convert_to_value_action %.loc19_42.4, %.loc19_28.11 [template]
+// CHECK:STDOUT:   %.loc19_30.12: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_30.11 [template = %.loc19_30.12 (constants.%.70372d.2)]
+// CHECK:STDOUT:   %.loc19_36.8: <instruction> = guard_temporaries_action %Make.loc19_36, false [template]
+// CHECK:STDOUT:   %.loc19_36.9: <instruction> = guard_temporaries_action %Make.loc19_36, true [template]
+// CHECK:STDOUT:   %.loc19_36.10: %empty_tuple.type = splice_inst %.loc19_36.8 [template = %.loc19_36.10 (constants.%.5a28a3.2)]
+// CHECK:STDOUT:   %.loc19_36.11: %empty_tuple.type = splice_inst %.loc19_36.9 [template = %.loc19_36.11 (constants.%.3ef013.2)]
+// CHECK:STDOUT:   %.loc19_42.9: <instruction> = guard_temporaries_action %.loc19_42.6, false [template]
+// CHECK:STDOUT:   %.loc19_42.10: <instruction> = guard_temporaries_action %.loc19_42.6, true [template]
+// CHECK:STDOUT:   %.loc19_42.11: %empty_tuple.type = splice_inst %.loc19_42.9 [template = %.loc19_42.11 (constants.%.c3f2d7.2)]
+// CHECK:STDOUT:   %.loc19_42.12: %empty_tuple.type = splice_inst %.loc19_42.10 [template = %.loc19_42.12 (constants.%.0dbec3.2)]
+// CHECK:STDOUT:   %.loc19_30.13: <instruction> = guard_temporaries_action %.loc19_30.11, false [template]
+// CHECK:STDOUT:   %.loc19_30.14: <instruction> = guard_temporaries_action %.loc19_30.11, true [template]
+// CHECK:STDOUT:   %.loc19_30.15: %empty_tuple.type = splice_inst %.loc19_30.13 [template = %.loc19_30.15 (constants.%.be313e.2)]
+// CHECK:STDOUT:   %.loc19_30.16: %empty_tuple.type = splice_inst %.loc19_30.14 [template = %.loc19_30.16 (constants.%.99651f.2)]
+// CHECK:STDOUT:   %Ok: <instruction> = access_member_action %.loc19_11, Ok [template]
+// CHECK:STDOUT:   %.loc19_44.3: type = type_of_inst %Ok [template = %.loc19_44.3 (constants.%.3a2)]
+// CHECK:STDOUT:   %.loc19_44.4: @Template.%.loc19_44.3 (%.3a2) = splice_inst %Ok [template = %.loc19_44.4 (constants.%.662)]
+// CHECK:STDOUT:   %.loc19_48.3: <instruction> = call_action (%.loc19_44.2), false [template]
+// CHECK:STDOUT:   %.loc19_48.4: type = type_of_inst %.loc19_48.3 [template = %.loc19_48.4 (constants.%.b33)]
+// CHECK:STDOUT:   %.loc19_48.5: @Template.%.loc19_48.4 (%.b33) = splice_inst %.loc19_48.3 [template = %.loc19_48.5 (constants.%.124)]
+// CHECK:STDOUT:   %.loc19_49.3: <instruction> = convert_action %.loc19_48.2, bool, initializing [template]
+// CHECK:STDOUT:   %.loc19_49.4: bool = splice_inst %.loc19_49.3 [template = %.loc19_49.4 (constants.%.ac3)]
+// CHECK:STDOUT:   %.loc19_49.5: <instruction> = destroy_temporaries_action (%.loc19_49.3, %.loc19_48.3, %Ok) [template]
+// CHECK:STDOUT:   %.loc19_49.6: %empty_tuple.type = splice_inst %.loc19_49.5 [template = %.loc19_49.6 (constants.%.ba9)]
+// CHECK:STDOUT:   %.loc19_30.17: <instruction> = destroy_temporaries_action (%.loc19_30.11) [template]
+// CHECK:STDOUT:   %.loc19_30.18: %empty_tuple.type = splice_inst %.loc19_30.17 [template = %.loc19_30.18 (constants.%.fb622d.1)]
+// CHECK:STDOUT:   %.loc19_30.19: <instruction> = destroy_temporaries_action (%.loc19_42.6) [template]
+// CHECK:STDOUT:   %.loc19_30.20: %empty_tuple.type = splice_inst %.loc19_30.19 [template = %.loc19_30.20 (constants.%.7a5795.1)]
+// CHECK:STDOUT:   %.loc19_30.21: <instruction> = destroy_temporaries_action (%Make.loc19_36) [template]
+// CHECK:STDOUT:   %.loc19_30.22: %empty_tuple.type = splice_inst %.loc19_30.21 [template = %.loc19_30.22 (constants.%.9d6377.1)]
+// CHECK:STDOUT:   %.loc19_16.7: <instruction> = destroy_temporaries_action (%.loc19_28.13) [template]
+// CHECK:STDOUT:   %.loc19_16.8: %empty_tuple.type = splice_inst %.loc19_16.7 [template = %.loc19_16.8 (constants.%.fb622d.2)]
+// CHECK:STDOUT:   %.loc19_16.9: <instruction> = destroy_temporaries_action (%.loc19_28.10) [template]
+// CHECK:STDOUT:   %.loc19_16.10: %empty_tuple.type = splice_inst %.loc19_16.9 [template = %.loc19_16.10 (constants.%.7a5795.2)]
+// CHECK:STDOUT:   %.loc19_16.11: <instruction> = destroy_temporaries_action (%Make.loc19_22) [template]
+// CHECK:STDOUT:   %.loc19_16.12: %empty_tuple.type = splice_inst %.loc19_16.11 [template = %.loc19_16.12 (constants.%.9d6377.2)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc17_23.1 (%T), %b.param: bool) -> out %return.param: bool {
+// CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc17_23.1 (%T.d9f), %b.param: bool) -> out %return.param: bool {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %b.ref: bool = name_ref b, %b
+// CHECK:STDOUT:     %.loc19_22.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_22: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_22.1, %false.loc19_22
+// CHECK:STDOUT:     %.loc19_22.2: %empty_tuple.type = splice_inst %.loc19_22.8 [template = %.loc19_22.10 (constants.%.5a28a3.1)]
+// CHECK:STDOUT:     %.loc19_28.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_28.1: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_28.1, %false.loc19_28.1
+// CHECK:STDOUT:     %.loc19_28.2: %empty_tuple.type = splice_inst %.loc19_28.15 [template = %.loc19_28.17 (constants.%.c3f2d7.1)]
+// CHECK:STDOUT:     %.loc19_28.3: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_28.2: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_28.3, %false.loc19_28.2
+// CHECK:STDOUT:     %.loc19_28.4: %empty_tuple.type = splice_inst %.loc19_28.19 [template = %.loc19_28.21 (constants.%.be313e.1)]
+// CHECK:STDOUT:     %.loc19_36.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_36: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_36.1, %false.loc19_36
+// CHECK:STDOUT:     %.loc19_36.2: %empty_tuple.type = splice_inst %.loc19_36.8 [template = %.loc19_36.10 (constants.%.5a28a3.2)]
+// CHECK:STDOUT:     %.loc19_42.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_42: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_42.1, %false.loc19_42
+// CHECK:STDOUT:     %.loc19_42.2: %empty_tuple.type = splice_inst %.loc19_42.9 [template = %.loc19_42.11 (constants.%.c3f2d7.2)]
+// CHECK:STDOUT:     %.loc19_30.1: ref bool = temporary_storage
+// CHECK:STDOUT:     %false.loc19_30: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     assign %.loc19_30.1, %false.loc19_30
+// CHECK:STDOUT:     %.loc19_30.2: %empty_tuple.type = splice_inst %.loc19_30.13 [template = %.loc19_30.15 (constants.%.be313e.2)]
 // CHECK:STDOUT:     if %b.ref br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.then:
-// CHECK:STDOUT:     %T.ref.loc47_21: type = name_ref T, %T.loc17_23.2 [template = %T.loc17_23.1 (constants.%T)]
-// CHECK:STDOUT:     %.loc47_22.1: type = type_of_inst %Make.loc47_22 [template = %.loc47_22.3 (constants.%.6951bd.1)]
-// CHECK:STDOUT:     %.loc47_22.2: @Template.%.loc47_22.3 (%.6951bd.1) = splice_inst %Make.loc47_22 [template = %.loc47_22.4 (constants.%.e6bb03.1)]
-// CHECK:STDOUT:     %.loc47_28.1: type = type_of_inst %.loc47_28.4 [template = %.loc47_28.5 (constants.%.5e1a30.1)]
-// CHECK:STDOUT:     %.loc47_28.2: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_28.4 [template = %.loc47_28.6 (constants.%.03fafa.1)]
-// CHECK:STDOUT:     %.loc47_28.3: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_28.7 [template = %.loc47_28.8 (constants.%.70372d.1)]
-// CHECK:STDOUT:     %.loc47_16.1: %empty_tuple.type = splice_inst %.loc47_16.2 [template = %.loc47_16.3 (constants.%.a9d2bf.1)]
-// CHECK:STDOUT:     br !if.expr.result(%.loc47_28.3)
+// CHECK:STDOUT:     %T.ref.loc19_21: type = name_ref T, %T.loc17_23.2 [template = %T.loc17_23.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %.loc19_22.3: type = type_of_inst %Make.loc19_22 [template = %.loc19_22.6 (constants.%.6951bd.1)]
+// CHECK:STDOUT:     %.loc19_22.4: @Template.%.loc19_22.6 (%.6951bd.1) = splice_inst %Make.loc19_22 [template = %.loc19_22.7 (constants.%.e6bb03.1)]
+// CHECK:STDOUT:     %.loc19_28.5: type = type_of_inst %.loc19_28.10 [template = %.loc19_28.11 (constants.%.5e1a30.1)]
+// CHECK:STDOUT:     %.loc19_28.6: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_28.10 [template = %.loc19_28.12 (constants.%.03fafa.1)]
+// CHECK:STDOUT:     %.loc19_28.7: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_28.13 [template = %.loc19_28.14 (constants.%.70372d.1)]
+// CHECK:STDOUT:     %.loc19_22.5: %empty_tuple.type = splice_inst %.loc19_22.9 [template = %.loc19_22.11 (constants.%.3ef013.1)]
+// CHECK:STDOUT:     %true.loc19_22: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_22.1, %true.loc19_22
+// CHECK:STDOUT:     %.loc19_28.8: %empty_tuple.type = splice_inst %.loc19_28.16 [template = %.loc19_28.18 (constants.%.0dbec3.1)]
+// CHECK:STDOUT:     %true.loc19_28.1: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_28.1, %true.loc19_28.1
+// CHECK:STDOUT:     %.loc19_28.9: %empty_tuple.type = splice_inst %.loc19_28.20 [template = %.loc19_28.22 (constants.%.99651f.1)]
+// CHECK:STDOUT:     %true.loc19_28.2: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_28.3, %true.loc19_28.2
+// CHECK:STDOUT:     br !if.expr.result(%.loc19_28.7)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.else:
-// CHECK:STDOUT:     %T.ref.loc47_35: type = name_ref T, %T.loc17_23.2 [template = %T.loc17_23.1 (constants.%T)]
-// CHECK:STDOUT:     %.loc47_36.1: type = type_of_inst %Make.loc47_36 [template = %.loc47_36.3 (constants.%.6951bd.2)]
-// CHECK:STDOUT:     %.loc47_36.2: @Template.%.loc47_36.3 (%.6951bd.2) = splice_inst %Make.loc47_36 [template = %.loc47_36.4 (constants.%.e6bb03.2)]
-// CHECK:STDOUT:     %.loc47_42.1: type = type_of_inst %.loc47_42.3 [template = %.loc47_42.4 (constants.%.5e1a30.2)]
-// CHECK:STDOUT:     %.loc47_42.2: @Template.%.loc47_42.4 (%.5e1a30.2) = splice_inst %.loc47_42.3 [template = %.loc47_42.5 (constants.%.03fafa.2)]
-// CHECK:STDOUT:     %.loc47_30.1: @Template.%.loc47_28.5 (%.5e1a30.1) = splice_inst %.loc47_30.3 [template = %.loc47_30.4 (constants.%.70372d.2)]
-// CHECK:STDOUT:     %.loc47_30.2: %empty_tuple.type = splice_inst %.loc47_30.5 [template = %.loc47_30.6 (constants.%.a9d2bf.2)]
-// CHECK:STDOUT:     br !if.expr.result(%.loc47_30.1)
+// CHECK:STDOUT:     %T.ref.loc19_35: type = name_ref T, %T.loc17_23.2 [template = %T.loc17_23.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %.loc19_36.3: type = type_of_inst %Make.loc19_36 [template = %.loc19_36.6 (constants.%.6951bd.2)]
+// CHECK:STDOUT:     %.loc19_36.4: @Template.%.loc19_36.6 (%.6951bd.2) = splice_inst %Make.loc19_36 [template = %.loc19_36.7 (constants.%.e6bb03.2)]
+// CHECK:STDOUT:     %.loc19_42.3: type = type_of_inst %.loc19_42.6 [template = %.loc19_42.7 (constants.%.5e1a30.2)]
+// CHECK:STDOUT:     %.loc19_42.4: @Template.%.loc19_42.7 (%.5e1a30.2) = splice_inst %.loc19_42.6 [template = %.loc19_42.8 (constants.%.03fafa.2)]
+// CHECK:STDOUT:     %.loc19_30.3: @Template.%.loc19_28.11 (%.5e1a30.1) = splice_inst %.loc19_30.11 [template = %.loc19_30.12 (constants.%.70372d.2)]
+// CHECK:STDOUT:     %.loc19_36.5: %empty_tuple.type = splice_inst %.loc19_36.9 [template = %.loc19_36.11 (constants.%.3ef013.2)]
+// CHECK:STDOUT:     %true.loc19_36: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_36.1, %true.loc19_36
+// CHECK:STDOUT:     %.loc19_42.5: %empty_tuple.type = splice_inst %.loc19_42.10 [template = %.loc19_42.12 (constants.%.0dbec3.2)]
+// CHECK:STDOUT:     %true.loc19_42: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_42.1, %true.loc19_42
+// CHECK:STDOUT:     %.loc19_30.4: %empty_tuple.type = splice_inst %.loc19_30.14 [template = %.loc19_30.16 (constants.%.99651f.2)]
+// CHECK:STDOUT:     %true.loc19_30: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:     assign %.loc19_30.1, %true.loc19_30
+// CHECK:STDOUT:     br !if.expr.result(%.loc19_30.3)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !if.expr.result:
-// CHECK:STDOUT:     %.loc47_11: @Template.%.loc47_28.5 (%.5e1a30.1) = block_arg !if.expr.result
-// CHECK:STDOUT:     %.loc47_44.1: type = type_of_inst %Ok [template = %.loc47_44.3 (constants.%.3a2)]
-// CHECK:STDOUT:     %.loc47_44.2: @Template.%.loc47_44.3 (%.3a2) = splice_inst %Ok [template = %.loc47_44.4 (constants.%.662)]
-// CHECK:STDOUT:     %.loc47_48.1: type = type_of_inst %.loc47_48.3 [template = %.loc47_48.4 (constants.%.b33)]
-// CHECK:STDOUT:     %.loc47_48.2: @Template.%.loc47_48.4 (%.b33) = splice_inst %.loc47_48.3 [template = %.loc47_48.5 (constants.%.124)]
-// CHECK:STDOUT:     %.loc47_49.1: bool = splice_inst %.loc47_49.3 [template = %.loc47_49.4 (constants.%.ac3)]
-// CHECK:STDOUT:     %.loc47_49.2: %empty_tuple.type = splice_inst %.loc47_49.5 [template = %.loc47_49.6 (constants.%.dca)]
-// CHECK:STDOUT:     return %.loc47_49.1
+// CHECK:STDOUT:     %.loc19_11: @Template.%.loc19_28.11 (%.5e1a30.1) = block_arg !if.expr.result
+// CHECK:STDOUT:     %.loc19_44.1: type = type_of_inst %Ok [template = %.loc19_44.3 (constants.%.3a2)]
+// CHECK:STDOUT:     %.loc19_44.2: @Template.%.loc19_44.3 (%.3a2) = splice_inst %Ok [template = %.loc19_44.4 (constants.%.662)]
+// CHECK:STDOUT:     %.loc19_48.1: type = type_of_inst %.loc19_48.3 [template = %.loc19_48.4 (constants.%.b33)]
+// CHECK:STDOUT:     %.loc19_48.2: @Template.%.loc19_48.4 (%.b33) = splice_inst %.loc19_48.3 [template = %.loc19_48.5 (constants.%.124)]
+// CHECK:STDOUT:     %.loc19_49.1: bool = splice_inst %.loc19_49.3 [template = %.loc19_49.4 (constants.%.ac3)]
+// CHECK:STDOUT:     %.loc19_49.2: %empty_tuple.type = splice_inst %.loc19_49.5 [template = %.loc19_49.6 (constants.%.ba9)]
+// CHECK:STDOUT:     %.loc19_30.5: bool = acquire_value %.loc19_30.1
+// CHECK:STDOUT:     if %.loc19_30.5 br !.loc19_30.1 else br !.loc19_30.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.1:
+// CHECK:STDOUT:     %.loc19_30.6: %empty_tuple.type = splice_inst %.loc19_30.17 [template = %.loc19_30.18 (constants.%.fb622d.1)]
+// CHECK:STDOUT:     br !.loc19_30.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.2:
+// CHECK:STDOUT:     %.loc19_30.7: bool = acquire_value %.loc19_42.1
+// CHECK:STDOUT:     if %.loc19_30.7 br !.loc19_30.3 else br !.loc19_30.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.3:
+// CHECK:STDOUT:     %.loc19_30.8: %empty_tuple.type = splice_inst %.loc19_30.19 [template = %.loc19_30.20 (constants.%.7a5795.1)]
+// CHECK:STDOUT:     br !.loc19_30.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.4:
+// CHECK:STDOUT:     %.loc19_30.9: bool = acquire_value %.loc19_36.1
+// CHECK:STDOUT:     if %.loc19_30.9 br !.loc19_30.5 else br !.loc19_30.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.5:
+// CHECK:STDOUT:     %.loc19_30.10: %empty_tuple.type = splice_inst %.loc19_30.21 [template = %.loc19_30.22 (constants.%.9d6377.1)]
+// CHECK:STDOUT:     br !.loc19_30.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_30.6:
+// CHECK:STDOUT:     %.loc19_16.1: bool = acquire_value %.loc19_28.3
+// CHECK:STDOUT:     if %.loc19_16.1 br !.loc19_16.1 else br !.loc19_16.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.1:
+// CHECK:STDOUT:     %.loc19_16.2: %empty_tuple.type = splice_inst %.loc19_16.7 [template = %.loc19_16.8 (constants.%.fb622d.2)]
+// CHECK:STDOUT:     br !.loc19_16.2
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.2:
+// CHECK:STDOUT:     %.loc19_16.3: bool = acquire_value %.loc19_28.1
+// CHECK:STDOUT:     if %.loc19_16.3 br !.loc19_16.3 else br !.loc19_16.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.3:
+// CHECK:STDOUT:     %.loc19_16.4: %empty_tuple.type = splice_inst %.loc19_16.9 [template = %.loc19_16.10 (constants.%.7a5795.2)]
+// CHECK:STDOUT:     br !.loc19_16.4
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.4:
+// CHECK:STDOUT:     %.loc19_16.5: bool = acquire_value %.loc19_22.1
+// CHECK:STDOUT:     if %.loc19_16.5 br !.loc19_16.5 else br !.loc19_16.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.5:
+// CHECK:STDOUT:     %.loc19_16.6: %empty_tuple.type = splice_inst %.loc19_16.11 [template = %.loc19_16.12 (constants.%.9d6377.2)]
+// CHECK:STDOUT:     br !.loc19_16.6
+// CHECK:STDOUT:
+// CHECK:STDOUT:   !.loc19_16.6:
+// CHECK:STDOUT:     return %.loc19_49.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Template(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc17_23.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc17_23.1 => constants.%T
+// CHECK:STDOUT: specific @Template(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc17_23.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc17_23.1 => constants.%T.d9f
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
 // CHECK:STDOUT:   %a.param_patt.loc17_43.2 => constants.%a.param_patt.54b
 // CHECK:STDOUT:   %a.patt.loc17_43.2 => constants.%a.patt.32f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Template(constants.%C) {
-// CHECK:STDOUT:   %T.patt.loc17_23.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc17_23.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc17_23.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bbc
 // CHECK:STDOUT:   %a.param_patt.loc17_43.2 => constants.%a.param_patt.500
@@ -1999,37 +2618,69 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type
-// CHECK:STDOUT:   %Make.loc47_22 => constants.%inst.name_ref.426619.1
-// CHECK:STDOUT:   %.loc47_22.3 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc47_22.4 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc47_28.4 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc47_28.5 => constants.%C
-// CHECK:STDOUT:   %.loc47_28.6 => <not constant>
-// CHECK:STDOUT:   %require_complete.loc47 => constants.%complete_type
-// CHECK:STDOUT:   %.loc47_28.7 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc47_28.8 => <not constant>
-// CHECK:STDOUT:   %.loc47_16.2 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc47_16.3 => constants.%empty_tuple
-// CHECK:STDOUT:   %Make.loc47_36 => constants.%inst.name_ref.426619.2
-// CHECK:STDOUT:   %.loc47_36.3 => constants.%C.Make.cpp_overload_set.type
-// CHECK:STDOUT:   %.loc47_36.4 => constants.%C.Make.cpp_overload_set.value
-// CHECK:STDOUT:   %.loc47_42.3 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc47_42.4 => constants.%C
-// CHECK:STDOUT:   %.loc47_42.5 => <not constant>
-// CHECK:STDOUT:   %.loc47_30.3 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc47_30.4 => <not constant>
-// CHECK:STDOUT:   %.loc47_30.5 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %.loc47_30.6 => constants.%empty_tuple
-// CHECK:STDOUT:   %Ok => constants.%inst.splice_block.426619.7
-// CHECK:STDOUT:   %.loc47_44.3 => <bound method>
-// CHECK:STDOUT:   %.loc47_44.4 => <not constant>
-// CHECK:STDOUT:   %.loc47_48.3 => constants.%inst.splice_block.426619.8
-// CHECK:STDOUT:   %.loc47_48.4 => bool
-// CHECK:STDOUT:   %.loc47_48.5 => <not constant>
-// CHECK:STDOUT:   %.loc47_49.3 => constants.%inst.splice_block.426619.9
-// CHECK:STDOUT:   %.loc47_49.4 => <not constant>
-// CHECK:STDOUT:   %.loc47_49.5 => constants.%inst.splice_block.426619.10
-// CHECK:STDOUT:   %.loc47_49.6 => constants.%empty_tuple
+// CHECK:STDOUT:   %Make.loc19_22 => constants.%inst.name_ref.426619.1
+// CHECK:STDOUT:   %.loc19_22.6 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc19_22.7 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc19_28.10 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc19_28.11 => constants.%C
+// CHECK:STDOUT:   %.loc19_28.12 => <not constant>
+// CHECK:STDOUT:   %require_complete.loc19 => constants.%complete_type
+// CHECK:STDOUT:   %.loc19_28.13 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc19_28.14 => <not constant>
+// CHECK:STDOUT:   %.loc19_22.8 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc19_22.9 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc19_22.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_22.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_28.15 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc19_28.16 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc19_28.17 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_28.18 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_28.19 => constants.%inst.splice_block.426619.7
+// CHECK:STDOUT:   %.loc19_28.20 => constants.%inst.splice_block.426619.8
+// CHECK:STDOUT:   %.loc19_28.21 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_28.22 => constants.%empty_tuple
+// CHECK:STDOUT:   %Make.loc19_36 => constants.%inst.name_ref.426619.2
+// CHECK:STDOUT:   %.loc19_36.6 => constants.%C.Make.cpp_overload_set.type
+// CHECK:STDOUT:   %.loc19_36.7 => constants.%C.Make.cpp_overload_set.value
+// CHECK:STDOUT:   %.loc19_42.6 => constants.%inst.splice_block.426619.9
+// CHECK:STDOUT:   %.loc19_42.7 => constants.%C
+// CHECK:STDOUT:   %.loc19_42.8 => <not constant>
+// CHECK:STDOUT:   %.loc19_30.11 => constants.%inst.splice_block.426619.10
+// CHECK:STDOUT:   %.loc19_30.12 => <not constant>
+// CHECK:STDOUT:   %.loc19_36.8 => constants.%inst.splice_block.426619.11
+// CHECK:STDOUT:   %.loc19_36.9 => constants.%inst.splice_block.426619.12
+// CHECK:STDOUT:   %.loc19_36.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_36.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_42.9 => constants.%inst.splice_block.426619.13
+// CHECK:STDOUT:   %.loc19_42.10 => constants.%inst.splice_block.426619.14
+// CHECK:STDOUT:   %.loc19_42.11 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_42.12 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_30.13 => constants.%inst.splice_block.426619.15
+// CHECK:STDOUT:   %.loc19_30.14 => constants.%inst.splice_block.426619.16
+// CHECK:STDOUT:   %.loc19_30.15 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_30.16 => constants.%empty_tuple
+// CHECK:STDOUT:   %Ok => constants.%inst.splice_block.426619.17
+// CHECK:STDOUT:   %.loc19_44.3 => <bound method>
+// CHECK:STDOUT:   %.loc19_44.4 => <not constant>
+// CHECK:STDOUT:   %.loc19_48.3 => constants.%inst.splice_block.426619.18
+// CHECK:STDOUT:   %.loc19_48.4 => bool
+// CHECK:STDOUT:   %.loc19_48.5 => <not constant>
+// CHECK:STDOUT:   %.loc19_49.3 => constants.%inst.splice_block.426619.19
+// CHECK:STDOUT:   %.loc19_49.4 => <not constant>
+// CHECK:STDOUT:   %.loc19_49.5 => constants.%inst.splice_block.426619.20
+// CHECK:STDOUT:   %.loc19_49.6 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_30.17 => constants.%inst.splice_block.426619.21
+// CHECK:STDOUT:   %.loc19_30.18 => <not constant>
+// CHECK:STDOUT:   %.loc19_30.19 => constants.%inst.splice_block.426619.22
+// CHECK:STDOUT:   %.loc19_30.20 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_30.21 => constants.%inst.splice_block.426619.23
+// CHECK:STDOUT:   %.loc19_30.22 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_16.7 => constants.%inst.splice_block.426619.24
+// CHECK:STDOUT:   %.loc19_16.8 => <not constant>
+// CHECK:STDOUT:   %.loc19_16.9 => constants.%inst.splice_block.426619.25
+// CHECK:STDOUT:   %.loc19_16.10 => constants.%empty_tuple
+// CHECK:STDOUT:   %.loc19_16.11 => constants.%inst.splice_block.426619.26
+// CHECK:STDOUT:   %.loc19_16.12 => constants.%empty_tuple
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- destroy_after_each_expanded_statement.carbon = $destroy_after_each_expanded_statement
@@ -2092,19 +2743,19 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.fd1: %.76c = splice_inst @Pack.%.loc28_41.5 [template]
 // CHECK:STDOUT:   %require_complete.ab4: <witness> = require_complete_type %.76c [template]
 // CHECK:STDOUT:   %.1a5: %.76c = splice_inst @Pack.%.loc28_41.8 [template]
-// CHECK:STDOUT:   %.896: %empty_tuple.type = splice_inst @Pack.%.loc28_41.10 [template]
+// CHECK:STDOUT:   %.04f: %empty_tuple.type = splice_inst @Pack.%.loc28_41.10 [template]
 // CHECK:STDOUT:   %.1c31c2.2: type = type_of_inst @Pack.%Get.loc29 [template]
 // CHECK:STDOUT:   %.3a7b25.2: %.1c31c2.2 = splice_inst @Pack.%Get.loc29 [template]
 // CHECK:STDOUT:   %.c54775.2: type = type_of_inst @Pack.%.loc29_16.4 [template]
 // CHECK:STDOUT:   %.4247b2.2: %.c54775.2 = splice_inst @Pack.%.loc29_16.4 [template]
-// CHECK:STDOUT:   %.fa9: %empty_tuple.type = splice_inst @Pack.%.loc29_16.7 [template]
+// CHECK:STDOUT:   %.8d2: %empty_tuple.type = splice_inst @Pack.%.loc29_16.7 [template]
 // CHECK:STDOUT:   %.8f9: Core.Form = init_form %.c54775.2 [template]
 // CHECK:STDOUT:   %pattern_type.f15: type = pattern_type %.c54775.2 [template]
 // CHECK:STDOUT:   %return.param_patt.ad4: %pattern_type.f15 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.2b9: %pattern_type.f15 = return_slot_pattern %return.param_patt.ad4, %.c54775.2 [template]
 // CHECK:STDOUT:   %require_complete.804: <witness> = require_complete_type %.c54775.2 [template]
 // CHECK:STDOUT:   %.e07: %.c54775.2 = splice_inst @Pack.%.loc29_17.4 [template]
-// CHECK:STDOUT:   %.688: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
+// CHECK:STDOUT:   %.d1b: %empty_tuple.type = splice_inst @Pack.%.loc29_17.6 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -2269,16 +2920,16 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %require_complete.loc28_41: <witness> = require_complete_type %.loc28_41.6 [template = %require_complete.loc28_41 (constants.%require_complete.ab4)]
 // CHECK:STDOUT:   %.loc28_41.8: <instruction> = convert_to_category_action %.loc28_41.2, discarded [template]
 // CHECK:STDOUT:   %.loc28_41.9: @Pack.%.loc28_41.6 (%.76c) = splice_inst %.loc28_41.8 [template = %.loc28_41.9 (constants.%.1a5)]
-// CHECK:STDOUT:   %.loc28_41.10: <instruction> = destroy_temporaries_action (%.loc28_41.8, %.loc28_41.5, %.loc28_28.3, %Get.loc28, %.loc28_22.3, %Make), invalid [template]
-// CHECK:STDOUT:   %.loc28_41.11: %empty_tuple.type = splice_inst %.loc28_41.10 [template = %.loc28_41.11 (constants.%.896)]
+// CHECK:STDOUT:   %.loc28_41.10: <instruction> = destroy_temporaries_action (%.loc28_41.8, %.loc28_41.5, %.loc28_28.3, %Get.loc28, %.loc28_22.3, %Make) [template]
+// CHECK:STDOUT:   %.loc28_41.11: %empty_tuple.type = splice_inst %.loc28_41.10 [template = %.loc28_41.11 (constants.%.04f)]
 // CHECK:STDOUT:   %Get.loc29: <instruction> = access_member_action %u.ref, Get [template]
 // CHECK:STDOUT:   %.loc29_11.3: type = type_of_inst %Get.loc29 [template = %.loc29_11.3 (constants.%.1c31c2.2)]
 // CHECK:STDOUT:   %.loc29_11.4: @Pack.%.loc29_11.3 (%.1c31c2.2) = splice_inst %Get.loc29 [template = %.loc29_11.4 (constants.%.3a7b25.2)]
 // CHECK:STDOUT:   %.loc29_16.4: <instruction> = call_action (%.loc29_11.2), false [template]
 // CHECK:STDOUT:   %.loc29_16.5: type = type_of_inst %.loc29_16.4 [template = %.loc29_16.5 (constants.%.c54775.2)]
 // CHECK:STDOUT:   %.loc29_16.6: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_16.4 [template = %.loc29_16.6 (constants.%.4247b2.2)]
-// CHECK:STDOUT:   %.loc29_16.7: <instruction> = destroy_temporaries_action (%.loc29_16.4, %Get.loc29), invalid [template]
-// CHECK:STDOUT:   %.loc29_16.8: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.fa9)]
+// CHECK:STDOUT:   %.loc29_16.7: <instruction> = destroy_temporaries_action (%.loc29_16.4, %Get.loc29) [template]
+// CHECK:STDOUT:   %.loc29_16.8: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.8d2)]
 // CHECK:STDOUT:   %.loc29_16.9: Core.Form = init_form %.loc29_16.5 [template = %.loc29_16.9 (constants.%.8f9)]
 // CHECK:STDOUT:   %pattern_type.loc29: type = pattern_type %.loc29_16.5 [template = %pattern_type.loc29 (constants.%pattern_type.f15)]
 // CHECK:STDOUT:   %return.param_patt.loc29_16.2: @Pack.%pattern_type.loc29 (%pattern_type.f15) = out_param_pattern [template = %return.param_patt.loc29_16.2 (constants.%return.param_patt.ad4)]
@@ -2286,8 +2937,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %require_complete.loc29: <witness> = require_complete_type %.loc29_16.5 [template = %require_complete.loc29 (constants.%require_complete.804)]
 // CHECK:STDOUT:   %.loc29_17.4: <instruction> = initialize_action %.loc29_16.2, %.loc29_16.5, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc29_17.5: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_17.4 [template = %.loc29_17.5 (constants.%.e07)]
-// CHECK:STDOUT:   %.loc29_17.6: <instruction> = destroy_temporaries_action (%.loc29_17.4), invalid [template]
-// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.688)]
+// CHECK:STDOUT:   %.loc29_17.6: <instruction> = destroy_temporaries_action (%.loc29_17.4) [template]
+// CHECK:STDOUT:   %.loc29_17.7: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.d1b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%u.param: ref @Pack.%U.loc26_19.1 (%U.d9fe7a.1), %x.param: @Pack.%pack_type.loc26_65 (%pack_type.263)) -> out %return.param: @Pack.%.loc29_16.5 (%.c54775.2) [deduced] {
 // CHECK:STDOUT:   !entry:
@@ -2318,7 +2969,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:       %.loc28_41.1: type = type_of_inst %.loc28_41.5 [template = %.loc28_41.6 (constants.%.76c)]
 // CHECK:STDOUT:       %.loc28_41.2: @Pack.%.loc28_41.6 (%.76c) = splice_inst %.loc28_41.5 [template = %.loc28_41.7 (constants.%.fd1)]
 // CHECK:STDOUT:       %.loc28_41.3: @Pack.%.loc28_41.6 (%.76c) = splice_inst %.loc28_41.8 [template = %.loc28_41.9 (constants.%.1a5)]
-// CHECK:STDOUT:       %.loc28_41.4: %empty_tuple.type = splice_inst %.loc28_41.10 [template = %.loc28_41.11 (constants.%.896)]
+// CHECK:STDOUT:       %.loc28_41.4: %empty_tuple.type = splice_inst %.loc28_41.10 [template = %.loc28_41.11 (constants.%.04f)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %u.ref: ref @Pack.%U.loc26_19.1 (%U.d9fe7a.1) = name_ref u, %u
 // CHECK:STDOUT:     %.loc29_11.1: type = type_of_inst %Get.loc29 [template = %.loc29_11.3 (constants.%.1c31c2.2)]
@@ -2327,9 +2978,9 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc29_16.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_16.4 [template = %.loc29_16.6 (constants.%.4247b2.2)]
 // CHECK:STDOUT:     %.loc29_17.1: @Pack.%.loc29_16.5 (%.c54775.2) = splice_block %.loc29_17.2 [template = %.loc29_17.5 (constants.%.e07)] {
 // CHECK:STDOUT:       %.loc29_17.2: @Pack.%.loc29_16.5 (%.c54775.2) = splice_inst %.loc29_17.4 [template = %.loc29_17.5 (constants.%.e07)]
-// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.688)]
+// CHECK:STDOUT:       %.loc29_17.3: %empty_tuple.type = splice_inst %.loc29_17.6 [template = %.loc29_17.7 (constants.%.d1b)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc29_16.3: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.fa9)]
+// CHECK:STDOUT:     %.loc29_16.3: %empty_tuple.type = splice_inst %.loc29_16.7 [template = %.loc29_16.8 (constants.%.8d2)]
 // CHECK:STDOUT:     return %.loc29_17.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

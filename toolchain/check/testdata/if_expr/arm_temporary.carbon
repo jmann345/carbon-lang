@@ -242,33 +242,33 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %specific_fn.loc20_10: <specific function> = specific_function %impl.elem0.loc20_10, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc20_10.2: <bound method> = bound_method %.loc20_10, %specific_fn.loc20_10
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc20_10.2(%.loc20_10)
-// CHECK:STDOUT:   %.loc20_30.1: bool = acquire_value %.loc20_41.1
-// CHECK:STDOUT:   if %.loc20_30.1 br !.loc20_30.1 else br !.loc20_30.2
+// CHECK:STDOUT:   %.loc20_30: bool = acquire_value %.loc20_41.1
+// CHECK:STDOUT:   if %.loc20_30 br !.loc20_30.1 else br !.loc20_30.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc20_30.1:
-// CHECK:STDOUT:   %.loc20_30.2: %ptr.6b6 = acquire_value %.loc20_41.2
-// CHECK:STDOUT:   %.loc20_41.5: ref %C = deref %.loc20_30.2
+// CHECK:STDOUT:   %.loc20_41.5: %ptr.6b6 = acquire_value %.loc20_41.2
+// CHECK:STDOUT:   %.loc20_41.6: ref %C = deref %.loc20_41.5
 // CHECK:STDOUT:   %Destroy.facet.loc20_41.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_41.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_41.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc20_41.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_41.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_41.8: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc20_41: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc20_41.5)
+// CHECK:STDOUT:   %SelfDestruct.call.loc20_41: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc20_41.6)
 // CHECK:STDOUT:   br !.loc20_30.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc20_30.2:
-// CHECK:STDOUT:   %.loc20_15.1: bool = acquire_value %.loc20_26.1
-// CHECK:STDOUT:   if %.loc20_15.1 br !.loc20_15.1 else br !.loc20_15.2
+// CHECK:STDOUT:   %.loc20_15: bool = acquire_value %.loc20_26.1
+// CHECK:STDOUT:   if %.loc20_15 br !.loc20_15.1 else br !.loc20_15.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc20_15.1:
-// CHECK:STDOUT:   %.loc20_15.2: %ptr.6b6 = acquire_value %.loc20_26.2
-// CHECK:STDOUT:   %.loc20_26.5: ref %C = deref %.loc20_15.2
+// CHECK:STDOUT:   %.loc20_26.5: %ptr.6b6 = acquire_value %.loc20_26.2
+// CHECK:STDOUT:   %.loc20_26.6: ref %C = deref %.loc20_26.5
 // CHECK:STDOUT:   %Destroy.facet.loc20_26.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_26.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_26.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc20_26.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_26.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_26.8: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc20_26: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc20_26.5)
+// CHECK:STDOUT:   %SelfDestruct.call.loc20_26: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc20_26.6)
 // CHECK:STDOUT:   br !.loc20_15.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc20_15.2:

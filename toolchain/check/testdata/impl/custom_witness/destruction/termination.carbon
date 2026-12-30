@@ -243,3 +243,57 @@ fn F() { Box(N) as Core.DestroyImpl; }
 library "[[@TEST_NAME]]";
 
 fn F[T: Core.SubobjectDestroy](unused x: T) { T as Core.Destroy; }
+
+// --- todo_fail_generic_owning_pointer.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: Reject this where it is written. `Node(T) as Core.Destroy` is a cycle
+// by the acyclic rule for every `T`, but the checked generic is accepted, and
+// the cycle is only found for a specific.
+class Own(T: type) { var p: T*; }
+impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class Node(T: type) { var next: Own(Node(T)); var v: T; }
+
+fn H[T: Core.Destroy](unused x: T) { Node(T) as Core.Destroy; }
+
+// --- fail_generic_owning_pointer_used.carbon
+library "[[@TEST_NAME]]";
+
+class Own(T: type) { var p: T*; }
+impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class Node(T: type) { var next: Own(Node(T)); var v: T; }
+
+// CHECK:STDERR:        ╭─┤ fail_generic_owning_pointer_used.carbon:[[@LINE+32]]:38
+// CHECK:STDERR:        │ impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused re...
+// CHECK:STDERR:        · ─────────────────────────────┬────────────────────────────
+// CHECK:STDERR:        ·                              ╰──┤ determining if this impl clause matches
+// CHECK:STDERR:        ·                                 │ [ImplLookupCycleNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn H[T: Core.Destroy](unused x: T) { Node(T) as Core.Destroy; }
+// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: cycle found in search for impl
+// CHECK:STDERR:        ·                                         ┃        of `Core.SubobjectDestroy` for
+// CHECK:STDERR:        ·                                         ┃        type `Node(())`
+// CHECK:STDERR:        ·                                         ┃        [ImplLookupCycle]
+// CHECK:STDERR:        │ fn G() { H(()); }
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `H(() as Core.Destroy)` here
+// CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_generic_owning_pointer_used.carbon:[[@LINE+14]]:38
+// CHECK:STDERR: ->     │ fn H[T: Core.Destroy](unused x: T) { Node(T) as Core.Destroy; }
+// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: `inst4200035D` declares a
+// CHECK:STDERR:        ·                                         ┃        custom implementation for
+// CHECK:STDERR:        ·                                         ┃        `Core.Destroy`, but doesn't
+// CHECK:STDERR:        ·                                         ┃        define `Core.Destroy.Op`
+// CHECK:STDERR:        ·                                         ┃        [MissingImplForCoreDestroyOp]
+// CHECK:STDERR:        │ fn G() { H(()); }
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `H(() as Core.Destroy)` here
+// CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H[T: Core.Destroy](unused x: T) { Node(T) as Core.Destroy; }
+fn G() { H(()); }

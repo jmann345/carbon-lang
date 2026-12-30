@@ -1289,24 +1289,17 @@ struct FunctionInfo {
     llvm::SmallVector<SemIR::ConstantId> default_value_const_ids;
     for (auto param_pattern_id :
          context.inst_blocks().GetOrEmpty(function.param_patterns_id)) {
-      // A tuple or struct pattern has a call parameter for each of its leaves.
-      // TODO: Export the default value of such a pattern.
-      llvm::SmallVector<SemIR::InstId> worklist = {param_pattern_id};
-      while (!worklist.empty()) {
-        auto pattern_id = worklist.pop_back_val();
-        auto elements_id = GetAggregatePatternElements(
-            context, LookThroughDefaultValue(context, pattern_id));
-        if (elements_id.has_value()) {
-          llvm::append_range(worklist, context.inst_blocks().Get(elements_id));
-        } else {
-          default_value_const_ids.push_back(
-              pattern_id == param_pattern_id
-                  ? ExtractParameterDefault(context, pattern_id)
-                  : SemIR::ConstantId::None);
-        }
-      }
+      // TODO: Export the default value of a tuple or struct pattern.
+      bool is_aggregate =
+          GetAggregatePatternElements(
+              context, LookThroughDefaultValue(context, param_pattern_id))
+              .has_value();
+      default_value_const_ids.append(
+          CountCallParams(context, param_pattern_id),
+          is_aggregate ? SemIR::ConstantId::None
+                       : ExtractParameterDefault(context, param_pattern_id));
     }
-    // It isn't known how many call parameters a pattern with an error has.
+    // An imported pattern with an error doesn't show its elements.
     if (static_cast<int>(default_value_const_ids.size()) != num_call_params) {
       default_value_const_ids.assign(num_call_params, SemIR::ConstantId::None);
     }
@@ -1627,6 +1620,7 @@ static auto BuildCppFunctionDecl(
         context.ast_context(), function_decl, /*StartLoc=*/clang_loc,
         /*IdLoc=*/clang_loc, /*Id=*/nullptr, type, param_tinfo, clang::SC_None,
         /*DefArg=*/nullptr);
+    param->setScopeInfo(/*scopeDepth=*/0, i);
     auto* default_value_expr =
         default_value_exprs ? default_value_exprs.value()[i] : nullptr;
     if (default_value_expr) {
@@ -2077,6 +2071,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
         ast_context, thunk_function_decl, /*StartLoc=*/clang_loc,
         /*IdLoc=*/clang_loc, /*Id=*/nullptr, type,
         /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr);
+    thunk_param->setScopeInfo(/*scopeDepth=*/0, i);
     if (param.default_value_const_id.has_value()) {
       clang::Sema& sema = context.clang_sema();
       clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);

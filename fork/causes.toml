@@ -6,6 +6,7 @@
 # `needs` names the causes that have to be fixed first (fork/process.md, step 2).
 # A cause is open while one of its programs has a `// KNOWN-FAIL:` line. A fix
 # does not have to edit this file: programs that pass can stay in the list.
+# `runner.py --self-test` checks that each program exists and is listed once.
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
@@ -23,6 +24,10 @@ programs = [
     "interop/cpp_adapter_with_own_copy.carbon",
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
+    "interop/cpp_choice_copy_two_specifics.carbon",
+    "interop/cpp_choice_drop_generic_row_return.carbon",
+    "interop/cpp_choice_drop_two_return.carbon",
+    "interop/cpp_choice_empty_row_copy.carbon",
     "interop/cpp_copies_choice_from_factory.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
     "interop/cpp_copies_generic_choice_field.carbon",
@@ -349,18 +354,6 @@ programs = [
     "types/choice_slice_representation.carbon",
 ]
 
-[import-address]
-what = "Importing an alias for the address of an object or one of its fields stops the checker"
-where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf; lower/constant.cpp LowerConstants for imported pointer values"
-needs = []
-programs = [
-    "code_org/import_address_through_relay/main.carbon",
-    "code_org/import_generic_pointer_argument/main.carbon",
-    "code_org/import_object_field_address/main.carbon",
-    "code_org/import_pointer_alias/main.carbon",
-    "code_org/import_temporary_field_address/main.carbon",
-]
-
 [names-across-files]
 what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
 where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl); sem_ir/mangler.cpp MangleImpl"
@@ -456,6 +449,7 @@ where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClas
 needs = []
 programs = [
     "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/cpp_default_value_of_class_with_virtual_function.carbon",
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
@@ -466,6 +460,19 @@ needs = []
 programs = [
     "types/constant_object_of_derived_adapter_dispatches.carbon",
     "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
+]
+
+[import-address-of]
+what = "The importer has no case for the address of a variable or field (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
+where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf; lower/constant.cpp LowerConstants for imported pointer values"
+needs = []
+programs = [
+    "code_org/default_value_is_address_in_library/main.carbon",
+    "code_org/import_address_through_relay/main.carbon",
+    "code_org/import_generic_pointer_argument/main.carbon",
+    "code_org/import_object_field_address/main.carbon",
+    "code_org/import_pointer_alias/main.carbon",
+    "code_org/import_temporary_field_address/main.carbon",
 ]
 
 [cpp-late-constructors]
@@ -500,6 +507,8 @@ programs = [
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_constructor_takes_object_by_value.carbon",
+    "interop/cpp_default_value_depends_on_parameter.carbon",
+    "interop/cpp_default_value_of_move_only_class.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",

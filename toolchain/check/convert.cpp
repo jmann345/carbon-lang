@@ -2802,6 +2802,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         foundation_type_id != value_type_id &&
         context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
             foundation_type_id)) {
+      // Materialize the adapter before looking through it. Otherwise, the
+      // tuple or struct conversion registers the foundation type's cleanup
+      // and misses the adapter's destructor.
+      if (!target.is_initializer() && SemIR::IsInitializerCategory(value_cat)) {
+        value_id = MaterializeTemporary(context, loc_id, value_id);
+      }
+
       auto foundation_value_id = AddInst<SemIR::AsCompatible>(
           context, loc_id,
           {.type_id = foundation_type_id, .source_id = value_id});

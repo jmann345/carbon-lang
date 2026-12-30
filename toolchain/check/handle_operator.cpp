@@ -635,16 +635,26 @@ auto HandleParseNode(Context& context, Parse::PrefixOperatorNotId node_id)
   return true;
 }
 
+// Returns whether `partial` can be applied to `type_id`.
+static auto CanBePartial(Context& context, SemIR::TypeId type_id) -> bool {
+  if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id)) {
+    return context.classes().Get(class_type->class_id).inheritance_kind !=
+           SemIR::Class::InheritanceKind::Final;
+  }
+  // The impls for `partial T` in the prelude match a `partial` class, so `T` is
+  // that class.
+  // TODO: Allow this in every package. An object of the type `partial T` then
+  // needs its vtable pointer when it is converted to `T` in a specific.
+  return context.sem_ir().package_id() == PackageNameId::Core &&
+         context.types().Is<SemIR::FacetAccessType>(type_id);
+}
+
 auto HandleParseNode(Context& context, Parse::PrefixOperatorPartialId node_id)
     -> bool {
   auto value_id = context.node_stack().PopExpr();
   auto inner_type = ExprAsType(context, node_id, value_id);
-  auto class_type =
-      context.types().TryGetAs<SemIR::ClassType>(inner_type.type_id);
 
-  if (!class_type ||
-      context.classes().Get(class_type->class_id).inheritance_kind ==
-          SemIR::Class::InheritanceKind::Final) {
+  if (!CanBePartial(context, inner_type.type_id)) {
     CARBON_DIAGNOSTIC(PartialOnFinal, Error,
                       "`partial` applied to final type {0}", SemIR::TypeId);
     context.emitter().Emit(node_id, PartialOnFinal, inner_type.type_id);

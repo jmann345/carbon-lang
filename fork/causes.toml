@@ -277,9 +277,19 @@ what = "Proving Core.Destroy can enter the default DestroyImpl before checking t
 where = "core/prelude/destroy.carbon Destroy, check/impl_lookup.cpp LookupImplWitness, check/custom_witness.cpp GetClassDestroyFormat"
 needs = []
 programs = [
+    "generics/destroy_abstract_pointer_to_partial.carbon",
     "generics/destroy_link_wrapper.carbon",
     "generics/destroy_self_pointer.carbon",
     "types/choice_checked_pointer_reentry.carbon",
+]
+
+[private-names-in-impl-files]
+what = "Private entities with one name in two impl files of a library have one symbol: the link fails, or the linker keeps one function for both"
+where = "sem_ir/mangler.cpp, sem_ir/inst_fingerprinter.cpp"
+needs = []
+programs = [
+    "code_org/private_classes_in_two_impl_files/main.carbon",
+    "code_org/private_generic_classes_in_two_impl_files/main.carbon",
 ]
 
 [private-storage-destruction]
@@ -405,7 +415,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "code_org/impl_of_class_behind_library/main.carbon",
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
@@ -415,6 +424,7 @@ programs = [
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",
+    "interop/cpp_names_class_before_definition.carbon",
     "interop/cpp_operator_with_uncompletable_operand.carbon",
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",

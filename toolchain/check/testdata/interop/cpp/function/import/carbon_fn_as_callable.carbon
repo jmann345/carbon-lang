@@ -229,6 +229,8 @@ fn J() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc12(%self.param: ref %thread) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- two_carbon_fns_one_callee.carbon = $two_carbon_fns_one_callee
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -289,4 +291,6 @@ fn J() {
 // CHECK:STDOUT:   %.loc19_26.3: ref %thread = temporary %.loc19_26.1, %.loc19_26.2
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18(%self.param: ref %thread) = "no_op";
 // CHECK:STDOUT:

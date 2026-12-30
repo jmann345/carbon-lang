@@ -76,19 +76,6 @@ fn Run() -> i32 {
   class C(N: i32) { var x: array(i32, W)*; }
   var a: array(i32, 2);
   a[0] = 42;
-  // CHECK:STDERR:        ╭─┤ fail_nested_class.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR: ->     │   var c: C(1) = {.x = &a};
-  // CHECK:STDERR:        ·   ━━┳━━━━━━━━
-  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `C(1)` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var c: C(1) = {.x = &a};
   return (*c.x)[0];
 }
@@ -135,19 +122,6 @@ fn Run() -> i32 {
   // CHECK:STDERR:
   class C { var p: array(i32, Next(W))*; }
   var a: array(i32, 2) = (42, 0);
-  // CHECK:STDERR:        ╭─┤ fail_nested_computed_field.carbon:[[@LINE+13]]:3
-  // CHECK:STDERR: ->     │   var c: C = {.p = &a};
-  // CHECK:STDERR:        ·   ━━━━┳━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `C` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·          ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var c: C = {.p = &a};
   return (*c.p)[0];
 }

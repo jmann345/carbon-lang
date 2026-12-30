@@ -754,10 +754,10 @@ fn CallLiteral(x: Core.Result(i32, i32)) -> Core.Result(i32, i32) {
 // CHECK:STDOUT: !236 = !DILocation(line: 52, column: 32, scope: !229)
 // CHECK:STDOUT: !237 = !{!230}
 // CHECK:STDOUT: !238 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !239 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !238, line: 32, type: !158, spFlags: DISPFlagDefinition, unit: !154, retainedNodes: !245)
+// CHECK:STDOUT: !239 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !238, line: 29, type: !158, spFlags: DISPFlagDefinition, unit: !154, retainedNodes: !245)
 // CHECK:STDOUT: !240 = !DILocalVariable(arg: 1, scope: !239, type: !10)
-// CHECK:STDOUT: !242 = !DILocation(line: 33, column: 5, scope: !239)
-// CHECK:STDOUT: !244 = !DILocation(line: 32, column: 1, scope: !239)
+// CHECK:STDOUT: !242 = !DILocation(line: 30, column: 5, scope: !239)
+// CHECK:STDOUT: !244 = !DILocation(line: 29, column: 1, scope: !239)
 // CHECK:STDOUT: !245 = !{!240}
 // CHECK:STDOUT: !246 = distinct !DISubprogram(name: "Success", linkageName: "_CSuccess.Result.Core.0f3e15a21cc8e963", scope: null, file: !61, line: 29, type: !38, spFlags: DISPFlagDefinition, unit: !154, retainedNodes: !250)
 // CHECK:STDOUT: !247 = !DILocalVariable(arg: 1, scope: !246, type: !7)

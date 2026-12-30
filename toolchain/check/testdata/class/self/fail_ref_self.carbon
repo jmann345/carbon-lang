@@ -162,3 +162,5 @@ fn F(c: Class, p: Class*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc38(%self.param: ref %Class) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc38(%self.param: ref %Class) = "no_op";
+// CHECK:STDOUT:

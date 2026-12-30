@@ -72,8 +72,8 @@ struct ExportedOperators {
       answers;
 };
 
-// Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
+// Exports Carbon operator `impl`s corresponding to `op_kind` for the class of
+// `record_decl` as its C++ member operators. Returns those of all `impl`s
 // that are complete by now, so this has to be asked again after others follow.
 // Returns `nullopt` if nothing can have changed since the last time.
 //
@@ -82,7 +82,6 @@ struct ExportedOperators {
 // an error to use this operator, and C++ doesn't convert an operand for another
 // one.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
-                          SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 

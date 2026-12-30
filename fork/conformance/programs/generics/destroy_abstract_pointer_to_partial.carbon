@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL looking for the destructor of an abstract class with a pointer to its own `partial` type repeats the lookup for this type
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

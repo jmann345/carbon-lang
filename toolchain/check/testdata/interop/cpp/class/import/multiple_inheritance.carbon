@@ -318,3 +318,5 @@ fn Complete() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:

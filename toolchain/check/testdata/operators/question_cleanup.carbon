@@ -211,3 +211,5 @@ fn Convert(x: Outcome(i32)) -> Outcome(Error) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc28_21.2(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc28(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:

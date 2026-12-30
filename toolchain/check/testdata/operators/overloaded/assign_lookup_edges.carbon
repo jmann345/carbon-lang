@@ -205,6 +205,8 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %D) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_generic.carbon = $nested_generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

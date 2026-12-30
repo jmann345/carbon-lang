@@ -308,6 +308,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc17(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- break_continue.carbon = $break_continue
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -637,6 +639,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- var_alternative.carbon = $var_alternative
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -899,7 +903,11 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_10(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_10(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_38(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_38(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- temporary_with_destructor.carbon = $temporary_with_destructor
 // CHECK:STDOUT:
@@ -1061,6 +1069,8 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_55(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc22(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_49(%self.param: ref %Owner) = "no_op";
 // CHECK:STDOUT:

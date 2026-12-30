@@ -251,6 +251,8 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc26(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Wrap.Tag(%_.param: bool) -> out %return.param: %Wrap {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc25_13.1: ref %u1 = class_element_access %return.param, element0

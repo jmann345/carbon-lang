@@ -1906,9 +1906,9 @@ static auto ConvertStructToStruct(Context& context, SemIR::LocId loc_id,
 // fields are diagnosed. The other fields are deliberately not covered: at
 // offset zero a cover's store would clobber the designated value, and the
 // element-count convention exists for the constant fold, which
-// `EvalConstantInst` for `ClassInit` never performs for a union. This function
-// only converts the type, and does not perform a final conversion to the
-// requested expression category.
+// `EvalConstantInst` for `ClassInit` never performs for a designated union
+// member. This function only converts the type, and does not perform a final
+// conversion to the requested expression category.
 static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
                                  SemIR::CustomLayoutType dest_repr,
                                  SemIR::InstId value_id,
@@ -2127,33 +2127,40 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
   if (object_repr_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
+  bool use_empty_fields = false;
   if (auto custom_layout_type =
           context.types().TryGetAs<SemIR::CustomLayoutType>(object_repr_id)) {
-    if (dest_class_info.is_union) {
-      // A union initializes exactly one designated field. An imported C++
-      // union takes this path only when it is a C++ aggregate, so Carbon never
-      // bypasses a user-provided constructor (docs/design/unions.md,
-      // "Importing C++ unions": Carbon code is never more permitted than C++
-      // code); the `{}` initialization of an empty imported class is gated the
-      // same way at import (`ImportClassObjectRepr`).
-      bool is_cpp_class =
-          dest_class_info.scope_id.has_value() &&
-          context.name_scopes().Get(dest_class_info.scope_id).is_cpp_scope();
-      if (!is_cpp_class || IsImportedCppAggregate(context, dest_class_info)) {
-        if (!CheckSuppliedFieldAccess(
-                context, value_loc_id, src_type,
-                context.name_scopes().Get(dest_class_info.scope_id), target)) {
-          return SemIR::ErrorInst::InstId;
-        }
-        return ConvertStructToUnion(context, src_type, *custom_layout_type,
-                                    value_id, target);
+    bool is_cpp =
+        dest_class_info.scope_id.has_value() &&
+        context.name_scopes().Get(dest_class_info.scope_id).is_cpp_scope();
+    if (is_cpp &&
+        (!dest_class_info.is_union ||
+         src_type.fields_id == SemIR::StructTypeFieldsId::Empty) &&
+        IsImportedCppAggregate(context, dest_class_info,
+                               /*require_fieldless=*/true)) {
+      // Empty braces can initialize a fieldless C++ aggregate. Keep the
+      // native layout and let the union path diagnose designated members.
+      use_empty_fields = true;
+    } else if (dest_class_info.is_union &&
+               (!is_cpp || IsImportedCppAggregate(context, dest_class_info))) {
+      // A union with fields initializes one designated member. As above,
+      // never bypass a C++ constructor.
+      if (!CheckSuppliedFieldAccess(
+              context, value_loc_id, src_type,
+              context.name_scopes().Get(dest_class_info.scope_id), target)) {
+        return SemIR::ErrorInst::InstId;
       }
+      return ConvertStructToUnion(context, src_type, *custom_layout_type,
+                                  value_id, target);
+    } else {
+      return value_id;
     }
-    // Builtin conversion does not apply.
-    return value_id;
   }
   auto dest_struct_type =
-      context.types().GetAs<SemIR::StructType>(object_repr_id);
+      use_empty_fields
+          ? SemIR::StructType{.type_id = SemIR::TypeType::TypeId,
+                              .fields_id = SemIR::StructTypeFieldsId::Empty}
+          : context.types().GetAs<SemIR::StructType>(object_repr_id);
   const auto& dest_class_scope =
       context.name_scopes().Get(dest_class_info.scope_id);
   if (!CheckSuppliedFieldAccess(context, value_loc_id, src_type,

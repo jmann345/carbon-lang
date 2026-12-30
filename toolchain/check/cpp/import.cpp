@@ -1017,6 +1017,15 @@ static auto GetInheritanceKind(clang::CXXRecordDecl* class_def)
   return SemIR::Class::Base;
 }
 
+// Zero-width bit-fields only separate other fields. An unnamed bit-field
+// with positive width still occupies storage.
+static auto HasFieldsOtherThanSeparators(const clang::CXXRecordDecl& record)
+    -> bool {
+  return llvm::any_of(record.fields(), [](const clang::FieldDecl* field) {
+    return !field->isZeroLengthBitField();
+  });
+}
+
 // Checks that the specified finished class definition is valid and builds and
 // returns a corresponding complete type witness instruction.
 static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
@@ -1029,14 +1038,11 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
     return SemIR::ErrorInst::TypeInstId;
   }
 
-  // For now, if the class is empty and an aggregate, produce an empty struct as
-  // the object representation. This allows our tests to continue to pass while
-  // we don't properly support initializing imported C++ classes. We only do
-  // this for aggregates so that non-aggregate classes are not incorrectly
-  // initializable from `{}`.
-  // TODO: Remove this.
+  // An empty aggregate can still have a potentially overlapping member.
+  // Keep the existing representation of such classes until we can
+  // initialize the member, including any default member initializer.
   if (clang_def->isEmpty() && !clang_def->getNumBases() &&
-      clang_def->isAggregate()) {
+      clang_def->isAggregate() && HasFieldsOtherThanSeparators(*clang_def)) {
     return context.types().GetAsTypeInstId(AddInst(
         context,
         SemIR::LocIdAndInst::RuntimeVerified(
@@ -1045,6 +1051,8 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
                               .fields_id = SemIR::StructTypeFieldsId::Empty})));
   }
 
+  // A fieldless aggregate still needs its complete size and alignment, for
+  // instance as an array element. ConvertStructToClass handles empty braces.
   const auto& clang_layout =
       context.ast_context().getASTRecordLayout(clang_def);
 
@@ -3571,14 +3579,20 @@ static auto GetImportedCppRecordDecl(Context& context,
   return dyn_cast<clang::CXXRecordDecl>(clang_decl->decl());
 }
 
-auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
-    -> bool {
+auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info,
+                            bool require_fieldless) -> bool {
   auto* record_decl = GetImportedCppRecordDecl(context, class_info);
-  if (!record_decl) {
+  auto* record_def = record_decl ? record_decl->getDefinition() : nullptr;
+  if (!record_def || !record_def->isAggregate()) {
     return false;
   }
-  auto* record_def = record_decl->getDefinition();
-  return record_def && record_def->isAggregate();
+  if (!require_fieldless) {
+    return true;
+  }
+  // The importer can omit unsupported fields, and an empty class can
+  // contain a potentially overlapping member. Check the declaration.
+  return record_def->isEmpty() && !record_def->getNumBases() &&
+         !HasFieldsOtherThanSeparators(*record_def);
 }
 
 auto AddImportedCppRecordLayout(Context& context,

@@ -48,12 +48,20 @@ import Cpp;
 inline Cpp '''
 inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_import_error_impl.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_import_error_impl.carbon:[[@LINE+16]]:13
   // CHECK:STDERR: ->     │   return (a + a).value;
   // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Meters')
+  // CHECK:STDERR:        ·             ┗━━┫ error: overload resolution selected deleted operator '+': C++
+  // CHECK:STDERR:        ·                ┃        can't call this operator of a Carbon impl
   // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ fail_error_impl.carbon
+  // CHECK:STDERR:        │   final impl Meters as Core.AddWith(Meters) where .Result = Meters {
+  // CHECK:STDERR:        ·                                                                    ┬
+  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────────────╯
+  // CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, Carbon::Main::Meters>]
+  // CHECK:STDERR:        · │ has been explicitly deleted
+  // CHECK:STDERR:        · │ [CppInteropParseNote]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (a + a).value;

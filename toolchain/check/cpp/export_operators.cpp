@@ -188,7 +188,9 @@ class MissingCppTypeFinder {
 
   // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
-    VisitType(impl_->self_id);
+    if (IsNeededForOperands()) {
+      return true;
+    }
     // `Op` has the result type, which is an associated constant of the impl.
     // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
@@ -202,6 +204,13 @@ class MissingCppTypeFinder {
         }
       }
     }
+    return IsMissing();
+  }
+
+  // Returns whether the import of the types of the operands needs one.
+  auto IsNeededForOperands() -> bool {
+    // This also visits the arguments of the interface.
+    VisitType(impl_->self_id);
     return IsMissing();
   }
 
@@ -724,6 +733,17 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
+// Returns why C++ can't call the operator of an impl with a missing type.
+static auto GetDeletedMessage(const ImplWithMissingType& missing)
+    -> std::string {
+  std::string message = "C++ can't call this operator of a Carbon impl";
+  if (missing.is_callable != false && !missing.missing_name.empty()) {
+    message +=
+        ", because this file doesn't declare `" + missing.missing_name + "`";
+  }
+  return message;
+}
+
 // Returns the operator `op_kind` of an impl with a missing type as a member of
 // `record_decl` that C++ can't call. It has the same operands as in a file that
 // declares the type. So C++ finds the same operators in both files, and it is
@@ -767,13 +787,9 @@ static auto GetDeletedMember(Context& context,
   }
   method_decl->setParams(params);
   method_decl->setAccess(clang::AS_public);
-  std::string message = "C++ can't call this operator of a Carbon impl";
-  if (!missing.missing_name.empty()) {
-    message +=
-        ", because this file doesn't declare `" + missing.missing_name + "`";
-  }
   method_decl->setDeletedAsWritten(
-      true, ast_context.getPredefinedStringLiteralFromCache(message));
+      true, ast_context.getPredefinedStringLiteralFromCache(
+                GetDeletedMessage(missing)));
   record_decl->addHiddenDecl(method_decl);
   return method_decl;
 }
@@ -819,10 +835,13 @@ class OperatorFinder {
   auto has_missing() const -> bool { return !missing_.empty(); }
 
  private:
+  // Imports an impl of another file. If it has a type which this file's C++
+  // code doesn't declare, that would be an error, so this adds it to `missing_`
+  // instead.
+  auto ImportImpl(SemIR::ImportIRId ir_id, SemIR::ImplId impl_id) -> void;
+
   // Imports the impls for a class that the file of the class has. They are
-  // found then however the class reached this file. Those that have a type
-  // which this file's C++ code doesn't declare are not imported, but go to
-  // `missing_`.
+  // found then however the class reached this file.
   auto ImportImpls(SemIR::ClassId class_id) -> void;
 
   // Adds the operators of the impls in `missing_`, as `MakeCandidate` does.
@@ -838,6 +857,28 @@ class OperatorFinder {
 };
 }  // namespace
 
+auto OperatorFinder::ImportImpl(SemIR::ImportIRId ir_id, SemIR::ImplId impl_id)
+    -> void {
+  const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
+  const auto& impl = file.impls().Get(impl_id);
+  MissingCppTypeFinder finder(*context_, file, impl);
+  bool is_operand_missing = finder.IsNeededForOperands();
+  if (!finder.IsNeededForOperator()) {
+    ImportId(*context_, ir_id, impl_id);
+    return;
+  }
+  // If the type of an operand is missing, each use is an error.
+  missing_.push_back(
+      {.ir_id = ir_id,
+       .impl_id = impl_id,
+       .decl_id = impl.latest_decl_id(),
+       .missing_name = finder.missing_name().str(),
+       .is_callable =
+           is_operand_missing
+               ? std::nullopt
+               : CanHaveCppType(*context_, ir_id, finder.result_type_id())});
+}
+
 auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
   const auto& class_info = context_->classes().Get(class_id);
   auto ir_id = GetClassDefiningIR(*context_, class_info);
@@ -848,25 +889,9 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
   const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
   auto canonical_class = GetCanonicalClass(context_->sem_ir(), class_info);
   for (auto [impl_id, impl] : file.impls().enumerate()) {
-    if (!FindOperatorMember(file, impl, op_kind_) ||
-        !IsImplForClass(file, impl, canonical_class)) {
-      continue;
-    }
-    MissingCppTypeFinder finder(*context_, file, impl);
-    if (finder.IsNeededForOperator()) {
-      // Without a result, the missing type is that of an operand. Then each use
-      // is an error.
-      auto is_callable =
-          finder.result_type_id().has_value()
-              ? CanHaveCppType(*context_, ir_id, finder.result_type_id())
-              : std::nullopt;
-      missing_.push_back({.ir_id = ir_id,
-                          .impl_id = impl_id,
-                          .decl_id = impl.latest_decl_id(),
-                          .missing_name = finder.missing_name().str(),
-                          .is_callable = is_callable});
-    } else {
-      ImportId(*context_, ir_id, impl_id);
+    if (FindOperatorMember(file, impl, op_kind_) &&
+        IsImplForClass(file, impl, canonical_class)) {
+      ImportImpl(ir_id, impl_id);
     }
   }
 }

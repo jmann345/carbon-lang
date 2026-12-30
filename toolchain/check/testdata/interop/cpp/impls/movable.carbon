@@ -1,0 +1,232 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
+//
+// AUTOUPDATE
+// TIP: To test this file alone, run:
+// TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/impls/movable.carbon
+// TIP: To dump output, run:
+// TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/impls/movable.carbon
+
+// --- types.h
+
+struct Plain { int n; signed char m; };
+struct ConstField { const int n; };
+
+struct SelfPointer {
+  SelfPointer();
+  SelfPointer(const SelfPointer& other);
+  ~SelfPointer();
+  void* self;
+};
+struct [[clang::trivial_abi]] TrivialAbi {
+  TrivialAbi();
+  TrivialAbi(const TrivialAbi& other);
+  ~TrivialAbi();
+  void* self;
+};
+struct MoveDeleted {
+  int n;
+  MoveDeleted(const MoveDeleted&) = default;
+  MoveDeleted(MoveDeleted&&) = delete;
+};
+struct CopyDeleted {
+  int n;
+  CopyDeleted(const CopyDeleted&) = delete;
+  CopyDeleted(CopyDeleted&&) = default;
+};
+struct OnlyAssignable {
+  OnlyAssignable(const OnlyAssignable&) = delete;
+  OnlyAssignable& operator=(const OnlyAssignable&) = default;
+};
+struct Dynamic { virtual void F(); };
+struct VirtualBase : virtual Plain {};
+struct DerivedOfPlain : Plain { int k; };
+struct HoldsSelfPointer { SelfPointer p; };
+struct NoDestructor { ~NoDestructor() = delete; };
+template <typename T> struct Template { T t; };
+using TemplateOfInt = Template<int>;
+using TemplateOfSelfPointer = Template<SelfPointer>;
+enum class Enum { A };
+union Union { int a; float b; };
+
+// --- can_move.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+class Box(T: Core.Destroy) { var v: T; }
+class Derived { extend base: Cpp.Plain; }
+
+fn F() {
+  Cpp.Plain as Core.Movable;
+  Cpp.ConstField as Core.Movable;
+  Cpp.DerivedOfPlain as Core.Movable;
+  Cpp.MoveDeleted as Core.Movable;
+  Cpp.CopyDeleted as Core.Movable;
+  Cpp.TemplateOfInt as Core.Movable;
+  Cpp.Enum as Core.Movable;
+  Cpp.Union as Core.Movable;
+  Cpp.SelfPointer* as Core.Movable;
+  Box(Cpp.Plain) as Core.Movable;
+  Core.MaybeUnformed(Cpp.Plain) as Core.Movable;
+  Derived as Core.Movable;
+}
+
+// --- fail_cannot_move.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+class Box(T: Core.Destroy) { var v: T; }
+class Adapter { adapt Cpp.TrivialAbi; }
+class Derived { extend base: Cpp.Dynamic; }
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.SelfPointer as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.SelfPointer` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.SelfPointer as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.TrivialAbi as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.TrivialAbi` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.TrivialAbi as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.OnlyAssignable as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.OnlyAssignable` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.OnlyAssignable as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.Dynamic as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.Dynamic` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.Dynamic as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.VirtualBase as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.VirtualBase` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.VirtualBase as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.HoldsSelfPointer as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.HoldsSelfPointer` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.HoldsSelfPointer as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+22]]:20
+  // CHECK:STDERR: ->     │   Cpp.NoDestructor as Core.Movable;
+  // CHECK:STDERR:        ·                    ┳
+  // CHECK:STDERR:        ·                    ┗━━┫ error: attempt to use a deleted function
+  // CHECK:STDERR:        ·                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │ struct NoDestructor { ~NoDestructor() = delete; };
+  // CHECK:STDERR:        ·                       ┬
+  // CHECK:STDERR:        ·                       ╰──┤ '~NoDestructor' has been explicitly marked deleted
+  // CHECK:STDERR:        ·                          │ here
+  // CHECK:STDERR:        ·                          │ [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.NoDestructor as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.NoDestructor` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.NoDestructor as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Cpp.TemplateOfSelfPointer as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `TemplateOfSelfPointer` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.TemplateOfSelfPointer as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Box(Cpp.SelfPointer) as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Box(Cpp.SelfPointer as Core.Destroy)` into
+  // CHECK:STDERR:        ·      ┃        type implementing `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Box(Cpp.SelfPointer) as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Box(Cpp.TrivialAbi) as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Box(Cpp.TrivialAbi as Core.Destroy)` into
+  // CHECK:STDERR:        ·      ┃        type implementing `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Box(Cpp.TrivialAbi) as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Adapter as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Adapter as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Derived as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Derived as Core.Movable;
+
+  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR: ->     │   Core.MaybeUnformed(Cpp.SelfPointer) as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·      ┃        `Core.MaybeUnformed(Cpp.SelfPointer as Core.Destroy)` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Core.MaybeUnformed(Cpp.SelfPointer) as Core.Movable;
+}

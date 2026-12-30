@@ -641,6 +641,13 @@ class Context {
     return impl_lookup_stack_;
   }
 
+  // The first entry of `impl_lookup_stack` that the termination rule compares
+  // with. Building a destroy witness raises it, so the lookups for the
+  // subobjects aren't compared with the lookup that asked for the witness.
+  auto impl_lookup_termination_floor() -> size_t& {
+    return impl_lookup_termination_floor_;
+  }
+
   // A map from a (self, interface) pair to a final witness.
   using ImplLookupCacheKey =
       std::pair<SemIR::ConstantId, SemIR::SpecificInterfaceId>;
@@ -1141,6 +1148,7 @@ class Context {
   // Tracks all ongoing impl lookups in order to ensure that lookup terminates
   // via the acyclic rule and the termination rule.
   llvm::SmallVector<ImplLookupStackEntry> impl_lookup_stack_;
+  size_t impl_lookup_termination_floor_ = 0;
 
   // Tracks a mapping from (self, interface) to witness, for queries that had
   // final results.

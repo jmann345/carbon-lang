@@ -422,7 +422,8 @@ static auto CheckImplLookupTermination(Context& context, SemIR::LocId loc_id,
     return true;
   }
   std::optional<TerminationCounts> top_counts;
-  for (const auto& entry : llvm::drop_end(stack)) {
+  auto floor = std::min(context.impl_lookup_termination_floor(), stack.size());
+  for (const auto& entry : llvm::drop_end(llvm::drop_begin(stack, floor))) {
     if (entry.impl_id != impl_id ||
         !entry.impl_query_self_const_id.has_value()) {
       continue;

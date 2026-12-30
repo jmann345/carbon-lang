@@ -167,6 +167,34 @@ enum class DestroyFormat {
 };
 
 namespace {
+// Starts a segment of the impl lookup stack for the lookups that build a
+// destroy witness. The termination rule compares a query only with the queries
+// of its own segment: walking the subobjects of a complete type is finite,
+// because a type can't contain itself by value and a pointer stops the walk.
+// The acyclic rule still covers the whole stack.
+class ImplLookupTerminationSegment {
+ public:
+  explicit ImplLookupTerminationSegment(Context& context)
+      : context_(&context),
+        saved_floor_(std::exchange(context.impl_lookup_termination_floor(),
+                                   context.impl_lookup_stack().size())) {}
+  ImplLookupTerminationSegment(ImplLookupTerminationSegment&& other)
+      : context_(std::exchange(other.context_, nullptr)),
+        saved_floor_(other.saved_floor_) {}
+  ImplLookupTerminationSegment(const ImplLookupTerminationSegment&) = delete;
+  auto operator=(ImplLookupTerminationSegment&&) -> void = delete;
+  auto operator=(const ImplLookupTerminationSegment&) -> void = delete;
+  ~ImplLookupTerminationSegment() {
+    if (context_) {
+      context_->impl_lookup_termination_floor() = saved_floor_;
+    }
+  }
+
+ private:
+  Context* context_;
+  size_t saved_floor_;
+};
+
 // RAII wrapper around a block for lookup-related instructions, so that we can
 // look up destruction interfaces to determine a type's destroy format.
 // The block is popped and discarded when the wrapper is destroyed.
@@ -182,7 +210,8 @@ class DestroyFormatWitnessContext {
             std::exchange(other.subobject_destroy_interface_,
                           SemIR::SpecificInterface::None)),
         destroy_interface_(std::exchange(other.destroy_interface_,
-                                         SemIR::SpecificInterface::None)) {}
+                                         SemIR::SpecificInterface::None)),
+        segment_(std::move(other.segment_)) {}
 
   DestroyFormatWitnessContext(const DestroyFormatWitnessContext&) = delete;
   auto operator=(DestroyFormatWitnessContext&&) -> void = delete;
@@ -294,6 +323,7 @@ class DestroyFormatWitnessContext {
   Context* context_;
   SemIR::SpecificInterface subobject_destroy_interface_;
   SemIR::SpecificInterface destroy_interface_;
+  ImplLookupTerminationSegment segment_;
 
   // Private non-static data members prevent us from treating this type as an
   // aggregate.
@@ -305,7 +335,8 @@ class DestroyFormatWitnessContext {
             .interface_id = subobject_destroy_interface_id,
             .specific_id = SemIR::SpecificId::None},
         destroy_interface_{.interface_id = destroy_interface_id,
-                           .specific_id = SemIR::SpecificId::None} {
+                           .specific_id = SemIR::SpecificId::None},
+        segment_(context) {
     context.inst_block_stack().Push();
     StartGenericDecl(context);
   }
@@ -1500,6 +1531,7 @@ static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
     SemIR::TypeId abstract_base_type_id = SemIR::TypeId::None) -> void {
+  ImplLookupTerminationSegment segment(context);
   for (auto i = static_cast<std::int64_t>(struct_fields.size()) - 1; i >= 0;
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,

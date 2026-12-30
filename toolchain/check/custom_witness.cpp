@@ -3240,6 +3240,42 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
   }
 }
 
+// Returns the function of `Core.MovableImpl` with the given name for a type
+// whose bytes move its value. A builtin does its work.
+static auto MakeTransferFunction(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId self_type_id,
+                                 SemIR::SpecificInterface movable,
+                                 CoreIdentifier name,
+                                 llvm::ArrayRef<SemIR::TypeId> param_type_ids,
+                                 SemIR::BuiltinFunctionKind builtin_kind)
+    -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(name);
+  auto canonical_key =
+      MakeGeneratedFunctionKey(context, movable, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (!decl_id.has_value()) {
+    llvm::SmallVector<ParamPatternKind> param_kinds(param_type_ids.size(),
+                                                    ParamPatternKind::Ref);
+    std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+        context, loc_id,
+        {.parent_scope_id =
+             context.interfaces().Get(movable.interface_id).scope_with_self_id,
+         .name_id = name_id,
+         .self_type_id = self_type_id,
+         .self_kind = ParamPatternKind::Ref,
+         .param_type_ids = param_type_ids,
+         .param_kinds = param_kinds});
+    context.functions()
+        .Get(function_id)
+        .SetGenerated(context.generated_functions().Add(
+            {.canonical_key = canonical_key,
+             .function_id = function_id,
+             .decl_id = decl_id,
+             .builtin_function_kind = builtin_kind}));
+  }
+  return decl_id;
+}
+
 // Returns a custom witness for `Core.Movable` if a value of `Self` can be
 // destroyed and transferred into place, `InstId::None` if building the witness
 // has to wait for a concrete type, and `std::nullopt` otherwise.
@@ -3272,8 +3308,17 @@ static auto LookupMovableWitness(
   if (!build_witness || query_self_const_id.is_symbolic()) {
     return SemIR::InstId::None;
   }
+  // `CanTransfer` accepts only types whose bytes move their value.
+  auto move_to_id = MakeTransferFunction(
+      context, loc_id, self_type_id, query_specific_interface,
+      CoreIdentifier::MoveTo, {self_type_id},
+      SemIR::BuiltinFunctionKind::TransferObject);
+  auto end_source_id = MakeTransferFunction(
+      context, loc_id, self_type_id, query_specific_interface,
+      CoreIdentifier::EndSource, {}, SemIR::BuiltinFunctionKind::NoOp);
   return BuildCustomWitness(context, loc_id, query_self_const_id,
-                            query_specific_interface, {});
+                            query_specific_interface,
+                            {move_to_id, end_source_id});
 }
 
 // Requires `type_id`, the source or destination type of a built-in conversion,

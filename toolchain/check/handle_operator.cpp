@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include "toolchain/check/action.h"
+#include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
@@ -18,6 +19,7 @@
 #include "toolchain/check/pending_block.h"
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/parse/typed_nodes.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -279,9 +281,7 @@ enum class DestroyOldValue : int8_t {
   // The definition does not prove that the object can be transferred, or the
   // right operand initializes the left operand in place.
   Never,
-  // Before the `Assign`, for a by-copy initializer or an empty value. Also for
-  // an initializer that is one of these only in some specifics: in the others,
-  // the right operand has initialized the `AssignStorage` by then.
+  // Before the `Assign`, for a by-copy initializer or an empty value.
   BeforeAssign,
   // Before the `FinishAssign`, which moves the object from a temporary.
   BeforeFinishAssign,
@@ -315,14 +315,13 @@ static auto IsMovable(Context& context, SemIR::LocId loc_id,
 static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> DestroyOldValue {
   // A symbolic type can already have a fixed layout, for example a class
-  // containing a T*. An unknown layout cannot tell us how the object moves, so
-  // the constraints have to.
+  // containing a T*. An unknown layout cannot tell us how the object moves.
+  // `AssignDirectly` handles a type whose constraints do.
   // TODO: Diagnose a type that is not known to be movable, once C++ objects
   // that a constructor has to move and `Core.Optional` can be. Until then the
   // old value is not destroyed.
   if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {
-    return IsMovable(context, loc_id, type_id) ? DestroyOldValue::BeforeAssign
-                                               : DestroyOldValue::Never;
+    return DestroyOldValue::Never;
   }
   auto kind = SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind;
   // An empty adapter can have a destructor even though it has no value
@@ -363,8 +362,16 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   // The constructor of a C++ object is chosen here, so how such an object moves
   // can't be left to lowering, as for an `AssignStorage`.
   bool moves_parts = !is_raw && IsMovedByParts(context, loc_id, type_id);
+  // How an object of a dependent layout moves is known in each specific, so the
+  // witness of its constraint has to do it.
+  bool moves_by_witness =
+      !is_raw && !moves_parts &&
+      context.types().GetConstantId(type_id).is_symbolic() &&
+      TryToCompleteType(context, type_id, loc_id) &&
+      !context.types().GetCompleteTypeInfo(type_id).object_layout.has_value() &&
+      IsMovable(context, loc_id, type_id);
   auto storage_id = lhs_id;
-  if (moves_parts) {
+  if (moves_parts || moves_by_witness) {
     storage_id = lhs_block.AddInst<SemIR::TemporaryStorage>(
         loc_id, {.type_id = type_id});
   } else if (needs_storage) {
@@ -383,6 +390,16 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
                            {.lhs_id = init.storage_id, .rhs_id = init.init_id});
     BuildSelfDestructCall(context, lhs_id);
     MoveObjectByParts(context, loc_id, lhs_id, init.storage_id);
+    return lhs_id;
+  }
+  if (moves_by_witness) {
+    AddInst<SemIR::Assign>(context, loc_id,
+                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    BuildSelfDestructCall(context, lhs_id);
+    PerformCall(
+        context, loc_id,
+        LookupNameInCore(context, loc_id, CoreIdentifier::MoveIntoPlace),
+        {init.storage_id, lhs_id}, /*is_desugared=*/true);
     return lhs_id;
   }
   // The old value of the left operand is destroyed after the right operand is

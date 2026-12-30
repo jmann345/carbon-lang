@@ -92,6 +92,8 @@ fn F() {
 }
 
 // --- fail_result_without_declaration.carbon
+// CHECK:STDERR: fail_result_without_declaration.carbon: error: semantics TODO: `Unsupported: Importing C++ function pointer type `int (*)(struct Point *)` indirectly` [SemanticsTodo]
+// CHECK:STDERR:
 library "[[@TEST_NAME]]";
 
 import library "library";

@@ -25,6 +25,7 @@ import Cpp library "point.h";
 fn TakePointFn(f: Cpp.PointFn);
 fn TakeIntFn(f: Cpp.IntFn);
 fn TakeNoReturnFn(f: Cpp.NoReturnFn);
+fn ReturnPointFn() -> Cpp.PointFn;
 
 // --- same_type.carbon
 library "[[@TEST_NAME]]";
@@ -88,6 +89,17 @@ import Cpp;
 // This file has no `Point`.
 fn F() {
   TakePointFn;
+}
+
+// --- fail_result_without_declaration.carbon
+library "[[@TEST_NAME]]";
+
+import library "library";
+import Cpp;
+
+// Two instructions of `ReturnPointFn` have its type, but this is one error.
+fn F() {
+  ReturnPointFn;
 }
 
 // --- fail_todo_attribute.carbon

@@ -94,8 +94,8 @@ void CallF() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_C__carbon_default_value__CF.OtherFunction_0.Main = linkonce_odr global i32 23, align 4
-// CHECK:STDOUT: @_C__carbon_default_value__CF.FirstFunction_0.Main = linkonce_odr global i32 0, align 4
+// CHECK:STDOUT: @_C__carbon_default_value__CF.OtherFunction_0.Main = weak_odr global i32 23, align 4
+// CHECK:STDOUT: @_C__carbon_default_value__CF.FirstFunction_0.Main = weak_odr global i32 0, align 4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local void @_Z5CallFv() #0 {

@@ -1451,7 +1451,8 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
 // clang. To generate a unique name, `parameter_index` should be the index of
 // the parameter within the function. `pattern_id` is the parameter pattern.
 // Returns a `clang::Expr*` suitable for conversion into an argument default
-// value to provide to clang, or `nullptr` if `value_id` is None.
+// value to provide to clang, or `nullptr` if `value_id` is None or the type of
+// the parameter can't be completed.
 static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
                                   int32_t parameter_index,
@@ -2065,11 +2066,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       auto* default_value_expr = BuildDefaultValueExpr(
           context, loc_id, target, i, param.pattern_inst_id,
           param.default_value_const_id);
-      auto converted_result = context.clang_sema().ConvertParamDefaultArgument(
-          thunk_param, default_value_expr, clang_loc);
-      CARBON_CHECK(!converted_result.isInvalid());
-      context.clang_sema().SetParamDefaultArgument(
-          thunk_param, converted_result.get(), clang_loc);
+      if (default_value_expr) {
+        auto converted_result =
+            context.clang_sema().ConvertParamDefaultArgument(
+                thunk_param, default_value_expr, clang_loc);
+        CARBON_CHECK(!converted_result.isInvalid());
+        context.clang_sema().SetParamDefaultArgument(
+            thunk_param, converted_result.get(), clang_loc);
+      }
     }
     param_var_decls.push_back(thunk_param);
   }

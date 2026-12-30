@@ -308,8 +308,9 @@ static auto CheckSelfOfOverridden(Context& context, SemIR::InstId override_id,
     // Diagnosed at the function, such as `var self` in an abstract class.
     return false;
   }
+  // `var self`, or `self:? form(var Self)`.
   if (!self_const_id.has_value() ||
-      !context.insts().Is<SemIR::VarParamPattern>(self_const_id)) {
+      GetFullParamPatternKind(context, self_id) != ParamPatternKind::Var) {
     return true;
   }
   CARBON_DIAGNOSTIC(OverrideOfVarSelf, Error,

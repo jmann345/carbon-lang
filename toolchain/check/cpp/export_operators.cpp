@@ -471,21 +471,6 @@ static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
   }
 }
 
-// Returns the canonical type of the C++ parameter for an operand, without
-// `const`, or a null type if there is no C++ type.
-static auto MapOperandTypeToCpp(Context& context, SemIR::TypeId type_id)
-    -> clang::QualType {
-  auto& ast_context = context.ast_context();
-  auto cpp_type = MapToCppType(context, type_id, /*diagnose=*/false);
-  if (!cpp_type.isNull() &&
-      (cpp_type->isRecordType() || cpp_type->isArrayType())) {
-    cpp_type =
-        ast_context.getLValueReferenceType(ast_context.getConstType(cpp_type));
-  }
-  return cpp_type.isNull() ? cpp_type
-                           : cpp_type.getCanonicalType().getUnqualifiedType();
-}
-
 // Returns the operands that C++ has for an operator impl of another file, or
 // `nullopt` if one has no C++ type.
 //
@@ -500,13 +485,16 @@ static auto MapMissingOperandsToCpp(Context& context,
   for (auto arg_id : file.inst_blocks().Get(
            file.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
     auto const_id = file.constant_values().Get(arg_id);
-    auto cpp_type = MapOperandTypeToCpp(
-        context, context.types().GetTypeIdForTypeConstantId(
-                     ImportId(context, missing.ir_id, const_id)));
+    auto cpp_type =
+        MapToCppOperandType(context,
+                            context.types().GetTypeIdForTypeConstantId(
+                                ImportId(context, missing.ir_id, const_id)),
+                            /*diagnose=*/false);
     if (cpp_type.isNull()) {
       return std::nullopt;
     }
-    operands.cpp_types.push_back(cpp_type);
+    operands.cpp_types.push_back(
+        cpp_type.getCanonicalType().getUnqualifiedType());
     operands.has_const |=
         file.constant_values().InstIs<SemIR::ConstType>(const_id);
   }

@@ -543,6 +543,10 @@ deliberations are archived in git history at commit `cb7821735`.
     class needs, such as its result. C++ then finds the same operators as in a
     file that declares it, but it is an error to use this one. If the type of
     the operand is missing, each use of the operator is an error.
+-   Limit of that: if C++ can't call the impl in any file, a file that declares
+    the type has the function for exactly its types, and the other file has the
+    one that operands can convert to. A use with such an operand is an error
+    only there (`interop/cpp_operator_with_missing_uncallable_result`).
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

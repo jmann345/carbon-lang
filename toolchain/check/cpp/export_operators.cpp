@@ -699,6 +699,17 @@ static auto ImportOperandTypes(Context& context,
   return type_ids;
 }
 
+// Returns why C++ can't call the operator of an impl with a missing type.
+static auto GetDeletedMessage(const ImplWithMissingType& missing)
+    -> std::string {
+  std::string message = "C++ can't call this operator of a Carbon impl";
+  if (missing.is_callable != false && !missing.missing_name.empty()) {
+    message +=
+        ", because this file doesn't declare `" + missing.missing_name + "`";
+  }
+  return message;
+}
+
 // The same for an impl of the file of its class with a missing type.
 static auto ExportUncallableOperator(Context& context,
                                      const ImplWithMissingType& missing,
@@ -731,17 +742,6 @@ static auto MapMissingOperandsToCpp(Context& context,
     operands.has_const |= context.types().Is<SemIR::ConstType>(type_id);
   }
   return operands;
-}
-
-// Returns why C++ can't call the operator of an impl with a missing type.
-static auto GetDeletedMessage(const ImplWithMissingType& missing)
-    -> std::string {
-  std::string message = "C++ can't call this operator of a Carbon impl";
-  if (missing.is_callable != false && !missing.missing_name.empty()) {
-    message +=
-        ", because this file doesn't declare `" + missing.missing_name + "`";
-  }
-  return message;
 }
 
 // Returns the operator `op_kind` of an impl with a missing type as a member of

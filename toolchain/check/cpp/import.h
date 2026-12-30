@@ -189,6 +189,11 @@ auto GetClangIdentifierInfo(Context& context, SemIR::NameId name_id)
 auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
     -> clang::VarDecl*;
 
+// Returns whether this file's C++ code has the declaration that `clang_decl_id`
+// is in `file`. If not, an import of it from there is an error.
+auto HasCorrespondingClangDecl(Context& context, const SemIR::File& file,
+                               SemIR::ClangDeclId clang_decl_id) -> bool;
+
 // Maps a Clang name to a Carbon `NameId`.
 auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 

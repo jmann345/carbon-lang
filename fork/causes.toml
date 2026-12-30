@@ -237,6 +237,7 @@ where = "check/control_flow.cpp BeginConditionalExprOperand and EndConditionalEx
 needs = []
 programs = [
     "control_flow/if_expression_call_arms.carbon",
+    "control_flow/short_circuit_temporary_in_lambda.carbon",
     "control_flow/short_circuit_temporary_lifetime.carbon",
     "generics/templates_pack_if_arm_destroyed.carbon",
     "interop/cpp_temporary_in_conditional_arm.carbon",
@@ -248,6 +249,7 @@ where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/contr
 needs = ["operand-conversions", "conditional-temporaries"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
+    "error_handling/question_selected_temporary.carbon",
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
@@ -257,6 +259,8 @@ programs = [
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
+    "types/cleanup_selected_deduced_return.carbon",
+    "types/cleanup_selected_late_operand.carbon",
     "types/cleanup_template_nested_call.carbon",
     "types/cleanup_value_token_element.carbon",
 ]

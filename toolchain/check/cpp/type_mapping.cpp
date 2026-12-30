@@ -706,34 +706,34 @@ static auto GetPointeeOrElementType(clang::QualType type) -> clang::QualType {
 
 auto WithNullabilityOf(clang::ASTContext& ast_context, clang::QualType type,
                        clang::QualType source) -> clang::QualType {
-  auto quals = type.getQualifiers();
-  auto inner = [&] {
+  llvm::SmallVector<std::pair<clang::QualType, clang::QualType>> outer_types;
+  while (type->isObjectPointerType() || type->isReferenceType() ||
+         ast_context.getAsConstantArrayType(type)) {
+    outer_types.push_back({type, source.isNull() ? type : source});
     // An array in `source` is in the place of the pointer that it decays to.
-    return WithNullabilityOf(ast_context, GetPointeeOrElementType(type),
-                             GetPointeeOrElementType(source));
-  };
-  if (const auto* array_type = ast_context.getAsConstantArrayType(type)) {
-    return ast_context.getConstantArrayType(
-        inner(), array_type->getSize(), array_type->getSizeExpr(),
-        array_type->getSizeModifier(), array_type->getIndexTypeCVRQualifiers());
+    type = GetPointeeOrElementType(type);
+    source = GetPointeeOrElementType(source);
   }
-  if (type->isLValueReferenceType()) {
-    return ast_context.getLValueReferenceType(inner());
+  type = type.getCanonicalType();
+  for (auto [outer, annotated] : llvm::reverse(outer_types)) {
+    if (const auto* array_type = ast_context.getAsConstantArrayType(outer)) {
+      type = ast_context.getConstantArrayType(
+          type, array_type->getSize(), array_type->getSizeExpr(),
+          array_type->getSizeModifier(), /*IndexTypeQuals=*/0);
+    } else if (outer->isReferenceType()) {
+      type = outer->isLValueReferenceType()
+                 ? ast_context.getLValueReferenceType(type)
+                 : ast_context.getRValueReferenceType(type);
+    } else {
+      type = ast_context.getPointerType(type);
+      if (annotated->getNullability() == clang::NullabilityKind::NonNull) {
+        type = ast_context.getAttributedType(clang::NullabilityKind::NonNull,
+                                             type, type);
+      }
+      type = ast_context.getQualifiedType(type, outer.getQualifiers());
+    }
   }
-  if (type->isRValueReferenceType()) {
-    return ast_context.getRValueReferenceType(inner());
-  }
-  if (!type->isObjectPointerType()) {
-    return type.getCanonicalType();
-  }
-  bool is_nonnull = (source.isNull() ? type : source)->getNullability() ==
-                    clang::NullabilityKind::NonNull;
-  type = ast_context.getPointerType(inner());
-  if (is_nonnull) {
-    type = ast_context.getAttributedType(clang::NullabilityKind::NonNull, type,
-                                         type);
-  }
-  return ast_context.getQualifiedType(type, quals);
+  return type;
 }
 
 // With several expansions, let Clang count the parameters produced by each

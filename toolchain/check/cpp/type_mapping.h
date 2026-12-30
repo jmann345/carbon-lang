@@ -63,6 +63,13 @@ auto InventClangArg(Context& context, SemIR::InstId arg_id) -> clang::Expr*;
 auto InventClangArgs(Context& context, llvm::ArrayRef<SemIR::InstId> arg_ids)
     -> std::optional<llvm::SmallVector<clang::Expr*>>;
 
+// Returns the unqualified canonical type of `type`, except that a pointer in it
+// is `_Nonnull` if the one in its place in `source` is annotated as `_Nonnull`.
+// Where `source` has nothing in this place, as `nullptr_t` for what a pointer
+// points to, `type` decides.
+auto WithNullabilityOf(clang::ASTContext& ast_context, clang::QualType type,
+                       clang::QualType source) -> clang::QualType;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_CPP_TYPE_MAPPING_H_

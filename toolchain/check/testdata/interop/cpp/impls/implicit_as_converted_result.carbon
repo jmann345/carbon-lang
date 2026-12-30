@@ -21,6 +21,7 @@ struct ToInt { operator int() const; };
 struct ToFloat { operator double() const; };
 struct ToPointer { operator Derived* _Nullable() const; };
 struct ToNonnull { operator Derived* _Nonnull() const; };
+struct ToAny { template <class T> operator T() const; };
 struct ToRef { operator Derived&() const; };
 struct ToValue { operator Derived() const; };
 
@@ -89,6 +90,20 @@ fn ToBase(p: Cpp.ToPointer) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let _: Cpp.Base* = p;
+}
+
+// The template doesn't say whether the pointer can be null.
+fn Template(a: Cpp.ToAny) {
+  // CHECK:STDERR:        ╭─┤ fail_pointer_can_be_null.carbon:[[@LINE+9]]:22
+  // CHECK:STDERR: ->     │   let _: Cpp.Base* = a;
+  // CHECK:STDERR:        ·                      ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        · ┃        `Core.Optional(Cpp.Base* as Core.OptionalStorage)` to `Cpp.Base*`
+  // CHECK:STDERR:        · ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let _: Cpp.Base* = a;
 }
 
 // --- class.carbon

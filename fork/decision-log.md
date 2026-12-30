@@ -1630,8 +1630,10 @@ literals.
     says. The converted pointer is `_Nonnull` if the one that the function
     returns is, and maps to `Core.Optional(T*)` if not, like the result of any
     C++ function. So only a function that returns a `_Nonnull` pointer converts
-    to a Carbon `T*`, or to a C++ parameter that is `_Nonnull`. Upstream accepts
-    the others, too, and a null pointer gets through.
+    to a Carbon `T*`, or to a C++ parameter that is `_Nonnull`. The `T` of a
+    `template <class T> operator T()` is no promise either, because it comes
+    from the target. Upstream accepts the others, too, and a null pointer gets
+    through.
 -   Limits: if the conversion function returns an object of a derived class,
     Carbon converts it to its base (F-031, F-032). Where C++ then moves the base
     into a new object, Carbon copies it

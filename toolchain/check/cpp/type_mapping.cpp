@@ -1115,4 +1115,27 @@ auto InventClangArgs(Context& context, llvm::ArrayRef<SemIR::InstId> arg_ids)
   return arg_exprs;
 }
 
+auto WithNullabilityOf(clang::ASTContext& ast_context, clang::QualType type,
+                       clang::QualType source) -> clang::QualType {
+  llvm::SmallVector<std::pair<clang::Qualifiers, bool>> pointers;
+  type = type.getUnqualifiedType();
+  while (type->isObjectPointerType()) {
+    bool is_nonnull = (source.isNull() ? type : source)->getNullability() ==
+                      clang::NullabilityKind::NonNull;
+    pointers.push_back({type.getQualifiers(), is_nonnull});
+    type = type->getPointeeType();
+    source = source.isNull() ? source : source->getPointeeType();
+  }
+  type = type.getCanonicalType();
+  for (auto [quals, is_nonnull] : llvm::reverse(pointers)) {
+    type = ast_context.getPointerType(type);
+    if (is_nonnull) {
+      type = ast_context.getAttributedType(clang::NullabilityKind::NonNull,
+                                           type, type);
+    }
+    type = ast_context.getQualifiedType(type, quals);
+  }
+  return type;
+}
+
 }  // namespace Carbon::Check

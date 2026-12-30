@@ -17,6 +17,7 @@
 //   9
 //   9
 //   9
+//   0
 //
 // C++ can convert the pointer that a conversion function returns: to a base
 // class at another address, with more `const`, or to `bool`. A pointer to a
@@ -46,6 +47,10 @@ inline int Next(int x) noexcept { return x + 1; }
 struct Function {
   using Type = int(int) noexcept;
   operator Type*() const { return Next; }
+};
+
+struct Null {
+  template <class T> operator T*() const { return nullptr; }
 };
 
 inline Item item;
@@ -85,5 +90,6 @@ fn Run() -> i32 {
   Core.Print(CentsOrZero(Cpp.TheItemRef()));
   Core.Print(Cents(Cpp.TheItemRef()));
   Core.Print(ToPriced(Cpp.TheItemRef())->cents);
+  Core.Print(CentsOrZero(Cpp.Null.Null()));
   return 0;
 }

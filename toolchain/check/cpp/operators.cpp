@@ -244,35 +244,6 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
   return decl_id;
 }
 
-// Returns the type that a result of the type `from` has after C++ converted it
-// to `to`, which isn't a class. C++ doesn't convert the nullability of
-// pointers. So a pointer in the returned type is `_Nonnull` if the one in its
-// place in `from` is. A `nullptr_t` has nothing in the place of what `to`
-// points to.
-static auto GetConvertedResultType(clang::ASTContext& ast_context,
-                                   clang::QualType from, clang::QualType to)
-    -> clang::QualType {
-  llvm::SmallVector<std::pair<clang::Qualifiers, bool>> pointers;
-  to = to.getUnqualifiedType();
-  while (to->isObjectPointerType()) {
-    bool is_nonnull = (from.isNull() ? to : from)->getNullability() ==
-                      clang::NullabilityKind::NonNull;
-    pointers.push_back({to.getQualifiers(), is_nonnull});
-    to = to->getPointeeType();
-    from = from.isNull() ? from : from->getPointeeType();
-  }
-  to = to.getCanonicalType();
-  for (auto [quals, is_nonnull] : llvm::reverse(pointers)) {
-    to = ast_context.getPointerType(to);
-    if (is_nonnull) {
-      to = ast_context.getAttributedType(clang::NullabilityKind::NonNull, to,
-                                         to);
-    }
-    to = ast_context.getQualifiedType(to, quals);
-  }
-  return to;
-}
-
 // Returns information about the Carbon signature to import when importing a C++
 // constructor or conversion operator, to convert `source_id` to `dest_type`.
 static auto GetConversionSignatureToImport(
@@ -333,15 +304,16 @@ static auto GetConversionSignatureToImport(
         arg_exprs, candidates);
 
     // C++ can apply a standard conversion to the result, so import a function
-    // that does this too. For a class, that is a conversion to a base class,
-    // which `PerformUserDefinedConversion` does: the object that the conversion
+    // that does this too. C++ doesn't convert the nullability of pointers. For
+    // a class, that is a conversion to a base class, which
+    // `PerformUserDefinedConversion` does: the object that the conversion
     // function returned has to live as long as references to its base.
     auto result_type =
         conversion_decl->getConversionType().getNonReferenceType();
     if (!dest_type->isRecordType() &&
         !clang::ASTContext::hasSameUnqualifiedType(result_type, dest_type)) {
       converted_result_type =
-          GetConvertedResultType(context.ast_context(), result_type, dest_type);
+          WithNullabilityOf(context.ast_context(), dest_type, result_type);
     }
   }
 

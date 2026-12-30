@@ -9,6 +9,10 @@
 //   100
 //   200
 //   100
+//   201
+//   101
+//   202
+//   102
 //
 // C++ has one type for `Cpp.E*` and `Core.Optional(Cpp.E*)`, so it can't tell which
 // of these operators Carbon calls. Carbon calls the one for exactly the type of
@@ -44,6 +48,37 @@ impl X as Core.SubWith(Core.Optional(const Cpp.E*)) where .Result = i32 {
   }
 }
 
+impl X as Core.EqWith(Cpp.E*) {
+  fn Equal(self, unused other: Cpp.E*) -> bool {
+    Core.Print(201);
+    return true;
+  }
+  fn NotEqual(self, unused other: Cpp.E*) -> bool {
+    Core.Print(202);
+    return true;
+  }
+}
+impl X as Core.EqWith(Core.Optional(Cpp.E*)) {
+  fn Equal(self, unused other: Core.Optional(Cpp.E*)) -> bool {
+    Core.Print(101);
+    return true;
+  }
+  fn NotEqual(self, unused other: Core.Optional(Cpp.E*)) -> bool {
+    Core.Print(102);
+    return true;
+  }
+}
+impl X as Core.EqWith(Core.Optional(const Cpp.E*)) {
+  fn Equal(self, unused other: Core.Optional(const Cpp.E*)) -> bool {
+    Core.Print(901);
+    return true;
+  }
+  fn NotEqual(self, unused other: Core.Optional(const Cpp.E*)) -> bool {
+    Core.Print(902);
+    return true;
+  }
+}
+
 fn Run() -> i32 {
   let x: X = {};
   var e: Cpp.E = {};
@@ -52,5 +87,9 @@ fn Run() -> i32 {
   Core.Print(x + optional);
   Core.Print(x - &e);
   Core.Print(x - optional);
+  let unused equal: bool = x == &e;
+  let unused equal_optional: bool = x == optional;
+  let unused different: bool = x != &e;
+  let unused different_optional: bool = x != optional;
   return 0;
 }

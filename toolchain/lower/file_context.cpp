@@ -180,6 +180,7 @@ auto FileContext::LowerDefinitions() -> void {
 
   // Lower any additional global variables defined outside of the top block.
   LowerGlobalVariables(SemIR::InstBlockId::ExtraGlobalVariables);
+  InitializeDefaultValueVariables();
 
   // Lower function definitions.
   for (auto [id, fn_info] : sem_ir_->functions().enumerate()) {
@@ -371,10 +372,12 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
   }
   llvm::StringRef sep = (use_name[0] == '.') ? "" : ".";
 
+  auto storage_type_id = sem_ir().GetPointeeType(value_rep.type_id);
   auto* global_variable = new llvm::GlobalVariable(
-      llvm_module(), GetType(sem_ir().GetPointeeType(value_rep.type_id)),
-      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, value,
+      llvm_module(), GetType(storage_type_id), /*isConstant=*/true,
+      llvm::GlobalVariable::InternalLinkage, value,
       const_name + sep + use_name);
+  EnsureGlobalAlignment(global_variable, storage_type_id);
 
   global_variables_.Insert(const_inst_id, global_variable);
   return global_variable;
@@ -542,6 +545,63 @@ auto FileContext::GetOrCreateFunctionInfo(
   return result;
 }
 
+auto FileContext::InitializeDefaultValueVariables() -> void {
+  const auto& data_layout = llvm_module().getDataLayout();
+  llvm::GlobalVariable* llvm_var = nullptr;
+  for (auto inst_id :
+       sem_ir().inst_blocks().Get(SemIR::InstBlockId::ExtraGlobalVariables)) {
+    if (!llvm_var) {
+      if (auto result = global_variables_.Lookup(inst_id)) {
+        llvm_var = result.value();
+      }
+      continue;
+    }
+
+    // The value of the variable follows it.
+    auto* value = constants_.Get(inst_id);
+    CARBON_CHECK(value, "Default value {0} is not a constant",
+                 sem_ir().insts().Get(inst_id));
+    // The type of the variable is Clang's, which can be another one with the
+    // same layout. An object without fields has a size in C++, but not in
+    // Carbon.
+    uint64_t var_size = data_layout.getTypeAllocSize(llvm_var->getValueType());
+    uint64_t value_size = data_layout.getTypeAllocSize(value->getType());
+    CARBON_CHECK(value_size <= var_size, "Default value {0} is too large",
+                 sem_ir().insts().Get(inst_id));
+    if (value_size < var_size) {
+      value = llvm::ConstantStruct::getAnon(
+          {value,
+           llvm::Constant::getNullValue(llvm::ArrayType::get(
+               llvm::Type::getInt8Ty(llvm_context()), var_size - value_size))},
+          /*Packed=*/true);
+    }
+    llvm_var->setAlignment(llvm_var->getAlign().value_or(
+        data_layout.getABITypeAlign(llvm_var->getValueType())));
+    llvm_var->replaceInitializer(value);
+    // Each file in which C++ sees the function defines the variable, with the
+    // same value. It isn't `linkonce_odr`: with one C++ syntax tree for several
+    // files, code in another file can use this definition, so it has to stay if
+    // nothing in this file uses it.
+    llvm_var->setLinkage(llvm::GlobalVariable::WeakODRLinkage);
+    llvm_var = nullptr;
+  }
+}
+
+auto FileContext::EnsureGlobalAlignment(llvm::GlobalVariable* global,
+                                        SemIR::TypeId type_id) -> void {
+  auto layout = sem_ir().types().GetCompleteTypeInfo(type_id).object_layout;
+  // LowerConstants also visits unused imported references to incomplete types.
+  if (global->isConstant() && !layout.has_value()) {
+    return;
+  }
+  auto alignment = llvm::Align(layout.alignment.bytes());
+  auto current = global->getAlign().value_or(
+      llvm_module().getDataLayout().getABITypeAlign(global->getValueType()));
+  if (alignment > current) {
+    global->setAlignment(alignment);
+  }
+}
+
 auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
     -> void {
   for (auto inst_id : sem_ir().inst_blocks().Get(inst_block_id)) {
@@ -564,16 +624,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       global_variables_.Insert(inst_id, llvm_var);
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
-      // A custom layout can lower to an array of bytes. LLVM's type then
-      // gives the right size but loses the alignment required by the object,
-      // including when it is a field or an element of this variable.
-      auto alignment = GetAlignment(var->type_id);
-      auto current = llvm_var->getAlign().value_or(
-          llvm_module().getDataLayout().getABITypeAlign(
-              llvm_var->getValueType()));
-      if (alignment > current) {
-        llvm_var->setAlignment(alignment);
-      }
+      EnsureGlobalAlignment(llvm_var, var->type_id);
       continue;
     }
 
@@ -1354,6 +1405,7 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
   }
 
   auto binding = sem_ir().insts().GetAs<SemIR::WrapperBinding>(binding_inst_id);
+  auto storage_type_id = SemIR::TypeId::None;
   llvm::Type* type = nullptr;
   if (SemIR::IsRefCategory(SemIR::GetExprCategory(sem_ir(), binding_inst_id))) {
     type = llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0);
@@ -1369,7 +1421,8 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
         return nullptr;
       case SemIR::ValueRepr::Copy:
       case SemIR::ValueRepr::Pointer:
-        type = GetType(value_rep.type_id);
+        storage_type_id = value_rep.type_id;
+        type = GetType(storage_type_id);
         break;
       case SemIR::ValueRepr::Custom:
         CARBON_FATAL("TODO: Support global binding with custom value repr");
@@ -1393,6 +1446,11 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
   auto* global_var = new llvm::GlobalVariable(
       llvm_module(), type, /*isConstant=*/false, linkage,
       /*Initializer=*/nullptr, mangled_name);
+  // StoreObject and LoadObject use the value representation's alignment.
+  // A reference binding stores only a pointer with its usual ABI alignment.
+  if (storage_type_id.has_value()) {
+    EnsureGlobalAlignment(global_var, storage_type_id);
+  }
   global_bindings_.Insert(binding_inst_id, global_var);
   return global_var;
 }

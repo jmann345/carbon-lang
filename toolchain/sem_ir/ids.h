@@ -919,7 +919,8 @@ struct InstBlockId : public IdBase<InstBlockId> {
   // Stores instructions defining global variables that might otherwise be
   // defined in contexts where they won't be exported during lowering. This is
   // useful, for example, when synthesizing function argument default values for
-  // export to C++.
+  // export to C++. The constant that initializes a variable follows its
+  // `VarStorage`.
   static const InstBlockId ExtraGlobalVariables;
 
   // A convenience list of reserved IDs.

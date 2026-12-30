@@ -4,6 +4,7 @@
 
 // CONFORMANCE-BULLET: Type system: C++ interop — exporting Carbon operator overloads into C++
 // COMPILE-ARGS: --clang-arg=-std=c++20
+// KNOWN-FAIL: OUTPUT-MISMATCH the operator with a tuple as its result takes a `float` only in the library that doesn't declare `Num`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

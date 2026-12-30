@@ -587,7 +587,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "functions/struct_pattern_initializes_var.carbon",
     "generics/impl_for_partial_of_const_argument.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",

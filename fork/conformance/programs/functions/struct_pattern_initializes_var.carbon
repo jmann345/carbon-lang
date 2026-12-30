@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: COMPILE-FAIL a struct literal is converted to a value before it matches a struct pattern, so its fields can't initialize a `var` without a copy or bind to a `ref`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   12

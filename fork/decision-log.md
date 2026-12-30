@@ -529,9 +529,8 @@ deliberations are archived in git history at commit `cb7821735`.
     `requires` that asks for such an operator is false, with no message.
 -   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
     is for exactly these Carbon types, and otherwise ignores the function. That
-    is also so where C++ has no best operator for these types, or a deleted one:
-    another template that is only a pack, two operators that are ambiguous, or
-    one that is `= delete` itself. In C++, each of these is an error.
+    is also so if the function is ambiguous with another template that is only a
+    pack. In C++, this is an error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
@@ -540,6 +539,15 @@ deliberations are archived in git history at commit `cb7821735`.
     function if its parameters are only a pack, or if both have a first
     parameter and a pack, as for `+=`. Then the use is ambiguous. One with a
     `volatile` parameter or operand can lose.
+-   A file's C++ code may not declare a type that an impl in the file of the
+    class needs, such as its result. C++ then finds the same operators as in a
+    file that declares it, but it is an error to use this one. Limits, which
+    `interop/cpp_operator_with_missing_*` has: each use of the operator is an
+    error if the file already has the impl, for example from Carbon code above
+    the C++ code. The same is so if the type is that of the operand, in the
+    interface of a constraint, in a field of type `T.(J.A)*`, or in a class
+    around the impl. If C++ can't call the impl in any file, a use with an
+    operand that converts is only an error in the file without the type.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

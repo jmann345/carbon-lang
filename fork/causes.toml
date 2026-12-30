@@ -13,6 +13,7 @@ where = "check/cpp/generate_ast.cpp CarbonExternalASTSource; check/cpp/export.cp
 needs = []
 programs = [
     "interop/cpp_abstract_without_own_destroy.carbon",
+    "interop/cpp_adapter_empty_array_destruction.carbon",
     "interop/cpp_adapter_of_class_with_own_copy.carbon",
     "interop/cpp_adapter_of_cpp_class_with_carbon_destructor.carbon",
     "interop/cpp_adapter_of_cpp_string.carbon",

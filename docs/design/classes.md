@@ -370,9 +370,11 @@ some cases where this is done in C++ but would be done differently in Carbon:
 
 -   For implementation reuse without subtyping, Carbon code should use mixins or
     composition. Carbon won't support private inheritance.
--   Carbon will allow data members to have size zero, so the
-    [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo) is
-    unnecessary.
+-   Upstream allows data members of size zero. In this fork an ordinary
+    field of an [empty Carbon class](#empty-carbon-classes) takes space.
+    On Linux x86-64, such a field followed by an `i32` takes 8 bytes.
+    Using the empty class as a base instead can keep the size at 4 with
+    the [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo).
 -   For cases where the derived type does not add any data members, in Carbon
     you can potentially use adapter types instead of inheritance.
 
@@ -2325,8 +2327,15 @@ removing most of the downside of tail-padding reuse.
 Upstream allows [data members of size zero](#non-polymorphic-inheritance). No
 accepted proposal specifies
 [how C++ sees Carbon classes](interoperability/README.md#using-carbon-from-c).
-This fork makes the following choice for an ordinary Carbon class with no
-fields, no virtual functions and at most an empty base.
+This fork makes the following choice for a Carbon class that declares no
+fields or virtual functions and has either no base or a base that is itself
+an empty Carbon class under this rule.
+
+Adapters have the representation of the type they adapt. The rule excludes
+them, including a class that declares `adapt {};`. C++ currently misses
+destructions in an
+[array of those adapters](/fork/conformance/programs/interop/cpp_adapter_empty_array_destruction.carbon).
+An imported C++ base depends on the separate layout of C++ records.
 
 A complete object of such a class occupies at least one byte. Its size is a
 multiple of its alignment. An ordinary field and each array element occupy that
@@ -2356,6 +2365,13 @@ In C++, `std::is_empty_v<Carbon::Tag>` is true. Under the
 [`sizeof`](https://eel.is/c++draft/expr.sizeof) still gives the size of a
 complete object. A copy or move of such a subobject must leave any other live
 data at its address intact.
+
+`Box` has an ordinary field, so it is nonempty even though its only field
+has no data to copy. A derived class starts its own fields after `Box`.
+On Linux x86-64 an ordinary `Tag` field followed by an `i32` increases the
+size from 4 to 8 bytes. A C++ caller can write a whole `Tag` to that field
+without touching the integer. Carbon does not mark ordinary fields
+`[[no_unique_address]]`.
 
 For example, `Carbon::Tagged` is a
 [standard-layout class](https://eel.is/c++draft/class.mem.general). Its base and

@@ -78,7 +78,10 @@ struct ThunkPatternMatchResults {
 // Given the syntactic parameters and `Call` arguments for the outer part of a
 // thunked function call, computes the corresponding syntactic argument list,
 // suitable for passing to the inner part of the thunked function call.
+// `specific_id` is the specific of the thunk that is called, or `None` in the
+// body of the thunk.
 auto ThunkPatternMatch(Context& context, SemIR::LocId loc_id,
+                       SemIR::SpecificId specific_id,
                        llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                        llvm::ArrayRef<SemIR::InstId> outer_call_args)
     -> ThunkPatternMatchResults;

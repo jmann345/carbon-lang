@@ -117,6 +117,16 @@ programs = [
     "interop/cpp_empty_import_union.carbon",
 ]
 
+[empty-imported-base-layout]
+what = "Carbon lays out an empty C++ base as an ordinary field and ignores which subobjects can share its address"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for StructType, sem_ir/type_info.h ObjectLayout::AppendField, sem_ir/read_only_ast_source.cpp CalculateCppSubobjectOffsets, lower/type.cpp BuildStructType"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_imported_base_alignment.carbon",
+    "interop/cpp_empty_imported_base_collision.carbon",
+    "interop/cpp_empty_imported_base_constructor.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class or an adapter of a zero-size type can give distinct objects the same address and arrays zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; lower/type.cpp BuildTypeForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
@@ -127,6 +137,16 @@ programs = [
     "interop/cpp_empty_storage_array.carbon",
     "interop/cpp_empty_storage_delete.carbon",
     "interop/cpp_empty_storage_local.carbon",
+]
+
+[empty-cpp-aggregate-member]
+what = "An empty C++ aggregate loses the layout and initialization of its [[no_unique_address]] members"
+where = "check/cpp/import.cpp ImportClassObjectRepr; check/convert.cpp ConvertStructToClass"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_member_constructor.carbon",
+    "interop/cpp_empty_member_default_initializer.carbon",
+    "interop/cpp_empty_member_initializers.carbon",
 ]
 
 [cpp-ast-per-file]
@@ -141,6 +161,7 @@ programs = [
     "interop/cpp_conversion_to_missing_type/main.carbon",
     "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
     "interop/cpp_ctor_in_imported_generic/main.carbon",
+    "interop/cpp_empty_field_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
@@ -391,6 +412,28 @@ programs = [
     "stdlib/optional_imported_nested_alias/main.carbon",
 ]
 
+[nested-interface-import]
+what = "An imported interface declared inside a generic loses its enclosing arguments when it has no parameters of its own"
+where = "check/import_ref.cpp GetLocalConstantId, GetLocalGenericId, ImportInterfaceDecl, ImportNamedConstraintDecl"
+needs = []
+programs = [
+    "generics/impl_for_interface_in_generic_class/main.carbon",
+    "generics/interface_in_imported_generic/main.carbon",
+    "generics/interface_in_imported_generic_class/main.carbon",
+]
+
+[generic-static-storage]
+what = "The compiler lowers a static variable once for the generic class. Different class types share storage, and even an unused generic can reach lowering with a symbolic type or initializer."
+where = "check/eval_inst.cpp EvalConstantInst(VarStorage), check/member_access.cpp LookupMemberNameInTypeScopesImpl, lower/file_context.cpp BuildNonCppGlobalVariableDecl and LowerDefinitions, sem_ir/mangler.cpp MangleGlobalVariable"
+needs = []
+programs = [
+    "generics/static_member_from_argument.carbon",
+    "generics/static_member_in_generic_function.carbon",
+    "generics/static_member_of_nested_class.carbon",
+    "generics/static_member_per_specific.carbon",
+    "generics/static_member_unused_generic.carbon",
+]
+
 [cpp-classes-without-linkage]
 what = "A C++ class whose name has a part without external linkage has no identity in a symbol: Clang's name for it repeats, or has a number that depends on the order of use"
 where = "sem_ir/clang_decl.cpp HasExternalCppName; sem_ir/file.cpp AppendCppMangledTypeName; sem_ir/mangler.cpp MangleInverseQualifiedNameScope"
@@ -477,6 +520,15 @@ programs = [
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
+[default-value-not-constant]
+what = "A pattern whose default value is converted at run time isn't constant, and code that uses the constant value of a pattern has none"
+where = "check/eval.cpp for a tuple pattern around it, check/import_ref.cpp TryResolveInstCanonical, check/merge.cpp CheckRedeclParam"
+needs = []
+programs = [
+    "code_org/default_value_converted_in_library/main.carbon",
+    "functions/default_value_converted_in_tuple_pattern.carbon",
+]
+
 # cpp_vtable_new_function_returns_class also passes a record argument.
 [cpp-vtable-carbon-result]
 what = "A virtual function that Carbon adds to a C++ vtable has only the C++ entry. A Carbon call passes a return slot for a small class that the C++ entry returns in registers. The method can also take the address of the result for its receiver and write through it"
@@ -535,6 +587,7 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
+    "functions/struct_pattern_initializes_var.carbon",
     "generics/impl_for_partial_of_const_argument.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
@@ -556,6 +609,7 @@ programs = [
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
     "types/adapter_of_partial_class_completed_in_two_steps.carbon",
+    "types/override_with_default_value.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",

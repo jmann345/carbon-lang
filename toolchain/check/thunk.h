@@ -38,12 +38,15 @@ auto CallerConvertsThunkValueResult(Context& context,
 // Builds a call to a function that forwards a call argument list `call_arg_ids`
 // built for `function_id` to a call to `callee_id`, for use when building a
 // call from a thunk to its target. `param_pattern_ids` contains the parameter
-// patterns of `function_id`. If `override_self_type_id` is not `None`,
-// `callee_id` refers to a virtual function override declared in the given type.
-// If `callee_id` is a `SpecificFunction`, the specific's arguments are passed
-// for the callee's symbolic binding patterns, between the runtime arguments.
+// patterns of `function_id`. `specific_id` is the specific of `function_id` if
+// this replaces a call to it, and `None` in its body. If
+// `override_self_type_id` is not `None`, `callee_id` refers to a virtual
+// function override declared in the given type. If `callee_id` is a
+// `SpecificFunction`, the specific's arguments are passed for the callee's
+// symbolic binding patterns, between the runtime arguments.
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
+                      SemIR::SpecificId specific_id,
                       llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                       llvm::ArrayRef<SemIR::InstId> call_arg_ids,
                       SemIR::InstId callee_id,

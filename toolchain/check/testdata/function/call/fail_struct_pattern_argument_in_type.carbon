@@ -94,19 +94,6 @@ class WithInt(N: Core.IntLiteral) {}
 
 fn F[N: Core.IntLiteral](x: WithInt(G(N, {.a = 7, .b = 4}, 5))) -> auto {
   return ();
-  // CHECK:STDERR:        ╭─┤ fail_struct_pattern_with_error.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │   return ();
-  // CHECK:STDERR:        ·          ─┬
-  // CHECK:STDERR:        ·           ╰──┤ return type previously deduced as `()` here
-  // CHECK:STDERR:        ·              │ [DeducedReturnTypeMismatchPrevious]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return x;
-  // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: deduced return type `WithInt(G(N, <error>, 5))` does not
-  // CHECK:STDERR:        ·             ┃        match return type deduced earlier
-  // CHECK:STDERR:        ·             ┃        [DeducedReturnTypeMismatch]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return x;
 }
 

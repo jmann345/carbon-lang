@@ -413,6 +413,15 @@ programs = [
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
+[cpp-constructor-not-declared]
+what = "C++ sees the constructor of a Carbon class only when it looks for one, and takes the class for one without constructors before"
+where = "check/cpp/generate_ast.cpp CarbonExternalASTSource::CompleteType"
+needs = []
+programs = [
+    "interop/cpp_braces_call_carbon_constructor.carbon",
+    "interop/cpp_calls_carbon_default_constructor.carbon",
+]
+
 [isolated]
 programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",

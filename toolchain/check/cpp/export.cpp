@@ -303,18 +303,16 @@ static auto CreateClassTemplateSpecializationDecl(
   return class_template_specialization_decl;
 }
 
-// Returns whether a generic binding of this type exports as a C++ non-type
-// template parameter: `bool`, or an integer type that maps to a C++ one.
-static auto IsNonTypeTemplateParamType(Context& context, SemIR::TypeId type_id)
+auto IsNonTypeTemplateParamType(const SemIR::File& file, SemIR::TypeId type_id)
     -> bool {
-  if (context.types().Is<SemIR::BoolType>(type_id)) {
+  if (file.types().Is<SemIR::BoolType>(type_id)) {
     return true;
   }
-  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  auto class_type = file.types().TryGetAs<SemIR::ClassType>(type_id);
   if (!class_type) {
     return false;
   }
-  auto info = SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type);
+  auto info = SemIR::RecognizedTypeInfo::ForType(file, *class_type);
   switch (info.kind) {
     case SemIR::RecognizedTypeInfo::Numeric:
       return info.numeric.kind != SemIR::NumericTypeLiteralInfo::Float;
@@ -370,7 +368,8 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
           /*Typename=*/true, /*ParameterPack=*/false);
     } else {
       clang::QualType cpp_type;
-      if (IsNonTypeTemplateParamType(context, symbolic_binding.type_id)) {
+      if (IsNonTypeTemplateParamType(context.sem_ir(),
+                                     symbolic_binding.type_id)) {
         cpp_type = MapToCppType(context, symbolic_binding.type_id, diagnose);
       }
       if (cpp_type.isNull()) {
@@ -493,7 +492,7 @@ static auto ExportClassSpecificToCpp(
     // A non-type argument becomes an integral template argument of the C++
     // type its binding maps to.
     auto arg_type_id = context.insts().Get(specific_arg_inst_id).type_id();
-    if (IsNonTypeTemplateParamType(context, arg_type_id)) {
+    if (IsNonTypeTemplateParamType(context.sem_ir(), arg_type_id)) {
       auto cpp_type = MapToCppType(context, arg_type_id, diagnose);
       std::optional<clang::APValue> value;
       if (!cpp_type.isNull()) {

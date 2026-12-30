@@ -11,6 +11,7 @@
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
 #include "common/set.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -42,10 +43,14 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The operators that C++ can't call, and have a deleted function.
-  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
+  // The operators that C++ can't call, and have a deleted function. The impl is
+  // that of the file and the declaration there.
+  Set<std::pair<std::pair<SemIR::ImportIRId, SemIR::InstId>,
+                clang::OverloadedOperatorKind>>
       deleted_functions;
-  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+  // The Carbon types of the operands of each of these functions.
+  Map<clang::FunctionTemplateDecl*, llvm::SmallVector<SemIR::TypeId>>
+      operands_of_deleted_functions;
 
   // The deleted members for the impls in the files of their classes that have a
   // type which this file's C++ code doesn't declare.
@@ -81,11 +86,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
-// Returns the `impl` whose operator C++ can't call if `function_decl` is the
-// deleted function for it. Otherwise, or if it is null, returns `None`.
-auto GetImplOfDeletedOperator(Context& context,
-                              const clang::FunctionDecl* function_decl)
-    -> SemIR::ImplId;
+// Returns the types of the operands if `function_decl` is the deleted function
+// for the operator of an `impl` that C++ can't call. Otherwise, or if it is
+// null, returns none.
+auto GetOperandsOfDeletedOperator(Context& context,
+                                  const clang::FunctionDecl* function_decl)
+    -> llvm::ArrayRef<SemIR::TypeId>;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

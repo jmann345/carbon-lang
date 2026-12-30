@@ -841,22 +841,6 @@ static auto HasIdentityConversions(const clang::OverloadCandidate& candidate)
       });
 }
 
-// Returns whether an operator `impl` is for operands of exactly these types.
-static auto IsImplForOperands(Context& context, SemIR::ImplId impl_id,
-                              llvm::ArrayRef<SemIR::TypeId> type_ids) -> bool {
-  const auto& impl = context.impls().Get(impl_id);
-  llvm::SmallVector<SemIR::InstId> impl_type_ids = {impl.self_id};
-  llvm::append_range(
-      impl_type_ids,
-      context.inst_blocks().Get(
-          context.specifics().GetArgsOrEmpty(impl.interface.specific_id)));
-  return llvm::equal(impl_type_ids, type_ids,
-                     [&](SemIR::InstId inst_id, SemIR::TypeId type_id) {
-                       return context.types().GetTypeIdForTypeInstId(inst_id) ==
-                              type_id;
-                     });
-}
-
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
                               clang::OverloadedOperatorKind op_kind,
                               llvm::ArrayRef<clang::Expr*> arg_exprs,
@@ -882,11 +866,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     // these operands, Carbon finds it itself. Otherwise, ignore the function.
     bool has_uncallable = false;
     for (auto& candidate : candidate_set) {
-      auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
-      if (candidate.Viable && impl_id.has_value()) {
+      auto type_ids = GetOperandsOfDeletedOperator(context, candidate.Function);
+      if (candidate.Viable && !type_ids.empty()) {
         // If the function lost against another one, C++ decides as without it.
-        if (candidate.Best &&
-            IsImplForOperands(context, impl_id, arg_type_ids)) {
+        if (candidate.Best && type_ids == arg_type_ids) {
           return SemIR::InstId::None;
         }
         candidate.Viable = false;

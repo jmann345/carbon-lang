@@ -2964,12 +2964,15 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
               vtable_class_type = context.types().GetAs<SemIR::ClassType>(
                   partial_target.type_id);
             }
-            // An explicit conversion looks through adapters, so the type that
-            // stops being `partial` can be the one that an adapter adapts.
+            // The object can be in the storage of an adapter of a `partial`
+            // type. It is completed unless the target holds a `partial` object.
+            bool complete_adapted =
+                !context.types()
+                     .GetTransitiveUnqualifiedAdaptedType(target.type_id)
+                     .second.HasAnyOf(SemIR::TypeQualifiers::Partial);
             value_id = ConvertPartialInitializerToNonPartial(
                 context, GetInstLocationOrFallback(context, value_id, loc_id),
-                partial_target, vtable_class_type,
-                /*complete_adapted=*/target.is_explicit_as(), value_id);
+                partial_target, vtable_class_type, complete_adapted, value_id);
           }
         }
 

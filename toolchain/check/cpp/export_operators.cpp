@@ -146,11 +146,11 @@ class MissingCppTypeFinder {
                                 const SemIR::Impl& impl)
       : context_(&context), file_(&file), impl_(&impl) {}
 
-  // Returns whether the import of the operator impl needs one.
+  // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
     VisitType(impl_->self_id);
-    // The result type is an associated constant. The operator itself can have
-    // other types than these, but it is only imported if something calls it.
+    // `Op` has the result type, which is an associated constant of the impl.
+    // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
       auto table =
           TryGetConstant<SemIR::ImplWitnessTable>(witness->witness_table_id);
@@ -289,8 +289,8 @@ struct ImplWithMissingType {
 // with the file they are in. Only the impls in this IR or in the class's own IR
 // are found, so the result does not depend on which other impls happen to be
 // imported. Those in the class's own IR are imported here, so they are found
-// however the class reached this IR. Those of them that have a type which this
-// file's C++ code doesn't declare go to `missing` instead.
+// however the class reached this IR. Those of them with a type that this file's
+// C++ code doesn't declare go to `missing` instead.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
@@ -330,9 +330,21 @@ static auto FindClassImpls(
         !is_wanted(context.sem_ir(), impl)) {
       continue;
     }
-    auto impl_ir =
-        GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
-    if (impl_ir != SemIR::ImportIRId::Local && impl_ir != class_ir) {
+    auto impl_decl = GetCanonicalImportIRInst(context, impl.latest_decl_id());
+    if (impl_decl.ir_id() != SemIR::ImportIRId::Local &&
+        impl_decl.ir_id() != class_ir) {
+      continue;
+    }
+    // Something else can have imported an impl with a missing type, such as
+    // Carbon code. C++ has the deleted operator for it all the same.
+    if (llvm::any_of(missing, [&](const ImplWithMissingType& item) {
+          return item.ir_id == impl_decl.ir_id() &&
+                 context.import_irs()
+                         .Get(item.ir_id)
+                         .sem_ir->impls()
+                         .Get(item.impl_id)
+                         .latest_decl_id() == impl_decl.inst_id();
+        })) {
       continue;
     }
     if (GetCanonicalFacet(context.sem_ir(),

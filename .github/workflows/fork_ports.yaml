@@ -18,7 +18,8 @@ on:
   workflow_dispatch:
     inputs:
       memcheck:
-        description: 'Check memory use of the ported programs and their references'
+        description:
+          'Check memory use of the ported programs and their references'
         type: boolean
         default: false
 

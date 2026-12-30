@@ -28,6 +28,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Conversion functions](#conversion-functions)
     -   [Struct literals](#struct-literals)
 -   [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members)
+    -   [Empty C++ bases in Carbon classes](#empty-c-bases-in-carbon-classes)
 -   [Accessing global variables](#accessing-global-variables)
 -   [Using C++ templates](#using-c-templates)
 -   [Using Carbon from C++](#using-carbon-from-c)
@@ -647,6 +648,119 @@ The toolchain reports ``semantics TODO: `Unsupported: var type: int A::*` ``
 for `Cpp.p`, and, for the call through `q`, ``member name of type
 `<C++ type int (A::*)(void)>` in compound member access is not an instance
 member or an interface member``.
+
+### Empty C++ bases in Carbon classes
+
+Upstream supports
+[a single C++ base](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/docs/design/classes.md#L2139-L2151)
+and leaves
+[the layout of empty bases](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/docs/design/classes.md#L2214-L2244)
+open. This fork proposes the following extension to
+[empty Carbon classes](https://github.com/jmann345/carbon-lang/pull/620#issuecomment-8217538779)
+on Linux x86-64. Clang still lays out classes defined in C++.
+
+```carbon
+import Cpp inline '''c++
+struct Root { Root() {} };
+struct Native : Root { int n; };
+''';
+
+class Mixed { extend base: Cpp.Root; var n: i32; }
+```
+
+In C++, both `Native` and the exported `Carbon::Mixed` are
+[standard-layout classes](https://github.com/cplusplus/draft/blob/f2b0da9504b6f495fcb56d8c81584fb0e470572e/source/classes.tex#L918-L931).
+The object, its base and its first member must have the same address. On
+this target both classes should have size 4. Reserving a byte before `n`
+would move it to offset 4 and give the class size 8. The constructor runs
+even though the base occupies no bytes of its own. The rules for
+[initializing an imported aggregate](https://github.com/jmann345/carbon-lang/pull/623)
+still apply. A compiler-generated copy through a pointer to the base must
+preserve `n`.
+
+This rule applies to a leading, nonvirtual base. It excludes a derived
+class that puts a virtual table pointer before the base. The root must be
+an empty C++ class other than a union, without virtual bases. Its complete
+size must equal its alignment and all of its empty subobjects must be at
+offset zero. This includes `struct Under : Root {};` and
+`struct Two : Other, Root {};` when `Other` and `Root` are distinct empty
+classes at offset zero. A chain of Carbon classes adding no fields or
+virtual functions retains the root. As an ordinary field, an object of
+this type occupies its full size.
+
+A base outside this rule keeps its complete size. Its layout can differ
+from that of the corresponding native class. For example, if `A1` and
+`A2` each inherit from `Root`, the two `Root` subobjects of
+`struct Rep : A1, A2 {};` have different offsets. A Carbon class with a
+`Cpp.Rep` base places a following `i32` at 4. C++ can place it at zero.
+
+Following the
+[Itanium C++ ABI](https://github.com/itanium-cxx-abi/cxx-abi/blob/fae5e46c86147a457a057c6372fa95ec38209fe8/abi.html#L1086-L1149),
+place the base at zero and keep its alignment. For **each** field,
+check the proposed offset. Two live
+[subobjects of the same type](https://github.com/cplusplus/draft/blob/f2b0da9504b6f495fcb56d8c81584fb0e470572e/source/basic.tex#L3674-L3694)
+must have distinct addresses. If there is a conflict, move the field to
+the next aligned offset that avoids it. A zero-size field can leave the
+next offset at zero, so that field must be checked too.
+
+These examples use a `Cpp.Root` base of size and alignment 1.
+
+-   An ordinary `Cpp.Other` field starts at zero and the class has size 1.
+-   A `Cpp.Two` field starts at 1 and the class has size 2. Its second base
+    is also a `Root` at the start of `Two`.
+-   A field of type `array(i8, 0)` or `()` can start at zero. A following
+    `Cpp.Root` field starts at 1.
+
+With `struct alignas(16) Wide {};`, a class with just a `Cpp.Wide` base
+and a class with that base and an `i32` both have alignment and array
+stride 16. The integer starts at zero. A second `i32` starts at 4. Round
+up the final size after placing the fields. The
+[tail padding](../classes.md#memory-layout) of a nonempty Carbon class
+remains unavailable to a derived class.
+
+When importing a C++ record, compute the set of empty types at offset zero
+from Clang's complete declaration and
+[record layout](https://github.com/llvm/llvm-project/blob/746f15b85750a8d75912dfd4c88d481cc9d5c6ad/clang/lib/AST/RecordLayoutBuilder.cpp#L369-L469).
+Include the record itself if empty. Follow indirect and virtual bases at
+their actual offsets, nested fields, `[[no_unique_address]]` members,
+anonymous unions, every union alternative and the first element of a
+nonempty array. Include subobjects even when Carbon omits the corresponding
+field or flattens an anonymous union. This makes placement independent of
+which fields the importer currently supports.
+
+A Carbon class, struct or tuple combines the sets of all of its parts at
+offset zero, including the base of a class. An empty Carbon class in the
+chain adds its own type to the set. A nonempty array takes the set of
+its first element. An array of length zero has an empty set. For example,
+a field of type `(Cpp.Root, i32)` repeats the `Root` of a `Cpp.Root` base
+and must move to offset 4.
+
+An `array(Cpp.Two, 2)` field moves as a whole because its first element
+repeats `Root`. The same applies to a Carbon base `Tag` and an array of
+classes derived from `Tag`. A root only at a later offset does not conflict.
+For `struct Holder { union { Root r; int n; }; };`, a `Cpp.Holder` field
+after a `Cpp.Root` base starts at 4 even when `n` is active.
+
+Keep emptiness and the set of types in SemIR and import them with the
+record. Aliases and imports from different libraries must identify the
+same type. Distinct generic specializations have distinct identities.
+A second file must know the same writable extent even when it has no local
+Clang declaration from which to recompute it.
+
+A function returning a C++ object can write its full size into its result slot.
+Once a field that shares the base address is live, the compiler must keep such a
+slot separate from the base. For a trivial transfer, initialize a temporary and
+transfer only the bytes belonging to the base. A nontrivial initialization must
+preserve the required constructor calls. This applies to assignment through a
+base pointer and to initialization in either source order, including when `.n`
+is initialized before `.base`. The base still runs its constructor and
+destructor.
+
+**Current toolchain.** The compiler still places an imported base like
+an ordinary field. It can reserve too much space for a base with a
+constructor, lose the alignment of an empty aggregate or miss a second
+object of the same type. The examples under `empty-imported-base-layout`
+in [the list of shared causes](/fork/causes.toml) record these failures.
 
 ## Accessing global variables
 

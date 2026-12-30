@@ -608,9 +608,9 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
       // This recurses back into `PerformCall`. However, we never form a thunk
       // to a thunk, so we only recurse once.
       auto result_id = PerformThunkCall(
-          context, loc_id, callee_function.function_id, param_pattern_ids,
-          context.inst_blocks().Get(converted_args_id), thunk_ref_id,
-          thunk_info.override_self_type_id);
+          context, loc_id, callee_function.function_id, *callee_specific_id,
+          param_pattern_ids, context.inst_blocks().Get(converted_args_id),
+          thunk_ref_id, thunk_info.override_self_type_id);
       // A thunk can't convert a value result: the converted object would end
       // with the call of the thunk. So the caller converts it, and the call has
       // the type that the interface declares (docs/design/generics/details.md,

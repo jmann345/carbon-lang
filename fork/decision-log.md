@@ -527,10 +527,11 @@ deliberations are archived in git history at commit `cb7821735`.
     function is a template in the namespace of the class. So it hides nothing,
     and any other operator that is as good for these types wins. A concept or a
     `requires` that asks for such an operator is false, with no message.
--   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
-    is for exactly these Carbon types, and otherwise ignores the function. That
-    is also so if the function is ambiguous with another template that is only a
-    pack. In C++, this is an error.
+-   Impls with the same C++ signature share this function. If Carbon's own C++
+    lookup finds it, Carbon calls the impl that is for exactly these Carbon
+    types, and ignores the function if none is. That is also so if the function
+    is ambiguous with another template that is only a pack. In C++, this is an
+    error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
@@ -551,6 +552,23 @@ deliberations are archived in git history at commit `cb7821735`.
     function of an operand that is a class by value. If C++ can't call
     the impl in any file, a use with an operand that converts is only an error
     in the file without the type.
+-   This file can't tell whether C++ can call such an impl in a file that
+    declares the type: it can't if the result is a tuple. If another impl has
+    the same C++ signature, and it depends on this which one C++ has, each use
+    of the operator is an error
+    (`interop/cpp_operator_with_missing_type_and_same_signature`). That is also
+    so if C++ could call both, and would convert the operand for a third impl
+    (`interop/cpp_operator_with_missing_result_and_same_signature`). In a
+    `requires` or a concept, the answer is false instead, with no message
+    (`interop/cpp_operator_with_missing_result_in_requires`). All of these need
+    one C++ syntax tree, too. So does a result such as `Core.Optional(Cpp.Num)`,
+    a generic class with a constraint. Its import is an error also in a file
+    that declares `Num`
+    (`interop/cpp_operator_with_generic_result_of_cpp_type`).
+-   Limit: a result such as `str` only has a C++ type in a file that includes
+    `<string_view>`. In another file, C++ doesn't know this impl for operands
+    that convert, and can use another operator for them
+    (`interop/cpp_operator_with_result_of_unincluded_header`).
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -980,6 +998,18 @@ deliberations are archived in git history at commit `cb7821735`.
     stops the compiler.
 -   Cost: a class with a padded field or base class can be larger, and golden
     output differs from upstream's where a type has padding at its end.
+-   On Linux x86-64 this fork proposes that an
+    [empty C++ base](/docs/design/interoperability/README.md#empty-c-bases-in-carbon-classes)
+    retain its alignment and be allowed to overlap a field. Always
+    reserving its complete size would put padding before the first member of
+    some standard-layout classes. Always sharing would give distinct bases of
+    the same type the same address. The choice depends on the subobjects at
+    that address, including those reached through imports. Under this
+    proposal the compiler would record the empty types at offset zero,
+    check every field and protect a live field against a full-width C++
+    return into the overlapping base. The
+    [comparison with native C++](https://github.com/jmann345/carbon-lang/actions/runs/52737126605/job/163221264818)
+    exposed both errors.
 -   Prune when upstream makes `sizeof` of an exported class agree with the
     distance between the elements of an array: adopt its layout.
 

@@ -212,3 +212,73 @@ class D {
 fn Call[template T: HasF](unused x: T) -> i32 { return 0; }
 
 fn Test(d: D) -> i32 { return Call(d); }
+
+// --- fail_todo_expr_pattern_in_struct_pattern.carbon
+library "[[@TEST_NAME]]";
+
+// An expression pattern anywhere in a struct pattern is refused too.
+template constraint HasF {
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+15]]:20
+  // CHECK:STDERR: ->     │   fn F(self, {.a = 5});
+  // CHECK:STDERR:        ·                    ┳
+  // CHECK:STDERR:        ·                    ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn F(self, {.a = 5});
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `expression pattern parameter in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F(self, {.a = 5});
+}
+
+template constraint HasG {
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+16]]:39
+  // CHECK:STDERR: ->     │   fn G(self, var {.a = {.b = (a: i32, 5)}});
+  // CHECK:STDERR:        ·                                       ┳
+  // CHECK:STDERR:        ·                                       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                                          ┃        `expression pattern`
+  // CHECK:STDERR:        ·                                          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   fn G(self, var {.a = {.b = (a: i32, 5)}});
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO: `expression pattern parameter in `template
+  // CHECK:STDERR:        ·      ┃        constraint``
+  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn G(self, var {.a = {.b = (a: i32, 5)}});
+}
+
+class C {
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+7]]:27
+  // CHECK:STDERR: ->     │   fn F(unused self, {.a = 5}) {}
+  // CHECK:STDERR:        ·                           ┳
+  // CHECK:STDERR:        ·                           ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                              ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F(unused self, {.a = 5}) {}
+  // CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_in_struct_pattern.carbon:[[@LINE+7]]:53
+  // CHECK:STDERR: ->     │   fn G(unused self, var {.a = {.b = (unused a: i32, 5)}}) {}
+  // CHECK:STDERR:        ·                                                     ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO: `expression pattern` [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn G(unused self, var {.a = {.b = (unused a: i32, 5)}}) {}
+}
+
+fn CallF[template T: HasF](unused x: T) {}
+fn CallG[template T: HasG](unused x: T) {}
+
+fn Test(c: C) {
+  CallF(c);
+  CallG(c);
+}

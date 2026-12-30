@@ -77,3 +77,5 @@ fn Main() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:

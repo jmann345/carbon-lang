@@ -199,9 +199,15 @@ fn Complete() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.1(%self.param: ref %Base) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc25_3.1(%self.param: ref %Base) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.2(%self.param: ref %Adapter) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc25_3.2(%self.param: ref %Adapter) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.3(%self.param: ref %AdapterOfAdapter) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc25_3.3(%self.param: ref %AdapterOfAdapter) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.4(%self.param: ref %const.46f) = "no_op";
 // CHECK:STDOUT:
@@ -227,6 +233,8 @@ fn Complete() {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc33_3.1(%self.param: ref %.edf) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc33_3.2(%self.param: ref %AdapterOfPartial) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc33(%self.param: ref %AdapterOfPartial) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- adapter_as_base_class.carbon = $adapter_as_base_class
 // CHECK:STDOUT:
@@ -315,8 +323,8 @@ fn Complete() {
 // CHECK:STDOUT:   %pattern_type.2dc: type = pattern_type %ptr.6f1 [symbolic]
 // CHECK:STDOUT:   %p.param_patt: %pattern_type.2dc = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %p.patt: %pattern_type.2dc = wrapper_binding_pattern p, %p.param_patt [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.cc5: <witness> = lookup_impl_witness %T.c30, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %T.c30, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.cc5: <witness> = lookup_impl_witness %T.c30, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.c05, (%DestroyImpl.lookup_impl_witness.cc5, %SubobjectDestroy.lookup_impl_witness) [symbolic]
 // CHECK:STDOUT:   %Adapter.8d3: type = class_type @Adapter, @Adapter(%Destroy.facet) [symbolic]
 // CHECK:STDOUT:   %.213: Core.Form = init_form %Adapter.8d3 [symbolic]
@@ -495,9 +503,15 @@ fn Complete() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_50.1(%self.param: ref %Base) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc24_50.1(%self.param: ref %Base) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_50.2(%self.param: ref %.546) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_50.3(%self.param: ref %Derived) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc24_50.2(%self.param: ref %Derived) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_50.4(%self.param: ref %AdapterOfPartial) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc24_50.3(%self.param: ref %AdapterOfPartial) = "no_op";
 // CHECK:STDOUT:

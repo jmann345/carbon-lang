@@ -282,3 +282,5 @@ inline void AddWithBrokenImpl() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc37(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:

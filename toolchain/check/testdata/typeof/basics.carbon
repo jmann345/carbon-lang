@@ -231,6 +231,8 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- control_flow.carbon = $control_flow
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

@@ -319,7 +319,11 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.1(%self.param: ref %HasTrivalDestruction) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_15.1(%self.param: ref %HasTrivalDestruction) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.2(%self.param: ref %AlsoHasTrivalDestruction) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_15.2(%self.param: ref %AlsoHasTrivalDestruction) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.3(%self.param: ref %.edf) = "no_op";
 // CHECK:STDOUT:

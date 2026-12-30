@@ -172,26 +172,26 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallBool.Main(ptr %m) #0 !dbg !54 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call i1 @_CUnwrap.Main.bbad0ad367f45297(ptr %m), !dbg !60
+// CHECK:STDOUT:   %Unwrap.call = call i1 @_CUnwrap.Main.5759d874c7b4f165(ptr %m), !dbg !60
 // CHECK:STDOUT:   ret i1 %Unwrap.call, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCallI32.Main(i32 %m) #0 !dbg !63 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call i32 @_CUnwrap.Main.ac0b4c31c603114b(i32 %m), !dbg !69
+// CHECK:STDOUT:   %Unwrap.call = call i32 @_CUnwrap.Main.12a14923a6eb7dad(i32 %m), !dbg !69
 // CHECK:STDOUT:   ret i32 %Unwrap.call, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CCallOptionalPointer.Main(ptr %m) #0 !dbg !72 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Unwrap.call = call ptr @_CUnwrap.Main.a87fc97edfdc2dee(ptr %m), !dbg !78
+// CHECK:STDOUT:   %Unwrap.call = call ptr @_CUnwrap.Main.7dd801d96a884c99(ptr %m), !dbg !78
 // CHECK:STDOUT:   ret ptr %Unwrap.call, !dbg !79
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CUnwrap.Main.bbad0ad367f45297(ptr %m) #0 !dbg !81 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CUnwrap.Main.5759d874c7b4f165(ptr %m) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_19.1 = load i8, ptr %m, align 1, !dbg !86
 // CHECK:STDOUT:   %.loc5_19.11 = trunc i8 %.loc5_19.1 to i1, !dbg !86
@@ -199,13 +199,13 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CUnwrap.Main.ac0b4c31c603114b(i32 %m) #0 !dbg !89 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CUnwrap.Main.12a14923a6eb7dad(i32 %m) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %m, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CUnwrap.Main.a87fc97edfdc2dee(ptr %m) #0 !dbg !97 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CUnwrap.Main.7dd801d96a884c99(ptr %m) #0 !dbg !97 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5_19.1 = load ptr, ptr %m, align 8, !dbg !102
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call = call ptr @"_COp.Optional.2953579d69372e20.Core:Copy.Core.c76827adb901ec56"(ptr %.loc5_19.1), !dbg !102
@@ -248,16 +248,16 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !78 = !DILocation(line: 14, column: 10, scope: !72)
 // CHECK:STDOUT: !79 = !DILocation(line: 14, column: 3, scope: !72)
 // CHECK:STDOUT: !80 = !{!73}
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.bbad0ad367f45297", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !88)
+// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.5759d874c7b4f165", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !88)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !6)
 // CHECK:STDOUT: !86 = !DILocation(line: 5, column: 10, scope: !81)
 // CHECK:STDOUT: !87 = !DILocation(line: 5, column: 3, scope: !81)
 // CHECK:STDOUT: !88 = !{!82}
-// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.ac0b4c31c603114b", scope: null, file: !49, line: 4, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !96)
+// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.12a14923a6eb7dad", scope: null, file: !49, line: 4, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !96)
 // CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !51)
 // CHECK:STDOUT: !95 = !DILocation(line: 5, column: 3, scope: !89)
 // CHECK:STDOUT: !96 = !{!90}
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.a87fc97edfdc2dee", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !104)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.7dd801d96a884c99", scope: null, file: !49, line: 4, type: !8, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !104)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !6)
 // CHECK:STDOUT: !102 = !DILocation(line: 5, column: 10, scope: !97)
 // CHECK:STDOUT: !103 = !DILocation(line: 5, column: 3, scope: !97)
@@ -322,7 +322,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc26_67.3.temp = alloca { { i32, i64 } }, align 8, !dbg !156
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_67.3.temp), !dbg !156
-// CHECK:STDOUT:   call void @_CUnwrap.Main.0d6d4ef7cbb80afc(ptr %.loc26_67.3.temp, ptr %m), !dbg !156
+// CHECK:STDOUT:   call void @_CUnwrap.Main.6414c62aef7f9a51(ptr %.loc26_67.3.temp, ptr %m), !dbg !156
 // CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc26_67.3.temp, i64 0, !dbg !156
 // CHECK:STDOUT:   %.loc26_70.1.n = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 0, !dbg !156
 // CHECK:STDOUT:   %.loc26_70.2 = load i32, ptr %.loc26_70.1.n, align 4, !dbg !156
@@ -333,7 +333,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CUnwrap.Main.0d6d4ef7cbb80afc(ptr sret({ { i32, i64 } }) %return, ptr %m) #0 !dbg !159 {
+// CHECK:STDOUT: define linkonce_odr void @_CUnwrap.Main.6414c62aef7f9a51(ptr sret({ { i32, i64 } }) %return, ptr %m) #0 !dbg !159 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_19.1.value = alloca { ptr }, align 8, !dbg !164
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_19.1.value), !dbg !164
@@ -402,7 +402,7 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !156 = !DILocation(line: 26, column: 59, scope: !150)
 // CHECK:STDOUT: !157 = !DILocation(line: 26, column: 52, scope: !150)
 // CHECK:STDOUT: !158 = !{!151}
-// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.0d6d4ef7cbb80afc", scope: null, file: !114, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !166)
+// CHECK:STDOUT: !159 = distinct !DISubprogram(name: "Unwrap", linkageName: "_CUnwrap.Main.6414c62aef7f9a51", scope: null, file: !114, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !166)
 // CHECK:STDOUT: !160 = !DILocalVariable(arg: 1, scope: !159, type: !6)
 // CHECK:STDOUT: !164 = !DILocation(line: 23, column: 10, scope: !159)
 // CHECK:STDOUT: !165 = !DILocation(line: 23, column: 3, scope: !159)

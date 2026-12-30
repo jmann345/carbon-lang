@@ -326,6 +326,8 @@ fn Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.d9fe7a.1) {
 // CHECK:STDOUT:   %T.patt.loc11_16.2 => constants.%T.patt.f66dc0.1
 // CHECK:STDOUT:   %T.loc11_16.1 => constants.%T.d9fe7a.1

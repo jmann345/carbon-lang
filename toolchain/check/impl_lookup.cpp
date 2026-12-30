@@ -2077,11 +2077,25 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     // An `impl` declared later that matches the query would be more specific
     // than the fallback witness, and would change this result, so the query
     // is poisoned.
-    bool used_fallback_custom_witness = is_fallback_custom_witness &&
-                                        !lookup_result.witness_id.has_value() &&
-                                        try_custom_witness();
+    //
+    // A lookup that found a cycle or a growing query ends with that error,
+    // without the fallback. The fallback is no consideration of the `impl`
+    // that was considered last, so the termination rule forgets it.
+    auto& stack = context.impl_lookup_stack();
+    bool used_fallback_custom_witness = false;
+    if (is_fallback_custom_witness && !lookup_result.witness_id.has_value() &&
+        (stack.empty() || !stack.back().diagnosed_cycle)) {
+      if (!stack.empty()) {
+        stack.back().impl_loc = SemIR::InstId::None;
+        stack.back().impl_id = SemIR::ImplId::None;
+        stack.back().impl_query_self_const_id = SemIR::ConstantId::None;
+        stack.back().impl_query_interface = SemIR::SpecificInterface::None;
+      }
+      used_fallback_custom_witness = try_custom_witness();
+    }
     if (used_fallback_custom_witness && query_is_concrete &&
-        mode != EvalImplLookupMode::RecheckPoisonedLookup) {
+        mode != EvalImplLookupMode::RecheckPoisonedLookup &&
+        (stack.empty() || !stack.back().diagnosed_cycle)) {
       context.poisoned_concrete_impl_lookup_queries().push_back(
           {.loc_id = loc_id,
            .query = eval_query,

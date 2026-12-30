@@ -72,11 +72,12 @@ struct ClassFields {
   };
 
   // The following members always have values, and do not change throughout the
-  // lifetime of the class.
+  // lifetime of the class, except for `inheritance_kind`.
 
   // The class type, which is the type of `Self` in the class definition.
   TypeId self_type_id;
-  // The kind of inheritance that this class supports.
+  // The kind of inheritance that this class supports. Only the definition can
+  // have a modifier for it, so this is `Final` for a class without one.
   // TODO: The rules here are not yet decided. See #3384.
   InheritanceKind inheritance_kind;
 
@@ -179,6 +180,8 @@ struct Class : public EntityWithParamsBase,
   // at the definition for diagnostics.
   auto MergeDefinition(const Class& definition) -> void {
     EntityWithParamsBase::MergeBaseDefinition(definition);
+    // Only the definition can have the modifier `base` or `abstract`.
+    inheritance_kind = definition.inheritance_kind;
     scope_id = definition.scope_id;
     body_block_id = definition.body_block_id;
     adapt_id = definition.adapt_id;

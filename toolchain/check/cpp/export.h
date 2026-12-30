@@ -253,6 +253,13 @@ struct ExportedOperatorOperands {
   bool has_const;
 };
 
+// Returns the type of the C++ parameter for an operand that an exported
+// operator takes as a value, or a null type if there is none. An object of a
+// class is passed as `const T&`, so that it need not be copyable and is not
+// copied.
+auto MapToCppOperandType(Context& context, SemIR::TypeId type_id, bool diagnose)
+    -> clang::QualType;
+
 // Returns the operands of an exported operator, or `nullopt` if the type of one
 // or that of the result has no C++ type. That is no error.
 auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,

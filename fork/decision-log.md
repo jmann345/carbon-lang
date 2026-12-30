@@ -545,6 +545,10 @@ deliberations are archived in git history at commit `cb7821735`.
     the operand is missing, the operator has a placeholder instead. Only a list
     in braces, or a null pointer constant if the operand is a pointer, converts
     to it.
+-   Limit of that: if C++ can't call the impl in any file, a file that declares
+    the type has the function for exactly its types, and the other file has the
+    one that operands can convert to. A use with such an operand is an error
+    only there (`interop/cpp_operator_with_missing_uncallable_result`).
 -   Another file can have an impl for the class `X`, because the class `Own` of
     the other operand is there. That file has a member for it, as above. Each
     other file gets the template for operands of exactly these types, and it

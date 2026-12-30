@@ -28,9 +28,9 @@ impl X as Core.AddWith(f64) where .Result = HasNum {
 }
 
 inline Cpp '''c++
-inline int AddBool(const Carbon::X* x) { return (*x + true).n; }
-inline int AddFloat(const Carbon::X* x) { return (*x + 1.5f).num.n; }
+inline int AddBoolHere(const Carbon::X* x) { return (*x + true).n; }
+inline int AddFloatHere(const Carbon::X* x) { return (*x + 1.5f).num.n; }
 ''';
 
-fn AddBoolHere(x: X*) -> i32 { return Cpp.AddBool(x); }
-fn AddFloatHere(x: X*) -> i32 { return Cpp.AddFloat(x); }
+fn AddBoolHere(x: X*) -> i32 { return Cpp.AddBoolHere(x); }
+fn AddFloatHere(x: X*) -> i32 { return Cpp.AddFloatHere(x); }

@@ -865,9 +865,9 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       (result == clang::OverloadingResult::OR_Success &&
        !GetOperandsOfOperatorTemplate(context, best_viable_fn->Function)
             .empty())) {
-    // This can be the operator of a Carbon impl for exactly these C++ types. If
-    // it is also for these Carbon types, Carbon finds it itself. Otherwise,
-    // ignore the function.
+    // This can be the operator of Carbon impls for exactly these C++ types. If
+    // one of them is also for these Carbon types, Carbon finds it itself.
+    // Otherwise, ignore the function.
     bool has_template = false;
     for (auto& candidate : candidate_set) {
       auto operands =

@@ -1456,6 +1456,48 @@ inline int AddPointerInCpp(Num* p) {
 ''';
 
 
+// --- fail_same_signature_no_cpp_result.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Num { int v; };
+''';
+
+class Meters { var value: i32; }
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = (i32, i32) {
+  fn Op(self, unused p: Cpp.Num*) -> (i32, i32) { return (self.value, 1); }
+}
+
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = (i32, i32) {
+  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> (i32, i32) {
+    return (self.value, 2);
+  }
+}
+
+// C++ has no tuples, so it can't call either of them. They share one deleted
+// function, so the use isn't ambiguous.
+inline Cpp '''
+inline void AddPointerInCpp(const Carbon::Meters& a, Num* p) {
+  // CHECK:STDERR:        ╭─┤ fail_same_signature_no_cpp_result.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num*) where .Result = (i32, i32) {
+  // CHECK:STDERR:        ·                                                                  ┬
+  // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────────╯
+  // CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, Num *>] has been
+  // CHECK:STDERR:        · │ explicitly deleted
+  // CHECK:STDERR:        · │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a + p;
+  // CHECK:STDERR:        ·   ━ ┳ ━
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '+': C++ can't
+  // CHECK:STDERR:        ·        ┃        call this operator of a Carbon impl
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  a + p;
+}
+''';
+
 // --- generic_impl_loses_to_converted_export.carbon
 library "[[@TEST_NAME]]";
 

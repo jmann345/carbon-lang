@@ -251,10 +251,11 @@ W-160). A class, tuple or struct with a C++ subobject whose class is not
 trivially relocatable, such as a tuple of `Cpp.std.string`, is
 [moved by its parts](moves.md#how-to-transfer-an-object) where its type is
 concrete. This is not done yet in a checked generic whose layout depends on a
-parameter, or if such a subobject is in an array, in a choice, in
-`Core.Optional` or in the base part of a Carbon class, or has no usable
-constructor for the move. There, the right-hand side initializes the object in
-place, and so must not read it, and its old value is not destroyed.
+parameter, if such a subobject is in an array, in a choice or in
+`Core.Optional`, if it is itself the base of a Carbon class, if it has no usable
+constructor for the move, or if the destination is an adapter of a C++ class.
+There, the right-hand side initializes the object in place, and so must not read
+it, and its old value is not destroyed.
 
 For the first write to `s: Core.MaybeUnformed(T)`, use the direct form
 `s unsafe as T = value;`. The toolchain recognizes this as initialization

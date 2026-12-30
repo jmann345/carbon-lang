@@ -866,10 +866,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     // these operands, Carbon finds it itself. Otherwise, ignore the function.
     bool has_uncallable = false;
     for (auto& candidate : candidate_set) {
-      auto type_ids = GetOperandsOfDeletedOperator(context, candidate.Function);
-      if (candidate.Viable && !type_ids.empty()) {
+      auto operands = GetOperandsOfDeletedOperator(context, candidate.Function);
+      if (candidate.Viable && !operands.empty()) {
         // If the function lost against another one, C++ decides as without it.
-        if (candidate.Best && type_ids == arg_type_ids) {
+        if (candidate.Best && llvm::is_contained(operands, arg_type_ids)) {
           return SemIR::InstId::None;
         }
         candidate.Viable = false;

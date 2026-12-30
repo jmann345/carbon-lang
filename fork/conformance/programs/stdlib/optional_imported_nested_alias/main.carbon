@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: Optional
-// KNOWN-FAIL: LINK-FAIL the imported nested Optional leaves the inner Optional's SubobjectDestroy.Op undefined
 // EXPECT-EXIT: 42
 
 import library "values";

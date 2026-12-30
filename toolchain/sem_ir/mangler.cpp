@@ -246,17 +246,18 @@ auto Mangler::HasExternalCppName(const Class& class_info) const -> bool {
 auto Mangler::MangleImpl(SemIR::FunctionId function_id,
                          SemIR::SpecificId specific_id, llvm::raw_ostream& os)
     -> void {
-  // A thunk or an impl member can have a witness in its name, including
-  // one in a type argument of Self. An imported witness can lack its impl's
-  // lexical scope. Use the declaring file unless the caller supplies a
-  // specific, whose arguments belong to that caller.
+  // A thunk, impl member, or generated operation can have witnesses in
+  // its name, including in Self or an interface argument. Import can
+  // change their scopes or their order. Use the declaring file unless
+  // the caller supplies a specific, whose arguments belong to that caller.
   const auto* file = sem_ir_;
   const auto& local = sem_ir().functions().Get(function_id);
   bool is_impl_member =
       local.special_function_kind == Function::SpecialFunctionKind::None &&
       sem_ir().name_scopes().InstIs<ImplDecl>(local.parent_scope_id);
   if (!specific_id.has_value() &&
-      (local.thunk_id().has_value() || is_impl_member)) {
+      (local.thunk_id().has_value() || is_impl_member ||
+       local.generated_function_id().has_value())) {
     auto [owner, decl_id] =
         GetCanonicalFileAndInstId(&sem_ir(), local.first_decl_id());
     file = owner;

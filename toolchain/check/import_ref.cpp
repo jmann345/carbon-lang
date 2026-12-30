@@ -5664,6 +5664,46 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
        .pattern_id = pattern_id});
 }
 
+// Returns the declaration that `inst` is imported as: if it declares an entity
+// that can have more than one declaration, the one that the import of the
+// entity refers to as its source. Otherwise returns `None`.
+//
+// The other files that import the entity find it by that source, so this has to
+// be the instruction that is passed to `AddPlaceholderImportedInst`.
+//
+// Functions, interfaces and named constraints are only reached by their first
+// declaration so far. They are here to keep that true.
+static auto GetDeclToImport(ImportRefResolver& resolver, SemIR::Inst inst)
+    -> SemIR::InstId {
+  CARBON_KIND_SWITCH(inst) {
+    case CARBON_KIND(SemIR::ClassDecl class_decl): {
+      return resolver.import_classes()
+          .Get(class_decl.class_id)
+          .latest_decl_id();
+    }
+    case CARBON_KIND(SemIR::FunctionDecl function_decl): {
+      return resolver.import_functions()
+          .Get(function_decl.function_id)
+          .first_decl_id();
+    }
+    case CARBON_KIND(SemIR::ImplDecl impl_decl): {
+      return resolver.import_impls().Get(impl_decl.impl_id).latest_decl_id();
+    }
+    case CARBON_KIND(SemIR::InterfaceDecl interface_decl): {
+      return resolver.import_interfaces()
+          .Get(interface_decl.interface_id)
+          .first_owning_decl_id;
+    }
+    case CARBON_KIND(SemIR::NamedConstraintDecl constraint_decl): {
+      return resolver.import_named_constraints()
+          .Get(constraint_decl.named_constraint_id)
+          .first_owning_decl_id;
+    }
+    default:
+      return SemIR::InstId::None;
+  }
+}
+
 // Tries to resolve the InstId, returning a canonical constant when ready, or
 // `None` if more has been added to the stack. This is the same as
 // TryResolveInst, except that it may resolve symbolic constants as canonical
@@ -5676,6 +5716,18 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
   // their constant value. We can't just import their constant value instruction
   // directly.
   auto untyped_inst = resolver.import_insts().GetWithAttachedType(inst_id);
+
+  // Import an entity once, whichever of its declarations we get here with.
+  if (auto decl_id = GetDeclToImport(resolver, untyped_inst);
+      decl_id.has_value() && decl_id != inst_id) {
+    CARBON_CHECK(!const_id.has_value());
+    auto decl_const_id = GetLocalConstantId(resolver, decl_id);
+    if (resolver.HasNewWork()) {
+      return ResolveResult::Retry();
+    }
+    return ResolveResult::Done(decl_const_id);
+  }
+
   CARBON_KIND_SWITCH(untyped_inst) {
     case CARBON_KIND(SemIR::AssociatedConstantDecl inst): {
       return TryResolveTypedInst(resolver, inst, const_id);

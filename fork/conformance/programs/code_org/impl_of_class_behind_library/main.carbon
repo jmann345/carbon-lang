@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: COMPILE-FAIL the operator of a class that is declared before its definition is not found through a library that only imports the class
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   20

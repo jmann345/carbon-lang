@@ -2018,6 +2018,10 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
       context_, entry.pattern_id, specific_id_stack_.back());
   auto converted_scrutinee_id = ConvertToValueOrRefOfType(
       context_, SemIR::LocId(entry.pattern_id), scrutinee_id, tuple_type_id);
+  if (converted_scrutinee_id == SemIR::ErrorInst::InstId) {
+    AddWorkAfterError(state, subpattern_ids, entry);
+    return;
+  }
   if (auto scrutinee_value = context_.insts().TryGetAs<SemIR::TupleValue>(
           converted_scrutinee_id)) {
     add_all_subscrutinees(

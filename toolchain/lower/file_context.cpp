@@ -371,10 +371,12 @@ auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
   }
   llvm::StringRef sep = (use_name[0] == '.') ? "" : ".";
 
+  auto storage_type_id = sem_ir().GetPointeeType(value_rep.type_id);
   auto* global_variable = new llvm::GlobalVariable(
-      llvm_module(), GetType(sem_ir().GetPointeeType(value_rep.type_id)),
-      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, value,
+      llvm_module(), GetType(storage_type_id), /*isConstant=*/true,
+      llvm::GlobalVariable::InternalLinkage, value,
       const_name + sep + use_name);
+  EnsureGlobalAlignment(global_variable, storage_type_id);
 
   global_variables_.Insert(const_inst_id, global_variable);
   return global_variable;
@@ -542,6 +544,21 @@ auto FileContext::GetOrCreateFunctionInfo(
   return result;
 }
 
+auto FileContext::EnsureGlobalAlignment(llvm::GlobalVariable* global,
+                                        SemIR::TypeId type_id) -> void {
+  auto layout = sem_ir().types().GetCompleteTypeInfo(type_id).object_layout;
+  // LowerConstants also visits unused imported references to incomplete types.
+  if (global->isConstant() && !layout.has_value()) {
+    return;
+  }
+  auto alignment = llvm::Align(layout.alignment.bytes());
+  auto current = global->getAlign().value_or(
+      llvm_module().getDataLayout().getABITypeAlign(global->getValueType()));
+  if (alignment > current) {
+    global->setAlignment(alignment);
+  }
+}
+
 auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
     -> void {
   for (auto inst_id : sem_ir().inst_blocks().Get(inst_block_id)) {
@@ -564,16 +581,7 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
       global_variables_.Insert(inst_id, llvm_var);
       llvm_var->setInitializer(
           llvm::Constant::getNullValue(llvm_var->getValueType()));
-      // A custom layout can lower to an array of bytes. LLVM's type then
-      // gives the right size but loses the alignment required by the object,
-      // including when it is a field or an element of this variable.
-      auto alignment = GetAlignment(var->type_id);
-      auto current = llvm_var->getAlign().value_or(
-          llvm_module().getDataLayout().getABITypeAlign(
-              llvm_var->getValueType()));
-      if (alignment > current) {
-        llvm_var->setAlignment(alignment);
-      }
+      EnsureGlobalAlignment(llvm_var, var->type_id);
       continue;
     }
 

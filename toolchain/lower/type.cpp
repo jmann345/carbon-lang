@@ -4,6 +4,7 @@
 
 #include "toolchain/lower/type.h"
 
+#include "clang/AST/ASTContext.h"
 #include "common/check.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
@@ -714,8 +715,20 @@ static auto BuildTypeForInst(FileContext& /*context*/,
 }
 
 static auto BuildTypeForInst(FileContext& context,
-                             SemIR::CppFunctionPointerType /*inst*/)
+                             SemIR::CppFunctionPointerType inst)
     -> LoweredTypes {
+  const auto& pointer_info =
+      context.sem_ir().clang_function_pointer_types().Get(inst.clang_type_id);
+  if (pointer_info.clang_type->isMemberFunctionPointerType()) {
+    // C++ holds a pointer to a member function as several integers, for example
+    // the address of the function and an adjustment of `this`.
+    auto layout =
+        context.cpp_file()->ast_context().getTypeInfo(pointer_info.clang_type);
+    llvm::SmallVector<llvm::Type*> parts(
+        layout.Width / layout.Align,
+        llvm::IntegerType::get(context.llvm_context(), layout.Align));
+    return {llvm::StructType::get(context.llvm_context(), parts), nullptr};
+  }
   return {llvm::PointerType::get(context.llvm_context(), /*AddressSpace=*/0),
           nullptr};
 }

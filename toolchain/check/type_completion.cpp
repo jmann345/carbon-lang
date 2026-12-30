@@ -7,6 +7,7 @@
 #include <optional>
 #include <variant>
 
+#include "clang/AST/ASTContext.h"
 #include "common/concepts.h"
 #include "common/increment_scope.h"
 #include "llvm/ADT/SmallVector.h"
@@ -912,11 +913,19 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
           .object_layout = context_->sem_ir().GetPointerLayout()};
 }
 
-auto TypeCompleter::BuildInfoForInst(
-    SemIR::TypeId type_id, SemIR::CppFunctionPointerType /*inst*/) const
+auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
+                                     SemIR::CppFunctionPointerType inst) const
     -> SemIR::CompleteTypeInfo {
-  return {.value_repr = MakeCopyValueRepr(type_id),
-          .object_layout = context_->sem_ir().GetPointerLayout()};
+  // A pointer to a member function is larger than a pointer to a function.
+  const auto& pointer_info =
+      context_->clang_function_pointer_types().Get(inst.clang_type_id);
+  auto layout = context_->ast_context().getTypeInfoInChars(
+      clang::QualType(pointer_info.clang_type, /*Quals=*/0));
+  return {
+      .value_repr = MakeCopyValueRepr(type_id),
+      .object_layout = {
+          .size = SemIR::ObjectSize::Bytes(layout.Width.getQuantity()),
+          .alignment = SemIR::ObjectSize::Bytes(layout.Align.getQuantity())}};
 }
 
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,

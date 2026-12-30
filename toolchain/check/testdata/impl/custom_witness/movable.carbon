@@ -435,8 +435,8 @@ class C {
   // CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   impl as Core.Movable {}
   // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: only the toolchain can implement `MovableImpl`
-  // CHECK:STDERR:        ·                 ┃        [ImplOfToolchainInterface]
+  // CHECK:STDERR:        ·              ┗━━┫ error: impl as 0 interfaces, expected 1
+  // CHECK:STDERR:        ·                 ┃        [ImplOfNotOneInterface]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as Core.Movable {}
@@ -457,11 +457,10 @@ constraint Named { extend require impls Core.Movable; }
 
 class E {}
 
-// CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+7]]:1
+// CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+6]]:1
 // CHECK:STDERR: ->     │ impl E as Named {}
 // CHECK:STDERR:        · ━━━━━━━━┳━━━━━━━━
-// CHECK:STDERR:        ·         ┗━━┫ error: only the toolchain can implement `MovableImpl`
-// CHECK:STDERR:        ·            ┃        [ImplOfToolchainInterface]
+// CHECK:STDERR:        ·         ┗━━┫ error: impl as 0 interfaces, expected 1 [ImplOfNotOneInterface]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl E as Named {}

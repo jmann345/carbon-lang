@@ -23,12 +23,6 @@ interface DestroyImpl {
   fn Op(ref self);
 }
 
-// As in core/prelude/destroy.carbon, provide the default before checking
-// calls to Op below. Discarding their results can ask if () needs destruction.
-impl forall [T: SubobjectDestroy] T as DestroyImpl {
-  fn Op(ref self) = "no_op";
-}
-
 constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
@@ -70,6 +64,10 @@ match_first {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }
+  }
+
+  impl forall [T: SubobjectDestroy] T as DestroyImpl {
+    fn Op(ref self) = "no_op";
   }
 }
 

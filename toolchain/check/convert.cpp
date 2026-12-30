@@ -35,6 +35,7 @@
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pending_block.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/structural_conformance.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -44,6 +45,7 @@
 #include "toolchain/sem_ir/copy_on_write_block.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/file.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
@@ -366,6 +368,70 @@ static auto NeedsValueCleanup(Context& context, SemIR::LocId loc_id,
          !HasNoDestroyImplWithWork(context, loc_id, type_id);
 }
 
+// Destroying the () result of a destruction operation in Core.SelfDestruct
+// would call Core.SelfDestruct again. The default impl can still be pending.
+// Defer the proof that this cleanup does nothing until the end of the file.
+static auto TryDeferDestroyResult(Context& context, SemIR::InstId init_id)
+    -> bool {
+  const auto& sem_ir = context.sem_ir();
+  const auto& scopes = context.scope_stack();
+  if (sem_ir.package_id() != PackageNameId::Core ||
+      !scopes.IsInFunctionScope() || !scopes.IsCleanupScope()) {
+    return false;
+  }
+  auto call = sem_ir.insts().TryGetAs<SemIR::Call>(init_id);
+  if (!call) {
+    return false;
+  }
+  auto tuple = sem_ir.types().TryGetAs<SemIR::TupleType>(call->type_id);
+  if (!tuple || tuple->type_elements_id != SemIR::InstBlockId::Empty) {
+    return false;
+  }
+
+  auto callee = SemIR::GetCalleeAsFunction(sem_ir, call->callee_id);
+  const auto& fn = sem_ir.functions().Get(callee.function_id);
+  auto& names = context.core_identifiers();
+  if (fn.name_id != names.AddNameId(CoreIdentifier::Op)) {
+    return false;
+  }
+  auto decl = context.name_scopes().TryGetInstAs<SemIR::InterfaceWithSelfDecl>(
+      fn.parent_scope_id);
+  if (!decl) {
+    return false;
+  }
+  const auto& iface = context.interfaces().Get(decl->interface_id);
+  if (iface.parent_scope_id != SemIR::NameScopeId::Package ||
+      sem_ir.insts().GetImportSource(iface.first_decl_id()).has_value() ||
+      (iface.name_id != names.AddNameId(CoreIdentifier::DestroyImpl) &&
+       iface.name_id != names.AddNameId(CoreIdentifier::SubobjectDestroy))) {
+    return false;
+  }
+
+  const auto& caller = GetCurrentFunctionForReturn(context);
+  auto& first_result = context.deferred_destroy_result();
+  if (caller.parent_scope_id == SemIR::NameScopeId::Package &&
+      caller.name_id == names.AddNameId(CoreIdentifier::SelfDestruct) &&
+      !caller.overload_set_id.has_value()) {
+    if (!first_result.has_value()) {
+      first_result = init_id;
+    }
+    return true;
+  }
+
+  // A forwarding Op can reuse that proof for the same () result. An
+  // ordinary caller must run its own cleanup, even in this file.
+  if (!first_result.has_value() || caller.name_id != fn.name_id) {
+    return false;
+  }
+  auto impl = context.name_scopes().TryGetInstAs<SemIR::ImplDecl>(
+      caller.parent_scope_id);
+  if (!impl) {
+    return false;
+  }
+  auto interface_id = context.impls().Get(impl->impl_id).interface.interface_id;
+  return interface_id == decl->interface_id;
+}
+
 // Even without a storage argument, a discarded result can need destruction.
 static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId init_id) -> void {
@@ -374,7 +440,8 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
     CARBON_CHECK(SemIR::GetExprCategory(sem_ir, init_id) ==
                  SemIR::ExprCategory::ReprInitializing);
     auto type_id = sem_ir.insts().Get(init_id).type_id();
-    if (!NeedsValueCleanup(context, loc_id, type_id)) {
+    if (TryDeferDestroyResult(context, init_id) ||
+        !NeedsValueCleanup(context, loc_id, type_id)) {
       return;
     }
   }

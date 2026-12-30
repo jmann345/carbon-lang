@@ -21,6 +21,7 @@
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
@@ -751,6 +752,20 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
 auto CheckUnit::CheckImpls() -> void { ValidateImplsInFile(context_); }
 
 auto CheckUnit::FinishRun() -> void {
+  // Check the discarded result of destruction with all the impls in scope.
+  // Do this before checking required definitions and rechecking impl lookups.
+  if (auto id = context_.deferred_destroy_result(); id.has_value()) {
+    auto loc_id = context_.insts().GetLocIdForDesugaring(id);
+    auto type_id = context_.insts().Get(id).type_id();
+    if (!HasNoDestroyImplWithWork(context_, loc_id, type_id)) {
+      CARBON_DIAGNOSTIC(
+          NontrivialDestroyOpResult, Error,
+          "discarding this result in `Core.SelfDestruct` requires `()` to "
+          "be trivially destructible");
+      emitter_.Emit(loc_id, NontrivialDestroyOpResult);
+    }
+  }
+
   // TODO: Find a more optimal way to evaluate mutually-dependent interop
   // between Carbon and C++.
   //

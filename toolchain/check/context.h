@@ -677,6 +677,12 @@ class Context {
     return poisoned_concrete_impl_lookup_queries_;
   }
 
+  // The first discarded destruction operation in Core.SelfDestruct whose
+  // () result needs a proof of trivial destruction at the end of this file.
+  auto deferred_destroy_result() -> SemIR::InstId& {
+    return deferred_destroy_result_;
+  }
+
   // A stack that tracks constraints from a `where` expression being checked.
   // The back of the stack is the currently checked `where` expression.
   struct WhereStackEntry {
@@ -1182,6 +1188,8 @@ class Context {
   // results at the end of the file. Any difference is diagnosed.
   llvm::SmallVector<PoisonedConcreteImplLookupQuery>
       poisoned_concrete_impl_lookup_queries_;
+
+  SemIR::InstId deferred_destroy_result_ = SemIR::InstId::None;
 
   // Tracks information about constraints in the current `where` expression
   // being checked so that they can be used by later constraints.

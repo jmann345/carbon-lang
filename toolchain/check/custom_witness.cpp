@@ -1345,13 +1345,16 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
-    if (AddPartsOfAggregate(context, current_id, worklist)) {
+    auto inst = context.types().GetAsInst(current_id);
+    // Keep the array's own operations. No element exists at a known zero bound.
+    auto array = inst.TryAs<SemIR::ArrayType>();
+    if ((array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) ||
+        AddPartsOfAggregate(context, current_id, worklist)) {
       if (unchecked) {
         unchecked->push_back(current_id);
       }
       continue;
     }
-    auto inst = context.types().GetAsInst(current_id);
     auto class_type = inst.TryAs<SemIR::ClassType>();
     if (!class_type) {
       if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {

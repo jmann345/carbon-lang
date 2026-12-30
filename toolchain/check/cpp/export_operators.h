@@ -43,14 +43,15 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The deleted functions for the operators that C++ can't call, by the types
-  // of the operands: the type `void(X&, Operand&)`.
+  // The functions for operands of exactly the types of an impl, by the types of
+  // the operands: the type `void(X&, Operand&)`. Each has the member that it
+  // calls, which is null if it is deleted.
   Map<std::pair<const clang::Type*, clang::OverloadedOperatorKind>,
-      clang::FunctionTemplateDecl*>
-      deleted_functions;
+      std::pair<clang::FunctionTemplateDecl*, clang::CXXMethodDecl*>>
+      templates;
   // The types of the operands of the impls that each of these functions is for.
   using OperandLists = llvm::SmallVector<llvm::SmallVector<SemIR::TypeId>>;
-  Map<clang::FunctionTemplateDecl*, OperandLists> operands_of_deleted_functions;
+  Map<clang::FunctionTemplateDecl*, OperandLists> operands_of_templates;
 
   // The deleted members for the impls in the files of their classes that have a
   // type which this file's C++ code doesn't declare.
@@ -66,6 +67,8 @@ struct ExportedOperators {
     // The impls that C++ didn't see, but can see without a new impl: they were
     // not complete, or an operand or the result had no C++ type.
     llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
+    // How many classes of Carbon C++ knew.
+    int num_classes = 0;
   };
   Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
       Answer>
@@ -81,15 +84,18 @@ struct ExportedOperators {
 // deleted function that is only for operands of exactly these types. So it is
 // an error to use this operator, and C++ doesn't convert an operand for another
 // one.
+//
+// An operator of an `impl` in the file of another operand's class is a function
+// for exactly these types, too.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
 // Returns the types of the operands of each `impl` that `function_decl` is the
-// deleted function for, because C++ can't call its operator. If it is another
-// function or null, returns none.
-auto GetOperandsOfDeletedOperator(Context& context,
-                                  const clang::FunctionDecl* function_decl)
+// function for operands of exactly its types for. If it is another function or
+// null, returns none.
+auto GetOperandsOfOperatorTemplate(Context& context,
+                                   const clang::FunctionDecl* function_decl)
     -> llvm::ArrayRef<llvm::SmallVector<SemIR::TypeId>>;
 
 // Defines the exported operators that are used by now, and returns whether

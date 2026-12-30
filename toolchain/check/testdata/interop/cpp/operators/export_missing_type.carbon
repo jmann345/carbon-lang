@@ -57,8 +57,9 @@ impl X as Core.AddWith(Outer.Inner) where .Result = i32 {
 impl X as Core.AddWith(Cpp.Unnamed) where .Result = i32 {
   fn Op(unused self, unused other: Cpp.Unnamed) -> i32 { return 1; }
 }
-impl X as Core.AddWith(HasVirtualFn) where .Result = i32 {
-  fn Op(unused self, unused other: HasVirtualFn) -> i32 { return 1; }
+// C++ doesn't look into the class for a pointer.
+impl X as Core.AddWith(HasVirtualFn*) where .Result = i32 {
+  fn Op(unused self, unused other: HasVirtualFn*) -> i32 { return 1; }
 }
 impl X as Core.AddWith(HasConstraint(ImplsI)) where .Result = i32 {
   fn Op(unused self, unused other: HasConstraint(ImplsI)) -> i32 { return 1; }
@@ -94,7 +95,7 @@ concept CanAdd = requires(const T& t, const U& u) { t + u; };
 static_assert(CanAdd<Carbon::X, int>);
 // The operator for `bool` gives a `Num`. There is no conversion to `int`.
 static_assert(!CanAdd<Carbon::X, bool>);
-// This can be a `HasNum*` or an `Other*`, and it is not known here which one.
+// This can be one of three pointers, and it is not known here which one.
 static_assert(!CanAdd<Carbon::X, decltype(nullptr)>);
 ''';
 
@@ -105,7 +106,7 @@ import library "x";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_without_the_type_of_the_result.carbon:[[@LINE+82]]:39
+// CHECK:STDERR:        ╭─┤ fail_without_the_type_of_the_result.carbon:[[@LINE+89]]:39
 // CHECK:STDERR: ->     │ inline void F(const Carbon::X& x) { x + true; }
 // CHECK:STDERR:        ·                                     ━ ┳ ━━━━
 // CHECK:STDERR:        ·                                       ┗━━┫ error: overload resolution selected
@@ -143,6 +144,13 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                       │ to 'int (*)(int)' for
 // CHECK:STDERR:        ·                                                       │ 1st argument
 // CHECK:STDERR:        ·                                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl X as Core.AddWith(HasVirtualFn*) where .Result = i32 {
+// CHECK:STDERR:        ·                                                           ┬
+// CHECK:STDERR:        · ╭─────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'bool' to
+// CHECK:STDERR:        · │ 'Carbon::Main::HasVirtualFn * _Nonnull' for 1st argument
+// CHECK:STDERR:        · │ [CppInteropParseNote]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl X as Core.AddWith(HasNum*) where .Result = i32 {
 // CHECK:STDERR:        ·                                                     ┬

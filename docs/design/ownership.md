@@ -72,8 +72,8 @@ allow that its destructor runs or does not run, and that it is assigned to.
     -   Ordinary function bodies and checked generics can keep the
         temporaries of an `if` arm or a short-circuit operand until the
         boundary in rule 3. The checker still ends some cleanups in the
-        operand itself, including in captured regions. It can also lose a
-        delayed cleanup in a pack expansion.
+        operand itself, including in lambda bodies and captured regions.
+        It can also lose a delayed cleanup in a pack expansion.
         [Upstream's TODO](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/toolchain/check/handle_if_expr.cpp#L26-L30)
         says to run a cleanup only if its arm ran.
 

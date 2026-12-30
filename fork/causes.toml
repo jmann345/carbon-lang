@@ -235,6 +235,7 @@ where = "check/control_flow.cpp BeginConditionalExprOperand and EndConditionalEx
 needs = []
 programs = [
     "control_flow/if_expression_call_arms.carbon",
+    "control_flow/short_circuit_temporary_in_lambda.carbon",
     "control_flow/short_circuit_temporary_lifetime.carbon",
     "generics/templates_pack_if_arm_destroyed.carbon",
     "interop/cpp_temporary_in_conditional_arm.carbon",

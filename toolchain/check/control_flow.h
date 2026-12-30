@@ -135,7 +135,8 @@ auto BeginConditionalExprOperand(Context& context) -> void;
 // Hands the completed objects to the enclosing expression, guarding each by
 // whether its initialization ran. Keep the existing lifetime and diagnostics
 // for delayed actions and contexts without runtime storage. An indirect result
-// that could escape its owner is still diagnosed.
+// that could escape its owner is still diagnosed. Returns false after a
+// diagnostic and leaves the scopes unbalanced in that case.
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
 

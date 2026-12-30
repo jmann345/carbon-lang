@@ -415,7 +415,6 @@ struct Meters {
   Meters(double v) : n(v) {}
   operator double() const { return n; }
 };
-inline int Half(int n) { return n / 2; }
 ''';
 
 fn Run() -> i32 {
@@ -423,12 +422,11 @@ fn Run() -> i32 {
   // The conversion function returns `5.5`, which C++ converts to `int`.
   let n: i32 = m;
   Core.Print(n);
-  Core.Print(Cpp.Half(m));
   return 0;
 }
 ```
 
-This prints `5` and `2`.
+This prints `5`.
 
 ### Struct literals
 
@@ -1095,7 +1093,9 @@ a C++ pointer that may be null, `T*`, is `Core.Optional(T*)` in Carbon
 ([Optional](../optional.md), fork decision F-015), with null as an empty
 `Optional`; a pointer annotated `_Nonnull` is a Carbon pointer `T*`, which is
 never null; `const T*` is `Core.Optional(const T*)`; and `void*`
-is `Core.Optional(Core.CppCompat.VoidBase*)`. No accepted proposal maps C++
+is `Core.Optional(Core.CppCompat.VoidBase*)`. If a template parameter stands for
+the pointer type, as in `std::vector<T*>`, a result or a field is a `T*`, and a
+parameter accepts both. No accepted proposal maps C++
 references yet: proposal 5434, which introduces Carbon's `ref` parameters,
 leaves the modeling of C++ references to a future proposal. The 0.1 toolchain
 maps them onto Carbon's parameter forms: a parameter of type `T&` is a `ref`

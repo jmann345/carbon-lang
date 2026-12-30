@@ -312,8 +312,8 @@ static auto GetConversionSignatureToImport(
         conversion_decl->getConversionType().getNonReferenceType();
     if (!dest_type->isRecordType() &&
         !clang::ASTContext::hasSameUnqualifiedType(result_type, dest_type)) {
-      converted_result_type =
-          WithNullabilityOf(context.ast_context(), dest_type, result_type);
+      converted_result_type = WithNullabilityOf(
+          context.ast_context(), dest_type.getUnqualifiedType(), result_type);
     }
   }
 

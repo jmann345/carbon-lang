@@ -2268,8 +2268,9 @@ fn F(ref p: i32*) {
 // CHECK:STDOUT:   %c.ref: ref %ToPointerRef = name_ref c, %c
 // CHECK:STDOUT:   %.loc14_22.1: %ToPointerRef = ref_tag %c.ref
 // CHECK:STDOUT:   %__carbon_thunk.call: ref %ptr.a17 = call imports.%__carbon_thunk.decl(%c.ref)
-// CHECK:STDOUT:   %.loc14_22.2: ref %Optional.ceb = converted %.loc14_22.1, %__carbon_thunk.call
-// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.call: init %empty_tuple.type = call imports.%TakePointerRef__carbon_thunk.decl(%.loc14_22.2)
+// CHECK:STDOUT:   %.loc14_22.2: ref %Optional.ceb = as_compatible %__carbon_thunk.call
+// CHECK:STDOUT:   %.loc14_22.3: ref %Optional.ceb = converted %.loc14_22.1, %.loc14_22.2
+// CHECK:STDOUT:   %TakePointerRef__carbon_thunk.call: init %empty_tuple.type = call imports.%TakePointerRef__carbon_thunk.decl(%.loc14_22.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

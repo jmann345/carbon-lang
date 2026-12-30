@@ -347,18 +347,12 @@ CppCalleeFunctionInfo::CppCalleeFunctionInfo(
     effective_return_type = signature->converted_result_type;
   } else {
     effective_return_type = decl->getReturnType();
-    // A pointer type that a template parameter stands for is imported as
-    // `_Nonnull`, because it was deduced from an argument. The parameter of a
-    // conversion function template was deduced from the target instead, which
-    // says nothing about the result.
-    if (isa<clang::CXXConversionDecl>(decl) &&
-        decl->isFunctionTemplateSpecialization()) {
-      if (effective_return_type->isReferenceType()) {
-        effective_return_type = effective_return_type.getCanonicalType();
-      } else if (effective_return_type->isObjectPointerType()) {
-        effective_return_type = WithNullabilityOf(
-            ast_context, effective_return_type, effective_return_type);
-      }
+    // The importer assumes that a pointer is non-null if a template parameter
+    // stands for its type. Here, that was deduced from the target of the
+    // conversion, or is an argument of the class, as for `std::atomic<T*>`.
+    if (isa<clang::CXXConversionDecl>(decl)) {
+      effective_return_type = WithNullabilityOf(
+          ast_context, effective_return_type, effective_return_type);
     }
   }
   has_simple_return_type = IsSimpleAbiType(ast_context, effective_return_type,

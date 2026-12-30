@@ -179,6 +179,28 @@ fn H(b: bool, d: C) -> val C {
     else c;
 }
 
+// --- fail_let_in_pack_expansion.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+// The `if` is in the function's region, and the `return` in the region of a
+// pack expansion's body.
+fn F(e: bool, d: C, ... each b: bool) -> val C {
+  var c: C = {.a = 1};
+  let v: C = if e then c else d;
+  // CHECK:STDERR:        ╭─┤ fail_let_in_pack_expansion.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR: ->     │   ... if (each b) { return v; }
+  // CHECK:STDERR:        ·                     ┳━━━━━━━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: returned value refers to a local object that
+  // CHECK:STDERR:        ·                        ┃        ends when the function returns
+  // CHECK:STDERR:        ·                        ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  ... if (each b) { return v; }
+  return d;
+}
+
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
 

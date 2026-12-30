@@ -721,8 +721,9 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
             context.types().GetCompleteTypeInfo(type_id), *witness_prep,
             /*is_partial=*/true, query_self_const_id.is_symbolic());
       }
-      // The inner type is a type parameter, or any type that a specific gives it.
-      // A type that `partial` can't be applied to is still used after the error.
+      // The inner type is a type parameter, or any type that a specific gives
+      // it. A type that `partial` can't be applied to is still used after the
+      // error.
       return witness_prep->GetDestroyFormatForOneType(context, loc_id,
                                                       partial_type.inner_id);
     }

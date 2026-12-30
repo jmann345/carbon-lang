@@ -69,6 +69,7 @@ toolchain/check/testdata/let/generic_import.carbon bdc2759e602d errors -TypeExpr
 toolchain/check/testdata/main_run/fail_mismatch_return.carbon 4ac3f1b56976 text
 toolchain/check/testdata/main_run/fail_mismatch_return_auto.carbon ca9d8957f460 text
 toolchain/check/testdata/named_constraint/invalid_members.carbon 585264b2052c errors +FunctionInNonTemplateConstraint*4 +SemanticsTodo*2 -SemanticsTodo*2 -UnrecognizedDecl*2 # `template constraint` is parsed; upstream expects the error (`todo_fail_`)
+toolchain/check/testdata/patterns/struct.carbon a53489adc5a8 text
 toolchain/check/testdata/patterns/unused.carbon d16e28a94bc1 errors +NameNotFound*1 # `match` works, so the undeclared `f` in this test is found; a second error follows from the first
 toolchain/check/testdata/return/fail_ref_return.carbon a084be532bc4 errors +ConversionFailureRefBinding*1 -ConversionFailureNonRefToRef*1 # the same error in other words
 toolchain/check/testdata/return/val_form.carbon 75249f31ca4c errors +ReturnValueOfLocal*2 # upstream expects these errors (`todo_fail_`): a value return of a local or a temporary dangles

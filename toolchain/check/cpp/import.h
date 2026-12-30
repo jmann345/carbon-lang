@@ -210,10 +210,10 @@ auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
     -> bool;
 
-// Returns whether empty braces can initialize an imported C++ aggregate
-// without generating any base or member initialization.
-auto CanSkipCppAggregateInitialization(Context& context,
-                                       const SemIR::Class& class_info) -> bool;
+// Returns whether an imported C++ aggregate has no bases or fields to
+// initialize. Unnamed zero-width bit-fields need no initialization.
+auto IsFieldlessCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool;
 
 // If `class_info` is a class, struct or union imported from C++, adds to its
 // `layout` what only C++ knows: its tail padding, and whether copying the bytes

@@ -2136,7 +2136,7 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
     if (is_cpp &&
         (!dest_class_info.is_union ||
          src_type.fields_id == SemIR::StructTypeFieldsId::Empty) &&
-        CanSkipCppAggregateInitialization(context, dest_class_info)) {
+        IsFieldlessCppAggregate(context, dest_class_info)) {
       // Keep the native layout. For a union, let the union path handle
       // any designated member.
       use_empty_fields = true;

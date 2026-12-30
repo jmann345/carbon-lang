@@ -13,8 +13,6 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/ASTImporter.h"
-#include "clang/AST/Expr.h"
-#include "clang/AST/ExprCXX.h"
 #include "clang/AST/Mangle.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/UnresolvedSet.h"
@@ -24,8 +22,6 @@
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/Preprocessor.h"
-#include "clang/Sema/EnterExpressionEvaluationContext.h"
-#include "clang/Sema/Initialization.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
@@ -1018,7 +1014,7 @@ static auto GetInheritanceKind(clang::CXXRecordDecl* class_def)
   return SemIR::Class::Base;
 }
 
-// Zero-width bit-fields only separate other fields. An unnamed bit-field
+// A zero-width bit-field only separates other fields. An unnamed bit-field
 // with positive width still occupies storage.
 static auto HasFieldsOtherThanSeparators(const clang::CXXRecordDecl& record)
     -> bool {
@@ -1039,9 +1035,19 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
     return SemIR::ErrorInst::TypeInstId;
   }
 
-  // Even a class that Clang considers empty can have a real member.
-  // Preserve the layout and fields. ConvertStructToClass checks whether
-  // the aggregate can be initialized with empty braces.
+  // TODO: An empty aggregate can still have a [[no_unique_address]] member.
+  // Keep its existing representation until we can initialize the member
+  // and represent its value. Fieldless aggregates use Clang's layout below.
+  if (clang_def->isEmpty() && !clang_def->getNumBases() &&
+      clang_def->isAggregate() && HasFieldsOtherThanSeparators(*clang_def)) {
+    return context.types().GetAsTypeInstId(AddInst(
+        context,
+        SemIR::LocIdAndInst::RuntimeVerified(
+            context.sem_ir(), import_ir_inst_id,
+            SemIR::StructType{.type_id = SemIR::TypeType::TypeId,
+                              .fields_id = SemIR::StructTypeFieldsId::Empty})));
+  }
+
   const auto& clang_layout =
       context.ast_context().getASTRecordLayout(clang_def);
 
@@ -3581,70 +3587,11 @@ auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
   return GetImportedCppAggregate(context, class_info) != nullptr;
 }
 
-// Inspect the initializers Clang selected for omitted members. In particular,
-// a default member initializer can have effects even in an empty class.
-static auto IsEmptyCppInitialization(const clang::Expr* init) -> bool {
-  llvm::SmallVector<const clang::Expr*> pending = {init};
-  while (!pending.empty()) {
-    const auto* expr = pending.pop_back_val();
-    if (!expr) {
-      return false;
-    }
-    if (const auto* list = dyn_cast<clang::InitListExpr>(expr)) {
-      if (!list->isSemanticForm()) {
-        return false;
-      }
-      for (const auto* member : list->inits()) {
-        pending.push_back(member);
-      }
-    } else if (const auto* ctor = dyn_cast<clang::CXXConstructExpr>(expr)) {
-      if (ctor->getNumArgs() != 0 || !ctor->getConstructor()->isTrivial()) {
-        return false;
-      }
-    } else if (!isa<clang::ImplicitValueInitExpr>(expr)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-auto CanSkipCppAggregateInitialization(Context& context,
-                                       const SemIR::Class& class_info) -> bool {
+auto IsFieldlessCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool {
   const auto* record = GetImportedCppAggregate(context, class_info);
-  if (!record || !record->isEmpty() || record->getNumBases() != 0) {
-    return false;
-  }
-  // The importer can omit unsupported fields. Check Clang's declaration.
-  if (!HasFieldsOtherThanSeparators(*record)) {
-    return true;
-  }
-
-  // A [[no_unique_address]] member can hold a stateless comparator. Check
-  // the actual list initialization. A trivial default constructor alone
-  // doesn't tell us whether an omitted member can be initialized from {}.
-  auto& sema = context.clang_sema();
-  auto& ast = context.ast_context();
-  clang::EnterExpressionEvaluationContext unevaluated(
-      sema, clang::Sema::ExpressionEvaluationContext::Unevaluated);
-  clang::Sema::SFINAETrap trap(sema, /*ForValidityCheck=*/true);
-  clang::Sema::ContextRAII scope(sema, ast.getTranslationUnitDecl());
-  auto loc = record->getLocation();
-  auto* list = new (ast) clang::InitListExpr(ast, loc, {}, loc,
-                                             /*isExplicit=*/true);
-  list->setType(ast.VoidTy);
-  auto entity = clang::InitializedEntity::InitializeTemporary(
-      ast.getCanonicalTagType(record));
-  auto result = sema.PerformCopyInitialization(entity, loc, list);
-  if (!result.isUsable() || trap.hasErrorOccurred()) {
-    return false;
-  }
-
-  // The destination already owns the destructor of the complete object.
-  auto* init = result.get();
-  if (auto* bind = dyn_cast<clang::CXXBindTemporaryExpr>(init)) {
-    init = bind->getSubExpr();
-  }
-  return IsEmptyCppInitialization(init);
+  return record && record->isEmpty() && record->getNumBases() == 0 &&
+         !HasFieldsOtherThanSeparators(*record);
 }
 
 auto AddImportedCppRecordLayout(Context& context,

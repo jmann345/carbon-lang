@@ -323,6 +323,10 @@ Every program names the milestone bullet it arbitrates. The rollup rule:
 `python3 fork/conformance/runner.py --self-test` prints the list of programs
 with their bullets.
 
+The self-test also checks [causes.toml](/fork/causes.toml), which lists the
+causes that several known failures share: each program in it exists and is
+listed once, and each cause that another one `needs` is there.
+
 Known intentional limitation: `types/choice_basic.carbon` arbitrates only the
 working slice of its (PARTIAL) bullet — parameterless choice declaration and
 binding. `match` over a choice is 100% stubbed in `check/handle_match.cpp`

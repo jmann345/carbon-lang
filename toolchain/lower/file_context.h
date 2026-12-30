@@ -153,6 +153,11 @@ class FileContext {
                            .object_layout.alignment.bytes());
   }
 
+  // A custom layout can lower to bytes. The LLVM type then gives the right
+  // size but loses the alignment required by the object stored in the global.
+  auto EnsureGlobalAlignment(llvm::GlobalVariable* global,
+                             SemIR::TypeId type_id) -> void;
+
   // Returns both the lowered llvm IR type and the lowered llvm IR debug info
   // type for the given type_id.
   auto GetTypeAndDIType(SemIR::TypeId type_id) const -> LoweredTypes {

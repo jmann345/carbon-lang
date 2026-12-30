@@ -531,8 +531,7 @@ deliberations are archived in git history at commit `cb7821735`.
     lookup finds it, Carbon calls the impl that is for exactly these Carbon
     types, and ignores the function if none is. That is also so if the function
     is ambiguous with another template that is only a pack. In C++, this is an
-    error. Limit: the function doesn't know an impl with a result type that this
-    file's C++ code doesn't declare, so Carbon can call another impl instead.
+    error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such

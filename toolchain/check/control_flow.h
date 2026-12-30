@@ -121,37 +121,21 @@ auto AddAndDiscardTemporaryCleanups(Context& context) -> void;
 // discards them from cleanup tracking.
 auto AddAndDiscardScopeCleanups(Context& context) -> void;
 
-// Begins a conditionally evaluated operand of an expression, such as an arm of
-// an `if` expression or the right-hand operand of a short-circuit operator,
-// whose block has just been pushed. The operand owns the cleanups registered
-// while it is checked: its block is evaluated only when the branch into it is
-// taken, so a temporary created there can be destroyed neither in a sibling
-// operand's block nor in the convergence block, where no evaluation of it
-// dominates the destroy call. Instead the temporaries are destroyed at the end
-// of the operand's block by `EndConditionalExprOperand`, before the branch to
-// the convergence block, the way an `if` statement's condition destroys its
-// temporaries before branching (`AddAndDiscardTemporaryCleanups`). An operand
-// that ends in a `return`, which destroys them, ends with
-// `EndReturningExprOperand` instead. Does nothing outside a function, where
-// control flow expressions are diagnosed.
-//
-// TODO: Instead, conditionalize the cleanups so that they run at the end of the
-// full-expression in the same cases where the operand was evaluated.
+// Records the block that branched to the arms of an `if` expression or the
+// right operand of a short-circuit operator. Finish after the paths converge.
+auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id)
+    -> void;
+auto FinishConditionalExpr(Context& context) -> void;
+
+// Starts a scope for one conditionally evaluated operand. Until it finishes,
+// its cleanups are visible on exits from that operand alone. Does nothing
+// outside a function.
 auto BeginConditionalExprOperand(Context& context) -> void;
 
-// Ends the conditionally evaluated operand begun by
-// `BeginConditionalExprOperand`, whose value is `value_id`: destroys the
-// operand's temporaries and pops its cleanup scope. Returns false after
-// diagnosing an operand whose value could refer into those temporaries: a value
-// of a type without a by-copy value representation is backed by the object it
-// was formed from, which may be one of them. When every cleanup is a delayed
-// action's, whose temporaries are known only in a specific, that question is
-// left to the specific: its `DestroyTemporariesAction` carries the value's type
-// and reports the same `TODO` there, and this returns true.
-//
-// In an `if` expression inside a pack expansion, an arm's delayed actions are
-// instead discarded without a diagnostic. Their temporaries can still be used
-// after the arm ends, even through a value passed by copy.
+// Hands the completed objects to the enclosing expression, guarding each by
+// whether its initialization ran. Keep the existing lifetime and diagnostics
+// for delayed actions and contexts without runtime storage. An indirect result
+// that could escape its owner is still diagnosed.
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
 

@@ -124,3 +124,10 @@ jobs:
             python -B fork/ports/inih/parser_test.py \
             --carbon "$CARBON" ${{ steps.memcheck.outputs.flag }} \
             --upstream original/inih
+
+      - name: Compare INIReader examples
+        run: |
+          uv run --no-project --python 3.12 \
+            python -B fork/ports/inih/reader_test.py \
+            --carbon "$CARBON" ${{ steps.memcheck.outputs.flag }} \
+            --upstream original/inih --reader

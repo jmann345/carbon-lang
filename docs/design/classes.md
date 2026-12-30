@@ -2331,11 +2331,14 @@ This fork makes the following choice for a Carbon class that declares no
 fields or virtual functions and has either no base or a base that is itself
 an empty Carbon class under this rule.
 
-Adapters have the representation of the type they adapt. The rule excludes
-them, including a class that declares `adapt {};`. C++ currently misses
-destructions in an
-[array of those adapters](/fork/conformance/programs/interop/cpp_adapter_empty_array_destruction.carbon).
-An imported C++ base depends on the separate layout of C++ records.
+Adapters have the representation of the type they adapt. An adapter of
+`Tag` below therefore gets the positive size of `Tag`. The size of an
+adapter of `{}` or `()` is still open. For C++ to destroy every element of
+an [array of these adapters](/fork/conformance/programs/interop/cpp_adapter_empty_array_destruction.carbon),
+their stride must be positive. Giving the adapted type a positive size
+would preserve the shared representation. Giving only the adapter a
+positive size would change that rule. An imported C++ base depends on the
+separate layout of C++ records.
 
 A complete object of such a class occupies at least one byte. Its size is a
 multiple of its alignment. An ordinary field and each array element occupy that

@@ -233,6 +233,44 @@ fn F() {
   CheckTypeImplsDestroy((C,));
 }
 
+// --- fail_prelude_destroy_impl_without_op.carbon
+// A `Core` library whose `DestroyImpl` has no `Op`.
+package Core library "[[@TEST_NAME]]";
+
+interface SubobjectDestroy {
+  fn Op(ref self);
+}
+
+interface DestroyImpl {}
+
+class C {}
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+22]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `Unsupported definition of interface DestroyImpl`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `C` declares a custom implementation for `Core.Destroy`, but
+  // CHECK:STDERR:        ·      ┃        doesn't define `Core.Destroy.Op`
+  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `Unsupported definition of interface DestroyImpl`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  (C,) as SubobjectDestroy;
+}
+
 // --- prelude_without_destroy_impl.carbon
 // A `Core` library with `SubobjectDestroy` and `DestroyImpl`, but no impl of
 // `DestroyImpl`: the toolchain gives the default. Its name starts with `prelude` so that it doesn't import the

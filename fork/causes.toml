@@ -380,6 +380,26 @@ programs = [
     "stdlib/optional_imported_nested_alias/main.carbon",
 ]
 
+[nested-interface-import]
+what = "An imported interface declared inside a generic loses its enclosing arguments when it has no parameters of its own"
+where = "check/import_ref.cpp GetLocalConstantId, GetLocalGenericId, ImportInterfaceDecl, ImportNamedConstraintDecl"
+needs = []
+programs = [
+    "generics/impl_for_interface_in_generic_class/main.carbon",
+    "generics/interface_in_imported_generic/main.carbon",
+    "generics/interface_in_imported_generic_class/main.carbon",
+]
+
+[generic-static-storage]
+what = "The compiler lowers a static variable once for the generic class. Different class types share storage, and even an unused generic can reach lowering with a symbolic variable type."
+where = "check/eval_inst.cpp EvalConstantInst(VarStorage), check/member_access.cpp LookupMemberNameInTypeScopesImpl, lower/file_context.cpp LowerDefinitions, sem_ir/mangler.cpp MangleGlobalVariable"
+needs = []
+programs = [
+    "generics/static_member_of_nested_class.carbon",
+    "generics/static_member_per_specific.carbon",
+    "generics/static_member_unused_generic.carbon",
+]
+
 [cpp-classes-without-linkage]
 what = "A C++ class whose name has a part without external linkage has no identity in a symbol: Clang's name for it repeats, or has a number that depends on the order of use"
 where = "sem_ir/clang_decl.cpp HasExternalCppName; sem_ir/file.cpp AppendCppMangledTypeName; sem_ir/mangler.cpp MangleInverseQualifiedNameScope"

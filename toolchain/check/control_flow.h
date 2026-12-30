@@ -133,10 +133,11 @@ auto FinishConditionalExpr(Context& context) -> void;
 auto BeginConditionalExprOperand(Context& context) -> void;
 
 // Hands the completed objects to the enclosing expression, guarding each by
-// whether its initialization ran. Keep the existing lifetime and diagnostics
-// for delayed actions and contexts without runtime storage. An indirect result
-// that could escape its owner is still diagnosed. Returns false after a
-// diagnostic and leaves the scopes unbalanced in that case.
+// whether its initialization ran. For delayed actions, each specific saves
+// addresses only for objects that need destruction. Without a guard, run
+// the cleanups in the operand. Check for an escaping borrow even when a
+// temporary needs no destructor. Returns false after a diagnostic and leaves
+// the scopes unbalanced in that case.
 auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
                                SemIR::InstId value_id) -> bool;
 

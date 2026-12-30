@@ -150,15 +150,63 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i1 @_CTest.Main.4c62b41e2276f61e(i32 %x) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   br i1 true, label %and.rhs, label %and.result, !dbg !45
+// CHECK:STDOUT:   %.loc6_24.1.temp = alloca i1, align 1, !dbg !45
+// CHECK:STDOUT:   %.loc6_26.1.temp = alloca i1, align 1, !dbg !45
+// CHECK:STDOUT:   %.loc6_26.3.temp = alloca i1, align 1, !dbg !45
+// CHECK:STDOUT:   %.loc6_15.1.temp = alloca i1, align 1, !dbg !46
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_24.1.temp), !dbg !45
+// CHECK:STDOUT:   store i8 0, ptr %.loc6_24.1.temp, align 1, !dbg !45
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_26.1.temp), !dbg !45
+// CHECK:STDOUT:   store i8 0, ptr %.loc6_26.1.temp, align 1, !dbg !45
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_26.3.temp), !dbg !45
+// CHECK:STDOUT:   store i8 0, ptr %.loc6_26.3.temp, align 1, !dbg !45
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_15.1.temp), !dbg !46
+// CHECK:STDOUT:   store i8 0, ptr %.loc6_15.1.temp, align 1, !dbg !46
+// CHECK:STDOUT:   br i1 true, label %and.rhs, label %and.result, !dbg !46
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.rhs:                                          ; preds = %entry
-// CHECK:STDOUT:   %One.call = call i32 @_COne.Main.4c62b41e2276f61e(i32 %x), !dbg !47
-// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call = icmp eq i32 %One.call, 1, !dbg !47
-// CHECK:STDOUT:   br label %and.result, !dbg !45
+// CHECK:STDOUT:   %One.call = call i32 @_COne.Main.4c62b41e2276f61e(i32 %x), !dbg !45
+// CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.call = icmp eq i32 %One.call, 1, !dbg !45
+// CHECK:STDOUT:   store i8 1, ptr %.loc6_24.1.temp, align 1, !dbg !45
+// CHECK:STDOUT:   store i8 1, ptr %.loc6_26.1.temp, align 1, !dbg !45
+// CHECK:STDOUT:   store i8 1, ptr %.loc6_26.3.temp, align 1, !dbg !45
+// CHECK:STDOUT:   store i8 1, ptr %.loc6_15.1.temp, align 1, !dbg !46
+// CHECK:STDOUT:   br label %and.result, !dbg !46
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.result:                                       ; preds = %and.rhs, %entry
 // CHECK:STDOUT:   %0 = phi i1 [ false, %entry ], [ %Int.as.EqWith.impl.Equal.call, %and.rhs ]
+// CHECK:STDOUT:   %.loc6_15.10 = load i8, ptr %.loc6_15.1.temp, align 1, !dbg !46
+// CHECK:STDOUT:   %.loc6_15.101 = trunc i8 %.loc6_15.10 to i1, !dbg !46
+// CHECK:STDOUT:   br i1 %.loc6_15.101, label %.loc6_15.1, label %.loc6_15.2, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.1:                                       ; preds = %and.result
+// CHECK:STDOUT:   br label %.loc6_15.2, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.2:                                       ; preds = %.loc6_15.1, %and.result
+// CHECK:STDOUT:   %.loc6_15.12 = load i8, ptr %.loc6_26.3.temp, align 1, !dbg !46
+// CHECK:STDOUT:   %.loc6_15.122 = trunc i8 %.loc6_15.12 to i1, !dbg !46
+// CHECK:STDOUT:   br i1 %.loc6_15.122, label %.loc6_15.3, label %.loc6_15.4, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.3:                                       ; preds = %.loc6_15.2
+// CHECK:STDOUT:   br label %.loc6_15.4, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.4:                                       ; preds = %.loc6_15.3, %.loc6_15.2
+// CHECK:STDOUT:   %.loc6_15.14 = load i8, ptr %.loc6_26.1.temp, align 1, !dbg !46
+// CHECK:STDOUT:   %.loc6_15.143 = trunc i8 %.loc6_15.14 to i1, !dbg !46
+// CHECK:STDOUT:   br i1 %.loc6_15.143, label %.loc6_15.5, label %.loc6_15.6, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.5:                                       ; preds = %.loc6_15.4
+// CHECK:STDOUT:   br label %.loc6_15.6, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.6:                                       ; preds = %.loc6_15.5, %.loc6_15.4
+// CHECK:STDOUT:   %.loc6_15.16 = load i8, ptr %.loc6_24.1.temp, align 1, !dbg !46
+// CHECK:STDOUT:   %.loc6_15.164 = trunc i8 %.loc6_15.16 to i1, !dbg !46
+// CHECK:STDOUT:   br i1 %.loc6_15.164, label %.loc6_15.7, label %.loc6_15.8, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.7:                                       ; preds = %.loc6_15.6
+// CHECK:STDOUT:   br label %.loc6_15.8, !dbg !46
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc6_15.8:                                       ; preds = %.loc6_15.7, %.loc6_15.6
 // CHECK:STDOUT:   ret i1 %0, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -185,13 +233,20 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT:   ret i32 %1, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_COne.Main.4c62b41e2276f61e(i32 %x) #0 !dbg !58 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 1, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!28}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -214,8 +269,8 @@ fn CallTemplate() -> bool { return Test(1 as i32) and TemplateParam(true) == 11;
 // CHECK:STDOUT: !39 = !DILocation(line: 13, column: 29, scope: !32)
 // CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main.4c62b41e2276f61e", scope: null, file: !27, line: 5, type: !37, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !51)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !6)
-// CHECK:STDOUT: !45 = !DILocation(line: 6, column: 10, scope: !40)
-// CHECK:STDOUT: !47 = !DILocation(line: 6, column: 19, scope: !40)
+// CHECK:STDOUT: !45 = !DILocation(line: 6, column: 19, scope: !40)
+// CHECK:STDOUT: !46 = !DILocation(line: 6, column: 10, scope: !40)
 // CHECK:STDOUT: !48 = !{!6, !6}
 // CHECK:STDOUT: !49 = !DISubroutineType(types: !48)
 // CHECK:STDOUT: !50 = !DILocation(line: 6, column: 3, scope: !40)

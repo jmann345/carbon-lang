@@ -154,7 +154,7 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %.96e: %.a73 = splice_inst @SetP.%.loc16_7.5 [template]
 // CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
 // CHECK:STDOUT:   %.eab: %.a73 = splice_inst @SetP.%.loc16_7.8 [template]
-// CHECK:STDOUT:   %.dec: %empty_tuple.type = splice_inst @SetP.%.loc16_7.10 [template]
+// CHECK:STDOUT:   %.850: %empty_tuple.type = splice_inst @SetP.%.loc16_7.10 [template]
 // CHECK:STDOUT:   %pattern_type.8cd: type = pattern_type %HolderA [concrete]
 // CHECK:STDOUT:   %pattern_type.092: type = pattern_type %HolderB [concrete]
 // CHECK:STDOUT:   %t.param_patt.116: %pattern_type.8cd = ref_param_pattern [concrete]
@@ -267,8 +267,8 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %require_complete.loc16: <witness> = require_complete_type %.loc16_7.6 [template = %require_complete.loc16 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc16_7.8: <instruction> = convert_to_category_action %.loc16_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc16_7.9: @SetP.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.eab)]
-// CHECK:STDOUT:   %.loc16_7.10: <instruction> = destroy_temporaries_action (%.loc16_7.8, %p), invalid [template]
-// CHECK:STDOUT:   %.loc16_7.11: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.dec)]
+// CHECK:STDOUT:   %.loc16_7.10: <instruction> = destroy_temporaries_action (%.loc16_7.8, %p) [template]
+// CHECK:STDOUT:   %.loc16_7.11: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.850)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @SetP.%T.loc15_19.1 (%T.d9fe7a.2)) {
 // CHECK:STDOUT:   !entry:
@@ -303,7 +303,7 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:     %.loc16_7.1: type = type_of_inst %.loc16_7.5 [template = %.loc16_7.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc16_7.2: @SetP.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.5 [template = %.loc16_7.7 (constants.%.96e)]
 // CHECK:STDOUT:     %.loc16_7.3: @SetP.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.eab)]
-// CHECK:STDOUT:     %.loc16_7.4: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.dec)]
+// CHECK:STDOUT:     %.loc16_7.4: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.850)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

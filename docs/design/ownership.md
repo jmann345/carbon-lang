@@ -69,11 +69,13 @@ allow that its destructor runs or does not run, and that it is assigned to.
 
 4.  **In the 0.1 toolchain, some temporaries end earlier.** These are limits and
     not the goal.
-    -   Ordinary function bodies and checked generics can keep the
-        temporaries of an `if` arm or a short-circuit operand until the
-        boundary in rule 3. The checker still ends some cleanups in the
-        operand itself, including in lambda bodies and captured regions.
-        It can also lose a delayed cleanup in a pack expansion.
+    -   The checker can keep temporaries of an `if` arm or a short-circuit
+        operand alive until the boundary in rule 3, even when template
+        arguments determine which objects need cleanup. In an expanded
+        statement each iteration ends its own temporaries. For `...and`
+        and `...or` each implied assignment ends its own.
+        In lambda bodies and captured regions, some cleanups still run
+        too early. An expanded call argument can lose a delayed cleanup.
         [Upstream's TODO](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/toolchain/check/handle_if_expr.cpp#L26-L30)
         says to run a cleanup only if its arm ran.
 
@@ -104,6 +106,8 @@ allow that its destructor runs or does not run, and that it is assigned to.
     clear. Only the path that finished initialization can set a flag, and
     only a cleanup that sees the flag set can use the address. Neither the
     address nor the flag runs a user operation. No object moves for this.
+    The objects of a delayed action share a live flag. The checker saves
+    a separate address for each one that needs destruction.
 
     At the join the cleanups keep their places in the order of rule 2.
     An inner arm keeps its own condition even when the outer arm completes.

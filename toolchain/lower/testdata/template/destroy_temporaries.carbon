@@ -736,8 +736,8 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   br i1 %.loc19_12.22, label %.loc19_12.1, label %.loc19_12.23, !dbg !127
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_12.1:                                      ; preds = %and.result
-// CHECK:STDOUT:   %.loc19_12.3 = load ptr, ptr %.loc19_27.2.temp, align 8, !dbg !127
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.loc19_12.3), !dbg !128
+// CHECK:STDOUT:   %.loc19_27.7 = load ptr, ptr %.loc19_27.2.temp, align 8, !dbg !128
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.loc19_27.7), !dbg !128
 // CHECK:STDOUT:   br label %.loc19_12.23, !dbg !127
 // CHECK:STDOUT:
 // CHECK:STDOUT: .loc19_12.23:                                     ; preds = %.loc19_12.1, %and.result
@@ -860,8 +860,25 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i1 @_CTemplate.Main.fc8b3e0dc71c345e(ptr %a, i1 %b) #0 !dbg !151 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc15_17.1.temp = alloca i1, align 1, !dbg !159
+// CHECK:STDOUT:   %.loc15_23.1.temp = alloca i1, align 1, !dbg !159
+// CHECK:STDOUT:   %.loc15_24.1.temp = alloca i1, align 1, !dbg !159
+// CHECK:STDOUT:   %.da7.temp = alloca ptr, align 8, !dbg !159
+// CHECK:STDOUT:   %.loc15_28.1.temp = alloca i1, align 1, !dbg !159
+// CHECK:STDOUT:   %.loc15_12.1.temp = alloca i1, align 1, !dbg !158
 // CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !159
 // CHECK:STDOUT:   %.eed.temp = alloca i1, align 1, !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_17.1.temp), !dbg !159
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_17.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_23.1.temp), !dbg !159
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_23.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_24.1.temp), !dbg !159
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_24.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.da7.temp), !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_28.1.temp), !dbg !159
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_28.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_12.1.temp), !dbg !158
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_12.1.temp, align 1, !dbg !158
 // CHECK:STDOUT:   br i1 %b, label %and.rhs, label %and.result, !dbg !158
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.rhs:                                          ; preds = %entry
@@ -871,11 +888,58 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:   call void @_ZNK1C2OkEv.carbon_thunk._(ptr %.126.temp, ptr %.eed.temp), !dbg !159
 // CHECK:STDOUT:   %.6c0 = load i8, ptr %.eed.temp, align 1, !dbg !159
 // CHECK:STDOUT:   %.6c01 = trunc i8 %.6c0 to i1, !dbg !159
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.126.temp), !dbg !159
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_17.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_23.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   store ptr %.126.temp, ptr %.da7.temp, align 8, !dbg !159
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_24.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_28.1.temp, align 1, !dbg !159
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_12.1.temp, align 1, !dbg !158
 // CHECK:STDOUT:   br label %and.result, !dbg !158
 // CHECK:STDOUT:
 // CHECK:STDOUT: and.result:                                       ; preds = %and.rhs, %entry
 // CHECK:STDOUT:   %0 = phi i1 [ false, %entry ], [ %.6c01, %and.rhs ]
+// CHECK:STDOUT:   %.loc15_12.6 = load i8, ptr %.loc15_12.1.temp, align 1, !dbg !158
+// CHECK:STDOUT:   %.loc15_12.62 = trunc i8 %.loc15_12.6 to i1, !dbg !158
+// CHECK:STDOUT:   br i1 %.loc15_12.62, label %.loc15_12.1, label %.loc15_12.2, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.1:                                      ; preds = %and.result
+// CHECK:STDOUT:   br label %.loc15_12.2, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.2:                                      ; preds = %.loc15_12.1, %and.result
+// CHECK:STDOUT:   %.loc15_12.8 = load i8, ptr %.loc15_28.1.temp, align 1, !dbg !158
+// CHECK:STDOUT:   %.loc15_12.83 = trunc i8 %.loc15_12.8 to i1, !dbg !158
+// CHECK:STDOUT:   br i1 %.loc15_12.83, label %.loc15_12.3, label %.loc15_12.4, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.3:                                      ; preds = %.loc15_12.2
+// CHECK:STDOUT:   br label %.loc15_12.4, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.4:                                      ; preds = %.loc15_12.3, %.loc15_12.2
+// CHECK:STDOUT:   %.loc15_12.10 = load i8, ptr %.loc15_24.1.temp, align 1, !dbg !158
+// CHECK:STDOUT:   %.loc15_12.104 = trunc i8 %.loc15_12.10 to i1, !dbg !158
+// CHECK:STDOUT:   br i1 %.loc15_12.104, label %.loc15_12.5, label %.loc15_12.65, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.5:                                      ; preds = %.loc15_12.4
+// CHECK:STDOUT:   %.989 = load ptr, ptr %.da7.temp, align 8, !dbg !159
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.989), !dbg !159
+// CHECK:STDOUT:   br label %.loc15_12.65, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.65:                                     ; preds = %.loc15_12.5, %.loc15_12.4
+// CHECK:STDOUT:   %.loc15_12.12 = load i8, ptr %.loc15_23.1.temp, align 1, !dbg !158
+// CHECK:STDOUT:   %.loc15_12.126 = trunc i8 %.loc15_12.12 to i1, !dbg !158
+// CHECK:STDOUT:   br i1 %.loc15_12.126, label %.loc15_12.7, label %.loc15_12.87, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.7:                                      ; preds = %.loc15_12.65
+// CHECK:STDOUT:   br label %.loc15_12.87, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.87:                                     ; preds = %.loc15_12.7, %.loc15_12.65
+// CHECK:STDOUT:   %.loc15_12.14 = load i8, ptr %.loc15_17.1.temp, align 1, !dbg !158
+// CHECK:STDOUT:   %.loc15_12.148 = trunc i8 %.loc15_12.14 to i1, !dbg !158
+// CHECK:STDOUT:   br i1 %.loc15_12.148, label %.loc15_12.9, label %.loc15_12.109, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.9:                                      ; preds = %.loc15_12.87
+// CHECK:STDOUT:   br label %.loc15_12.109, !dbg !158
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_12.109:                                    ; preds = %.loc15_12.9, %.loc15_12.87
 // CHECK:STDOUT:   ret i1 %0, !dbg !160
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -902,7 +966,7 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: declare noundef zeroext i1 @_ZNK1C2OkEv(ptr noundef nonnull align 1 dereferenceable(1)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 5, 4, 3, 2 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 6, 7, 11, 10, 9, 8 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
@@ -1016,16 +1080,16 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.expr.result:                                   ; preds = %if.expr.else, %if.expr.then
 // CHECK:STDOUT:   %0 = phi i32 [ %Get__carbon_thunk.call, %if.expr.then ], [ 0, %if.expr.else ]
-// CHECK:STDOUT:   %.loc19_15.1 = load i8, ptr %.loc19_31.1.temp, align 1, !dbg !172
-// CHECK:STDOUT:   %.loc19_15.11 = trunc i8 %.loc19_15.1 to i1, !dbg !172
-// CHECK:STDOUT:   br i1 %.loc19_15.11, label %.loc19_15.12, label %.loc19_15.2, !dbg !172
+// CHECK:STDOUT:   %.loc19_15 = load i8, ptr %.loc19_31.1.temp, align 1, !dbg !172
+// CHECK:STDOUT:   %.loc19_151 = trunc i8 %.loc19_15 to i1, !dbg !172
+// CHECK:STDOUT:   br i1 %.loc19_151, label %.loc19_15.1, label %.loc19_15.2, !dbg !172
 // CHECK:STDOUT:
-// CHECK:STDOUT: .loc19_15.12:                                     ; preds = %if.expr.result
-// CHECK:STDOUT:   %.loc19_15.23 = load ptr, ptr %.loc19_31.2.temp, align 8, !dbg !172
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.loc19_15.23), !dbg !170
+// CHECK:STDOUT: .loc19_15.1:                                      ; preds = %if.expr.result
+// CHECK:STDOUT:   %.loc19_31.7 = load ptr, ptr %.loc19_31.2.temp, align 8, !dbg !170
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.loc19_31.7), !dbg !170
 // CHECK:STDOUT:   br label %.loc19_15.2, !dbg !172
 // CHECK:STDOUT:
-// CHECK:STDOUT: .loc19_15.2:                                      ; preds = %.loc19_15.12, %if.expr.result
+// CHECK:STDOUT: .loc19_15.2:                                      ; preds = %.loc19_15.1, %if.expr.result
 // CHECK:STDOUT:   ret i32 %0, !dbg !173
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1140,22 +1204,98 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CTemplate.Main.fc8b3e0dc71c345e(ptr %a, i1 %b) #0 !dbg !197 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !206
-// CHECK:STDOUT:   br i1 %b, label %if.expr.then, label %if.expr.else, !dbg !205
+// CHECK:STDOUT:   %.loc15_21.1.temp = alloca i1, align 1, !dbg !205
+// CHECK:STDOUT:   %.loc15_27.1.temp = alloca i1, align 1, !dbg !205
+// CHECK:STDOUT:   %.loc15_28.1.temp = alloca i1, align 1, !dbg !205
+// CHECK:STDOUT:   %.da7.temp = alloca ptr, align 8, !dbg !205
+// CHECK:STDOUT:   %.loc15_33.1.temp = alloca i1, align 1, !dbg !205
+// CHECK:STDOUT:   %.loc15_33.3.temp = alloca i1, align 1, !dbg !205
+// CHECK:STDOUT:   %.loc15_35.1.temp = alloca i1, align 1, !dbg !206
+// CHECK:STDOUT:   %.126.temp = alloca [1 x i8], align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_21.1.temp), !dbg !205
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_21.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_27.1.temp), !dbg !205
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_27.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_28.1.temp), !dbg !205
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_28.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.da7.temp), !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_33.1.temp), !dbg !205
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_33.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_33.3.temp), !dbg !205
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_33.3.temp, align 1, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_35.1.temp), !dbg !206
+// CHECK:STDOUT:   store i8 0, ptr %.loc15_35.1.temp, align 1, !dbg !206
+// CHECK:STDOUT:   br i1 %b, label %if.expr.then, label %if.expr.else, !dbg !206
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.expr.then:                                     ; preds = %entry
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.126.temp), !dbg !206
-// CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.126.temp), !dbg !206
-// CHECK:STDOUT:   %Get__carbon_thunk.call = call i32 @_ZNK1C3GetEv.carbon_thunk._(ptr %.126.temp), !dbg !206
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.126.temp), !dbg !206
-// CHECK:STDOUT:   br label %if.expr.result, !dbg !205
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.126.temp), !dbg !205
+// CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %.126.temp), !dbg !205
+// CHECK:STDOUT:   %Get__carbon_thunk.call = call i32 @_ZNK1C3GetEv.carbon_thunk._(ptr %.126.temp), !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_21.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_27.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   store ptr %.126.temp, ptr %.da7.temp, align 8, !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_28.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_33.1.temp, align 1, !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_33.3.temp, align 1, !dbg !205
+// CHECK:STDOUT:   br label %if.expr.result, !dbg !206
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.expr.else:                                     ; preds = %entry
-// CHECK:STDOUT:   br label %if.expr.result, !dbg !205
+// CHECK:STDOUT:   store i8 1, ptr %.loc15_35.1.temp, align 1, !dbg !206
+// CHECK:STDOUT:   br label %if.expr.result, !dbg !206
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.expr.result:                                   ; preds = %if.expr.else, %if.expr.then
 // CHECK:STDOUT:   %0 = phi i32 [ %Get__carbon_thunk.call, %if.expr.then ], [ 0, %if.expr.else ]
-// CHECK:STDOUT:   ret i32 %0, !dbg !208
+// CHECK:STDOUT:   %.loc15_35.5 = load i8, ptr %.loc15_35.1.temp, align 1, !dbg !206
+// CHECK:STDOUT:   %.loc15_35.51 = trunc i8 %.loc15_35.5 to i1, !dbg !206
+// CHECK:STDOUT:   br i1 %.loc15_35.51, label %.loc15_35.1, label %.loc15_35.2, !dbg !206
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_35.1:                                      ; preds = %if.expr.result
+// CHECK:STDOUT:   br label %.loc15_35.2, !dbg !206
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_35.2:                                      ; preds = %.loc15_35.1, %if.expr.result
+// CHECK:STDOUT:   %.loc15_15.1 = load i8, ptr %.loc15_33.3.temp, align 1, !dbg !208
+// CHECK:STDOUT:   %.loc15_15.12 = trunc i8 %.loc15_15.1 to i1, !dbg !208
+// CHECK:STDOUT:   br i1 %.loc15_15.12, label %.loc15_15.13, label %.loc15_15.2, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.13:                                     ; preds = %.loc15_35.2
+// CHECK:STDOUT:   br label %.loc15_15.2, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.2:                                      ; preds = %.loc15_15.13, %.loc15_35.2
+// CHECK:STDOUT:   %.loc15_15.3 = load i8, ptr %.loc15_33.1.temp, align 1, !dbg !208
+// CHECK:STDOUT:   %.loc15_15.34 = trunc i8 %.loc15_15.3 to i1, !dbg !208
+// CHECK:STDOUT:   br i1 %.loc15_15.34, label %.loc15_15.35, label %.loc15_15.4, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.35:                                     ; preds = %.loc15_15.2
+// CHECK:STDOUT:   br label %.loc15_15.4, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.4:                                      ; preds = %.loc15_15.35, %.loc15_15.2
+// CHECK:STDOUT:   %.loc15_15.5 = load i8, ptr %.loc15_28.1.temp, align 1, !dbg !208
+// CHECK:STDOUT:   %.loc15_15.56 = trunc i8 %.loc15_15.5 to i1, !dbg !208
+// CHECK:STDOUT:   br i1 %.loc15_15.56, label %.loc15_15.57, label %.loc15_15.6, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.57:                                     ; preds = %.loc15_15.4
+// CHECK:STDOUT:   %.989 = load ptr, ptr %.da7.temp, align 8, !dbg !205
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %.989), !dbg !205
+// CHECK:STDOUT:   br label %.loc15_15.6, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.6:                                      ; preds = %.loc15_15.57, %.loc15_15.4
+// CHECK:STDOUT:   %.loc15_15.7 = load i8, ptr %.loc15_27.1.temp, align 1, !dbg !208
+// CHECK:STDOUT:   %.loc15_15.78 = trunc i8 %.loc15_15.7 to i1, !dbg !208
+// CHECK:STDOUT:   br i1 %.loc15_15.78, label %.loc15_15.79, label %.loc15_15.8, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.79:                                     ; preds = %.loc15_15.6
+// CHECK:STDOUT:   br label %.loc15_15.8, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.8:                                      ; preds = %.loc15_15.79, %.loc15_15.6
+// CHECK:STDOUT:   %.loc15_15.9 = load i8, ptr %.loc15_21.1.temp, align 1, !dbg !208
+// CHECK:STDOUT:   %.loc15_15.910 = trunc i8 %.loc15_15.9 to i1, !dbg !208
+// CHECK:STDOUT:   br i1 %.loc15_15.910, label %.loc15_15.911, label %.loc15_15.10, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.911:                                    ; preds = %.loc15_15.8
+// CHECK:STDOUT:   br label %.loc15_15.10, !dbg !208
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc15_15.10:                                     ; preds = %.loc15_15.911, %.loc15_15.8
+// CHECK:STDOUT:   ret i32 %0, !dbg !207
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_ZN1C4MakeEv(ptr dead_on_unwind writable sret(%struct.C.12) align 1) #4
@@ -1181,7 +1321,7 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: declare noundef i32 @_ZNK1C3GetEv(ptr noundef nonnull align 1 dereferenceable(1)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 3, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 6, 7, 10, 9, 8 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 1, 2, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 1, 0 }
@@ -1251,9 +1391,10 @@ fn F(ref c: Cpp.C) {
 // CHECK:STDOUT: !197 = distinct !DISubprogram(name: "Template", linkageName: "_CTemplate.Main.fc8b3e0dc71c345e", scope: null, file: !162, line: 14, type: !185, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !209)
 // CHECK:STDOUT: !198 = !DILocalVariable(arg: 1, scope: !197, type: !9)
 // CHECK:STDOUT: !199 = !DILocalVariable(arg: 2, scope: !197, type: !9)
-// CHECK:STDOUT: !205 = !DILocation(line: 15, column: 10, scope: !197)
-// CHECK:STDOUT: !206 = !DILocation(line: 15, column: 20, scope: !197)
-// CHECK:STDOUT: !208 = !DILocation(line: 15, column: 3, scope: !197)
+// CHECK:STDOUT: !205 = !DILocation(line: 15, column: 20, scope: !197)
+// CHECK:STDOUT: !206 = !DILocation(line: 15, column: 10, scope: !197)
+// CHECK:STDOUT: !207 = !DILocation(line: 15, column: 3, scope: !197)
+// CHECK:STDOUT: !208 = !DILocation(line: 15, column: 15, scope: !197)
 // CHECK:STDOUT: !209 = !{!198, !199}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

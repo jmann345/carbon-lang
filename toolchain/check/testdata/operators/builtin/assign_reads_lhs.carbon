@@ -235,7 +235,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %x.patt.c5e: %pattern_type.e6836e.2 = wrapper_binding_pattern x, %x.param_patt.488 [template]
 // CHECK:STDOUT:   %.adf35d.1: %C = splice_inst @Assign.%.loc22_9.3 [template]
 // CHECK:STDOUT:   %.aed: %C = splice_inst @Assign.%.loc22_5.4 [template]
-// CHECK:STDOUT:   %.fac: %empty_tuple.type = splice_inst @Assign.%.loc22_5.6 [template]
+// CHECK:STDOUT:   %.eff: %empty_tuple.type = splice_inst @Assign.%.loc22_5.6 [template]
 // CHECK:STDOUT:   %.adf35d.2: %C = splice_inst @Assign.%.loc23_27.3 [template]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
@@ -253,7 +253,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.6da: %C = splice_inst @Assign.%.loc23_31.7 [template]
-// CHECK:STDOUT:   %.672: %empty_tuple.type = splice_inst @Assign.%.loc23_31.9 [template]
+// CHECK:STDOUT:   %.d63: %empty_tuple.type = splice_inst @Assign.%.loc23_31.9 [template]
 // CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
 // CHECK:STDOUT:   %As.type.8b9: type = facet_type <@As, @As(%C)> [concrete]
@@ -322,14 +322,14 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.loc22_9.4: %C = splice_inst %.loc22_9.3 [template = %.loc22_9.4 (constants.%.adf35d.1)]
 // CHECK:STDOUT:   %.loc22_5.4: <instruction> = initialize_action %.loc22_9.1, constants.%C, %.loc22_5.3, none, false [template]
 // CHECK:STDOUT:   %.loc22_5.5: %C = splice_inst %.loc22_5.4 [template = %.loc22_5.5 (constants.%.aed)]
-// CHECK:STDOUT:   %.loc22_5.6: <instruction> = destroy_temporaries_action (%.loc22_5.4, %.loc22_9.3), invalid [template]
-// CHECK:STDOUT:   %.loc22_5.7: %empty_tuple.type = splice_inst %.loc22_5.6 [template = %.loc22_5.7 (constants.%.fac)]
+// CHECK:STDOUT:   %.loc22_5.6: <instruction> = destroy_temporaries_action (%.loc22_5.4, %.loc22_9.3) [template]
+// CHECK:STDOUT:   %.loc22_5.7: %empty_tuple.type = splice_inst %.loc22_5.6 [template = %.loc22_5.7 (constants.%.eff)]
 // CHECK:STDOUT:   %.loc23_27.3: <instruction> = convert_action %x.ref.loc23, constants.%C, explicit_as [template]
 // CHECK:STDOUT:   %.loc23_27.4: %C = splice_inst %.loc23_27.3 [template = %.loc23_27.4 (constants.%.adf35d.2)]
 // CHECK:STDOUT:   %.loc23_31.7: <instruction> = initialize_action %.loc23_27.1, constants.%C, <unexpected>.inst{{[0-9A-F]+}}.loc23_31, constants.%inst.splice_block.426619.1, true [template]
 // CHECK:STDOUT:   %.loc23_31.8: %C = splice_inst %.loc23_31.7 [template = %.loc23_31.8 (constants.%.6da)]
-// CHECK:STDOUT:   %.loc23_31.9: <instruction> = destroy_temporaries_action (%.loc23_31.7, %.loc23_27.3), invalid [template]
-// CHECK:STDOUT:   %.loc23_31.10: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.672)]
+// CHECK:STDOUT:   %.loc23_31.9: <instruction> = destroy_temporaries_action (%.loc23_31.7, %.loc23_27.3) [template]
+// CHECK:STDOUT:   %.loc23_31.10: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.d63)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @Assign.%T.loc20_21.1 (%T.d9fe7a.1), %c.param: ref %C, %d.param: ref %D) {
 // CHECK:STDOUT:   !entry:
@@ -343,7 +343,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:     %.loc22_5.1: %C = splice_inst %.loc22_5.4 [template = %.loc22_5.5 (constants.%.aed)]
 // CHECK:STDOUT:     assign %.loc22_5.3, %.loc22_5.1
 // CHECK:STDOUT:     finish_assign %c.ref.loc22, %.loc22_5.3
-// CHECK:STDOUT:     %.loc22_5.2: %empty_tuple.type = splice_inst %.loc22_5.6 [template = %.loc22_5.7 (constants.%.fac)]
+// CHECK:STDOUT:     %.loc22_5.2: %empty_tuple.type = splice_inst %.loc22_5.6 [template = %.loc22_5.7 (constants.%.eff)]
 // CHECK:STDOUT:     %d.ref.loc23_3: ref %D = name_ref d, %d
 // CHECK:STDOUT:     %d.ref.loc23_13: ref %D = name_ref d, %d
 // CHECK:STDOUT:     %c.ref.loc23: %D.elem.b13 = name_ref c, @D.%field_decl.loc10 [concrete = @D.%field_decl.loc10]
@@ -370,7 +370,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:     %.loc23_5.1: init %D = converted %.loc23_31.1, %.loc23_31.5
 // CHECK:STDOUT:     assign %.loc23_5.2, %.loc23_5.1
 // CHECK:STDOUT:     finish_assign %d.ref.loc23_3, %.loc23_5.2
-// CHECK:STDOUT:     %.loc23_31.6: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.672)]
+// CHECK:STDOUT:     %.loc23_31.6: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.d63)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

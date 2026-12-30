@@ -3782,33 +3782,33 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %v.ref: %i32 = name_ref v, %v
 // CHECK:STDOUT:   %.loc30_33.3: ref %MyResult = splice_block %return.param {}
 // CHECK:STDOUT:   %MyResult.Make.call.loc32: init %MyResult to %.loc30_33.3 = call %Make.ref.loc32(%v.ref)
-// CHECK:STDOUT:   %.loc31_44.1: bool = acquire_value %.loc31_68.1
-// CHECK:STDOUT:   if %.loc31_44.1 br !.loc31_44.1 else br !.loc31_44.2
+// CHECK:STDOUT:   %.loc31_44: bool = acquire_value %.loc31_68.1
+// CHECK:STDOUT:   if %.loc31_44 br !.loc31_44.1 else br !.loc31_44.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc31_44.1:
-// CHECK:STDOUT:   %.loc31_44.2: %ptr.4e4 = acquire_value %.loc31_68.2
-// CHECK:STDOUT:   %.loc31_68.8: ref %MyResult = deref %.loc31_44.2
+// CHECK:STDOUT:   %.loc31_68.8: %ptr.4e4 = acquire_value %.loc31_68.2
+// CHECK:STDOUT:   %.loc31_68.9: ref %MyResult = deref %.loc31_68.8
 // CHECK:STDOUT:   %Destroy.facet.loc31_68.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc31_68.9: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.3 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc31_68.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.3 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc31_68.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc31_68.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.4 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc31_68.11: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_68.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc31_68.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc31_68.8)
+// CHECK:STDOUT:   %SelfDestruct.call.loc31_68.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc31_68.9)
 // CHECK:STDOUT:   br !.loc31_44.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc31_44.2:
-// CHECK:STDOUT:   %.loc31_21.1: bool = acquire_value %.loc31_41.1
-// CHECK:STDOUT:   if %.loc31_21.1 br !.loc31_21.1 else br !.loc31_21.2
+// CHECK:STDOUT:   %.loc31_21: bool = acquire_value %.loc31_41.1
+// CHECK:STDOUT:   if %.loc31_21 br !.loc31_21.1 else br !.loc31_21.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc31_21.1:
-// CHECK:STDOUT:   %.loc31_21.2: %ptr.4e4 = acquire_value %.loc31_41.2
-// CHECK:STDOUT:   %.loc31_41.8: ref %MyResult = deref %.loc31_21.2
+// CHECK:STDOUT:   %.loc31_41.8: %ptr.4e4 = acquire_value %.loc31_41.2
+// CHECK:STDOUT:   %.loc31_41.9: ref %MyResult = deref %.loc31_41.8
 // CHECK:STDOUT:   %Destroy.facet.loc31_41.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc31_41.9: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.3 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc31_41.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.3 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc31_41.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc31_41.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.4 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc31_41.11: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc31_41.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc31_41.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc31_41.8)
+// CHECK:STDOUT:   %SelfDestruct.call.loc31_41.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%.loc31_41.9)
 // CHECK:STDOUT:   br !.loc31_21.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc31_21.2:
@@ -3954,14 +3954,14 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   if %.loc36_19.4 br !.loc36_19.1 else br !.loc36_19.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc36_19.1:
-// CHECK:STDOUT:   %.loc36_19.5: %ptr.4e4 = acquire_value %.loc36_38.2
-// CHECK:STDOUT:   %.loc36_38.8: ref %MyResult = deref %.loc36_19.5
+// CHECK:STDOUT:   %.loc36_38.8: %ptr.4e4 = acquire_value %.loc36_38.2
+// CHECK:STDOUT:   %.loc36_38.9: ref %MyResult = deref %.loc36_38.8
 // CHECK:STDOUT:   %Destroy.facet.loc36_38.3: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc36_38.9: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.3 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc36_38.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.3 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc36_38.4: %Destroy.type = facet_value constants.%MyResult, (constants.%DestroyImpl.impl_witness.2f1, constants.%custom_witness.d60edf.5) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc36_38.10: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.4 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc36_38.11: %Destroy.type = converted constants.%MyResult, %Destroy.facet.loc36_38.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc36_38.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc36_38.8)
+// CHECK:STDOUT:   %SelfDestruct.call.loc36_38.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc36_38.9)
 // CHECK:STDOUT:   br !.loc36_19.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc36_19.2:

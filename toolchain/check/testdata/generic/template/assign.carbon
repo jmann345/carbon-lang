@@ -104,7 +104,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %.96e: %.a73 = splice_inst @SetC.%.loc18_7.5 [template]
 // CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
 // CHECK:STDOUT:   %.eab: %.a73 = splice_inst @SetC.%.loc18_7.8 [template]
-// CHECK:STDOUT:   %.bfa: %empty_tuple.type = splice_inst @SetC.%.loc18_7.10 [template]
+// CHECK:STDOUT:   %.9273: %empty_tuple.type = splice_inst @SetC.%.loc18_7.10 [template]
 // CHECK:STDOUT:   %pattern_type.8cd: type = pattern_type %HolderA [concrete]
 // CHECK:STDOUT:   %pattern_type.092: type = pattern_type %HolderB [concrete]
 // CHECK:STDOUT:   %t.param_patt.116: %pattern_type.8cd = ref_param_pattern [concrete]
@@ -194,8 +194,8 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:   %require_complete.loc18: <witness> = require_complete_type %.loc18_7.6 [template = %require_complete.loc18 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc18_7.8: <instruction> = convert_to_category_action %.loc18_7.2, discarded [template]
 // CHECK:STDOUT:   %.loc18_7.9: @SetC.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.eab)]
-// CHECK:STDOUT:   %.loc18_7.10: <instruction> = destroy_temporaries_action (%.loc18_7.8, %c), invalid [template]
-// CHECK:STDOUT:   %.loc18_7.11: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.bfa)]
+// CHECK:STDOUT:   %.loc18_7.10: <instruction> = destroy_temporaries_action (%.loc18_7.8, %c) [template]
+// CHECK:STDOUT:   %.loc18_7.11: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.9273)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @SetC.%T.loc17_19.1 (%T.d9fe7a.2)) {
 // CHECK:STDOUT:   !entry:
@@ -209,7 +209,7 @@ fn G(ref c: Copyable) {
 // CHECK:STDOUT:     %.loc18_7.1: type = type_of_inst %.loc18_7.5 [template = %.loc18_7.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc18_7.2: @SetC.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.5 [template = %.loc18_7.7 (constants.%.96e)]
 // CHECK:STDOUT:     %.loc18_7.3: @SetC.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.8 [template = %.loc18_7.9 (constants.%.eab)]
-// CHECK:STDOUT:     %.loc18_7.4: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.bfa)]
+// CHECK:STDOUT:     %.loc18_7.4: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.9273)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

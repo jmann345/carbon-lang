@@ -669,11 +669,15 @@ static auto HandlePackExpansionReduce(Context& context, Parse::NodeId node_id)
   auto storage_id = context.node_stack().Pop<StartKind>();
 
   operand_id = ConvertToBoolValue(context, node_id, operand_id);
-  if (!EndConditionalExprOperand(context, node_id, operand_id)) {
-    return false;
-  }
   AddInst<SemIR::Assign>(context, node_id,
                          {.lhs_id = storage_id, .rhs_id = operand_id});
+
+  // The implicit assignment is a full expression in each iteration. Finish
+  // the operand's scope on the taken path, before reaching PackExpansionNext.
+  // The other path skipped the operand and has no temporaries to destroy.
+  AddAndDiscardTemporaryCleanups(context);
+  context.scope_stack().Pop();
+
   auto resume_block_id = context.inst_block_stack().PeekOrAdd(/*depth=*/1);
   AddInst<SemIR::Branch>(context, node_id, {.target_id = resume_block_id});
   context.inst_block_stack().Pop();

@@ -188,7 +188,7 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:   %.5ee: type = type_of_inst @Sum.%.loc6_19.47 [template]
 // CHECK:STDOUT:   %.711: %.5ee = splice_inst @Sum.%.loc6_19.47 [template]
 // CHECK:STDOUT:   %.498: bool = splice_inst @Sum.%.loc6_19.50 [template]
-// CHECK:STDOUT:   %.776: %empty_tuple.type = splice_inst @Sum.%.loc6_19.52 [template]
+// CHECK:STDOUT:   %.4f3: %empty_tuple.type = splice_inst @Sum.%.loc6_19.52 [template]
 // CHECK:STDOUT:   %.1c3: type = type_of_inst @Sum.%Get [template]
 // CHECK:STDOUT:   %.3a7: %.1c3 = splice_inst @Sum.%Get [template]
 // CHECK:STDOUT:   %.c54: type = type_of_inst @Sum.%.loc6_19.56 [template]
@@ -219,12 +219,12 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.549aa9.2: %Int.as.AddAssignWith.impl.Op.type.758273.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.specific_fn.2aca84.1: <specific function> = specific_function %Int.as.AddAssignWith.impl.Op.549aa9.2, @Int.as.AddAssignWith.impl.Op.1(%int_32, %ImplicitAs.facet.a05) [concrete]
 // CHECK:STDOUT:   %Int.as.AddAssignWith.impl.Op.specific_fn.2aca84.2: <specific function> = specific_function %Int.as.AddAssignWith.impl.Op.549aa9.1, @Int.as.AddAssignWith.impl.Op.2(%int_32, %ImplicitAs.facet.a05) [concrete]
-// CHECK:STDOUT:   %.6d7: %empty_tuple.type = splice_inst @Sum.%.loc6_19.61 [template]
-// CHECK:STDOUT:   %.f43cb2.1: %empty_tuple.type = splice_inst @Sum.%.loc6_19.63 [template]
-// CHECK:STDOUT:   %.f43cb2.2: %empty_tuple.type = splice_inst @Sum.%.loc6_19.65 [template]
+// CHECK:STDOUT:   %.b8c: %empty_tuple.type = splice_inst @Sum.%.loc6_19.61 [template]
+// CHECK:STDOUT:   %.356e18.1: %empty_tuple.type = splice_inst @Sum.%.loc6_19.63 [template]
+// CHECK:STDOUT:   %.356e18.2: %empty_tuple.type = splice_inst @Sum.%.loc6_19.65 [template]
 // CHECK:STDOUT:   %.3c8: type = type_of_inst @Sum.%.loc6_19.67 [template]
 // CHECK:STDOUT:   %.209: %.3c8 = splice_inst @Sum.%.loc6_19.67 [template]
-// CHECK:STDOUT:   %.cae: %empty_tuple.type = splice_inst @Sum.%.loc6_19.70 [template]
+// CHECK:STDOUT:   %.a07: %empty_tuple.type = splice_inst @Sum.%.loc6_19.70 [template]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -311,8 +311,8 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:   %.loc6_19.49: @Sum.%.loc6_19.48 (%.5ee) = splice_inst %.loc6_19.47 [template = %.loc6_19.49 (constants.%.711)]
 // CHECK:STDOUT:   %.loc6_19.50: <instruction> = convert_to_value_action %.loc6_19.15, bool [template]
 // CHECK:STDOUT:   %.loc6_19.51: bool = splice_inst %.loc6_19.50 [template = %.loc6_19.51 (constants.%.498)]
-// CHECK:STDOUT:   %.loc6_19.52: <instruction> = destroy_temporaries_action (%.loc6_19.50, %.loc6_19.47, %HasValue), invalid [template]
-// CHECK:STDOUT:   %.loc6_19.53: %empty_tuple.type = splice_inst %.loc6_19.52 [template = %.loc6_19.53 (constants.%.776)]
+// CHECK:STDOUT:   %.loc6_19.52: <instruction> = destroy_temporaries_action (%.loc6_19.50, %.loc6_19.47, %HasValue) [template]
+// CHECK:STDOUT:   %.loc6_19.53: %empty_tuple.type = splice_inst %.loc6_19.52 [template = %.loc6_19.53 (constants.%.4f3)]
 // CHECK:STDOUT:   %Get: <instruction> = access_member_action %.loc6_19.11, Get [template]
 // CHECK:STDOUT:   %.loc6_19.54: type = type_of_inst %Get [template = %.loc6_19.54 (constants.%.1c3)]
 // CHECK:STDOUT:   %.loc6_19.55: @Sum.%.loc6_19.54 (%.1c3) = splice_inst %Get [template = %.loc6_19.55 (constants.%.3a7)]
@@ -321,17 +321,17 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:   %.loc6_19.58: @Sum.%.loc6_19.57 (%.c54) = splice_inst %.loc6_19.56 [template = %.loc6_19.58 (constants.%.424)]
 // CHECK:STDOUT:   %.loc6_19.59: <instruction> = convert_to_value_action %.loc6_19.21, constants.%i32 [template]
 // CHECK:STDOUT:   %.loc6_19.60: %i32 = splice_inst %.loc6_19.59 [template = %.loc6_19.60 (constants.%.232)]
-// CHECK:STDOUT:   %.loc6_19.61: <instruction> = destroy_temporaries_action (%.loc6_19.59, %.loc6_19.56, %Get), invalid [template]
-// CHECK:STDOUT:   %.loc6_19.62: %empty_tuple.type = splice_inst %.loc6_19.61 [template = %.loc6_19.62 (constants.%.6d7)]
-// CHECK:STDOUT:   %.loc6_19.63: <instruction> = destroy_temporaries_action (%.loc6_19.43, %.loc6_19.40, %.loc6_19.37), invalid [template]
-// CHECK:STDOUT:   %.loc6_19.64: %empty_tuple.type = splice_inst %.loc6_19.63 [template = %.loc6_19.64 (constants.%.f43cb2.1)]
-// CHECK:STDOUT:   %.loc6_19.65: <instruction> = destroy_temporaries_action (%.loc6_19.43, %.loc6_19.40, %.loc6_19.37), invalid [template]
-// CHECK:STDOUT:   %.loc6_19.66: %empty_tuple.type = splice_inst %.loc6_19.65 [template = %.loc6_19.66 (constants.%.f43cb2.2)]
+// CHECK:STDOUT:   %.loc6_19.61: <instruction> = destroy_temporaries_action (%.loc6_19.59, %.loc6_19.56, %Get) [template]
+// CHECK:STDOUT:   %.loc6_19.62: %empty_tuple.type = splice_inst %.loc6_19.61 [template = %.loc6_19.62 (constants.%.b8c)]
+// CHECK:STDOUT:   %.loc6_19.63: <instruction> = destroy_temporaries_action (%.loc6_19.43, %.loc6_19.40, %.loc6_19.37) [template]
+// CHECK:STDOUT:   %.loc6_19.64: %empty_tuple.type = splice_inst %.loc6_19.63 [template = %.loc6_19.64 (constants.%.356e18.1)]
+// CHECK:STDOUT:   %.loc6_19.65: <instruction> = destroy_temporaries_action (%.loc6_19.43, %.loc6_19.40, %.loc6_19.37) [template]
+// CHECK:STDOUT:   %.loc6_19.66: %empty_tuple.type = splice_inst %.loc6_19.65 [template = %.loc6_19.66 (constants.%.356e18.2)]
 // CHECK:STDOUT:   %.loc6_19.67: <instruction> = call_action (constants.%SelfDestruct, %var), true [template]
 // CHECK:STDOUT:   %.loc6_19.68: type = type_of_inst %.loc6_19.67 [template = %.loc6_19.68 (constants.%.3c8)]
 // CHECK:STDOUT:   %.loc6_19.69: @Sum.%.loc6_19.68 (%.3c8) = splice_inst %.loc6_19.67 [template = %.loc6_19.69 (constants.%.209)]
-// CHECK:STDOUT:   %.loc6_19.70: <instruction> = destroy_temporaries_action (%.loc6_19.35, %.loc6_19.32, %.loc6_19.29), invalid [template]
-// CHECK:STDOUT:   %.loc6_19.71: %empty_tuple.type = splice_inst %.loc6_19.70 [template = %.loc6_19.71 (constants.%.cae)]
+// CHECK:STDOUT:   %.loc6_19.70: <instruction> = destroy_temporaries_action (%.loc6_19.35, %.loc6_19.32, %.loc6_19.29) [template]
+// CHECK:STDOUT:   %.loc6_19.71: %empty_tuple.type = splice_inst %.loc6_19.70 [template = %.loc6_19.71 (constants.%.a07)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: @Sum.%T.loc4_18.1 (%T.d9fe7a.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -376,7 +376,7 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:     %.loc6_19.14: type = type_of_inst %.loc6_19.47 [template = %.loc6_19.48 (constants.%.5ee)]
 // CHECK:STDOUT:     %.loc6_19.15: @Sum.%.loc6_19.48 (%.5ee) = splice_inst %.loc6_19.47 [template = %.loc6_19.49 (constants.%.711)]
 // CHECK:STDOUT:     %.loc6_19.16: bool = splice_inst %.loc6_19.50 [template = %.loc6_19.51 (constants.%.498)]
-// CHECK:STDOUT:     %.loc6_19.17: %empty_tuple.type = splice_inst %.loc6_19.52 [template = %.loc6_19.53 (constants.%.776)]
+// CHECK:STDOUT:     %.loc6_19.17: %empty_tuple.type = splice_inst %.loc6_19.52 [template = %.loc6_19.53 (constants.%.4f3)]
 // CHECK:STDOUT:     if %.loc6_19.16 br !for.body else br !for.done
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.body:
@@ -399,15 +399,15 @@ fn Use(a: Range) -> i32 {
 // CHECK:STDOUT:     %Int.as.AddAssignWith.impl.Op.specific_fn: <specific function> = specific_function %Op.ref, @Int.as.AddAssignWith.impl.Op.2(constants.%int_32, constants.%ImplicitAs.facet.a05) [concrete = constants.%Int.as.AddAssignWith.impl.Op.specific_fn.2aca84.2]
 // CHECK:STDOUT:     %bound_method.loc7_7.3: <bound method> = bound_method %s.ref.loc7, %Int.as.AddAssignWith.impl.Op.specific_fn
 // CHECK:STDOUT:     %Int.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc7_7.3(%s.ref.loc7, %x.ref)
-// CHECK:STDOUT:     %.loc6_19.23: %empty_tuple.type = splice_inst %.loc6_19.61 [template = %.loc6_19.62 (constants.%.6d7)]
-// CHECK:STDOUT:     %.loc6_19.24: %empty_tuple.type = splice_inst %.loc6_19.63 [template = %.loc6_19.64 (constants.%.f43cb2.1)]
+// CHECK:STDOUT:     %.loc6_19.23: %empty_tuple.type = splice_inst %.loc6_19.61 [template = %.loc6_19.62 (constants.%.b8c)]
+// CHECK:STDOUT:     %.loc6_19.24: %empty_tuple.type = splice_inst %.loc6_19.63 [template = %.loc6_19.64 (constants.%.356e18.1)]
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.done:
-// CHECK:STDOUT:     %.loc6_19.25: %empty_tuple.type = splice_inst %.loc6_19.65 [template = %.loc6_19.66 (constants.%.f43cb2.2)]
+// CHECK:STDOUT:     %.loc6_19.25: %empty_tuple.type = splice_inst %.loc6_19.65 [template = %.loc6_19.66 (constants.%.356e18.2)]
 // CHECK:STDOUT:     %.loc6_19.26: type = type_of_inst %.loc6_19.67 [template = %.loc6_19.68 (constants.%.3c8)]
 // CHECK:STDOUT:     %.loc6_19.27: @Sum.%.loc6_19.68 (%.3c8) = splice_inst %.loc6_19.67 [template = %.loc6_19.69 (constants.%.209)]
-// CHECK:STDOUT:     %.loc6_19.28: %empty_tuple.type = splice_inst %.loc6_19.70 [template = %.loc6_19.71 (constants.%.cae)]
+// CHECK:STDOUT:     %.loc6_19.28: %empty_tuple.type = splice_inst %.loc6_19.70 [template = %.loc6_19.71 (constants.%.a07)]
 // CHECK:STDOUT:     %s.ref.loc9: ref %i32 = name_ref s, %s
 // CHECK:STDOUT:     %.loc9: %i32 = acquire_value %s.ref.loc9
 // CHECK:STDOUT:     %impl.elem0.loc9: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]

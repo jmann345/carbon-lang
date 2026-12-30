@@ -795,7 +795,7 @@ static auto HandleShortCircuitOperand(Context& context, Parse::NodeId node_id,
   // Push the resumption and the right-hand side blocks, and start emitting the
   // right-hand operand, which owns the cleanups registered within it; see
   // `BeginConditionalExprOperand`.
-  context.inst_block_stack().Pop();
+  BeginConditionalExpr(context, context.inst_block_stack().Pop());
   context.inst_block_stack().Push(end_block_id);
   context.inst_block_stack().Push(rhs_block_id);
   context.region_stack().AddToRegion(rhs_block_id, node_id);
@@ -832,7 +832,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
   // The first operand is wrapped in a ShortCircuitOperand, which we
   // already handled by creating a RHS block and a resumption block, which
   // are the current block and its enclosing block. Finish the right-hand
-  // operand by destroying its temporaries.
+  // operand and set its cleanups aside.
   rhs_id = ConvertToBoolValue(context, node_id, rhs_id);
   if (!EndConditionalExprOperand(context, node_id, rhs_id)) {
     return false;
@@ -853,6 +853,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
        .block_id = resume_block_id});
   SetBlockArgResultBeforeConstantUse(context, result_id, branch_value_id,
                                      rhs_id, short_circuit_result_id);
+  FinishConditionalExpr(context);
   context.node_stack().Push(node_id, result_id);
   return true;
 }

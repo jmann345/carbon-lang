@@ -761,6 +761,28 @@ class Context {
   // `SetCallOperands`.
   auto call_operands() -> CallOperands& { return call_operands_; }
 
+  // The slots are compiler bookkeeping. Only the original object has a
+  // cleanup. The address is initialized only when the live flag is set.
+  struct ConditionalCleanup {
+    Parse::NodeId node_id;
+    SemIR::InstId live_id;
+    SemIR::InstId address_id;
+  };
+  auto conditional_cleanups() -> Map<SemIR::InstId, ConditionalCleanup>& {
+    return conditional_cleanups_;
+  }
+
+  // Hold finished arms apart from their siblings until the paths meet.
+  // The outermost split dominates the eventual cleanup of every inner arm.
+  struct ConditionalExpr {
+    SemIR::InstBlockId split_id;
+    llvm::SmallVector<SemIR::InstId, 0> setup;
+    llvm::SmallVector<SemIR::InstId, 0> cleanups;
+  };
+  auto conditional_exprs() -> llvm::SmallVector<ConditionalExpr, 0>& {
+    return conditional_exprs_;
+  }
+
   // Call completion indices for storage registered by a pending block.
   // The storage instruction can precede the call that initializes it.
   auto cleanup_completion_indices() -> Map<SemIR::InstId, int32_t>& {
@@ -1195,6 +1217,10 @@ class Context {
 
   // See `call_operands()`.
   CallOperands call_operands_;
+
+  // See `conditional_cleanups()` and `conditional_exprs()`.
+  Map<SemIR::InstId, ConditionalCleanup> conditional_cleanups_;
+  llvm::SmallVector<ConditionalExpr, 0> conditional_exprs_;
 
   // See `cleanup_completion_indices()`.
   Map<SemIR::InstId, int32_t> cleanup_completion_indices_;

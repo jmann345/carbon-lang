@@ -57,47 +57,47 @@ fn Invoke[T: DestroyImpl](ref t: T) {
 // CHECK:STDOUT:   %specific_impl_fn: <specific function> = specific_impl_function %impl.elem0, @DestroyImpl.WithSelf.Op(%T) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Invoke(%T.loc26_12.2: %DestroyImpl.type) {
+// CHECK:STDOUT: generic fn @Invoke(%T.loc30_12.2: %DestroyImpl.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type: type = fn_type @DestroyImpl.WithSelf.Op, @DestroyImpl.WithSelf(%T.loc26_12.1) [symbolic = %DestroyImpl.WithSelf.Op.type (constants.%DestroyImpl.WithSelf.Op.type.38ef0b.2)]
-// CHECK:STDOUT:   %.loc28_4: type = fn_type_with_self_type %DestroyImpl.WithSelf.Op.type, %T.loc26_12.1 [symbolic = %.loc28_4 (constants.%.7c0)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc26_12.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc28_4.2: @Invoke.%.loc28_4 (%.7c0) = impl_witness_access %DestroyImpl.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc28_4.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:   %specific_impl_fn.loc28_4.2: <specific function> = specific_impl_function %impl.elem0.loc28_4.2, @DestroyImpl.WithSelf.Op(%T.loc26_12.1) [symbolic = %specific_impl_fn.loc28_4.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type: type = fn_type @DestroyImpl.WithSelf.Op, @DestroyImpl.WithSelf(%T.loc30_12.1) [symbolic = %DestroyImpl.WithSelf.Op.type (constants.%DestroyImpl.WithSelf.Op.type.38ef0b.2)]
+// CHECK:STDOUT:   %.loc32_4: type = fn_type_with_self_type %DestroyImpl.WithSelf.Op.type, %T.loc30_12.1 [symbolic = %.loc32_4 (constants.%.7c0)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc30_12.1, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness)]
+// CHECK:STDOUT:   %impl.elem0.loc32_4.2: @Invoke.%.loc32_4 (%.7c0) = impl_witness_access %DestroyImpl.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc32_4.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:   %specific_impl_fn.loc32_4.2: <specific function> = specific_impl_function %impl.elem0.loc32_4.2, @DestroyImpl.WithSelf.Op(%T.loc30_12.1) [symbolic = %specific_impl_fn.loc32_4.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%t.param: ref @Invoke.%T.as_type.loc26_34.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%t.param: ref @Invoke.%T.as_type.loc30_34.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %t.ref: ref @Invoke.%T.as_type.loc26_34.1 (%T.as_type) = name_ref t, %t
-// CHECK:STDOUT:     %DestroyImpl.ref.loc28: type = name_ref DestroyImpl, file.%DestroyImpl.decl [concrete = constants.%DestroyImpl.type]
+// CHECK:STDOUT:     %t.ref: ref @Invoke.%T.as_type.loc30_34.1 (%T.as_type) = name_ref t, %t
+// CHECK:STDOUT:     %DestroyImpl.ref.loc32: type = name_ref DestroyImpl, file.%DestroyImpl.decl [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:     %Op.ref: %DestroyImpl.assoc_type = name_ref Op, @DestroyImpl.WithSelf.%assoc0 [concrete = constants.%assoc0.7e5]
-// CHECK:STDOUT:     %impl.elem0.loc28_4.1: @Invoke.%.loc28_4 (%.7c0) = impl_witness_access constants.%DestroyImpl.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc28_4.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:     %bound_method.loc28_4: <bound method> = bound_method %t.ref, %impl.elem0.loc28_4.1
-// CHECK:STDOUT:     %specific_impl_fn.loc28_4.1: <specific function> = specific_impl_function %impl.elem0.loc28_4.1, @DestroyImpl.WithSelf.Op(constants.%T) [symbolic = %specific_impl_fn.loc28_4.2 (constants.%specific_impl_fn)]
-// CHECK:STDOUT:     %bound_method.loc28_22: <bound method> = bound_method %t.ref, %specific_impl_fn.loc28_4.1
-// CHECK:STDOUT:     %DestroyImpl.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc28_22(%t.ref)
-// CHECK:STDOUT:     %.loc28_22.1: ref %empty_tuple.type = temporary_storage
-// CHECK:STDOUT:     %.loc28_22.2: ref %empty_tuple.type = temporary %.loc28_22.1, %DestroyImpl.WithSelf.Op.call
-// CHECK:STDOUT:     %DestroyImpl.facet.loc28_22.1: %DestroyImpl.type = facet_value constants.%empty_tuple.type, (constants.%DestroyImpl.impl_witness) [concrete = constants.%DestroyImpl.facet]
-// CHECK:STDOUT:     %.loc28_22.3: %DestroyImpl.type = converted constants.%empty_tuple.type, %DestroyImpl.facet.loc28_22.1 [concrete = constants.%DestroyImpl.facet]
-// CHECK:STDOUT:     %DestroyImpl.facet.loc28_22.2: %DestroyImpl.type = facet_value constants.%empty_tuple.type, (constants.%DestroyImpl.impl_witness) [concrete = constants.%DestroyImpl.facet]
-// CHECK:STDOUT:     %.loc28_22.4: %DestroyImpl.type = converted constants.%empty_tuple.type, %DestroyImpl.facet.loc28_22.2 [concrete = constants.%DestroyImpl.facet]
+// CHECK:STDOUT:     %impl.elem0.loc32_4.1: @Invoke.%.loc32_4 (%.7c0) = impl_witness_access constants.%DestroyImpl.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc32_4.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:     %bound_method.loc32_4: <bound method> = bound_method %t.ref, %impl.elem0.loc32_4.1
+// CHECK:STDOUT:     %specific_impl_fn.loc32_4.1: <specific function> = specific_impl_function %impl.elem0.loc32_4.1, @DestroyImpl.WithSelf.Op(constants.%T) [symbolic = %specific_impl_fn.loc32_4.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:     %bound_method.loc32_22: <bound method> = bound_method %t.ref, %specific_impl_fn.loc32_4.1
+// CHECK:STDOUT:     %DestroyImpl.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc32_22(%t.ref)
+// CHECK:STDOUT:     %.loc32_22.1: ref %empty_tuple.type = temporary_storage
+// CHECK:STDOUT:     %.loc32_22.2: ref %empty_tuple.type = temporary %.loc32_22.1, %DestroyImpl.WithSelf.Op.call
+// CHECK:STDOUT:     %DestroyImpl.facet.loc32_22.1: %DestroyImpl.type = facet_value constants.%empty_tuple.type, (constants.%DestroyImpl.impl_witness) [concrete = constants.%DestroyImpl.facet]
+// CHECK:STDOUT:     %.loc32_22.3: %DestroyImpl.type = converted constants.%empty_tuple.type, %DestroyImpl.facet.loc32_22.1 [concrete = constants.%DestroyImpl.facet]
+// CHECK:STDOUT:     %DestroyImpl.facet.loc32_22.2: %DestroyImpl.type = facet_value constants.%empty_tuple.type, (constants.%DestroyImpl.impl_witness) [concrete = constants.%DestroyImpl.facet]
+// CHECK:STDOUT:     %.loc32_22.4: %DestroyImpl.type = converted constants.%empty_tuple.type, %DestroyImpl.facet.loc32_22.2 [concrete = constants.%DestroyImpl.facet]
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc28_22.2)
+// CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc32_22.2)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc28(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Invoke(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc26_12.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc26_12.1 => constants.%T
-// CHECK:STDOUT:   %T.as_type.loc26_34.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.patt.loc30_12.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.loc30_12.1 => constants.%T
+// CHECK:STDOUT:   %T.as_type.loc30_34.1 => constants.%T.as_type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.7a2b79.2
-// CHECK:STDOUT:   %t.param_patt.loc26_32.2 => constants.%t.param_patt.01d
-// CHECK:STDOUT:   %t.patt.loc26_32.2 => constants.%t.patt.f0a
+// CHECK:STDOUT:   %t.param_patt.loc30_32.2 => constants.%t.param_patt.01d
+// CHECK:STDOUT:   %t.patt.loc30_32.2 => constants.%t.patt.f0a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -160,7 +160,8 @@ struct CppCalleeFunctionInfo {
 
   // The return type that the callee has when viewed from Carbon. This is the
   // C++ return type, except that constructors return the class type in Carbon
-  // and return void in Clang's AST.
+  // and return void in Clang's AST, and that a signature can have the result
+  // converted to another type.
   clang::QualType effective_return_type;
 
   // Whether the callee has a simple return type, that we can return directly.

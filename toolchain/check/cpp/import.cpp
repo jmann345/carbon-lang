@@ -2230,8 +2230,10 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
                            .type_component_inst_id = type_component_inst_id};
     return context.constant_values().GetInstId(TryEvalInst(context, inst));
   };
-  clang::QualType orig_ret_type = function_info.function_type->getReturnType();
-  if (!orig_ret_type->isVoidType()) {
+  auto* ctor =
+      dyn_cast_if_present<clang::CXXConstructorDecl>(function_info.decl);
+  clang::QualType orig_ret_type = function_info.effective_return_type;
+  if (!ctor && !orig_ret_type->isVoidType()) {
     bool is_reference = orig_ret_type->isReferenceType();
     if (is_reference) {
       orig_ret_type = orig_ret_type->getPointeeType();
@@ -2254,8 +2256,6 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
     return result;
   }
 
-  auto* ctor =
-      dyn_cast_if_present<clang::CXXConstructorDecl>(function_info.decl);
   if (!ctor) {
     // void.
     return {.form_inst_id = SemIR::InstId::None,

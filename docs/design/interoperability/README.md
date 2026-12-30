@@ -25,6 +25,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Function call syntax and semantics](#function-call-syntax-and-semantics)
     -   [Overload resolution](#overload-resolution)
     -   [Constructors](#constructors)
+    -   [Conversion functions](#conversion-functions)
     -   [Struct literals](#struct-literals)
 -   [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members)
 -   [Accessing global variables](#accessing-global-variables)
@@ -392,6 +393,40 @@ is a user-declared `explicit` constructor: `Carbon::Pair(1)` and
 default constructor. If it takes `ref Self`, and nothing else that needs an
 argument, it is the copy constructor of the class, and there is no implicit one
 (fork decision [F-083](/fork/decision-log.md)).
+
+### Conversion functions
+
+No accepted proposal covers C++ conversion functions. In the 0.1 toolchain, an
+object of a C++ class converts implicitly to another type if C++ converts it,
+and `as` also calls an `explicit` conversion function. C++ performs the whole
+conversion. It can call a function that returns another type and apply a
+standard conversion to the result, also one that Carbon doesn't have as an
+implicit conversion of its own types, such as `f64` to `i32` (fork decision
+[F-084](/fork/decision-log.md)).
+
+```carbon
+import Core library "io";
+
+import Cpp inline '''c++
+struct Meters {
+  double n;
+  Meters(double v) : n(v) {}
+  operator double() const { return n; }
+};
+inline int Half(int n) { return n / 2; }
+''';
+
+fn Run() -> i32 {
+  let m: Cpp.Meters = 5.5;
+  // The conversion function returns `5.5`, which C++ converts to `int`.
+  let n: i32 = m;
+  Core.Print(n);
+  Core.Print(Cpp.Half(m));
+  return 0;
+}
+```
+
+This prints `5` and `2`.
 
 ### Struct literals
 

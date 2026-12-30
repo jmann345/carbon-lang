@@ -1599,3 +1599,27 @@ literals.
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
+
+### F-084: C++ converts the result of a conversion function (2026-12-30)
+
+-   A C++ class with an `operator double` also converts to `int`: C++ calls the
+    function and applies a standard conversion to the result. No design page
+    says which of these conversions Carbon accepts. Upstream accepts all of
+    them, because Clang looks for the conversion function, but then it uses the
+    result as if it had the other type. That gives a wrong value or a crash. A
+    comment there says that Carbon's rules apply to the standard conversions,
+    and nothing applies them after the call.
+-   Decision: the whole conversion belongs to C++. A C++ object converts to
+    another type if C++ converts it, and the value is that of C++, also where
+    Carbon has no such implicit conversion, as from `f64` to `i32`.
+-   With Carbon's rules for the result, a call of a C++ function would be an
+    error after C++ overload resolution chose the function for this conversion.
+    Programs that work would become errors, such as an `operator bool` for an
+    `int` parameter. Carbon also has no conversion from `f64` to `i32` with
+    `as` that could replace it.
+-   Limits: if the conversion function returns an object of a derived class,
+    Carbon converts it to its base (F-031, F-032). Where C++ then moves the base
+    into a new object, Carbon copies it. Carbon's rules still apply to the
+    argument of a constructor: an `f64` doesn't convert to a class with a
+    constructor for `int`.
+-   Prune when upstream says which conversions of C++ objects are implicit.

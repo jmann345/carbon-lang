@@ -245,13 +245,15 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns information about the Carbon signature to import when importing a C++
-// constructor or conversion operator.
+// constructor or conversion operator, to convert `source_id` to `dest_type`.
 static auto GetConversionSignatureToImport(
     Context& context, SemIR::InstId source_id,
     clang::InitializationSequence::StepKind step_kind,
     clang::FunctionDecl* function_decl, clang::DeclAccessPair found_decl,
-    clang::Expr* arg_expr) -> SemIR::ClangDeclSignatureId {
+    clang::Expr* arg_expr, clang::QualType dest_type)
+    -> SemIR::ClangDeclSignatureId {
   auto signature_kind = SemIR::ClangDeclSignature::Normal;
+  clang::QualType converted_result_type;
   clang::Expr* self_expr = nullptr;
   llvm::ArrayRef<clang::Expr*> arg_exprs(arg_expr);
 
@@ -300,6 +302,17 @@ static auto GetConversionSignatureToImport(
         conversion_decl, found_decl, conversion_decl->getParent(),
         self_expr->getType(), self_expr->Classify(context.ast_context()),
         arg_exprs, candidates);
+
+    // C++ can apply a standard conversion to the result, so import a function
+    // that does this too. For a class, that is a conversion to a base class,
+    // which our caller does: the object that the conversion function returned
+    // has to live as long as references to its base.
+    if (!dest_type->isRecordType() &&
+        !clang::ASTContext::hasSameUnqualifiedType(
+            conversion_decl->getConversionType().getNonReferenceType(),
+            dest_type)) {
+      converted_result_type = dest_type.getCanonicalType().getUnqualifiedType();
+    }
   }
 
   clang::OverloadCandidateSet::iterator best;
@@ -308,8 +321,14 @@ static auto GetConversionSignatureToImport(
   CARBON_CHECK(result == clang::OverloadingResult::OR_Success ||
                result == clang::OverloadingResult::OR_Deleted);
 
-  return ComputeClangDeclSignatureFromBestViableFunction(
+  auto signature_id = ComputeClangDeclSignatureFromBestViableFunction(
       context, best, self_expr, arg_exprs, signature_kind);
+  if (converted_result_type.isNull()) {
+    return signature_id;
+  }
+  auto signature = context.clang_decl_signatures().Get(signature_id);
+  signature.converted_result_type = converted_result_type;
+  return context.clang_decl_signatures().Add(std::move(signature));
 }
 
 static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
@@ -326,6 +345,11 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
   auto dest_type = MapToCppType(context, dest_type_id);
   if (dest_type.isNull()) {
     return SemIR::InstId::None;
+  }
+  if (dest_type->isHalfType()) {
+    // TODO: `f16` should map to `_Float16`, the only type that is imported as
+    // `f16`, everywhere. `__fp16` can't be the result of a function.
+    dest_type = context.ast_context().Float16Ty;
   }
 
   auto* arg_expr = InventClangArg(context, source_id);
@@ -433,9 +457,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
         sema.MarkFunctionReferenced(loc, step.Function.Function);
 
         SemIR::ClangDeclSignatureId signature_id =
-            GetConversionSignatureToImport(context, source_id, step.Kind,
-                                           step.Function.Function,
-                                           step.Function.FoundDecl, arg_expr);
+            GetConversionSignatureToImport(
+                context, source_id, step.Kind, step.Function.Function,
+                step.Function.FoundDecl, arg_expr, dest_type);
         auto result_id = ImportCppFunctionDecl(
             context, loc_id, step.Function.Function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(

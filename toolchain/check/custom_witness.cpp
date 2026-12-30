@@ -1356,9 +1356,9 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
   // whenever the type implements it. In a specific without such an `impl`,
   // that is the language's own copy, field by field.
   auto type_const_id = context.types().GetConstantId(type_id);
-  // TODO: A template-dependent type is copied field by field in the
-  // template's body, and that copy is not converted again for each
-  // instantiation, so a user's `impl` for the specific's type isn't used.
+  // A template-dependent type is copied in each instantiation, by the action
+  // that `Convert` defers for the target's storage. Without storage the
+  // template's body copies it field by field.
   if (context.constant_values().GetDependence(type_const_id) ==
       SemIR::ConstantDependence::Template) {
     return false;

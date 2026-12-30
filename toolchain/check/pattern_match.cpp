@@ -2295,12 +2295,16 @@ static auto GetStructLiteralElementsByName(Context& context,
   if (!literal) {
     return std::nullopt;
   }
-  auto get_fields = [&](SemIR::TypeId struct_type_id) {
-    return context.struct_type_fields().Get(
-        context.types().GetAs<SemIR::StructType>(struct_type_id).fields_id);
-  };
-  auto literal_fields = get_fields(literal->type_id);
-  auto type_fields = get_fields(type_id);
+  auto literal_type =
+      context.types().TryGetAsIfValid<SemIR::StructType>(literal->type_id);
+  auto type = context.types().TryGetAsIfValid<SemIR::StructType>(type_id);
+  if (!literal_type || !type) {
+    // A field has an error.
+    return std::nullopt;
+  }
+  auto literal_fields =
+      context.struct_type_fields().Get(literal_type->fields_id);
+  auto type_fields = context.struct_type_fields().Get(type->fields_id);
   if (literal_fields.size() != type_fields.size()) {
     return std::nullopt;
   }

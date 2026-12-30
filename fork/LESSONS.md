@@ -61,7 +61,7 @@ narrow feature gates). Follow upstream's **data-model-first** pattern instead:
 ## What the Reviews Find
 
 24 of the 40 Code Reviews of the pull requests 215 to 252 ended in `REVISE`.
-Nearly all of the blockers have one of three shapes:
+Nearly all of the blockers have one of the first three shapes:
 
 1.  **An axis that nobody varied.** It is not the number of programs: PR 245 ran
     1,370 of them, with 44 kinds of declarations in Carbon, and PR 249 ran 360.
@@ -78,6 +78,12 @@ Nearly all of the blockers have one of three shapes:
 3.  **A flag for who asks, where the question is what for.** PR 231 set a flag
     while it completed a class itself, and Clang made the same lookup on its
     own. Ask for the state that decides, in one place.
+4.  **Code with an error in it.** PR 657 had 4,836 generated programs and PR 659
+    had 2,592, and none had a wrong result. But none had a misspelled type in a
+    pattern or a misspelled name in a field, and each of these crashed the
+    compiler. The type of an expression or a pattern can be `ErrorInst`, so
+    `types().GetAs` needs a reason why it isn't, and `TryGetAsIfValid` needs
+    none.
 
 A generated program that fails on `trunk` and on the head proves nothing until
 you have read its error. In PR 238, 48 of 124 never compiled because of a slip

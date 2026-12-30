@@ -40,9 +40,10 @@ write yourself.
     **nothing that `trunk` gets right becomes an error, a crash or another
     value, and nothing that it rejects becomes a silent wrong value.** Include
     other value representations, generics and templates with two specifics, two
-    files, C++ on both sides and `--optimize=speed`. The description names the
-    axes. The generated programs stay out of the pull request, except those that
-    show a boundary or a defect.
+    files, C++ on both sides and `--optimize=speed`, and code with an error,
+    such as a misspelled name, in each part that the change looks at. The
+    description names the axes. The generated programs stay out of the pull
+    request, except those that show a boundary or a defect.
 5.  **Open it for review.** The description says why the change exists and what
     is true afterwards. Mark a draft ready after its push has reached GitHub:
     a draft runs no jobs.

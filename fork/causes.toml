@@ -395,6 +395,7 @@ what = "The compiler lowers a static variable once for the generic class. Differ
 where = "check/eval_inst.cpp EvalConstantInst(VarStorage), check/member_access.cpp LookupMemberNameInTypeScopesImpl, lower/file_context.cpp LowerDefinitions, sem_ir/mangler.cpp MangleGlobalVariable"
 needs = []
 programs = [
+    "generics/static_member_in_generic_function.carbon",
     "generics/static_member_of_nested_class.carbon",
     "generics/static_member_per_specific.carbon",
     "generics/static_member_unused_generic.carbon",
